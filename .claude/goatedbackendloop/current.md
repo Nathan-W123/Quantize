@@ -173,6 +173,11 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The x3 ozone width splits by level: hurts at HF (2.09 against 1.75), helps at B3LYP (1.09 against 1.48; 0.03 against 0.42 from r_e).
 - Page item 19 updated with the B3LYP rows and a lean: A once the table rebuild is off hold, a README note (C) now, x3 width kept out of the engine. Still the user's call.
 - Measured with a QHCACHE=1 memo of run_hessian in quantize run, so its times are warm, not cold. Scripts in scratchpad t100/b3lyp/.
+## Task T-102 (D-195: N52, the normal-mode cubic's reference isotopologue) · built, verifying
+- Brief: the cubic is sampled along the lightest isotopologue with masses (total mass, ties by the mass list) instead of the first in the list; the same choice decides linearity; no cubic is sampled when no isotopologue has masses; info['cubic_reference'] names it. Success: any permutation gives identical tables; lightest-first lists are bit-identical to before; mass-less entries never become the reference and never cost Hessians.
+- Scan (t102/scan_first.py): every benchmark and validation molecule and every shipped config already lists its lightest isotopologue first, so no published number moves.
+- Measured: old vs new on analytic water, lightest first, both schemes: bit-identical. New dev/tests/test_cubic_reference_isotopologue.py, 7 tests: pass on the change; 6 fail on the old code for the stated reasons (alpha_A -8297.9 against -8315; cubic_fd against cubic_nm; 18 Hessians against 0). 133 related tests pass. Full CI and an independent verify running.
+- Not done, by choice: N52's third part (bootstrap/CLI scenarios that arise only under the fixture's pinned cartesian). Those tests exercise bootstrap and CLI logic; the scheme is only how the fixture triggers them, and the default path has its own tests (test_cubic_scheme_default).
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -195,7 +200,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
-- Q-188 (asked 22:27 UTC, deadline 22:42 UTC, wake-up trig_017FVzCrGs6ZhzEoxbGnqHew): what's next. Options: 1 README note on which method the published rows describe, with quantize run's means at both levels (Recommended); 2 N52 (normal_mode isotopologue-order dependence, wasted cubic); 3 N8(b) distortion sigma floor.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

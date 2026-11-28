@@ -1704,3 +1704,9 @@
 - Finding: nine B3LYP/6-31G(d) rows, mean bond RMS 4.580 published, 4.546 benchmark at HEAD, 4.604 quantize run. Ozone +0.38 is the benchmark-only multireference x3 width (it helps at B3LYP and hurts at HF); CH2ClF +0.35 is the prior target (0.18 of it the per-start Hessian refresh). The other seven within 0.08. Published -> HEAD drift is D-170 alone.
 - Lean put on page item 19: A (the benchmark measures the real surface quantize run uses) when the table rebuild comes off hold; a README note (C) now; the x3 width stays out of the engine. Neither prior wins at both levels, so the choice is by what the rows should describe.
 - Source: measured (agent, scratchpad t100/b3lyp/); the lean is mine (assumption); the choice is gated for the user.
+
+### D-195 · Q-188: N52 next (2026-11-28)
+- Decision: T-102 = N52. The normal-mode cubic's reference isotopologue becomes the lightest with masses (order-independent); no cubic is sampled without masses. N52's third part (scenarios tested only under the pinned cartesian fixture) is left, with the reason in current.md.
+- Why: the user picked option 2. The rule on masses costs nothing, and every benchmark molecule and shipped config lists the lightest first, so no published number or default moves.
+- Source: user (Q-188 answer '2'); the lightest-mass rule is my choice (assumption: no accuracy reason prefers another isotopologue; the error is finite-difference truncation along the reference modes).
+

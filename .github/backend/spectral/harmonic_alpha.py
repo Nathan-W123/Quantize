@@ -1234,6 +1234,29 @@ def _anharmonic_alpha(cubic_cart, masses, L_mw, vib_evals, dB1_mhz, zpe_amp,
 MULTIREFERENCE_SIGMA_SCALE = 3.0
 
 
+def _cubic_reference_isotopologue(isotopologues):
+    """The isotopologue the cubic force field is sampled along: the lightest by
+    total mass among those with masses, ties broken by the mass list. None when
+    no isotopologue has masses.
+
+    The normal-mode derivatives are measured along one isotopologue's modes and
+    carried to the others by a change of basis, so the finite-difference error
+    depends on which one that is. It used to be the first in the list, so
+    reordering the list moved every alpha (water's alpha_A -8315 against -8330
+    MHz with H2O and D2O swapped), and a first entry without masses sent the
+    whole table to the Cartesian scheme. A rule on the masses removes both. The
+    lightest is the parent species in every benchmark molecule and shipped
+    config, which all list it first, so no published number moves.
+    """
+    with_masses = [iso for iso in (isotopologues or [])
+                   if iso.get("masses") is not None and len(iso["masses"]) > 0]
+    if not with_masses:
+        return None
+    return min(with_masses,
+               key=lambda iso: (float(np.sum(np.asarray(iso["masses"], dtype=float))),
+                                tuple(float(m) for m in iso["masses"])))
+
+
 def build_correction_table_from_hessian(
     hess_bohr: np.ndarray,
     coords_ang: np.ndarray,
@@ -1273,8 +1296,9 @@ def build_correction_table_from_hessian(
     #: Every benchmark in this repository passed cubic_scheme="normal_mode"
     #: explicitly, so none of them ever exercised the default, and the shipped engine
     #: was not the one the results came from. It is also the cheaper of the two:
-    #: 2*n_vib Hessians against 6N. It degrades to cartesian on its own when there
-    #: are no isotopologues to build the mode decomposition from.
+    #: 2*n_vib Hessians against 6N. The modes are the lightest isotopologue's
+    #: (_cubic_reference_isotopologue); with no isotopologue masses no cubic is
+    #: built at all, since no table entry could use it.
     cubic_scheme: str = "normal_mode",
     linear_pair_coeff=None,
     lam_freq_cm: float = 0.0,
@@ -1326,7 +1350,8 @@ def build_correction_table_from_hessian(
             f"Unknown nonconvergent_policy '{nonconvergent_policy}'. "
             f"Valid: {sorted(_NONCONVERGENT_POLICIES)}"
         )
-    ref_masses_lin = list(isotopologues[0].get("masses", [])) if isotopologues else []
+    ref_iso = _cubic_reference_isotopologue(isotopologues)
+    ref_masses_lin = list(ref_iso["masses"]) if ref_iso is not None else []
     if hessian_fn is not None and ref_masses_lin and linear_pair_coeff is None and \
             _rigid_mode_count(np.asarray(coords_ang, float), ref_masses_lin) == 5:
         # Linear molecule: the degenerate bends carry an intra-pair
@@ -1357,14 +1382,14 @@ def build_correction_table_from_hessian(
     dropped: dict = {}
     cubic_cart = None
     mode_derivs = None
-    if hessian_fn is not None:
-        if str(cubic_scheme).lower() == "normal_mode" and isotopologues:
-            ref_masses = list(isotopologues[0].get("masses", []))
-            if ref_masses:
-                mode_derivs = normal_mode_hessian_derivatives(
-                    hessian_fn, coords_ang, hess_bohr, ref_masses,
-                    min_freq_cm=min_freq_cm,
-                )
+    # No isotopologue with masses means no table entry for the cubic to serve,
+    # so none is sampled (it cost 6N Hessians and was then unused).
+    if hessian_fn is not None and ref_iso is not None:
+        if str(cubic_scheme).lower() == "normal_mode":
+            mode_derivs = normal_mode_hessian_derivatives(
+                hessian_fn, coords_ang, hess_bohr, list(ref_iso["masses"]),
+                min_freq_cm=min_freq_cm,
+            )
         if mode_derivs is None:
             cubic_cart = cartesian_cubic_force_field(
                 hessian_fn, coords_ang, fd_delta_cubic)
@@ -1465,6 +1490,9 @@ def build_correction_table_from_hessian(
         # by the scheme differ by ~18000 MHz on water's alpha_A, and without
         # this they are indistinguishable after the fact.
         "harmonic_scheme": str(harmonic_scheme).strip().lower(),
+        #: The isotopologue whose normal modes the cubic was sampled along
+        #: (normal_mode), and whose masses decide linearity; None without one.
+        "cubic_reference": (str(ref_iso.get("name", "iso")) if ref_iso is not None else None),
     }
 
 
