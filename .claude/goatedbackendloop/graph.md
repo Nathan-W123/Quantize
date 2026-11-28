@@ -58,6 +58,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-97 · N47 measured: theory minima of linear molecules sit far inside the linearity threshold; no smoothing built · 2026-11-28 · done
 - T-98 · N46 remainder measured: projecting at the Hessian's geometry changes nothing measurable and slows the fit; left as is · 2026-11-28 · done
 - T-99 · page item 18 built: quantize run defaults to the normal_mode cubic scheme (D-191) · 2026-11-28 · done
+- T-100 · quantize run against the published benchmark rows, nine HF molecules: the gap is the prior target (page item 19) · 2026-11-28 · done (proposal open)
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -254,3 +255,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-99 --touched--> C:cli-config · 2026-11-28 (runner default)
 - T-99 --touched--> C:correction-tables · 2026-11-28 (scheme default; fixture pin)
 - T-99 --touched--> C:readme · 2026-11-28 (cubic scheme note)
+- T-100 --decided--> D-192 · 2026-11-28
+- T-100 --touched--> C:benchmark · 2026-11-28 (measured only: harness vs shipped path)
+- T-100 --touched--> C:quantum-prior · 2026-11-28 (measured only: harmonic target vs real surface)
+- T-100 --proposed--> page item 19 (N53) · 2026-11-28 (user's call)

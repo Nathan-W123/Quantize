@@ -1685,3 +1685,12 @@
   - Documented: under normal_mode harmonic_sigma_fraction has no effect with the cubic on, and nonconvergent_policy flags FD error > term or ratio > 20. The README now gives the water trade (0.46/0.11 -> 0.85/0.29, inside the new widths), the 2(3N-6) cost, and that the D-182 figures are cartesian-era.
   - The first new test now also checks the runner default (it passed on the old code). Two end-to-end tests' docstrings say they run the fixture's cartesian, and the two scripts that load the fixture say so too.
   Left (N52): isotopologue order moves alpha 0.2% under normal_mode (the first species supplies the modes); with no masses the 6N cubic is still computed and unused. Several bootstrap and CLI test scenarios (prior share < 0.9, Hessian age > 0.1 mA, ridge narrowing) do not arise under the default.
+
+### D-192 · T-100 measured: quantize run and the benchmark fit with different priors (2026-11-28)
+- Finding (agent, scratchpad t100/; all nine HF/6-31G molecules, measured only):
+  - Hybrid bond RMS mean: 11.03 mA in the published rows (ba67cfe), 10.52 for the benchmark at HEAD, 8.91 through quantize run.
+  - Drift from published to HEAD: D-170 on 8 rows and D-145 on HNCO (+0.26). Switching both off at HEAD reproduces all nine archived rows to <= 0.0008 mA. The README note already gives 10.52.
+  - Benchmark against quantize run: the benchmark passes prior_target_coords, a harmonic prior around the theory minimum in Cartesian mode. quantize run uses the real HF surface and has no config key for a target. HNCO: 22.35 against 6.94 mA (N-H +40 against +8.8 mA), but its angle 1.28 against 2.91 deg (N-C-O 4.1 deg off). CH2ClF 13.16 against 13.94. Without HNCO, 9.05 against 9.15.
+  - Smaller: the benchmark's multireference x3 correction width (ozone, no engine equivalent) costs ozone 0.35 mA. The per-start Hessian refresh moves up to 0.25 mA. Starts, BOB, solver and iteration knobs, and the held table are inert.
+- Decision: put on the decision page as item 19 (which prior the benchmark and quantize run should share). It is the user's call: either direction moves published numbers or the shipped default.
+- Source: measured; the choice is gated for the user.
