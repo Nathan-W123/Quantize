@@ -202,6 +202,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
+- Q-189 (asked 22:57 UTC, deadline 23:12 UTC, wake-up trig_01CWr8yhSZBBwryemqtWNb6n): what's next. Options: 1 README note on which method the published rows describe, with quantize run's means at both levels (Recommended); 2 N8(b) distortion sigma floor; 3 N54 + N40 linear-molecule items.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
