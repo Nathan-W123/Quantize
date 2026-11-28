@@ -220,6 +220,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
+- Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
+- Q-193 (asked 23:55 UTC, deadline 00:10 UTC, wake-up trig_01MN9ejCEvbd5ABWXkC9xSyW): (a) N56 yes/no (gated); (b) next: 1 CH2ClF (N16) measure (Recommended), 2 ozone correction width in the engine, 3 N8(a).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
