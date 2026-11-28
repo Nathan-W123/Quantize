@@ -4,6 +4,8 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-11-28: "Whatever u lean on do it stop breaking the goatedbackendloop" -- act on my own leans for page items (the user's approval in advance), and never end a what's-next without a Recommended option and a deadline, so the loop keeps running.
 - Accuracy and efficiency are both hard goals; anything trading one for the other is flagged, not implemented · scope: all projects · stated 2026-11-11
 - Use AskUserQuestion for choices; keep the loop running until told to stop · scope: all projects · stated 2026-11-11
+- 2026-11-28: "Why do you keep stopping the loop" -- I had recommended "Done for now" at Q-185 and the deadline took it, ending the loop. Never mark "Done for now" Recommended, and never let a deadline end the loop; only the user ends it. When little is left, recommend the most useful real work (or a measurement) instead.
+
 ## Workflow lessons
 ### L-01 · Size multi-agent workflows to the machine
 - Observation: 7 parallel verifiers ran 2 at a time on a 4-CPU container; 3.6 h wall, user asked why.
@@ -147,3 +149,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-11-28 stated preference added (act on my leans; always a Recommended what's-next); L-10 outcome + (T-89).
 - 2026-11-28 L-10 outcome + (T-91).
 - 2026-11-28 L-17 (measure a refinement's reach before building) and L-18 (search summaries are leads) added. The stated preference to always give a Recommended option and a deadline held through Q-178..Q-185 (eight auto-picks; the loop never stalled); one default change (page item 18) stayed gated, as D-184 promised.
+- 2026-11-28 stated preference added: the loop ends only when the user says so; "Done for now" is never the Recommended option (correction after Q-185).
