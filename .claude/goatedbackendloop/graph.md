@@ -271,3 +271,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-103 --decided--> D-196 · 2026-11-28
 - T-103 --touched--> C:readme · 2026-11-28 (what the published rows measure)
 - T-103 --informs--> page item 19 (N53) · 2026-11-28
+- T-104 --decided--> D-197 · 2026-11-28
+- T-104 --touched--> C:quantum-prior · 2026-11-28 (measured only: real surface vs bowl on HNCO)
+- T-104 --informs--> page item 19 (N53) · 2026-11-28 (strengthens A)
+- T-104 --proposed--> N55 · 2026-11-28
+- N55 --about--> C:cli-config

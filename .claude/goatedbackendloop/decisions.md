@@ -1715,3 +1715,8 @@
 - Why: Q-189's recommended option; true under any item-19 option; the user asked for notes instead of the table rebuild.
 - Source: auto-picked, no answer in 15 min (Q-189, 23:12 UTC)
 
+### D-197 · T-104: HNCO's angle loss on the real surface is HF's H-N-C error leaking through the data, not a defect (2026-11-28)
+- Decision: no code change. The real-surface path does what its inputs say and its reported width covers the miss (0.66 sigma); the bowl's better angle is a Cartesian-linearisation artefact that costs N-H 37 mA. Added to page item 19 as evidence for option A. The misleading summary table is N55.
+- Why: measured (t104/), at HF and B3LYP.
+- Source: user picked Q-191 option 1 ('Yeah go 1'); the finding is measured.
+

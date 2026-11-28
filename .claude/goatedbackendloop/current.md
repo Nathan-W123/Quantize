@@ -182,9 +182,16 @@ Request: Find more validation molecules (published equilibrium structures + isot
 ## Task T-103 (D-196: README note on what the published rows measure) · done 23:13 UTC
 - README provenance note after the D-170 note: the benchmark's bowl (prior_target_coords) and ozone's x3 width; quantize run's means at both levels (RHF 10.52 / 0.78 against 8.91 / 0.96; B3LYP 4.55 / 0.60 against 4.60 / 0.61); HNCO at RHF; ozone and CH2ClF at B3LYP. Figures recomputed by script from t100/summary.json and t100/b3lyp/summary_b3.json. Docs only; page item 19 still open.
 - Dropped a clause I had drafted ('nothing else moves a row by more than 0.25 mA'): the HF solver knob moves HNCO 3.3 mA on its own (bench_solver 25.64 against 22.34), so it was not supported.
+## Task T-104 (D-197: why HNCO's angles get worse on the real surface at HF) · done 23:24 UTC (measured; no code change; page v32)
+- HNCO's four constants (B, C of HNCO and DNCO) pin two combinations of its five coordinates (weighted singular values 0.71 and 0.14 per mA/deg; then 0.014, 0.005, 0). Geometries with N-C-O anywhere from 170 to 179.5 deg fit them exactly (chi2 < 0.02; t104/diag.py).
+- Along those, HF/6-31G energy is lowest at N-C-O 178.5 deg: straightening N-C-O lets H-N-C open toward HF's 154 deg (reference 123.9). The joint fit lands at 176.7 (t104/manifold.py). With the other four coordinates held at the answer, HF alone would put N-C-O at 173.6 (t104/scan_sigma.py), so it is the coupling, not HF's own N-C-O preference.
+- The fit reports N-C-O 176.71 +- 6.20 deg 'prior-dominated' and H-N-C 124.11 +- 3.14: the 4.1 deg miss is 0.66 sigma. At B3LYP (theory H-N-C 125.0) quantize run gets N-C-O -0.24 deg, H-N-C -0.50.
+- The bowl's 1.37 deg is an artefact: its Wilson-B linearisation at the HF minimum reads quantize run's N-H (+32 mA from HF's) as -50 mA, and the bench answer's (+61 mA) as -24 mA (t104/bowl.py); hence the bench's N-H +37 mA against the reference.
+- Found on the way (N55): run_generic's 'Inferred geometry' table prints the spread between multistart starts under '+- std' (HNCO: 0.000002 A, 0.0012 deg) above the real posterior (0.019 A, 6.2 deg); and the summary says 'Verdict: strong geometry recovery', score 87.4.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
+- T-104: the first hypothesis I wrote (HF's own N-C-O preference) was wrong: HF alone puts it at 173.6 with the rest held. Scanning along the data's exact-fit set is what found the coupling. Measure the constrained direction, not the coordinate alone.
 - Q-190: the user asked whether my recommendations are mostly tests and benchmarks. They were: my last options came from the backlog's leftovers. Rank options by what moves the joint fit's accuracy on the shipped path, not by what is next in the backlog.
 - T-102: I wrote an assert that could never fail ('A or not B' where B was always false); the verifier caught it. Read each assert for a value that would fail it, not only the test against the old code.
 - T-101: page item 19 had paired the archived HNCO angle (1.28 deg) with the benchmark-at-HEAD bond (22.35 mA); bench at HEAD is 1.37 deg. Fixed on the page. Take every figure in one comparison from the same column.
@@ -206,7 +213,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
-- Q-191 (asked 23:19 UTC, deadline 23:35 UTC, wake-up trig_01KayBc5AfiA7jZrKetpYihf; replaces Q-190 after the user asked what I recommend): 1 diagnose HNCO's angle on the real surface (Recommended); 2 CH2ClF (N16) measure; 3 N8(a).
+- Q-192 (asked 23:25 UTC, deadline 23:40 UTC, wake-up trig_01FybvQsdsGsW6WxZeBWPcwJ): what's next. Options: 1 N55 honest run summary (Recommended); 2 CH2ClF (N16) measure; 3 ozone's correction width in the engine, measure.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
