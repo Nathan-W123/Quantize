@@ -455,6 +455,54 @@ def _posterior_rows(posterior: dict) -> list[dict]:
     return rows
 
 
+def _convergence_verdict(score: dict) -> str:
+    """The score's band, and which of its three parts pulled it down.
+
+    The data part compares the spectral RMS with the sigma_constants the score
+    is given, which in quantize run are the config's own, not the effective
+    sigma the fit weights by (backlog N56): the analytic water fixture's
+    residuals are 2718x the former and 0.025x the latter. So that part is
+    reported as what it is, a ratio to the stated sigma.
+    """
+    reasons = []
+    if float(score.get("stability_score", 1.0)) < 0.5:
+        reasons.append("the starts disagree")
+    if float(score.get("spectral_agreement_score", 1.0)) < 0.5:
+        reasons.append(f"the spectral RMS is {float(score.get('sigma_ratio', float('nan'))):.3g}x "
+                       f"the constants' stated sigma")
+    if float(score.get("quantum_quality_score", 1.0)) < 0.5:
+        reasons.append("the directions the data leave free are not converged")
+    s = float(score.get("score", 0.0))
+    band = "settled" if s >= 80.0 else ("partly settled" if s >= 60.0 else "not settled")
+    if not reasons:
+        return f"{band}: the starts agree and the residuals are within the stated sigma"
+    return f"{band}: " + "; ".join(reasons)
+
+
+def _prior_set_summary(best: dict) -> str | None:
+    """One line naming the coordinates the theory prior set rather than the
+    data ('prior-dominated' in the fit's own posterior), with their widths.
+
+    None when the run has no internal-coordinate posterior. Coordinates the
+    point group fixes, or that are undefined at the geometry, are not counted.
+    """
+    posterior = best.get("posterior")
+    if not posterior or "error" in posterior or not posterior.get("names"):
+        return None
+    rows = [r for r in _posterior_rows(posterior)
+            if r["prior_dominance"] not in ("fixed by symmetry", "undefined at this geometry")]
+    if not rows:
+        return None
+    prior = [r for r in rows if r["prior_dominance"] == "prior-dominated"]
+    if not prior:
+        return "nothing: every coordinate below has support from the data"
+    fmt = lambda r: (f"{r['name']} ± {r['std_err']:.4f} {r['value_unit']}" if r["value_unit"] == "Å"  # noqa: E731
+                     else f"{r['name']} ± {r['std_err']:.2f} {r['value_unit']}")
+    # A near-linear angle is listed with its bends, so these are rows of the
+    # summary below, not a count of independent coordinates.
+    return ", ".join(fmt(r) for r in prior) + " (prior-dominated rows below)"
+
+
 def _print_internal_uncertainty_summary(best: dict, cfg: dict, elems: list[str]):
     """Print internal-coordinate uncertainty and variance table to CLI.
 
@@ -2473,23 +2521,31 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     dist_items = [(k, v) for k, v in best_metrics.items() if k.startswith("r(")]
     ang_items  = [(k, v) for k, v in best_metrics.items() if k.startswith("ang(")]
 
+    # The second column is how far the starts' answers spread, which says
+    # whether the fit is settled, not how well the value is known: HNCO at
+    # HF/6-31G spread 0.0012 deg in N-C-O across three starts while its
+    # posterior gives 6.2 deg, set by the theory prior (T-104). It used to be
+    # headed "± std", which read as the uncertainty.
     if dist_items:
-        print(f"  {'Bond':<26}  {'Best [Å]':>10}  {'± std':>10}")
-        print("  " + "-" * 50)
+        print(f"  {'Bond':<26}  {'Best [Å]':>10}  {'start spread':>12}")
+        print("  " + "-" * 52)
         for k, v in dist_items:
             vals = all_metric_arrays.get(k, [v])
             std = float(np.std(vals)) if len(vals) > 1 else float("nan")
             std_str = f"{std:.6f}" if not np.isnan(std) else "   n/a  "
-            print(f"  {k:<26}  {v:>10.6f}  {std_str:>10}")
+            print(f"  {k:<26}  {v:>10.6f}  {std_str:>12}")
 
     if ang_items:
-        print(f"\n  {'Angle':<30}  {'Best [°]':>8}  {'± std':>8}")
-        print("  " + "-" * 50)
+        print(f"\n  {'Angle':<30}  {'Best [°]':>8}  {'start spread':>12}")
+        print("  " + "-" * 52)
         for k, v in ang_items:
             vals = all_metric_arrays.get(k, [v])
             std = float(np.std(vals)) if len(vals) > 1 else float("nan")
             std_str = f"{std:.4f}" if not np.isnan(std) else " n/a "
-            print(f"  {k:<30}  {v:>8.4f}  {std_str:>8}")
+            print(f"  {k:<30}  {v:>8.4f}  {std_str:>12}")
+    if dist_items or ang_items:
+        print(f"  start spread: the standard deviation across the {len(results)} start(s), how well "
+              f"they agree; how well each value is known is the uncertainty summary below.")
 
     print("=" * w)
     print(f"  Spectral RMS (MHz)   : {best['freq_rms']:.6f}")
@@ -2497,18 +2553,21 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     if energy is not None and energy != 0.0:
         print(f"  Energy at last QM pt : {energy:.10f} Eh")
     score = underconstrained_success_score(results, best, isotopologues)
-    print(f"  Success score (0-100): {score['score']:.1f}")
+    # The score is half agreement between starts, a third reproduction of the
+    # data and the rest null-space convergence (underconstrained_success_score):
+    # how settled the fit is. It does not look at what the data determine, so
+    # HNCO, with two of its five coordinates pinned, scored 87.4 and was called
+    # a "strong geometry recovery" (T-104). The verdict now names what pulled
+    # the score down, and a separate line names what the prior set.
+    print(f"  Convergence score    : {score['score']:.1f} / 100")
     print(
         f"  Spectral obs / DOF   : {score['constrained_rank']}/{score['internal_dof']} "
         f"({100.0 * score['rank_fraction']:.1f}% constrained)"
     )
-    if score["score"] >= 80.0:
-        verdict = "strong geometry recovery"
-    elif score["score"] >= 60.0:
-        verdict = "useful recovery — add isotopologues for tighter constraint"
-    else:
-        verdict = "geometry regularized by quantum prior; low spectral confidence"
-    print(f"  Verdict              : {verdict}")
+    print(f"  Verdict              : {_convergence_verdict(score)}")
+    _prior_line = _prior_set_summary(best)
+    if _prior_line:
+        print(f"  Set by the prior     : {_prior_line}")
     print("=" * w)
 
     # ── Acceptance rate ───────────────────────────────────────────────────────

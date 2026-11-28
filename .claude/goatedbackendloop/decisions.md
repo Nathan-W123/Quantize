@@ -1720,3 +1720,7 @@
 - Why: measured (t104/), at HF and B3LYP.
 - Source: user picked Q-191 option 1 ('Yeah go 1'); the finding is measured.
 
+### D-198 · Q-192: N55, an honest run summary (2026-11-28)
+- Decision: T-105 = relabel the start spread, rename the score to Convergence score, a verdict that names what pulled the score down, and a line naming the prior-dominated coordinates. Output text only. The score's sigma (N56) is not changed: it moves the score and changes what an existing test checks, so it goes to the user.
+- Source: user ('Go' to Q-192, option 1).
+

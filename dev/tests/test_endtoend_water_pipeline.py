@@ -320,9 +320,14 @@ def test_run_reports_low_confidence_for_a_single_isotopologue(tmp_path):
     """One isotopologue cannot pin water's structure, and the run should say so
     rather than presenting the numbers as settled.
 
-    "Says so" is the report's own verdict band: below 60 it prints "geometry
-    regularized by quantum prior; low spectral confidence". Measured 52.0
-    (43.0 before the config's stated prior widths were honoured).
+    "Says so" is the report's own verdict band: below 60 it prints "not
+    settled". Measured 58.5 at 2026-11-28 (52.0 earlier, 43.0 before the
+    config's stated prior widths were honoured). NOTE (backlog N56, open for
+    the user): the score is under 60 only because its data term compares the
+    residuals with the config's bare sigma (3246x); against the sigma the fit
+    weights by (0.030x) it would be 89.8, and the posterior gives every
+    coordinate data support. So this check does not yet test what its name
+    says; it is kept as it is until that is decided.
     """
     result = _run(tmp_path, True, True)
     score = float((result.get("score") or {}).get("score", 100.0))

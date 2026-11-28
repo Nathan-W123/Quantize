@@ -276,3 +276,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-104 --informs--> page item 19 (N53) · 2026-11-28 (strengthens A)
 - T-104 --proposed--> N55 · 2026-11-28
 - N55 --about--> C:cli-config
+- T-105 --decided--> D-198 · 2026-11-28
+- T-105 --touched--> C:cli-config · 2026-11-28 (run summary wording; prior line)
+- T-105 --closed--> N55 · 2026-11-28
+- T-105 --proposed--> N56 · 2026-11-28 (user's call)

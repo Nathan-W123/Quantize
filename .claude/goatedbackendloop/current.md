@@ -188,6 +188,11 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The fit reports N-C-O 176.71 +- 6.20 deg 'prior-dominated' and H-N-C 124.11 +- 3.14: the 4.1 deg miss is 0.66 sigma. At B3LYP (theory H-N-C 125.0) quantize run gets N-C-O -0.24 deg, H-N-C -0.50.
 - The bowl's 1.37 deg is an artefact: its Wilson-B linearisation at the HF minimum reads quantize run's N-H (+32 mA from HF's) as -50 mA, and the bench answer's (+61 mA) as -24 mA (t104/bowl.py); hence the bench's N-H +37 mA against the reference.
 - Found on the way (N55): run_generic's 'Inferred geometry' table prints the spread between multistart starts under '+- std' (HNCO: 0.000002 A, 0.0012 deg) above the real posterior (0.019 A, 6.2 deg); and the summary says 'Verdict: strong geometry recovery', score 87.4.
+## Task T-105 (D-198: N55, quantize run's summary says what it knows) · built, verifying
+- Brief: output text only, no number moves. 'Inferred geometry' column '+- std' -> 'start spread' with a footnote pointing to the posterior; 'Success score' -> 'Convergence score' (CLI, report.md, report.html); the verdict names the band and which of the score's three parts is below 0.5 (_convergence_verdict); a new 'Set by the prior' line lists the posterior's prior-dominated rows with widths (_prior_set_summary).
+- HNCO HF/6-31G through the new summary (t104/qrun_check.log): same answer (6.9360 mA), verdict 'settled: the starts agree and the residuals are within the stated sigma', prior line 'angle 1-3-4 +- 6.20 deg, bend 1-3-4 (wider) +- 6.20 deg'.
+- Found (N56, the user's call): the score's data part divides the spectral RMS by the config's bare sigma_constants, not the effective sigma the fit weights by. Analytic water e2e: ratio 2718 -> score 55.4; with the effective sigma 0.025 -> 86.8. One-isotopologue water: 58.5 -> 89.8, and its posterior gives every coordinate data support, so test_run_reports_low_confidence_for_a_single_isotopologue passes only because of the bare sigma (docstring now says so; the check is unchanged). t105/score_sigma.py.
+- New dev/tests/test_run_summary_honesty.py (5 tests); the old code prints '+- std', 'Success score' and the old verdict on the analytic run. Full CI and an independent verify running.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -213,7 +218,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
-- Q-192 (asked 23:25 UTC, deadline 23:40 UTC, wake-up trig_01FybvQsdsGsW6WxZeBWPcwJ): what's next. Options: 1 N55 honest run summary (Recommended); 2 CH2ClF (N16) measure; 3 ozone's correction width in the engine, measure.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
