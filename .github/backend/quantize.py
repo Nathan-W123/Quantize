@@ -1934,7 +1934,8 @@ class MolecularOptimizer:
 
             # The anharmonic (cubic) term is the dominant contribution to alpha and
             # carries the opposite sign to the harmonic one, so omitting it biases
-            # B_e systematically. It costs 6N extra Hessians, hence opt-in.
+            # B_e systematically. It costs 2(3N-6) extra Hessians along the normal
+            # modes (the default) or 6N Cartesian ones, hence opt-in.
             hessian_fn = None
             if self._anharmonic_from_hessian:
                 if self._backend is None:
@@ -1943,11 +1944,13 @@ class MolecularOptimizer:
                         "falling back to harmonic+Coriolis alpha only."
                     )
                 else:
-                    n_hess = 6 * len(self.elems)
-                    print(
-                        f"  [anharmonic] Building Cartesian cubic force field "
-                        f"({n_hess} Hessian evaluations)..."
-                    )
+                    if self._cubic_scheme == "normal_mode":
+                        n_vib = 3 * len(self.elems) - 6
+                        print(f"  [anharmonic] Building the cubic force field along the normal "
+                              f"modes (about {2 * max(n_vib, 1)} Hessian evaluations)...")
+                    else:
+                        print(f"  [anharmonic] Building Cartesian cubic force field "
+                              f"({6 * len(self.elems)} Hessian evaluations)...")
 
                     def hessian_fn(coords_ang):
                         return self._backend.run_hessian(coords_ang).hessian_bohr
@@ -1969,7 +1972,10 @@ class MolecularOptimizer:
                 torsion_replacement=self._torsion_replacement,
             )
         for status in dict.fromkeys(_res_info.get("anharmonic_statuses", [])):
-            if status not in ("cubic_fd", "not_requested"):
+            # cubic_nm is the normal-mode route's success, as cubic_fd is the
+            # Cartesian one's; after D-191 every default run printed it as a
+            # warning.
+            if status not in ("cubic_fd", "cubic_nm", "not_requested"):
                 print(f"  [anharmonic] WARNING: {status}")
 
         # A component whose cubic term exceeds its harmonic one has a diverging

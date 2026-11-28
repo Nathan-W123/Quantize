@@ -164,7 +164,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The theory minima of 5 linear molecules land <= 7.3e-5 A off axis from jittered starts, so held corrections never reach the step. Exposure is left only under the opt-out and for quasi-linear minima.
 ## Task T-98 (D-189: N46, the rigid-projector drift in alpha_q) · done 09:29 UTC (measured; no build)
 - Projecting at the Hessian's geometry: water identical (4.6e-12 A); H2CO moves 2.9e-5 A with 2.6x the weight evaluations. Left as is.
-## Task T-99 (D-191: page item 18, normal_mode default) · built aecebb3; full CI 1981 + 63 passed; page v29; independent check running (t99v/)
+## Task T-99 (D-191: page item 18, normal_mode default) · done (aecebb3 + review fixes; full CI 1982 + 63 passed; page v29)
 - One-line runner default change with a comment. The analytic fixture pins cartesian, with the reason in its own comment. New dev/tests/test_cubic_scheme_default.py (3 tests) fails on the old code. README note added.
 ## Task T-100 (Q-186 b: does quantize run reproduce the published benchmark rows?) · measuring (agent, scratchpad t100/; measure only)
 ## Progress

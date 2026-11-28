@@ -1678,3 +1678,10 @@
 - Why: the user said "Go" to Q-186, where item 18's Recommended option was yes. T-93: 4 of 6 cases much better, 2 slightly worse within their widths, 35-45% faster. T-94: normal_mode's sigmas are about right at HF, cartesian's 3-10x too wide.
 - Source: stated by user ("Go" to the Recommended options of Q-186)
 - Not moved: published benchmark rows, since the benchmark builds its own tables with normal_mode.
+- Independent check (t99v/), after aecebb3: every config entry point gets normal_mode, and explicit cartesian reproduces the old default bit for bit; no crash on linear molecules, harmonic-only runs or a free rotor. Fixed after it:
+  - A false "[anharmonic] WARNING: cubic_nm" printed on every default run.
+  - A log line that announced the Cartesian cubic.
+  - cubic_scheme: null meant cartesian, and typos ("normal-mode", "nm") ran cartesian silently. Now null means the default and bad values are a ConfigError.
+  - Documented: under normal_mode harmonic_sigma_fraction has no effect with the cubic on, and nonconvergent_policy flags FD error > term or ratio > 20. The README now gives the water trade (0.46/0.11 -> 0.85/0.29, inside the new widths), the 2(3N-6) cost, and that the D-182 figures are cartesian-era.
+  - The first new test now also checks the runner default (it passed on the old code). Two end-to-end tests' docstrings say they run the fixture's cartesian, and the two scripts that load the fixture say so too.
+  Left (N52): isotopologue order moves alpha 0.2% under normal_mode (the first species supplies the modes); with no masses the 6N cubic is still computed and unused. Several bootstrap and CLI test scenarios (prior share < 0.9, Hessian age > 0.1 mA, ridge narrowing) do not arise under the default.

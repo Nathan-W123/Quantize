@@ -47,10 +47,32 @@ def _default(fn, name):
     return inspect.signature(fn).parameters[name].default
 
 
-def test_the_three_defaults_agree():
-    """The drift that hid for three weeks: one default per layer."""
+def test_the_three_defaults_agree(tmp_path):
+    """The drift that hid for three weeks: one default per layer, the
+    runner's included (it was the one that drifted)."""
     assert _default(build_correction_table_from_hessian, "cubic_scheme") == "normal_mode"
     assert _default(MolecularOptimizer.__init__, "cubic_scheme") == "normal_mode"
+    with contextlib.redirect_stdout(io.StringIO()):
+        kw = build_run_inputs(_cfg(tmp_path), verbose=False)["optimizer_kwargs"]
+    assert kw["cubic_scheme"] == _default(MolecularOptimizer.__init__, "cubic_scheme")
+
+
+def test_the_key_is_validated_and_null_means_the_default(tmp_path):
+    """"normal-mode", "nm" and null used to validate and run the Cartesian
+    route silently, while an absent key ran normal_mode."""
+    import pytest
+    from runner.usability import ConfigError
+    for bad in ("normal-mode", "nm", "cart", 3):
+        cfg = _cfg(tmp_path, cubic_scheme=bad)
+        with pytest.raises(ConfigError, match="cubic_scheme"):
+            validate_config(cfg)
+    for ok, want in ((None, "normal_mode"), ("NORMAL_MODE", "normal_mode"),
+                     (" cartesian ", "cartesian")):
+        cfg = _cfg(tmp_path, cubic_scheme=ok)
+        validate_config(cfg)
+        with contextlib.redirect_stdout(io.StringIO()):
+            kw = build_run_inputs(cfg, verbose=False)["optimizer_kwargs"]
+        assert kw["cubic_scheme"] == want, ok
 
 
 def test_a_config_without_the_key_gets_normal_mode(tmp_path):
@@ -71,8 +93,11 @@ def test_the_default_run_builds_normal_mode_corrections(tmp_path):
     cfg = _cfg(tmp_path)
     validate_config(cfg)
     prepare_run_directory(cfg, CONFIG)
-    with contextlib.redirect_stdout(io.StringIO()):
+    with contextlib.redirect_stdout(io.StringIO()) as out:
         res = run_generic_main(cfg, refresh_hessian=False)
+    # cubic_nm is the route's success; it was printed as a warning.
+    assert "WARNING: cubic_nm" not in out.getvalue()
+    assert "normal modes" in out.getvalue() or "corrections at the correction level" in out.getvalue()
     best = res["best"]
     snap = best["spectral_isotopologues_snapshot"][0]
     sig = np.asarray(snap["sigma_constants"], dtype=float)

@@ -58,6 +58,10 @@ rovibrational_corrections:
   mode: user_only
 
   # Vibrational correction from the Cartesian Hessian: Delta_vib = 0.5 * sum_r alpha_r.
+  # harmonic_sigma_fraction sets the correction's sigma without the cubic term,
+  # and on the cartesian cubic route; on the default normal_mode route with the
+  # cubic term on, the sigma is a calibrated 15% of the summed term sizes plus
+  # the cubic's own finite-difference noise, and this key has no effect.
   harmonic_from_hessian: true
   harmonic_sigma_fraction: 0.02
 
@@ -66,15 +70,19 @@ rovibrational_corrections:
   # it off biases B_e systematically -- for CO the harmonic term alone gives
   # alpha with the wrong sign entirely.
   #
-  # Costs 6N extra Hessian evaluations (18 for water). Turn it off for a quick
-  # run; when off, the reported alpha uncertainty is widened to 100% to reflect
-  # the omitted term.
+  # Sampled along the normal modes by default (cubic_scheme: normal_mode, as
+  # every benchmark): 2(3N-6) extra Hessian evaluations, 6 for water. The
+  # older cartesian route costs 6N (18) and carries each correction at the
+  # full size of its cubic term. Turn the cubic term off for a quick run; when
+  # off, the reported alpha uncertainty is widened to reflect the omitted term.
   anharmonic_from_hessian: true
   anharmonic_fd_delta_ang: 0.01
 
-  # What to do with a component whose cubic term exceeds its harmonic one, i.e.
-  # whose perturbation series is not converging and whose correction therefore
-  # cannot be trusted at any stated uncertainty.
+  # What to do with a component whose perturbation series is not converging,
+  # so that its correction cannot be trusted at any stated uncertainty. On the
+  # cartesian route that means its cubic term exceeds its harmonic one; on
+  # the normal_mode route, that the cubic term's finite-difference error
+  # exceeds the term itself, or the cubic/harmonic ratio exceeds 20.
   #   warn    keep it, annotate the notes, print a warning (default)
   #   inflate also scale its sigma by the divergence ratio -- only bites when the
   #           spectral block is over-determined

@@ -2033,7 +2033,7 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # its new widths); 35-45% faster. cartesian's sigmas are 3-10x too wide
     # against equilibrium references, normal_mode's about right (T-94).
     harmonic_scheme = str(_rc_block.get("harmonic_scheme", "watson")).strip().lower()
-    cubic_scheme = str(_rc_block.get("cubic_scheme", "normal_mode")).strip().lower()
+    cubic_scheme = str(_rc_block.get("cubic_scheme") or "normal_mode").strip().lower()
     freq_scale = _rc_block.get("freq_scale", 1.0)
     lam_freq_cm = float(_rc_block.get("lam_freq_cm", 0.0))
     harmonic_cd_from_hessian = bool(_rc_block.get("harmonic_cd_from_hessian", False))

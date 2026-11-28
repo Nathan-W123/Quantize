@@ -45,6 +45,9 @@ from runner.run_generic import main as run_generic_main  # noqa: E402
 from runner.usability import prepare_run_directory, validate_config  # noqa: E402
 from theory_vs_experiment_vs_hybrid import R_E, THETA_E, structure  # noqa: E402
 
+# The analytic fixture pins cubic_scheme: cartesian (its cubic field has the
+# wrong-sign alpha_B), so these CLI-path fits run the non-default scheme;
+# see the fixture and D-191.
 _CONFIG = _ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml"
 
 # Reference points for this test case, from theory_vs_experiment_vs_hybrid.py

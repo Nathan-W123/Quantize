@@ -305,7 +305,8 @@ The anharmonic term is **not** a small refinement — it is usually the largest 
 the three and carries the opposite sign to the harmonic term. For CO the
 harmonic term alone gives $\alpha = -0.0103\ \mathrm{cm^{-1}}$ against an observed
 $+0.0175$; adding the cubic term reproduces the Dunham/Pekeris value to 0.1%.
-It costs $6N$ extra Hessian evaluations, so it is opt-in; when it is off, the
+It costs $2(3N-6)$ extra Hessian evaluations along the normal modes (the
+default; $6N$ on the `cartesian` route), so it is opt-in; when it is off, the
 reported $\alpha$ uncertainty is widened to 100%.
 
 **The corrections are built once, at the level's own minimum, and held.** By
@@ -327,9 +328,17 @@ as every benchmark does; `cartesian`, the older route, carries each correction
 with an uncertainty equal to its whole anharmonic term, 3–10× wider than its
 error against equilibrium references, so the spectra barely count. Until
 D-191 `quantize run` defaulted to `cartesian` while the engine and the
-benchmarks used `normal_mode`; through `quantize run` the switch moved
-formaldehyde (HF/6-31G) from 6.04 to 0.55 mÅ RMS and SO$_2$ from 0.70 to 0.40,
-35–45% faster.
+benchmarks used `normal_mode`. Through `quantize run` (HF/6-31G, three
+starts, bond RMS / angle RMS against the reference) the switch moved
+formaldehyde from 6.04 mÅ / 0.53° to 0.55 / 0.06 and SO$_2$ from 0.70 / 0.12
+to 0.40 / 0.11, but water (H$_2$O + D$_2$O, calibrated width) from 0.46 / 0.11
+to 0.85 / 0.29: still inside its new widths (1.95 mÅ, 0.39°), which are 3–4×
+narrower than `cartesian`'s. Runs are 35–45% faster. Under `normal_mode` with
+the cubic term on, `harmonic_sigma_fraction` has no effect (the sigma is a
+calibrated 15% of the summed term sizes plus the cubic's own noise), and
+`nonconvergent_policy` acts on components whose cubic finite-difference error
+exceeds the term, or whose cubic/harmonic ratio exceeds 20. The D-182 figures
+above were measured under `cartesian`.
 
 **The corrections' level can differ from the fit's.** `correction_method` /
 `correction_basis` in `rovibrational_corrections` (with

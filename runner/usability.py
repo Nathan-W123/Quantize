@@ -878,6 +878,16 @@ def _validate_rovibrational_corrections_block(cfg: dict[str, Any]) -> None:
             "Hessian-derived alpha, which is only computed in that mode."
         )
 
+    # The cubic term's sampling route. Anything else used to validate and run
+    # the Cartesian route silently ("normal-mode", "nm", null), while an
+    # absent key runs normal_mode (D-191).
+    cubic = rc.get("cubic_scheme")
+    if cubic is not None and str(cubic).strip().lower() not in ("normal_mode", "cartesian"):
+        raise ConfigError(
+            "'rovibrational_corrections.cubic_scheme' must be 'normal_mode' (the default) or "
+            f"'cartesian'; got {cubic!r}."
+        )
+
     policy = rc.get("nonconvergent_policy")
     if policy is not None:
         valid_policies = {"warn", "inflate", "drop"}

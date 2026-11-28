@@ -52,6 +52,9 @@ from runner.usability import prepare_run_directory, validate_config  # noqa: E40
 
 # Accepted equilibrium structure (Csaszar et al.; Benedict et al.)
 R_E, THETA_E = 0.95784, 104.508
+# The analytic fixture pins cubic_scheme: cartesian (its cubic field has the
+# wrong-sign alpha_B), so these CLI-path fits run the non-default scheme;
+# see the fixture and D-191.
 _CONFIG = _ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml"
 
 

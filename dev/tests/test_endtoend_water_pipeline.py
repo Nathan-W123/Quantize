@@ -92,6 +92,11 @@ def test_full_chain_improves_the_bond_length_end_to_end(tmp_path):
     B_e should pull the corrected targets, and the recovered bond length,
     toward the equilibrium structure.
 
+    This runs the fixture's cubic_scheme: cartesian, not the default
+    normal_mode (D-191): this surface's cubic field has the wrong-sign
+    alpha_B, which normal_mode's honest sigmas let pull (bond 0.39x the raw
+    error against 0.12x here). test_cubic_scheme_default.py runs the default.
+
     The corrections are built once at the surface's own minimum and held
     (D-182): measured 2026-11-28, bond 2.99 mA from r_e raw, 0.37 mA with the
     full chain (0.12x); A's target 10457 MHz from B_e(r_e) against B_0's
@@ -185,7 +190,11 @@ def test_hybrid_beats_both_theory_and_experiment_alone(tmp_path):
 
 
 def test_calibrated_quantum_prior_improves_the_weakly_determined_angle(tmp_path):
-    """The split objective gives the data unconditional authority over every
+    """(Runs the fixture's cubic_scheme: cartesian; under the default
+    normal_mode this surface's wrong-sign alpha_B pulls the angle to 0.70x
+    theory's error, D-191, so the angle is not tested on the default path.)
+
+    The split objective gives the data unconditional authority over every
     direction above a *relative* rank cutoff, including ones it barely resolves.
     Water's bond angle is such a direction, and it comes out worse than either
     theory or experiment alone. The joint objective with a calibrated prior
