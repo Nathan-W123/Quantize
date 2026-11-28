@@ -1694,3 +1694,8 @@
   - Smaller: the benchmark's multireference x3 correction width (ozone, no engine equivalent) costs ozone 0.35 mA. The per-start Hessian refresh moves up to 0.25 mA. Starts, BOB, solver and iteration knobs, and the held table are inert.
 - Decision: put on the decision page as item 19 (which prior the benchmark and quantize run should share). It is the user's call: either direction moves published numbers or the shipped default.
 - Source: measured; the choice is gated for the user.
+
+### D-193 · Q-187: page item 19 left for the user; next is the B3LYP repeat of T-100 (2026-11-28)
+- Decision: T-101 = the T-100 comparison at B3LYP/6-31G(d), measuring only: the published rows, the benchmark at HEAD, quantize run, a knob-by-knob attribution, and angle means at both levels. It goes to the same agent with the cached B3LYP Hessians. Page item 19 then gets the B3LYP rows and my lean.
+- Why: Q-187's recommended option; item 19 is gated.
+- Source: auto-picked, no answer in 15 min (Q-187, 21:07 UTC)
