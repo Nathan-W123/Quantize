@@ -1710,3 +1710,8 @@
 - Why: the user picked option 2. The rule on masses costs nothing, and every benchmark molecule and shipped config lists the lightest first, so no published number or default moves.
 - Source: user (Q-188 answer '2'); the lightest-mass rule is my choice (assumption: no accuracy reason prefers another isotopologue; the error is finite-difference truncation along the reference modes).
 
+### D-196 · Q-189: README note on what the published benchmark rows measure (2026-11-28)
+- Decision: T-103 = a README provenance note: the rows come from the benchmark's harness (harmonic bowl around the theory minimum, ozone's x3 multireference width); quantize run's measured means at both levels beside them. No published number changes; page item 19 stays the user's.
+- Why: Q-189's recommended option; true under any item-19 option; the user asked for notes instead of the table rebuild.
+- Source: auto-picked, no answer in 15 min (Q-189, 23:12 UTC)
+

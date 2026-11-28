@@ -268,3 +268,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-102 --closed--> N52 · 2026-11-28
 - T-102 --proposed--> N54 · 2026-11-28
 - T-102 --strengthened--> L-10 · 2026-11-28
+- T-103 --decided--> D-196 · 2026-11-28
+- T-103 --touched--> C:readme · 2026-11-28 (what the published rows measure)
+- T-103 --informs--> page item 19 (N53) · 2026-11-28

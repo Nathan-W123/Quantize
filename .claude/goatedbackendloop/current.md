@@ -179,6 +179,9 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Measured: old vs new on analytic water, lightest first, both schemes: bit-identical. New dev/tests/test_cubic_reference_isotopologue.py, 7 tests: pass on the change; 6 fail on the old code for the stated reasons (alpha_A -8297.9 against -8315; cubic_fd against cubic_nm; 18 Hessians against 0). 133 related tests pass. Full CI on eea19d2: 1989 + 63 passed. Independent verify running.
 - Independent verify (scratchpad t102v/): C1 permutation-invariance, C2 bit-identical lightest-first (analytic water x16 settings; HF/6-31G HC-CF, HCOF, water, CO2; an end-to-end MolecularOptimizer fit), C4 linear branch and C5 no other first-isotopologue cubic assumption all held. Found and fixed: a one-shot iterator was used up choosing the reference (regression, empty table after 6 Hessians); masses: None crashed the table loop (pre-existing); one test assert could never fail and the reorder test compared only alpha and sigma. 11 tests now: 10 fail on the old code, the cartesian guard passes on both.
 - Not done, by choice: N52's third part (bootstrap/CLI scenarios that arise only under the fixture's pinned cartesian). Those tests exercise bootstrap and CLI logic; the scheme is only how the fixture triggers them, and the default path has its own tests (test_cubic_scheme_default).
+## Task T-103 (D-196: README note on what the published rows measure) · done 23:13 UTC
+- README provenance note after the D-170 note: the benchmark's bowl (prior_target_coords) and ozone's x3 width; quantize run's means at both levels (RHF 10.52 / 0.78 against 8.91 / 0.96; B3LYP 4.55 / 0.60 against 4.60 / 0.61); HNCO at RHF; ozone and CH2ClF at B3LYP. Figures recomputed by script from t100/summary.json and t100/b3lyp/summary_b3.json. Docs only; page item 19 still open.
+- Dropped a clause I had drafted ('nothing else moves a row by more than 0.25 mA'): the HF solver knob moves HNCO 3.3 mA on its own (bench_solver 25.64 against 22.34), so it was not supported.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -202,7 +205,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
-- Q-189 (asked 22:57 UTC, deadline 23:12 UTC, wake-up trig_01CWr8yhSZBBwryemqtWNb6n): what's next. Options: 1 README note on which method the published rows describe, with quantize run's means at both levels (Recommended); 2 N8(b) distortion sigma floor; 3 N54 + N40 linear-molecule items.
+- Q-190 (asked 23:14 UTC, deadline 23:30 UTC, wake-up trig_01Wsug4f4mKD9TCyjJxhEcHy): what's next. Options: 1 N8(a) measure the distortion model's error per key (Recommended); 2 N40(b) + N54 linear-molecule items; 3 N7 split fits' fixed point.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

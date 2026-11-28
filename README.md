@@ -180,6 +180,23 @@ three on all four at B3LYP; at RHF mixed estimation is ahead on three.
 > Reported widths widen; the worst validation error in reported widths goes
 > 5.9 → 4.6 at RHF and 2.2 → 1.9 at B3LYP.
 >
+> *What these rows measure, and what `quantize run` gives* (2026-11-28,
+> decisions D-192 and D-194; which one the rows should describe is decision
+> page item 19, still open). The benchmark holds each fit to theory with a
+> quadratic bowl around the theory minimum (`prior_target_coords`, Cartesian
+> coordinates), and widens ozone's correction uncertainty ×3 for its
+> multireference character. `quantize run` fits on the real theory energy
+> surface and has neither. Measured at 1c74dad on the nine molecules (base
+> configuration, scratch rows), mean bond RMS / angle RMS, the benchmark
+> against `quantize run`: RHF 10.52 mÅ / 0.78° against 8.91 / 0.96; B3LYP
+> 4.55 / 0.60 against 4.60 / 0.61. At RHF almost all of the gap is isocyanic
+> acid, whose bonds come out far closer on the real surface (22.35 against
+> 6.94 mÅ) and whose angles come out worse (1.37° against 2.91°); without it
+> the bond means are 9.05 against 9.15. At B3LYP only two molecules differ by
+> more than 0.1 mÅ: ozone 1.09 against 1.48 (the ×3 width) and
+> chlorofluoromethane 10.44 against 10.79 (the bowl). Each gap was traced to
+> its cause by switching one setting at a time.
+>
 > Not run: the `elec` and `all` configurations (they need `pyscf.prop`, not
 > installed here), and at B3LYP the `torsion` and `offsets+torsion` rows of
 > fluoroethane and acetyl fluoride (a single scan outlasts the 2-hour job
