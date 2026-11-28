@@ -7,6 +7,8 @@ depends on which isotopologue that is. It was the first in the list: swapping
 H2O and D2O moved water's alpha_A from -8315 to -8330 MHz, a first entry
 without masses sent the whole table to the Cartesian scheme, and with no
 masses at all the 6N-Hessian Cartesian cubic was computed and then unused.
+The linear-molecule branch now also reads the lightest isotopologue's masses;
+at its default coefficient (0.0) it moves no number, so it is not tested here.
 """
 from __future__ import annotations
 
@@ -53,38 +55,63 @@ def _values(table):
             for name, comps in table.items()}
 
 
+def _text(table):
+    return {name: {c: (e["notes"], e["method"], e["source"]) for c, e in comps.items()}
+            for name, comps in table.items()}
+
+
+def _assert_same(a, b):
+    assert _text(a) == _text(b)
+    va, vb = _values(a), _values(b)
+    for name in va:
+        for comp in va[name]:
+            assert vb[name][comp] == pytest.approx(va[name][comp], rel=1e-12, abs=1e-9), (name, comp)
+
+
 def test_reordering_the_isotopologues_leaves_every_correction_unchanged(surface):
     forward, info_f = _build(surface, [H2O, D2O, HDO])
     backward, info_b = _build(surface, [HDO, D2O, H2O])
-    assert info_f["cubic_reference"] == info_b["cubic_reference"] == "H2O"
+    _assert_same(forward, backward)
+    assert sorted(info_f["anharmonic_statuses"]) == sorted(info_b["anharmonic_statuses"])
     assert set(info_f["anharmonic_statuses"]) == {"cubic_nm"}
-    f, b = _values(forward), _values(backward)
-    assert f.keys() == b.keys()
-    for name in f:
-        for comp in f[name]:
-            assert b[name][comp] == pytest.approx(f[name][comp], rel=1e-12, abs=1e-9), (name, comp)
+    assert info_f["cubic_reference"] == info_b["cubic_reference"] == "H2O"
+
+
+def test_equal_total_masses_are_ordered_by_the_mass_list(surface):
+    dho = {"name": "DHO", "masses": [M_O, M_D, M_H]}
+    a, info_a = _build(surface, [HDO, dho, D2O])
+    b, info_b = _build(surface, [D2O, dho, HDO])
+    _assert_same(a, b)
+    assert info_a["cubic_reference"] == info_b["cubic_reference"] == "HDO"
+
+
+def test_a_one_shot_iterator_is_not_used_up(surface):
+    table, _ = _build(surface, (iso for iso in [H2O, D2O]))
+    assert set(table) == {"H2O", "D2O"}
 
 
 def test_a_first_entry_without_masses_keeps_the_normal_mode_scheme(surface):
     d2o_array = {"name": "D2O", "masses": np.array(D2O["masses"])}
-    for first in ({"name": "nomass"}, {"name": "empty", "masses": []}):
+    for first in ({"name": "nomass"}, {"name": "empty", "masses": []},
+                  {"name": "none", "masses": None}, {"name": "arr", "masses": np.array([])}):
         table, info = _build(surface, [first, d2o_array])
         alone, _ = _build(surface, [D2O])
         assert info["anharmonic_statuses"] == ["cubic_nm"], first
         assert info["cubic_reference"] == "D2O"
-        assert set(table) == {"D2O"} or not table.get(first["name"])
+        assert set(table) == {"D2O"}
         for comp, (a, s) in _values(alone)["D2O"].items():
             assert _values(table)["D2O"][comp] == pytest.approx((a, s), rel=1e-12)
 
 
 @pytest.mark.parametrize("scheme", ["normal_mode", "cartesian"])
-@pytest.mark.parametrize("isos", [[], [{"name": "nomass"}]], ids=["none", "no-masses"])
+@pytest.mark.parametrize("isos", [[], [{"name": "nomass"}], [{"name": "x", "masses": None}]],
+                         ids=["none", "no-masses", "masses-None"])
 def test_no_isotopologue_masses_samples_no_cubic(surface, scheme, isos):
     _, _, calls = surface
     calls["n"] = 0
     table, info = _build(surface, isos, cubic_scheme=scheme)
     assert calls["n"] == 0
-    assert table == {} or all(not v for v in table.values())
+    assert table == {}
     assert info["cubic_reference"] is None
 
 

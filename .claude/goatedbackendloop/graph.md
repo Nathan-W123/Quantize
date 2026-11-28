@@ -263,3 +263,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-101 --touched--> C:benchmark · 2026-11-28 (measured only, B3LYP)
 - T-101 --touched--> C:quantum-prior · 2026-11-28 (measured only, B3LYP)
 - T-101 --informs--> page item 19 (N53) · 2026-11-28 (lean added; user's call)
+- T-102 --decided--> D-195 · 2026-11-28
+- T-102 --touched--> C:correction-tables · 2026-11-28 (cubic reference = lightest isotopologue; no cubic without masses)
+- T-102 --closed--> N52 · 2026-11-28
+- T-102 --proposed--> N54 · 2026-11-28
+- T-102 --strengthened--> L-10 · 2026-11-28

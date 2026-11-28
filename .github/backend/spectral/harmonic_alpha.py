@@ -1246,7 +1246,8 @@ def _cubic_reference_isotopologue(isotopologues):
     MHz with H2O and D2O swapped), and a first entry without masses sent the
     whole table to the Cartesian scheme. A rule on the masses removes both. The
     lightest is the parent species in every benchmark molecule and shipped
-    config, which all list it first, so no published number moves.
+    config, which all list it first, so no published number moves. Two entries
+    with identical masses give the same table whichever is named.
     """
     with_masses = [iso for iso in (isotopologues or [])
                    if iso.get("masses") is not None and len(iso["masses"]) > 0]
@@ -1350,6 +1351,9 @@ def build_correction_table_from_hessian(
             f"Unknown nonconvergent_policy '{nonconvergent_policy}'. "
             f"Valid: {sorted(_NONCONVERGENT_POLICIES)}"
         )
+    # A one-shot iterator would be used up choosing the reference and leave
+    # the table empty after the cubic was paid for.
+    isotopologues = list(isotopologues) if isotopologues is not None else []
     ref_iso = _cubic_reference_isotopologue(isotopologues)
     ref_masses_lin = list(ref_iso["masses"]) if ref_iso is not None else []
     if hessian_fn is not None and ref_masses_lin and linear_pair_coeff is None and \
@@ -1395,7 +1399,8 @@ def build_correction_table_from_hessian(
                 hessian_fn, coords_ang, fd_delta_cubic)
     for iso in isotopologues:
         name = str(iso.get("name", "iso"))
-        masses = list(iso.get("masses", []))
+        masses = iso.get("masses")
+        masses = list(masses) if masses is not None else []
         if not masses:
             continue
         alpha_sum, _, sigma, res_info = compute_harmonic_alpha(
