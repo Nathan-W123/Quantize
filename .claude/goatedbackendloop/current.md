@@ -185,6 +185,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
+- Q-190: the user asked whether my recommendations are mostly tests and benchmarks. They were: my last options came from the backlog's leftovers. Rank options by what moves the joint fit's accuracy on the shipped path, not by what is next in the backlog.
 - T-102: I wrote an assert that could never fail ('A or not B' where B was always false); the verifier caught it. Read each assert for a value that would fail it, not only the test against the old code.
 - T-101: page item 19 had paired the archived HNCO angle (1.28 deg) with the benchmark-at-HEAD bond (22.35 mA); bench at HEAD is 1.37 deg. Fixed on the page. Take every figure in one comparison from the same column.
 - T-87: page item 15's figures were measured before item 13 changed the weight; re-measured they changed materially (acetaldehyde 30.8 -> 0.13 mA, cost +18% -> +78%). A default change can stale open proposals: list them and re-measure (project L-34).
@@ -205,7 +206,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
-- Q-190 (asked 23:14 UTC, deadline 23:30 UTC, wake-up trig_01Wsug4f4mKD9TCyjJxhEcHy): what's next. Options: 1 N8(a) measure the distortion model's error per key (Recommended); 2 N40(b) + N54 linear-molecule items; 3 N7 split fits' fixed point.
+- Q-191 (asked 23:19 UTC, deadline 23:35 UTC, wake-up trig_01KayBc5AfiA7jZrKetpYihf; replaces Q-190 after the user asked what I recommend): 1 diagnose HNCO's angle on the real surface (Recommended); 2 CH2ClF (N16) measure; 3 N8(a).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
