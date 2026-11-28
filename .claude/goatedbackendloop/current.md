@@ -192,7 +192,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Brief: output text only, no number moves. 'Inferred geometry' column '+- std' -> 'start spread' with a footnote pointing to the posterior; 'Success score' -> 'Convergence score' (CLI, report.md, report.html); the verdict names the band and which of the score's three parts is below 0.5 (_convergence_verdict); a new 'Set by the prior' line lists the posterior's prior-dominated rows with widths (_prior_set_summary).
 - HNCO HF/6-31G through the new summary (t104/qrun_check.log): same answer (6.9360 mA), verdict 'settled: the starts agree and the residuals are within the stated sigma', prior line 'angle 1-3-4 +- 6.20 deg, bend 1-3-4 (wider) +- 6.20 deg'.
 - Found (N56, the user's call): the score's data part divides the spectral RMS by the config's bare sigma_constants, not the effective sigma the fit weights by. Analytic water e2e: ratio 2718 -> score 55.4; with the effective sigma 0.025 -> 86.8. One-isotopologue water: 58.5 -> 89.8, and its posterior gives every coordinate data support, so test_run_reports_low_confidence_for_a_single_isotopologue passes only because of the bare sigma (docstring now says so; the check is unchanged). t105/score_sigma.py.
-- New dev/tests/test_run_summary_honesty.py (5 tests); the old code prints '+- std', 'Success score' and the old verdict on the analytic run. Full CI and an independent verify running.
+- New dev/tests/test_run_summary_honesty.py (5 tests); the old code prints '+- std', 'Success score' and the old verdict on the analytic run. Full CI on dcdc2fe: 1998 + 63 passed. Independent verify running.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
