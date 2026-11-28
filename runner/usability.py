@@ -1981,7 +1981,7 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     if score:
         lines.extend(
             [
-                f"- Convergence score (starts agree, data reproduced; not how well each coordinate is known): `{float(score.get('score', np.nan)):.1f}`",
+                f"- Convergence score (measures agreement between starts, the fit to the data and convergence; not how well each coordinate is known): `{float(score.get('score', np.nan)):.1f}`",
                 f"- Constrained rank: `{score.get('constrained_rank', 'n/a')}/{score.get('internal_dof', 'n/a')}`",
             ]
         )
@@ -2194,7 +2194,7 @@ def write_html_report(path: Path, result: dict[str, Any], artifacts: dict[str, A
         f"<div><strong>Energy at the last quantum point:</strong> {float(best.get('energy', np.nan)):.10g} Eh</div>",
         *( [f"<div><strong>Warning:</strong> {html.escape(_near_tie_note(best))}</div>"]
            if _near_tie_note(best) else [] ),
-        f"<div><strong>Convergence score:</strong> {float(score.get('score', np.nan)):.1f} (starts agree, data reproduced; not how well each coordinate is known)</div>",
+        f"<div><strong>Convergence score:</strong> {float(score.get('score', np.nan)):.1f} (measures agreement between starts, the fit to the data and convergence; not how well each coordinate is known)</div>",
         f"<div><strong>Constrained rank:</strong> {score.get('constrained_rank', 'n/a')}/{score.get('internal_dof', 'n/a')}</div>",
         "</div>",
         "<h2>Final Geometry</h2>",

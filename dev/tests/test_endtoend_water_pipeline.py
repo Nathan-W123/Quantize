@@ -320,8 +320,8 @@ def test_run_reports_low_confidence_for_a_single_isotopologue(tmp_path):
     """One isotopologue cannot pin water's structure, and the run should say so
     rather than presenting the numbers as settled.
 
-    "Says so" is the report's own verdict band: below 60 it prints "not
-    settled". Measured 58.5 at 2026-11-28 (52.0 earlier, 43.0 before the
+    "Says so" was the report's verdict band below 60; since T-105 the summary
+    states the score's parts instead of a band. Measured 58.5 at 2026-11-28 (52.0 earlier, 43.0 before the
     config's stated prior widths were honoured). NOTE (backlog N56, open for
     the user): the score is under 60 only because its data term compares the
     residuals with the config's bare sigma (3246x); against the sigma the fit

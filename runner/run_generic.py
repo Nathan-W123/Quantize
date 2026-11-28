@@ -455,33 +455,55 @@ def _posterior_rows(posterior: dict) -> list[dict]:
     return rows
 
 
-def _convergence_verdict(score: dict) -> str:
-    """The score's band, and which of its three parts pulled it down.
+def _score_parts_summary(score: dict, n_starts: int) -> str:
+    """What the convergence score's parts say, as statements of fact.
 
-    The data part compares the spectral RMS with the sigma_constants the score
-    is given, which in quantize run are the config's own, not the effective
-    sigma the fit weights by (backlog N56): the analytic water fixture's
-    residuals are 2718x the former and 0.025x the latter. So that part is
-    reported as what it is, a ratio to the stated sigma.
+    No band word: the score cannot say whether the fit "settled", only how its
+    parts came out. The data part compares the spectral RMS with the
+    sigma_constants the score is given, which in quantize run are the config's
+    own, not the effective sigma the fit weights by (backlog N56; analytic
+    water: 2718x the former, 0.025x the latter), so it is reported as that
+    ratio. With one start, agreement between starts is not tested (the score
+    sets that part to 1). A missing or non-finite part is left out, not read as
+    passing.
     """
-    reasons = []
-    if float(score.get("stability_score", 1.0)) < 0.5:
-        reasons.append("the starts disagree")
-    if float(score.get("spectral_agreement_score", 1.0)) < 0.5:
-        reasons.append(f"the spectral RMS is {float(score.get('sigma_ratio', float('nan'))):.3g}x "
-                       f"the constants' stated sigma")
-    if float(score.get("quantum_quality_score", 1.0)) < 0.5:
-        reasons.append("the directions the data leave free are not converged")
-    s = float(score.get("score", 0.0))
-    band = "settled" if s >= 80.0 else ("partly settled" if s >= 60.0 else "not settled")
-    if not reasons:
-        return f"{band}: the starts agree and the residuals are within the stated sigma"
-    return f"{band}: " + "; ".join(reasons)
+    def part(key):
+        try:
+            v = float(score.get(key))
+        except (TypeError, ValueError):
+            return None
+        return v if np.isfinite(v) else None
+
+    out = []
+    stab = part("stability_score")
+    if n_starts <= 1:
+        out.append("one start, so agreement between starts is not tested")
+    elif stab is not None:
+        out.append("the starts agree" if stab >= 0.5 else "the starts disagree")
+    ratio = part("sigma_ratio")
+    if ratio is not None:
+        out.append("the spectral RMS is within the constants' stated sigma" if ratio <= 1.0
+                   else f"the spectral RMS is {ratio:.3g}x the constants' stated sigma")
+    null = part("quantum_quality_score")
+    if null is not None and null < 0.5:
+        out.append("the directions the data leave free are not converged")
+    spec, total = part("spectral_agreement_score"), part("score")
+    if None not in (stab, spec, null, total):
+        # The parts' weights, as in underconstrained_success_score; what is
+        # left of the score is its multiplicative health penalties.
+        base = 100.0 * (0.50 * stab + 0.35 * spec + 0.15 * null)
+        if base > 0.0 and total / base < 0.97:
+            out.append(f"health penalties x{total / base:.2f}")
+    return "; ".join(out) if out else "no score parts available"
+
+
+#: Posterior labels for a coordinate the data do not support.
+_NOT_FROM_DATA = ("prior-dominated", "unidentifiable")
 
 
 def _prior_set_summary(best: dict) -> str | None:
-    """One line naming the coordinates the theory prior set rather than the
-    data ('prior-dominated' in the fit's own posterior), with their widths.
+    """One line naming the coordinates the data do not support in the fit's
+    own posterior ('prior-dominated' or 'unidentifiable'), with their widths.
 
     None when the run has no internal-coordinate posterior. Coordinates the
     point group fixes, or that are undefined at the geometry, are not counted.
@@ -493,14 +515,22 @@ def _prior_set_summary(best: dict) -> str | None:
             if r["prior_dominance"] not in ("fixed by symmetry", "undefined at this geometry")]
     if not rows:
         return None
-    prior = [r for r in rows if r["prior_dominance"] == "prior-dominated"]
-    if not prior:
-        return "nothing: every coordinate below has support from the data"
-    fmt = lambda r: (f"{r['name']} ± {r['std_err']:.4f} {r['value_unit']}" if r["value_unit"] == "Å"  # noqa: E731
-                     else f"{r['name']} ± {r['std_err']:.2f} {r['value_unit']}")
+    flagged = [r for r in rows if r["prior_dominance"] in _NOT_FROM_DATA]
+    if not flagged:
+        return "no row below is prior-dominated or unidentifiable"
+
+    def fmt(r):
+        width = (f"{r['std_err']:.4f}" if r["value_unit"] == "Å" else f"{r['std_err']:.2f}")
+        tag = " (unidentifiable)" if r["prior_dominance"] == "unidentifiable" else ""
+        return f"{r['name']} ± {width} {r['value_unit']}{tag}"
     # A near-linear angle is listed with its bends, so these are rows of the
     # summary below, not a count of independent coordinates.
-    return ", ".join(fmt(r) for r in prior) + " (prior-dominated rows below)"
+    return ", ".join(fmt(r) for r in flagged) + " (rows below)"
+
+
+def _has_posterior_summary(best: dict) -> bool:
+    posterior = best.get("posterior")
+    return bool(posterior) and "error" not in posterior and bool(posterior.get("names"))
 
 
 def _print_internal_uncertainty_summary(best: dict, cfg: dict, elems: list[str]):
@@ -2544,8 +2574,10 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
             std_str = f"{std:.4f}" if not np.isnan(std) else " n/a "
             print(f"  {k:<30}  {v:>8.4f}  {std_str:>12}")
     if dist_items or ang_items:
+        _where = ("is the uncertainty summary below" if _has_posterior_summary(best)
+                  else "was not computed for this run")
         print(f"  start spread: the standard deviation across the {len(results)} start(s), how well "
-              f"they agree; how well each value is known is the uncertainty summary below.")
+              f"they agree; how well each value is known {_where}.")
 
     print("=" * w)
     print(f"  Spectral RMS (MHz)   : {best['freq_rms']:.6f}")
@@ -2556,18 +2588,19 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     # The score is half agreement between starts, a third reproduction of the
     # data and the rest null-space convergence (underconstrained_success_score):
     # how settled the fit is. It does not look at what the data determine, so
-    # HNCO, with two of its five coordinates pinned, scored 87.4 and was called
-    # a "strong geometry recovery" (T-104). The verdict now names what pulled
-    # the score down, and a separate line names what the prior set.
+    # HNCO, whose four constants pin two combinations of its five coordinates,
+    # scored 87.4 and was called a "strong geometry recovery" (T-104). The
+    # summary now states what the score's parts say, and a separate line names
+    # the coordinates the data do not support.
     print(f"  Convergence score    : {score['score']:.1f} / 100")
     print(
         f"  Spectral obs / DOF   : {score['constrained_rank']}/{score['internal_dof']} "
         f"({100.0 * score['rank_fraction']:.1f}% constrained)"
     )
-    print(f"  Verdict              : {_convergence_verdict(score)}")
+    print(f"  Score parts          : {_score_parts_summary(score, len(results))}")
     _prior_line = _prior_set_summary(best)
     if _prior_line:
-        print(f"  Set by the prior     : {_prior_line}")
+        print(f"  Not from the data    : {_prior_line}")
     print("=" * w)
 
     # ── Acceptance rate ───────────────────────────────────────────────────────
