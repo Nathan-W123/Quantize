@@ -259,3 +259,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-100 --touched--> C:benchmark · 2026-11-28 (measured only: harness vs shipped path)
 - T-100 --touched--> C:quantum-prior · 2026-11-28 (measured only: harmonic target vs real surface)
 - T-100 --proposed--> page item 19 (N53) · 2026-11-28 (user's call)
+- T-101 --decided--> D-194 · 2026-11-28
+- T-101 --touched--> C:benchmark · 2026-11-28 (measured only, B3LYP)
+- T-101 --touched--> C:quantum-prior · 2026-11-28 (measured only, B3LYP)
+- T-101 --informs--> page item 19 (N53) · 2026-11-28 (lean added; user's call)

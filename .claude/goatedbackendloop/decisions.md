@@ -1699,3 +1699,8 @@
 - Decision: T-101 = the T-100 comparison at B3LYP/6-31G(d), measuring only: the published rows, the benchmark at HEAD, quantize run, a knob-by-knob attribution, and angle means at both levels. It goes to the same agent with the cached B3LYP Hessians. Page item 19 then gets the B3LYP rows and my lean.
 - Why: Q-187's recommended option; item 19 is gated.
 - Source: auto-picked, no answer in 15 min (Q-187, 21:07 UTC)
+
+### D-194 · T-101 measured: at B3LYP the benchmark and quantize run agree to 0.06 mA; lean on page item 19 (2026-11-28)
+- Finding: nine B3LYP/6-31G(d) rows, mean bond RMS 4.580 published, 4.546 benchmark at HEAD, 4.604 quantize run. Ozone +0.38 is the benchmark-only multireference x3 width (it helps at B3LYP and hurts at HF); CH2ClF +0.35 is the prior target (0.18 of it the per-start Hessian refresh). The other seven within 0.08. Published -> HEAD drift is D-170 alone.
+- Lean put on page item 19: A (the benchmark measures the real surface quantize run uses) when the table rebuild comes off hold; a README note (C) now; the x3 width stays out of the engine. Neither prior wins at both levels, so the choice is by what the rows should describe.
+- Source: measured (agent, scratchpad t100/b3lyp/); the lean is mine (assumption); the choice is gated for the user.
