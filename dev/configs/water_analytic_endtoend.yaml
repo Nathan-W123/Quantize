@@ -40,6 +40,17 @@ rovibrational_corrections:
   anharmonic_from_hessian: true
   anharmonic_fd_delta_ang: 0.01
   nonconvergent_policy: warn
+  # The default is normal_mode (D-191). This fixture keeps cartesian. The
+  # analytic surface's cubic force field is not water's: its alpha_B at the
+  # minimum is -5366 MHz where real water's B0 - B_e implies +3449. cartesian
+  # carries each correction at the full size of its cubic term, so the wrong
+  # correction barely pulls; normal_mode's sigmas are right for real
+  # molecules (T-94) and let it pull. Under normal_mode, measured 2026-11-28:
+  # the weakly determined angle goes from 0.061x theory's error to 0.70x, and
+  # the bond from 0.12x the raw error to 0.39x. The tests on this fixture
+  # check the pipeline, the refresh and the bootstrap, not this surface's
+  # force field; test_cubic_scheme_default.py runs it under the default.
+  cubic_scheme: cartesian
 
 internal_coordinates:
   use_dihedrals: false

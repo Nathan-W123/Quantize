@@ -57,6 +57,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-96 · N3 re-searched: no open r_e^SE references for the five r_s benchmark rows · 2026-11-28 · done (nothing found)
 - T-97 · N47 measured: theory minima of linear molecules sit far inside the linearity threshold; no smoothing built · 2026-11-28 · done
 - T-98 · N46 remainder measured: projecting at the Hessian's geometry changes nothing measurable and slows the fit; left as is · 2026-11-28 · done
+- T-99 · page item 18 built: quantize run defaults to the normal_mode cubic scheme (D-191) · 2026-11-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -249,3 +250,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-97 --touched--> C:correction-tables · 2026-11-28 (measured only: where the held table sits for linear molecules)
 - T-98 --decided--> D-189 · 2026-11-28
 - T-98 --touched--> C:quantum-prior · 2026-11-28 (measured only: projector geometry)
+- T-99 --decided--> D-191 · 2026-11-28
+- T-99 --touched--> C:cli-config · 2026-11-28 (runner default)
+- T-99 --touched--> C:correction-tables · 2026-11-28 (scheme default; fixture pin)
+- T-99 --touched--> C:readme · 2026-11-28 (cubic scheme note)

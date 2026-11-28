@@ -1672,3 +1672,9 @@
 - Why: the user, after the loop ended at the Q-185 deadline: "Why do you keep stopping the loop what has been implemented". This is the second correction on this point; the first was "stop breaking the loop".
 - Source: stated by user
 
+
+### D-191 · Page item 18 yes: quantize run's cubic_scheme default is normal_mode (2026-11-28)
+- Decision: runner/run_generic.py defaults rovibrational_corrections.cubic_scheme to "normal_mode", matching build_correction_table_from_hessian, MolecularOptimizer and every benchmark; "cartesian" stays available. The analytic end-to-end fixture (dev/configs/water_analytic_endtoend.yaml) pins cartesian, because its cubic field has the wrong-sign alpha_B (-5366 against +3449 MHz). Under normal_mode its angle test went 0.061x -> 0.70x theory's error and its bond 0.12x -> 0.39x raw, which measures the toy surface, not the engine. A new test file checks that the three defaults agree and runs the fixture under the default.
+- Why: the user said "Go" to Q-186, where item 18's Recommended option was yes. T-93: 4 of 6 cases much better, 2 slightly worse within their widths, 35-45% faster. T-94: normal_mode's sigmas are about right at HF, cartesian's 3-10x too wide.
+- Source: stated by user ("Go" to the Recommended options of Q-186)
+- Not moved: published benchmark rows, since the benchmark builds its own tables with normal_mode.

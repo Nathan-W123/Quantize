@@ -164,6 +164,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The theory minima of 5 linear molecules land <= 7.3e-5 A off axis from jittered starts, so held corrections never reach the step. Exposure is left only under the opt-out and for quasi-linear minima.
 ## Task T-98 (D-189: N46, the rigid-projector drift in alpha_q) · done 09:29 UTC (measured; no build)
 - Projecting at the Hessian's geometry: water identical (4.6e-12 A); H2CO moves 2.9e-5 A with 2.6x the weight evaluations. Left as is.
+## Task T-99 (D-191: page item 18, normal_mode default) · built; full CI 1981 + 63 passed
+- One-line runner default change with a comment. The analytic fixture pins cartesian, with the reason in its own comment. New dev/tests/test_cubic_scheme_default.py (3 tests) fails on the old code. README note added.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -184,10 +186,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Nine published molecules, HF/6-31G (t79/me_sym.py, three ME variants at every ME call of main(); out/me_hf_6-31g_benchmark_all.final.json): chlorofluoromethane ME C-H pair 964 mA apart, averaged score base 31.38 / offsets 4.26 mA; symmetry imposed 26.00 / 6.03 (the README's 'ME beats the hybrid on chlorofluoromethane, 4.26 against 5.43' rests on the broken structure). Fluoroethane spread 63-67 mA: base 12.66 -> 11.28, offsets 8.24 -> 9.07. Acetyl fluoride spread 8-17 mA, scores within 0.02. Water, ozone, vinyl fluoride, formyl fluoride, fluoroacetylene, HNCO unchanged. Soft (per-pair, D-160 recipe) equals sym except fluoroethane base (12.00, spread 7 mA).
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
-- Loop restarted 2026-11-28 19:41 UTC after the user's "Why do you keep stopping the loop". The Q-185 auto-pick of Done for now was my error and is superseded.
-- Q-186 (asked 19:41 UTC, deadline 19:57 UTC, wake-up trig_01VDVZeMfLpyDm1Uu555pHNr):
-  - (a) Page item 18: yes (Recommended) or no. GATED: the deadline does not apply it.
-  - (b) What's next: 1) check that quantize run reproduces the published benchmark rows, measuring only (Recommended); 2) N40 (b); 3) N8.
+- (none: the user said "Go" at 19:4x UTC to Q-186 -> item 18 yes (D-191), next = benchmark reproduction through quantize run)
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

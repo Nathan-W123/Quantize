@@ -2023,10 +2023,17 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     nonconvergent_policy = str(_rc_block.get("nonconvergent_policy", "warn")).strip().lower()
     # Scheme choices that previously existed only as arguments to
     # build_correction_table_from_hessian, so a benchmark script could pick
-    # them and a config file could not. Defaults match that function's, so
-    # reading them here changes nothing for a config that omits them.
+    # them and a config file could not. Defaults match that function's and
+    # MolecularOptimizer's. cubic_scheme stayed "cartesian" here after
+    # fcc2067 moved both to "normal_mode", so quantize run never ran what
+    # the benchmarks report (D-191, page item 18). Measured through quantize
+    # run, cartesian -> normal_mode (bond / angle RMS against the reference):
+    # formaldehyde HF/6-31G 6.04 mA / 0.53 deg -> 0.55 / 0.06; SO2 0.70 /
+    # 0.12 -> 0.40 / 0.11; water calibrated 0.46 / 0.11 -> 0.85 / 0.29 (inside
+    # its new widths); 35-45% faster. cartesian's sigmas are 3-10x too wide
+    # against equilibrium references, normal_mode's about right (T-94).
     harmonic_scheme = str(_rc_block.get("harmonic_scheme", "watson")).strip().lower()
-    cubic_scheme = str(_rc_block.get("cubic_scheme", "cartesian")).strip().lower()
+    cubic_scheme = str(_rc_block.get("cubic_scheme", "normal_mode")).strip().lower()
     freq_scale = _rc_block.get("freq_scale", 1.0)
     lam_freq_cm = float(_rc_block.get("lam_freq_cm", 0.0))
     harmonic_cd_from_hessian = bool(_rc_block.get("harmonic_cd_from_hessian", False))

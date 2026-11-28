@@ -322,6 +322,15 @@ stops short of a stationary point), the corrections follow the fit's Hessian
 instead, with a warning. An answer more than 0.1 Å from where they were
 evaluated is flagged.
 
+**The cubic term is sampled along the normal modes** (`cubic_scheme: normal_mode`),
+as every benchmark does; `cartesian`, the older route, carries each correction
+with an uncertainty equal to its whole anharmonic term, 3–10× wider than its
+error against equilibrium references, so the spectra barely count. Until
+D-191 `quantize run` defaulted to `cartesian` while the engine and the
+benchmarks used `normal_mode`; through `quantize run` the switch moved
+formaldehyde (HF/6-31G) from 6.04 to 0.55 mÅ RMS and SO$_2$ from 0.70 to 0.40,
+35–45% faster.
+
 **The corrections' level can differ from the fit's.** `correction_method` /
 `correction_basis` in `rovibrational_corrections` (with
 `harmonic_from_hessian: true`; the `pyscf_hf` backend) take them from another
