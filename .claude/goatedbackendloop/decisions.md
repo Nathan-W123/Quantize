@@ -1749,3 +1749,7 @@
 - Decision: T-109, measure only. (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-196, 03:40 UTC)
 
+### D-205 · T-109: no multireference correction-width rule in the engine (2026-11-29)
+- Finding/decision: as in current.md T-109; quantize run keeps no x3. The benchmark's x3 stays a benchmark setting (page item 19 notes it). Not a default change, so no gate.
+- Source: measured (agent, t109/).
+

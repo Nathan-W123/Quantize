@@ -210,7 +210,9 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - With the default calibrated sigma_x the offsets keep their gain and the widths stay honest: six held out HF 4.258 -> 3.173 mA, B3LYP 2.389 -> 1.607; nine HF 8.907 -> 4.264, B3LYP 4.604 -> 4.274 (means recomputed by me from t108/{hf,b3lyp}/out). Fits with max|err|/sd > 2: nine HF 1 -> 0, B3LYP 4 -> 2 (fluoroethane 2.8, acetyl fluoride 2.5, r_s/effective references); six HF 1 -> 0, B3LYP 0 -> 0; against r_e all within 2.0.
 - Offsets still hurt B3LYP water (0.20 -> 0.88), formyl fluoride (2.45 -> 3.56), HNCO, fluoroethane (6.56 -> 7.66), thiophene, at either width. Same Hessian count; tau setup 0-180 s once per molecule.
 - Brief: T-107's tilt, but the default calibrated sigma_x (0.020 HF, 0.007 B3LYP) instead of prior_sigma_for_molecule; nine + six, both levels; accuracy and width coverage against T-107's base and tilt. For page item 20.
-## Task T-109 (D-204: the multireference x3 correction width through quantize run) · measuring (the T-100 agent, scratchpad t109/)
+## Task T-109 (D-204: the multireference x3 correction width through quantize run) · done (D-205; page v36)
+- The benchmark's probe (MP2/cc-pVDZ max|t2| > 0.12) flags ozone at both levels (0.179, 0.184) and SO2 at HF (0.126) only; values match the archive. Through quantize run the x3 moves the answer toward the theory minimum: B3LYP ozone better (r_e 0.42 -> 0.015 mA base; tilt_bw 0.40 -> 0.15), HF ozone worse (r_e 2.81 -> 3.47), HF SO2 worse (0.42 -> 0.66). No engine rule: the flag does not predict the sign; too few molecules; SO2 is held out.
+- Correction-sigma honesty against r_e: unscaled HF ozone RMS z 1.65, HF SO2 1.76 (too tight), B3LYP ozone 0.60; x3 over-covers (0.20-0.59).
 - Brief: run the benchmark's probe on the nine + six at both levels; for flagged molecules, quantize run with and without the x3 width, base and tilt_bw; against r_e, width coverage. Measure only; no rule chosen on the six.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
@@ -240,6 +242,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
+- Q-197 (asked 03:47 UTC, deadline 04:02 UTC, wake-up trig_01S2BLu69dHFAf5xsLf2eYTw): (a) N56, (b) item 20 -- gated; (c) next: 1 N8(a) distortion model error per key (Recommended), 2 N40(b) + N54, 3 done for now.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

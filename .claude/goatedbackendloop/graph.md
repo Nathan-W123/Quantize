@@ -291,3 +291,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-107 --proposed--> page item 20 (N57) · 2026-11-29 (user's call)
 - T-108 --decided--> D-203 · 2026-11-29
 - T-108 --informs--> page item 20 (N57) · 2026-11-29 (lean B)
+- T-109 --decided--> D-205 · 2026-11-29
+- T-109 --touched--> C:correction-tables · 2026-11-29 (measured only: x3 width)
+- T-109 --informs--> page item 19 (N53) · 2026-11-29
