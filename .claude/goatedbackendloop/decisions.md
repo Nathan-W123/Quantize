@@ -1753,3 +1753,7 @@
 - Finding/decision: as in current.md T-109; quantize run keeps no x3. The benchmark's x3 stays a benchmark setting (page item 19 notes it). Not a default change, so no gate.
 - Source: measured (agent, t109/).
 
+### D-206 · Q-197 (c): N8(a), measure the distortion model's error per key (2026-11-29)
+- Decision: T-110, measure only; any per-key fraction from the nine only, checked on the six; proposals go on the decision page. (a) N56 and (b) page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-197, 04:02 UTC)
+

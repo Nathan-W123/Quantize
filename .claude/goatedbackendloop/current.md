@@ -214,6 +214,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - The benchmark's probe (MP2/cc-pVDZ max|t2| > 0.12) flags ozone at both levels (0.179, 0.184) and SO2 at HF (0.126) only; values match the archive. Through quantize run the x3 moves the answer toward the theory minimum: B3LYP ozone better (r_e 0.42 -> 0.015 mA base; tilt_bw 0.40 -> 0.15), HF ozone worse (r_e 2.81 -> 3.47), HF SO2 worse (0.42 -> 0.66). No engine rule: the flag does not predict the sign; too few molecules; SO2 is held out.
 - Correction-sigma honesty against r_e: unscaled HF ozone RMS z 1.65, HF SO2 1.76 (too tight), B3LYP ozone 0.60; x3 over-covers (0.20-0.59).
 - Brief: run the benchmark's probe on the nine + six at both levels; for flagged molecules, quantize run with and without the x3 width, base and tilt_bw; against r_e, width coverage. Measure only; no rule chosen on the six.
+## Task T-110 (D-206: N8(a), the distortion model's error per key) · measuring (the T-100 agent, scratchpad t110/)
+- Brief: list the measured quartic constants held for the nine + six; the engine's predicted constants at both theory minima; relative error per key; statistics on the nine, checked on the six; compare with the flat 40%; which shipped fits use distortion rows. Measure only.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -242,7 +244,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
-- Q-197 (asked 03:47 UTC, deadline 04:02 UTC, wake-up trig_01S2BLu69dHFAf5xsLf2eYTw): (a) N56, (b) item 20 -- gated; (c) next: 1 N8(a) distortion model error per key (Recommended), 2 N40(b) + N54, 3 done for now.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
