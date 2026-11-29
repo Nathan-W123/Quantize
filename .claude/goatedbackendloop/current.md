@@ -259,6 +259,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
+- Q-200 (asked 07:13 UTC, deadline 07:28 UTC, wake-up trig_0169ykupdDSRbR53rA6h8eGM): (a) N56, (b) item 20 -- gated; (c) next: 1 N59 prototype a force-field-following distortion derivative, measure only (Recommended), 2 N40(b) + N54, 3 done for now.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
