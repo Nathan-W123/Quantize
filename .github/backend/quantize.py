@@ -2105,20 +2105,19 @@ class MolecularOptimizer:
             # nine times too small. That described the old closed-form
             # coefficient table, which cd_reduction replaced with a linear
             # solve against the levels tau itself generates. The signs are now
-            # right on all five constants and the magnitudes are measured, so
-            # the warning says what is actually known.
+            # measured, so the warning says what is actually known. Numbers
+            # since T-111 (Watson's tau' with the tau_abab terms, N58).
             print(
-                "  [harmonic-cd] NOTE: validated on water only, where the "
-                "A-reduced constants\n"
-                "                come out DJ +38.2 against +37.59 (1.6% high), "
-                "DK +899 against\n"
-                "                +973.3 (7.6% low) and DJK -235 against -172.9 "
-                "(36% low) --\n"
-                "                force-field error, not mapping error, and DJK "
-                "is the most\n"
-                "                bend-sensitive of the three. One molecule is "
-                "not a validation\n"
-                "                set; see dev/tests/test_cd_mapping_validation.py."
+                "  [harmonic-cd] NOTE: checked against experiment on two molecules. "
+                "Water (analytic PES,\n"
+                "                A reduction): DJ +38.1 against +37.59 (1.3% high), "
+                "DJK -176.7 against\n"
+                "                -172.9 (2.2%), DK +841 against +973.3 (13.6% low). "
+                "Thiophene (B3LYP/6-31G(d),\n"
+                "                S reduction): DJ / DJK / d1 / d2 within 4.1 / 9.6 / "
+                "4.3 / 2.7%. Two molecules\n"
+                "                are not a validation set; see "
+                "dev/tests/test_cd_mapping_validation.py."
             )
         # The reduction (or the linear branch) each isotopologue's rows use,
         # pinned here if not yet, so the table is in the same one: decided per

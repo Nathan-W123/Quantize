@@ -68,8 +68,13 @@ def _water_tau():
     omega, l_mw = normal_modes(hess, masses, n_rigid=6)
     keep = omega >= 50.0
     omega, l_mw = omega[keep], l_mw[:, keep]
-    db1, _ = bk_mode_derivatives(coords, masses, l_mw, omega, 0.05, abc)
-    return abc, tau_prime_from_dB1_cm(db1 * _MHZ_TO_CM, omega) * _CM_TO_MHZ
+    # Watson's tau', with the tau_abab terms (T-111, N58): the tau the engine
+    # reduces. These tests used tau_aabb alone (tau_prime_from_dB1_cm) before.
+    from backend.spectral.centrifugal_distortion import (
+        inertia_mode_derivatives, inertia_paf, watson_tau_prime_cm)
+    inertia, _, _ = inertia_paf(coords, masses)
+    a_mode = inertia_mode_derivatives(coords, masses, l_mw, fd_delta=0.05)
+    return abc, watson_tau_prime_cm(a_mode, inertia, omega) * _CM_TO_MHZ
 
 
 # ── the ladder operator the S reduction is built on ─────────────────────────
@@ -110,10 +115,12 @@ def test_ladder_power_rejects_odd_and_negative(n):
 # ── A is unchanged ──────────────────────────────────────────────────────────
 
 def test_the_a_reduction_did_not_move():
-    """Generalising the solve must not perturb the validated reduction."""
+    """Generalising the solve must not perturb the validated reduction.
+    Pinned on Watson's tau' (T-111); on tau_aabb alone it was 38.18 / -235.39
+    / 899.03."""
     abc, tau = _water_tau()
     got = reduction_from_tau(abc, tau, reduction="A")
-    for name, expected in (("DJ", 38.18), ("DJK", -235.39), ("DK", 899.03)):
+    for name, expected in (("DJ", 38.088), ("DJK", -176.687), ("DK", 840.766)):
         assert got[name] == pytest.approx(expected, rel=2e-3)
 
 
@@ -204,10 +211,19 @@ def test_s_beats_a_by_orders_of_magnitude_on_a_near_prolate_top():
 
 
 def test_a_is_the_right_choice_for_a_strongly_asymmetric_top():
-    """Water is fit in A in the literature, and the residual agrees."""
+    """Water is fit in A in the literature, and the asymmetry rule picks A.
+
+    This used to assert that A's level residual was also the lower one (140
+    against 147 MHz). That held only for the tau_aabb-only Hamiltonian: with
+    Watson's tau' (T-111) the two are 102 and 99 MHz, within 5% of each other,
+    so the residual cannot make the choice -- which is the reason the choice
+    is made by asymmetry (reduction_for_asymmetry), not by residual."""
+    from backend.spectral.centrifugal_distortion import reduction_for_asymmetry
     abc, tau = _water_tau()
-    assert (reduction_residual_mhz(abc, tau, reduction="A")
-            <= reduction_residual_mhz(abc, tau, reduction="S"))
+    assert reduction_for_asymmetry(abc) == "A"
+    r_a = reduction_residual_mhz(abc, tau, reduction="A")
+    r_s = reduction_residual_mhz(abc, tau, reduction="S")
+    assert abs(r_a - r_s) < 0.05 * max(r_a, r_s)
 
 
 @pytest.mark.parametrize("abc", [_PROLATE, _OBLATE, _ASYMMETRIC])
@@ -288,16 +304,16 @@ def test_sextic_constants_are_much_smaller_than_quartic_ones():
 def test_including_sextic_does_not_rescue_the_quartic_constants():
     """A hypothesis worth recording as falsified.
 
-    The quartic-only fit leaves a 139.8 MHz level residual, which suggested the
-    quartic constants were absorbing sextic-shaped error -- and DJK is 36% off
-    experiment, by far the worst of the three. Adding the sextic block cuts the
-    residual by a third and moves DJK from -36.1% to -36.8%: slightly further
-    away, and DJ and DK by a tenth of a percent.
+    The quartic-only fit leaves a 102 MHz level residual (on Watson's tau',
+    T-111; 139.8 on tau_aabb alone), which suggested the quartic constants were
+    absorbing sextic-shaped error. Adding the sextic block halves the residual
+    (49 MHz) and moves DJ, DJK and DK by under half a percentage point (DJK
+    +2.2% -> +2.7%, DK -13.6% -> -13.4%).
 
-    So DJK's error is force-field error, not reduction contamination, exactly as
-    compute_cd_constants already claims (the analytic PES's bend sits 4.4% below
-    the experimental harmonic frequency and DJK is the most bend-sensitive of
-    the three). Sextic constants are worth having on their own merits; they are
+    So the remaining error (DK's 13.6%) is force-field error, not reduction
+    contamination, as compute_cd_constants claims (the analytic PES's bend sits
+    4.4% below the experimental harmonic frequency). Before T-111 the same test
+    read DJK -36.1% -> -36.8%; that error was the missing tau_abab terms. Sextic constants are worth having on their own merits; they are
     not a fix for the quartic ones.
     """
     abc, tau = _water_tau()
@@ -321,12 +337,11 @@ def test_reduction_is_chosen_by_asymmetry_not_by_fit_residual():
     """The obvious criterion is the wrong one, and measurably so.
 
     Picking whichever reduction reproduces the tau Hamiltonian's levels best
-    looks right and is not: on water the S reduction fits those levels far
-    better (64 MHz residual against A's 140) while its constants agree with
-    experiment WORSE (18.2% mean error against 15.1%). An ill-conditioned
-    reduction can fit levels well with badly determined parameters -- that is
-    what ill-conditioning is -- so the residual says nothing about whether the
-    constants mean anything. Ray's asymmetry parameter is the textbook rule and
+    looks right and is not: an ill-conditioned reduction can fit levels well
+    with badly determined parameters -- that is what ill-conditioning is -- so
+    the residual says nothing about whether the constants mean anything. (On
+    water's tau' the two residuals are 102 MHz in A and 99 in S at order 4:
+    the residual would not even pick the literature's A.) Ray's asymmetry parameter is the textbook rule and
     it gets water right.
     """
     from backend.spectral.centrifugal_distortion import reduction_for_asymmetry
@@ -370,8 +385,8 @@ def test_order_six_adds_sextic_shaped_terms_and_lowers_the_residual():
 
     Physical sextic constants come from the cubic force field; the Hamiltonian
     being reduced here is purely quartic, so these absorb the quartic form's
-    higher-J behaviour. They do lower the misfit substantially -- 140 MHz to
-    94 on water -- which is why the option exists, but they are not sextic
+    higher-J behaviour. They do lower the misfit substantially -- 102 MHz to
+    49 on water (tau', T-111) -- which is why the option exists, but they are not sextic
     distortion constants and must never be reported as such.
     """
     import sys
@@ -393,8 +408,8 @@ def test_order_six_adds_sextic_shaped_terms_and_lowers_the_residual():
 
 def test_order_six_is_not_the_default():
     """It halves the representation residual and changed agreement with
-    experiment by nothing (15.1% -> 15.1% mean error on water's DJ/DJK/DK), so
-    it has not earned a default that adds seven parameters."""
+    experiment by nothing (5.7% -> 5.7% mean error on water's DJ/DJK/DK, on
+    Watson's tau'), so it has not earned a default that adds seven parameters."""
     import inspect
 
     from backend.spectral.centrifugal_distortion import compute_cd_constants

@@ -150,11 +150,12 @@ def test_every_constant_has_the_right_sign():
     assert wrong == [], f"wrong sign on {wrong}"
 
 
-@pytest.mark.parametrize("name,tol", [("DJ", 0.10), ("DK", 0.15), ("DJK", 0.45)])
+@pytest.mark.parametrize("name,tol", [("DJ", 0.05), ("DK", 0.15), ("DJK", 0.10)])
 def test_constants_match_experiment_within_force_field_error(name, tol):
     """Per-constant tolerances, set by what was measured rather than by one
-    loose bound: DJ and DK land within 8%, DJK within 36% because it is the
-    most sensitive to the PES's 4.4% error in the bend frequency."""
+    loose bound: DJ +1.3%, DJK +2.2%, DK -13.6% (Watson's tau', T-111). DJK's
+    was 0.45 while the tau_abab terms were missing and it read -36%; 0.10
+    would catch that again."""
     got = _water_cd().as_dict()[name]
     assert got == pytest.approx(EXPERIMENT[name], rel=tol)
 
@@ -201,12 +202,11 @@ def test_order_six_cuts_the_reduction_residual():
 def test_order_six_does_not_improve_agreement_with_experiment():
     """And that is why the default stays at 4.
 
-    Order 6 takes water's A-reduction misfit from 140 MHz to 94, a third, and
-    the mean absolute error against the measured DJ/DJK/DK does not move:
-    15.1% either way, with DJ and DK slightly better and DJK slightly worse,
-    all under one percentage point. The error is force-field error in tau --
-    36% on DJK, the most bend-sensitive of the three -- not reduction error,
-    so a better level fit buys nothing.
+    Order 6 takes water's A-reduction misfit from 102 MHz to 49 (Watson's
+    tau', T-111), and the mean absolute error against the measured DJ/DJK/DK
+    does not move: 5.7% either way, each constant by under half a percentage
+    point. The error left is force-field error in tau -- 13.6% on DK -- not
+    reduction error, so a better level fit buys nothing.
 
     This is the same trap as choosing the reduction by its level-fit residual
     (see reduction_for_asymmetry), measured in the other direction. A change

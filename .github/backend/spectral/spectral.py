@@ -129,12 +129,12 @@ from backend.spectral.centrifugal_distortion import (
 )
 from backend.spectral.correction_models import RovibCorrection
 
-#: The distortion constants a fit uses. The harmonic mapping is validated
-#: against experiment on these three only (water: DJ +1.6%, DJK -36%, DK
-#: -7.6%; dev/tests/test_cd_mapping_validation.py), which is also where the
-#: 40% model accuracy comes from. delta_J and delta_K have no validation, and
-#: on water the predicted delta_K is -19.8 MHz against an observed +41.05,
-#: so observed values of them are not fitted.
+#: The distortion constants a fit uses. The harmonic mapping is checked
+#: against experiment on these three (analytic water: DJ +1.3%, DJK +2.2%, DK
+#: -13.6%; dev/tests/test_cd_mapping_validation.py); the 40% model accuracy is
+#: kept from before (T-110: one calibration molecule cannot set per-key
+#: widths). delta_J and delta_K stay unfitted: since T-111 (N58) thiophene's
+#: delta_K is within 2% at B3LYP, but water's is +9.5 MHz against +41.05.
 CD_FIT_KEYS = ("DJ", "DJK", "DK")
 
 #: Distortion notes already printed in this process: an engine is built per
@@ -657,8 +657,8 @@ class SpectralEngine:
         if unfitted and self.cd_weight > 0.0 and self.fit_cd_constants:
             _cd_print_once(
                 f"[cd-warning] observed {', '.join(sorted(unfitted))} not fitted: the "
-                f"harmonic mapping is validated on {', '.join(CD_FIT_KEYS)} only (on "
-                f"water the predicted delta_K has the opposite sign to the observed one).")
+                f"harmonic mapping is checked on {', '.join(CD_FIT_KEYS)} only (on "
+                f"water the predicted delta_K is a quarter of the observed one).")
         self._cd_jacobian_cache: dict[tuple, np.ndarray] = {}
 
     @staticmethod

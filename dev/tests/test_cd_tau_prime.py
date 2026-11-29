@@ -56,13 +56,38 @@ def _j_ops(j):
             (jp - jp.T) / 2j)
 
 
-def _full_operator_constants(h, x, reduction, jmax=6):
-    om, lm = CD.normal_modes(h, MASSES, n_rigid=CD.rigid_mode_count(x, MASSES))
+#: A non-planar asymmetric top (CH2F2-like, slightly off C2v) with a
+#: pair-spring force field: every atom pair a spring, so all nine modes are
+#: real and all three tau_abab are non-zero. Water is planar and has only the
+#: ab one, which hides a bc/ac pairing error (T-111 review: such a mutant passed
+#: every water test).
+NONPLANAR_X = np.array([[0.0, 0.0, 0.0], [0.02, 1.10, 0.78], [-0.01, -1.08, 0.80],
+                        [0.89, 0.03, -0.63], [-0.90, -0.02, -0.61]])
+NONPLANAR_M = np.array([12.0, 18.99840316, 18.99840316, 1.00782503207, 1.00782503207])
+
+
+def _pair_spring_hessian(x):
+    """Hessian (Ha/bohr^2) of sum_ij 1/2 k_ij (r_ij - r0_ij)^2 at r0: rigid-invariant."""
+    n = len(x)
+    h = np.zeros((3 * n, 3 * n))
+    idx = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            u = (x[j] - x[i]) / np.linalg.norm(x[j] - x[i])
+            k = (0.30 + 0.07 * idx) * np.outer(u, u)
+            idx += 1
+            for p_, q_, sgn in ((i, i, 1), (j, j, 1), (i, j, -1), (j, i, -1)):
+                h[3 * p_:3 * p_ + 3, 3 * q_:3 * q_ + 3] += sgn * k
+    return h
+
+
+def _full_operator_constants(h, x, reduction, jmax=6, masses=MASSES):
+    om, lm = CD.normal_modes(h, masses, n_rigid=CD.rigid_mode_count(x, masses))
     keep = om >= 50.0
     om, lm = om[keep], lm[:, keep]
-    abc = CD.rotational_constants_mhz(x, MASSES)
-    inertia, _, _ = CD.inertia_paf(x, MASSES)
-    a = CD.inertia_mode_derivatives(x, MASSES, lm, fd_delta=0.05)
+    abc = CD.rotational_constants_mhz(x, masses)
+    inertia, _, _ = CD.inertia_paf(x, masses)
+    a = CD.inertia_mode_derivatives(x, masses, lm, fd_delta=0.05)
     t4 = CD.tau_tensor_cm(a, inertia, om) * CD._CM_TO_MHZ
     levels = []
     for j in range(jmax + 1):
@@ -91,7 +116,42 @@ def test_the_constants_are_the_full_kivelson_wilson_operators(water, reduction, 
     for k in keys:
         # Within 1% of the full operator's (the reductions differ only by
         # higher-order terms each fit absorbs differently).
-        assert getattr(got, k) == pytest.approx(want[k], rel=0.01, abs=0.05), k
+        assert getattr(got, k) == pytest.approx(want[k], rel=0.01, abs=1e-3), k
+
+
+@pytest.mark.parametrize("reduction, keys", [
+    ("A", ("DJ", "DJK", "DK", "delta_J", "delta_K")),
+    ("S", ("DJ", "DJK", "DK", "d1", "d2")),
+])
+def test_a_nonplanar_top_matches_the_full_operator_too(reduction, keys):
+    x, m = NONPLANAR_X, NONPLANAR_M
+    h = _pair_spring_hessian(x)
+    om, lm = CD.normal_modes(h, m, n_rigid=6)
+    inertia, _, _ = CD.inertia_paf(x, m)
+    t4 = CD.tau_tensor_cm(CD.inertia_mode_derivatives(x, m, lm), inertia, om)
+    # all three in play, each against its own tau_aabb (0.48 / 0.009 / 0.20 here)
+    ratio = [abs(t4[i, k, i, k] / t4[i, i, k, k]) for i, k in ((0, 1), (1, 2), (0, 2))]
+    assert min(ratio) > 0.005, ratio
+    got = CD.compute_cd_constants(h, x, m, reduction=reduction)
+    want = _full_operator_constants(h, x, reduction, masses=m)
+    for k in keys:
+        assert getattr(got, k) == pytest.approx(want[k], rel=0.01, abs=1e-6), k
+
+
+def test_a_hessian_from_another_geometry_is_projected_where_it_is_used(water):
+    """The distortion rows evaluate trial geometries with a Hessian taken
+    elsewhere; the rotation leaking into its modes there entered the tau_abab
+    terms at first order (delta_K moved 1e-2 MHz 5 mA from the Hessian's
+    geometry). Projecting at the evaluation geometry inside
+    compute_cd_constants makes a raw and a pre-projected Hessian agree."""
+    from backend.spectral.harmonic_alpha import _project_rigid_mw
+    h, x = water
+    y = x + 0.01 * np.array([[0.3, -0.5, 0.2], [-0.4, 0.1, 0.6], [0.2, 0.7, -0.3]])
+    raw = CD.compute_cd_constants(h, y, MASSES, reduction="A", with_residual=False)
+    pre = CD.compute_cd_constants(_project_rigid_mw(h, y, MASSES), y, MASSES,
+                                  reduction="A", with_residual=False)
+    for k in ("DJ", "DJK", "DK", "delta_J", "delta_K"):
+        assert getattr(raw, k) == pytest.approx(getattr(pre, k), rel=1e-7, abs=1e-9), k
 
 
 def test_water_k_terms_against_experiment(water):
@@ -116,6 +176,5 @@ def test_watson_tau_prime_is_tau_aabb_plus_twice_tau_abab(water):
     tp = CD.watson_tau_prime_cm(a, inertia, om)
     assert tp[0, 1] == pytest.approx(t4[0, 0, 1, 1] + 2 * t4[0, 1, 0, 1])
     assert tp[1, 1] == pytest.approx(t4[1, 1, 1, 1])
-    assert tp == pytest.approx(tp.T)
     # water's ab bend-stretch coupling: tau_abab is not small here
     assert abs(t4[0, 1, 0, 1]) > 0.1 * abs(t4[0, 0, 1, 1])

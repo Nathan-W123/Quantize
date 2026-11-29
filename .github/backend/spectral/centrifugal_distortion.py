@@ -35,8 +35,10 @@ _CM_TO_MHZ = _C_CM * 1e-6
 _MHZ_TO_CM = 1.0 / _CM_TO_MHZ
 
 #: Fractional accuracy of the numerical reduction plus a typical harmonic
-#: force field, from the water validation: the worst of the three measured
-#: constants (DJK) lands 36% from experiment, the other two within 8%.
+#: force field. Set when water's worst fitted constant (DJK) was 36% out; since
+#: T-111 (tau_abab) the worst is DK at 13.6% on the analytic PES, and at
+#: B3LYP/6-31G(d) water's DJK and DK are 29% and 34% out and thiophene's within
+#: 10%. Kept: one calibration molecule cannot set per-key widths (T-110).
 _CD_REDUCTION_ACCURACY = 0.40
 
 CD_NAMES = ("DJ", "DJK", "DK", "delta_J", "delta_K")
@@ -490,12 +492,11 @@ def reduction_for_asymmetry(abc_mhz) -> str:
 
     Choosing by asymmetry rather than by how well each reduction reproduces the
     tau Hamiltonian's levels, which was the obvious thing to try and is wrong.
-    Measured on water: the S reduction represents the levels far better (64 MHz
-    residual against A's 140) and yet its constants agree with experiment
-    WORSE (18.2% mean error against 15.1%). A reduction can fit levels well
-    with badly determined parameters -- that is exactly what ill-conditioning
-    means -- so the fit residual says nothing about whether the constants are
-    meaningful.
+    A reduction can fit levels well with badly determined parameters -- that
+    is exactly what ill-conditioning means -- so the fit residual says nothing
+    about whether the constants are meaningful. (The water example that used
+    to illustrate this, S 64 MHz against A 140, came from the tau_aabb-only
+    Hamiltonian; with Watson's tau', T-111, the two are 99 and 102 MHz.)
     """
     a, b, c = (float(x) for x in abc_mhz)
     if abs(a - c) < 1e-12:
@@ -535,9 +536,9 @@ def compute_cd_constants(
 
     ``reduction_order`` is 4 or 6, and DEFAULTS TO 4 on evidence. The reduced
     form is fitted to the levels of the tau Hamiltonian, and at order 4 it
-    cannot represent them exactly: on water's real tau the misfit is 140 MHz
-    in A and 147 in S. Adding the sextic-shaped terms takes those to 94 and
-    64 -- a third and a half.
+    cannot represent them exactly: on water's tau' (analytic PES) the misfit
+    is 102 MHz in A and 99 in S. Adding the sextic-shaped terms takes those to
+    49 and 60.
 
     That improvement does not reach the constants. Against water's
     experimental DJ/DJK/DK (analytic water PES, Watson's tau' including the
@@ -573,8 +574,18 @@ def compute_cd_constants(
                 and is_linear(coords, masses, rel_tol=CD_LINEAR_REL_TOL))):
         return _linear_cd_constants(hess_bohr, coords, masses, min_freq_cm, fd_delta,
                                     sigma_fraction)
+    # Rigid motions projected out at THIS geometry. The distortion rows
+    # evaluate trial geometries with a Hessian taken elsewhere, where the
+    # rotation leaks into the vibrational eigenvectors; the off-diagonal
+    # inertia derivatives (tau_abab) read a leaked rotation at first order,
+    # where the diagonal block alone read it at second (T-111 review: water
+    # 5.4 mA from its Hessian moved delta_K by 1e-2 MHz unprojected, against
+    # 1e-12 before tau_abab). harmonic_alpha's projector is the one the alpha
+    # path already uses for the same reason (D-52).
+    from backend.spectral.harmonic_alpha import _project_rigid_mw  # pylint: disable=import-outside-toplevel
     omega_cm, L_mw = normal_modes(
-        hess_bohr, masses, n_rigid=rigid_mode_count(coords, masses)
+        _project_rigid_mw(hess_bohr, coords, masses), masses,
+        n_rigid=rigid_mode_count(coords, masses)
     )
     mask = omega_cm >= min_freq_cm
     omega_cm = omega_cm[mask]

@@ -38,9 +38,13 @@ Watson's tau'
     H_dist = 1/4 sum_ab tau'_ab * sym(Pa^2 Pb^2),
     tau'_aa = tau_aaaa,  tau'_ab = tau_aabb + 2 tau_abab  (a != b)
 
-with ``sym`` the symmetrised product, since Pa^2 and Pb^2 do not commute. The
-tau' form equals the full 81-term operator 1/4 sum tau_abcd Pa Pb Pc Pd up to
-terms quadratic in P, which A, B and C absorb (checked by reducing both, T-111).
+with ``sym`` the symmetrised product, since Pa^2 and Pb^2 do not commute. For
+an orthorhombic tau (the principal frame of a molecule with C2v or higher
+symmetry, or any planar or non-planar top whose tau has no tau_aaab-type
+components) the tau' form equals the full 81-term operator 1/4 sum tau_abcd
+Pa Pb Pc Pd up to terms quadratic in P, which A, B and C absorb (checked by
+reducing both, T-111). A non-orthorhombic tau (HDO, say) has terms tau' drops;
+they reach the levels only at second order in tau.
 Fed tau_aabb alone -- as it was until N58 -- the K-dependent constants come out
 wrong in sign or size.
 
