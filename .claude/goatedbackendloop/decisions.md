@@ -1757,3 +1757,7 @@
 - Decision: T-110, measure only; any per-key fraction from the nine only, checked on the six; proposals go on the decision page. (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-197, 04:02 UTC)
 
+### D-207 · T-110: keep the flat 40% distortion model width; diagnose the K-term predictions (2026-11-29)
+- Finding/decision: as in current.md T-110. No per-key fractions (one calibration molecule, contradicted by the held-out one). New backlog N58 for the K-term discrepancy.
+- Source: measured (agent, t110/).
+
