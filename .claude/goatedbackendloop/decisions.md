@@ -1724,3 +1724,7 @@
 - Decision: T-105 = relabel the start spread, rename the score to Convergence score, a verdict that names what pulled the score down, and a line naming the prior-dominated coordinates. Output text only. The score's sigma (N56) is not changed: it moves the score and changes what an existing test checks, so it goes to the user.
 - Source: user ('Go' to Q-192, option 1).
 
+### D-199 · T-106: CH2ClF's error is theory error in directions its six constants cannot see (2026-11-29)
+- Finding: the data and corrections are consistent with r_e^SE (chi2 0.06 / 0.23); the joint fit does what its inputs say. HF's C-H error and B3LYP's C-Cl error pass into the answer along the data-invisible directions (C-H length; C-Cl against C-F). At B3LYP the reported widths under-cover C-Cl and C-F (1.7 and 2.1 sigma) because one calibrated sigma_x cannot hold a 5.4 sigma_x class error. No code change. The lever is a per-class correction of the prior (the benchmark's offsets), which quantize run lacks: proposed to the user.
+- Source: user picked Q-193 (b) option 1 ('1'); measured (t106/). Whether '1' also answered (a) N56 is asked back; N56 stays gated.
+

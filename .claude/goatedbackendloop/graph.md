@@ -280,3 +280,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-105 --touched--> C:cli-config · 2026-11-28 (run summary wording; prior line)
 - T-105 --closed--> N55 · 2026-11-28
 - T-105 --proposed--> N56 · 2026-11-28 (user's call)
+- T-106 --decided--> D-199 · 2026-11-29
+- T-106 --touched--> C:quantum-prior · 2026-11-29 (measured only: CH2ClF data vs prior)
+- T-106 --explained--> N16 · 2026-11-29
+- T-106 --proposed--> N57 · 2026-11-29 (offsets in quantize run; user's call)
+- N57 --about--> C:bond-offsets
