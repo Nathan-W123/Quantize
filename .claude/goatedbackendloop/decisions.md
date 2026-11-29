@@ -1728,3 +1728,8 @@
 - Finding: the data and corrections are consistent with r_e^SE (chi2 0.06 / 0.23); the joint fit does what its inputs say. HF's C-H error and B3LYP's C-Cl error pass into the answer along the data-invisible directions (C-H length; C-Cl against C-F). At B3LYP the reported widths under-cover C-Cl and C-F (1.7 and 2.1 sigma) because one calibrated sigma_x cannot hold a 5.4 sigma_x class error. No code change. The lever is a per-class correction of the prior (the benchmark's offsets), which quantize run lacks: proposed to the user.
 - Source: user picked Q-193 (b) option 1 ('1'); measured (t106/). Whether '1' also answered (a) N56 is asked back; N56 stays gated.
 
+### D-200 · Q-194 (b): prototype bond-class offsets through quantize run and measure (2026-11-29)
+- Decision: T-107 = a scratch prototype (no repo change): the real surface tilted per bond so its minimum sits at the benchmark's offset-corrected bond lengths, with the benchmark's per-molecule sigma_x; measured on the nine and the six held-out molecules at both levels. A config key or default goes back to the user (N57). Q-194 (a) N56 stays gated.
+- Why the tilt and not the benchmark's bowl: T-104 showed the Cartesian bowl misreads large displacements (HNCO N-H), and quantize run's real-surface prior is the shipped method.
+- Source: auto-picked, no answer in 15 min (Q-194, 00:18 UTC); the tilt design is my choice (assumption).
+

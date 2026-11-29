@@ -200,6 +200,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - HF: theory C-Cl +73, C-F +26, C-H -15 mA; fit +9.4, -2.1, -16.9. The C-H error is HF's own (prior-dominated, reported +-18 mA, 0.9 sigma); centring the prior's C-H on r_e alone takes the bond RMS 10.4 -> 3.7.
 - B3LYP: theory C-Cl +38, C-F -1, C-H +7; fit +9.8, -11.4, +5.5. The invisible direction is C-Cl against C-F (ratio 0.0009): theory's error along it (-1.9 prior widths) passes to the fit (-1.8), so B3LYP's C-Cl error splits into C-Cl +10 and C-F -11. Centring the prior's C-Cl on r_e alone: 9.7 -> 3.9. Reported widths: C-Cl +-5.6 (1.7 sigma), C-F +-5.4 (2.1 sigma), C-H +-4.6 (1.2 sigma): the B3LYP C-Cl error is 5.4 sigma_x (7 mA), outside what the one calibrated width assumes.
 - The benchmark's bond-class offsets (theory corrected per bond class from a reference pool that excludes the validation set) address exactly this: archived CH2ClF base -> offsets 13.38 -> 5.43 mA (HF, effective reference), 10.52 -> 8.14 (B3LYP); against r_e at B3LYP 8.94 -> ~6.0. Over the nine, 10.52 -> 7.42 (HF) and 4.55 -> 4.13 (B3LYP); on the six held-out molecules 4.19 -> 3.28 and 2.41 -> 1.82. quantize run has no offsets option.
+## Task T-107 (D-200: bond-class offsets through quantize run, prototype + measure) · measuring (the T-100 agent, scratchpad t107/)
+- Brief: tilt the theory surface, E'(x) = E(x) - sum tau_b r_b(x), with tau chosen at the theory minimum so the quadratic model's minimum has the benchmark's offset-corrected bond lengths (x_c from offset_corrected_geometry with the leave-one-out pool); sigma_x from prior_sigma_for_molecule; corrections on the real surface. Measure nine + six held-out at HF and B3LYP, base vs offsets, against r_e, widths' coverage, time. No tuning on the validation set; no repo edits.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -227,7 +229,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
-- Q-194 (asked 00:03 UTC, deadline 00:18 UTC, wake-up trig_01K6GBtac8RSx3t53mXA1w3A): (a) did '1' also mean yes to N56? (gated); (b) next: 1 prototype offsets through quantize run and measure, nine + six held-out, both levels (Recommended); 2 ozone correction width in the engine; 3 N8(a).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
