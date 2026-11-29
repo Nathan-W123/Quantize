@@ -1737,3 +1737,7 @@
 - Finding: as above (six held out HF 4.26 -> 3.36, B3LYP 2.39 -> 1.80; matches the benchmark's 3.28 / 1.82; nothing chosen on the six). Trade flagged: the offsets' narrower width over-states confidence on some benchmark molecules. Put on the decision page as item 20 (A opt-in at the two calibrated levels / B default / C neither); my lean A, B after measuring offsets with the uncorrected width.
 - Source: measured (agent, t107/); the lean is mine.
 
+### D-202 · Q-195 (c): measure the offsets tilt with the uncorrected width (2026-11-29)
+- Decision: T-108 = T-107's tilt with the default calibrated sigma_x; measure only. (a) N56 and (b) page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-195, 02:46 UTC)
+

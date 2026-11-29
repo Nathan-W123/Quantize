@@ -206,6 +206,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Widths: offsets' narrower sigma_x makes some fits over-confident: nine, max|err|/sd > 2 in 1 -> 3 (HF); B3LYP worst 2.8 -> 4.4 (fluoroethane). Six unchanged (HF thiophene 2.6; B3LYP 1.5 -> 1.9).
 - Prototype: tilt E - sum tau_b r_b; the quadratic tau missed x_c by up to 14 mA (HF CH2ClF, cubic term), so tau was refined on the real surface (<= 5 rounds; all within 0.01 mA except HF CH2ClF 0.18). Angles relax off theory (HF HNCO 4.6 deg, CH2ClF 2.5; B3LYP <= 0.54) where the benchmark holds them. Corrections from the real surface (shared held table). Same Hessian count; one-time setup 0-180 s. t107/.
 - Brief: tilt the theory surface, E'(x) = E(x) - sum tau_b r_b(x), with tau chosen at the theory minimum so the quadratic model's minimum has the benchmark's offset-corrected bond lengths (x_c from offset_corrected_geometry with the leave-one-out pool); sigma_x from prior_sigma_for_molecule; corrections on the real surface. Measure nine + six held-out at HF and B3LYP, base vs offsets, against r_e, widths' coverage, time. No tuning on the validation set; no repo edits.
+## Task T-108 (D-202: offsets tilt with the uncorrected prior width) · measuring (the T-100 agent, scratchpad t108/)
+- Brief: T-107's tilt, but the default calibrated sigma_x (0.020 HF, 0.007 B3LYP) instead of prior_sigma_for_molecule; nine + six, both levels; accuracy and width coverage against T-107's base and tilt. For page item 20.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -234,7 +236,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run: A opt-in / B default / C neither); never auto-picked.
-- Q-195 (asked 02:31 UTC, deadline 02:46 UTC): (a) N56, (b) item 20 -- both gated; (c) next: 1 offsets with the uncorrected width (Recommended), 2 ozone correction width in the engine, 3 N8(a).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
