@@ -1765,3 +1765,7 @@
 - Decision: the K-term defect was confirmed (missing 2 tau_abab in Watson's tau'), so it is fixed with a failing test first; distortion rows are opt-in, so no default or published number moves. (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-198, 04:29 UTC); the fix follows the measured cause.
 
+### D-209 · Q-199 (c): measure distortion rows on thiophene after N58 (2026-11-29)
+- Decision: T-112, measure only (thiophene is held out; nothing chosen from it). (a) N56 and (b) page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-199, 05:19 UTC)
+
