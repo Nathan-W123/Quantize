@@ -312,6 +312,11 @@ def tau_prime_from_dB1_cm(dB1_cm: np.ndarray, omega_cm: np.ndarray = None) -> np
     omega_cm : (n_vib,)    harmonic frequencies in cm⁻¹. Required; the default
                            of None is rejected rather than silently reproducing
                            the unweighted (dimensionally invalid) sum.
+
+    NOTE: this is tau_aabb only. Watson's tau'_ab also needs 2 tau_abab
+    (a != b), built from the off-diagonal inertia derivatives that dB/dQ cannot
+    reach; compute_cd_constants uses watson_tau_prime_cm for that (N58). The
+    linear-molecule branch, which needs tau_bbbb alone, still uses this.
     """
     if omega_cm is None:
         raise TypeError(
@@ -353,6 +358,33 @@ def tau_tensor_cm(a_mode, inertia_amu_ang2, omega_cm) -> np.ndarray:
     tau = -2.0 * c_cm ** 2 * np.einsum(
         "rab,rgd,r->abgd", a, a, 1.0 / lam, optimize=True)
     return tau * np.einsum("a,b,g,d->abgd", inv, inv, inv, inv, optimize=True)
+
+
+def watson_tau_prime_cm(a_mode, inertia_amu_ang2, omega_cm) -> np.ndarray:
+    """Watson's tau'_{ab} in cm^-1, the 3x3 matrix the reduction takes.
+
+        tau'_aa = tau_aaaa,    tau'_ab = tau_aabb + 2 tau_abab   (a != b)
+
+    The quartic Kivelson-Wilson operator 1/4 sum_abcd tau_abcd Pa Pb Pc Pd of an
+    orthorhombic molecule is, up to terms quadratic in P that only shift A, B
+    and C, 1/4 sum_ab tau'_ab Pa^2 Pb^2 -- the form ``cd_reduction`` reduces.
+    The relation is not taken from a table: reducing the full 81-term operator
+    built from Jx, Jy, Jz gives the same constants to 0.4% or better on water
+    and thiophene (T-111, N58).
+
+    compute_cd_constants used to hand the reduction tau_aabb alone, from
+    dB_a/dQ_r, so the 2 tau_abab terms -- built from the off-diagonal inertia
+    derivatives -- were missing. They carry the K-dependent constants: with
+    them, B3LYP/6-31G(d) thiophene's S-reduced d2 goes -102% -> -2.7% from
+    experiment and DJK -483% -> +9.6%, its A-reduced delta_K -102% -> -2.0%;
+    water's delta_K changes sign to the measured one (-139% -> -69%).
+    """
+    tau = tau_tensor_cm(a_mode, inertia_amu_ang2, omega_cm)
+    tp = np.empty((3, 3))
+    for i in range(3):
+        for k in range(3):
+            tp[i, k] = tau[i, i, i, i] if i == k else tau[i, i, k, k] + 2.0 * tau[i, k, i, k]
+    return tp
 
 
 def tau_components_mhz(a_mode, inertia_amu_ang2, omega_cm) -> dict:
@@ -508,19 +540,19 @@ def compute_cd_constants(
     64 -- a third and a half.
 
     That improvement does not reach the constants. Against water's
-    experimental DJ/DJK/DK the mean absolute error is the same to 0.1% at
-    either order (15.1% in A, 18.2% in S), and the individual constants move
-    by at most 0.7 percentage points, two of them better and one worse:
+    experimental DJ/DJK/DK (analytic water PES, Watson's tau' including the
+    tau_abab terms, T-111) the individual constants move by at most 0.5
+    percentage points between orders:
 
-        A-reduction      DJ      DJK      DK     mean|err|
-          order 4      +1.6%   -36.1%   -7.6%      15.1%
-          order 6      +1.0%   -36.8%   -7.3%      15.1%
+        A-reduction      DJ      DJK      DK     residual
+          order 4      +1.3%   +2.2%   -13.6%    102 MHz
+          order 6      +0.9%   +2.7%   -13.4%     49 MHz
 
-    So the residual is not the bottleneck; tau itself is, and DJK's 36% is
-    force-field error in the most bend-sensitive of the three. This is the
-    same trap as choosing the reduction by residual, measured in the other
-    direction: a better level fit is not a better constant. Order 6 stays
-    available as a diagnostic on how much of the misfit is reduction-shaped.
+    So the residual is not the bottleneck. This is the same trap as choosing
+    the reduction by residual, measured in the other direction: a better level
+    fit is not a better constant. Order 6 stays available as a diagnostic on
+    how much of the misfit is reduction-shaped. (Before T-111 the tau_abab
+    terms were missing and DJK read -36%, delta_K the wrong sign.)
 
     What order 6 is NOT: physical sextic distortion constants. Those come from
     the cubic force field, and the Hamiltonian being reduced here is purely
@@ -554,9 +586,12 @@ def compute_cd_constants(
         )
 
     B0_ref = rotational_constants_mhz(coords, masses)
-    dB1_mhz, _ = bk_mode_derivatives(coords, masses, L_mw, omega_cm, fd_delta, B0_ref)
-    dB1_cm = dB1_mhz * _MHZ_TO_CM
-    tau_cm = tau_prime_from_dB1_cm(dB1_cm, omega_cm)
+    # Watson's tau', with the tau_abab terms (watson_tau_prime_cm). The
+    # diagonal block alone (tau_prime_from_dB1_cm) left the K-dependent
+    # constants wrong in sign or size at every level of theory (N58).
+    inertia, _, _ = inertia_paf(coords, masses)
+    a_mode = inertia_mode_derivatives(coords, masses, L_mw, fd_delta=fd_delta)
+    tau_cm = watson_tau_prime_cm(a_mode, inertia, omega_cm)
     tau_mhz = tau_cm * _CM_TO_MHZ
     red = str(reduction or "auto").strip().upper()
     order = int(reduction_order)
@@ -566,12 +601,11 @@ def compute_cd_constants(
     resid = (reduction_residual_mhz(B0_ref, tau_mhz, reduction=red, order=order)
              if with_residual else float("nan"))
     # Validated against H2-16O's measured constants on the analytic water PES:
-    # DJ +38.2 vs +37.59, DK +899 vs +973.3, DJK -235 vs -172.9 -- correct
-    # signs and the right magnitudes, where the previous closed-form mapping
-    # had DJ and DK backwards. The residual spread is force-field error, not
-    # mapping error (that PES's bend sits 4.4% below the experimental harmonic
-    # value and DJK is the most bend-sensitive of the three), so sigma is set
-    # from the measured agreement rather than floored at 100%.
+    # DJ +38.1 vs +37.59, DK +841 vs +973.3, DJK -176.7 vs -172.9 (with the
+    # tau_abab terms, T-111; before, DJK -235 and delta_K of the wrong sign).
+    # Against thiophene (Orr 2021/2025, B3LYP/6-31G(d) Hessian) the S-reduced
+    # DJ/DJK/d1/d2 are within -4.1/+9.6/-4.3/-2.7%. The 40% stays: one
+    # calibration molecule cannot set per-key widths (T-110).
     sigma = {
         k: max(abs(v) * max(sigma_fraction, _CD_REDUCTION_ACCURACY), 0.01)
         for k, v in cd_mhz.items()

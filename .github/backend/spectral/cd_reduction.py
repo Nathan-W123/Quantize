@@ -32,11 +32,17 @@ I^r throughout: z = a, x = b, y = c. The A-reduced operator is
         - DJ P^4 - DJK P^2 Pz^2 - DK Pz^4
         - 2 dJ P^2 (Px^2 - Py^2) - dK {Pz^2, Px^2 - Py^2}
 
-and the distortion built from tau is the Kivelson-Wilson form
+and the distortion built from tau is the Kivelson-Wilson form, written with
+Watson's tau'
 
-    H_dist = 1/4 sum_ab tau_aabb * sym(Pa^2 Pb^2)
+    H_dist = 1/4 sum_ab tau'_ab * sym(Pa^2 Pb^2),
+    tau'_aa = tau_aaaa,  tau'_ab = tau_aabb + 2 tau_abab  (a != b)
 
-with ``sym`` the symmetrised product, since Pa^2 and Pb^2 do not commute.
+with ``sym`` the symmetrised product, since Pa^2 and Pb^2 do not commute. The
+tau' form equals the full 81-term operator 1/4 sum tau_abcd Pa Pb Pc Pd up to
+terms quadratic in P, which A, B and C absorb (checked by reducing both, T-111).
+Fed tau_aabb alone -- as it was until N58 -- the K-dependent constants come out
+wrong in sign or size.
 
 Both reductions
 ---------------
@@ -212,9 +218,9 @@ def ladder_power_sum(j: int, n: int):
 def levels_from_tau(abc_mhz, tau_mhz, jmax: int = 6):
     """Energy levels of the rigid rotor plus the tau distortion, in MHz.
 
-    ``tau_mhz`` is the symmetric 3x3 matrix of tau_aabb components in MHz, in
-    (a, b, c) order -- the tensor ``centrifugal_distortion`` already computes,
-    converted from cm^-1.
+    ``tau_mhz`` is the symmetric 3x3 matrix of Watson's tau'_ab in MHz, in
+    (a, b, c) order (centrifugal_distortion.watson_tau_prime_cm, converted
+    from cm^-1): tau_aaaa on the diagonal, tau_aabb + 2 tau_abab off it.
     """
     a, b, c = (float(x) for x in abc_mhz)
     tau = np.asarray(tau_mhz, dtype=float)

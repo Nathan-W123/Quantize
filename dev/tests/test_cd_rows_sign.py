@@ -218,8 +218,10 @@ def test_the_default_cd_sigma_is_a_constant_of_the_objective(observed_cd):
 
 
 def test_the_cd_draws_carry_their_share_of_the_target(observed_cd, tmp_path):
-    """Where the distortion rows matter (cd_weight 4e6 with the model's 40%
-    in their sigma: a material share of the target variance here), the
+    """Where the distortion rows matter (cd_weight 8e6 with the model's 40%
+    in their sigma: a material share of the target variance here; 4e6 sat on
+    the 0.92 premise line once the constants gained their tau_abab terms,
+    T-111), the
     error-model draws' linear prediction has the target's covariance only
     with the distortion constants drawn too."""
     from backend.internal.internal_fit import InternalCoordinateSet
@@ -228,7 +230,7 @@ def test_the_cd_draws_carry_their_share_of_the_target(observed_cd, tmp_path):
         opt = MolecularOptimizer(
             elems=["O", "H", "H"], coords=_x0(), isotopologues=_isos(observed_cd),
             quantum_backend="analytic_water", use_autoconfig=False, max_iter=60,
-            auto_systematic_sigma=False, fit_cd_constants=True, cd_weight=4e6)
+            auto_systematic_sigma=False, fit_cd_constants=True, cd_weight=8e6)
         opt.run()
     x = np.asarray(opt.coords, float)
     cov, _ = opt.laplace_approximation(coords=x, check_gauss_newton=False)

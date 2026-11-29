@@ -297,3 +297,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-110 --decided--> D-207 · 2026-11-29
 - T-110 --touched--> C:correction-tables · 2026-11-29 (measured only: distortion constants)
 - T-110 --proposed--> N58 · 2026-11-29
+- T-111 --decided--> D-208 · 2026-11-29
+- T-111 --touched--> C:correction-tables · 2026-11-29 (centrifugal_distortion: Watson tau')
+- T-111 --closed--> N58 · 2026-11-29

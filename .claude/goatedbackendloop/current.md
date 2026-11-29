@@ -220,6 +220,10 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Verdict: not enough data for per-key fractions (one molecule in the nine; thiophene contradicts water on DJK); keep the flat 40%. No shipped answer uses distortion rows (fit_cd_constants defaults off; no shipped config has cd_observed; the benchmark's cd configs build zero rows).
 - Found (N58): the K-dependent quartic terms look wrong in a way force-field error does not explain (same at HF and B3LYP and at both geometries). Possible defect in the predicted tau or its reduction/representation mapping. INFERRED, to diagnose. t110/.
 - Brief: list the measured quartic constants held for the nine + six; the engine's predicted constants at both theory minima; relative error per key; statistics on the nine, checked on the six; compare with the flat 40%; which shipped fits use distortion rows. Measure only.
+## Task T-111 (D-208: N58, the missing tau_abab terms in the quartic distortion constants) · built, verifying
+- Cause (CONFIRMED): compute_cd_constants reduced tau_aabb alone (tau_prime_from_dB1_cm); Watson's tau'_ab = tau_aabb + 2 tau_abab. Reducing the full 81-term Kivelson-Wilson operator (my own Jx/Jy/Jz build) gives the tau' result to <= 0.4%, so the relation is checked, not transcribed. t111/diag.py.
+- Effect, theory minimum: thiophene B3LYP S d2 -102 -> -2.7%, DJK -483 -> +9.6%, DJ +14.9 -> -4.1%; A delta_K -102 -> -2.0%, Delta_JK +646 -> -27%. HF similar, larger force-field errors. Water: delta_K sign fixed (-139 -> -69% at B3LYP); analytic water mean |err| DJ/DJK/DK 15.1 -> 5.7% (DJK -36 -> +2.2%, DK -7.6 -> -13.6%); reduction residual 140 -> 102 MHz.
+- Fix: watson_tau_prime_cm (tau_tensor_cm + inertia_mode_derivatives), used by compute_cd_constants; the linear branch unchanged. Docstrings corrected (cd_reduction, levels_from_tau, compute_cd_constants, tau_prime_from_dB1_cm). Re-pinned test_cd_mapping_validation CURRENT (38.09/-176.69/840.77, measured); test_cd_rows_sign premise restored with cd_weight 8e6 (4e6 sat on the 0.92 line). New dev/tests/test_cd_tau_prime.py: 3 of 4 fail on the old code for the stated reasons (the 4th needs the new function). Cost +5% per call (1.0 -> 1.05 ms). Distortion rows are opt-in: no shipped default answer moves.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -248,7 +252,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
-- Q-198 (asked 04:14 UTC, deadline 04:29 UTC, wake-up trig_01RpSRxS3m8YCkaBseouy317): (a) N56, (b) item 20 -- gated; (c) next: 1 diagnose N58, the K-term distortion predictions (Recommended), 2 N40(b) + N54, 3 done for now.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

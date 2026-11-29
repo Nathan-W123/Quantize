@@ -15,15 +15,17 @@ What makes that trustworthy is this file. The construction never sees an
 experimental number, and it has to land on three that are known to five
 figures:
 
-    DJ    +38.2  against   +37.59     1.6% high
-    DK    +899   against   +973.3     7.6% low
-    DJK   -235   against   -172.9      36% low
+    DJ    +38.1  against   +37.59     1.3% high
+    DK    +841   against   +973.3    13.6% low
+    DJK   -176.7 against   -172.9     2.2% high
 
-The remaining spread is force-field error rather than mapping error: the
-analytic water PES puts the bend at 1577 cm-1 against an experimental harmonic
-1649, tau goes as 1/omega^2, and DJK is the most bend-sensitive of the three.
-Signs are right for all five constants, which is the qualitative thing the old
-mapping could not do at any sigma.
+Until T-111 (N58) the reduction was handed tau_aabb alone and missed Watson's
+2 tau_abab terms (watson_tau_prime_cm); DJK was then 36% out (-235.4) and
+delta_K had the wrong sign (-19.8 against +41.05). It is +9.5 now: right in
+sign, still far short, which the force field and water's slowly converging
+Watson expansion would both explain (not measured here). The analytic water
+PES puts the bend at 1577 cm-1 against an experimental harmonic 1649, and tau
+goes as 1/omega^2.
 """
 
 import sys
@@ -53,7 +55,7 @@ EXPERIMENT = {"DJ": 37.59, "DJK": -172.9, "DK": 973.3}
 
 #: What the derived reduction produces on the analytic PES. Pinned so a change
 #: to either the reduction or the PES is visible rather than silent.
-CURRENT = {"DJ": 38.2, "DJK": -235.4, "DK": 899.0}
+CURRENT = {"DJ": 38.09, "DJK": -176.69, "DK": 840.77}   # T-111: with tau_abab (was 38.2 / -235.4 / 899.0)
 
 
 def _water_coords_masses():
@@ -168,8 +170,8 @@ def test_output_is_reproducible():
 
 def test_sigma_reflects_the_measured_agreement_not_a_blanket_floor():
     """A validated correction should be allowed to claim the precision it has,
-    but no more: the worst measured constant is 36% out, so sigma sits at 40%
-    and not at the old 100% floor."""
+    but no more: the worst of the three is 13.6% out (36% before T-111), so
+    sigma sits at 40% and not at the old 100% floor."""
     cd = _water_cd()
     for name in EXPERIMENT:
         val = abs(cd.as_dict()[name])
