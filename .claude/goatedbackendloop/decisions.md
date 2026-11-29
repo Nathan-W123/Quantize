@@ -1745,3 +1745,7 @@
 - Finding: as in current.md T-108. Page item 20 updated: options now all keep today's width; my lean moves from A to B (default at the two calibrated levels, with an off switch; other levels unchanged). Still the user's call.
 - Source: measured (agent, t108/); the lean is mine.
 
+### D-204 · Q-196 (c): measure the multireference correction width through quantize run (2026-11-29)
+- Decision: T-109, measure only. (a) N56 and (b) page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-196, 03:40 UTC)
+

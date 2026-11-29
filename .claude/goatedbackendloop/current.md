@@ -210,6 +210,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - With the default calibrated sigma_x the offsets keep their gain and the widths stay honest: six held out HF 4.258 -> 3.173 mA, B3LYP 2.389 -> 1.607; nine HF 8.907 -> 4.264, B3LYP 4.604 -> 4.274 (means recomputed by me from t108/{hf,b3lyp}/out). Fits with max|err|/sd > 2: nine HF 1 -> 0, B3LYP 4 -> 2 (fluoroethane 2.8, acetyl fluoride 2.5, r_s/effective references); six HF 1 -> 0, B3LYP 0 -> 0; against r_e all within 2.0.
 - Offsets still hurt B3LYP water (0.20 -> 0.88), formyl fluoride (2.45 -> 3.56), HNCO, fluoroethane (6.56 -> 7.66), thiophene, at either width. Same Hessian count; tau setup 0-180 s once per molecule.
 - Brief: T-107's tilt, but the default calibrated sigma_x (0.020 HF, 0.007 B3LYP) instead of prior_sigma_for_molecule; nine + six, both levels; accuracy and width coverage against T-107's base and tilt. For page item 20.
+## Task T-109 (D-204: the multireference x3 correction width through quantize run) · measuring (the T-100 agent, scratchpad t109/)
+- Brief: run the benchmark's probe on the nine + six at both levels; for flagged molecules, quantize run with and without the x3 width, base and tilt_bw; against r_e, width coverage. Measure only; no rule chosen on the six.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -238,7 +240,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
-- Q-196 (asked 03:25 UTC, deadline 03:40 UTC, wake-up trig_019hT5PHRhzDgwWgW6WBm9jK): (a) N56, (b) item 20 -- both gated; (c) next: 1 multireference correction width through quantize run (Recommended), 2 N8(a), 3 N40(b) + N54.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
