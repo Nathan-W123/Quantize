@@ -285,3 +285,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-106 --explained--> N16 · 2026-11-29
 - T-106 --proposed--> N57 · 2026-11-29 (offsets in quantize run; user's call)
 - N57 --about--> C:bond-offsets
+- T-107 --decided--> D-201 · 2026-11-29
+- T-107 --touched--> C:bond-offsets · 2026-11-29 (prototype only, scratch)
+- T-107 --touched--> C:quantum-prior · 2026-11-29 (tilted surface, scratch)
+- T-107 --proposed--> page item 20 (N57) · 2026-11-29 (user's call)

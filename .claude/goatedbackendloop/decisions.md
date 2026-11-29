@@ -1733,3 +1733,7 @@
 - Why the tilt and not the benchmark's bowl: T-104 showed the Cartesian bowl misreads large displacements (HNCO N-H), and quantize run's real-surface prior is the shipped method.
 - Source: auto-picked, no answer in 15 min (Q-194, 00:18 UTC); the tilt design is my choice (assumption).
 
+### D-201 · T-107: offsets through quantize run reproduce the benchmark's held-out gain (2026-11-29)
+- Finding: as above (six held out HF 4.26 -> 3.36, B3LYP 2.39 -> 1.80; matches the benchmark's 3.28 / 1.82; nothing chosen on the six). Trade flagged: the offsets' narrower width over-states confidence on some benchmark molecules. Put on the decision page as item 20 (A opt-in at the two calibrated levels / B default / C neither); my lean A, B after measuring offsets with the uncorrected width.
+- Source: measured (agent, t107/); the lean is mine.
+
