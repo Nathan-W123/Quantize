@@ -1773,3 +1773,7 @@
 - Finding: inert under the 0.01 MHz floor; without it, small moves along a fixed-Hessian derivative that has the wrong sign for DJK on thiophene. No default change (rows stay opt-in, the floor stays: lifting it alone would let the rows pull the wrong way). README says so; unknown observed keys are now named in the warning (N60). The real fix, a derivative that follows the force field, is N59.
 - Source: measured (agent, t112/); thiophene is held out and nothing was chosen from it.
 
+### D-211 · Q-200 (c): prototype and measure a force-field-following distortion derivative (2026-11-29)
+- Decision: T-113, measure only (scratch hooks; thiophene held out). (a) N56 and (b) page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-200, 07:28 UTC)
+
