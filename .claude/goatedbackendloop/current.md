@@ -206,7 +206,9 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Widths: offsets' narrower sigma_x makes some fits over-confident: nine, max|err|/sd > 2 in 1 -> 3 (HF); B3LYP worst 2.8 -> 4.4 (fluoroethane). Six unchanged (HF thiophene 2.6; B3LYP 1.5 -> 1.9).
 - Prototype: tilt E - sum tau_b r_b; the quadratic tau missed x_c by up to 14 mA (HF CH2ClF, cubic term), so tau was refined on the real surface (<= 5 rounds; all within 0.01 mA except HF CH2ClF 0.18). Angles relax off theory (HF HNCO 4.6 deg, CH2ClF 2.5; B3LYP <= 0.54) where the benchmark holds them. Corrections from the real surface (shared held table). Same Hessian count; one-time setup 0-180 s. t107/.
 - Brief: tilt the theory surface, E'(x) = E(x) - sum tau_b r_b(x), with tau chosen at the theory minimum so the quadratic model's minimum has the benchmark's offset-corrected bond lengths (x_c from offset_corrected_geometry with the leave-one-out pool); sigma_x from prior_sigma_for_molecule; corrections on the real surface. Measure nine + six held-out at HF and B3LYP, base vs offsets, against r_e, widths' coverage, time. No tuning on the validation set; no repo edits.
-## Task T-108 (D-202: offsets tilt with the uncorrected prior width) · measuring (the T-100 agent, scratchpad t108/)
+## Task T-108 (D-202: offsets tilt with the uncorrected prior width) · done (D-203; page item 20 v35)
+- With the default calibrated sigma_x the offsets keep their gain and the widths stay honest: six held out HF 4.258 -> 3.173 mA, B3LYP 2.389 -> 1.607; nine HF 8.907 -> 4.264, B3LYP 4.604 -> 4.274 (means recomputed by me from t108/{hf,b3lyp}/out). Fits with max|err|/sd > 2: nine HF 1 -> 0, B3LYP 4 -> 2 (fluoroethane 2.8, acetyl fluoride 2.5, r_s/effective references); six HF 1 -> 0, B3LYP 0 -> 0; against r_e all within 2.0.
+- Offsets still hurt B3LYP water (0.20 -> 0.88), formyl fluoride (2.45 -> 3.56), HNCO, fluoroethane (6.56 -> 7.66), thiophene, at either width. Same Hessian count; tau setup 0-180 s once per molecule.
 - Brief: T-107's tilt, but the default calibrated sigma_x (0.020 HF, 0.007 B3LYP) instead of prior_sigma_for_molecule; nine + six, both levels; accuracy and width coverage against T-107's base and tilt. For page item 20.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
@@ -235,7 +237,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 ## Pending question
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
-- Gate (open): page item 20 (offsets in quantize run: A opt-in / B default / C neither); never auto-picked.
+- Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
+- Q-196 (asked 03:25 UTC, deadline 03:40 UTC, wake-up trig_019hT5PHRhzDgwWgW6WBm9jK): (a) N56, (b) item 20 -- both gated; (c) next: 1 multireference correction width through quantize run (Recommended), 2 N8(a), 3 N40(b) + N54.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

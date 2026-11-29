@@ -1741,3 +1741,7 @@
 - Decision: T-108 = T-107's tilt with the default calibrated sigma_x; measure only. (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-195, 02:46 UTC)
 
+### D-203 · T-108: offsets with today's prior width beat the narrowed width on accuracy and on honesty (2026-11-29)
+- Finding: as in current.md T-108. Page item 20 updated: options now all keep today's width; my lean moves from A to B (default at the two calibrated levels, with an off switch; other levels unchanged). Still the user's call.
+- Source: measured (agent, t108/); the lean is mine.
+
