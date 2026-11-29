@@ -991,3 +991,20 @@ def test_residual_only_skips_the_distortion_jacobian(cd_fit, monkeypatch):
     J, r = sp.stacked(cd_fit.coords, want_jacobian=False)
     assert J is None and not calls
     np.testing.assert_array_equal(r, r_full)
+
+
+def test_observed_keys_the_rows_do_not_know_are_named_not_dropped():
+    """The S reduction's d1 and d2 (or a typo) in cd_observed were filtered
+    out before the 'not fitted' warning was built, so they vanished without a
+    word (T-112). They are now named with the other unfitted keys."""
+    from backend.spectral.spectral import SpectralEngine
+    m = [15.9949146196, 1.00782503207, 1.00782503207]
+    iso = {"name": "H2O", "masses": m, "obs_constants": [835840.3, 435351.7, 278138.7],
+           "sigma_constants": [1.0, 1.0, 1.0],
+           "cd_observed": {"DJ": 37.59, "DJK": -172.9, "d1": -15.0, "d2": -0.4, "DJx": 1.0},
+           "cd_reduction": "S"}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        eng = SpectralEngine([iso], cd_weight=1.0, fit_cd_constants=True)
+    assert {"d1", "d2", "DJx"} <= set(eng.cd_unfitted_keys)
+    assert "DJ" not in eng.cd_unfitted_keys and "DJK" not in eng.cd_unfitted_keys

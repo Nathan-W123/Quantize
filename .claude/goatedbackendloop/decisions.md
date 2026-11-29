@@ -1769,3 +1769,7 @@
 - Decision: T-112, measure only (thiophene is held out; nothing chosen from it). (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-199, 05:19 UTC)
 
+### D-210 · T-112: distortion rows do not help a heavy molecule's geometry as built (2026-11-29)
+- Finding: inert under the 0.01 MHz floor; without it, small moves along a fixed-Hessian derivative that has the wrong sign for DJK on thiophene. No default change (rows stay opt-in, the floor stays: lifting it alone would let the rows pull the wrong way). README says so; unknown observed keys are now named in the warning (N60). The real fix, a derivative that follows the force field, is N59.
+- Source: measured (agent, t112/); thiophene is held out and nothing was chosen from it.
+

@@ -300,3 +300,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-111 --decided--> D-208 · 2026-11-29
 - T-111 --touched--> C:correction-tables · 2026-11-29 (centrifugal_distortion: Watson tau')
 - T-111 --closed--> N58 · 2026-11-29
+- T-112 --decided--> D-210 · 2026-11-29
+- T-112 --touched--> C:readme · 2026-11-29 (distortion limits)
+- T-112 --touched--> C:correction-tables · 2026-11-29 (spectral: unknown cd keys named)
+- T-112 --proposed--> N59 · 2026-11-29
+- T-112 --closed--> N60 · 2026-11-29

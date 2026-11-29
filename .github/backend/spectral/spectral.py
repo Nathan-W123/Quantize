@@ -531,6 +531,14 @@ class SpectralEngine:
             if iso.get("rovib_correction") is not None:
                 entry["rovib_correction"] = iso["rovib_correction"]
             cd_obs, cd_sig = cd_observed_from_iso(iso)
+            # Keys cd_observed_from_iso does not know (the S reduction's d1 and
+            # d2, a typo) used to vanish here without a word, so the "not
+            # fitted" warning below never named them (T-112).
+            _raw = iso.get("cd_observed") or iso.get("centrifugal_distortion") or {}
+            _dropped = sorted(str(k) for k, v in dict(_raw).items()
+                              if v is not None and k not in cd_obs)
+            if _dropped:
+                entry["cd_observed_dropped"] = _dropped
             if cd_obs:
                 entry["cd_observed"] = cd_obs
             if cd_sig:
@@ -622,6 +630,7 @@ class SpectralEngine:
         # keeps the 40% its model part stands for (1e4 states 0.4%).
         unfitted = set()
         for entry in self.isotopologues:
+            unfitted.update(entry.get("cd_observed_dropped", ()))
             cd_obs = entry.get("cd_observed") or {}
             if not cd_obs:
                 continue

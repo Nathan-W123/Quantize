@@ -384,15 +384,23 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > **Centrifugal distortion.** With `fit_cd_constants: true` and `cd_weight > 0`,
 > observed $\Delta_J$, $\Delta_{JK}$ and $\Delta_K$ (`cd_observed`, MHz) become fit rows
 > against the harmonic prediction from the quantum Hessian at each trial geometry.
-> The $\tau' \to$ Watson mapping is validated on water only (DJ +1.6%, DJK −36%,
-> DK −7.6% against experiment), so each row's sigma is its measurement sigma
+> The harmonic prediction is checked against experiment on two molecules (analytic
+> water, A reduction: DJ +1.3%, DJK +2.2%, DK −13.6%; thiophene at
+> B3LYP/6-31G(d), S reduction: DJ −4.1%, DJK +9.6%; since the τ′ fix of
+> 2026-11-29, which added Watson's $2\tau_{\alpha\beta\alpha\beta}$ terms), so each row's sigma is its measurement sigma
 > (`cd_sigma`) and a 40% model error in quadrature (the larger `cd_sigma_fraction`
 > if one is set; `cd_model_sigma` states another per constant, in MHz). `cd_weight` scales every row by $\sqrt{\texttt{cd\_weight}}$: a row's noise
 > is its sigma $/\sqrt{\texttt{cd\_weight}}$, so only 1 keeps the stated model error.
 > The three constants differ between the A and S reductions (water: 3.8%, 3.7%,
 > 0.8%); state the observed block's with `cd_reduction: A` or `S`, otherwise the
 > fit picks one from the asymmetry of the observed A, B, C (S when $|\kappa| \ge 0.9$;
-> the start geometry only when no isotopologue observes all three) and keeps it. $\delta_J$ and $\delta_K$ are not fitted. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
+> the start geometry only when no isotopologue observes all three) and keeps it. $\delta_J$ and $\delta_K$ (and the S reduction's $d_1$, $d_2$) are not fitted; a warning names them.
+> Two limits, measured on thiophene (T-112): a row's sigma is floored at 0.01 MHz, so
+> constants of a few kHz (most molecules heavier than water) carry almost no weight
+> (chi-square 0.0007 over 40 rows, geometry moved by 0.006 mÅ); and each row's
+> derivative holds the Hessian fixed, while the constants depend more on how the
+> force field changes with geometry, in the opposite direction for $\Delta_{JK}$
+> there -- so without the floor the rows pull along the wrong slope. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
 >
 > Measured 2026-11-22 (HF/6-31G; formyl fluoride, vinyl fluoride and chlorofluoromethane;
 > synthetic `cd_observed` at 0.7, 1.0 and 1.3 times the harmonic prediction at the reference
