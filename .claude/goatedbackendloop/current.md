@@ -254,6 +254,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
+- Q-199 (asked 05:04 UTC, deadline 05:19 UTC, wake-up trig_01Q4NwWf2EKy2Dnkaf2kZpwV): (a) N56, (b) item 20 -- gated; (c) next: 1 do distortion rows now help thiophene's fit? measure only (Recommended), 2 N40(b) + N54, 3 done for now. Flagged to the user: the rewritten test_a_is_the_right_choice_for_a_strongly_asymmetric_top.
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
