@@ -261,7 +261,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
-- Q-201 (asked 2026-12-01 23:03 UTC, deadline 23:19 UTC, wake-up trig_015VkXDTNj9YztmPiRnFYEX6): the user asked what has been implemented; answered. Next: 1 schedule T-113's resume at the limit reset (Recommended), 2 build page item 20 if the user picks A or B, 3 done for now.
+- Check-in scheduled: 2026-12-04 17:10 UTC (trig_01Gp8yNVniwxqwfdu9HjcQQA) to resume T-113 (D-212).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

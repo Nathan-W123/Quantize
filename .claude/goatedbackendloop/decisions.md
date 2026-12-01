@@ -1777,3 +1777,7 @@
 - Decision: T-113, measure only (scratch hooks; thiophene held out). (a) N56 and (b) page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-200, 07:28 UTC)
 
+### D-212 · Q-201: resume T-113 when the usage limit resets (2026-12-01)
+- Decision: a check-in at 2026-12-04 17:10 UTC resumes the T-113 agent; nothing else runs meanwhile. N56 and page item 20 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-201, 23:19 UTC)
+
