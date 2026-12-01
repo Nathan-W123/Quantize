@@ -20,6 +20,9 @@ of several isotopologues with their stated uncertainties.
     pyrimidine        C4H4N2 r_e^SE, Heim et al. 2020                 16 species
     thiophene         C4H4S  r_e^SE, Esselman et al. 2025;            24 species
                              constants Orr et al. 2021
+    thiazole          C3H3NS r_e^SE, Esselman et al. 2021             24 species
+    formic_acid       HCOOH  r_e^SE, Demaison et al. 2007 via         11 species
+                             Piccardo et al. 2015 (constants: its SI)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -44,6 +47,12 @@ Conventions decided here, not in the sources
 * Thiophene's 2025 study prints its constants without uncertainties, so its
   entry scores the same group's 2021 S-reduced constants, which print them,
   for the 24 species that study's structure used (D-158).
+* Thiazole and trans-formic acid were added later (D-213), to widen what the
+  set covers: thiazole's ring C=N, C-N and two different C-S bonds, and
+  formic acid's O-H and single C-O, which no other held-out molecule has.
+  Formic acid's reference is the least certain in the set: its printed (1)
+  is 0.1 mA, but the same paper's B3LYP-corrected r_e^SE differs from it by
+  up to 1.1 mA (C-O), so the correction method, not the data, sets its error.
 """
 
 from __future__ import annotations
@@ -53,16 +62,18 @@ import numpy as np
 from dev.monofluoro_references import Isotopologue, ReferenceMolecule
 from dev.validation_molecules import (
     formaldehyde,
+    formic_acid,
     ketene,
     pyrimidine,
     sulfur_dioxide,
+    thiazole,
     thioformaldehyde,
     thiophene,
 )
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
-                 thiophene)
+                 thiophene, thiazole, formic_acid)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -84,6 +95,10 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # parameter; the largest independent one is r(C2-C3), 0.2), 2-sigma
     # (footnote c).
     "thiophene": 0.15,
+    # Esselman et al. 2021 Table IV, r(C2-N3) 1.30062(90) A (a dependent
+    # parameter; the largest independent one is r(C4-C5), 0.48), 2-sigma
+    # (text: "2σ statistical uncertainties of ≤0.0009 Å").
+    "thiazole": 0.45,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -140,7 +155,9 @@ KETENE = reference_molecule(ketene.ENTRY)
 SULFUR_DIOXIDE = reference_molecule(sulfur_dioxide.ENTRY)
 PYRIMIDINE = reference_molecule(pyrimidine.ENTRY)
 THIOPHENE = reference_molecule(thiophene.ENTRY)
+THIAZOLE = reference_molecule(thiazole.ENTRY)
+FORMIC_ACID = reference_molecule(formic_acid.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
-                  THIOPHENE]
+                  THIOPHENE, THIAZOLE, FORMIC_ACID]

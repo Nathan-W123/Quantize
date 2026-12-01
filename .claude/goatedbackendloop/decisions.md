@@ -1781,3 +1781,7 @@
 - Decision: a check-in at 2026-12-04 17:10 UTC resumes the T-113 agent; nothing else runs meanwhile. N56 and page item 20 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-201, 23:19 UTC)
 
+
+### D-213 · Q-202 (2): grow the held-out validation set (2026-12-01)
+- Decision: find molecules with published r_e^SE structures, stated uncertainties and ground-state constants for enough isotopologues, not already in the nine or the six; check sources and transcription as dev/validation_molecules/ does; none enters a calibration pool. Ranked by how general the evidence is. Offsets (page item 20) and N56 stay gated.
+- Source: auto-picked, no answer in 15 min (Q-202, 23:42 UTC)

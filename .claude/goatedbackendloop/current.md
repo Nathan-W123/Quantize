@@ -232,6 +232,12 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
 ## Task T-113 (D-211: N59, a force-field-following derivative for the distortion rows) · paused: the agent hit the account's weekly usage limit (resets 2026-12-04 17:00 UTC); partial work in scratchpad t113/, resume it with SendMessage then
 - Brief: full dC/dx = fixed-H part + dC/dH . dH/dx (cubic from the normal-mode scheme); check against a finite difference that recomputes the Hessian; hook into the rows' Jacobian; refit thiophene (held out) and water at both levels; accuracy, refresh, cost. Measure only.
+## Task T-114 (D-213: grow the held-out validation set) · building
+- Brief: add molecules with a published r_e^SE (stated uncertainty, <= 0.5 mA at 1-sigma), ground-state A0/B0/C0 with sigmas for enough isotopologues, never in the nine, the three calibration-only or any tuning; transcribe with a numbers.json per molecule, independent re-read, wire into dev/validation_references.py (never pooled), then benchmark rows at HF/6-31G and B3LYP/6-31G(d). Ranked by how general the evidence is: new bond classes first (O-H, C-O single, N-H, sp3 C-C are missing from the six), then more of the same chemistry. README table rebuild is on hold: new rows go in a note, and the held-out mean change is reported, not published, until the user says.
+- Candidates: thiazole (Esselman 2021, 24 iso, 2-sigma CCSD(T)-corrected; primary, open PAR) first; then trans-formic acid and syn-vinyl alcohol (r_e^SE quoted in Piccardo 2015 Table 4: Demaison 2007 MP2/VTZ, Vogt 2014 MP2/VQZ; constants via Piccardo SI Table 2, a secondary compilation with sigmas). Ethylene oxide is out: it is in dev/monofluoro_references set 3 and informed the chi2-rescale floor (spectral.py). Not reachable: cyclopropanone JACS 2026 (ACS 403), HN3 2015 (not OA), triazole/pyridine constants (SI only).
+- Graph: N1 thiazole draft (done, checks clean; t114/draft_thiazole) -> N2 independent re-read (agent, running) -> N3 wire + tests -> N4 benchmark rows (background). N5 formic acid + vinyl alcohol drafts (parallel with N2) -> N6 re-read -> N3'.
+- Thiazole checks: 13 independent parameters rebuild exactly; dependent RC2-N3, RS1-N3, RS1-C4 within 0.02 mA. Doubt inside the paper: five footnote-b values of the 24-iso column (RC2-C5, RH-H, three angles) disagree with the structure its own independent parameters define by 0.3-1.1 of the 2-sigma (angles round C4 sum to 359.988); the 21-iso column is self-consistent. Inertial defects from every species' printed A0/B0/C0 equal the printed ones to the last digit (24/24); B0 vs rigid Be smooth (-0.58 to -0.79 %).
+- Formic acid caveat: MP2- and B3LYP-corrected r_e^SE differ by 0.7-1.1 mA on C=O and C-O against a printed (1) = 0.1 mA, so the stated uncertainty understates the method spread (as the H2CS note in T-75).
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
@@ -263,7 +269,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
 - Check-in scheduled: 2026-12-04 17:10 UTC (trig_01Gp8yNVniwxqwfdu9HjcQQA) to resume T-113 (D-212).
-- Q-202 (asked 2026-12-01 23:26 UTC, deadline 23:42 UTC, wake-up trig_015TECBzrXfB8jaHT5QXyMp3): general accuracy. 1 ship offsets as default (item 20 B; gated, the user's), 2 grow the held-out set (auto-pick fallback), 3 offsets opt-in (item 20 A; gated).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).

@@ -52,6 +52,17 @@ PUBLISHED = {
     "thiophene": {"S1-C2": 1.7104, "C2-C3": 1.3658, "C2-H": 1.0770, "C3-H": 1.0786,
                   "S1-C2-C3": 111.600, "S1-C2-H": 120.087, "C2-C3-H": 123.413,
                   "C2-S1-C5": 92.056},
+    # Esselman et al. 2021, Table IV, r_e^SE CCSD(T)/cc-pCVTZ, 24 isotopologues,
+    # the thirteen independent parameters; r(C2-N3) 1.30062 is dependent
+    # (checked to its printed rounding below).
+    "thiazole": {"C4-C5": 1.36182, "S1-C5": 1.70977, "C5-H": 1.07679, "C4-H": 1.07778,
+                 "N3-C4": 1.37334, "S1-C2": 1.71963, "C2-H": 1.07909,
+                 "S1-C5-C4": 109.713, "C4-C5-H": 128.793, "C5-C4-H": 124.971,
+                 "N3-C4-C5": 115.754, "C2-S1-C5": 89.219, "S1-C2-H": 120.65},
+    # Demaison et al. 2007 via Piccardo et al. 2015, Table 4, trans-formic
+    # acid, reSE Literature.
+    "formic_acid": {"C-H": 1.0920, "C=O": 1.1980, "C-O": 1.3406, "O-H": 0.9662,
+                    "H-C=O": 125.04, "O-C=O": 124.83, "C-O-H": 106.97},
 }
 
 
@@ -109,6 +120,30 @@ def test_thiophene_dependent_parameters_come_out_as_printed():
     assert got["C3-C2-H"] == pytest.approx(128.313, abs=0.5e-3)
     assert got["C4-C3-H"] == pytest.approx(124.215, abs=0.5e-3)
     assert got["C2-C3-C4"] == pytest.approx(112.372, abs=0.5e-3)
+
+
+def test_thiazole_dependent_parameters():
+    # r(C2-N3) closes the ring: its printed 1.30062 comes out to the rounding.
+    # Five other footnote-b values of the same column do not (the paper's own
+    # inconsistency, recorded in the entry); the bond is what is scored.
+    got = VAL.THIAZOLE.internal_coordinates(VAL.THIAZOLE.geometry)
+    assert got["C2-N3"] == pytest.approx(1.30062, abs=1e-5)
+    x = VAL.THIAZOLE.geometry
+    assert np.ptp(x[:, 2]) < 1e-12
+    ring = got["C2-S1-C5"] + got["S1-C2-N3"] + got["C2-N3-C4"] + got["N3-C4-C5"] + got["S1-C5-C4"]
+    assert ring == pytest.approx(540.0, abs=1e-9)
+    assert len(VAL.THIAZOLE.species) == 24
+
+
+def test_formic_acid_is_the_trans_conformer():
+    # trans-HCOOH: H-C-O-H at 180 deg, so the hydroxyl H sits on the carbonyl
+    # O's side of the C-O line (O=C-O-H at 0).
+    x = VAL.FORMIC_ACID.geometry
+    c, o1, o2, h2 = x[0], x[1], x[2], x[4]
+    n = np.array([0.0, 0.0, 1.0])
+    side = lambda p: np.sign(np.cross(o2 - c, p - c) @ n)  # noqa: E731
+    assert side(o1) == side(h2) != 0
+    assert len(VAL.FORMIC_ACID.species) == 11
 
 
 def test_thiophene_scores_the_2021_constants_of_the_species_its_structure_used():
@@ -237,6 +272,10 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     assert VAL.PYRIMIDINE.geometry_re_uncertainty_ma == pytest.approx(0.225)
     assert VAL.ENTRIES["thiophene"]["geometry_re_uncertainty_ma"] == 0.3
     assert VAL.THIOPHENE.geometry_re_uncertainty_ma == pytest.approx(0.15)
+    assert VAL.ENTRIES["thiazole"]["geometry_re_uncertainty_ma"] == 0.9
+    assert VAL.THIAZOLE.geometry_re_uncertainty_ma == pytest.approx(0.45)
+    # Formic acid's source states no level; its printed (1) is kept as is.
+    assert VAL.FORMIC_ACID.geometry_re_uncertainty_ma == 0.1
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
