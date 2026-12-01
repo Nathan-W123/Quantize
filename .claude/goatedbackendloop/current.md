@@ -230,7 +230,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Why the direction is not trustworthy (CONFIRMED numbers, INFERRED mechanism): the rows' Jacobian holds the Hessian fixed; from the B3LYP minimum to the answer DJK falls 20% with the Hessian following and rises 6% with it held. The rows push along the smaller, opposite-signed term. Same at HF.
 - Fixed here (N60): d1/d2 (or any unknown key) in cd_observed were filtered before the 'not fitted' warning; now named (test fails on old code). README distortion paragraph: stale DJK -36% replaced; the floor and fixed-Hessian limits stated. Full CI 2009 + 63.
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
-## Task T-113 (D-211: N59, a force-field-following derivative for the distortion rows) · measuring (the T-100 agent, scratchpad t113/)
+## Task T-113 (D-211: N59, a force-field-following derivative for the distortion rows) · paused: the agent hit the account's weekly usage limit (resets 2026-12-04 17:00 UTC); partial work in scratchpad t113/, resume it with SendMessage then
 - Brief: full dC/dx = fixed-H part + dC/dH . dH/dx (cubic from the normal-mode scheme); check against a finite difference that recomputes the Hessian; hook into the rows' Jacobian; refit thiophene (held out) and water at both levels; accuracy, refresh, cost. Measure only.
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
