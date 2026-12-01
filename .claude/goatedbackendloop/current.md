@@ -235,6 +235,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 ## Progress
 - All six wired and tested; benchmark rows at both levels in the README (N11 done).
 ## Observations
+- T-104..T-112: four molecule-level deep-dives in a row (HNCO, CH2ClF, ozone, thiophene) before the user asked why not general accuracy. Each found a general mechanism, but the next steps I offered stayed molecule-sized. Offer next steps ranked by held-out-set mean effect.
 - T-111: the verifier found the fix itself introduced a first-order sensitivity (rotation leak) that the old diagonal-only code hid; a correctness fix in one term can expose an approximation elsewhere. Check fixes at the geometries callers actually use, not just at stationary points.
 - T-105: I turned a score band into words ('settled') that claimed more than the score measures, the same overstatement I was removing. Write output text from what each number is computed from, not from what a threshold suggests.
 - T-104: the first hypothesis I wrote (HF's own N-C-O preference) was wrong: HF alone puts it at 173.6 with the rest held. Scanning along the data's exact-fit set is what found the coupling. Measure the constrained direction, not the coordinate alone.
@@ -262,6 +263,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Gate (open): N56 (the convergence score's sigma and the one-isotopologue test); never auto-picked.
 - Gate (open): page item 20 (offsets in quantize run, today's width: A opt-in / B default (my lean) / C neither); never auto-picked.
 - Check-in scheduled: 2026-12-04 17:10 UTC (trig_01Gp8yNVniwxqwfdu9HjcQQA) to resume T-113 (D-212).
+- Q-202 (asked 2026-12-01 23:26 UTC, deadline 23:42 UTC, wake-up trig_015TECBzrXfB8jaHT5QXyMp3): general accuracy. 1 ship offsets as default (item 20 B; gated, the user's), 2 grow the held-out set (auto-pick fallback), 3 offsets opt-in (item 20 A; gated).
 
 ## Handoff
 - 2026-11-28 09:46 UTC: loop ended (Done for now, auto-picked at the Q-185 deadline). HEAD on claude/repo-audit-calculations-gtotzw is pushed; full CI was last green at 4e8f3d3 (1975 + 63). Later commits touch configs, a docstring and a new data test (passing).
