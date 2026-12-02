@@ -1792,3 +1792,7 @@
 - Source: assumed within D-213 (the user's auto-picked brief); column and scoring choices are mine and stated in each module's docstring.
 - Result: quantize run mean bond RMS over ten held out, base -> offsets (today's width): HF 5.48 -> 3.47 mA, B3LYP 2.97 -> 2.02; the four new alone HF 7.30 -> 3.92 (4 of 4 better), B3LYP 3.85 -> 2.63 (3 of 4; thiazole worse, N61). No fit over two widths with offsets (HF base: thiophene 2.6).
 
+### D-215 · Q-203 (1): N41, bond-order-aware offsets, measure only (2026-12-02)
+- Decision: measure offset rules that respect bond order or theory length (T-82's rules plus 'skip a class offset when no pool member is within the D-171 tolerance' and an order-with-fallback rule) on the nine + ten held out, both levels; prior first (cached theory geometries), then quantize run with offsets at today's width (page item 20's recommended form) for molecules whose offsets change. A rule is chosen on the nine and only checked on the ten. Adopting any rule changes the offsets rows: gated.
+- Source: auto-picked, no answer in 15 min (Q-203, 05:23 UTC)
+
