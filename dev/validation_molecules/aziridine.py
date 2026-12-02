@@ -15,14 +15,16 @@ SECONDARY for these numbers.
 
 Structure (primary choice, r_e^SE): Table 4, "aziridine", column "reSE Literature" (footnote j:
     "MP2/VTZ reSE from ref. 112" = Csaszar, Demaison & Rudolph, "Equilibrium Structures of 3-, 4-,
-    5-, 6-, and 7-Membered Unsaturated N-Containing Heterocycles", J. Phys. Chem. A 119, 1731
-    (2015), doi 10.1021/jp5084168; dagger on r(C-N): electronic corrections included). Ten
+    5-, 6-, and 7-Membered Unsaturated N-Containing Heterocycles", J. Phys. Chem. A, doi
+    10.1021/jp5084168 -- the paper prints "2014" and no volume or page; the published version is
+    119, 1731 (2015); dagger on r(C-N): electronic corrections included). Ten
     independent parameters: r(C-N) 1.47013(6), r(C-C) 1.47703(8), r(N-H) 1.01279(13), r(C-Hcis)
     1.08099(13), r(C-Htrans) 1.07971(13) A; a(C-N-H) 109.376(9), a(N-C-Hcis) 118.28(2),
     a(N-C-Htrans) 114.46(2), a(C-C-Hcis) 117.829(14), a(C-C-Htrans) 119.538(14) deg. The ring
     angles a(C-N-C) 60.311(6) and a(N-C-C) 59.845(3) follow from the two ring bonds and are kept
     for the check. Confidence level not stated.
-Structure (comparison): the same rows' "reSE B3LYP/SNSD" column (this paper's own fit).
+Structure (comparison): the same rows' "reSE B3LYP/SNSD" column (this paper's own fit; its
+    printed (1) is a floor: footnote a rounds smaller uncertainties up to 1e-4 A / 1e-2 deg).
 Ground-state constants: SI Table 2, "aziridine" (right-hand column of the dimethyl ether page), 8
     species: the parent from SI ref. 121 (Motiyenko et al. 2010, sub-kHz), the other seven from
     SI ref. 122 (Bak & Skaarup 1971, 10-20 kHz). Reduction and confidence level not given.
@@ -31,21 +33,29 @@ Ground-state constants: SI Table 2, "aziridine" (right-hand column of the dimeth
 Atom order: 0 N, 1 C1, 2 C2, 3 H(N), 4 H1cis, 5 H1trans, 6 H2cis, 7 H2trans. The mirror plane holds N
     and H(N) and bisects C1-C2. "cis" H are on the same side of the ring as H(N): the parent's
     constants decide it (the other choice misses Piccardo's own corrected constants by up to 49 MHz).
+    "Corrected constants" here and below: Be^SE = B0 + (SI column -dBvib) - (SI column dBel), the
+    paper's Eqs. (1)-(2), compared with rigid-rotor constants at the B3LYP/SNSD structure.
 
 Doubts (each settled from the numbers, not assumed)
     * The SI labels the singly deuterated carbon species "CDc" and "CDt" ("Subscripts c and t
-      stand for cis and trans"). Against Piccardo's own B3LYP/SNSD structure and corrections, the
-      'c' constants fit a D at Table 4's TRANS site (residuals -0.5/+0.3/+0.5 MHz) and miss the
-      cis site by 59/12/38 MHz; 't' the other way round. The two papers name cis/trans from
-      different references (H(N) vs the N lone pair is the likely one), so the entry maps each by
-      its constants and keeps the SI's labels.
-    * "CD2" is the 2,2-d2 species (both H of one carbon): cis-2,3-, trans-2,3- and both-trans
-      placements miss the measured constants by 1.6-3.3 %.
+      stand for cis and trans, respectively"; neither document says relative to what). Against the
+      corrected constants, the 'c' constants fit a D at Table 4's TRANS site (+0.33/-0.05/-0.14
+      MHz) and miss the cis site by +59.5/-12.2/-38.9 MHz; 't' the other way round (+0.07/+0.14/
+      -0.21 at the cis site, -59.1/+12.3/+38.6 at the trans site). A refit of the ten parameters to
+      the SE moments (independent re-read, 2026-12-02) reproduces the printed B3LYP/SNSD structure
+      only with this mapping, so the authors' own fit used it. Why the labels read the other way
+      is not known (a reference to the N lone pair rather than H(N) is a guess). The entry maps
+      each species by its constants and keeps the SI's labels.
+    * "CD2" is the 2,2-d2 species (both H of one carbon): +0.50/+0.52/-0.14 MHz against the
+      corrected constants; the cis-2,3-, trans-2,3- and both-trans placements miss by 1.6-2.4 %
+      in their worst component there (by 1.6-3.3 % in (B0 - Be)/Be at r_e^SE).
     * 15ND: printed A0 20685.03 is larger than ND's 20678.35, which adding a neutron to N cannot do
-      (every principal moment can only grow); it is 27.5 MHz from Piccardo's corrected constant
-      while its B0 and C0 agree within 0.6 MHz. A transposed digit (20658.03) would agree within
-      0.5 MHz, but the 1971 primary was not read, so the value is kept as printed and the species
-      is not scored (validation_references.SCORED_SPECIES).
+      (every principal moment can only grow; the vibrational part changes by 0.46 MHz). It is
+      +27.1 MHz from its corrected constant while B0 and C0 agree within 0.43 MHz, and the rigid
+      ND -> 15ND shift predicts 20658.40. A refit reproduces the printed B3LYP/SNSD structure only
+      with A0 between about 20657.75 and 20658.1, so the authors evidently used ~20658.0: a
+      transposed digit in the SI. The 1971 primary was not read, so the value is kept as printed
+      and the species is not scored (validation_references.SCORED_SPECIES).
     * The stated uncertainties (0.06-0.13 mA) understate the reference's real one: the B3LYP/SNSD-
       corrected r_e^SE differs by +1.3 mA on C-N (1.4714), +0.7 on C-C (1.4777), -0.5/-0.6 on the
       C-H, -0.2 on N-H. As for formic acid, the correction method sets the error.

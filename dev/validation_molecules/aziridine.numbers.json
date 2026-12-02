@@ -7,7 +7,7 @@
  },
  "text_extraction": "pdftotext -layout -> se.txt, se_si.txt; rows read by t114/tools/parse_aziridine.py (right-hand column of the dimethyl ether / aziridine SI page, from the 'aziridine' heading's column on; Table 4 block up to its 'Rms resid.' line)",
  "source": "Piccardo, Penocchio, Puzzarini, Biczysko & Barone, J. Phys. Chem. A 119, 2058 (2015), doi 10.1021/jp511432m",
- "structure_primary": "Csaszar, Demaison & Rudolph, J. Phys. Chem. A 119, 1731 (2015), doi 10.1021/jp5084168, MP2/VTZ r_e^SE, quoted in Table 4 (footnote j: 'MP2/VTZ reSE from ref. 112')",
+ "structure_primary": "Csaszar, Demaison & Rudolph, J. Phys. Chem. A, doi 10.1021/jp5084168 (printed in the paper's ref. 112 as '2014', no volume or page; published version 119, 1731 (2015)), MP2/VTZ r_e^SE, quoted in Table 4 (footnote j: 'MP2/VTZ reSE from ref. 112')",
  "constants_primary": {
   "b": "SI ref. 121: Motiyenko, Margules, Alekseev, Guillemin & Demaison, J. Mol. Spectrosc. 264, 94 (2010) (parent)",
   "c": "SI ref. 122: Bak & Skaarup, J. Mol. Struct. 10, 385 (1971) (the other seven)"
@@ -19,11 +19,13 @@
  },
  "checks": {
   "geometry": "10 independent parameters rebuild exactly; C-N-C 60.3108 and N-C-C 59.8446 deg from the ring bonds, printed 60.311(6), 59.845(3)",
-  "cis_side": "with Table 4's B3LYP/SNSD structure, Be^SE = B0 + (-dBvib) + dBel from the SI minus rigid Be: parent -1.25/+0.28/+0.76 MHz with cis H on H(N)'s side, -2.7/-48.8/+19.8 with them on the other side",
-  "CDc_CDt": "same comparison: 'CDc' at the cis site +58.7/-11.9/-38.2, at the trans site -0.5/+0.3/+0.5 MHz; 'CDt' at the trans site -60.0/+12.6/+39.2, at the cis site -0.8/+0.5/+0.5 MHz: mapped by the numbers (CDc -> trans site, CDt -> cis site)",
-  "CD2": "(B0 - Be)/Be at r_e^SE: 2,2-d2 -1.11/-0.95/-1.16 %; cis-2,3-d2 +1.27/-3.16/-0.86; both trans +1.02/-3.27/-0.25; trans-2,3-d2 +0.16/-2.58/-0.07: 2,2-d2",
-  "15ND": "printed A0 20685.03 > ND's A0 20678.35 (impossible on adding mass: every principal moment can only grow); Be^SE - Be = +27.5 MHz in A against <= 0.6 in B, C; 20658.03 would give +0.5. Kept as printed, not scored.",
-  "B0_vs_rigid_Be": "(B0 - Be)/Be at r_e^SE for the seven scored: A -1.03 to -1.13 %, B -0.95 to -1.08 %, C -1.16 to -1.24 %"
+  "cis_side": "corrected constants minus rigid Be at the B3LYP/SNSD structure: parent -0.18/-0.25/-0.01 MHz with cis H on H(N)'s side, -1.67/-49.31/+19.04 with them on the other side",
+  "CDc_CDt": "same comparison: 'CDc' at the cis site +59.52/-12.20/-38.90, at the trans site +0.33/-0.05/-0.14 MHz; 'CDt' at the trans site -59.13/+12.29/+38.55, at the cis site +0.07/+0.14/-0.21: mapped by the numbers (CDc -> trans site, CDt -> cis site). A refit to the SE moments reproduces the printed B3LYP/SNSD structure only with this mapping.",
+  "CD2": "2,2-d2: +0.50/+0.52/-0.14 MHz against the corrected constants. Other placements, (B0 - Be)/Be at r_e^SE: cis-2,3-d2 +1.27/-3.16/-0.86 %, both trans +1.02/-3.27/-0.25, trans-2,3-d2 +0.16/-2.58/-0.07; against the corrected constants at the B3LYP structure their worst component misses by 1.6-2.4 %",
+  "15ND": "printed A0 20685.03 > ND's A0 20678.35 (impossible on adding mass up to the 0.46 MHz change in vibrational correction); corrected-constant residual +27.08/+0.43/-0.13 MHz; the rigid ND -> 15ND shift predicts 20658.40; a refit reproduces the printed B3LYP/SNSD structure only for A0 ~20657.75-20658.1. Kept as printed, not scored.",
+  "B0_vs_rigid_Be": "(B0 - Be)/Be at r_e^SE for the seven scored: A -1.03 to -1.13 %, B -0.95 to -1.08 %, C -1.16 to -1.24 %",
+  "corrected_constants_formula": "Be^SE = B0 + (SI column -dBvib) - (SI column dBel): paper Eqs. (1)-(2), (Be)SE = (B0)EXP - (dB0)QM with (dB0)QM = dBel + dBvib",
+  "independent_reread": "2026-12-02: own downloads, pdftotext -raw, pdftohtml -xml positions, page images; 265 items, no transcription mismatch. It found the dBel sign used here first (+ instead of -) and two unsupported phrases; the figures above are the corrected ones, no conclusion changed."
  },
  "doubt_method_spread": "Table 4 same rows, 'reSE B3LYP/SNSD': r(C-N) 1.4714(1), r(C-C) 1.4777(1), r(N-H) 1.0126(1), r(C-Hcis) 1.0805(1), r(C-Htrans) 1.0791(1): up to 1.3 mA from the MP2-corrected literature values against printed 0.06-0.13 mA.",
  "si_table2_aziridine": [
