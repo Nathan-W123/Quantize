@@ -1821,3 +1821,7 @@
 - Why: the bond-only tilt's angle response is the theory's own bond-angle coupling, and at HF it brings the prior's angles closer to the reference (pooled 2.03 -> 1.88 deg).
 - Also measured: the planar corrected geometry (N63's fix) changes item 20's quantize run results by <= 0.26 mA per molecule (ten: HF +0.023, B3LYP -0.020 mA). The benchmark's offsets rows at the puckered geometry stay unmeasured (N63, open).
 - Source: assumed within D-219 (measure only; nothing adopted, nothing to gate).
+
+### D-221 · Q-206 (1): N63, measure the benchmark's offsets rows with the flat corrected geometry, measure only (2026-12-02)
+- Decision: re-run the benchmark's offsets rows for pyrimidine, thiophene and thiazole at HF/6-31G and B3LYP/6-31G(d) with offset_corrected_geometry patched in scratch to hold bonded dihedrals (rings flat), against the same rows at HEAD. The fix to shipped code changes published rows, so it stays gated.
+- Source: auto-picked, no answer in 15 min (Q-206, 14:18 UTC)
