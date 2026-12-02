@@ -74,8 +74,9 @@ unseen by every score and by ``bond_pair_spread_ma``. Every row therefore
 carries ``shape`` (shape_fields): for the prior, the ME answer and the hybrid
 answer, the aligned Cartesian RMSD to the reference (and to r_e where one is
 published) and the point group the structure actually has, beside the theory
-minimum's own group. A hybrid answer with fewer symmetry operations than the
-theory minimum prints ``[SYMMETRY LOWERED <theory> -> <answer>]`` on its line.
+minimum's own group (both detected at SHAPE_SYMMETRY_TOL_ANG, 0.005 A). A
+hybrid answer that lacks an operation of the theory minimum's group prints
+``[SYMMETRY LOWERED <theory> -> <answer>]`` on its line.
 A record only: no fit changes.
 
 Results
@@ -675,6 +676,27 @@ def bond_pair_spread_ma(mol, coords) -> float:
     return 1000.0 * max(spreads)
 
 
+#: Tolerance (A) for the point groups in shape_fields. The fitter detects its
+#: own group at backend.symmetry.DETECT_TOL_ANG (0.05 A), which notices a ring
+#: folded out of plane only from about 0.025 A, and the T-118 puckered answers
+#: sat at 0.84-0.99 of that threshold. At 0.005 A a 0.0026 A fold is seen, and
+#: every theory minimum (both levels) and every reference of the 22 molecules
+#: here keeps the group it has at 0.05 A (checked 2026-12-02, T-119).
+SHAPE_SYMMETRY_TOL_ANG = 0.005
+
+
+def lacks_symmetry_of(theory_pg: str, answer_pg: str) -> bool:
+    """True when a structure detected as ``answer_pg`` lacks an operation of
+    ``theory_pg``: a different group that is not larger (group_order), with
+    Dinf_h counted above Cinf_v (both are infinite). A bent molecule turned
+    linear, or any strict supergroup, is not a lowering."""
+    if answer_pg == theory_pg:
+        return False
+    if (theory_pg, answer_pg) == ("Cinf_v", "Dinf_h"):
+        return False
+    return bool(group_order(answer_pg) <= group_order(theory_pg))
+
+
 def structure_shape(mol, coords) -> dict:
     """The whole shape of one structure, which the scores above cannot see.
 
@@ -685,15 +707,16 @@ def structure_shape(mol, coords) -> dict:
     levels while scoring as well as flat ones (T-118). So each structure also
     carries its aligned Cartesian RMSD to the reference (mA; best proper
     rotation, aligned_rmsd), to the r_e structure where one is published, and
-    the point group it actually has (backend.symmetry.detect_symmetry, the
-    detection the fitter itself uses). A non-finite structure (a failed fit)
-    gives NaN and no group, never 0.
+    the point group it actually has (backend.symmetry.detect_symmetry at
+    SHAPE_SYMMETRY_TOL_ANG, ten times tighter than the fitter's own detection).
+    A non-finite structure (a failed fit) gives NaN and no group, never 0.
     """
     x = np.asarray(coords, dtype=float)
     if not np.all(np.isfinite(x)):
         return {"aligned_rmsd_ma": float("nan"), "point_group": None}
     out = {"aligned_rmsd_ma": 1000.0 * aligned_rmsd(x, mol.geometry),
-           "point_group": detect_symmetry(list(mol.elems), x)[0]}
+           "point_group": detect_symmetry(list(mol.elems), x,
+                                          tol=SHAPE_SYMMETRY_TOL_ANG)[0]}
     re_geom = getattr(mol, "equilibrium_geometry", None)
     if re_geom is not None:
         out["aligned_rmsd_ma_vs_re"] = 1000.0 * aligned_rmsd(x, re_geom)
@@ -702,18 +725,20 @@ def structure_shape(mol, coords) -> dict:
 
 def shape_fields(mol, theory_coords, prior, me_geom, hyb) -> dict:
     """A row's shape record: structure_shape for each leg (prior, ME, hybrid)
-    and the theory minimum's own point group. ``hybrid_symmetry_lowered`` is
-    true when the answer has fewer symmetry operations than the theory
-    minimum (group_order), None when the answer is not finite. A lowered
+    and the theory minimum's own point group (both at SHAPE_SYMMETRY_TOL_ANG).
+    ``hybrid_symmetry_lowered`` is true when the answer lacks an operation of
+    the theory minimum's group (lacks_symmetry_of), None when the answer is
+    not finite. A lowered
     group is a warning, not an error: a molecule can be less symmetric than
     its level of theory says, but in this set none is, and every lowering
     seen so far came from the prior (T-118)."""
-    th_pg = detect_symmetry(list(mol.elems), np.asarray(theory_coords, dtype=float))[0]
+    th_pg = detect_symmetry(list(mol.elems), np.asarray(theory_coords, dtype=float),
+                            tol=SHAPE_SYMMETRY_TOL_ANG)[0]
     legs = {"theory": structure_shape(mol, prior),
             "me": structure_shape(mol, me_geom),
             "hybrid": structure_shape(mol, hyb)}
     hpg = legs["hybrid"]["point_group"]
-    lowered = None if hpg is None else bool(group_order(hpg) < group_order(th_pg))
+    lowered = None if hpg is None else lacks_symmetry_of(th_pg, hpg)
     return {"theory_minimum_point_group": th_pg, **legs,
             "hybrid_symmetry_lowered": lowered}
 

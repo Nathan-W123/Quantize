@@ -532,14 +532,117 @@ def test_shape_fields_see_a_fold_the_averaged_scores_cannot():
 
 
 def test_shape_fields_score_against_r_e_where_one_is_published():
+    """Ozone's r_e structure differs from its r_s reference, so the two RMSDs
+    must differ; formyl fluoride has no published r_e and gets no such key."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import test_calibration_references as TC
     b = TC._bench("scored=validation")
-    with_re = [m for m in VAL.VALIDATION_SET if getattr(m, "equilibrium_geometry", None) is not None]
-    without = [m for m in VAL.VALIDATION_SET if getattr(m, "equilibrium_geometry", None) is None]
-    for m in with_re[:1]:
-        s = b.structure_shape(m, np.asarray(m.equilibrium_geometry, dtype=float))
-        assert s["aligned_rmsd_ma_vs_re"] < 1e-6
-    for m in without[:1]:
-        assert "aligned_rmsd_ma_vs_re" not in b.structure_shape(m, np.asarray(m.geometry, dtype=float))
+    pool = {m.key: m for m in b.benchmark_pool()}
+    oz = pool["ozone"]
+    re_geom = np.asarray(oz.equilibrium_geometry, dtype=float)
+    s = b.structure_shape(oz, re_geom)
+    assert s["aligned_rmsd_ma_vs_re"] < 1e-6
+    assert s["aligned_rmsd_ma"] == pytest.approx(b.aligned_rmsd(re_geom, oz.geometry) * 1000.0)
+    assert s["aligned_rmsd_ma"] > 0.1
+    ff = pool["formyl_fluoride"]
+    assert getattr(ff, "equilibrium_geometry", None) is None
+    assert "aligned_rmsd_ma_vs_re" not in b.structure_shape(ff, np.asarray(ff.geometry, dtype=float))
+
+
+def test_a_fold_too_small_for_the_fitters_tolerance_is_still_flagged():
+    """The fitter's own detection (0.05 A) sees a ring fold only from about
+    0.025 A; the T-118 answers sat at 0.84-0.99 of that. Shape detection is
+    ten times tighter, and still gives every reference its own group."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_calibration_references as TC
+    from backend.symmetry import detect_symmetry
+    b = TC._bench("scored=validation")
+    mol = VAL.PYRIMIDINE
+    ref = np.asarray(mol.geometry, dtype=float)
+    normal = np.linalg.svd(ref - ref.mean(axis=0))[2][-1]
+    side = np.array([(-1.0) ** k for k in range(len(ref))])
+    small = ref + 0.004 * np.outer(side, normal)
+    assert detect_symmetry(list(mol.elems), small)[0] == "C2v"   # the fitter's tolerance misses it
+    assert b.shape_fields(mol, ref, ref, ref, small)["hybrid_symmetry_lowered"] is True
+    for m in list(b.benchmark_pool()) + list(VAL.VALIDATION_SET):
+        for x in (m.geometry, getattr(m, "equilibrium_geometry", None)):
+            if x is None:
+                continue
+            x = np.asarray(x, dtype=float)
+            assert b.shape_fields(m, x, x, x, x)["hybrid_symmetry_lowered"] is False, m.key
+
+
+def test_lowering_is_judged_by_the_operations_lost():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_calibration_references as TC
+    b = TC._bench("scored=validation")
+    assert b.lacks_symmetry_of("C2v", "Cs") is True
+    assert b.lacks_symmetry_of("Cs", "C2") is True          # same order, mirror lost
+    assert b.lacks_symmetry_of("Dinf_h", "Cinf_v") is True  # both infinite, inversion lost
+    assert b.lacks_symmetry_of("Cinf_v", "Dinf_h") is False
+    assert b.lacks_symmetry_of("C2v", "D2h") is False
+    assert b.lacks_symmetry_of("C2v", "Cinf_v") is False
+    assert b.lacks_symmetry_of("C2v", "C2v") is False
+
+
+def test_main_writes_the_shape_record_and_flags_a_lowered_answer(tmp_path, monkeypatch):
+    """main() with every quantum and fit step stubbed: pyrimidine's offsets
+    prior is folded (as offset_corrected_geometry once did, T-118) and the
+    hybrid answer is the prior. The offsets row must name the THEORY
+    MINIMUM's group, flag the answer and print the flag; the base row not."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_calibration_references as TC
+    import types
+    from backend.spectral.bond_offsets import measure_offsets
+    b = TC._bench("scored=validation", "configs=base,offsets")
+    mols = list(b.benchmark_pool()) + list(REF.CALIBRATION_ONLY) + list(VAL.VALIDATION_SET)
+    fake = {}
+    for m in mols:
+        x = np.asarray(m.geometry, dtype=float) * 1.01
+        fake[m.key] = {"coords": x.tolist(),
+                       "offsets": {c: list(v) for c, v in measure_offsets(m, x).items()}}
+
+    class _Stub:
+        def __init__(self, *a, **k):
+            pass
+
+        def run_hessian(self, coords):
+            n = np.asarray(coords).shape[0]
+            return types.SimpleNamespace(hessian_bohr=np.zeros((3 * n, 3 * n)))
+
+    def fold(mol, x, offsets):
+        x = np.asarray(x, dtype=float)
+        normal = np.linalg.svd(x - x.mean(axis=0))[2][-1]
+        side = np.array([(-1.0) ** k for k in range(len(x))])
+        return x + 0.03 * np.outer(side, normal)
+
+    monkeypatch.setattr(b, "_ROOT", tmp_path)
+    monkeypatch.setattr(b, "HESSIAN_CACHE", False)
+    monkeypatch.setattr(b, "HESSIAN_CACHE_DIR", tmp_path / "hc")
+    monkeypatch.setattr(b, "code_vintage", lambda: "test")
+    monkeypatch.setattr(b, "theory_geometries", lambda ms: {m.key: fake[m.key] for m in ms})
+    monkeypatch.setattr(b, "get_backend", lambda name: _Stub)
+    monkeypatch.setattr(b, "RUN_DIAGNOSTICS", False)
+    monkeypatch.setattr(b, "build_correction_table_from_hessian", lambda *a, **k: ("ctbl", {}))
+    monkeypatch.setattr(b, "corrected_targets", lambda *a, **k: "targets")
+    monkeypatch.setattr(b, "mixed_estimation_fit", lambda mol, t, prior, s: (np.asarray(prior, float).copy(), 0.0))
+    monkeypatch.setattr(b, "hybrid_fit", lambda mol, isos, prior, *a, **k: np.asarray(prior, float).copy())
+    monkeypatch.setattr(b, "offset_corrected_geometry", fold)
+    out = tmp_path / "output" / "accuracy_upgrades_hf_6-31g_validation.json"
+    out.parent.mkdir(parents=True)
+    out.write_text(json.dumps({m.key: {c: {"code_vintage": "test"} for c in ("base", "offsets")}
+                               for m in VAL.VALIDATION_SET if m.key != "pyrimidine"}))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        b.main()
+    rows = json.loads(out.read_text())["pyrimidine"]
+    off, base = rows["offsets"]["shape"], rows["base"]["shape"]
+    assert off["theory_minimum_point_group"] == base["theory_minimum_point_group"] == "C2v"
+    assert off["theory"]["point_group"] != "C2v"           # the folded prior
+    assert off["hybrid_symmetry_lowered"] is True
+    assert base["hybrid_symmetry_lowered"] is False
+    assert off["hybrid"]["aligned_rmsd_ma"] > base["hybrid"]["aligned_rmsd_ma"]
+    lines = [ln for ln in buf.getvalue().splitlines() if ln.strip().startswith("Pyrimidine")]
+    flagged = {ln.split()[1]: "[SYMMETRY LOWERED C2v -> " in ln for ln in lines}
+    assert flagged == {"base": False, "offsets": True}
 
