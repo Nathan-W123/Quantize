@@ -1811,3 +1811,7 @@
 - Price: thioformaldehyde gets worse at both levels (HF 0.71 -> 1.58, B3LYP 0.97 -> 1.79; the C-S class mixes single and double bonds and over-corrects its C=S, whose own error is the pool's smallest, and the fit moves the error into C-H); HF six 3.173 -> 3.302; the HF gain is small (thiophene 11.59 -> 11.49, thiazole 9.65 -> 8.62) where B3LYP's is large (thiophene 3.44 -> 2.06, thiazole 5.37 -> 4.18). Angles: ten HF 0.317 -> 0.320, B3LYP 0.190 -> 0.194 deg. Same quantum work per fit; one-time theory minima for six small molecules per level (cached).
 - Not measured: the benchmark's narrow-width offsets rows (adoption changes them); a separate C=S class (it would be chosen after seeing a held-out molecule, so it needs out-of-sample C=S references first, N62).
 - Source: assumed within D-217 (measure only). Adoption is the user's (page item 21); never auto-picked.
+
+### D-219 · Q-205 (1): tilt angles too, measure only (2026-12-02)
+- Decision: prototype a tilt whose minimum sits at x_c in angles as well as bonds (today's tilt pins bonds only, so angles relax on the tilted surface), and measure the ten held-out molecules through quantize run at today's width at both levels, against today's offsets pool (the C-S references stay gated, item 21). Adoption would change page item 20's numbers: gated.
+- Source: auto-picked, no answer in 15 min (Q-205, 11:22 UTC)

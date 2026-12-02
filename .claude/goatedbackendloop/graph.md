@@ -326,3 +326,5 @@ the decisions record; tasks before T-01 live in git history only.
 - T-116 --opened--> N62 · 2026-12-02
 - T-116 --informs--> page item 20 (N57) · 2026-12-02 (the sulfur rings' B3LYP loss has a measured fix)
 - T-116 --revised--> L-37 · 2026-12-02 (quoted uncertainty levels are conventions too)
+- T-117 --found--> N63 · 2026-12-02 (offset_corrected_geometry puckers aromatic rings)
+- N63 --affects--> C:bond-offsets, benchmark offsets rows (pyrimidine, thiophene, thiazole), page item 20 (ring bond targets <= 1.07 mA)
