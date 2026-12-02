@@ -113,10 +113,10 @@ once by a container swap).
 ### L-29 · A symmetry-averaged score cannot see a broken structure; check the pairs too
 - Observation: the benchmark scores each named bond as the mean of its equivalent pairs, so a ring with one N1-C6 bond 86 mA short and its partner 131 mA long scored 5-6 mA; only a per-coordinate check (the reported widths against the reference, T-77) exposed it.
 - Evidence: 2026-11-26 · T-77/T-78: pyrimidine and thiophene offsets priors 96-217 mA from symmetric at both levels, unseen by every row since the molecules were added.
-- Adjustment: wherever a score averages over equivalent members, record the spread across them beside it (bond_pair_spread_ma), and when a new kind of molecule (rings, several equivalent pairs) joins a benchmark, look at one structure per pair before trusting its averaged rows.
+- Adjustment: wherever a score averages over equivalent members, record the spread across them beside it (bond_pair_spread_ma), and when a new kind of molecule (rings, several equivalent pairs) joins a benchmark, look at one structure per pair before trusting its averaged rows. Check the whole shape too (point group of the answer against the theory's, aligned Cartesian RMSD to the reference): per-pair spread does not see an out-of-plane pucker (T-118).
 - Scope: project
 - Status: provisional
-- Outcomes:
+- Outcomes: -2026-12-02 (T-118: the T-78 per-pair fix to the same function left out-of-plane free; the rings' offsets answers stayed puckered 0.04-0.19 A, unseen by every row and by the pair spread; adjustment extended)
 
 ### L-30 · An import that reads argv needs a fresh-import test
 - Observation: scripts/monofluoro_benchmark.py parses set= from sys.argv at import, which broke the new set= flag; the first test passed only because an earlier test had already imported that module.

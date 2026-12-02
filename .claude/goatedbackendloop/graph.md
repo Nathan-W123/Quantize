@@ -332,3 +332,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-117 --touched--> C:bond-offsets · 2026-12-02 (measured only: angle-pinned tilt, planar x_c)
 - T-117 --produced--> L-39 · 2026-12-02
 - T-117 --informs--> page item 20 (N57) · 2026-12-02 (bond-only tilt kept; ring puckering moves its results <= 0.26 mA)
+- T-118 --decided--> D-222 · 2026-12-02 (proposal, gated: page item 22)
+- T-118 --touched--> C:bond-offsets, benchmark offsets configuration · 2026-12-02 (measured only)
+- T-118 --measured--> N63 · 2026-12-02
+- T-118 --opened--> N64 · 2026-12-02 (score blind to shape)
+- T-118 --revised--> L-29 · 2026-12-02 (check the whole shape)
