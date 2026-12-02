@@ -1815,3 +1815,9 @@
 ### D-219 · Q-205 (1): tilt angles too, measure only (2026-12-02)
 - Decision: prototype a tilt whose minimum sits at x_c in angles as well as bonds (today's tilt pins bonds only, so angles relax on the tilted surface), and measure the ten held-out molecules through quantize run at today's width at both levels, against today's offsets pool (the C-S references stay gated, item 21). Adoption would change page item 20's numbers: gated.
 - Source: auto-picked, no answer in 15 min (Q-205, 11:22 UTC)
+
+### D-220 · T-117 outcome: no change (angle-pinned tilt not proposed) (2026-12-02)
+- Decision: keep today's bond-only tilt for page item 20. Pinning angles at the planar offset-corrected geometry is worse at HF on the ten held out (bond 3.473 -> 3.600 mA, angle 0.317 -> 0.351 deg, |z|>2 0 -> 1) and slightly better at B3LYP (2.017 -> 1.981 mA, 0.190 -> 0.188 deg); the brief needs neither mean worse at either level.
+- Why: the bond-only tilt's angle response is the theory's own bond-angle coupling, and at HF it brings the prior's angles closer to the reference (pooled 2.03 -> 1.88 deg).
+- Also measured: the planar corrected geometry (N63's fix) changes item 20's quantize run results by <= 0.26 mA per molecule (ten: HF +0.023, B3LYP -0.020 mA). The benchmark's offsets rows at the puckered geometry stay unmeasured (N63, open).
+- Source: assumed within D-219 (measure only; nothing adopted, nothing to gate).

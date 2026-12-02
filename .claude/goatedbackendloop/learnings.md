@@ -154,3 +154,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-02 L-13 outcome - (T-114, means from rounded values).
 - 2026-12-02 L-17 outcome + (T-115); project L-38 added.
 - 2026-12-02 project L-37 extended (uncertainty confidence levels) and L-38 outcome + (T-116).
+- 2026-12-02 project L-39 added (T-117: check a side effect against the reference before removing it).

@@ -190,3 +190,11 @@ once by a container swap).
 - Scope: project
 - Status: provisional
 - Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49)
+
+### L-39 · Check a side effect against the reference before removing it
+- Observation: T-117 removed the bond-only tilt's angle drift (the minimum's angles relaxing away from theory) on the view that it was unintended. Through quantize run, pinning made HF worse (ten 3.47 -> 3.60 mA, angles 0.32 -> 0.35 deg). The drift is the theory's own bond-angle coupling responding to the bond corrections, and at HF it moves the prior's angles toward the reference (pooled 2.03 -> 1.88 deg), a check that took two minutes and was run only after 28 runs.
+- Evidence: 2026-12-02 · T-117 (t117/summary117.json; the prior-level angle check in current.md).
+- Adjustment: before building a change that removes a side effect, measure the side effect against the reference at prior level (minutes). Build and run (L-38) only if it is harmful there, or say why the prior check cannot tell.
+- Scope: project (likely general)
+- Status: provisional
+- Outcomes:

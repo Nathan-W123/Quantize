@@ -328,3 +328,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-116 --revised--> L-37 · 2026-12-02 (quoted uncertainty levels are conventions too)
 - T-117 --found--> N63 · 2026-12-02 (offset_corrected_geometry puckers aromatic rings)
 - N63 --affects--> C:bond-offsets, benchmark offsets rows (pyrimidine, thiophene, thiazole), page item 20 (ring bond targets <= 1.07 mA)
+- T-117 --decided--> D-220 · 2026-12-02 (no change)
+- T-117 --touched--> C:bond-offsets · 2026-12-02 (measured only: angle-pinned tilt, planar x_c)
+- T-117 --produced--> L-39 · 2026-12-02
+- T-117 --informs--> page item 20 (N57) · 2026-12-02 (bond-only tilt kept; ring puckering moves its results <= 0.26 mA)
