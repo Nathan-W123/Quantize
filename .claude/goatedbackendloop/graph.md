@@ -315,3 +315,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-114 --reopened--> N41 · 2026-12-02 (aziridine's single C-N at HF)
 - C:validation --depends-on--> C:references · 2026-12-02
 - C:bond-offsets --never-pools--> C:validation · 2026-12-02 (D-154/D-155)
+- T-115 --decided--> D-216 · 2026-12-02 (no change)
+- T-115 --touched--> C:bond-offsets · 2026-12-02 (measured only: skip rule)
+- T-115 --closed--> N41 · 2026-12-02
+- T-115 --produced--> L-38 · 2026-12-02
+- T-115 --informs--> page item 20 (N57) · 2026-12-02 (offsets as shipped already help the C-N cases)

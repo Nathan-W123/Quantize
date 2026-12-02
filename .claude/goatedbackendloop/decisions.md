@@ -1796,3 +1796,8 @@
 - Decision: measure offset rules that respect bond order or theory length (T-82's rules plus 'skip a class offset when no pool member is within the D-171 tolerance' and an order-with-fallback rule) on the nine + ten held out, both levels; prior first (cached theory geometries), then quantize run with offsets at today's width (page item 20's recommended form) for molecules whose offsets change. A rule is chosen on the nine and only checked on the ten. Adopting any rule changes the offsets rows: gated.
 - Source: auto-picked, no answer in 15 min (Q-203, 05:23 UTC)
 
+
+### D-216 · T-115 outcome: no change to the offsets classes (2026-12-02)
+- Decision: keep element-pair bond classes. No bond-order or length rule passes the brief (better on the nine at both levels, not worse on the ten). The one rule run through quantize run at today's width, 'skip' (no class offset for a bond with no pool member within 0.08 A), is worse at HF: nine 4.26 -> 5.12 mA, ten 3.47 -> 4.00; at B3LYP it ties on the nine (4.274 -> 4.271) and ten 2.02 -> 1.97 (pyrimidine not finished). Order and length rules were worse than today's on the HF nine at prior level (T-82, T-115 N1) and were not run further.
+- Why: in the form we would ship, the borrowed C-N offset helps the HF held-out molecules that the narrow-width benchmark rows showed it hurting (aziridine 3.93 -> 1.91, skip 2.81). N41's harm is a narrow-width / prior-level effect.
+- Source: assumed within D-215 (measure only; nothing adopted, nothing to gate).

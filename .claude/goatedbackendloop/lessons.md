@@ -182,3 +182,11 @@ once by a container swap).
 - Scope: project (likely general for transcription)
 - Status: provisional
 - Outcomes:
+
+### L-38 · Judge an offsets rule through quantize run, not the prior
+- Observation: T-115's prior-level screen said skipping borrowed offsets helps HF's held-out molecules (ten 27.73 -> 26.08 mA). Through quantize run at today's width it hurts (3.47 -> 4.00). Per molecule, the prior's direction disagreed with the run's for 6 of 12 changes. N41 had been reopened on a narrow-width benchmark row (aziridine 2.89 -> 5.51) that today's width reverses (3.93 -> 1.91).
+- Evidence: 2026-12-02 · T-115 (scratch t115/n41b.json, summary115.json).
+- Adjustment: use the prior-level screen only to find which molecules a rule changes. Decide from quantize run with offsets at the shipped width. Treat a prior-level or narrow-width 'harm' as a lead until a run confirms it.
+- Scope: project
+- Status: provisional
+- Outcomes:
