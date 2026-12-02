@@ -494,3 +494,52 @@ def test_bond_pair_spread_sees_what_the_averaged_score_cannot():
     nan = broken.copy()
     nan[3] = np.nan
     assert np.isnan(b.bond_pair_spread_ma(mol, nan))
+
+
+def test_shape_fields_see_a_fold_the_averaged_scores_cannot():
+    """T-118: the offsets answers for pyrimidine, thiophene and thiazole were
+    puckered 0.04-0.19 A out of plane while their averaged scores and pair
+    spreads looked fine; structure_shape / shape_fields are what show it."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_calibration_references as TC
+    b = TC._bench("scored=validation")
+    mol = VAL.PYRIMIDINE
+    ref = np.asarray(mol.geometry, dtype=float)
+    flat = b.structure_shape(mol, ref)
+    assert flat["aligned_rmsd_ma"] < 1e-6
+    assert flat["point_group"] == "C2v"
+    # Fold the ring: every atom 0.03 A off the plane, alternating sides.
+    normal = np.linalg.svd(ref - ref.mean(axis=0))[2][-1]
+    side = np.array([(-1.0) ** k for k in range(len(ref))])
+    folded = ref + 0.03 * np.outer(side, normal)
+    # The pair spread cannot see it (the fold keeps equivalent bonds equal
+    # to well under the 0.022 mA a theory minimum shows) ...
+    assert b.bond_pair_spread_ma(mol, folded) < 0.5
+    # ... the shape fields do.
+    shp = b.structure_shape(mol, folded)
+    assert shp["aligned_rmsd_ma"] == pytest.approx(30.0, rel=0.05)
+    assert b.group_order(shp["point_group"]) < b.group_order("C2v")
+    rec = b.shape_fields(mol, ref, ref, ref, folded)
+    assert rec["theory_minimum_point_group"] == "C2v"
+    assert rec["hybrid_symmetry_lowered"] is True
+    assert rec["theory"]["point_group"] == rec["me"]["point_group"] == "C2v"
+    assert b.shape_fields(mol, ref, ref, ref, ref)["hybrid_symmetry_lowered"] is False
+    broken = folded.copy()
+    broken[2] = np.nan
+    assert np.isnan(b.structure_shape(mol, broken)["aligned_rmsd_ma"])
+    assert b.structure_shape(mol, broken)["point_group"] is None
+    assert b.shape_fields(mol, ref, ref, ref, broken)["hybrid_symmetry_lowered"] is None
+
+
+def test_shape_fields_score_against_r_e_where_one_is_published():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_calibration_references as TC
+    b = TC._bench("scored=validation")
+    with_re = [m for m in VAL.VALIDATION_SET if getattr(m, "equilibrium_geometry", None) is not None]
+    without = [m for m in VAL.VALIDATION_SET if getattr(m, "equilibrium_geometry", None) is None]
+    for m in with_re[:1]:
+        s = b.structure_shape(m, np.asarray(m.equilibrium_geometry, dtype=float))
+        assert s["aligned_rmsd_ma_vs_re"] < 1e-6
+    for m in without[:1]:
+        assert "aligned_rmsd_ma_vs_re" not in b.structure_shape(m, np.asarray(m.geometry, dtype=float))
+

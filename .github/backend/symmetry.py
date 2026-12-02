@@ -481,6 +481,15 @@ def _linear_if_on_axis(pg: str, R: np.ndarray, c: np.ndarray, elems, tol: float)
     return pg, R
 
 
+def group_order(label: str) -> float:
+    """Number of operations in a supported point group (any spelling
+    ``_normalize_pg`` accepts); ``inf`` for the linear groups Cinf_v and
+    Dinf_h. Lets a caller tell whether one detected group is lower than
+    another. Raises KeyError for a label the table does not have."""
+    ops = _GROUP_OPS[_normalize_pg(label)]
+    return float("inf") if ops is None else float(len(ops))
+
+
 def detect_symmetry(elements: List[str], coords,
                     tol: float = DETECT_TOL_ANG) -> Tuple[str, np.ndarray]:
     """Largest supported point group the geometry actually satisfies.

@@ -181,3 +181,18 @@ def test_the_builder_passes_the_refresh_to_the_multistart(monkeypatch):
         with contextlib.redirect_stdout(io.StringIO()), pytest.raises(RuntimeError):
             build_optimizer_from_config(cfg, multistart=True, refresh_hessian=value)
         assert seen["refresh_hessian"] is value
+
+
+def test_group_order_ranks_the_supported_groups():
+    """group_order is what tells a lowered group from the theory's (the
+    benchmark's shape fields, T-118)."""
+    from backend.symmetry import group_order
+    assert group_order("C1") == 1
+    assert group_order("cs") == group_order("Cs") == 2
+    assert group_order("C2v") == 4
+    assert group_order("D6h") == 24
+    assert group_order("Cinf_v") == group_order("Dinf_h") == float("inf")
+    assert group_order("C1") < group_order("Cs") < group_order("C2v") < group_order("D2h")
+    with pytest.raises(KeyError):
+        group_order("T_d_not_a_group")
+

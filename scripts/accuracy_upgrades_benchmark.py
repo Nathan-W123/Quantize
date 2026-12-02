@@ -65,6 +65,19 @@ starting ``[offsets] <molecule key> <bond> (<class>)`` before the molecule's
 fits (wording in class_diagnostic_warnings). It is a record only: no offset,
 prior or fit changes.
 
+Shape of each answer
+--------------------
+The scores average symmetry-equivalent internal coordinates, so a structure
+can score well with the wrong shape: the offsets answers for pyrimidine,
+thiophene and thiazole came out puckered 0.04-0.19 A out of plane (T-118),
+unseen by every score and by ``bond_pair_spread_ma``. Every row therefore
+carries ``shape`` (shape_fields): for the prior, the ME answer and the hybrid
+answer, the aligned Cartesian RMSD to the reference (and to r_e where one is
+published) and the point group the structure actually has, beside the theory
+minimum's own group. A hybrid answer with fewer symmetry operations than the
+theory minimum prints ``[SYMMETRY LOWERED <theory> -> <answer>]`` on its line.
+A record only: no fit changes.
+
 Results
 -------
 All-bond RMS in mA against the published references, each leg at its own best
@@ -299,6 +312,7 @@ from dev.monofluoro_references import (  # noqa: E402
     WATER_SET,
 )
 from dev.validation_references import VALIDATION_SET  # noqa: E402
+from backend.symmetry import detect_symmetry, group_order  # noqa: E402
 from scripts.force_field_diagnostics import (  # noqa: E402
     frequency_disagreement,
     geometry_disagreement,
@@ -659,6 +673,49 @@ def bond_pair_spread_ma(mol, coords) -> float:
         lengths = [float(np.linalg.norm(x[j] - x[i])) for i, j in pairs]
         spreads.append(max(lengths) - min(lengths))
     return 1000.0 * max(spreads)
+
+
+def structure_shape(mol, coords) -> dict:
+    """The whole shape of one structure, which the scores above cannot see.
+
+    The bond and angle scores compare symmetry-averaged internal coordinates,
+    and bond_pair_spread_ma compares equivalent bonds in plane; none of them
+    sees a ring folded out of its plane. The offsets answers for pyrimidine,
+    thiophene and thiazole were puckered 0.04-0.19 A out of plane at both
+    levels while scoring as well as flat ones (T-118). So each structure also
+    carries its aligned Cartesian RMSD to the reference (mA; best proper
+    rotation, aligned_rmsd), to the r_e structure where one is published, and
+    the point group it actually has (backend.symmetry.detect_symmetry, the
+    detection the fitter itself uses). A non-finite structure (a failed fit)
+    gives NaN and no group, never 0.
+    """
+    x = np.asarray(coords, dtype=float)
+    if not np.all(np.isfinite(x)):
+        return {"aligned_rmsd_ma": float("nan"), "point_group": None}
+    out = {"aligned_rmsd_ma": 1000.0 * aligned_rmsd(x, mol.geometry),
+           "point_group": detect_symmetry(list(mol.elems), x)[0]}
+    re_geom = getattr(mol, "equilibrium_geometry", None)
+    if re_geom is not None:
+        out["aligned_rmsd_ma_vs_re"] = 1000.0 * aligned_rmsd(x, re_geom)
+    return out
+
+
+def shape_fields(mol, theory_coords, prior, me_geom, hyb) -> dict:
+    """A row's shape record: structure_shape for each leg (prior, ME, hybrid)
+    and the theory minimum's own point group. ``hybrid_symmetry_lowered`` is
+    true when the answer has fewer symmetry operations than the theory
+    minimum (group_order), None when the answer is not finite. A lowered
+    group is a warning, not an error: a molecule can be less symmetric than
+    its level of theory says, but in this set none is, and every lowering
+    seen so far came from the prior (T-118)."""
+    th_pg = detect_symmetry(list(mol.elems), np.asarray(theory_coords, dtype=float))[0]
+    legs = {"theory": structure_shape(mol, prior),
+            "me": structure_shape(mol, me_geom),
+            "hybrid": structure_shape(mol, hyb)}
+    hpg = legs["hybrid"]["point_group"]
+    lowered = None if hpg is None else bool(group_order(hpg) < group_order(th_pg))
+    return {"theory_minimum_point_group": th_pg, **legs,
+            "hybrid_symmetry_lowered": lowered}
 
 
 def residual_rms_sigma(isos, coords_ang) -> float:
@@ -1342,6 +1399,11 @@ def main() -> None:
                     "theory": bond_pair_spread_ma(mol, prior),
                     "me": bond_pair_spread_ma(mol, me_geom),
                     "hybrid": bond_pair_spread_ma(mol, hyb)},
+                # The whole shape, which neither the averaged scores nor the
+                # pair spread can see (an out-of-plane fold): each leg's
+                # aligned RMSD to the reference and its point group, against
+                # the theory minimum's (shape_fields; T-118). Report only.
+                "shape": shape_fields(mol, theory_coords, prior, me_geom, hyb),
                 # The hybrid fit's chi-square rescale checks: a check near 4
                 # or 1/4 means the threshold could decide this row (N19).
                 "chi2_rescale_checks": fit_info.get("chi2_rescale_checks"),
@@ -1456,6 +1518,9 @@ def main() -> None:
                       else f"   (vs r_e {entry['hybrid_rms_ma_vs_re']:5.2f})")
             if entry.get("force_field_suspect"):
                 _extra += "   [FORCE FIELD SUSPECT]"
+            if entry["shape"]["hybrid_symmetry_lowered"]:
+                _extra += (f"   [SYMMETRY LOWERED {entry['shape']['theory_minimum_point_group']}"
+                           f" -> {entry['shape']['hybrid']['point_group']}]")
             print(f"  {mol.name:<22} {name:<9} theory {entry['theory_rms_ma']:6.2f}"
                   f"   ME {entry['me_rms_ma']:6.2f}"
                   f"   hybrid {entry['hybrid_rms_ma']:6.2f} mA"
