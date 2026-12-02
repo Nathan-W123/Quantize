@@ -1,0 +1,1542 @@
+{
+ "molecule": "maleic anhydride c-C4H2O3 (C2v, planar)",
+ "downloaded": "2026-11-19 (scratchpad dl_picc; the main PDF carries the IRIS Bologna cover page dated 19 November 2026); transcribed 2026-12-02",
+ "files": {
+  "main.pdf": "accepted manuscript from IRIS Bologna (https://hdl.handle.net/11585/523965), 70 pages: 2 cover pages, so PDF page = printed page + 2; sha256 78251bab12bf116223a1af2f00f0f13b5dfb7c888314bca5ac4c1ad32f094edd (differs from the ac18ebff... copy the formic_acid re-read used: another cover)",
+  "si.pdf": "supporting information jp511432m_si_001.pdf, 35 pages; sha256 e59b65d62b7fd525cc1d143d53ef4916afccbbcdaf80114d20b612e8e62651ce (the same file the formic_acid re-read recorded)"
+ },
+ "text_extraction": "pdftotext -layout (poppler) -> main.txt, si.txt (line numbers below); rows read by scripts/parse_maleic.py (Table 4 'maleic anhydride' block to its 'Mean' line; SI Table 2 'maleic-anhydride' block, left column, first 72 characters, to 'pyrazole'); every row's tokens also found in the same order in pdftotext -raw output (0 mismatches); main PDF page 39 and SI page 16 compared by eye with 150-dpi renders",
+ "source": "Piccardo, Penocchio, Puzzarini, Biczysko & Barone, J. Phys. Chem. A 119, 2058 (2015), doi 10.1021/jp511432m",
+ "structure_primary": "Vogt, Demaison & Rudolph, 'Equilibrium structure and spectroscopic constants of maleic anhydride', Struct. Chem. 22, 337-343 (2011), MP2/VTZ r_e^SE with dBel, quoted in Table 4 (footnote q: 'MP2/VTZ reSE from ref. 89'); the 2011 paper itself was not read",
+ "constants_primary": {
+  "a": "SI ref. 125: the same Vogt, Demaison & Rudolph, Struct. Chem. 22, 337 (2011), for all ten species"
+ },
+ "atom_numbering": "module (Table 4 / Fig. 1(d)): 0 C1, 1 C2, 2 C3, 3 O4 (ring), 4 C5, 5 O6 (on C5), 6 O7 (on C3), 7 H on C1, 8 H on C2. SI labels use the furan-2,5-dione numbering (O1 ring, C2/C5 carbonyl, C3/C4 olefinic, O6/O7 exocyclic): see label_mapping",
+ "label_mapping": {
+  "parent": "{} (no substitution)",
+  "D2": "both H -> {7: D, 8: D}",
+  "13C2": "carbonyl C -> Table 4 C3 (index 2; C5 equivalent)",
+  "13C3": "olefinic C -> Table 4 C2 (index 1; C1 equivalent)",
+  "18O1": "ring O -> Table 4 O4 (index 3)",
+  "18O6": "carbonyl O -> Table 4 O6 (index 5; O7 equivalent)",
+  "13C2,D2": "{2: 13C, 7: D, 8: D}",
+  "13C3,D2": "{1: 13C, 7: D, 8: D}",
+  "18O1,D2": "{3: 18O, 7: D, 8: D}",
+  "18C6,D2 (printed)": "read as 18O6,D2: {5: 18O, 7: D, 8: D}",
+  "how_settled": "from the numbers (checks.labels_*), not from either document: neither says the SI uses another numbering than Table 4 / Fig. 1(d)"
+ },
+ "sigma_levels": {
+  "structure": "not stated for the literature column (Table 4 footnote a's rounding rule is for 'structures evaluated in this work')",
+  "constants": "not stated"
+ },
+ "equations": {
+  "eq1": {
+   "line_no": 252,
+   "line": "(Beβ )SE = (B0β )EXP − (∆B0β )QM                              (1)"
+  },
+  "eq2": {
+   "line_no": 262,
+   "lines": [
+    "                                              me ββ β X αiβ di",
+    "                                (∆B0β )QM =      g Be −",
+    "                                              Mp        i",
+    "                                                          2",
+    "                                          = ∆Belβ + ∆Bvib"
+   ]
+  },
+  "si_columns": "SI Table 2 columns '(B0)EXP', '-dBvib' (B3LYP/SNSD), 'dBel' (g at B3LYP/AVTZ): Be^SE = B0 + (-dBvib) - dBel",
+  "si_table2_caption": {
+   "line_no": 672,
+   "lines": [
+    "Table 2: (B0β )EXP , B3LYP/SNSD ∆Bvib",
+    "                                    β",
+    "                                       and ∆Belβ (g ββ at the B3LYP/AVTZ level) contributions for",
+    "molecules belonging to the GeomSNS set not presented in Table 1. All data are in MHz."
+   ]
+  }
+ },
+ "checks": {
+  "script": "check_maleic_anhydride.py (output: check_output.txt)",
+  "transcription": "134 module numbers against the parsed rows: 0 mismatches; masses identical to formic_acid.py: True",
+  "geometry": "8 independent parameters (5 bonds, C3-O4-C5, C2-C3=O7, C1=C2-H) rebuild to 2e-16; the dependent C1=C2-C3, C2-C3-O4, O4-C5=O6 come out {'C1=C2-C3': 107.9574, 'C2-C3-O4': 107.7826, 'O4-C5=O6': 122.5474} against printed 107.96, 107.78, 122.55 (worst 0.0026 deg, rounding 0.005); ring angles sum to 540.0; closing the ring on C1=C2-C3 instead puts C3-O4-C5 0.0091 deg off (scripts/explore_closure.py)",
+  "corrected_constants_formula": "Be^SE = B0 + (SI column -dBvib) - (SI column dBel): paper Eqs. (1)-(2), (Be)SE = (B0)EXP - (dB0)QM with (dB0)QM = dBel + dBvib",
+  "dBel_sign": "mean SE inertial defect with -dBel -0.00779, without -0.01587, with +dBel -0.02394 u A^2; Table 4 (B3LYP/SNSD column) and the text print -0.00779",
+  "labels_at_B3LYP_SNSD_structure": "Be^SE minus rigid Be, drafted placements within [0.216, 0.042, 0.046] MHz (A, B, C) for all 10 species; every alternative placement misses by >= 95.5 MHz in its worst component",
+  "labels_at_literature_structure": "same comparison at the literature r_e^SE: drafted within [0.578, 0.342, 0.158] MHz, alternatives >= 95.8 MHz",
+  "label_18C6_D2": "printed '18C6,D2': 18O on a carbonyl O + both D [-0.153, 0.018, 0.041] MHz; 18O ring O + both D [86.15, -110.15, -49.83]; 13C carbonyl C + both D [-46.71, -95.5, -53.18]; 13C olefinic C + both D [65.63, -104.92, -48.88]",
+  "refit_to_SE_moments": "8 parameters fitted to the SE moments of all 10 species with this mapping: on Ia, Ic the result minus the printed B3LYP/SNSD column is [0.03, -0.02, -0.04, -0.0, -0.02] mA and [0.004, 0.005, -0.001] deg (fit rms 43.46 kHz); on Ia,Ib / Ib,Ic up to 0.61 mA. With the SI labels read in Table 4's numbering: rms 136532.2 kHz, bonds moved by [1074.3, -175.8, 1204.5, 49.3, 477.1] mA (no structure fits)",
+  "B0_vs_rigid_Be": "(B0 - Be)/Be at the literature r_e^SE, %: A -0.736 to -0.674, B -0.575 to -0.566, C -0.614 to -0.597",
+  "isotope_shifts": "heavy-atom shift from the parent, |obs - calc| max as % of the parent's constant (the repository test's bar 0.15): 13C2 0.0079 (other sites C1 2.22, C2 2.22); 13C3 0.0245 (other sites C3 2.191, C5 2.191); 18O1 0.0097 (other sites O6 4.627, O7 4.627); 18O6 0.0307 (other sites O4 4.588)",
+  "inertial_defects": "ground state -0.0111 to -0.00641 u A^2, mean -0.00821 (Table 4 r0 column prints Mean Delta_e -0.00800: NOT reproduced, not settled); SE -0.00829 to -0.00753, mean -0.00779 (printed -0.00779). Negative, unlike the usual small positive planar defect",
+  "symmetry": "planar (max |z| 0.0), x -> -x mirror maps the structure onto itself (0.0 A), equivalent bonds/angles equal (spread 0.0), the C2 axis is the b axis: True",
+  "not_reproduced": "text 'from a mean value of -0.01634' without dBel (SI numbers: -0.01587); printed 'Rms resid. [MHz]' 0.0004 and text '8.5 kHz to 0.4 kHz' (undefined in the paper); Table 4 r0 'Mean Delta_e' -0.00800 (-0.00821)",
+  "details": {
+   "transcription": {
+    "compared": 134,
+    "mismatches": 0,
+    "masses_equal_formic_acid": true
+   },
+   "geometry": {
+    "literature": {
+     "worst_independent_dev": 2.220446049250313e-16,
+     "worst_dependent_dev_deg": 0.0026,
+     "dependent": {
+      "C1=C2-C3": 107.9574,
+      "C2-C3-O4": 107.7826,
+      "O4-C5=O6": 122.5474
+     },
+     "ring_angle_sum_deg": 540.0
+    },
+    "B3LYP/SNSD": {
+     "worst_independent_dev": 2.220446049250313e-16,
+     "worst_dependent_dev_deg": 0.0069,
+     "dependent": {
+      "C1=C2-C3": 107.9419,
+      "C2-C3-O4": 107.7931,
+      "O4-C5=O6": 122.6169
+     },
+     "ring_angle_sum_deg": 540.0
+    }
+   },
+   "dBel_sign": {
+    "-dBel (Eq. 1-2)": -0.00779,
+    "no dBel": -0.01587,
+    "+dBel": -0.02394,
+    "printed": "Table 4 Mean Delta_e (B3LYP/SNSD) -0.00779; text: without dBel -0.01634"
+   },
+   "labels": {
+    "B3LYP/SNSD r_e^SE": {
+     "worst_drafted_abs_mhz": [
+      0.216,
+      0.042,
+      0.046
+     ],
+     "smallest_worst_alternative_mhz": 95.5,
+     "per_species": {
+      "maleic anhydride": {
+       "drafted": [
+        -0.145,
+        0.0,
+        0.041
+       ],
+       "alternatives": {}
+      },
+      "D2": {
+       "drafted": [
+        -0.06,
+        -0.016,
+        0.033
+       ],
+       "alternatives": {
+        "H on C1 only": [
+         -352.58,
+         -21.44,
+         -38.56
+        ],
+        "H on C2 only": [
+         -352.58,
+         -21.44,
+         -38.56
+        ]
+       }
+      },
+      "13C2": {
+       "drafted": [
+        -0.216,
+        0.008,
+        0.043
+       ],
+       "alternatives": {
+        "13C olefinic C": [
+         151.43,
+         -9.76,
+         5.52
+        ]
+       }
+      },
+      "13C3": {
+       "drafted": [
+        -0.107,
+        0.005,
+        0.046
+       ],
+       "alternatives": {
+        "13C carbonyl C": [
+         -151.76,
+         9.77,
+         -5.44
+        ]
+       }
+      },
+      "18O1": {
+       "drafted": [
+        0.057,
+        -0.042,
+        0.034
+       ],
+       "alternatives": {
+        "18O carbonyl O": [
+         -101.88,
+         113.94,
+         54.86
+        ]
+       }
+      },
+      "18O6": {
+       "drafted": [
+        -0.064,
+        -0.013,
+        0.035
+       ],
+       "alternatives": {
+        "18O ring O": [
+         101.87,
+         -113.99,
+         -54.79
+        ]
+       }
+      },
+      "13C2,D2": {
+       "drafted": [
+        -0.081,
+        -0.003,
+        0.037
+       ],
+       "alternatives": {
+        "13C olefinic C, both H": [
+         112.26,
+         -9.43,
+         4.34
+        ],
+        "13C olefinic C, H on C1 only": [
+         -219.62,
+         -30.99,
+         -33.27
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -225.72,
+         -30.52,
+         -33.5
+        ],
+        "13C olefinic C, H on C2 only": [
+         -225.72,
+         -30.52,
+         -33.5
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -219.62,
+         -30.99,
+         -33.27
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -353.43,
+         -20.73,
+         -38.06
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -352.28,
+         -21.62,
+         -38.45
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -352.28,
+         -21.62,
+         -38.45
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -353.43,
+         -20.73,
+         -38.06
+        ]
+       }
+      },
+      "13C3,D2": {
+       "drafted": [
+        -0.075,
+        -0.012,
+        0.033
+       ],
+       "alternatives": {
+        "13C olefinic C, H on C1 only": [
+         -331.96,
+         -21.58,
+         -37.58
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -338.05,
+         -21.11,
+         -37.81
+        ],
+        "13C olefinic C, H on C2 only": [
+         -338.05,
+         -21.11,
+         -37.81
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -331.96,
+         -21.58,
+         -37.58
+        ],
+        "13C carbonyl C, both H": [
+         -112.42,
+         9.41,
+         -4.27
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -465.77,
+         -11.31,
+         -42.37
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -464.62,
+         -12.2,
+         -42.76
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -464.62,
+         -12.2,
+         -42.76
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -465.77,
+         -11.31,
+         -42.37
+        ]
+       }
+      },
+      "18O1,D2": {
+       "drafted": [
+        -0.046,
+        -0.012,
+        0.037
+       ],
+       "alternatives": {
+        "18O ring O, H on C1 only": [
+         -343.41,
+         -21.41,
+         -38.56
+        ],
+        "18O ring O, H on C2 only": [
+         -343.41,
+         -21.41,
+         -38.56
+        ],
+        "18O carbonyl O, both H": [
+         -86.34,
+         110.16,
+         49.91
+        ],
+        "18O carbonyl O, H on C1 only": [
+         -427.78,
+         88.05,
+         12.99
+        ],
+        "18O carbonyl O, H on C1 only (heavy on the other half)": [
+         -445.29,
+         93.0,
+         14.4
+        ],
+        "18O carbonyl O, H on C2 only": [
+         -445.29,
+         93.0,
+         14.4
+        ],
+        "18O carbonyl O, H on C2 only (heavy on the other half)": [
+         -427.78,
+         88.05,
+         12.99
+        ]
+       }
+      },
+      "18O6,D2": {
+       "drafted": [
+        -0.153,
+        0.018,
+        0.041
+       ],
+       "alternatives": {
+        "18O ring O, both H": [
+         86.15,
+         -110.15,
+         -49.83
+        ],
+        "18O ring O, H on C1 only": [
+         -257.22,
+         -131.55,
+         -88.43
+        ],
+        "18O ring O, H on C2 only": [
+         -257.22,
+         -131.55,
+         -88.43
+        ],
+        "18O carbonyl O, H on C1 only": [
+         -341.59,
+         -22.09,
+         -36.88
+        ],
+        "18O carbonyl O, H on C1 only (heavy on the other half)": [
+         -359.1,
+         -17.14,
+         -35.47
+        ],
+        "18O carbonyl O, H on C2 only": [
+         -359.1,
+         -17.14,
+         -35.47
+        ],
+        "18O carbonyl O, H on C2 only (heavy on the other half)": [
+         -341.59,
+         -22.09,
+         -36.88
+        ],
+        "13C olefinic C, both H": [
+         65.63,
+         -104.92,
+         -48.88
+        ],
+        "13C olefinic C, H on C1 only": [
+         -266.25,
+         -126.48,
+         -86.5
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -272.34,
+         -126.01,
+         -86.72
+        ],
+        "13C olefinic C, H on C2 only": [
+         -272.34,
+         -126.01,
+         -86.72
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -266.25,
+         -126.48,
+         -86.5
+        ],
+        "13C carbonyl C, both H": [
+         -46.71,
+         -95.5,
+         -53.18
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -400.06,
+         -116.22,
+         -91.28
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -398.91,
+         -117.11,
+         -91.67
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -398.91,
+         -117.11,
+         -91.67
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -400.06,
+         -116.22,
+         -91.28
+        ]
+       }
+      }
+     }
+    },
+    "literature r_e^SE": {
+     "worst_drafted_abs_mhz": [
+      0.578,
+      0.342,
+      0.158
+     ],
+     "smallest_worst_alternative_mhz": 95.8,
+     "per_species": {
+      "maleic anhydride": {
+       "drafted": [
+        -0.493,
+        -0.3,
+        -0.145
+       ],
+       "alternatives": {}
+      },
+      "D2": {
+       "drafted": [
+        -0.055,
+        -0.305,
+        -0.115
+       ],
+       "alternatives": {
+        "H on C1 only": [
+         -352.74,
+         -21.73,
+         -38.73
+        ],
+        "H on C2 only": [
+         -352.74,
+         -21.73,
+         -38.73
+        ]
+       }
+      },
+      "13C2": {
+       "drafted": [
+        -0.578,
+        -0.28,
+        -0.138
+       ],
+       "alternatives": {
+        "13C olefinic C": [
+         151.05,
+         -10.05,
+         5.34
+        ]
+       }
+      },
+      "13C3": {
+       "drafted": [
+        -0.49,
+        -0.291,
+        -0.14
+       ],
+       "alternatives": {
+        "13C carbonyl C": [
+         -152.12,
+         9.48,
+         -5.62
+        ]
+       }
+      },
+      "18O1": {
+       "drafted": [
+        -0.366,
+        -0.342,
+        -0.158
+       ],
+       "alternatives": {
+        "18O carbonyl O": [
+         -102.13,
+         113.63,
+         54.67
+        ]
+       }
+      },
+      "18O6": {
+       "drafted": [
+        -0.311,
+        -0.319,
+        -0.15
+       ],
+       "alternatives": {
+        "18O ring O": [
+         101.45,
+         -114.29,
+         -54.98
+        ]
+       }
+      },
+      "13C2,D2": {
+       "drafted": [
+        -0.091,
+        -0.279,
+        -0.106
+       ],
+       "alternatives": {
+        "13C olefinic C, both H": [
+         112.22,
+         -9.71,
+         4.2
+        ],
+        "13C olefinic C, H on C1 only": [
+         -219.81,
+         -31.28,
+         -33.44
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -225.91,
+         -30.81,
+         -33.67
+        ],
+        "13C olefinic C, H on C2 only": [
+         -225.91,
+         -30.81,
+         -33.67
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -219.81,
+         -31.28,
+         -33.44
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -353.6,
+         -21.01,
+         -38.22
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -352.46,
+         -21.9,
+         -38.61
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -352.46,
+         -21.9,
+         -38.61
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -353.6,
+         -21.01,
+         -38.22
+        ]
+       }
+      },
+      "13C3,D2": {
+       "drafted": [
+        -0.111,
+        -0.296,
+        -0.114
+       ],
+       "alternatives": {
+        "13C olefinic C, H on C1 only": [
+         -332.15,
+         -21.87,
+         -37.75
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -338.25,
+         -21.4,
+         -37.98
+        ],
+        "13C olefinic C, H on C2 only": [
+         -338.25,
+         -21.4,
+         -37.98
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -332.15,
+         -21.87,
+         -37.75
+        ],
+        "13C carbonyl C, both H": [
+         -112.43,
+         9.14,
+         -4.42
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -465.93,
+         -11.6,
+         -42.53
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -464.79,
+         -12.48,
+         -42.92
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -464.79,
+         -12.48,
+         -42.92
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -465.93,
+         -11.6,
+         -42.53
+        ]
+       }
+      },
+      "18O1,D2": {
+       "drafted": [
+        -0.113,
+        -0.301,
+        -0.115
+       ],
+       "alternatives": {
+        "18O ring O, H on C1 only": [
+         -343.64,
+         -21.7,
+         -38.73
+        ],
+        "18O ring O, H on C2 only": [
+         -343.64,
+         -21.7,
+         -38.73
+        ],
+        "18O carbonyl O, both H": [
+         -86.26,
+         109.86,
+         49.76
+        ],
+        "18O carbonyl O, H on C1 only": [
+         -427.84,
+         87.75,
+         12.82
+        ],
+        "18O carbonyl O, H on C1 only (heavy on the other half)": [
+         -445.36,
+         92.7,
+         14.24
+        ],
+        "18O carbonyl O, H on C2 only": [
+         -445.36,
+         92.7,
+         14.24
+        ],
+        "18O carbonyl O, H on C2 only (heavy on the other half)": [
+         -427.84,
+         87.75,
+         12.82
+        ]
+       }
+      },
+      "18O6,D2": {
+       "drafted": [
+        -0.065,
+        -0.276,
+        -0.106
+       ],
+       "alternatives": {
+        "18O ring O, both H": [
+         86.08,
+         -110.44,
+         -49.98
+        ],
+        "18O ring O, H on C1 only": [
+         -257.45,
+         -131.84,
+         -88.6
+        ],
+        "18O ring O, H on C2 only": [
+         -257.45,
+         -131.84,
+         -88.6
+        ],
+        "18O carbonyl O, H on C1 only": [
+         -341.64,
+         -22.39,
+         -37.05
+        ],
+        "18O carbonyl O, H on C1 only (heavy on the other half)": [
+         -359.17,
+         -17.44,
+         -35.63
+        ],
+        "18O carbonyl O, H on C2 only": [
+         -359.17,
+         -17.44,
+         -35.63
+        ],
+        "18O carbonyl O, H on C2 only (heavy on the other half)": [
+         -341.64,
+         -22.39,
+         -37.05
+        ],
+        "13C olefinic C, both H": [
+         65.59,
+         -105.2,
+         -49.02
+        ],
+        "13C olefinic C, H on C1 only": [
+         -266.44,
+         -126.77,
+         -86.66
+        ],
+        "13C olefinic C, H on C1 only (heavy on the other half)": [
+         -272.54,
+         -126.3,
+         -86.89
+        ],
+        "13C olefinic C, H on C2 only": [
+         -272.54,
+         -126.3,
+         -86.89
+        ],
+        "13C olefinic C, H on C2 only (heavy on the other half)": [
+         -266.44,
+         -126.77,
+         -86.66
+        ],
+        "13C carbonyl C, both H": [
+         -46.72,
+         -95.77,
+         -53.33
+        ],
+        "13C carbonyl C, H on C1 only": [
+         -400.23,
+         -116.5,
+         -91.44
+        ],
+        "13C carbonyl C, H on C1 only (heavy on the other half)": [
+         -399.08,
+         -117.39,
+         -91.83
+        ],
+        "13C carbonyl C, H on C2 only": [
+         -399.08,
+         -117.39,
+         -91.83
+        ],
+        "13C carbonyl C, H on C2 only (heavy on the other half)": [
+         -400.23,
+         -116.5,
+         -91.44
+        ]
+       }
+      }
+     }
+    }
+   },
+   "B0_vs_rigid_Be_pct": {
+    "A": [
+     -0.736,
+     -0.674
+    ],
+    "B": [
+     -0.575,
+     -0.566
+    ],
+    "C": [
+     -0.614,
+     -0.597
+    ]
+   },
+   "isotope_shift_pp": {
+    "13C2": {
+     "drafted": 0.0079,
+     "other_sites": {
+      "C1": 2.22,
+      "C2": 2.22
+     }
+    },
+    "13C3": {
+     "drafted": 0.0245,
+     "other_sites": {
+      "C3": 2.191,
+      "C5": 2.191
+     }
+    },
+    "18O1": {
+     "drafted": 0.0097,
+     "other_sites": {
+      "O6": 4.627,
+      "O7": 4.627
+     }
+    },
+    "18O6": {
+     "drafted": 0.0307,
+     "other_sites": {
+      "O4": 4.588
+     }
+    }
+   },
+   "refit": {
+    "Ia,Ib": {
+     "rms_khz": 37.63,
+     "bonds_minus_printed_mA": [
+      0.61,
+      0.12,
+      -0.3,
+      -0.02,
+      -0.28
+     ],
+     "angles_minus_printed_deg": [
+      0.029,
+      -0.017,
+      -0.012
+     ]
+    },
+    "Ia,Ic": {
+     "rms_khz": 43.46,
+     "bonds_minus_printed_mA": [
+      0.03,
+      -0.02,
+      -0.04,
+      -0.0,
+      -0.02
+     ],
+     "angles_minus_printed_deg": [
+      0.004,
+      0.005,
+      -0.001
+     ]
+    },
+    "Ib,Ic": {
+     "rms_khz": 11.18,
+     "bonds_minus_printed_mA": [
+      0.54,
+      -0.45,
+      0.18,
+      0.08,
+      -0.06
+     ],
+     "angles_minus_printed_deg": [
+      -0.026,
+      0.003,
+      -0.019
+     ]
+    },
+    "Ia,Ib,Ic": {
+     "rms_khz": 132.62,
+     "bonds_minus_printed_mA": [
+      0.39,
+      -0.13,
+      -0.04,
+      0.02,
+      -0.12
+     ],
+     "angles_minus_printed_deg": [
+      0.002,
+      -0.001,
+      -0.011
+     ]
+    },
+    "Table4_numbering_read_literally_Ia_Ic": {
+     "rms_khz": 136532.2,
+     "bonds_minus_printed_mA": [
+      1074.3,
+      -175.8,
+      1204.5,
+      49.3,
+      477.1
+     ]
+    }
+   },
+   "inertial_defects": {
+    "ground_state": {
+     "maleic anhydride": -0.00717,
+     "D2": -0.0087,
+     "13C2": -0.00767,
+     "13C3": -0.00641,
+     "18O1": -0.00936,
+     "18O6": -0.00669,
+     "13C2,D2": -0.00861,
+     "13C3,D2": -0.0082,
+     "18O1,D2": -0.0111,
+     "18O6,D2": -0.00822
+    },
+    "ground_state_mean": -0.00821,
+    "table4_r0_mean_printed": -0.008,
+    "SE_range": [
+     -0.00829,
+     -0.00753
+    ],
+    "SE_mean": -0.00779
+   },
+   "symmetry": {
+    "max_abs_z": 0.0,
+    "mirror_dev_A": 0.0,
+    "equivalent_spread": 0.0,
+    "c2_axis_is_b": true
+   }
+  }
+ },
+ "doubt_method_spread": "Table 4 same rows, 'reSE B3LYP/SNSD': r(C1=C2) 1.3320(10)†, r(C2-C3) 1.4857(3), r(C3-O4) 1.3843(2), r(C3=O7) 1.1896(2), r(C1-H) 1.0761(1), a(C1=C2-C3) 107.94(3), a(C2-C3=O7) 129.59(2), a(C1=C2-H) 129.93(1), a(C2-C3-O4) 107.79(2), a(C3-O4-C5) 108.53(2), a(O4-C5=O6) 122.61(3): bonds up to 0.8 mA (C2-C3) from the MP2-corrected literature values, against printed 0.2-0.5 mA.",
+ "main_text_discussion": {
+  "line_no": 1119,
+  "lines": [
+   "It is interesting to note how the C-C bond lengths change when both the H atoms linked",
+   "with the C atom in α-position with respect to the O atom of the ring are substituted with",
+   "two O atoms, that is, when moving from furan to maleic anhydride. To the best of our",
+   "knowledge, the most accurate SE equilibrium structure available for maleic anydride (C2v",
+   "symmetry) was derived using a MP2/VTZ cubic force field, also including the non negligible",
+   "contribution due to ∆Belβ . 89 As a matter of fact, for B3LYP calculations the inclusion of the",
+   "latter contributions reduces the RMS residual from 8.5 kHz to 0.4 kHz and the SE equilib-",
+   "rium inertial defect from a mean value of −0.01634 uÅ2 to −0.00779 uÅ2 . For this molecule,",
+   "the MP2 and B3LYP SE equilibrium structures agree very well one another. From Table 4",
+   "we note a significant decrease of the C3-C4 bond length when moving from furan to maleic",
+   "anhydride (1.4344 Å in furan with respect to r(C1-C2)=1.3320 Å in maleic anhydride, see",
+   "Figure 1 d) and a contemporary increase of the C2-C3 bond length (1.3542 Å in furan with",
+   "respect to 1.4857 Å in maleic anhydride), and of the ring C-O distance (from 1.3598 Å in"
+  ]
+ },
+ "si_table2_maleic_anhydride": [
+  {
+   "label_as_extracted": "parent",
+   "label_as_printed": "parent",
+   "entry_label": "maleic anhydride",
+   "comp": "A",
+   "value": 6842.486,
+   "decimals": 3,
+   "sigma": 0.013,
+   "printed": "6842.486(13)a",
+   "ref_letter": "a",
+   "minus_dBvib": 49.339,
+   "dBel": -0.422,
+   "line_no": 1044,
+   "line": " parent           A            6842.486(13)a         49.339   −0.422       parent           A   14651.2292(7)d   190.342   −1.325"
+  },
+  {
+   "label_as_extracted": "parent",
+   "label_as_printed": "parent",
+   "entry_label": "maleic anhydride",
+   "comp": "B",
+   "value": 2467.614,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "2467.614(8)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.915,
+   "dBel": -0.067,
+   "line_no": 1045,
+   "line": "                  B            2467.614(8)a          13.915   −0.067                        B    1583.1814(1)d     6.941   −0.021"
+  },
+  {
+   "label_as_extracted": "parent",
+   "label_as_printed": "parent",
+   "entry_label": "maleic anhydride",
+   "comp": "C",
+   "value": 1813.627,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "1813.627(8)a",
+   "ref_letter": "a",
+   "minus_dBvib": 11.037,
+   "dBel": -0.015,
+   "line_no": 1046,
+   "line": "                  C            1813.627(8)a          11.037   −0.015                        C    1429.4619(1)d     6.827    0.003"
+  },
+  {
+   "label_as_extracted": "D2",
+   "label_as_printed": "D2 (subscript 2)",
+   "entry_label": "D2",
+   "comp": "A",
+   "value": 6106.159,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "6106.159(7)a",
+   "ref_letter": "a",
+   "minus_dBvib": 41.481,
+   "dBel": -0.376,
+   "line_no": 1047,
+   "line": " D2               A            6106.159(7)a          41.481   −0.376       13 C1            A   14606.201(1)d    190.557   −1.321"
+  },
+  {
+   "label_as_extracted": "D2",
+   "label_as_printed": "D2 (subscript 2)",
+   "entry_label": "D2",
+   "comp": "B",
+   "value": 2423.551,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "2423.551(3)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.629,
+   "dBel": -0.066,
+   "line_no": 1048,
+   "line": "                  B            2423.551(3)a          13.629   −0.066                        B    1543.538(1)d      6.724   −0.020"
+  },
+  {
+   "label_as_extracted": "D2",
+   "label_as_printed": "D2 (subscript 2)",
+   "entry_label": "D2",
+   "comp": "C",
+   "value": 1734.998,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "1734.998(3)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.377,
+   "dBel": -0.014,
+   "line_no": 1049,
+   "line": "                  C            1734.998(3)a          10.377   −0.014                        C    1396.6539(4)d     6.632    0.003"
+  },
+  {
+   "label_as_extracted": "13 C2",
+   "label_as_printed": "13C2 (superscript 13)",
+   "entry_label": "13C2",
+   "comp": "A",
+   "value": 6841.501,
+   "decimals": 3,
+   "sigma": 0.033,
+   "printed": "6841.501(33)a",
+   "ref_letter": "a",
+   "minus_dBvib": 48.988,
+   "dBel": -0.422,
+   "line_no": 1050,
+   "line": " 13 C2            A            6841.501(33)a         48.988   −0.422       13 C2            A   14581.503(1)d    187.643   −1.319"
+  },
+  {
+   "label_as_extracted": "13 C2",
+   "label_as_printed": "13C2 (superscript 13)",
+   "entry_label": "13C2",
+   "comp": "B",
+   "value": 2452.607,
+   "decimals": 3,
+   "sigma": 0.009,
+   "printed": "2452.607(9)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.741,
+   "dBel": -0.066,
+   "line_no": 1051,
+   "line": "                  B            2452.607(9)a          13.741   −0.066                        B    1571.686(1)d      6.889   −0.021"
+  },
+  {
+   "label_as_extracted": "13 C2",
+   "label_as_printed": "13C2 (superscript 13)",
+   "entry_label": "13C2",
+   "comp": "C",
+   "value": 1805.442,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "1805.442(6)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.911,
+   "dBel": -0.015,
+   "line_no": 1052,
+   "line": "                  C            1805.442(6)a          10.911   −0.015                        C    1419.4331(4)d     6.758    0.003"
+  },
+  {
+   "label_as_extracted": "13 C3",
+   "label_as_printed": "13C3",
+   "entry_label": "13C3",
+   "comp": "A",
+   "value": 6691.282,
+   "decimals": 3,
+   "sigma": 0.023,
+   "printed": "6691.282(23)a",
+   "ref_letter": "a",
+   "minus_dBvib": 47.678,
+   "dBel": -0.412,
+   "line_no": 1053,
+   "line": " 13 C3            A            6691.282(23)a         47.678   −0.412       13 C3            A   14411.130(3)d    185.878   −1.304"
+  },
+  {
+   "label_as_extracted": "13 C3",
+   "label_as_printed": "13C3",
+   "entry_label": "13C3",
+   "comp": "B",
+   "value": 2462.24,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "2462.240(6)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.868,
+   "dBel": -0.067,
+   "line_no": 1054,
+   "line": "                  B            2462.240(6)a          13.868   −0.067                        B    1580.989(1)d      6.895   −0.021"
+  },
+  {
+   "label_as_extracted": "13 C3",
+   "label_as_printed": "13C3",
+   "entry_label": "13C3",
+   "comp": "C",
+   "value": 1799.954,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "1799.954(5)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.92,
+   "dBel": -0.015,
+   "line_no": 1055,
+   "line": "                  C            1799.954(5)a          10.920   −0.015                        C    1425.3504(7)d     6.794    0.003"
+  },
+  {
+   "label_as_extracted": "18 O1",
+   "label_as_printed": "18O1",
+   "entry_label": "18O1",
+   "comp": "A",
+   "value": 6688.643,
+   "decimals": 3,
+   "sigma": 0.024,
+   "printed": "6688.643(24)a",
+   "ref_letter": "a",
+   "minus_dBvib": 48.814,
+   "dBel": -0.412,
+   "line_no": 1056,
+   "line": " 18 O1            A            6688.643(24)a         48.814   −0.412       D2 (-C1)         A   13898.545(3)e    173.335   −1.256"
+  },
+  {
+   "label_as_extracted": "18 O1",
+   "label_as_printed": "18O1",
+   "entry_label": "18O1",
+   "comp": "B",
+   "value": 2467.808,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "2467.808(8)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.679,
+   "dBel": -0.067,
+   "line_no": 1057,
+   "line": "                  B            2467.808(8)a          13.679   −0.067                        B    1475.897(1)e      6.354   −0.020"
+  },
+  {
+   "label_as_extracted": "18 O1",
+   "label_as_printed": "18O1",
+   "entry_label": "18O1",
+   "comp": "C",
+   "value": 1802.755,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "1802.755(5)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.886,
+   "dBel": -0.015,
+   "line_no": 1058,
+   "line": "                  C            1802.755(5)a          10.886   −0.015                        C    1334.859(1)e      6.183    0.003"
+  },
+  {
+   "label_as_extracted": "18 O6",
+   "label_as_printed": "18O6",
+   "entry_label": "18O6",
+   "comp": "A",
+   "value": 6790.337,
+   "decimals": 3,
+   "sigma": 0.044,
+   "printed": "6790.337(44)a",
+   "ref_letter": "a",
+   "minus_dBvib": 48.929,
+   "dBel": -0.419,
+   "line_no": 1059,
+   "line": " 18 O6            A            6790.337(44)a         48.929   −0.419       Dtrans (-C1)     A   14072.587(2)e    183.904   −1.272"
+  },
+  {
+   "label_as_extracted": "18 O6",
+   "label_as_printed": "18O6",
+   "entry_label": "18O6",
+   "comp": "B",
+   "value": 2354.397,
+   "decimals": 3,
+   "sigma": 0.011,
+   "printed": "2354.397(11)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.141,
+   "dBel": -0.064,
+   "line_no": 1060,
+   "line": "                  B            2354.397(11)a         13.141   −0.064                        B    1524.966(2)e      6.522   −0.020"
+  },
+  {
+   "label_as_extracted": "18 O6",
+   "label_as_printed": "18O6",
+   "entry_label": "18O6",
+   "comp": "C",
+   "value": 1748.276,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "1748.276(8)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.543,
+   "dBel": -0.014,
+   "line_no": 1061,
+   "line": "                  C            1748.276(8)a          10.543   −0.014                        C    1376.482(1)e      6.484    0.003"
+  },
+  {
+   "label_as_extracted": "13 C2,D +sub'2' (line 1063)",
+   "label_as_printed": "13C2,D2",
+   "entry_label": "13C2,D2",
+   "comp": "A",
+   "value": 6104.567,
+   "decimals": 3,
+   "sigma": 0.025,
+   "printed": "6104.567(25)a",
+   "ref_letter": "a",
+   "minus_dBvib": 41.177,
+   "dBel": -0.376,
+   "line_no": 1062,
+   "line": " 13 C2,D          A            6104.567(25)a         41.177   −0.376       Dcis (-C1)       A   14494.602(5)e    181.545   −1.310"
+  },
+  {
+   "label_as_extracted": "13 C2,D +sub'2' (line 1063)",
+   "label_as_printed": "13C2,D2",
+   "entry_label": "13C2,D2",
+   "comp": "B",
+   "value": 2409.078,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "2409.078(8)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.459,
+   "dBel": -0.065,
+   "line_no": 1064,
+   "line": "                  B            2409.078(8)a          13.459   −0.065                        B    1528.795(4)e      6.765   −0.020"
+  },
+  {
+   "label_as_extracted": "13 C2,D +sub'2' (line 1063)",
+   "label_as_printed": "13C2,D2",
+   "entry_label": "13C2,D2",
+   "comp": "C",
+   "value": 1727.44,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "1727.440(5)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.26,
+   "dBel": -0.014,
+   "line_no": 1065,
+   "line": "                  C            1727.440(5)a          10.260   −0.014                        C    1383.628(3)e      6.532    0.003"
+  },
+  {
+   "label_as_extracted": "13 C3,D +sub'2' (line 1067)",
+   "label_as_printed": "13C3,D2",
+   "entry_label": "13C3,D2",
+   "comp": "A",
+   "value": 5993.203,
+   "decimals": 3,
+   "sigma": 0.028,
+   "printed": "5993.203(28)a",
+   "ref_letter": "a",
+   "minus_dBvib": 40.213,
+   "dBel": -0.369,
+   "line_no": 1066,
+   "line": " 13 C3,D          A            5993.203(28)a         40.213   −0.369       D(-C2)           A   13871.177(2)e    181.805   −1.254"
+  },
+  {
+   "label_as_extracted": "13 C3,D +sub'2' (line 1067)",
+   "label_as_printed": "13C3,D2",
+   "entry_label": "13C3,D2",
+   "comp": "B",
+   "value": 2418.373,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "2418.373(7)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.579,
+   "dBel": -0.065,
+   "line_no": 1068,
+   "line": "                  B            2418.373(7)a          13.579   −0.065                        B    1577.942(1)e      6.612   −0.021"
+  },
+  {
+   "label_as_extracted": "13 C3,D +sub'2' (line 1067)",
+   "label_as_printed": "13C3,D2",
+   "entry_label": "13C3,D2",
+   "comp": "C",
+   "value": 1723.126,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "1723.126(5)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.264,
+   "dBel": -0.014,
+   "line_no": 1069,
+   "line": "                  C            1723.126(5)a          10.264   −0.014                        C    1417.502(1)e      6.531    0.003"
+  },
+  {
+   "label_as_extracted": "18 O1,D +sub'2' (line 1071)",
+   "label_as_printed": "18O1,D2",
+   "entry_label": "18O1,D2",
+   "comp": "A",
+   "value": 5971.996,
+   "decimals": 3,
+   "sigma": 0.016,
+   "printed": "5971.996(16)a",
+   "ref_letter": "a",
+   "minus_dBvib": 40.935,
+   "dBel": -0.368,
+   "line_no": 1070,
+   "line": " 18 O1,D          A            5971.996(16)a         40.935   −0.368       D(-C3)           A   13512.527(4)e    156.783   −1.220"
+  },
+  {
+   "label_as_extracted": "18 O1,D +sub'2' (line 1071)",
+   "label_as_printed": "18O1,D2",
+   "entry_label": "18O1,D2",
+   "comp": "B",
+   "value": 2423.742,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "2423.742(6)a",
+   "ref_letter": "a",
+   "minus_dBvib": 13.442,
+   "dBel": -0.066,
+   "line_no": 1072,
+   "line": "                  B            2423.742(6)a          13.442   −0.066                        B     575.8974(5)e     7.350   −0.021"
+  },
+  {
+   "label_as_extracted": "18 O1,D +sub'2' (line 1071)",
+   "label_as_printed": "18O1,D2",
+   "entry_label": "18O1,D2",
+   "comp": "C",
+   "value": 1724.104,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "1724.104(4)a",
+   "ref_letter": "a",
+   "minus_dBvib": 10.244,
+   "dBel": -0.014,
+   "line_no": 1073,
+   "line": "                  C            1724.104(4)a          10.244   −0.014                        C     411.9484(6)e     7.008    0.003"
+  },
+  {
+   "label_as_extracted": "18 C6,D +sub'2' (line 1075)",
+   "label_as_printed": "18C6,D2 (sic)",
+   "entry_label": "18O6,D2",
+   "comp": "A",
+   "value": 6058.195,
+   "decimals": 3,
+   "sigma": 0.014,
+   "printed": "6058.195(14)a",
+   "ref_letter": "a",
+   "minus_dBvib": 40.923,
+   "dBel": -0.373,
+   "line_no": 1074,
+   "line": " 18 C6,D          A            6058.195(14)a         40.923   −0.373       imidazole"
+  },
+  {
+   "label_as_extracted": "18 C6,D +sub'2' (line 1075)",
+   "label_as_printed": "18C6,D2 (sic)",
+   "entry_label": "18O6,D2",
+   "comp": "B",
+   "value": 2314.121,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "2314.121(5)a",
+   "ref_letter": "a",
+   "minus_dBvib": 12.926,
+   "dBel": -0.063,
+   "line_no": 1076,
+   "line": "                  B            2314.121(5)a          12.926   −0.063       parent           A    9725.326(12)f    79.977   −0.524"
+  },
+  {
+   "label_as_extracted": "18 C6,D +sub'2' (line 1075)",
+   "label_as_printed": "18C6,D2 (sic)",
+   "entry_label": "18O6,D2",
+   "comp": "C",
+   "value": 1674.54,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "1674.540(3)a",
+   "ref_letter": "a",
+   "minus_dBvib": 9.939,
+   "dBel": -0.014,
+   "line_no": 1077,
+   "line": "                  C            1674.540(3)a           9.939   −0.014                        B    9374.011(12)f    73.551   −0.559"
+  }
+ ],
+ "si_table2_page_printed": "16",
+ "si_block_header_line_no": 1043,
+ "si_refs_line": "References: a) 125; b) 126; c) 127; d) 128; e) 129; f) 130.",
+ "si_refs_line_no": 1110,
+ "si_ref_125": {
+  "line_no": 2078,
+  "lines": [
+   "(125) Vogt, N.; Demaison, J.; Rudolph, H. Equilibrium structure and spectroscopic con-",
+   "      stants of maleic anhydride. Struct. Chem. 2011, 22, 337–343."
+  ]
+ },
+ "table4_columns": {
+  "line_no": 1227,
+  "lines": [
+   "                             r0 a                            reSE                           re",
+   "                                              Literature                B3LYP/SNSD      B3LYP/SNSD"
+  ]
+ },
+ "table4_maleic_anhydride": {
+  "r(C1=C2)": {
+   "r0": "1.3406(52)",
+   "literature_reSE": "1.3324(5)†",
+   "this_work_B3LYP_SNSD_reSE": "1.3320(10)†",
+   "re_B3LYP_SNSD": "1.3355",
+   "line_no": 1460,
+   "line": "r(C1=C2)                   1.3406(52)        1.3324(5)†         1.3320(10)†     1.3355"
+  },
+  "r(C2-C3)": {
+   "r0": "1.4870(18)",
+   "literature_reSE": "1.4849(5)",
+   "this_work_B3LYP_SNSD_reSE": "1.4857(3)",
+   "re_B3LYP_SNSD": "1.4895",
+   "line_no": 1461,
+   "line": "r(C2-C3)                   1.4870(18)        1.4849(5)          1.4857(3)       1.4895"
+  },
+  "r(C3-O4)": {
+   "r0": "1.3907(11)",
+   "literature_reSE": "1.3848(3)",
+   "this_work_B3LYP_SNSD_reSE": "1.3843(2)",
+   "re_B3LYP_SNSD": "1.3941",
+   "line_no": 1462,
+   "line": "r(C3-O4)                   1.3907(11)        1.3848(3)          1.3843(2)       1.3941"
+  },
+  "r(C3=O7)": {
+   "r0": "1.1943(8)",
+   "literature_reSE": "1.1894(2)",
+   "this_work_B3LYP_SNSD_reSE": "1.1896(2)",
+   "re_B3LYP_SNSD": "1.1948",
+   "line_no": 1463,
+   "line": "r(C3=O7)                   1.1943(8)         1.1894(2)          1.1896(2)       1.1948"
+  },
+  "r(C1-H)": {
+   "r0": "1.0747(7)",
+   "literature_reSE": "1.0765(2)",
+   "this_work_B3LYP_SNSD_reSE": "1.0761(1)",
+   "re_B3LYP_SNSD": "1.0822",
+   "line_no": 1464,
+   "line": "r(C1-H)                    1.0747(7)         1.0765(2)          1.0761(1)       1.0822"
+  },
+  "a(C1=C2-C3)": {
+   "r0": "107.88(17)",
+   "literature_reSE": "107.96(1)",
+   "this_work_B3LYP_SNSD_reSE": "107.94(3)",
+   "re_B3LYP_SNSD": "108.15",
+   "line_no": 1465,
+   "line": "a(C1=C2-C3)              107.88(17)        107.96(1)          107.94(3)       108.15"
+  },
+  "a(C2-C3=O7)": {
+   "r0": "129.75(12)",
+   "literature_reSE": "129.67(3)",
+   "this_work_B3LYP_SNSD_reSE": "129.59(2)",
+   "re_B3LYP_SNSD": "129.85",
+   "line_no": 1466,
+   "line": "a(C2-C3=O7)              129.75(12)        129.67(3)          129.59(2)       129.85"
+  },
+  "a(C1=C2-H)": {
+   "r0": "129.91(6)",
+   "literature_reSE": "129.90(1)",
+   "this_work_B3LYP_SNSD_reSE": "129.93(1)",
+   "re_B3LYP_SNSD": "129.84",
+   "line_no": 1467,
+   "line": "a(C1=C2-H)               129.91(6)         129.90(1)          129.93(1)       129.84"
+  },
+  "a(C2-C3-O4)": {
+   "r0": "108.01(8)",
+   "literature_reSE": "107.78(2)",
+   "this_work_B3LYP_SNSD_reSE": "107.79(2)",
+   "re_B3LYP_SNSD": "107.59",
+   "line_no": 1468,
+   "line": "a(C2-C3-O4)              108.01(8)         107.78(2)          107.79(2)       107.59"
+  },
+  "a(C3-O4-C5)": {
+   "r0": "108.22(10)",
+   "literature_reSE": "108.52(3)",
+   "this_work_B3LYP_SNSD_reSE": "108.53(2)",
+   "re_B3LYP_SNSD": "108.53",
+   "line_no": 1469,
+   "line": "a(C3-O4-C5)              108.22(10)        108.52(3)          108.53(2)       108.53"
+  },
+  "a(O4-C5=O6)": {
+   "r0": "122.24(15)",
+   "literature_reSE": "122.55(4)",
+   "this_work_B3LYP_SNSD_reSE": "122.61(3)",
+   "re_B3LYP_SNSD": "122.56",
+   "line_no": 1470,
+   "line": "a(O4-C5=O6)              122.24(15)        122.55(4)          122.61(3)       122.56"
+  }
+ },
+ "table4_rms_resid": {
+  "line_no": 1471,
+  "line": "Rms resid. [MHz]           0.0023               -               0.0004             -"
+ },
+ "table4_mean_delta_e": {
+  "line_no": 1472,
+  "line": "Mean ∆e [uÅ2 ]           −0.00800         −0.00057            −0.00779            -"
+ },
+ "table4_header_line_no": 1459,
+ "table4_header": "maleic anhydrideq",
+ "table4_page_printed": "37 (PDF page 39)",
+ "table4_footnote_a": {
+  "line_no": 1559,
+  "lines": [
+   "a) All fits have been performed on moments of inertia. For all structures evaluated in this work, the",
+   "uncertainties on the geometrical parameters are reported within parentheses, rounded to 1 · 10−4 Å for",
+   "lengths and 1 · 10−2 degrees for angles if smaller than these values. ∆e = I C − I B − I A is the inertial",
+   "                                       β",
+   "defect. † denotes the inclusion of ∆Bel  ."
+  ]
+ },
+ "table4_footnote_q": {
+  "line_no": 1584,
+  "line": "q) MP2/VTZ reSE from ref. 89."
+ },
+ "main_ref_89": {
+  "line_no": 2460,
+  "lines": [
+   "(89) Vogt, N.; Demaison, J.; Rudolph, H. Equilibrium structure and spectroscopic con-",
+   "     stants of maleic anhydride. Struct. Chem. 2011, 22, 337–343."
+  ]
+ }
+}

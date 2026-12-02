@@ -73,6 +73,12 @@ PUBLISHED = {
                  "C2-H": 1.0814, "C3-Hcis": 1.0825, "C3-Htrans": 1.0795,
                  "C1-C2=C3": 120.18, "O=C1-C2": 124.02, "C2-C1-H": 115.08,
                  "C3=C2-H": 122.78, "C2=C3-Hcis": 120.46, "C2=C3-Htrans": 122.10},
+    # Vogt et al. 2011 via Piccardo et al. 2015, Table 4, maleic anhydride,
+    # reSE Literature, the eight independent parameters; the three other
+    # angles are dependent (within 0.0026 deg of print, checked below).
+    "maleic_anhydride": {"C1=C2": 1.3324, "C2-C3": 1.4849, "C3-O4": 1.3848, "C3=O7": 1.1894,
+                         "C1-H": 1.0765, "C3-O4-C5": 108.52, "C2-C3=O7": 129.67,
+                         "C1=C2-H": 129.90},
 }
 
 
@@ -214,6 +220,11 @@ def test_every_species_sits_just_off_its_rigid_constants(mol):
             # defect slightly negative: -0.0075 to -0.022, mean -0.0159 against
             # the source's printed mean -0.01588.
             assert -0.03 < defect < 0.0, (sp.label, defect)
+        elif mol.key == "maleic_anhydride":
+            # Planar, ground-state defects slightly negative too: -0.0064 to
+            # -0.0111 over its ten species; the source's r0 column prints a
+            # negative mean (-0.00800; these constants give -0.00821).
+            assert -0.02 < defect < 0.0, (sp.label, defect)
         elif np.linalg.svd(x - x.mean(axis=0), compute_uv=False)[-1] < 1e-9:   # planar
             assert 0.01 < defect < 0.2, (sp.label, defect)
         else:   # aziridine: out-of-plane hydrogens, a large negative defect
@@ -322,6 +333,9 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     assert VAL.FORMIC_ACID.geometry_re_uncertainty_ma == 0.1
     assert VAL.AZIRIDINE.geometry_re_uncertainty_ma == 0.13
     assert VAL.ACROLEIN.geometry_re_uncertainty_ma == 0.1
+    # Maleic anhydride's printed (5) on two bonds, level unstated, read at
+    # 1-sigma: exactly on the bar.
+    assert VAL.MALEIC_ANHYDRIDE.geometry_re_uncertainty_ma == 0.5
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
@@ -645,4 +659,22 @@ def test_main_writes_the_shape_record_and_flags_a_lowered_answer(tmp_path, monke
     lines = [ln for ln in buf.getvalue().splitlines() if ln.strip().startswith("Pyrimidine")]
     flagged = {ln.split()[1]: "[SYMMETRY LOWERED C2v -> " in ln for ln in lines}
     assert flagged == {"base": False, "offsets": True}
+
+
+def test_maleic_anhydride_dependent_angles_and_its_relabelled_species():
+    """The three angles the builder does not take land within the print's
+    rounding, the ring closes, and the SI's furan-2,5-dione labels sit on the
+    atoms the numbers settled (13C2 a carbonyl C, 13C3 an olefinic C, 18O1 the
+    ring O, 18O6 a carbonyl O; '18C6,D2' as printed is 18O6,D2)."""
+    mol = VAL.MALEIC_ANHYDRIDE
+    ic = mol.internal_coordinates(mol.geometry)
+    for name, value in (("C1=C2-C3", 107.96), ("C2-C3-O4", 107.78), ("O4-C5=O6", 122.55)):
+        assert ic[name] == pytest.approx(value, abs=0.005), name
+    ring = ic["C1=C2-C3"] * 2 + ic["C2-C3-O4"] * 2 + ic["C3-O4-C5"]
+    assert ring == pytest.approx(540.0, abs=1e-9)
+    by_label = {sp.label: sp for sp in mol.species}
+    assert set(by_label["13C2"].subs) == {2} and mol.elems[2] == "C"
+    assert set(by_label["13C3"].subs) == {1} and mol.elems[1] == "C"
+    assert set(by_label["18O1"].subs) == {3}
+    assert set(by_label["18O6,D2"].subs) == {5, 7, 8}
 

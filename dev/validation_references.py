@@ -27,6 +27,8 @@ of several isotopologues with their stated uncertainties.
                              Piccardo et al. 2015 (constants: its SI)
     acrolein          C3H4O  r_e^SE, Piccardo et al. 2015 (CCSD(T)     9 species
                              corrections; constants: its SI)
+    maleic_anhydride  C4H2O3 r_e^SE, Vogt et al. 2011 via            10 species
+                             Piccardo et al. 2015 (constants: its SI)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -63,6 +65,13 @@ Conventions decided here, not in the sources
   than ND's, which adding mass cannot do.
   s-trans-Acrolein (D-213) adds a conjugated single C-C bond; its reference
   is CCSD(T)-corrected and within 0.6 mA of the B3LYP-corrected one.
+* Maleic anhydride (D-225, T-120) adds an anhydride ring: a ring C-O between
+  two carbonyls. Its reference is Vogt et al.'s MP2-corrected r_e^SE as
+  Piccardo et al. quote it, printed (5) on two bonds with no stated level,
+  read at 1-sigma like formic acid's and aziridine's: 0.5 mA, on the bar.
+  The SI labels its species in furan-2,5-dione numbering, settled from the
+  numbers (the entry's docstring); its ground-state inertial defects are
+  slightly negative, as acrolein's.
 """
 
 from __future__ import annotations
@@ -76,6 +85,7 @@ from dev.validation_molecules import (
     formaldehyde,
     formic_acid,
     ketene,
+    maleic_anhydride,
     pyrimidine,
     sulfur_dioxide,
     thiazole,
@@ -85,7 +95,7 @@ from dev.validation_molecules import (
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
-                 thiophene, thiazole, formic_acid, aziridine, acrolein)
+                 thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -173,7 +183,8 @@ THIAZOLE = reference_molecule(thiazole.ENTRY)
 FORMIC_ACID = reference_molecule(formic_acid.ENTRY)
 AZIRIDINE = reference_molecule(aziridine.ENTRY)
 ACROLEIN = reference_molecule(acrolein.ENTRY)
+MALEIC_ANHYDRIDE = reference_molecule(maleic_anhydride.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
-                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN]
+                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE]
