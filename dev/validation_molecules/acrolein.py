@@ -12,7 +12,8 @@ Piccardo, Penocchio, Puzzarini, Biczysko & Barone, J. Phys. Chem. A 119, 2058-20
 10.1021/jp511432m: accepted manuscript https://cris.unibo.it/bitstream/11585/523965/7/Semi-Experimental.pdf
 and its SI https://cris.unibo.it/retrieve/handle/11585/523965/878907/jp511432m_si_001.pdf.
 
-Structure (primary, r_e^SE): Table 1 (the CCSD(T) set), "trans-acrolein", column "reSE CCSD(T)":
+Structure (primary, r_e^SE): Table 1 (the "CCse set"; the SI calls it "GeomCC"), "trans-acrolein",
+    column "reSE CCSD(T)":
     this paper's own fit with CCSD(T) vibrational corrections (the VTZ basis, footnote mark ÷;
     † on r(C1-C2): electronic corrections included). Thirteen parameters, all printed (1):
     footnote a, "uncertainties ... rounded to 1e-4 Å for lengths and 1e-2 degrees for angles if
@@ -29,12 +30,21 @@ Atom order: 0 C1 (carbonyl C), 1 C2, 2 C3 (CH2), 3 O4, 4 H5 (on C1), 5 H6 (on C2
     bond.
 
 Settled from the numbers, not assumed (acrolein.numbers.json "checks")
-    * The SI labels the deuterated species D5-D8 without saying which H is which. Against the
-      SI's own CCSD(T)-corrected equilibrium constants, Be = B0 + (-dBvib) - dBel, at the Table 1
-      structure, D5 = H on C1, D6 = H on C2, D7 = H3cis, D8 = H3trans fits every species within
-      1.2 MHz; every other assignment misses by more than 100 MHz.
+    * The SI's Table 1 labels the deuterated species D5-D8. Its Table 6 (trans-acrolein block)
+      prints r(C3-H7) = 1.0825 and r(C3-H8) = 1.0795, Table 1's r(C3-Hcis) and r(C3-Htrans), so
+      H7 = Hcis and H8 = Htrans there; H5 and H6 are not numbered anywhere. Corrected constants,
+      Be = B0 + (SI column -dBvib, CCSD(T)) - (SI column dBel) (the paper's Eqs. (1)-(2); the SI
+      prints no Be), compared with rigid-rotor constants at the Table 1 structure: D5 = H on C1,
+      D6 = H on C2, D7 = H3cis, D8 = H3trans fits every species within 1.22 MHz; every other of
+      the 24 assignments misses by more than 100 MHz. (The cis-acrolein block of Table 6 numbers
+      H7/H8 the other way round; this mapping is for trans only.)
     * 'cis' = C1's side: the parent's corrected constants miss by 1.0/0.0/0.2 MHz that way and by
       44/1.8/2.1 MHz the other.
+
+Doubt
+    * D5's B0 is printed 4651.701(6): three decimals and 6 kHz, ten times the other B0/C0
+      uncertainties; it may be a misprint of 4651.7010(6). Stored as printed (the coarser sigma
+      only lowers that row's weight); the 1984 primary was not read.
 """
 
 import numpy as np
