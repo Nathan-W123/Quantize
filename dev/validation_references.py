@@ -25,6 +25,8 @@ of several isotopologues with their stated uncertainties.
                              Piccardo et al. 2015 (constants: its SI)
     aziridine         C2H5N  r_e^SE, Csaszar et al. 2015 via           7 species
                              Piccardo et al. 2015 (constants: its SI)
+    acrolein          C3H4O  r_e^SE, Piccardo et al. 2015 (CCSD(T)     9 species
+                             corrections; constants: its SI)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -59,6 +61,8 @@ Conventions decided here, not in the sources
   has the same limit (1.3 mA on C-N between the two corrections), and of its
   eight transcribed species 15ND is not scored: its printed A0 is larger
   than ND's, which adding mass cannot do.
+  s-trans-Acrolein (D-213) adds a conjugated single C-C bond; its reference
+  is CCSD(T)-corrected and within 0.6 mA of the B3LYP-corrected one.
 """
 
 from __future__ import annotations
@@ -67,6 +71,7 @@ import numpy as np
 
 from dev.monofluoro_references import Isotopologue, ReferenceMolecule
 from dev.validation_molecules import (
+    acrolein,
     aziridine,
     formaldehyde,
     formic_acid,
@@ -80,7 +85,7 @@ from dev.validation_molecules import (
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
-                 thiophene, thiazole, formic_acid, aziridine)
+                 thiophene, thiazole, formic_acid, aziridine, acrolein)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -167,7 +172,8 @@ THIOPHENE = reference_molecule(thiophene.ENTRY)
 THIAZOLE = reference_molecule(thiazole.ENTRY)
 FORMIC_ACID = reference_molecule(formic_acid.ENTRY)
 AZIRIDINE = reference_molecule(aziridine.ENTRY)
+ACROLEIN = reference_molecule(acrolein.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
-                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE]
+                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN]

@@ -68,6 +68,11 @@ PUBLISHED = {
     "aziridine": {"C-N": 1.47013, "C-C": 1.47703, "N-H": 1.01279, "C-Hcis": 1.08099,
                   "C-Htrans": 1.07971, "C-N-H": 109.376, "N-C-Hcis": 118.28,
                   "N-C-Htrans": 114.46, "C-C-Hcis": 117.829, "C-C-Htrans": 119.538},
+    # Piccardo et al. 2015, Table 1, trans-acrolein, reSE CCSD(T).
+    "acrolein": {"C1-C2": 1.4702, "C2=C3": 1.3354, "C1=O": 1.2103, "C1-H": 1.1048,
+                 "C2-H": 1.0814, "C3-Hcis": 1.0825, "C3-Htrans": 1.0795,
+                 "C1-C2=C3": 120.18, "O=C1-C2": 124.02, "C2-C1-H": 115.08,
+                 "C3=C2-H": 122.78, "C2=C3-Hcis": 120.46, "C2=C3-Htrans": 122.10},
 }
 
 
@@ -166,6 +171,16 @@ def test_aziridine_ring_angles_and_scored_species():
     assert x[3, 2] > 0 and x[4, 2] > 0 and x[6, 2] > 0 and x[5, 2] < 0 and x[7, 2] < 0
 
 
+def test_acrolein_mean_inertial_defect_is_the_printed_one():
+    # Piccardo et al. 2015 Table 1 prints the mean ground-state defect of the
+    # nine species it fitted, -0.01588 u A^2; a slip in any one constant's
+    # last digits would move it.
+    k = 505379.009
+    d = [k / sp.abc_mhz[2] - k / sp.abc_mhz[0] - k / sp.abc_mhz[1] for sp in VAL.ACROLEIN.species]
+    assert len(d) == 9
+    assert np.mean(d) == pytest.approx(-0.01588, abs=5e-6)
+
+
 def test_thiophene_scores_the_2021_constants_of_the_species_its_structure_used():
     from dev.validation_molecules import thiophene
     assert len(thiophene.SPECIES_2021_S) == 26
@@ -194,7 +209,12 @@ def test_every_species_sits_just_off_its_rigid_constants(mol):
         inertia = 505379.009 / np.asarray(sp.abc_mhz, dtype=float)
         defect = inertia[2] - inertia[0] - inertia[1]
         x = np.asarray(mol.geometry, dtype=float)
-        if np.linalg.svd(x - x.mean(axis=0), compute_uv=False)[-1] < 1e-9:   # planar
+        if mol.key == "acrolein":
+            # Planar, but its low-frequency torsion makes the ground-state
+            # defect slightly negative: -0.0075 to -0.022, mean -0.0159 against
+            # the source's printed mean -0.01588.
+            assert -0.03 < defect < 0.0, (sp.label, defect)
+        elif np.linalg.svd(x - x.mean(axis=0), compute_uv=False)[-1] < 1e-9:   # planar
             assert 0.01 < defect < 0.2, (sp.label, defect)
         else:   # aziridine: out-of-plane hydrogens, a large negative defect
             assert defect < -1.0, (sp.label, defect)
@@ -301,6 +321,7 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     # Formic acid's source states no level; its printed (1) is kept as is.
     assert VAL.FORMIC_ACID.geometry_re_uncertainty_ma == 0.1
     assert VAL.AZIRIDINE.geometry_re_uncertainty_ma == 0.13
+    assert VAL.ACROLEIN.geometry_re_uncertainty_ma == 0.1
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
