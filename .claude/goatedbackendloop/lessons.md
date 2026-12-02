@@ -178,10 +178,10 @@ once by a container swap).
 ### L-37 · Settle a compiled source's labels and signs from its own numbers
 - Observation: in T-114 the SI's isotopologue labels (aziridine CDc/CDt, CD2; acrolein D5-D8) and the sign of its electronic correction were ambiguous. I took aziridine's dBel sign by guess (wrong; the paper's Eqs. (1)-(2) subtract it) and acrolein's from the data (right). Checking each label against the rigid-rotor constants at the reference structure found one swapped pair (59 MHz otherwise, <= 1.2 MHz as wired) and one impossible species (15N-D A0 above N-D's).
 - Evidence: 2026-12-02 · T-114 (t114/tools, re-read agents verify_aziridine/, verify_acrolein/).
-- Adjustment: for every compiled constant set, take sign conventions from the source's equations, then test each label and sign against the source's own corrected constants; a printed value that no mass assignment can give is kept but not scored.
+- Adjustment: for every compiled constant set, take sign conventions from the source's equations, then test each label and sign against the source's own corrected constants; a printed value that no mass assignment can give is kept but not scored. The confidence level of a quoted uncertainty is a convention too: read it from the source's equations before applying a bar (T-116).
 - Scope: project (likely general for transcription)
 - Status: provisional
-- Outcomes:
+- Outcomes: -2026-12-02 (T-116: I applied the 1-sigma 0.5 mA bar to the paper's 95% half-widths, its Eq. 11; the re-read agent caught it before any run result; adjustment extended)
 
 ### L-38 · Judge an offsets rule through quantize run, not the prior
 - Observation: T-115's prior-level screen said skipping borrowed offsets helps HF's held-out molecules (ten 27.73 -> 26.08 mA). Through quantize run at today's width it hurts (3.47 -> 4.00). Per molecule, the prior's direction disagreed with the run's for 6 of 12 changes. N41 had been reopened on a narrow-width benchmark row (aziridine 2.89 -> 5.51) that today's width reverses (3.93 -> 1.91).
@@ -189,4 +189,4 @@ once by a container swap).
 - Adjustment: use the prior-level screen only to find which molecules a rule changes. Decide from quantize run with offsets at the shipped width. Treat a prior-level or narrow-width 'harm' as a lead until a run confirms it.
 - Scope: project
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49)

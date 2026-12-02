@@ -153,3 +153,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-11-28 stated preference added: the loop ends only when the user says so; "Done for now" is never the Recommended option (correction after Q-185).
 - 2026-12-02 L-13 outcome - (T-114, means from rounded values).
 - 2026-12-02 L-17 outcome + (T-115); project L-38 added.
+- 2026-12-02 project L-37 extended (uncertainty confidence levels) and L-38 outcome + (T-116).

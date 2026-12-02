@@ -320,3 +320,9 @@ the decisions record; tasks before T-01 live in git history only.
 - T-115 --closed--> N41 · 2026-12-02
 - T-115 --produced--> L-38 · 2026-12-02
 - T-115 --informs--> page item 20 (N57) · 2026-12-02 (offsets as shipped already help the C-N cases)
+- T-116 --decided--> D-218 · 2026-12-02 (proposal, gated: page item 21)
+- T-116 --touched--> C:bond-offsets · 2026-12-02 (measured only: C-S calibration references)
+- T-116 --measured--> N61 · 2026-12-02
+- T-116 --opened--> N62 · 2026-12-02
+- T-116 --informs--> page item 20 (N57) · 2026-12-02 (the sulfur rings' B3LYP loss has a measured fix)
+- T-116 --revised--> L-37 · 2026-12-02 (quoted uncertainty levels are conventions too)
