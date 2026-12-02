@@ -1838,3 +1838,7 @@
 ### D-224 · T-119 outcome: benchmark rows record each structure's shape (2026-12-02)
 - Decision: built and committed (820d59d, e4fd8eb). Every benchmark row carries 'shape' (prior, ME, hybrid: aligned RMSD to the reference and to r_e, point group at 0.005 A) beside the theory minimum's group; a hybrid answer lacking one of its operations prints [SYMMETRY LOWERED]. Report only: no fit, default or score changed (checked on 130 stubbed rows and on real cached rows). Archived rows gain the field when re-run.
 - Source: within D-223 (auto-picked); a record, not a default or published-number change, so not gated.
+
+### D-225 · Q-208 (1): grow the held-out set again, measure only (2026-12-02)
+- Decision: add another batch of held-out molecules (published r_e^SE, never pooled), transcribed, independently re-read, wired into dev/validation_references.py, then measured through quantize run (base and today's offsets tilt) at both levels.
+- Source: auto-picked, no answer in 15 min (Q-208, 20:39 UTC)
