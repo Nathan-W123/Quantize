@@ -23,6 +23,8 @@ of several isotopologues with their stated uncertainties.
     thiazole          C3H3NS r_e^SE, Esselman et al. 2021             24 species
     formic_acid       HCOOH  r_e^SE, Demaison et al. 2007 via         11 species
                              Piccardo et al. 2015 (constants: its SI)
+    aziridine         C2H5N  r_e^SE, Csaszar et al. 2015 via           7 species
+                             Piccardo et al. 2015 (constants: its SI)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -53,6 +55,10 @@ Conventions decided here, not in the sources
   Formic acid's reference is the least certain in the set: its printed (1)
   is 0.1 mA, but the same paper's B3LYP-corrected r_e^SE differs from it by
   up to 1.1 mA (C-O), so the correction method, not the data, sets its error.
+  Aziridine (D-213 too) adds N-H, single C-N and sp3 C-C/C-H; its reference
+  has the same limit (1.3 mA on C-N between the two corrections), and of its
+  eight transcribed species 15ND is not scored: its printed A0 is larger
+  than ND's, which adding mass cannot do.
 """
 
 from __future__ import annotations
@@ -61,6 +67,7 @@ import numpy as np
 
 from dev.monofluoro_references import Isotopologue, ReferenceMolecule
 from dev.validation_molecules import (
+    aziridine,
     formaldehyde,
     formic_acid,
     ketene,
@@ -73,7 +80,7 @@ from dev.validation_molecules import (
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
-                 thiophene, thiazole, formic_acid)
+                 thiophene, thiazole, formic_acid, aziridine)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -104,6 +111,8 @@ ONE_SIGMA_UNCERTAINTY_MA = {
 #: Species scored, by label, where not every transcribed species is (D-155).
 SCORED_SPECIES = {
     "sulfur_dioxide": ("32S16O2", "33S16O2", "34S16O2"),
+    "aziridine": tuple(s["label"] for s in aziridine.SPECIES
+                       if s["label"] not in aziridine.NOT_SCORED),
 }
 
 
@@ -157,7 +166,8 @@ PYRIMIDINE = reference_molecule(pyrimidine.ENTRY)
 THIOPHENE = reference_molecule(thiophene.ENTRY)
 THIAZOLE = reference_molecule(thiazole.ENTRY)
 FORMIC_ACID = reference_molecule(formic_acid.ENTRY)
+AZIRIDINE = reference_molecule(aziridine.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
-                  THIOPHENE, THIAZOLE, FORMIC_ACID]
+                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE]

@@ -63,6 +63,11 @@ PUBLISHED = {
     # acid, reSE Literature.
     "formic_acid": {"C-H": 1.0920, "C=O": 1.1980, "C-O": 1.3406, "O-H": 0.9662,
                     "H-C=O": 125.04, "O-C=O": 124.83, "C-O-H": 106.97},
+    # Csaszar et al. 2015 via Piccardo et al. 2015, Table 4, aziridine, reSE
+    # Literature, the ten independent parameters.
+    "aziridine": {"C-N": 1.47013, "C-C": 1.47703, "N-H": 1.01279, "C-Hcis": 1.08099,
+                  "C-Htrans": 1.07971, "C-N-H": 109.376, "N-C-Hcis": 118.28,
+                  "N-C-Htrans": 114.46, "C-C-Hcis": 117.829, "C-C-Htrans": 119.538},
 }
 
 
@@ -146,6 +151,21 @@ def test_formic_acid_is_the_trans_conformer():
     assert len(VAL.FORMIC_ACID.species) == 11
 
 
+def test_aziridine_ring_angles_and_scored_species():
+    got = VAL.AZIRIDINE.internal_coordinates(VAL.AZIRIDINE.geometry)
+    assert got["C-N-C"] == pytest.approx(60.311, abs=0.5e-3)
+    assert got["N-C-C"] == pytest.approx(59.845, abs=0.5e-3)
+    labels = [sp.label for sp in VAL.AZIRIDINE.species]
+    assert "15ND" not in labels and len(labels) == 7
+    raw = {sp["label"]: sp for sp in VAL.ENTRIES["aziridine"]["species"]}
+    # Why 15ND is out: its printed A0 exceeds ND's, and adding mass at N can
+    # only lower every rotational constant.
+    assert raw["15ND"]["abc_mhz"][0] > raw["ND"]["abc_mhz"][0]
+    # 'cis' H are on H(N)'s side of the ring plane.
+    x = VAL.AZIRIDINE.geometry
+    assert x[3, 2] > 0 and x[4, 2] > 0 and x[6, 2] > 0 and x[5, 2] < 0 and x[7, 2] < 0
+
+
 def test_thiophene_scores_the_2021_constants_of_the_species_its_structure_used():
     from dev.validation_molecules import thiophene
     assert len(thiophene.SPECIES_2021_S) == 26
@@ -164,16 +184,20 @@ def test_every_species_sits_just_off_its_rigid_constants(mol):
     # substitutions on the wrong atom, move it by percents and fail here; a
     # swap along the symmetry axis can stay inside (pyrimidine's C2/C5 and
     # H2/H5: 0.72-1.27%), which the isotope-shift test below catches for heavy
-    # atoms. All are planar, so the inertial defect is
-    # small and positive: 0.03-0.14 u A^2 here, the lowest pyrimidine's
-    # [2,4-2H] at 0.0287, as its source prints.
+    # atoms. For the planar ones the inertial defect is small and positive:
+    # 0.03-0.14 u A^2 here, the lowest pyrimidine's [2,4-2H] at 0.0287, as its
+    # source prints. Aziridine's four out-of-plane H give -8 to -12.
     assert not mol.species[0].subs, "the parent comes first"
     for sp in mol.species:
         off = _offsets_pct(mol, sp)
         assert np.all(np.abs(off) < 1.5), (sp.label, off)
         inertia = 505379.009 / np.asarray(sp.abc_mhz, dtype=float)
         defect = inertia[2] - inertia[0] - inertia[1]
-        assert 0.01 < defect < 0.2, (sp.label, defect)
+        x = np.asarray(mol.geometry, dtype=float)
+        if np.linalg.svd(x - x.mean(axis=0), compute_uv=False)[-1] < 1e-9:   # planar
+            assert 0.01 < defect < 0.2, (sp.label, defect)
+        else:   # aziridine: out-of-plane hydrogens, a large negative defect
+            assert defect < -1.0, (sp.label, defect)
 
 
 def _shift_error_pp(mol, sp, subs):
@@ -276,6 +300,7 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     assert VAL.THIAZOLE.geometry_re_uncertainty_ma == pytest.approx(0.45)
     # Formic acid's source states no level; its printed (1) is kept as is.
     assert VAL.FORMIC_ACID.geometry_re_uncertainty_ma == 0.1
+    assert VAL.AZIRIDINE.geometry_re_uncertainty_ma == 0.13
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 

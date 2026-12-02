@@ -2,7 +2,7 @@
  "molecule": "thiazole c-C3H3NS (Cs, planar)",
  "downloaded": "2026-12-01",
  "files": {
-  "par.pdf": "https://par.nsf.gov/servlets/purl/10294459 (publisher PDF, AIP, 10 pages)",
+  "par.pdf": "https://par.nsf.gov/servlets/purl/10294459 (publisher PDF, AIP, 15 pages incl. cover)",
   "pmc.pdf": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8343519/pdf/ -> 'Preparing to download' HTML page, no content",
   "epmc.xml": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8343519/fullTextXML -> HTTP 500"
  },
@@ -16,8 +16,9 @@
  "checks": {
   "geometry": "the 13 independent parameters rebuild exactly; dependent RC2-N3, RS1-N3, RS1-C4 agree to <= 0.02 mA",
   "doubt_24_column_dependent": "In the 24-isotopologue column the footnote-b values RC2-C5 (2.40870 printed vs 2.40838 built), RH(C2)-H(C4) (4.1695 vs 4.16828), θS1-C2-N3 (115.365 vs 115.386), θC2-N3-C4 (109.941 vs 109.928), θN3-C4-H (119.263 vs 119.275) are not those of the structure its own independent parameters define (0.3-1.1 of the 2σ); θN3-C4-C5 + θC5-C4-H + θN3-C4-H as printed sum to 359.988 deg in a planar molecule. The 21-isotopologue column's dependent values agree with its independent ones to rounding. Inside the paper; the entry builds from the independent parameters.",
-  "inertial_defects": "Δi from each species' printed A0, B0, C0 equals Table I/II's printed Δi to its last digit for all 24 (largest residual 7.2e-5 uA2 on [15N], printed 0.07508(98))",
-  "B0_vs_rigid_Be": "(B0 - Be at r_e^SE)/Be: A -0.70 to -0.79 %, B -0.58 to -0.60 %, C -0.68 to -0.72 %, smooth across all 24 (a wrong substitution site moves these by percents)"
+  "inertial_defects": "Δi from each species' printed A0, B0, C0 agrees with Table I/II's printed Δi within 0.22 of its printed uncertainty for all 24; 21 to the last printed digit, three differ in it: [15N] 0.07515 vs 0.07508(98), [2,5-2H, 33S] 0.07413 vs 0.07409(23), [2,5-2H, 5-13C] 0.074435 vs 0.074433(9)",
+  "B0_vs_rigid_Be": "(B0 - Be at r_e^SE)/Be: A -0.70 to -0.79 %, B -0.58 to -0.60 %, C -0.68 to -0.72 %, smooth across all 24 (a wrong substitution site moves these by percents)",
+  "independent_reread": "2026-12-02: own download (sha256 2afbe2cf...), pdftotext -raw plus 400-dpi page images read by eye; 216 constant checks, 81 Table IV numbers, 9 masses, 24 labels and substitution maps, own geometry builder: no number differs. Wording fixed after it: the few-line species list, the B2PLYP column (not kept), this file's page count and inertial-defect claim."
  },
  "table_I_S_reduction_parent": {
   "A0": {
@@ -1122,5 +1123,6 @@
    "line": "θN3–C4–H (deg)b                 119.26 (19)                 119.281 (40)             119.263 (38)                 119.228             119.285      119.274       119.189",
    "column_used": "119.263 (38)"
   }
- }
+ },
+ "doubt_21_column_membership": "p.9 text and Fig. 5: the 21-isotopologue fit leaves out [2,5-2H, 15N], [33S], [2,5-2H, 33S]; p.10 text names [2-2H, 33S] instead of [2,5-2H, 33S]; Fig. 5 puts [2-2H, 33S] at position 21 (inside the 21)."
 }

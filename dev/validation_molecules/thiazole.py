@@ -23,9 +23,10 @@ Structure (primary, r_e^SE): Table IV, the column "re SE CCSD(T)/cc-pCVTZ" with 
     distances, the H...H distance, θS1-C2-N3, θC2-N3-C4, θN3-C4-H) are "Value and uncertainty
     determined from the re SE structure using the alternate Z-matrix", i.e. dependent. The
     builder takes the thirteen independent ones; the dependent ones are kept for the check.
-Structure (comparison): the same table's 21-isotopologue column and the earlier B2PLYP r_e^SE
-    (Ref. 18 of the paper, 9 isotopologues), kept below; and the computed CCSD(T) best
-    theoretical estimate (no uncertainty, not a reference).
+Structure (comparison): the same table's 21-isotopologue column, kept below, and the computed
+    CCSD(T) best theoretical estimate (no uncertainty, not a reference). The table's first
+    column, an earlier B2PLYP-corrected r_e^SE (Ref. 18 of the paper, 9 isotopologues), is not
+    kept.
 Ground-state constants: Table I (normal species, S reduction column) and Table II (23 more,
     "S-reduced Hamiltonian, Ir representation"), A0, B0, C0 exactly as printed. The
     CONFIDENCE LEVEL of the parenthesised uncertainties is NOT STATED; they are stored as
@@ -44,17 +45,23 @@ Atom order (the paper's numbering, Fig. 4): 0 S1, 1 C2, 2 N3, 3 C4, 4 C5, 5 H2 (
 Doubts
     * Table I footnote a: the normal-species constants "vary slightly from those in Ref. 29 ...
       Deviations are much smaller than the statistical uncertainty of each value."
-    * [33S], [2-2H, 33S], [2,5-2H, 33S], [15N] and [2-2H, 15N], [2,5-2H, 15N] are fitted from
-      few lines (96-231) with several quartic constants fixed (square brackets in Table II), so
-      their A0 sigmas are 25-95 kHz against <1 kHz for the rest. The 21-isotopologue column
-      leaves out [2,5-2H, 15N], [33S] and [2,5-2H, 33S]; the recommended one (24) keeps them.
+    * Seven species are fitted from few lines (96-231) with two quartic constants held at
+      computed values (square brackets in Table II): [33S], [15N], [2-2H, 33S], [2-2H, 15N],
+      [2,5-2H, 33S], [2,5-2H, 15N] and [2,4,5-2H]. Their A0 uncertainties are 14-95 kHz;
+      [4-2H] (Ref. 8, three decimals) carries 8 kHz; the other sixteen are below 1 kHz.
+    * The 21-isotopologue column leaves out [2,5-2H, 15N], [33S] and [2,5-2H, 33S] (p.9 text
+      and Fig. 5, positions 22-24); the p.10 text names [2-2H, 33S] in place of [2,5-2H, 33S],
+      which Fig. 5 places at position 21 -- a slip in the paper. The recommended column (24)
+      keeps all of them, so the entry is not affected.
     * In the 24-isotopologue column, five footnote-b values are not those of the structure its
       own independent parameters define: RC2-C5 2.40870 printed vs 2.40838 built, RH(C2)-H(C4)
       4.1695 vs 4.16828, θS1-C2-N3 115.365 vs 115.386, θC2-N3-C4 109.941 vs 109.928, θN3-C4-H
       119.263 vs 119.275 (0.3-1.1 of the printed 2σ); as printed, the three angles round C4
       sum to 359.988 deg in a planar molecule. RC2-N3, RS1-N3 and RS1-C4 agree to 0.02 mA, and
       the 21-isotopologue column agrees with itself to rounding. Inside the paper: the entry
-      builds from the independent parameters, so every scored bond is within 0.02 mA of print.
+      builds from the independent parameters, so every scored bond is within 0.02 mA of print,
+      and the three dependent angles it scores (S1-C2-N3, C2-N3-C4, N3-C4-H) are 0.021, 0.013
+      and 0.012 deg from print.
 """
 
 import numpy as np
