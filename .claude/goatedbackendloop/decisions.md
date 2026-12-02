@@ -1801,3 +1801,7 @@
 - Decision: keep element-pair bond classes. No bond-order or length rule passes the brief (better on the nine at both levels, not worse on the ten). The one rule run through quantize run at today's width, 'skip' (no class offset for a bond with no pool member within 0.08 A), is worse at HF: nine 4.26 -> 5.12 mA, ten 3.47 -> 4.00; at B3LYP it ties on the nine (4.274 -> 4.271) and ten 2.02 -> 1.97 (pyrimidine not finished). Order and length rules were worse than today's on the HF nine at prior level (T-82, T-115 N1) and were not run further.
 - Why: in the form we would ship, the borrowed C-N offset helps the HF held-out molecules that the narrow-width benchmark rows showed it hurting (aziridine 3.93 -> 1.91, skip 2.81). N41's harm is a narrow-width / prior-level effect.
 - Source: assumed within D-215 (measure only; nothing adopted, nothing to gate).
+
+### D-217 · Q-204 (1): N61, a C-S calibration reference for the offsets pool, measure only (2026-12-02)
+- Decision: find molecules outside the held-out set with a C-S bond and a published equilibrium structure (r_e^SE or diatomic/triatomic r_e), add them to the offsets pool at HF/6-31G and B3LYP/6-31G(d), and measure the held-out molecules whose offsets change (thiophene, thiazole, thioformaldehyde) through quantize run at today's width. Adoption changes the offsets rows and page item 20's numbers: gated.
+- Source: auto-picked, no answer in 15 min (Q-204, 07:46 UTC)
