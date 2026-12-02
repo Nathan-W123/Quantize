@@ -24,7 +24,8 @@ Structure (primary choice, r_e^SE): Table 4, "trans-formic acid", column "reSE L
     for literature columns (Table 4 footnote a gives the rounding rule, to 1e-4 A and 1e-2 deg,
     for the structures "evaluated in this work" only).
 Structure (comparison): the same row's "reSE B3LYP/SNSD" column (this paper's own fit, B3LYP
-    vibrational corrections, least-squares uncertainties rounded up to 1e-4 A / 1e-2 deg).
+    vibrational corrections; footnote a: uncertainties rounded up to 1e-4 A / 1e-2 deg when
+    smaller, their statistical meaning not stated).
 Ground-state constants: SI Table 2, "trans-formic acid", column "(B0^beta)EXP", 11 species with
     parenthesised uncertainties, each from the primary study its letter names (SI refs.
     108-114, the per-species "si_ref" below). Reduction and representation are those of each
@@ -32,15 +33,26 @@ Ground-state constants: SI Table 2, "trans-formic acid", column "(B0^beta)EXP", 
 
 Doubts
     * The stated (1) = 0.1 mA understates the reference's real uncertainty: the B3LYP/SNSD-
-      corrected r_e^SE of the same row differs by +0.7 mA on C=O (1.1973), -1.1 mA on C-O
-      (1.3417), +0.6 mA on O-H (0.9656), 0.2 on C-H, and by 0.34 deg on H-C=O (125.38(22)).
+      corrected r_e^SE of the same row is 0.7 mA shorter on C=O (1.1973), 1.1 mA longer on C-O
+      (1.3417), 0.6 mA shorter on O-H (0.9656), 0.2 shorter on C-H, and differs by 0.34 deg on
+      H-C=O (125.38(22)) and 0.19 deg on C-O-H (106.78(2)), 19x its printed (1).
       The method of the vibrational correction, not the data, sets the reference's error here,
       as T-75 found for H2CS (0.66 mA between CCSD(T) and B3LYP corrections).
-    * The parent's constants (SI ref. 108, 2006) carry 70/12/11 kHz, larger than the 13C and D
-      species' (0.2-4 kHz); the SI does not say whether ref. 108's fit is A- or S-reduced.
+    * The parent's constants (SI ref. 108, 2006) carry 70/12/11 kHz, larger than H13COOH's,
+      DCOOH's, HCOOD's and DCOOD's (0.2-4 kHz) but smaller than D13COOH's (240/49/53),
+      D13COOD's (440/15/20) and the 18O species from ref. 111 (DC18OOH 160/2.6/2.2, DCO18OH
+      280/11/13). The SI does not say which reduction any of them used.
     * Isotopic labels: the SI writes "HC18 OOH" / "DC18 OOH" (18O after C = the carbonyl O)
-      and "HCO18 OH" / "DCO18 OH" (the hydroxyl O). The rigid-rotor check below tells the two
-      apart (swapping them moves A by percents).
+      and "HCO18 OH" / "DCO18 OH" (the hydroxyl O). The rigid-rotor comparison in
+      formic_acid.numbers.json ("checks") tells the two apart: swapping them moves A by
+      454-677 MHz (0.8-0.9 %), against <= 12 MHz for the drafted sites.
+    * The paper contradicts itself on cis/trans: its Fig. 1(c) draws "trans-formic acid" with the
+      hydroxyl H anti to C=O, and its text gives "11 and 7 [isotopologues] for the cis and trans
+      form" where the SI lists 11 trans and 7 cis. Table 4's values, the SI's data and the cited
+      titles all fit the convention used here (trans = H-C-O-H 180 deg, O=C-O-H 0 deg): with
+      O=C-O-H at 180 deg the B3LYP/SNSD structure misses A by 13,905 MHz.
+    * Two misprints the entry does not use: Table 4's re B3LYP/SNSD r(C-H) reads "1.0000", and
+      the SI's HC18OOH Delta B_el(A) is -5.181 against -11.9 to -12.3 for its neighbours.
 
 Atom order: 0 C, 1 O (carbonyl, =O), 2 O (hydroxyl), 3 H (on C), 4 H (on O). trans = the H-C-O-H
     dihedral at 180 deg, i.e. the hydroxyl H syn to C=O (O=C-O-H at 0 deg).

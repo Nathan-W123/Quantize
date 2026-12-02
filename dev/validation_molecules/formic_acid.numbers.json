@@ -17,7 +17,8 @@
   "geometry": "the 7 parameters rebuild exactly; H-C-O(H) closes to 110.13 deg; O=C-O-H dihedral 0",
   "B0_vs_rigid_Be": "(B0 - Be)/Be at r_e^SE: A -0.50 to -0.56 %, B -0.65 to -0.72 %, C -0.79 to -0.85 %, all 11 smooth",
   "18O_sites": "carbonyl vs hydroxyl 18O: the chosen sites give A within -0.52..-0.54 %; swapping gives -1.32/-1.40 % (carbonyl labels) and +0.27/+0.34 % (hydroxyl labels)",
-  "inertial_defects": "0.077-0.088 uA2 from the printed A0 B0 C0 (small, positive, as for a planar molecule's ground state)"
+  "inertial_defects": "0.077-0.088 uA2 from the printed A0 B0 C0 (small, positive, as for a planar molecule's ground state)",
+  "independent_reread": "2026-12-02: own downloads (sha256 ac18ebff.../e59b65d6...), pdftotext -raw, pdftohtml -xml column positions and page images; 529 comparisons (33 constants, uncertainties and decimals, 11 reference mappings, 28 Table 4 cells, numbers.json rows), none differs. Its rigid-rotor test against the SI's own equilibrium constants (B0 + (-dBvib) - dBel) at the B3LYP/SNSD structure: drafted 18O sites within 12 MHz in A, swapped 454-677 MHz off. Wording fixed after it: the parent-sigma comparison, the sign of the method-spread sentence, the 'check below' reference, the B3LYP uncertainty wording; the paper's cis/trans contradiction recorded."
  },
  "doubt_method_spread": "Table 4 same row, 'reSE B3LYP/SNSD': r(C-H) 1.0918(3), r(C=O) 1.1973(5), r(C-O) 1.3417(5), r(O-H) 0.9656(4) A, H-C=O 125.38(22), O-C=O 124.78(1), C-O-H 106.78(2) deg: up to 1.1 mA from the MP2-corrected literature values, 11x the printed (1).",
  "si_table2_trans_formic": [
