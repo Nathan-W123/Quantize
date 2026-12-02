@@ -1785,3 +1785,10 @@
 ### D-213 · Q-202 (2): grow the held-out validation set (2026-12-01)
 - Decision: find molecules with published r_e^SE structures, stated uncertainties and ground-state constants for enough isotopologues, not already in the nine or the six; check sources and transcription as dev/validation_molecules/ does; none enters a calibration pool. Ranked by how general the evidence is. Offsets (page item 20) and N56 stay gated.
 - Source: auto-picked, no answer in 15 min (Q-202, 23:42 UTC)
+
+### D-214 · T-114 outcome: four held-out molecules added (2026-12-02)
+- Decision: thiazole (24-isotopologue CCSD(T)-corrected column, Esselman 2021), trans-formic acid (Piccardo 2015 Table 4 literature r_e^SE), aziridine (same table; 15N-D kept but not scored: its A0 exceeds N-D's) and s-trans-acrolein (Piccardo's own CCSD(T)-corrected r_e^SE) wired into dev/validation_references.py, never pooled. Labels the source left ambiguous (aziridine CDc/CDt and CD2, acrolein D5-D8) settled from the source's own corrected constants. README: a note with the four benchmark rows and the ten-molecule quantize run means; the table rebuild stays on hold. Page item 20 updated with the out-of-sample result (v37-38); the lean (B) unchanged.
+- Why: D-213's brief; the four add O-H, single C-O, N-H, single C-N and sp3 C-C, which the six lacked.
+- Source: assumed within D-213 (the user's auto-picked brief); column and scoring choices are mine and stated in each module's docstring.
+- Result: quantize run mean bond RMS over ten held out, base -> offsets (today's width): HF 5.48 -> 3.47 mA, B3LYP 2.97 -> 2.02; the four new alone HF 7.30 -> 3.92 (4 of 4 better), B3LYP 3.85 -> 2.63 (3 of 4; thiazole worse, N61). No fit over two widths with offsets (HF base: thiophene 2.6).
+

@@ -204,11 +204,12 @@ three on all four at B3LYP; at RHF mixed estimation is ahead on three.
 > Results are archived in
 > [`reports/accuracy_upgrades/`](reports/accuracy_upgrades/).
 
-### Validation set: six molecules nothing was tuned on
+### Validation set: molecules nothing was tuned on
 
 Every default above was tuned on the nine benchmark molecules, so their rows
-partly score the tuning. Six more molecules, each with a semi-experimental
-equilibrium structure (r_e^SE, bond uncertainty at most 0.35 mÅ at 1σ), are
+partly score the tuning. Ten more molecules (six in the tables below, four
+added on 2026-12-02 in the note after them), each with a semi-experimental
+equilibrium structure (r_e^SE, bond uncertainty at most 0.45 mÅ at 1σ), are
 held out of every calibration and of the offsets pool
 ([`dev/validation_references.py`](dev/validation_references.py); sources and
 transcription checks in [`dev/validation_molecules/`](dev/validation_molecules/)).
@@ -253,6 +254,35 @@ fluoride's C=C and fluoroacetylene's C≡C, whose offsets help them. And
 thiophene's S–C bond has no offsets class at all: at RHF/6-31G (no d functions
 on sulfur) it starts 80 mÅ long. At B3LYP the offsets help pyrimidine's hybrid
 (2.98 → 1.57) but not thiophene's (3.01 → 3.47).
+
+**Four more molecules (2026-12-02, decision D-213).** Thiazole (24 species),
+trans-formic acid (11), aziridine (7) and s-trans-acrolein (9), each from a
+published r_e^SE, with sources and transcription checks in
+[`dev/validation_molecules/`](dev/validation_molecules/). They bring bond
+classes the six lacked: O–H, single C–O, N–H, single C–N and sp³ C–C.
+Aziridine's ¹⁵N-D species is kept but not scored: its printed A₀ is larger
+than the N-D species' A₀, which adding mass cannot do. The tables above are not
+rebuilt (the rebuild is on hold). These rows come from code vintages 677c0be to
+f3ba322, after D-170, so they do not average with the rows above. Hybrid bond
+RMS error against r_e^SE in mÅ, base / offsets:
+
+| Molecule (species) | RHF base | RHF offsets | B3LYP base | B3LYP offsets |
+|---|---:|---:|---:|---:|
+| thiazole (24) | 15.89 | 9.69 | 3.63 | 5.21 |
+| formic acid (11) | 3.45 | 2.89 | 2.74 | 1.10 |
+| aziridine (7) | 2.89 | 5.51 | 4.61 | 2.20 |
+| acrolein (9) | 5.42 | 3.70 | 4.43 | 2.32 |
+
+Through `quantize run` (three starts, the same harness for all ten), the mean
+bond RMS over the ten is 5.48 mÅ at RHF and 2.97 at B3LYP, against 4.26 and 2.39
+on the six alone: the four new molecules are harder (7.30 and 3.85). No fit
+misses r_e^SE by more than two of its own reported widths, except HF thiophene
+(2.6). Two offsets effects repeat on the new molecules. At RHF the pooled C–N
+offset, which comes from multiple bonds, also lengthens aziridine's single C–N
+and makes its offsets row worse (2.89 → 5.51; the D-171 warning flags it, backlog
+N41). At B3LYP the offsets make thiazole worse (3.63 → 5.21), as they do
+thiophene: both have a C–S bond with no offsets class, so the offsets shorten
+every other bond and the fit moves the ring's error into C–S (backlog N61).
 
 **When the data cannot pin the structure down.** Cut to one to three
 isotopologues each (fewer independent constants than structural parameters,

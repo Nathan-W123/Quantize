@@ -86,7 +86,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Observation: two tasks in a row, summary prose mixed populations: a bonds-only median quoted for bonds and angles (T-31); ranges taken across the shipped and an experimental variant, and "6 of 18" counted by eye for 7 (T-32).
 - Evidence: 2026-11-22 · both caught only by the independent fact-check (T-31 verifier; T-32 fc32: 4 wrong, 6 imprecise claims in one README paragraph).
 - Adjustment: before writing a figure into prose, compute it by script from the data files, for the configuration the reader will run, and name the population it covers (which fits, which coordinates, weight or sigma).
-- Scope: workflow · Status: provisional · Outcomes: -2026-11-22 (T-33: figures were computed by script, but the conclusion still outran them twice; the fact-checker caught it -- the lesson covers numbers, not the claim they are used for)
+- Scope: workflow · Status: provisional · Outcomes: -2026-11-22 (T-33: figures were computed by script, but the conclusion still outran them twice; the fact-checker caught it -- the lesson covers numbers, not the claim they are used for) -2026-12-02 (T-114: I summed rounded per-molecule values for a mean and published 7.31/3.93/2.64 where the files give 7.30/3.92/2.63; caught by recomputing from summary114.json before the wrap-up)
 
 ### L-14 · In a cloud session, keep a tracked wait running while untracked jobs run
 - Observation: long jobs started with nohup survive between turns only while the session counts as active; with nothing harness-tracked running, an idle wait on a question let the container be reclaimed and restarted, stopping a 2-hour B3LYP run and a study mid-way.
@@ -151,3 +151,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-11-28 L-10 outcome + (T-91).
 - 2026-11-28 L-17 (measure a refinement's reach before building) and L-18 (search summaries are leads) added. The stated preference to always give a Recommended option and a deadline held through Q-178..Q-185 (eight auto-picks; the loop never stalled); one default change (page item 18) stayed gated, as D-184 promised.
 - 2026-11-28 stated preference added: the loop ends only when the user says so; "Done for now" is never the Recommended option (correction after Q-185).
+- 2026-12-02 L-13 outcome - (T-114, means from rounded values).

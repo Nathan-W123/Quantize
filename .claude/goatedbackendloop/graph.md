@@ -12,6 +12,7 @@ the decisions record; tasks before T-01 live in git history only.
 - C:benchmark · accuracy-upgrades benchmark and archived rows · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/, scripts/archive_benchmark_results.py
 - C:cli-config · CLI, config validation and builder · .github/runner/
 - C:readme · results tables and claims · README.md
+- C:validation · held-out validation set (r_e^SE, never pooled): ten molecules · dev/validation_references.py, dev/validation_molecules/
 - C:uncertainty · Laplace posterior, Gauss-Newton check and exact-curvature correction, bootstrap and gate · quantize.py (laplace_approximation, gauss_newton_*, _exact_curvature_correction, distance_to_mode), .github/backend/uncertainty_v2/
 - C:multistart · starts, shared dihedral choice, per-start Hessian refresh, selection · .github/backend/multistart.py, runner/run_generic.py
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals, ic_reach_warnings), .github/backend/internal/
@@ -59,6 +60,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-98 · N46 remainder measured: projecting at the Hessian's geometry changes nothing measurable and slows the fit; left as is · 2026-11-28 · done
 - T-99 · page item 18 built: quantize run defaults to the normal_mode cubic scheme (D-191) · 2026-11-28 · done
 - T-100 · quantize run against the published benchmark rows, nine HF molecules: the gap is the prior target (page item 19) · 2026-11-28 · done (proposal open)
+- T-114 · validation set grown 6 -> 10 (thiazole, formic acid, aziridine, acrolein); offsets tested out of sample (page item 20) · 2026-12-02 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -305,3 +307,11 @@ the decisions record; tasks before T-01 live in git history only.
 - T-112 --touched--> C:correction-tables · 2026-11-29 (spectral: unknown cd keys named)
 - T-112 --proposed--> N59 · 2026-11-29
 - T-112 --closed--> N60 · 2026-11-29
+- T-114 --touched--> C:validation · 2026-12-02 (four molecules, tests)
+- T-114 --touched--> C:readme · 2026-12-02 (four-molecule note)
+- T-114 --decided--> D-214 · 2026-12-02
+- T-114 --produced--> L-37 · 2026-12-02
+- T-114 --proposed--> N61 · 2026-12-02 (offsets on sulfur rings at B3LYP)
+- T-114 --reopened--> N41 · 2026-12-02 (aziridine's single C-N at HF)
+- C:validation --depends-on--> C:references · 2026-12-02
+- C:bond-offsets --never-pools--> C:validation · 2026-12-02 (D-154/D-155)

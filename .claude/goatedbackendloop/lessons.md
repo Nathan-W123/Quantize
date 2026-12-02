@@ -174,3 +174,11 @@ once by a container swap).
 - Scope: project (likely general)
 - Status: provisional
 - Outcomes:
+
+### L-37 · Settle a compiled source's labels and signs from its own numbers
+- Observation: in T-114 the SI's isotopologue labels (aziridine CDc/CDt, CD2; acrolein D5-D8) and the sign of its electronic correction were ambiguous. I took aziridine's dBel sign by guess (wrong; the paper's Eqs. (1)-(2) subtract it) and acrolein's from the data (right). Checking each label against the rigid-rotor constants at the reference structure found one swapped pair (59 MHz otherwise, <= 1.2 MHz as wired) and one impossible species (15N-D A0 above N-D's).
+- Evidence: 2026-12-02 · T-114 (t114/tools, re-read agents verify_aziridine/, verify_acrolein/).
+- Adjustment: for every compiled constant set, take sign conventions from the source's equations, then test each label and sign against the source's own corrected constants; a printed value that no mass assignment can give is kept but not scored.
+- Scope: project (likely general for transcription)
+- Status: provisional
+- Outcomes:
