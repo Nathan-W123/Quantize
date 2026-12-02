@@ -79,6 +79,12 @@ PUBLISHED = {
     "maleic_anhydride": {"C1=C2": 1.3324, "C2-C3": 1.4849, "C3-O4": 1.3848, "C3=O7": 1.1894,
                          "C1-H": 1.0765, "C3-O4-C5": 108.52, "C2-C3=O7": 129.67,
                          "C1=C2-H": 129.90},
+    # Zdanovskaia et al. 2025, Table 4, r_e^SE this work (32 isotopologues),
+    # the independent parameters that are bonds or angles; R C4...N (cross-
+    # ring) and the dependent N-C2, C6-N-C2, N-C2-C3 are checked below.
+    "pyridine": {"C2-H": 1.0821, "C3-H": 1.0801, "C4-H": 1.0806, "C2-C3": 1.3905,
+                 "C3-C4": 1.3883, "C2-C3-C4": 118.544, "C3-C2-H": 120.316,
+                 "C4-C3-H": 121.332, "C3-C4-H": 120.778},
 }
 
 
@@ -246,6 +252,13 @@ def _shift_error_pp(mol, sp, subs):
     return float(np.max(np.abs(dobs - dcal) / np.asarray(parent.abc_mhz, float)) * 100)
 
 
+#: One line for both heavy-atom shift tests: right sites below it, every
+#: wrong site above it. 0.075 sits between the set's largest right site
+#: (0.063, H2C18O) and its nearest wrong site (0.088, pyridine [3-13C] on C2);
+#: it was 0.15 before pyridine, whose ortho and meta carbons are that close.
+SHIFT_LINE_PP = 0.075
+
+
 def _heavy_atom_species(mol):
     return [sp for sp in mol.species[1:]
             if all(abs(m - REF.M_D) > 1e-6 for m in sp.subs.values())]
@@ -254,12 +267,15 @@ def _heavy_atom_species(mol):
 @pytest.mark.parametrize("mol", VAL.VALIDATION_SET, ids=lambda m: m.key)
 def test_heavy_atom_isotope_shifts_match_their_sites(mol):
     # Right sites: at most 0.063 percentage points of the parent's constant
-    # on this set (H2C18O); the nearest wrong site is 0.298 (pyrimidine
-    # [5-13C] on C2). Deuterium is left out: H/D changes the vibrational
-    # averaging itself (D2CO 0.79 at the right site), so its shifts cannot
-    # tell an axis swap of an H site; the independent re-read checked those.
+    # on this set (H2C18O); the nearest wrong site is 0.088 (pyridine's
+    # [3-13C] on C2; before pyridine it was pyrimidine's [5-13C] on C2,
+    # 0.298, and the line was 0.15). Deuterium is left out: H/D changes the
+    # vibrational averaging itself (D2CO 0.79 at the right site), so its
+    # shifts cannot tell an axis swap of an H site; the independent re-read
+    # checked those (pyridine's from its equilibrium constants: wrong
+    # placements >= 2.5 MHz, right <= 0.13 MHz).
     for sp in _heavy_atom_species(mol):
-        assert _shift_error_pp(mol, sp, sp.subs) < 0.15, sp.label
+        assert _shift_error_pp(mol, sp, sp.subs) < SHIFT_LINE_PP, sp.label
 
 
 def test_every_heavy_atom_wrong_site_fails_the_shift_test():
@@ -280,7 +296,7 @@ def test_every_heavy_atom_wrong_site_fails_the_shift_test():
                 if np.allclose(rotational_constants_mhz(mol.geometry, moved), right, rtol=1e-9):
                     continue                      # a symmetry-equivalent atom
                 tried += 1
-                assert _shift_error_pp(mol, sp, {j: mass}) > 0.15, (mol.key, sp.label, j)
+                assert _shift_error_pp(mol, sp, {j: mass}) > SHIFT_LINE_PP, (mol.key, sp.label, j)
     assert tried >= 10
 
 
@@ -336,6 +352,8 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     # Maleic anhydride's printed (5) on two bonds, level unstated, read at
     # 1-sigma: exactly on the bar.
     assert VAL.MALEIC_ANHYDRIDE.geometry_re_uncertainty_ma == 0.5
+    assert VAL.ENTRIES["pyridine"]["geometry_re_uncertainty_ma"] == 0.2
+    assert VAL.PYRIDINE.geometry_re_uncertainty_ma == pytest.approx(0.1)
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
@@ -677,4 +695,23 @@ def test_maleic_anhydride_dependent_angles_and_its_relabelled_species():
     assert set(by_label["13C3"].subs) == {1} and mol.elems[1] == "C"
     assert set(by_label["18O1"].subs) == {3}
     assert set(by_label["18O6,D2"].subs) == {5, 7, 8}
+
+
+def test_pyridine_dependent_parameters_cross_ring_distance_and_scored_species():
+    """Table 4's dependent N-C2, C6-N-C2 and N-C2-C3 (footnote c) and the
+    cross-ring R C4...N land within the print's rounding of the structure
+    built from the ten independent parameters; the five species the authors'
+    fit down-weighted are not scored."""
+    import dev.validation_molecules.pyridine as PY
+    mol = VAL.PYRIDINE
+    x = np.asarray(mol.geometry, dtype=float)
+    ic = mol.internal_coordinates(x)
+    assert ic["N-C2"] == pytest.approx(1.3355, abs=0.0001)
+    assert ic["C6-N-C2"] == pytest.approx(116.973, abs=0.01)
+    assert ic["N-C2-C3"] == pytest.approx(123.748, abs=0.005)
+    assert float(np.linalg.norm(x[3] - x[0])) == pytest.approx(2.7980, abs=1e-9)
+    labels = [sp.label for sp in mol.species]
+    assert len(labels) == 27 and len(PY.SPECIES) == 32
+    assert not set(labels) & set(PY.NOT_SCORED)
+    assert len(PY.NOT_SCORED) == 5
 

@@ -1,0 +1,4685 @@
+{
+ "molecule": "pyridine c-C5H5N (C2v, planar, 11 atoms)",
+ "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184",
+ "downloaded": "copies supplied in t120/src_A/pyridine (read 2026-12-02); sha256 below",
+ "files": {
+  "epmc1/fulltext.xml": "Europe PMC full text (sha256 8a7b4a7540af6ede63a5a5656ece5013bba5638722d6a88297062ceef35d9f3a)",
+  "epmc1/fulltext.txt": "Europe PMC text rendering (sha256 403573b12973d2886f2b8bdbd98a9214f59e8edeb73e0e9f161352d5866eb728)",
+  "supp_x/jp5c07184_si_001.pdf": "Supporting Information, 91 pages (sha256 345f5dccdeeb4098bec94471d3a1e63f759e3ff412ee28647b3305a4fb22700f)",
+  "supp_x/jp5c07184_si_002.zip": "SI zip: fit outputs (sha256 d81fe7691899614f58387e5a4f65482b7094e463b1af03b5c1faf3bad362efbb); used: Supplementary Information/pyridine_reSE.out, pyridine_reSE_alt-ZMAT.out, pyridine_r0.out, pyridine_reSE_sans_e.out"
+ },
+ "text_extraction": "SI: pdftotext -layout and -raw (si_text/); rows read by scripts/parse_sources.py, every S/A-reduction A0, B0, C0, DJ, DJK, d1, d2 cell compared between the two layers (one layout-only parse: S31 A-reduction deltaJ '0.238 0670 (94)', odd digit grouping, not an entry value). Main text: Table 3 and Table 4 cells, footnotes and footnote marks from the XML (ElementTree); line numbers below refer to fulltext.txt. xrefit outputs: parsed block by block. SPECIES written by scripts/gen_species.py from the parsed cells (printed digits, not float round trips). Rendered-glyph spot checks (pdftoppm): SI pages 32 and 44 (Tables S12, S18) read as the text layer; main-text Table 1 (image jp5c07184_0015.jpg, [2,3,4,5,6-2H]) prints the same A0, B0, C0 as SI Table S17 in both reductions, and its Delta_i 0.026 220 (4) (S) equals the defect of the S-reduced constants (0.026220).",
+ "atom_numbering": "module: 0 N1, 1 C2, 2 C3, 3 C4, 4 C5, 5 C6, 6 H2, 7 H3, 8 H4, 9 H5, 10 H6 (H named by its carbon). pyridine_reSE.out z-matrix atoms H1, C2..C6, H7..H10, X11, N12 = module H4, C4, C3, C5, C2, C6, H3, H5, H2, H6, -, N1; alt-ZMAT N1, C2..C6, H7..H10, X11, H12 = N1, C4, C2, C6, C3, C5, H2, H6, H3, H5, -, H4. Frame: parent principal axes, origin at its centre of mass, x = C2 axis (a, N on +x), y = b in the ring plane, z = c.",
+ "sigma_levels": {
+  "structure": "2sigma (abstract, Fig. 4 caption, SI Table S34 footnote a; = 2 x xrefit 'Stat. Uncert.')",
+  "constants": "not stated (printed parenthesised uncertainties)"
+ },
+ "geometry_re_uncertainty_ma": {
+  "printed_2sigma": 0.2,
+  "one_sigma": 0.1,
+  "why": "largest printed bond uncertainty: (2) x 1e-4 A on N-C2, C2-C3, C3-C4, C4-H; the cross-ring C4...N (2) is not a bond; unrounded 1-sigma at most 0.0983 mA (C2-C3)"
+ },
+ "masses": {
+  "copied_from": "dev/monofluoro_references.py (M_H, M_D, M_C12, M_C13, M_N14)",
+  "M_N15": "15.00010889888, as dev/validation_molecules/pyrimidine.numbers.json masses_nist.N15 (NIST, read 2026-11-26), and the thiazole and aziridine entries"
+ },
+ "not_scored": {
+  "labels": [
+   "[3-2H, 2-13C]",
+   "[3-2H, 3-13C]",
+   "[2,3,4,5,6-2H, 4-13C]",
+   "[2,3,4,5,6-2H, 15N]",
+   "[2,5-2H]"
+  ],
+  "why": "the five species the authors' own fit down-weighted: main text 'Specifically, A0'' and B0'' were zero-weighted for [3-2H, 2-13C]-, [3-2H, 3-13C]-, and [2,3,4,5,6-2H, 4-13C]-pyridine. A0'' was zero-weighted for [2,5-2H]-pyridine.' and the [2,3,4,5,6-2H, 15N] sentence; pyridine_reSE.out weights; Table 4 footnote a names '[2,5-2H, 15N]', which was not measured (a slip for [2,5-2H])"
+ },
+ "checks": {
+  "script": "check_pyridine.py (output: check_output.txt); all checks passed",
+  "transcription": "Table 4 'this work': 13/13 values and uncertainties equal the module's; SI Table S34's 32-isotopologue column equals Table 4 on its 10 rows; SPECIES: 32/32 rows equal SI Tables S1-S32 (S reduction) in value, decimals and sigma, the pdftotext -layout and -raw layers agreeing on all 96 constants",
+  "sigma_level": "Table 4 is 2-sigma: abstract, Fig. 4 caption, SI Table S34 footnote a; and 2 x 'Stat. Uncert.' of pyridine_reSE.out (10 parameters) and pyridine_reSE_alt-ZMAT.out (N-C2, C6-N-C2 = 2 A1, N-C2-C3) rounds to every printed uncertainty (13/13), its 'Rfinal' to every printed value",
+  "geometry": "the 10 independent parameters rebuild exactly (max 1e-14); dependent (footnote c) from the printed, rounded inputs: N-C2 1.335566 vs 1.3355 (+0.066 mA, +0.33 of 2-sigma), C6-N-C2 116.9683 vs 116.973, N-C2-C3 123.7498 vs 123.748; the unrounded fit (GEOMETRY_RE_XREFIT) gives all 13 to their printed rounding and the alternate z-matrix fit's own values within 6e-7; xrefit's distance matrix: 45 pairs within 5e-06 A (unrounded) / 0.067 mA (entry); the 10 pairs with N, which xrefit places through its dummy atom, print 0.10 mA short (N...C4 2.79787 vs its own R6 2.7979728), the same for H4 in the alt-ZMAT run: a print-out quirk (its rotational constants use the fitted position). Entry vs unrounded: max bond difference 0.050 mA",
+  "sign_convention": "B_e = B0'' + VIBRATIONAL - ELECTRONIC (pyridine_reSE.out headers 'VIBRATIONAL (Be-B'' CCSD[T]/cc-pCVTZ)', 'ELECTRONIC'; its 'Alpha Contribution to B0' = -VIBRATIONAL and 'Total correction' = alpha + electronic, i.e. B0 = Be + those): reproduces xrefit's 'Empirical Be' within 5e-04 MHz (+ ELECTRONIC: 0.63 MHz off) and main Table 3's defects within 5e-6 (+ ELECTRONIC: 0.025 off). The paper prints no equation for it",
+  "labels": "each SI table matches exactly one pyridine_reSE.out entry by its determinable constants (SI Eqs. S1-S6, A/S averaged; equal to the out file's B0'' within its printed precision on every weighted constant; one exception, below); the entry's isotopomer mass lines in both z-matrices put the isotopes where the label says (32/32); SI Table S33's per-label residuals equal the matched entry's (32/32). B_e - rigid(r_e^SE, species masses): within 0.128 MHz on every constant the fit used (0.881 on all, the zero-weighted A/B of [3-2H, 2-13C]); every wrong placement of the same isotopes misses by >= 2.52 MHz (species fitted on A, B, C) and >= 0.42 MHz in C alone for the C0''-only ones; smallest wrong/right ratio 21 ([3-2H, 6-13C]); with the entry's S-reduced constants the 27 scored species agree within 0.132 MHz",
+  "reduction_choice": "A/S-averaged determinable minus S-reduced A0, B0, C0 for the 27 scored species: max 4.27 kHz",
+  "zero_weights": {
+   "[3-2H, 2-13C]": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "[3-2H, 3-13C]": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "[2,3,4,5,6-2H, 15N]": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "[2,3,4,5,6-2H, 4-13C]": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "[2,5-2H]": [
+    0.0,
+    1.0,
+    1.0
+   ]
+  },
+  "reduction_disagreement_over_0.008_MHz": {
+   "[3-2H, 2-13C]": [
+    true,
+    true,
+    false
+   ],
+   "[3-2H, 3-13C]": [
+    true,
+    true,
+    false
+   ],
+   "[2,3,4,5,6-2H, 4-13C]": [
+    true,
+    true,
+    false
+   ],
+   "[2,5-2H]": [
+    true,
+    false,
+    false
+   ]
+  },
+  "determinable_exception": "[2,3,4,5,6-2H, 15N]: the out file's C0'' 2489.6359617 is 0.34 kHz above the A/S average of SI Table S18 (S33 used the average); its A, B in the out file are placeholders (4980.056, 4979.786; weight 0) because xrefit needs A > B > C",
+  "inertial_defects": "ground state from the entry's S-reduced constants 0.02622 to 0.03987 u A^2, all small and positive; equilibrium (full correction) -0.00149 to -0.00067, mean -0.00097 (Table 3: -0.000 97); main Table 3's three columns reproduced within 5e-6 on 31 rows; its [2-2H] row repeats the [3-2H] row (0.036 45, -0.013 48, -0.001 04) where the authors' pyridine_r0.out / _reSE_sans_e.out / _reSE.out give 0.03572, -0.01350, -0.00106",
+  "parent_masses": "unrounded-fit geometry with the parent masses: [6086.9391, 5846.4108, 2982.1255] MHz vs xrefit 'calculated from refined structure' [6086.94, 5846.4117, 2982.1259] (all 32 species within 0.0009 MHz); entry geometry [6086.8582, 5846.4793, 2982.1239] vs empirical Be [6086.9036, 5846.3948, 2982.1274]; masses equal xrefit's printed ones to 7 dp except 15N (xrefit 15.0001090, NIST 15.00010889888: 1.0e-7 u)",
+  "symmetry": "planar (max |z| 0e+00), mirror y -> -y exact, N1/C4/H4 on x; principal axes x = a, y = b, z = c (I = [83.027892, 86.441598, 169.46949] u A^2); symmetry-equivalent bonds and angles equal to 1e-12; ring angles sum to 720",
+  "integration_read_only": "dev/validation_references.reference_molecule(ENTRY): 32 species; 27 with SCORED_SPECIES = all but NOT_SCORED; quality 'ok' at 1-sigma 0.1 mA; worst B0 offset from rigid 0.786 % (< 1.5); defects 0.0262-0.0399; heavy-atom shift test right sites <= 0.041 pp, but wrong sites [['[2-13C]', 'C3', 0.129], ['[2-13C]', 'C5', 0.129], ['[3-13C]', 'C2', 0.088], ['[3-13C]', 'C6', 0.088]] are below the 0.15 pp that test_every_heavy_atom_wrong_site_fails_the_shift_test asserts",
+  "label_rows": [
+   {
+    "label": "C5H5N",
+    "out_entry": 1,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.0453806357427311,
+     -0.08443346947660757,
+     0.0035498365259627462
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.04490963574244233,
+     -0.08511516947692144,
+     0.0015778365259393468
+    ],
+    "n_wrong_placements": 0,
+    "best_wrong_max_weighted_MHz": NaN,
+    "best_wrong_max_all_MHz": NaN,
+    "best_wrong_subs": null
+   },
+   {
+    "label": "[15N]",
+    "out_entry": 2,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.05099500573851401,
+     -0.08370966035090532,
+     0.003232368504995975
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.05049360573866579,
+     -0.08435276035106654,
+     0.0013393685048868065
+    ],
+    "n_wrong_placements": 0,
+    "best_wrong_max_weighted_MHz": NaN,
+    "best_wrong_max_all_MHz": NaN,
+    "best_wrong_subs": null
+   },
+   {
+    "label": "[2-13C]",
+    "out_entry": 3,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.09910833471894875,
+     -0.11099503499917773,
+     0.010238369204671471
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.09871833471879654,
+     -0.1117550349990779,
+     0.008177669204542326
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.656549224010632,
+    "best_wrong_max_all_MHz": 6.656549224010632,
+    "best_wrong_subs": {
+     "C5": "13C"
+    }
+   },
+   {
+    "label": "[3-13C]",
+    "out_entry": 4,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.08851089401377976,
+     -0.11129714790604339,
+     0.00752978902482937
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.08815089401377918,
+     -0.11210614790616091,
+     0.005445889024940698
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.468929995280632,
+    "best_wrong_max_all_MHz": 6.468929995280632,
+    "best_wrong_subs": {
+     "C2": "13C"
+    }
+   },
+   {
+    "label": "[4-13C]",
+    "out_entry": 5,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.0514439557418882,
+     -0.08316874902538984,
+     0.003672689912491478
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.050954955741872254,
+     -0.0838567490254718,
+     0.0017666899120740709
+    ],
+    "n_wrong_placements": 4,
+    "best_wrong_max_weighted_MHz": 83.91634758499731,
+    "best_wrong_max_all_MHz": 83.91634758499731,
+    "best_wrong_subs": {
+     "C6": "13C"
+    }
+   },
+   {
+    "label": "[2-13C, 15N]",
+    "out_entry": 26,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.07819331781047367,
+     -0.08223218941202504,
+     0.010417121876798774
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.07780631781042757,
+     -0.08293218941162195,
+     0.008518121876932128
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.776559718298813,
+    "best_wrong_max_all_MHz": 6.776559718298813,
+    "best_wrong_subs": {
+     "N1": "15N",
+     "C3": "13C"
+    }
+   },
+   {
+    "label": "[3-13C, 15N]",
+    "out_entry": 25,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.06313813829910941,
+     -0.07871188799344964,
+     0.007593008371259202
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.06274213829874498,
+     -0.07944018799389596,
+     0.005662008371473348
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.6352282621883205,
+    "best_wrong_max_all_MHz": 6.6352282621883205,
+    "best_wrong_subs": {
+     "N1": "15N",
+     "C6": "13C"
+    }
+   },
+   {
+    "label": "[4-13C, 15N]",
+    "out_entry": 24,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.0574568757419911,
+     -0.08101188461932907,
+     0.003990301690919296
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.05695987574199535,
+     -0.08162188461938058,
+     0.0021783016909466824
+    ],
+    "n_wrong_placements": 4,
+    "best_wrong_max_weighted_MHz": 90.56026080829906,
+    "best_wrong_max_all_MHz": 90.56026080829906,
+    "best_wrong_subs": {
+     "N1": "15N",
+     "C3": "13C"
+    }
+   },
+   {
+    "label": "[2-2H]",
+    "out_entry": 6,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.014447760436269164,
+     -0.0689409544947921,
+     0.00253950941214498
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.014257760436521494,
+     -0.0699219544949301,
+     0.00047150941190921003
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 12.080944967770847,
+    "best_wrong_max_all_MHz": 12.080944967770847,
+    "best_wrong_subs": {
+     "H3": "D"
+    }
+   },
+   {
+    "label": "[3-2H]",
+    "out_entry": 7,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.030755487770875334,
+     -0.07520728713279823,
+     0.004341333979027695
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.030644687770291057,
+     -0.07625398713298637,
+     0.002275833979183517
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 12.035741719561884,
+    "best_wrong_max_all_MHz": 12.035741719561884,
+    "best_wrong_subs": {
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[4-2H]",
+    "out_entry": 8,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.010472335740814742,
+     -0.06305094474919315,
+     -0.0020968581279703358
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.009947335740434937,
+     -0.06365794474913855,
+     -0.003789858127674961
+    ],
+    "n_wrong_placements": 4,
+    "best_wrong_max_weighted_MHz": 141.6418698044945,
+    "best_wrong_max_all_MHz": 141.6418698044945,
+    "best_wrong_subs": {
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[3-2H, 2-13C]",
+    "out_entry": 9,
+    "weights": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.8810419153760449,
+     0.7892431727304938,
+     0.009751561791745189
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.8767419153764422,
+     0.7839431727306874,
+     0.007719561791873275
+    ],
+    "n_wrong_placements": 23,
+    "best_wrong_max_weighted_MHz": 0.43451648852078506,
+    "best_wrong_max_all_MHz": 112.95313793831247,
+    "best_wrong_subs": {
+     "H2": "D",
+     "C5": "13C"
+    }
+   },
+   {
+    "label": "[3-2H, 3-13C]",
+    "out_entry": 10,
+    "weights": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.33712790538174886,
+     0.27590904263433913,
+     0.007032848355265742
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.23712790538138506,
+     0.19490904263420816,
+     0.004632848355868191
+    ],
+    "n_wrong_placements": 23,
+    "best_wrong_max_weighted_MHz": 0.462525649114923,
+    "best_wrong_max_all_MHz": 24.80983201901745,
+    "best_wrong_subs": {
+     "H2": "D",
+     "C4": "13C"
+    }
+   },
+   {
+    "label": "[3-2H, 4-13C]",
+    "out_entry": 11,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.030375235772226006,
+     -0.002490792187018087,
+     0.00461595494653011
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.029575235772426822,
+     -0.0042907921870209975,
+     0.0025479549462943396
+    ],
+    "n_wrong_placements": 23,
+    "best_wrong_max_weighted_MHz": 21.140003400981186,
+    "best_wrong_max_all_MHz": 21.140003400981186,
+    "best_wrong_subs": {
+     "H2": "D",
+     "C4": "13C"
+    }
+   },
+   {
+    "label": "[3-2H, 5-13C]",
+    "out_entry": 12,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.015984778730853577,
+     -0.059104374107846525,
+     0.008181545951629232
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.019384778730454855,
+     -0.06340437410744926,
+     0.006145545951767417
+    ],
+    "n_wrong_placements": 23,
+    "best_wrong_max_weighted_MHz": 8.897022735376595,
+    "best_wrong_max_all_MHz": 8.897022735376595,
+    "best_wrong_subs": {
+     "H3": "D",
+     "C2": "13C"
+    }
+   },
+   {
+    "label": "[3-2H, 6-13C]",
+    "out_entry": 13,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.11350245299763628,
+     -0.12055023803259246,
+     0.010415329667011974
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.1153024529976392,
+     -0.12325023803259683,
+     0.008419329667049169
+    ],
+    "n_wrong_placements": 23,
+    "best_wrong_max_weighted_MHz": 2.520322987365944,
+    "best_wrong_max_all_MHz": 2.520322987365944,
+    "best_wrong_subs": {
+     "H3": "D",
+     "C3": "13C"
+    }
+   },
+   {
+    "label": "[2,3,4,5,6-2H]",
+    "out_entry": 14,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.08649896654151235,
+     0.026557486711681122,
+     -0.0013372558801165724
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.08661096654122957,
+     0.025912486711604288,
+     -0.0026782358800119255
+    ],
+    "n_wrong_placements": 0,
+    "best_wrong_max_weighted_MHz": NaN,
+    "best_wrong_max_all_MHz": NaN,
+    "best_wrong_subs": null
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 15N]",
+    "out_entry": 15,
+    "weights": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.16980314038119104,
+     0.10954571271213354,
+     -0.002156695808025688
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.17140360638131824,
+     0.11099428671241185,
+     -0.0035105218080389022
+    ],
+    "n_wrong_placements": 0,
+    "best_wrong_max_weighted_MHz": NaN,
+    "best_wrong_max_all_MHz": NaN,
+    "best_wrong_subs": null
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 2-13C]",
+    "out_entry": 16,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.058747836057591485,
+     0.019067201740654127,
+     0.0041469002840131
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.05890583605832944,
+     0.018439201739965938,
+     0.0028139002838543092
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 5.01519975347037,
+    "best_wrong_max_all_MHz": 5.01519975347037,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D",
+     "H5": "D",
+     "H6": "D",
+     "C3": "13C"
+    }
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 3-13C]",
+    "out_entry": 17,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.059615064882564184,
+     0.010518803470404237,
+     0.001663390928570152
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.059835064882463485,
+     0.009867803470115177,
+     0.00028539092863866244
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 4.985613748257492,
+    "best_wrong_max_all_MHz": 4.985613748257492,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D",
+     "H5": "D",
+     "H6": "D",
+     "C6": "13C"
+    }
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 4-13C]",
+    "out_entry": 18,
+    "weights": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.07010623447058606,
+     0.01654175671046687,
+     -0.0006023163673489762
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.0821062344703023,
+     0.02754175670997938,
+     -0.0019573163672248484
+    ],
+    "n_wrong_placements": 4,
+    "best_wrong_max_weighted_MHz": 0.4249413690708934,
+    "best_wrong_max_all_MHz": 83.41628062488235,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D",
+     "H5": "D",
+     "H6": "D",
+     "C3": "13C"
+    }
+   },
+   {
+    "label": "[3,4,5,6-2H]",
+    "out_entry": 19,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.0014952431765777874,
+     -0.05701116509590065,
+     -0.0009285621181334136
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.0011552431760719628,
+     -0.05828116509565007,
+     -0.0025865621178127185
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.625407947916756,
+    "best_wrong_max_all_MHz": 6.625407947916756,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D",
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[2,4,5,6-2H]",
+    "out_entry": 20,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.005443089362415776,
+     -0.0718520279169752,
+     -0.002919688284237054
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.005333589362635394,
+     -0.0726221279173842,
+     -0.004477788284475537
+    ],
+    "n_wrong_placements": 3,
+    "best_wrong_max_weighted_MHz": 6.496544754904789,
+    "best_wrong_max_all_MHz": 6.496544754904789,
+    "best_wrong_subs": {
+     "H3": "D",
+     "H4": "D",
+     "H5": "D",
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[2,3,5,6-2H]",
+    "out_entry": 21,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.10065501948247402,
+     0.04840194670941855,
+     0.0037761495564154757
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.10078401948157989,
+     0.047629846709241974,
+     0.0022881495560795884
+    ],
+    "n_wrong_placements": 4,
+    "best_wrong_max_weighted_MHz": 82.52072919682269,
+    "best_wrong_max_all_MHz": 82.52072919682269,
+    "best_wrong_subs": {
+     "H3": "D",
+     "H4": "D",
+     "H5": "D",
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[2,5,6-2H]",
+    "out_entry": 32,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.0789411252062564,
+     0.022841281920591427,
+     0.0036920496122547775
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.07862112520615483,
+     0.022261281920691545,
+     0.0023420496122525947
+    ],
+    "n_wrong_placements": 8,
+    "best_wrong_max_weighted_MHz": 18.19588328103964,
+    "best_wrong_max_all_MHz": 18.19588328103964,
+    "best_wrong_subs": {
+     "H3": "D",
+     "H5": "D",
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[3,4,5-2H]",
+    "out_entry": 22,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.030922971175641578,
+     -0.07579437912590947,
+     0.0006755153945050552
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.030554971175661194,
+     -0.0763132791253156,
+     -0.0008014846057449176
+    ],
+    "n_wrong_placements": 9,
+    "best_wrong_max_weighted_MHz": 37.69936832425901,
+    "best_wrong_max_all_MHz": 37.69936832425901,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D"
+    }
+   },
+   {
+    "label": "[2,4,6-2H]",
+    "out_entry": 23,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.05606794171853835,
+     -0.12292683087343903,
+     -0.0032344534311050666
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.05686794171924703,
+     -0.1245268308730374,
+     -0.004785453430940834
+    ],
+    "n_wrong_placements": 9,
+    "best_wrong_max_weighted_MHz": 13.325034430794403,
+    "best_wrong_max_all_MHz": 13.325034430794403,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D",
+     "H4": "D"
+    }
+   },
+   {
+    "label": "[2,3-2H]",
+    "out_entry": 27,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.1280726152799616,
+     0.06701963131854427,
+     0.005012807502225769
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.13227261527936207,
+     0.06632963131869474,
+     0.00365280750202146
+    ],
+    "n_wrong_placements": 8,
+    "best_wrong_max_weighted_MHz": 11.299749178280763,
+    "best_wrong_max_all_MHz": 11.299749178280763,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H6": "D"
+    }
+   },
+   {
+    "label": "[2,5-2H]",
+    "out_entry": 28,
+    "weights": [
+     0.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.10723986358789261,
+     0.0215507136153974,
+     0.005236079458882159
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.11413986358820694,
+     0.022350713616106077,
+     0.0037860794586777047
+    ],
+    "n_wrong_placements": 8,
+    "best_wrong_max_weighted_MHz": 49.65680280368815,
+    "best_wrong_max_all_MHz": 66.15356405498187,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H4": "D"
+    }
+   },
+   {
+    "label": "[2,6-2H]",
+    "out_entry": 29,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.1019661557602376,
+     0.047562701718561584,
+     0.002608140708616702
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.10190615576084383,
+     0.04686270171805518,
+     0.0009391407083967351
+    ],
+    "n_wrong_placements": 9,
+    "best_wrong_max_weighted_MHz": 11.414331511317869,
+    "best_wrong_max_all_MHz": 11.414331511317869,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H3": "D"
+    }
+   },
+   {
+    "label": "[3,4-2H]",
+    "out_entry": 30,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     0.015692605557887873,
+     -0.06737988062650402,
+     -0.0007455376080542919
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     0.015494605558160401,
+     -0.06821088062679337,
+     -0.0025665376078904956
+    ],
+    "n_wrong_placements": 8,
+    "best_wrong_max_weighted_MHz": 28.567259205017763,
+    "best_wrong_max_all_MHz": 28.567259205017763,
+    "best_wrong_subs": {
+     "H2": "D",
+     "H4": "D"
+    }
+   },
+   {
+    "label": "[3,5-2H]",
+    "out_entry": 31,
+    "weights": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Be_minus_rigid_MHz": [
+     -0.09057840696095809,
+     0.05425703117089142,
+     0.005091786708817381
+    ],
+    "Be_from_S_reduction_minus_rigid_MHz": [
+     -0.09078240696089779,
+     0.05349003117134998,
+     0.003351786708662985
+    ],
+    "n_wrong_placements": 9,
+    "best_wrong_max_weighted_MHz": 37.47935465867977,
+    "best_wrong_max_all_MHz": 37.47935465867977,
+    "best_wrong_subs": {
+     "H5": "D",
+     "H6": "D"
+    }
+   }
+  ],
+  "inertial_defect_rows": [
+   {
+    "label": "C5H5N",
+    "Delta0_S_reduced": 0.03863255469805438,
+    "Delta0": 0.03853549725903349,
+    "Delta_e_vib": -0.013271737295809771,
+    "Delta_e_full": -0.0008311078907894398,
+    "table3_printed": [
+     0.03854,
+     -0.01327,
+     -0.00083
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0385355019,
+     -0.0132717389,
+     -0.000831108
+    ]
+   },
+   {
+    "label": "[15N]",
+    "Delta0_S_reduced": 0.03922047438452125,
+    "Delta0": 0.039125792580748,
+    "Delta_e_vib": -0.01322470565743572,
+    "Delta_e_full": -0.0007849350402864275,
+    "table3_printed": [
+     0.03913,
+     -0.01322,
+     -0.00078
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0391257973,
+     -0.0132247072,
+     -0.0007849351
+    ]
+   },
+   {
+    "label": "[2-13C]",
+    "Delta0_S_reduced": 0.03922690610424695,
+    "Delta0": 0.03912263389452164,
+    "Delta_e_vib": -0.013316593911966379,
+    "Delta_e_full": -0.0008744404465659272,
+    "table3_printed": [
+     0.03912,
+     -0.01332,
+     -0.00087
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0391226386,
+     -0.0133165955,
+     -0.0008744406
+    ]
+   },
+   {
+    "label": "[3-13C]",
+    "Delta0_S_reduced": 0.03926732749218331,
+    "Delta0": 0.03916183691302422,
+    "Delta_e_vib": -0.013311172128680937,
+    "Delta_e_full": -0.0008697964295123484,
+    "table3_printed": [
+     0.03916,
+     -0.01331,
+     -0.00087
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0391618416,
+     -0.0133111737,
+     -0.0008697965
+    ]
+   },
+   {
+    "label": "[4-13C]",
+    "Delta0_S_reduced": 0.039297385055164114,
+    "Delta0": 0.039202396151722496,
+    "Delta_e_vib": -0.013238680664571234,
+    "Delta_e_full": -0.0007981428867935847,
+    "table3_printed": [
+     0.0392,
+     -0.01324,
+     -0.0008
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0392024008,
+     -0.0132386822,
+     -0.000798143
+    ]
+   },
+   {
+    "label": "[2-13C, 15N]",
+    "Delta0_S_reduced": 0.03979475325454018,
+    "Delta0": 0.03969704643209582,
+    "Delta_e_vib": -0.013248187888663665,
+    "Delta_e_full": -0.0008075503695437192,
+    "table3_printed": [
+     0.0397,
+     -0.01325,
+     -0.00081
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0396970512,
+     -0.0132481895,
+     -0.0008075505
+    ]
+   },
+   {
+    "label": "[3-13C, 15N]",
+    "Delta0_S_reduced": 0.0398669509983165,
+    "Delta0": 0.039767683295522716,
+    "Delta_e_vib": -0.013237491015345881,
+    "Delta_e_full": -0.0007976000215563772,
+    "table3_printed": [
+     0.03977,
+     -0.01324,
+     -0.0008
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.039767688,
+     -0.0132374926,
+     -0.0007976001
+    ]
+   },
+   {
+    "label": "[4-13C, 15N]",
+    "Delta0_S_reduced": 0.0398607814722709,
+    "Delta0": 0.03976821930675101,
+    "Delta_e_vib": -0.01320223555950406,
+    "Delta_e_full": -0.0007623955895468271,
+    "table3_printed": [
+     0.03977,
+     -0.0132,
+     -0.00076
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0397682241,
+     -0.0132022371,
+     -0.0007623957
+    ]
+   },
+   {
+    "label": "[2-2H]",
+    "Delta0_S_reduced": 0.035832370081450904,
+    "Delta0": 0.03572355463228405,
+    "Delta_e_vib": -0.013504625186257613,
+    "Delta_e_full": -0.0010591075332371247,
+    "table3_printed": [
+     0.03645,
+     -0.01348,
+     -0.00104
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0357235589,
+     -0.0135046268,
+     -0.0010591077
+    ]
+   },
+   {
+    "label": "[3-2H]",
+    "Delta0_S_reduced": 0.036557284507239274,
+    "Delta0": 0.03644824761599352,
+    "Delta_e_vib": -0.013481722273894547,
+    "Delta_e_full": -0.00103699599861784,
+    "table3_printed": [
+     0.03645,
+     -0.01348,
+     -0.00104
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.036448252,
+     -0.0134817239,
+     -0.0010369961
+    ]
+   },
+   {
+    "label": "[4-2H]",
+    "Delta0_S_reduced": 0.03637556119311114,
+    "Delta0": 0.03628837007576635,
+    "Delta_e_vib": -0.013240466291676967,
+    "Delta_e_full": -0.0007989570512592081,
+    "table3_printed": [
+     0.03629,
+     -0.01324,
+     -0.0008
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0362883744,
+     -0.0132404679,
+     -0.0007989571
+    ]
+   },
+   {
+    "label": "[3-2H, 2-13C]",
+    "Delta0_S_reduced": 0.03716032752420517,
+    "Delta0": 0.03705400850211049,
+    "Delta_e_vib": -0.013424162106389304,
+    "Delta_e_full": -0.0009791409579236188,
+    "table3_printed": [
+     0.03705,
+     -0.01342,
+     -0.00098
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0370540129,
+     -0.0134241637,
+     -0.0009791411
+    ]
+   },
+   {
+    "label": "[3-2H, 3-13C]",
+    "Delta0_S_reduced": 0.03760863971434958,
+    "Delta0": 0.037373336333587304,
+    "Delta_e_vib": -0.01311038897591743,
+    "Delta_e_full": -0.0006661914221126608,
+    "table3_printed": [
+     0.03737,
+     -0.01311,
+     -0.00067
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0373733408,
+     -0.0131103905,
+     -0.0006661915
+    ]
+   },
+   {
+    "label": "[3-2H, 4-13C]",
+    "Delta0_S_reduced": 0.03739994034599192,
+    "Delta0": 0.03728753453347622,
+    "Delta_e_vib": -0.013216448605518849,
+    "Delta_e_full": -0.0007727382471216515,
+    "table3_printed": [
+     0.03729,
+     -0.01322,
+     -0.00077
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.037287539,
+     -0.0132164502,
+     -0.0007727383
+    ]
+   },
+   {
+    "label": "[3-2H, 5-13C]",
+    "Delta0_S_reduced": 0.03700993223603177,
+    "Delta0": 0.03690028037713944,
+    "Delta_e_vib": -0.013672382090305746,
+    "Delta_e_full": -0.0012283717838244002,
+    "table3_printed": [
+     0.0369,
+     -0.01367,
+     -0.00123
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0369002848,
+     -0.0136723837,
+     -0.0012283719
+    ]
+   },
+   {
+    "label": "[3-2H, 6-13C]",
+    "Delta0_S_reduced": 0.037081421556408145,
+    "Delta0": 0.03697499744227173,
+    "Delta_e_vib": -0.013481984466594099,
+    "Delta_e_full": -0.001036874468525184,
+    "table3_printed": [
+     0.03698,
+     -0.01348,
+     -0.00104
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0369750019,
+     -0.0134819861,
+     -0.0010368746
+    ]
+   },
+   {
+    "label": "[2,3,4,5,6-2H]",
+    "Delta0_S_reduced": 0.026219544524295202,
+    "Delta0": 0.02612767843773156,
+    "Delta_e_vib": -0.013477259664014696,
+    "Delta_e_full": -0.0010313965734241037,
+    "table3_printed": [
+     0.02613,
+     -0.01348,
+     -0.00103
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0261276816,
+     -0.0134772613,
+     -0.0010313967
+    ]
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 15N]",
+    "Delta0_S_reduced": 0.026692197651343008,
+    "Delta0": 0.02658492875555396,
+    "Delta_e_vib": -0.013482277313102031,
+    "Delta_e_full": -0.001037419753728841,
+    "table3_printed": [
+     0.02659,
+     -0.01348,
+     -0.00104
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0264577223,
+     -0.01361969,
+     -0.0011743921
+    ]
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 2-13C]",
+    "Delta0_S_reduced": 0.026674046656864903,
+    "Delta0": 0.026581854842518737,
+    "Delta_e_vib": -0.013525975962181747,
+    "Delta_e_full": -0.0010792204134304484,
+    "table3_printed": [
+     0.02658,
+     -0.01353,
+     -0.00108
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.026581858,
+     -0.0135259776,
+     -0.0010792205
+    ]
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 3-13C]",
+    "Delta0_S_reduced": 0.026630270684904644,
+    "Delta0": 0.026536078626733683,
+    "Delta_e_vib": -0.013518629664645232,
+    "Delta_e_full": -0.0010723351244905643,
+    "table3_printed": [
+     0.02654,
+     -0.01352,
+     -0.00107
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0265360818,
+     -0.0135186313,
+     -0.0010723353
+    ]
+   },
+   {
+    "label": "[2,3,4,5,6-2H, 4-13C]",
+    "Delta0_S_reduced": 0.02677279079162531,
+    "Delta0": 0.02668220358722806,
+    "Delta_e_vib": -0.01347315291482687,
+    "Delta_e_full": -0.0010253932996704407,
+    "table3_printed": [
+     0.02668,
+     -0.01347,
+     -0.00103
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0266822068,
+     -0.0134731545,
+     -0.0010253934
+    ]
+   },
+   {
+    "label": "[3,4,5,6-2H]",
+    "Delta0_S_reduced": 0.029218858442376927,
+    "Delta0": 0.029113349318194537,
+    "Delta_e_vib": -0.013521659893967808,
+    "Delta_e_full": -0.001074407535327282,
+    "table3_printed": [
+     0.02911,
+     -0.01352,
+     -0.00107
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0291133528,
+     -0.0135216615,
+     -0.0010744077
+    ]
+   },
+   {
+    "label": "[2,4,5,6-2H]",
+    "Delta0_S_reduced": 0.02857856169208617,
+    "Delta0": 0.028478684634308138,
+    "Delta_e_vib": -0.013540538878913821,
+    "Delta_e_full": -0.0010926955816898953,
+    "table3_printed": [
+     0.02848,
+     -0.01354,
+     -0.00109
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.028478688,
+     -0.0135405405,
+     -0.0010926957
+    ]
+   },
+   {
+    "label": "[2,3,5,6-2H]",
+    "Delta0_S_reduced": 0.028472915999415704,
+    "Delta0": 0.02837913526653324,
+    "Delta_e_vib": -0.013460718790000215,
+    "Delta_e_full": -0.001015454365457913,
+    "table3_printed": [
+     0.02838,
+     -0.01346,
+     -0.00102
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0283791387,
+     -0.0134607204,
+     -0.0010154545
+    ]
+   },
+   {
+    "label": "[2,5,6-2H]",
+    "Delta0_S_reduced": 0.030732164573592513,
+    "Delta0": 0.030642940291969012,
+    "Delta_e_vib": -0.013539961965307157,
+    "Delta_e_full": -0.0010940309901315004,
+    "table3_printed": [
+     0.03064,
+     -0.01354,
+     -0.00109
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.030642944,
+     -0.0135399636,
+     -0.0010940311
+    ]
+   },
+   {
+    "label": "[3,4,5-2H]",
+    "Delta0_S_reduced": 0.0322927613743218,
+    "Delta0": 0.032204125620737045,
+    "Delta_e_vib": -0.013330072031564555,
+    "Delta_e_full": -0.0008877202110397775,
+    "table3_printed": [
+     0.0322,
+     -0.01333,
+     -0.00089
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0322041295,
+     -0.0133300736,
+     -0.0008877203
+    ]
+   },
+   {
+    "label": "[2,4,6-2H]",
+    "Delta0_S_reduced": 0.03083956302010904,
+    "Delta0": 0.030746233019172564,
+    "Delta_e_vib": -0.013530707358668792,
+    "Delta_e_full": -0.00108544662136012,
+    "table3_printed": [
+     0.03075,
+     -0.01353,
+     -0.00109
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0307462367,
+     -0.013530709,
+     -0.0010854468
+    ]
+   },
+   {
+    "label": "[2,3-2H]",
+    "Delta0_S_reduced": 0.03335881270660934,
+    "Delta0": 0.033348332899961974,
+    "Delta_e_vib": -0.01368521072369333,
+    "Delta_e_full": -0.0012424625157763103,
+    "table3_printed": [
+     0.03335,
+     -0.01369,
+     -0.00124
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0333483369,
+     -0.0136852124,
+     -0.0012424627
+    ]
+   },
+   {
+    "label": "[2,5-2H]",
+    "Delta0_S_reduced": 0.03299136063134256,
+    "Delta0": 0.03298163067694304,
+    "Delta_e_vib": -0.013938780426855146,
+    "Delta_e_full": -0.0014933836369124265,
+    "table3_printed": [
+     0.03298,
+     -0.01394,
+     -0.00149
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0329816346,
+     -0.0139387821,
+     -0.0014933838
+    ]
+   },
+   {
+    "label": "[2,6-2H]",
+    "Delta0_S_reduced": 0.0331181072096598,
+    "Delta0": 0.03301893446553095,
+    "Delta_e_vib": -0.013446211465733882,
+    "Delta_e_full": -0.001002146313012986,
+    "table3_printed": [
+     0.03302,
+     -0.01345,
+     -0.001
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0330189384,
+     -0.0134462131,
+     -0.0010021464
+    ]
+   },
+   {
+    "label": "[3,4-2H]",
+    "Delta0_S_reduced": 0.034324997940785806,
+    "Delta0": 0.03422239969042096,
+    "Delta_e_vib": -0.013360229491112818,
+    "Delta_e_full": -0.0009167476616340764,
+    "table3_printed": [
+     0.03422,
+     -0.01336,
+     -0.00092
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0342224038,
+     -0.0133602311,
+     -0.0009167478
+    ]
+   },
+   {
+    "label": "[3,5-2H]",
+    "Delta0_S_reduced": 0.03463580790601384,
+    "Delta0": 0.03453695303399229,
+    "Delta_e_vib": -0.013288112732695367,
+    "Delta_e_full": -0.0008462587111353059,
+    "table3_printed": [
+     0.03454,
+     -0.01329,
+     -0.00085
+    ],
+    "authors_outputs_r0_sansE_reSE": [
+     0.0345369572,
+     -0.0132881143,
+     -0.0008462588
+    ]
+   }
+  ]
+ },
+ "table4_re_SE_this_work": {
+  "C2-H": {
+   "param": "R C2–H (Å)",
+   "module_key": "C2-H",
+   "value_text": "1.0821 (1)",
+   "value": 1.0821,
+   "decimals": 4,
+   "unc_last_digits": 1,
+   "unc": 0.0001,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C2–H (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 97,
+   "fulltext_txt_line": "R C2–H (Å) | 1.0821 (1) | 1.0816 (8) | 1.0818 (4) | 1.0821 (4) | 1.0824",
+   "xml_row_cells": [
+    "R C2–H (Å)",
+    "1.0821 (1)",
+    "1.0816 (8)",
+    "1.0818 (4)",
+    "1.0821 (4)",
+    "1.0824"
+   ],
+   "si_S34_line_no": 1581,
+   "si_S34_line": "    RC2–H (Å)         1.0821 (1)       1.0822 (1)      1.0822 (3)         1.0816 (8)             1.0818 (4)            1.0821 (4)              1.0824",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R5",
+    "Rfinal": 1.0821125186,
+    "stat_unc_1sigma": 6.04931e-05,
+    "line_no": 844,
+    "line": "                R5      1.0821125186   0.0000604931"
+   }
+  },
+  "C3-H": {
+   "param": "R C3–H (Å)",
+   "module_key": "C3-H",
+   "value_text": "1.0801 (1)",
+   "value": 1.0801,
+   "decimals": 4,
+   "unc_last_digits": 1,
+   "unc": 0.0001,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C3–H (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 98,
+   "fulltext_txt_line": "R C3–H (Å) | 1.0801 (1) | 1.0795 (8) | 1.0796 (4) | 1.0799 (4) | 1.0802",
+   "xml_row_cells": [
+    "R C3–H (Å)",
+    "1.0801 (1)",
+    "1.0795 (8)",
+    "1.0796 (4)",
+    "1.0799 (4)",
+    "1.0802"
+   ],
+   "si_S34_line_no": 1582,
+   "si_S34_line": "    RC3–H (Å)         1.0801 (1)       1.0801 (1)      1.0801 (3)         1.0795 (8)             1.0796 (4)            1.0799 (4)              1.0802",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R4",
+    "Rfinal": 1.0801153699,
+    "stat_unc_1sigma": 5.98115e-05,
+    "line_no": 842,
+    "line": "                R4      1.0801153699   0.0000598115"
+   }
+  },
+  "C4-H": {
+   "param": "R C4–H (Å)",
+   "module_key": "C4-H",
+   "value_text": "1.0806 (2)",
+   "value": 1.0806,
+   "decimals": 4,
+   "unc_last_digits": 2,
+   "unc": 0.0002,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C4–H (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 99,
+   "fulltext_txt_line": "R C4–H (Å) | 1.0806 (2) | 1.0803 (8) | 1.0802 (4) | 1.0806 (4) | 1.0808",
+   "xml_row_cells": [
+    "R C4–H (Å)",
+    "1.0806 (2)",
+    "1.0803 (8)",
+    "1.0802 (4)",
+    "1.0806 (4)",
+    "1.0808"
+   ],
+   "si_S34_line_no": 1583,
+   "si_S34_line": "    RC4–H (Å)         1.0806 (2)       1.0806 (1)      1.0807 (2)         1.0803 (8)             1.0802 (4)            1.0806 (4)              1.0808",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R1",
+    "Rfinal": 1.0806149244,
+    "stat_unc_1sigma": 7.8614e-05,
+    "line_no": 837,
+    "line": "                R1      1.0806149244   0.0000786140"
+   }
+  },
+  "N-C2": {
+   "param": "R N–C2 (Å)",
+   "module_key": "N-C2",
+   "value_text": "1.3355 (2)",
+   "value": 1.3355,
+   "decimals": 4,
+   "unc_last_digits": 2,
+   "unc": 0.0002,
+   "sigma_level": "2sigma",
+   "footnotes": [
+    "c"
+   ],
+   "kind": "dependent (footnote c: alternate z-matrix)",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R N–C2 (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 100,
+   "fulltext_txt_line": "R N–C2 (Å) | 1.3355 (2) | 1.3362 (10) | 1.3358 (10) | 1.3356 (10) | 1.3360",
+   "xml_row_cells": [
+    "R N–C2 (Å)",
+    "1.3355 (2)",
+    "1.3362 (10)",
+    "1.3358 (10)",
+    "1.3356 (10)",
+    "1.3360"
+   ],
+   "xrefit": {
+    "file": "pyridine_reSE_alt-ZMAT.out",
+    "variable": "R2",
+    "Rfinal": 1.3355153148,
+    "stat_unc_1sigma": 9.5085e-05,
+    "line_no": 841,
+    "line": "                R2      1.3355153148   0.0000950850"
+   }
+  },
+  "C2-C3": {
+   "param": "R C2–C3 (Å)",
+   "module_key": "C2-C3",
+   "value_text": "1.3905 (2)",
+   "value": 1.3905,
+   "decimals": 4,
+   "unc_last_digits": 2,
+   "unc": 0.0002,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C2–C3 (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 101,
+   "fulltext_txt_line": "R C2–C3 (Å) | 1.3905 (2) | 1.3902 (8) | 1.3907 (4) | 1.3907 (4) | 1.3906",
+   "xml_row_cells": [
+    "R C2–C3 (Å)",
+    "1.3905 (2)",
+    "1.3902 (8)",
+    "1.3907 (4)",
+    "1.3907 (4)",
+    "1.3906"
+   ],
+   "si_S34_line_no": 1584,
+   "si_S34_line": "    RC2–C3 (Å)        1.3905 (2)       1.3905 (2)      1.3906 (3)         1.3902 (8)             1.3907 (4)            1.3907 (4)              1.3906",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R3",
+    "Rfinal": 1.3905499699,
+    "stat_unc_1sigma": 9.83252e-05,
+    "line_no": 840,
+    "line": "                R3      1.3905499699   0.0000983252"
+   }
+  },
+  "C3-C4": {
+   "param": "R C3–C4 (Å)",
+   "module_key": "C3-C4",
+   "value_text": "1.3883 (2)",
+   "value": 1.3883,
+   "decimals": 4,
+   "unc_last_digits": 2,
+   "unc": 0.0002,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C3–C4 (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 102,
+   "fulltext_txt_line": "R C3–C4 (Å) | 1.3883 (2) | 1.3890 (8) | 1.3888 (4) | 1.3885 (4) | 1.3886",
+   "xml_row_cells": [
+    "R C3–C4 (Å)",
+    "1.3883 (2)",
+    "1.3890 (8)",
+    "1.3888 (4)",
+    "1.3885 (4)",
+    "1.3886"
+   ],
+   "si_S34_line_no": 1585,
+   "si_S34_line": "    RC3–C4 (Å)        1.3883 (2)       1.3883 (1)      1.3883 (3)         1.3890 (8)             1.3888 (4)            1.3885 (4)              1.3886",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R2",
+    "Rfinal": 1.3882929597,
+    "stat_unc_1sigma": 8.43699e-05,
+    "line_no": 838,
+    "line": "                R2      1.3882929597   0.0000843699"
+   }
+  },
+  "C4...N": {
+   "param": "R C4–N (Å)",
+   "module_key": "C4...N",
+   "value_text": "2.7980 (2)",
+   "value": 2.798,
+   "decimals": 4,
+   "unc_last_digits": 2,
+   "unc": 0.0002,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'R C4–N (Å)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 103,
+   "fulltext_txt_line": "R C4–N (Å) | 2.7980 (2) |  |  |  | 2.7989",
+   "xml_row_cells": [
+    "R C4–N (Å)",
+    "2.7980 (2)",
+    "",
+    "",
+    "",
+    "2.7989"
+   ],
+   "si_S34_line_no": 1586,
+   "si_S34_line": "    RC4–N (Å)         2.7980 (2)       2.7980 (2)      2.7979 (3)                                                                              2.7988",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "R6",
+    "Rfinal": 2.7979727724,
+    "stat_unc_1sigma": 8.68127e-05,
+    "line_no": 846,
+    "line": "                R6      2.7979727724   0.0000868127"
+   }
+  },
+  "C6-N-C2": {
+   "param": "θC6–N–C2 (°)",
+   "module_key": "C6-N-C2",
+   "value_text": "116.973 (20)",
+   "value": 116.973,
+   "decimals": 3,
+   "unc_last_digits": 20,
+   "unc": 0.02,
+   "sigma_level": "2sigma",
+   "footnotes": [
+    "c"
+   ],
+   "kind": "dependent (footnote c: alternate z-matrix)",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θC6–N–C2 (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 104,
+   "fulltext_txt_line": "θC6–N–C2 (°) | 116.973 (20) | 116.90 (8) | 116.93 (4) | 116.95 (4) | 116.929",
+   "xml_row_cells": [
+    "θC6–N–C2 (°)",
+    "116.973 (20)",
+    "116.90 (8)",
+    "116.93 (4)",
+    "116.95 (4)",
+    "116.929"
+   ],
+   "xrefit": {
+    "file": "pyridine_reSE_alt-ZMAT.out",
+    "variable": "A1 (half the angle: C2-N...C4)",
+    "Rfinal": 58.4865773524,
+    "stat_unc_1sigma": 0.0048790649,
+    "line_no": 842,
+    "line": "                A1     58.4865773524   0.0048790649"
+   }
+  },
+  "N-C2-C3": {
+   "param": "θN–C2–C3 (°)",
+   "module_key": "N-C2-C3",
+   "value_text": "123.748 (15)",
+   "value": 123.748,
+   "decimals": 3,
+   "unc_last_digits": 15,
+   "unc": 0.015,
+   "sigma_level": "2sigma",
+   "footnotes": [
+    "c"
+   ],
+   "kind": "dependent (footnote c: alternate z-matrix)",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θN–C2–C3 (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 105,
+   "fulltext_txt_line": "θN–C2–C3 (°) | 123.748 (15) | 123.80 (8) | 123.79 (6) | 123.77 (6) | 123.773",
+   "xml_row_cells": [
+    "θN–C2–C3 (°)",
+    "123.748 (15)",
+    "123.80 (8)",
+    "123.79 (6)",
+    "123.77 (6)",
+    "123.773"
+   ],
+   "xrefit": {
+    "file": "pyridine_reSE_alt-ZMAT.out",
+    "variable": "A2",
+    "Rfinal": 123.747636936,
+    "stat_unc_1sigma": 0.0072742907,
+    "line_no": 844,
+    "line": "                A2    123.7476369360   0.0072742907"
+   }
+  },
+  "C2-C3-C4": {
+   "param": "θC2–C3–C4 (°)",
+   "module_key": "C2-C3-C4",
+   "value_text": "118.544 (14)",
+   "value": 118.544,
+   "decimals": 3,
+   "unc_last_digits": 14,
+   "unc": 0.014,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θC2–C3–C4 (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 106,
+   "fulltext_txt_line": "θC2–C3–C4 (°) | 118.544 (14) | 118.54 (8) | 118.53 (2) | 118.54 (2) | 118.544",
+   "xml_row_cells": [
+    "θC2–C3–C4 (°)",
+    "118.544 (14)",
+    "118.54 (8)",
+    "118.53 (2)",
+    "118.54 (2)",
+    "118.544"
+   ],
+   "si_S34_line_no": 1588,
+   "si_S34_line": "    θC2–C3–C4 (°)   118.544 (14)     118.542 (12)     118.537 (24)      118.54 (8)            118.53 (2)             118.54 (2)              118.544",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "A2",
+    "Rfinal": 118.5438210767,
+    "stat_unc_1sigma": 0.0068310223,
+    "line_no": 841,
+    "line": "                A2    118.5438210767   0.0068310223"
+   }
+  },
+  "C3-C2-H": {
+   "param": "θC3–C2–H (°)",
+   "module_key": "C3-C2-H",
+   "value_text": "120.316 (16)",
+   "value": 120.316,
+   "decimals": 3,
+   "unc_last_digits": 16,
+   "unc": 0.016,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θC3–C2–H (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 107,
+   "fulltext_txt_line": "θC3–C2–H (°) | 120.316 (16) | 120.30 (12) | 120.25 (4) | 120.24 (4) | 120.301",
+   "xml_row_cells": [
+    "θC3–C2–H (°)",
+    "120.316 (16)",
+    "120.30 (12)",
+    "120.25 (4)",
+    "120.24 (4)",
+    "120.301"
+   ],
+   "si_S34_line_no": 1589,
+   "si_S34_line": "    θC3–C2–H (°)    120.316 (16)     120.316 (14)     120.322 (38)      120.30 (12)           120.25 (4)             120.24 (4)              120.301",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "A4",
+    "Rfinal": 120.3162033526,
+    "stat_unc_1sigma": 0.0081448889,
+    "line_no": 845,
+    "line": "                A4    120.3162033526   0.0081448889"
+   }
+  },
+  "C4-C3-H": {
+   "param": "θC4–C3–H (°)",
+   "module_key": "C4-C3-H",
+   "value_text": "121.332 (15)",
+   "value": 121.332,
+   "decimals": 3,
+   "unc_last_digits": 15,
+   "unc": 0.015,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θC4–C3–H (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 108,
+   "fulltext_txt_line": "θC4–C3–H (°) | 121.332 (15) | 121.34 (10) | 121.37 (4) | 121.37 (4) | 121.317",
+   "xml_row_cells": [
+    "θC4–C3–H (°)",
+    "121.332 (15)",
+    "121.34 (10)",
+    "121.37 (4)",
+    "121.37 (4)",
+    "121.317"
+   ],
+   "si_S34_line_no": 1590,
+   "si_S34_line": "    θC4–C3–H (°)    121.332 (15)     121.332 (12)     121.311 (35)      121.34 (10)           121.37 (4) b           121.37 (4) b            121.317",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "A3",
+    "Rfinal": 121.3321176589,
+    "stat_unc_1sigma": 0.0072595533,
+    "line_no": 843,
+    "line": "                A3    121.3321176589   0.0072595533"
+   }
+  },
+  "C3-C4-H": {
+   "param": "θC3–C4–H (°)",
+   "module_key": "C3-C4-H",
+   "value_text": "120.778 (8)",
+   "value": 120.778,
+   "decimals": 3,
+   "unc_last_digits": 8,
+   "unc": 0.008,
+   "sigma_level": "2sigma",
+   "footnotes": [],
+   "kind": "independent",
+   "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, main-text Table 4, row 'θC3–C4–H (°)', column 'r_e^SE this work' (footnote a: 32 isotopologues)",
+   "fulltext_txt_line_no": 109,
+   "fulltext_txt_line": "θC3–C4–H (°) | 120.778 (8) | 120.71 (4) | 120.78 (2) | 120.78 (2) | 120.782",
+   "xml_row_cells": [
+    "θC3–C4–H (°)",
+    "120.778 (8)",
+    "120.71 (4)",
+    "120.78 (2)",
+    "120.78 (2)",
+    "120.782"
+   ],
+   "si_S34_line_no": 1591,
+   "si_S34_line": "    θC3–C4–H (°)    120.778 (8)      120.779 (7)      120.774 (13)      120.71 (4)            120.78 (2)             120.78 (2)              120.782",
+   "xrefit": {
+    "file": "pyridine_reSE.out",
+    "variable": "A1",
+    "Rfinal": 120.7780352481,
+    "stat_unc_1sigma": 0.0042449398,
+    "line_no": 839,
+    "line": "                A1    120.7780352481   0.0042449398"
+   }
+  }
+ },
+ "si_tables_S_reduction": [
+  {
+   "label": "C5H5N",
+   "table": "Table S1",
+   "title_line_no": 388,
+   "title_line": "Table S1. Experimental and computed spectroscopic constants for the normal isotopologue of pyridine",
+   "label_as_printed": "the normal isotopologue of pyridine",
+   "subs": {},
+   "n_lines_printed": 6680,
+   "constants": {
+    "A0": {
+     "value_text": "6039.248 578 (36)",
+     "value": 6039.248578,
+     "decimals": 6,
+     "unc_last_digits": 36,
+     "unc": 3.6e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S1, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 391,
+     "source_line_layout": "    A0 (MHz)      6039.248 578 (36)          6020             A0 (MHz)         6039.247 540 (36)       6020",
+     "raw_line_no": 431,
+     "source_line_raw": "A0 (MHz) 6039.248 578 (36) 6020 A0 (MHz) 6039.247 540 (36) 6020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "6039.247 540 (36)"
+    },
+    "B0": {
+     "value_text": "5804.909 820 (32)",
+     "value": 5804.90982,
+     "decimals": 6,
+     "unc_last_digits": 32,
+     "unc": 3.2e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S1, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 392,
+     "source_line_layout": "    B0 (MHz)      5804.909 820 (32)          5770             B0 (MHz)         5804.911 212 (32)       5770",
+     "raw_line_no": 432,
+     "source_line_raw": "B0 (MHz) 5804.909 820 (32) 5770 B0 (MHz) 5804.911 212 (32) 5770",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5804.911 212 (32)"
+    },
+    "C0": {
+     "value_text": "2959.210 936 (26)",
+     "value": 2959.210936,
+     "decimals": 6,
+     "unc_last_digits": 26,
+     "unc": 2.6e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S1, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 393,
+     "source_line_layout": "    C0 (MHz)      2959.210 936 (26)          2945             C0 (MHz)         2959.210 366 (26)       2945",
+     "raw_line_no": 433,
+     "source_line_raw": "C0 (MHz) 2959.210 936 (26) 2945 C0 (MHz) 2959.210 366 (26) 2945",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2959.210 366 (26)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 1,
+    "tag": "ISO001",
+    "B0pp_line_no": 77,
+    "B0pp_line": "6039.249049 5804.9105017 2959.212908    ISO001",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "47.39474757          41.16861621          22.98890395     ISO001",
+    "el_line": "-0.25980 -0.31571 0.07441   ISO001",
+    "isotopomer_line": "1 12 12 12 12 12 1 1 1 1 14  ISO001",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 1 1 1    ISO001"
+   }
+  },
+  {
+   "label": "[15N]",
+   "table": "Table S2",
+   "title_line_no": 424,
+   "title_line": "Table S2. Experimental and computed spectroscopic constants for [15N]-pyridine",
+   "label_as_printed": "[15N]-pyridine",
+   "subs": {
+    "0 (N1)": 15.00010889888
+   },
+   "n_lines_printed": 3770,
+   "constants": {
+    "A0": {
+     "value_text": "6039.421 929 (41)",
+     "value": 6039.421929,
+     "decimals": 6,
+     "unc_last_digits": 41,
+     "unc": 4.1e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S2, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 427,
+     "source_line_layout": "    A0 (MHz)      6039.421 929 (41)          6020             A0 (MHz)         6039.420 960 (41)       6020",
+     "raw_line_no": 471,
+     "source_line_raw": "A0 (MHz) 6039.421 929 (41) 6020 A0 (MHz) 6039.420 960 (41) 6020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "6039.420 960 (41)"
+    },
+    "B0": {
+     "value_text": "5680.386 824 (38)",
+     "value": 5680.386824,
+     "decimals": 6,
+     "unc_last_digits": 38,
+     "unc": 3.7999999999999995e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S2, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 428,
+     "source_line_layout": "    B0 (MHz)      5680.386 824 (38)          5646             B0 (MHz)         5680.388 202 (38)       5646",
+     "raw_line_no": 472,
+     "source_line_raw": "B0 (MHz) 5680.386 824 (38) 5646 B0 (MHz) 5680.388 202 (38) 5646",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5680.388 202 (38)"
+    },
+    "C0": {
+     "value_text": "2926.537 620 (41)",
+     "value": 2926.53762,
+     "decimals": 6,
+     "unc_last_digits": 41,
+     "unc": 4.1e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S2, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 429,
+     "source_line_layout": "    C0 (MHz)      2926.537 620 (41)          2913             C0 (MHz)         2926.537 021 (41)       2913",
+     "raw_line_no": 473,
+     "source_line_raw": "C0 (MHz) 2926.537 620 (41) 2913 C0 (MHz) 2926.537 021 (41) 2913",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2926.537 021 (41)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 2,
+    "tag": "ISO002",
+    "B0pp_line_no": 79,
+    "B0pp_line": "6039.4224304 5680.3874671 2926.5395130  ISO002",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "47.22698054          39.95821198          22.59575556     ISO002",
+    "el_line": "-0.25980 -0.30169 0.07291   ISO002",
+    "isotopomer_line": "1 12 12 12 12 12 1 1 1 1 15  ISO002",
+    "alt_zmat_isotopomer_line": "15 12 12 12 12 12 1 1 1 1 1    ISO002"
+   }
+  },
+  {
+   "label": "[2-13C]",
+   "table": "Table S3",
+   "title_line_no": 460,
+   "title_line": "Table S3. Experimental and computed spectroscopic constants for [2-13C]-pyridine",
+   "label_as_printed": "[2-13C]-pyridine",
+   "subs": {
+    "1 (C2)": 13.00335483507
+   },
+   "n_lines_printed": 1589,
+   "constants": {
+    "A0": {
+     "value_text": "5963.118 13 (17)",
+     "value": 5963.11813,
+     "decimals": 5,
+     "unc_last_digits": 17,
+     "unc": 0.00017,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S3, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 463,
+     "source_line_layout": "    A0 (MHz)      5963.118 13 (17)           5943             A0 (MHz)         5963.117 12 (17)        5943",
+     "raw_line_no": 512,
+     "source_line_raw": "A0 (MHz) 5963.118 13 (17) 5943 A0 (MHz) 5963.117 12 (17) 5943",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5963.117 12 (17)"
+    },
+    "B0": {
+     "value_text": "5758.945 29 (12)",
+     "value": 5758.94529,
+     "decimals": 5,
+     "unc_last_digits": 12,
+     "unc": 0.00012000000000000002,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S3, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 464,
+     "source_line_layout": "    B0 (MHz)      5758.945 29 (12)           5726             B0 (MHz)         5758.946 63 (12)        5726",
+     "raw_line_no": 513,
+     "source_line_raw": "B0 (MHz) 5758.945 29 (12) 5726 B0 (MHz) 5758.946 63 (12) 5726",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5758.946 63 (12)"
+    },
+    "C0": {
+     "value_text": "2928.960 765 (72)",
+     "value": 2928.960765,
+     "decimals": 6,
+     "unc_last_digits": 72,
+     "unc": 7.2e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S3, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 465,
+     "source_line_layout": "    C0 (MHz)      2928.960 765 (72)          2915             C0 (MHz)         2928.960 175 (71)       2915",
+     "raw_line_no": 514,
+     "source_line_raw": "C0 (MHz) 2928.960 765 (72) 2915 C0 (MHz) 2928.960 175 (71) 2915",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2928.960 175 (71)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 3,
+    "tag": "ISO003",
+    "B0pp_line_no": 81,
+    "B0pp_line": "5963.11852 5758.94605 2928.9628257      ISO003",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "46.22510769          40.90265905          22.63568834     ISO003",
+    "el_line": "-0.25829 -0.30583 0.07297   ISO003",
+    "isotopomer_line": "1 12 12 12 13 12 1 1 1 1 14  ISO003",
+    "alt_zmat_isotopomer_line": "14 12 13 12 12 12 1 1 1 1 1    ISO003"
+   }
+  },
+  {
+   "label": "[3-13C]",
+   "table": "Table S4",
+   "title_line_no": 496,
+   "title_line": "Table S4. Experimental and computed spectroscopic constants for [3-13C]-pyridine",
+   "label_as_printed": "[3-13C]-pyridine",
+   "subs": {
+    "2 (C3)": 13.00335483507
+   },
+   "n_lines_printed": 1569,
+   "constants": {
+    "A0": {
+     "value_text": "5956.582 38 (17)",
+     "value": 5956.58238,
+     "decimals": 5,
+     "unc_last_digits": 17,
+     "unc": 0.00017,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S4, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 499,
+     "source_line_layout": "    A0 (MHz)      5956.582 38 (17)           5936             A0 (MHz)         5956.581 34 (17)        5936",
+     "raw_line_no": 553,
+     "source_line_raw": "A0 (MHz) 5956.582 38 (17) 5936 A0 (MHz) 5956.581 34 (17) 5936",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5956.581 34 (17)"
+    },
+    "B0": {
+     "value_text": "5756.031 72 (11)",
+     "value": 5756.03172,
+     "decimals": 5,
+     "unc_last_digits": 11,
+     "unc": 0.00011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S4, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 500,
+     "source_line_layout": "    B0 (MHz)      5756.031 72 (11)           5723             B0 (MHz)         5756.033 14 (10)        5723",
+     "raw_line_no": 554,
+     "source_line_raw": "B0 (MHz) 5756.031 72 (11) 5723 B0 (MHz) 5756.033 14 (10) 5723",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5756.033 14 (10)"
+    },
+    "C0": {
+     "value_text": "2926.629 383 (70)",
+     "value": 2926.629383,
+     "decimals": 6,
+     "unc_last_digits": 70,
+     "unc": 7e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S4, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 501,
+     "source_line_layout": "    C0 (MHz)      2926.629 383 (70)          2913             C0 (MHz)         2926.628 805 (68)       2913",
+     "raw_line_no": 555,
+     "source_line_raw": "C0 (MHz) 2926.629 383 (70) 2913 C0 (MHz) 2926.628 805 (68) 2913",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2926.628 805 (68)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 4,
+    "tag": "ISO004",
+    "B0pp_line_no": 83,
+    "B0pp_line": "5956.58274 5756.032529 2926.6314669     ISO004",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "46.19275936          40.91971354          22.63200498     ISO004",
+    "el_line": "-0.25838 -0.30546 0.07270   ISO004",
+    "isotopomer_line": "1 12 13 12 12 12 1 1 1 1 14  ISO004",
+    "alt_zmat_isotopomer_line": "14 12 12 12 13 12 1 1 1 1 1    ISO004"
+   }
+  },
+  {
+   "label": "[4-13C]",
+   "table": "Table S5",
+   "title_line_no": 532,
+   "title_line": "Table S5. Experimental and computed spectroscopic constants for [4-13C]-pyridine",
+   "label_as_printed": "[4-13C]-pyridine",
+   "subs": {
+    "3 (C4)": 13.00335483507
+   },
+   "n_lines_printed": 1214,
+   "constants": {
+    "A0": {
+     "value_text": "6039.477 20 (29)",
+     "value": 6039.4772,
+     "decimals": 5,
+     "unc_last_digits": 29,
+     "unc": 0.00029,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S5, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 535,
+     "source_line_layout": "    A0 (MHz)      6039.477 20 (29)           6020             A0 (MHz)         6039.476 21 (29)        6020",
+     "raw_line_no": 594,
+     "source_line_raw": "A0 (MHz) 6039.477 20 (29) 6020 A0 (MHz) 6039.476 21 (29) 6020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "6039.476 21 (29)"
+    },
+    "B0": {
+     "value_text": "5676.042 72 (22)",
+     "value": 5676.04272,
+     "decimals": 5,
+     "unc_last_digits": 22,
+     "unc": 0.00022,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S5, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 536,
+     "source_line_layout": "    B0 (MHz)      5676.042 72 (22)           5642             B0 (MHz)         5676.044 19 (21)        5642",
+     "raw_line_no": 595,
+     "source_line_raw": "B0 (MHz) 5676.042 72 (22) 5642 B0 (MHz) 5676.044 19 (21) 5642",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5676.044 19 (21)"
+    },
+    "C0": {
+     "value_text": "2925.395 796 (83)",
+     "value": 2925.395796,
+     "decimals": 6,
+     "unc_last_digits": 83,
+     "unc": 8.3e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S5, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 537,
+     "source_line_layout": "    C0 (MHz)      2925.395 796 (83)          2912             C0 (MHz)         2925.395 226 (80)       2912",
+     "raw_line_no": 596,
+     "source_line_raw": "C0 (MHz) 2925.395 796 (83) 2912 C0 (MHz) 2925.395 226 (80) 2912",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2925.395 226 (80)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 5,
+    "tag": "ISO005",
+    "B0pp_line_no": 85,
+    "B0pp_line": "6039.477689 5676.043408 2925.397702     ISO005",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "47.17217089          40.00338850          22.59487974     ISO005",
+    "el_line": "-0.25980 -0.30239 0.07256   ISO005",
+    "isotopomer_line": "1 13 12 12 12 12 1 1 1 1 14  ISO005",
+    "alt_zmat_isotopomer_line": "14 13 12 12 12 12 1 1 1 1 1    ISO005"
+   }
+  },
+  {
+   "label": "[2-13C, 15N]",
+   "table": "Table S6",
+   "title_line_no": 568,
+   "title_line": "Table S6. Experimental and computed spectroscopic constants for [2-13C, 15N]-pyridine",
+   "label_as_printed": "[2-13C, 15N]-pyridine",
+   "subs": {
+    "0 (N1)": 15.00010889888,
+    "1 (C2)": 13.00335483507
+   },
+   "n_lines_printed": 940,
+   "constants": {
+    "A0": {
+     "value_text": "5956.702 52 (14)",
+     "value": 5956.70252,
+     "decimals": 5,
+     "unc_last_digits": 14,
+     "unc": 0.00014000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S6, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 571,
+     "source_line_layout": "    A0 (MHz)      5956.702 52 (14)          5937             A0 (MHz)         5956.701 44 (16)         5937",
+     "raw_line_no": 633,
+     "source_line_raw": "A0 (MHz) 5956.702 52 (14) 5937 A0 (MHz) 5956.701 44 (16) 5937",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5956.701 44 (16)"
+    },
+    "B0": {
+     "value_text": "5643.743 04 (11)",
+     "value": 5643.74304,
+     "decimals": 5,
+     "unc_last_digits": 11,
+     "unc": 0.00011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S6, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 572,
+     "source_line_layout": "    B0 (MHz)      5643.743 04 (11)          5610             B0 (MHz)         5643.744 42 (12)         5610",
+     "raw_line_no": 634,
+     "source_line_raw": "B0 (MHz) 5643.743 04 (11) 5610 B0 (MHz) 5643.744 42 (12) 5610",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5643.744 42 (12)"
+    },
+    "C0": {
+     "value_text": "2897.339 457 (58)",
+     "value": 2897.339457,
+     "decimals": 6,
+     "unc_last_digits": 58,
+     "unc": 5.8e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S6, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 573,
+     "source_line_layout": "    C0 (MHz)      2897.339 457 (58)         2884             C0 (MHz)         2897.338 80 (12)         2884",
+     "raw_line_no": 635,
+     "source_line_raw": "C0 (MHz) 2897.339 457 (58) 2884 C0 (MHz) 2897.338 80 (12) 2884",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2897.338 80 (12)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 26,
+    "tag": "ISO040",
+    "B0pp_line_no": 127,
+    "B0pp_line": "5956.702907 5643.743740 2897.341356     ISO040",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "46.17438472          39.59870358          22.25276235     ISO040",
+    "el_line": "-0.25468 -0.29580 0.07153   ISO040",
+    "isotopomer_line": "1 12 12 12 13 12 1 1 1 1 15  ISO026",
+    "alt_zmat_isotopomer_line": "15 12 13 12 12 12 1 1 1 1 1    ISO026"
+   }
+  },
+  {
+   "label": "[3-13C, 15N]",
+   "table": "Table S7",
+   "title_line_no": 604,
+   "title_line": "Table S7. Experimental and computed spectroscopic constants for [3-13C, 15N]-pyridine",
+   "label_as_printed": "[3-13C, 15N]-pyridine",
+   "subs": {
+    "0 (N1)": 15.00010889888,
+    "2 (C3)": 13.00335483507
+   },
+   "n_lines_printed": 962,
+   "constants": {
+    "A0": {
+     "value_text": "5950.002 78 (14)",
+     "value": 5950.00278,
+     "decimals": 5,
+     "unc_last_digits": 14,
+     "unc": 0.00014000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S7, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 607,
+     "source_line_layout": "    A0 (MHz)      5950.002 78 (14)          5930             A0 (MHz)         5950.001 73 (14)         5930",
+     "raw_line_no": 670,
+     "source_line_raw": "A0 (MHz) 5950.002 78 (14) 5930 A0 (MHz) 5950.001 73 (14) 5930",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5950.001 73 (14)"
+    },
+    "B0": {
+     "value_text": "5638.075 65 (11)",
+     "value": 5638.07565,
+     "decimals": 5,
+     "unc_last_digits": 11,
+     "unc": 0.00011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S7, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 608,
+     "source_line_layout": "    B0 (MHz)      5638.075 65 (11)          5605             B0 (MHz)         5638.077 07 (11)         5605",
+     "raw_line_no": 671,
+     "source_line_raw": "B0 (MHz) 5638.075 65 (11) 5605 B0 (MHz) 5638.077 07 (11) 5605",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5638.077 07 (11)"
+    },
+    "C0": {
+     "value_text": "2894.259 547 (56)",
+     "value": 2894.259547,
+     "decimals": 6,
+     "unc_last_digits": 56,
+     "unc": 5.6e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S7, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 609,
+     "source_line_layout": "    C0 (MHz)      2894.259 547 (56)         2881             C0 (MHz)         2894.258 939 (56)        2881",
+     "raw_line_no": 672,
+     "source_line_raw": "C0 (MHz) 2894.259 547 (56) 2881 C0 (MHz) 2894.258 939 (56) 2881",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2894.258 939 (56)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 25,
+    "tag": "ISO039",
+    "B0pp_line_no": 125,
+    "B0pp_line": "5950.003176 5638.0763783 2894.261478    ISO039",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "46.16093414          39.58488650          22.24518002     ISO039",
+    "el_line": "-0.25444 -0.29543 0.07123   ISO039",
+    "isotopomer_line": "1 12 13 12 12 12 1 1 1 1 15  ISO025",
+    "alt_zmat_isotopomer_line": "15 12 12 12 13 12 1 1 1 1 1    ISO025"
+   }
+  },
+  {
+   "label": "[4-13C, 15N]",
+   "table": "Table S8",
+   "title_line_no": 639,
+   "title_line": "Table S8. Experimental and computed spectroscopic constants for [4-13C, 15N]-pyridine",
+   "label_as_printed": "[4-13C, 15N]-pyridine",
+   "subs": {
+    "0 (N1)": 15.00010889888,
+    "3 (C4)": 13.00335483507
+   },
+   "n_lines_printed": 665,
+   "constants": {
+    "A0": {
+     "value_text": "6039.650 45 (41)",
+     "value": 6039.65045,
+     "decimals": 5,
+     "unc_last_digits": 41,
+     "unc": 0.00041000000000000005,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S8, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 642,
+     "source_line_layout": "    A0 (MHz)      6039.650 45 (41)           6020             A0 (MHz)         6039.649 49 (41)        6020",
+     "raw_line_no": 709,
+     "source_line_raw": "A0 (MHz) 6039.650 45 (41) 6020 A0 (MHz) 6039.649 49 (41) 6020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "6039.649 49 (41)"
+    },
+    "B0": {
+     "value_text": "5553.927 52 (29)",
+     "value": 5553.92752,
+     "decimals": 5,
+     "unc_last_digits": 29,
+     "unc": 0.00029,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S8, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 643,
+     "source_line_layout": "    B0 (MHz)      5553.927 52 (29)           5520             B0 (MHz)         5553.928 89 (29)        5520",
+     "raw_line_no": 710,
+     "source_line_raw": "B0 (MHz) 5553.927 52 (29) 5520 B0 (MHz) 5553.928 89 (29) 5520",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5553.928 89 (29)"
+    },
+    "C0": {
+     "value_text": "2892.646 934 (65)",
+     "value": 2892.646934,
+     "decimals": 6,
+     "unc_last_digits": 65,
+     "unc": 6.5e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S8, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 644,
+     "source_line_layout": "    C0 (MHz)      2892.646 934 (65)          2879             C0 (MHz)         2892.646 293 (65)       2879",
+     "raw_line_no": 711,
+     "source_line_raw": "C0 (MHz) 2892.646 934 (65) 2879 C0 (MHz) 2892.646 293 (65) 2879",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2892.646 293 (65)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 24,
+    "tag": "ISO038",
+    "B0pp_line_no": 123,
+    "B0pp_line": "6039.650947 5553.928130 2892.648746     ISO038",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "47.00492581          38.83072025          22.20541489     ISO038",
+    "el_line": "-0.25980 -0.28892 0.07108   ISO038",
+    "isotopomer_line": "1 13 12 12 12 12 1 1 1 1 15  ISO024",
+    "alt_zmat_isotopomer_line": "15 13 12 12 12 12 1 1 1 1 1    ISO024"
+   }
+  },
+  {
+   "label": "[2-2H]",
+   "table": "Table S9",
+   "title_line_no": 675,
+   "title_line": "Table S9. Experimental and computed spectroscopic constants for [2-2H]-pyridine",
+   "label_as_printed": "[2-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812
+   },
+   "n_lines_printed": 998,
+   "constants": {
+    "A0": {
+     "value_text": "5900.879 02 (16)",
+     "value": 5900.87902,
+     "decimals": 5,
+     "unc_last_digits": 16,
+     "unc": 0.00016,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S9, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 678,
+     "source_line_layout": "    A0 (MHz)      5900.879 02 (16)           5875.1           A0 (MHz)         5900.878 036 (93)       5875.1",
+     "raw_line_no": 751,
+     "source_line_raw": "A0 (MHz) 5900.879 02 (16) 5875.1 A0 (MHz) 5900.878 036 (93) 5875.1",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5900.878 036 (93)"
+    },
+    "B0": {
+     "value_text": "5558.517 215 (94)",
+     "value": 5558.517215,
+     "decimals": 6,
+     "unc_last_digits": 94,
+     "unc": 9.4e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S9, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 679,
+     "source_line_layout": "    B0 (MHz)      5558.517 215 (94)          5532.4           B0 (MHz)         5558.518 673 (85)       5532.4",
+     "raw_line_no": 752,
+     "source_line_raw": "B0 (MHz) 5558.517 215 (94) 5532.4 B0 (MHz) 5558.518 673 (85) 5532.4",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5558.518 673 (85)"
+    },
+    "C0": {
+     "value_text": "2861.711 19 (10)",
+     "value": 2861.71119,
+     "decimals": 5,
+     "unc_last_digits": 10,
+     "unc": 0.0001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S9, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 680,
+     "source_line_layout": "    C0 (MHz)      2861.711 19 (10)           2848.5           C0 (MHz)         2861.710 557 (93)       2848.5",
+     "raw_line_no": 753,
+     "source_line_raw": "C0 (MHz) 2861.711 19 (10) 2848.5 C0 (MHz) 2861.710 557 (93) 2848.5",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2861.710 557 (93)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 6,
+    "tag": "ISO006",
+    "B0pp_line_no": 87,
+    "B0pp_line": "5900.87921 5558.518196 2861.713258      ISO006",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "44.43591648          40.42246573          21.97472158     ISO006",
+    "el_line": "-0.27941 -0.26137 0.06972   ISO006",
+    "isotopomer_line": "1 12 12 12 12 12 1 1 2 1 14  ISO006",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 1 1 1 1    ISO006"
+   }
+  },
+  {
+   "label": "[3-2H]",
+   "table": "Table S10",
+   "title_line_no": 711,
+   "title_line": "Table S10. Experimental and computed spectroscopic constants for [3-2H]-pyridine",
+   "label_as_printed": "[3-2H]-pyridine",
+   "subs": {
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 2437,
+   "constants": {
+    "A0": {
+     "value_text": "5889.188 821 (70)",
+     "value": 5889.188821,
+     "decimals": 6,
+     "unc_last_digits": 70,
+     "unc": 7e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S10, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 714,
+     "source_line_layout": "    A0 (MHz)      5889.188 821 (70)          5863             A0 (MHz)         5889.187 708 (70)       5863",
+     "raw_line_no": 792,
+     "source_line_raw": "A0 (MHz) 5889.188 821 (70) 5863 A0 (MHz) 5889.187 708 (70) 5863",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5889.187 708 (70)"
+    },
+    "B0": {
+     "value_text": "5555.047 395 (57)",
+     "value": 5555.047395,
+     "decimals": 6,
+     "unc_last_digits": 57,
+     "unc": 5.6999999999999996e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S10, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 715,
+     "source_line_layout": "    B0 (MHz)      5555.047 395 (57)          5529             B0 (MHz)         5555.048 951 (57)       5529",
+     "raw_line_no": 793,
+     "source_line_raw": "B0 (MHz) 5555.047 395 (57) 5529 B0 (MHz) 5555.048 951 (57) 5529",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5555.048 951 (57)"
+    },
+    "C0": {
+     "value_text": "2858.029 053 (57)",
+     "value": 2858.029053,
+     "decimals": 6,
+     "unc_last_digits": 57,
+     "unc": 5.6999999999999996e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S10, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 716,
+     "source_line_layout": "    C0 (MHz)      2858.029 053 (57)          2845             C0 (MHz)         2858.028 385 (57)       2845",
+     "raw_line_no": 794,
+     "source_line_raw": "C0 (MHz) 2858.029 053 (57) 2845 C0 (MHz) 2858.028 385 (57) 2845",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2858.028 385 (57)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 7,
+    "tag": "ISO007",
+    "B0pp_line_no": 89,
+    "B0pp_line": "5889.1889318 5555.0484417 2858.0311185  ISO007",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "44.07343520          40.20553310          21.84165060     ISO007",
+    "el_line": "-0.28198 -0.25865 0.06928   ISO007",
+    "isotopomer_line": "1 12 12 12 12 12 2 1 1 1 14  ISO007",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 2 1 1    ISO007"
+   }
+  },
+  {
+   "label": "[4-2H]",
+   "table": "Table S11",
+   "title_line_no": 747,
+   "title_line": "Table S11. Experimental and computed spectroscopic constants for [4-2H]-pyridine",
+   "label_as_printed": "[4-2H]-pyridine",
+   "subs": {
+    "8 (H4)": 2.01410177812
+   },
+   "n_lines_printed": 830,
+   "constants": {
+    "A0": {
+     "value_text": "6038.998 56 (20)",
+     "value": 6038.99856,
+     "decimals": 5,
+     "unc_last_digits": 20,
+     "unc": 0.0002,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S11, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 750,
+     "source_line_layout": "    A0 (MHz)      6038.998 56 (20)           6020             A0 (MHz)         6038.997 82 (19)        6020",
+     "raw_line_no": 833,
+     "source_line_raw": "A0 (MHz) 6038.998 56 (20) 6020 A0 (MHz) 6038.997 82 (19) 6020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "6038.997 82 (19)"
+    },
+    "B0": {
+     "value_text": "5420.072 68 (14)",
+     "value": 5420.07268,
+     "decimals": 5,
+     "unc_last_digits": 14,
+     "unc": 0.00014000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S11, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 751,
+     "source_line_layout": "    B0 (MHz)      5420.072 68 (14)           5388             B0 (MHz)         5420.074 00 (14)        5388",
+     "raw_line_no": 834,
+     "source_line_raw": "B0 (MHz) 5420.072 68 (14) 5388 B0 (MHz) 5420.074 00 (14) 5388",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5420.074 00 (14)"
+    },
+    "C0": {
+     "value_text": "2855.823 33 (21)",
+     "value": 2855.82333,
+     "decimals": 5,
+     "unc_last_digits": 21,
+     "unc": 0.00021,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S11, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 752,
+     "source_line_layout": "    C0 (MHz)      2855.823 33 (21)           2843             C0 (MHz)         2855.822 72 (21)        2843",
+     "raw_line_no": 835,
+     "source_line_raw": "C0 (MHz) 2855.823 33 (21) 2843 C0 (MHz) 2855.822 72 (21) 2843",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2855.822 72 (21)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 8,
+    "tag": "ISO008",
+    "B0pp_line_no": 91,
+    "B0pp_line": "6038.999085 5420.073287 2855.825023     ISO008",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "47.60980327          37.27973588          21.80727757     ISO008",
+    "el_line": "-0.25980 -0.27608 0.06903   ISO008",
+    "isotopomer_line": "2 12 12 12 12 12 1 1 1 1 14  ISO008",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 1 1 2    ISO008"
+   }
+  },
+  {
+   "label": "[3-2H, 2-13C]",
+   "table": "Table S12",
+   "title_line_no": 783,
+   "title_line": "Table S12. Experimental and computed spectroscopic constants for [3-2H, 2-13C]-pyridine",
+   "label_as_printed": "[3-2H, 2-13C]-pyridine",
+   "subs": {
+    "1 (C2)": 13.00335483507,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 84,
+   "constants": {
+    "A0": {
+     "value_text": "5778.40 (14)",
+     "value": 5778.4,
+     "decimals": 2,
+     "unc_last_digits": 14,
+     "unc": 0.14,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S12, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 786,
+     "source_line_layout": "    A0 (MHz)      5778.40 (14)              5752             A0 (MHz)         5778.39 (14)             5752",
+     "raw_line_no": 872,
+     "source_line_raw": "A0 (MHz) 5778.40 (14) 5752 A0 (MHz) 5778.39 (14) 5752",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5778.39 (14)"
+    },
+    "B0": {
+     "value_text": "5550.26 (13)",
+     "value": 5550.26,
+     "decimals": 2,
+     "unc_last_digits": 13,
+     "unc": 0.13,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S12, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 787,
+     "source_line_layout": "    B0 (MHz)      5550.26 (13)              5525             B0 (MHz)         5550.27 (13)             5525",
+     "raw_line_no": 873,
+     "source_line_raw": "B0 (MHz) 5550.26 (13) 5525 B0 (MHz) 5550.27 (13) 5525",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5550.27 (13)"
+    },
+    "C0": {
+     "value_text": "2830.427 22 (62)",
+     "value": 2830.42722,
+     "decimals": 5,
+     "unc_last_digits": 62,
+     "unc": 0.00062,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S12, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 788,
+     "source_line_layout": "    C0 (MHz)      2830.427 22 (62)          2817             C0 (MHz)         2830.426 68 (62)         2817",
+     "raw_line_no": 874,
+     "source_line_raw": "C0 (MHz) 2830.427 22 (62) 2817 C0 (MHz) 2830.426 68 (62) 2817",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2830.426 68 (62)"
+    }
+   },
+   "note": "A0''/B0'' zero-weighted in the authors' fit (only C0'' used); NOT scored",
+   "not_scored": true,
+   "xrefit": {
+    "entry": 9,
+    "tag": "ISO016",
+    "B0pp_line_no": 93,
+    "B0pp_line": "5778.3957 5550.2653 2830.429252         ISO016",
+    "weights_line": "0.0 0.0 1.0",
+    "vib_line": "42.80788785          40.13400217          21.52047635     ISO016",
+    "el_line": "-0.27720 -0.25264 0.06801   ISO016",
+    "isotopomer_line": "1 12 12 12 13 12 2 1 1 1 14  ISO009",
+    "alt_zmat_isotopomer_line": "14 12 13 12 12 12 1 1 2 1 1    ISO009"
+   }
+  },
+  {
+   "label": "[3-2H, 3-13C]",
+   "table": "Table S13",
+   "title_line_no": 818,
+   "title_line": "Table S13. Experimental and computed spectroscopic constants for [3-2H, 3-13C]-pyridine",
+   "label_as_printed": "[3-2H, 3-13C]-pyridine",
+   "subs": {
+    "2 (C3)": 13.00335483507,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 76,
+   "constants": {
+    "A0": {
+     "value_text": "5882.13 (11)",
+     "value": 5882.13,
+     "decimals": 2,
+     "unc_last_digits": 11,
+     "unc": 0.11,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S13, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 821,
+     "source_line_layout": "    A0 (MHz)      5882.13 (11)              5855             A0 (MHz)         5881.932 (92)            5855",
+     "raw_line_no": 909,
+     "source_line_raw": "A0 (MHz) 5882.13 (11) 5855 A0 (MHz) 5881.932 (92) 5855",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5881.932 (92)"
+    },
+    "B0": {
+     "value_text": "5452.449 (95)",
+     "value": 5452.449,
+     "decimals": 3,
+     "unc_last_digits": 95,
+     "unc": 0.095,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S13, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 822,
+     "source_line_layout": "    B0 (MHz)      5452.449 (95)             5428             B0 (MHz)         5452.613 (85)            5428",
+     "raw_line_no": 910,
+     "source_line_raw": "B0 (MHz) 5452.449 (95) 5428 B0 (MHz) 5452.613 (85) 5428",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5452.613 (85)"
+    },
+    "C0": {
+     "value_text": "2828.976 88 (83)",
+     "value": 2828.97688,
+     "decimals": 5,
+     "unc_last_digits": 83,
+     "unc": 0.0008300000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S13, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 823,
+     "source_line_layout": "    C0 (MHz)      2828.976 88 (83)          2816             C0 (MHz)         2828.977 02 (84)         2816",
+     "raw_line_no": 911,
+     "source_line_raw": "C0 (MHz) 2828.976 88 (83) 2816 C0 (MHz) 2828.977 02 (84) 2816",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2828.977 02 (84)"
+    }
+   },
+   "note": "A0''/B0'' zero-weighted in the authors' fit (only C0'' used); NOT scored",
+   "not_scored": true,
+   "xrefit": {
+    "entry": 10,
+    "tag": "ISO017",
+    "B0pp_line_no": 95,
+    "B0pp_line": "5882.03 5452.53 2828.97928              ISO017",
+    "weights_line": "0.0 0.0 1.0",
+    "vib_line": "43.55566252          39.45009130          21.50615997     ISO017",
+    "el_line": "-0.28727 -0.24426 0.06780   ISO017",
+    "isotopomer_line": "1 12 13 12 12 12 2 1 1 1 14  ISO010",
+    "alt_zmat_isotopomer_line": "14 12 12 12 13 12 1 1 2 1 1    ISO010"
+   }
+  },
+  {
+   "label": "[3-2H, 4-13C]",
+   "table": "Table S14",
+   "title_line_no": 853,
+   "title_line": "Table S14. Experimental and computed spectroscopic constants for [3-2H, 4-13C]-pyridine",
+   "label_as_printed": "[3-2H, 4-13C]-pyridine",
+   "subs": {
+    "3 (C4)": 13.00335483507,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 108,
+   "constants": {
+    "A0": {
+     "value_text": "5835.742 (16)",
+     "value": 5835.742,
+     "decimals": 3,
+     "unc_last_digits": 16,
+     "unc": 0.016,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S14, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 856,
+     "source_line_layout": "    A0 (MHz)      5835.742 (16)             5812             A0 (MHz)         5835.739 (16)            5812",
+     "raw_line_no": 946,
+     "source_line_raw": "A0 (MHz) 5835.742 (16) 5812 A0 (MHz) 5835.739 (16) 5812",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5835.739 (16)"
+    },
+    "B0": {
+     "value_text": "5485.943 (17)",
+     "value": 5485.943,
+     "decimals": 3,
+     "unc_last_digits": 17,
+     "unc": 0.017,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S14, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 857,
+     "source_line_layout": "    B0 (MHz)      5485.943 (17)             5458             B0 (MHz)         5485.946 (17)            5458",
+     "raw_line_no": 947,
+     "source_line_raw": "B0 (MHz) 5485.943 (17) 5458 B0 (MHz) 5485.946 (17) 5458",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5485.946 (17)"
+    },
+    "C0": {
+     "value_text": "2827.127 76 (66)",
+     "value": 2827.12776,
+     "decimals": 5,
+     "unc_last_digits": 66,
+     "unc": 0.0006600000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S14, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 858,
+     "source_line_layout": "    C0 (MHz)      2827.127 76 (66)          2814             C0 (MHz)         2827.127 15 (66)         2814",
+     "raw_line_no": 948,
+     "source_line_raw": "C0 (MHz) 2827.127 76 (66) 2814 C0 (MHz) 2827.127 15 (66) 2814",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2827.127 15 (66)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 11,
+    "tag": "ISO018",
+    "B0pp_line_no": 97,
+    "B0pp_line": "5835.7412 5485.9448 2827.129828         ISO018",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "43.91775710          39.04340342          21.48669815     ISO018",
+    "el_line": "-0.26414 -0.26395 0.06764   ISO018",
+    "isotopomer_line": "1 13 12 12 12 12 2 1 1 1 14  ISO011",
+    "alt_zmat_isotopomer_line": "14 13 12 12 12 12 1 1 2 1 1    ISO011"
+   }
+  },
+  {
+   "label": "[3-2H, 5-13C]",
+   "table": "Table S15",
+   "title_line_no": 888,
+   "title_line": "Table S15. Experimental and computed spectroscopic constants for [3-2H, 5-13C]-pyridine",
+   "label_as_printed": "[3-2H, 5-13C]-pyridine",
+   "subs": {
+    "4 (C5)": 13.00335483507,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 91,
+   "constants": {
+    "A0": {
+     "value_text": "5770.615 (53)",
+     "value": 5770.615,
+     "decimals": 3,
+     "unc_last_digits": 53,
+     "unc": 0.053,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S15, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 891,
+     "source_line_layout": "    A0 (MHz)      5770.615 (53)             5743             A0 (MHz)         5770.607 (53)            5743",
+     "raw_line_no": 983,
+     "source_line_raw": "A0 (MHz) 5770.615 (53) 5743 A0 (MHz) 5770.607 (53) 5743",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5770.607 (53)"
+    },
+    "B0": {
+     "value_text": "5543.966 (55)",
+     "value": 5543.966,
+     "decimals": 3,
+     "unc_last_digits": 55,
+     "unc": 0.055,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S15, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 892,
+     "source_line_layout": "    B0 (MHz)      5543.966 (55)             5520             B0 (MHz)         5543.974 (55)            5520",
+     "raw_line_no": 984,
+     "source_line_raw": "B0 (MHz) 5543.966 (55) 5520 B0 (MHz) 5543.974 (55) 5520",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5543.974 (55)"
+    },
+    "C0": {
+     "value_text": "2826.924 86 (63)",
+     "value": 2826.92486,
+     "decimals": 5,
+     "unc_last_digits": 63,
+     "unc": 0.00063,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S15, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 893,
+     "source_line_layout": "    C0 (MHz)      2826.924 86 (63)          2814             C0 (MHz)         2826.924 35 (64)         2814",
+     "raw_line_no": 985,
+     "source_line_raw": "C0 (MHz) 2826.924 86 (63) 2814 C0 (MHz) 2826.924 35 (64) 2814",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2826.924 35 (64)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 12,
+    "tag": "ISO019",
+    "B0pp_line_no": 99,
+    "B0pp_line": "5770.6116 5543.9703 2826.926896         ISO019",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "42.57300703          40.30906690          21.50925727     ISO019",
+    "el_line": "-0.28020 -0.24910 0.06770   ISO019",
+    "isotopomer_line": "1 12 12 13 12 12 2 1 1 1 14  ISO012",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 13 1 1 2 1 1    ISO012"
+   }
+  },
+  {
+   "label": "[3-2H, 6-13C]",
+   "table": "Table S16",
+   "title_line_no": 923,
+   "title_line": "Table S16. Experimental and computed spectroscopic constants for [3-2H, 6-13C]-pyridine",
+   "label_as_printed": "[3-2H, 6-13C]-pyridine",
+   "subs": {
+    "5 (C6)": 13.00335483507,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 98,
+   "constants": {
+    "A0": {
+     "value_text": "5883.190 (32)",
+     "value": 5883.19,
+     "decimals": 3,
+     "unc_last_digits": 32,
+     "unc": 0.032,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S16, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 926,
+     "source_line_layout": "    A0 (MHz)      5883.190 (32)             5855             A0 (MHz)         5883.185 (32)            5855",
+     "raw_line_no": 1020,
+     "source_line_raw": "A0 (MHz) 5883.190 (32) 5855 A0 (MHz) 5883.185 (32) 5855",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5883.185 (32)"
+    },
+    "B0": {
+     "value_text": "5449.683 (27)",
+     "value": 5449.683,
+     "decimals": 3,
+     "unc_last_digits": 27,
+     "unc": 0.027,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S16, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 927,
+     "source_line_layout": "    B0 (MHz)      5449.683 (27)             5426             B0 (MHz)         5449.688 (27)            5426",
+     "raw_line_no": 1021,
+     "source_line_raw": "B0 (MHz) 5449.683 (27) 5426 B0 (MHz) 5449.688 (27) 5426",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5449.688 (27)"
+    },
+    "C0": {
+     "value_text": "2828.485 47 (30)",
+     "value": 2828.48547,
+     "decimals": 5,
+     "unc_last_digits": 30,
+     "unc": 0.00030000000000000003,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S16, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 928,
+     "source_line_layout": "    C0 (MHz)      2828.485 47 (30)          2815             C0 (MHz)         2828.484 87 (30)         2815",
+     "raw_line_no": 1022,
+     "source_line_raw": "C0 (MHz) 2828.485 47 (30) 2815 C0 (MHz) 2828.484 87 (30) 2815",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2828.484 87 (30)"
+    }
+   },
+   "note": "98 lines, all degenerate (main text); full weight in the authors' fit; scored",
+   "not_scored": false,
+   "xrefit": {
+    "entry": 13,
+    "tag": "ISO020",
+    "B0pp_line_no": 101,
+    "B0pp_line": "5883.1882 5449.6857 2828.487466         ISO020",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "43.49117899          39.49882927          21.50360320     ISO020",
+    "el_line": "-0.28731 -0.24359 0.06792   ISO020",
+    "isotopomer_line": "1 12 12 12 12 13 2 1 1 1 14  ISO013",
+    "alt_zmat_isotopomer_line": "14 12 12 13 12 12 1 1 2 1 1    ISO013"
+   }
+  },
+  {
+   "label": "[2,3,4,5,6-2H]",
+   "table": "Table S17",
+   "title_line_no": 958,
+   "title_line": "Table S17. Experimental and Computed Spectroscopic Constants for [2,3,4,5,6-2H]-Pyridine",
+   "label_as_printed": "[2,3,4,5,6-2H]-Pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 3622,
+   "constants": {
+    "A0": {
+     "value_text": "5080.252 536 (75)",
+     "value": 5080.252536,
+     "decimals": 6,
+     "unc_last_digits": 75,
+     "unc": 7.5e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S17, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 961,
+     "source_line_layout": "    A0 (MHz)      5080.252 536 (75)          5052             A0 (MHz)         5080.251 751 (80)       5052",
+     "raw_line_no": 1059,
+     "source_line_raw": "A0 (MHz) 5080.252 536 (75) 5052 A0 (MHz) 5080.251 751 (80) 5052",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5080.251 751 (80)"
+    },
+    "B0": {
+     "value_text": "4979.016 200 (66)",
+     "value": 4979.0162,
+     "decimals": 6,
+     "unc_last_digits": 66,
+     "unc": 6.599999999999999e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S17, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 962,
+     "source_line_layout": "    B0 (MHz)      4979.016 200 (66)          4963             B0 (MHz)         4979.017 174 (70)       4963",
+     "raw_line_no": 1060,
+     "source_line_raw": "B0 (MHz) 4979.016 200 (66) 4963 B0 (MHz) 4979.017 174 (70) 4963",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4979.017 174 (70)"
+    },
+    "C0": {
+     "value_text": "2514.234 472 (49)",
+     "value": 2514.234472,
+     "decimals": 6,
+     "unc_last_digits": 49,
+     "unc": 4.9e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S17, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 963,
+     "source_line_layout": "    C0 (MHz)      2514.234 472 (49)          2503             C0 (MHz)         2514.234 133 (49)       2503",
+     "raw_line_no": 1061,
+     "source_line_raw": "C0 (MHz) 2514.234 472 (49) 2503 C0 (MHz) 2514.234 133 (49) 2503",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2514.234 133 (49)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 14,
+    "tag": "ISO025",
+    "B0pp_line_no": 103,
+    "B0pp_line": "5080.252648 4979.016845 2514.23581298   ISO025",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "35.12636562          35.90825612          18.26220847     ISO025",
+    "el_line": "-0.24262 -0.17635 0.05351   ISO025",
+    "isotopomer_line": "2 12 12 12 12 12 2 2 2 2 14  ISO014",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 2 2 2    ISO014"
+   }
+  },
+  {
+   "label": "[2,3,4,5,6-2H, 15N]",
+   "table": "Table S18",
+   "title_line_no": 994,
+   "title_line": "Table S18. Experimental and Computed Spectroscopic Constants for [2,3,4,5,6-2H, 15N]-Pyridine",
+   "label_as_printed": "[2,3,4,5,6-2H, 15N]-Pyridine",
+   "subs": {
+    "0 (N1)": 15.00010889888,
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 163,
+   "constants": {
+    "A0": {
+     "value_text": "4979.104 (30)",
+     "value": 4979.104,
+     "decimals": 3,
+     "unc_last_digits": 30,
+     "unc": 0.03,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S18, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 997,
+     "source_line_layout": "    A0 (MHz)      4979.104 (30)             4963.1           A0 (MHz)         4979.106 (30)            4963.1",
+     "raw_line_no": 1098,
+     "source_line_raw": "A0 (MHz) 4979.104 (30) 4963.1 A0 (MHz) 4979.106 (30) 4963.1",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4979.106 (30)"
+    },
+    "B0": {
+     "value_text": "4980.743 (30)",
+     "value": 4980.743,
+     "decimals": 3,
+     "unc_last_digits": 30,
+     "unc": 0.03,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S18, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 998,
+     "source_line_layout": "    B0 (MHz)      4980.743 (30)             4952.4           B0 (MHz)         4980.740 (30)            4952.4",
+     "raw_line_no": 1099,
+     "source_line_raw": "B0 (MHz) 4980.743 (30) 4952.4 B0 (MHz) 4980.740 (30) 4952.4",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4980.740 (30)"
+    },
+    "C0": {
+     "value_text": "2489.634 27 (15)",
+     "value": 2489.63427,
+     "decimals": 5,
+     "unc_last_digits": 15,
+     "unc": 0.00015000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S18, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 999,
+     "source_line_layout": "    C0 (MHz)      2489.634 27 (15)          2478.4           C0 (MHz)         2489.634 07 (15)         2478.4",
+     "raw_line_no": 1100,
+     "source_line_raw": "C0 (MHz) 2489.634 27 (15) 2478.4 C0 (MHz) 2489.634 07 (15) 2478.4",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2489.634 07 (15)"
+    }
+   },
+   "note": "A0 < B0 as printed (both reductions break down, kappa ~ 0.99998); only C0'' used in the authors' fit; NOT scored",
+   "not_scored": true,
+   "xrefit": {
+    "entry": 15,
+    "tag": "ISO026",
+    "B0pp_line_no": 105,
+    "B0pp_line": "4980.056 4979.786 2489.6359617          ISO026",
+    "weights_line": "0.0  0.0  1.0",
+    "vib_line": "35.77411432          34.21013792          17.98996930     ISO026",
+    "el_line": "-0.17635 -0.23275 0.05256   ISO026",
+    "isotopomer_line": "2 12 12 12 12 12 2 2 2 2 15  ISO015",
+    "alt_zmat_isotopomer_line": "15 12 12 12 12 12 2 2 2 2 2    ISO015"
+   }
+  },
+  {
+   "label": "[2,3,4,5,6-2H, 2-13C]",
+   "table": "Table S19",
+   "title_line_no": 1029,
+   "title_line": "Table S19. Experimental and computed spectroscopic constants for [2,3,4,5,6-2H , 2-13C]-pyridine",
+   "label_as_printed": "[2,3,4,5,6-2H , 2-13C]-pyridine",
+   "subs": {
+    "1 (C2)": 13.00335483507,
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 1208,
+   "constants": {
+    "A0": {
+     "value_text": "5065.454 22 (19)",
+     "value": 5065.45422,
+     "decimals": 5,
+     "unc_last_digits": 19,
+     "unc": 0.00019,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S19, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1032,
+     "source_line_layout": "    A0 (MHz)      5065.454 22 (19)          5038             A0 (MHz)          5065.453 54 (19)          5038",
+     "raw_line_no": 1135,
+     "source_line_raw": "A0 (MHz) 5065.454 22 (19) 5038 A0 (MHz) 5065.453 54 (19) 5038",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5065.453 54 (19)"
+    },
+    "B0": {
+     "value_text": "4905.949 29 (21)",
+     "value": 4905.94929,
+     "decimals": 5,
+     "unc_last_digits": 21,
+     "unc": 0.00021,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S19, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1033,
+     "source_line_layout": "    B0 (MHz)      4905.949 29 (21)          4889             B0 (MHz)          4905.950 24 (21)          4889",
+     "raw_line_no": 1136,
+     "source_line_raw": "B0 (MHz) 4905.949 29 (21) 4889 B0 (MHz) 4905.950 24 (21) 4889",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4905.950 24 (21)"
+    },
+    "C0": {
+     "value_text": "2491.885 226 (78)",
+     "value": 2491.885226,
+     "decimals": 6,
+     "unc_last_digits": 78,
+     "unc": 7.8e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S19, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1034,
+     "source_line_layout": "    C0 (MHz)      2491.885 226 (78)         2481             C0 (MHz)          2491.884 880 (77)         2481",
+     "raw_line_no": 1137,
+     "source_line_raw": "C0 (MHz) 2491.885 226 (78) 2481 C0 (MHz) 2491.884 880 (77) 2481",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2491.884 880 (77)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 16,
+    "tag": "ISO027",
+    "B0pp_line_no": 107,
+    "B0pp_line": "5065.454378 4905.949918 2491.886559     ISO027",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "34.91627068          35.08558517          18.00149359     ISO027",
+    "el_line": "-0.23641 -0.17553 0.05261   ISO027",
+    "isotopomer_line": "2 12 12 12 13 12 2 2 2 2 14  ISO016",
+    "alt_zmat_isotopomer_line": "14 12 13 12 12 12 2 2 2 2 2    ISO016"
+   }
+  },
+  {
+   "label": "[2,3,4,5,6-2H, 3-13C]",
+   "table": "Table S20",
+   "title_line_no": 1064,
+   "title_line": "Table S20. Experimental and computed spectroscopic constants for [2,3,4,5,6-2H , 3-13C]-pyridine",
+   "label_as_printed": "[2,3,4,5,6-2H , 3-13C]-pyridine",
+   "subs": {
+    "2 (C3)": 13.00335483507,
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 1225,
+   "constants": {
+    "A0": {
+     "value_text": "5067.756 31 (16)",
+     "value": 5067.75631,
+     "decimals": 5,
+     "unc_last_digits": 16,
+     "unc": 0.00016,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S20, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1067,
+     "source_line_layout": "    A0 (MHz)      5067.756 31 (16)          5040             A0 (MHz)          5067.755 74 (16)          5040",
+     "raw_line_no": 1172,
+     "source_line_raw": "A0 (MHz) 5067.756 31 (16) 5040 A0 (MHz) 5067.755 74 (16) 5040",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5067.755 74 (16)"
+    },
+    "B0": {
+     "value_text": "4900.961 41 (16)",
+     "value": 4900.96141,
+     "decimals": 5,
+     "unc_last_digits": 16,
+     "unc": 0.00016,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S20, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1068,
+     "source_line_layout": "    B0 (MHz)      4900.961 41 (16)          4884             B0 (MHz)          4900.962 42 (16)          4884",
+     "raw_line_no": 1173,
+     "source_line_raw": "B0 (MHz) 4900.961 41 (16) 4884 B0 (MHz) 4900.962 42 (16) 4884",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4900.962 42 (16)"
+    },
+    "C0": {
+     "value_text": "2491.154 682 (73)",
+     "value": 2491.154682,
+     "decimals": 6,
+     "unc_last_digits": 73,
+     "unc": 7.3e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S20, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1069,
+     "source_line_layout": "    C0 (MHz)      2491.154 682 (73)         2480             C0 (MHz)          2491.154 439 (72)         2480",
+     "raw_line_no": 1174,
+     "source_line_raw": "C0 (MHz) 2491.154 682 (73) 2480 C0 (MHz) 2491.154 439 (72) 2480",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2491.154 439 (72)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 17,
+    "tag": "ISO028",
+    "B0pp_line_no": 109,
+    "B0pp_line": "5067.75653 4900.962061 2491.15606       ISO028",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "34.95721987          35.06955122          18.00678866     ISO028",
+    "el_line": "-0.23748 -0.17474 0.05248   ISO028",
+    "isotopomer_line": "2 12 13 12 12 12 2 2 2 2 14  ISO017",
+    "alt_zmat_isotopomer_line": "14 12 12 12 13 12 2 2 2 2 2    ISO017"
+   }
+  },
+  {
+   "label": "[2,3,4,5,6-2H, 4-13C]",
+   "table": "Table S21",
+   "title_line_no": 1099,
+   "title_line": "Table S21. Experimental and computed spectroscopic constants for [2,3,4,5,6-2H , 4-13C]-pyridine",
+   "label_as_printed": "[2,3,4,5,6-2H , 4-13C]-pyridine",
+   "subs": {
+    "3 (C4)": 13.00335483507,
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 545,
+   "constants": {
+    "A0": {
+     "value_text": "4985.145 (21)",
+     "value": 4985.145,
+     "decimals": 3,
+     "unc_last_digits": 21,
+     "unc": 0.021,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S21, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1102,
+     "source_line_layout": "    A0 (MHz)      4985.145 (21)             4963             A0 (MHz)          4985.168 (14)             4963",
+     "raw_line_no": 1209,
+     "source_line_raw": "A0 (MHz) 4985.145 (21) 4963 A0 (MHz) 4985.168 (14) 4963",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4985.168 (14)"
+    },
+    "B0": {
+     "value_text": "4979.141 (21)",
+     "value": 4979.141,
+     "decimals": 3,
+     "unc_last_digits": 21,
+     "unc": 0.021,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S21, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1103,
+     "source_line_layout": "    B0 (MHz)      4979.141 (21)             4957             B0 (MHz)          4979.119 (14)             4957",
+     "raw_line_no": 1210,
+     "source_line_raw": "B0 (MHz) 4979.141 (21) 4957 B0 (MHz) 4979.119 (14) 4957",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4979.119 (14)"
+    },
+    "C0": {
+     "value_text": "2490.741 902 (64)",
+     "value": 2490.741902,
+     "decimals": 6,
+     "unc_last_digits": 64,
+     "unc": 6.4e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S21, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1104,
+     "source_line_layout": "    C0 (MHz)      2490.741 902 (64)         2480             C0 (MHz)          2490.741 709 (63)         2480",
+     "raw_line_no": 1211,
+     "source_line_raw": "C0 (MHz) 2490.741 902 (64) 2480 C0 (MHz) 2490.741 709 (63) 2480",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2490.741 709 (63)"
+    }
+   },
+   "note": "A0''/B0'' zero-weighted in the authors' fit (only C0'' used); NOT scored",
+   "not_scored": true,
+   "xrefit": {
+    "entry": 18,
+    "tag": "ISO029",
+    "B0pp_line_no": 111,
+    "B0pp_line": "4985.157 4979.130 2490.743257           ISO029",
+    "weights_line": "0.0  0.0  1.0",
+    "vib_line": "34.26121431          35.72744539          17.99291690     ISO029",
+    "el_line": "-0.17635 -0.23399 0.05241   ISO029",
+    "isotopomer_line": "2 13 12 12 12 12 2 2 2 2 14  ISO018",
+    "alt_zmat_isotopomer_line": "14 13 12 12 12 12 2 2 2 2 2    ISO018"
+   }
+  },
+  {
+   "label": "[3,4,5,6-2H]",
+   "table": "Table S22",
+   "title_line_no": 1134,
+   "title_line": "Table S22. Experimental and computed spectroscopic constants for [3,4,5,6-2H]-pyridine",
+   "label_as_printed": "[3,4,5,6-2H]-pyridine",
+   "subs": {
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 397,
+   "constants": {
+    "A0": {
+     "value_text": "5335.162 8 (25)",
+     "value": 5335.1628,
+     "decimals": 4,
+     "unc_last_digits": 25,
+     "unc": 0.0025,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S22, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1137,
+     "source_line_layout": "    A0 (MHz)      5335.162 8 (25)           5312             A0 (MHz)          5335.161 1 (25)           5312",
+     "raw_line_no": 1246,
+     "source_line_raw": "A0 (MHz) 5335.162 8 (25) 5312 A0 (MHz) 5335.161 1 (25) 5312",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5335.161 1 (25)"
+    },
+    "B0": {
+     "value_text": "5042.982 1 (24)",
+     "value": 5042.9821,
+     "decimals": 4,
+     "unc_last_digits": 24,
+     "unc": 0.0024000000000000002,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S22, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1138,
+     "source_line_layout": "    B0 (MHz)      5042.982 1 (24)           5020             B0 (MHz)          5042.984 2 (24)           5020",
+     "raw_line_no": 1247,
+     "source_line_raw": "B0 (MHz) 5042.982 1 (24) 5020 B0 (MHz) 5042.984 2 (24) 5020",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5042.984 2 (24)"
+    },
+    "C0": {
+     "value_text": "2592.091 232 (67)",
+     "value": 2592.091232,
+     "decimals": 6,
+     "unc_last_digits": 67,
+     "unc": 6.7e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S22, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1139,
+     "source_line_layout": "    C0 (MHz)      2592.091 232 (67)         2580             C0 (MHz)          2592.090 92 (13)          2580",
+     "raw_line_no": 1248,
+     "source_line_raw": "C0 (MHz) 2592.091 232 (67) 2580 C0 (MHz) 2592.090 92 (13) 2580",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2592.090 92 (13)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 19,
+    "tag": "ISO030",
+    "B0pp_line_no": 113,
+    "B0pp_line": "5335.16246 5042.98337 2592.09289        ISO030",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "38.47677173          35.41647993          19.01437220     ISO030",
+    "el_line": "-0.23078 -0.21435 0.05677   ISO030",
+    "isotopomer_line": "2 12 12 12 12 12 2 2 1 2 14  ISO019",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 2 2 2 2    ISO019"
+   }
+  },
+  {
+   "label": "[2,4,5,6-2H]",
+   "table": "Table S23",
+   "title_line_no": 1169,
+   "title_line": "Table S23. Experimental and computed spectroscopic constants for [2,4,5,6-2H]-pyridine",
+   "label_as_printed": "[2,4,5,6-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 848,
+   "constants": {
+    "A0": {
+     "value_text": "5332.937 40 (26)",
+     "value": 5332.9374,
+     "decimals": 5,
+     "unc_last_digits": 26,
+     "unc": 0.00026000000000000003,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S23, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1172,
+     "source_line_layout": "    A0 (MHz)      5332.937 40 (26)          5311             A0 (MHz)          5332.936 56 (26)          5311",
+     "raw_line_no": 1282,
+     "source_line_raw": "A0 (MHz) 5332.937 40 (26) 5311 A0 (MHz) 5332.936 56 (26) 5311",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5332.936 56 (26)"
+    },
+    "B0": {
+     "value_text": "5049.508 00 (28)",
+     "value": 5049.508,
+     "decimals": 5,
+     "unc_last_digits": 28,
+     "unc": 0.00028000000000000003,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S23, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1173,
+     "source_line_layout": "    B0 (MHz)      5049.508 00 (28)          5026             B0 (MHz)          5049.509 15 (28)          5026",
+     "raw_line_no": 1283,
+     "source_line_raw": "B0 (MHz) 5049.508 00 (28) 5026 B0 (MHz) 5049.509 15 (28) 5026",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5049.509 15 (28)"
+    },
+    "C0": {
+     "value_text": "2593.296 665 (87)",
+     "value": 2593.296665,
+     "decimals": 6,
+     "unc_last_digits": 87,
+     "unc": 8.7e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S23, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1174,
+     "source_line_layout": "    C0 (MHz)      2593.296 665 (87)         2582             C0 (MHz)          2593.296 175 (87)         2582",
+     "raw_line_no": 1284,
+     "source_line_raw": "C0 (MHz) 2593.296 665 (87) 2582 C0 (MHz) 2593.296 175 (87) 2582",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2593.296 175 (87)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 20,
+    "tag": "ISO031",
+    "B0pp_line_no": 115,
+    "B0pp_line": "5332.9375095 5049.5087701 2593.2982231  ISO031",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "38.86434151          35.43987575          19.10497594     ISO031",
+    "el_line": "-0.22510 -0.21911 0.05703   ISO031",
+    "isotopomer_line": "2 12 12 12 12 12 1 2 2 2 14  ISO020",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 1 2 2    ISO020"
+   }
+  },
+  {
+   "label": "[2,3,5,6-2H]",
+   "table": "Table S24",
+   "title_line_no": 1204,
+   "title_line": "Table S24. Experimental and computed spectroscopic constants for [2,3,5,6-2H]-pyridine",
+   "label_as_printed": "[2,3,5,6-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 947,
+   "constants": {
+    "A0": {
+     "value_text": "5417.681 65 (17)",
+     "value": 5417.68165,
+     "decimals": 5,
+     "unc_last_digits": 17,
+     "unc": 0.00017,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S24, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1207,
+     "source_line_layout": "    A0 (MHz)      5417.681 65 (17)          5387             A0 (MHz)          5417.680 90 (17)          5387",
+     "raw_line_no": 1318,
+     "source_line_raw": "A0 (MHz) 5417.681 65 (17) 5387 A0 (MHz) 5417.680 90 (17) 5387",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5417.680 90 (17)"
+    },
+    "B0": {
+     "value_text": "4979.133 43 (14)",
+     "value": 4979.13343,
+     "decimals": 5,
+     "unc_last_digits": 14,
+     "unc": 0.00014000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S24, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1208,
+     "source_line_layout": "    B0 (MHz)      4979.133 43 (14)          4963             B0 (MHz)          4979.134 55 (14)          4963",
+     "raw_line_no": 1319,
+     "source_line_raw": "B0 (MHz) 4979.133 43 (14) 4963 B0 (MHz) 4979.134 55 (14) 4963",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "4979.134 55 (14)"
+    },
+    "C0": {
+     "value_text": "2594.199 953 (93)",
+     "value": 2594.199953,
+     "decimals": 6,
+     "unc_last_digits": 93,
+     "unc": 9.3e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S24, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1209,
+     "source_line_layout": "    C0 (MHz)      2594.199 953 (93)         2583             C0 (MHz)          2594.199 447 (93)         2583",
+     "raw_line_no": 1320,
+     "source_line_raw": "C0 (MHz) 2594.199 953 (93) 2583 C0 (MHz) 2594.199 447 (93) 2583",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2594.199 447 (93)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 21,
+    "tag": "ISO032",
+    "B0pp_line_no": 117,
+    "B0pp_line": "5417.6817790 4979.1342021 2594.201441   ISO032",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "38.43534717          35.81274348          19.09958275     ISO032",
+    "el_line": "-0.27511 -0.17635 0.05718   ISO032",
+    "isotopomer_line": "1 12 12 12 12 12 2 2 2 2 14  ISO021",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 2 2 1    ISO021"
+   }
+  },
+  {
+   "label": "[2,5,6-2H]",
+   "table": "Table S25",
+   "title_line_no": 1239,
+   "title_line": "Table S25. Experimental and computed spectroscopic constants for [2,5,6-2H]-pyridine",
+   "label_as_printed": "[2,5,6-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "9 (H5)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 1097,
+   "constants": {
+    "A0": {
+     "value_text": "5574.901 82 (18)",
+     "value": 5574.90182,
+     "decimals": 5,
+     "unc_last_digits": 18,
+     "unc": 0.00018,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S25, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1242,
+     "source_line_layout": "    A0 (MHz)      5574.901 82 (18)          5545             A0 (MHz)          5574.899 91 (22)          5545",
+     "raw_line_no": 1354,
+     "source_line_raw": "A0 (MHz) 5574.901 82 (18) 5545 A0 (MHz) 5574.899 91 (22) 5545",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5574.899 91 (22)"
+    },
+    "B0": {
+     "value_text": "5160.809 20 (15)",
+     "value": 5160.8092,
+     "decimals": 5,
+     "unc_last_digits": 15,
+     "unc": 0.00015000000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S25, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1243,
+     "source_line_layout": "    B0 (MHz)      5160.809 20 (15)          5142             B0 (MHz)          5160.810 05 (15)          5142",
+     "raw_line_no": 1355,
+     "source_line_raw": "B0 (MHz) 5160.809 20 (15) 5142 B0 (MHz) 5160.810 05 (15) 5142",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5160.810 05 (15)"
+    },
+    "C0": {
+     "value_text": "2679.498 04 (17)",
+     "value": 2679.49804,
+     "decimals": 5,
+     "unc_last_digits": 17,
+     "unc": 0.00017,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S25, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1244,
+     "source_line_layout": "    C0 (MHz)      2679.498 04 (17)          2667             C0 (MHz)          2679.497 12 (17)          2667",
+     "raw_line_no": 1356,
+     "source_line_raw": "C0 (MHz) 2679.498 04 (17) 2667 C0 (MHz) 2679.497 12 (17) 2667",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2679.497 12 (17)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 32,
+    "tag": "ISO047",
+    "B0pp_line_no": 139,
+    "B0pp_line": "5574.9015 5160.80978 2679.49939         ISO047",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "40.29979368          37.40294775          20.02934994     ISO047",
+    "el_line": "-0.27896 -0.19981 0.06111   ISO047",
+    "isotopomer_line": "1 12 12 12 12 12 1 2 2 2 14  ISO032",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 1 2 1    ISO032"
+   }
+  },
+  {
+   "label": "[3,4,5-2H]",
+   "table": "Table S26",
+   "title_line_no": 1274,
+   "title_line": "Table S26. Experimental and computed spectroscopic constants for [3,4,5-2H]-pyridine",
+   "label_as_printed": "[3,4,5-2H]-pyridine",
+   "subs": {
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "9 (H5)": 2.01410177812
+   },
+   "n_lines_printed": 317,
+   "constants": {
+    "A0": {
+     "value_text": "5434.142 35 (75)",
+     "value": 5434.14235,
+     "decimals": 5,
+     "unc_last_digits": 75,
+     "unc": 0.00075,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S26, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1277,
+     "source_line_layout": "    A0 (MHz)      5434.142 35 (75)          5417             A0 (MHz)          5434.141 57 (75)          5417",
+     "raw_line_no": 1390,
+     "source_line_raw": "A0 (MHz) 5434.142 35 (75) 5417 A0 (MHz) 5434.141 57 (75) 5417",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5434.141 57 (75)"
+    },
+    "B0": {
+     "value_text": "5266.588 52 (92)",
+     "value": 5266.58852,
+     "decimals": 5,
+     "unc_last_digits": 92,
+     "unc": 0.00092,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S26, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1278,
+     "source_line_layout": "    B0 (MHz)      5266.588 52 (92)          5236             B0 (MHz)          5266.589 55 (92)          5236",
+     "raw_line_no": 1391,
+     "source_line_raw": "B0 (MHz) 5266.588 52 (92) 5236 B0 (MHz) 5266.589 55 (92) 5236",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5266.589 55 (92)"
+    },
+    "C0": {
+     "value_text": "2674.069 83 (25)",
+     "value": 2674.06983,
+     "decimals": 5,
+     "unc_last_digits": 25,
+     "unc": 0.00025,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S26, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1279,
+     "source_line_layout": "    C0 (MHz)      2674.069 83 (25)          2662             C0 (MHz)          2674.069 39 (25)          2662",
+     "raw_line_no": 1392,
+     "source_line_raw": "C0 (MHz) 2674.069 83 (25) 2662 C0 (MHz) 2674.069 39 (25) 2662",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2674.069 39 (25)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 22,
+    "tag": "ISO036",
+    "B0pp_line_no": 119,
+    "B0pp_line": "5434.142718 5266.5890389 2674.071307    ISO036",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "40.56799431          36.23198848          19.81766627     ISO036",
+    "el_line": "-0.21017 -0.26149 0.06030   ISO036",
+    "isotopomer_line": "2 12 12 12 12 12 2 2 1 1 14  ISO022",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 2 2 2    ISO022"
+   }
+  },
+  {
+   "label": "[2,4,6-2H]",
+   "table": "Table S27",
+   "title_line_no": 1309,
+   "title_line": "Table S27. Experimental and computed spectroscopic constants for [2,4,6-2H]-pyridine",
+   "label_as_printed": "[2,4,6-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "8 (H4)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 277,
+   "constants": {
+    "A0": {
+     "value_text": "5482.212 (11)",
+     "value": 5482.212,
+     "decimals": 3,
+     "unc_last_digits": 11,
+     "unc": 0.011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S27, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1312,
+     "source_line_layout": "    A0 (MHz)      5482.212 (11)             5465             A0 (MHz)          5482.209 (10)             5465",
+     "raw_line_no": 1426,
+     "source_line_raw": "A0 (MHz) 5482.212 (11) 5465 A0 (MHz) 5482.209 (10) 5465",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5482.209 (10)"
+    },
+    "B0": {
+     "value_text": "5230.970 (11)",
+     "value": 5230.97,
+     "decimals": 3,
+     "unc_last_digits": 11,
+     "unc": 0.011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S27, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1313,
+     "source_line_layout": "    B0 (MHz)      5230.970 (11)             5201             B0 (MHz)          5230.973 (11)             5201",
+     "raw_line_no": 1427,
+     "source_line_raw": "B0 (MHz) 5230.970 (11) 5201 B0 (MHz) 5230.973 (11) 5201",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5230.973 (11)"
+    },
+    "C0": {
+     "value_text": "2676.385 31 (29)",
+     "value": 2676.38531,
+     "decimals": 5,
+     "unc_last_digits": 29,
+     "unc": 0.00029,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S27, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1314,
+     "source_line_layout": "    C0 (MHz)      2676.385 31 (29)          2664             C0 (MHz)          2676.385 01 (31)          2664",
+     "raw_line_no": 1428,
+     "source_line_raw": "C0 (MHz) 2676.385 31 (29) 2664 C0 (MHz) 2676.385 01 (31) 2664",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2676.385 01 (31)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 23,
+    "tag": "ISO037",
+    "B0pp_line_no": 121,
+    "B0pp_line": "5482.2112 5230.9716 2676.386861         ISO037",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "41.42124778          36.28899882          20.00831240     ISO037",
+    "el_line": "-0.21396 -0.25643 0.06086   ISO037",
+    "isotopomer_line": "2 12 12 12 12 12 1 1 2 2 14  ISO023",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 1 1 2    ISO023"
+   }
+  },
+  {
+   "label": "[2,3-2H]",
+   "table": "Table S28",
+   "title_line_no": 1344,
+   "title_line": "Table S28. Experimental and computed spectroscopic constants for [2,3-2H]-pyridine",
+   "label_as_printed": "[2,3-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "7 (H3)": 2.01410177812
+   },
+   "n_lines_printed": 125,
+   "constants": {
+    "A0": {
+     "value_text": "5604.564 (12)",
+     "value": 5604.564,
+     "decimals": 3,
+     "unc_last_digits": 12,
+     "unc": 0.012,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S28, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1347,
+     "source_line_layout": "    A0 (MHz)      5604.564 (12)             5572             A0 (MHz)          5604.571 (13)             5572",
+     "raw_line_no": 1462,
+     "source_line_raw": "A0 (MHz) 5604.564 (12) 5572 A0 (MHz) 5604.571 (13) 5572",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5604.571 (13)"
+    },
+    "B0": {
+     "value_text": "5471.256 (14)",
+     "value": 5471.256,
+     "decimals": 3,
+     "unc_last_digits": 14,
+     "unc": 0.014,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S28, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1348,
+     "source_line_layout": "    B0 (MHz)      5471.256 (14)             5454             B0 (MHz)          5471.257 (14)             5454",
+     "raw_line_no": 1463,
+     "source_line_raw": "B0 (MHz) 5471.256 (14) 5454 B0 (MHz) 5471.257 (14) 5454",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5471.257 (14)"
+    },
+    "C0": {
+     "value_text": "2768.048 03 (48)",
+     "value": 2768.04803,
+     "decimals": 5,
+     "unc_last_digits": 48,
+     "unc": 0.00048000000000000007,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S28, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1349,
+     "source_line_layout": "    C0 (MHz)      2768.048 03 (48)          2755             C0 (MHz)          2768.046 87 (58)          2755",
+     "raw_line_no": 1464,
+     "source_line_raw": "C0 (MHz) 2768.048 03 (48) 2755 C0 (MHz) 2768.046 87 (58) 2755",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2768.046 87 (58)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 27,
+    "tag": "ISO041",
+    "B0pp_line_no": 129,
+    "B0pp_line": "5604.5682 5471.25669 2768.04939         ISO041",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "39.77912119          41.02084066          20.92658517     ISO041",
+    "el_line": "-0.29437 -0.21306 0.06510   ISO041",
+    "isotopomer_line": "1 12 12 12 12 12 2 1 2 1 14  ISO027",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 1 2 1 1    ISO027"
+   }
+  },
+  {
+   "label": "[2,5-2H]",
+   "table": "Table S29",
+   "title_line_no": 1379,
+   "title_line": "Table S29. Experimental and computed spectroscopic constants for [2,5-2H]-pyridine",
+   "label_as_printed": "[2,5-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "9 (H5)": 2.01410177812
+   },
+   "n_lines_printed": 111,
+   "constants": {
+    "A0": {
+     "value_text": "5876.912 1 (98)",
+     "value": 5876.9121,
+     "decimals": 4,
+     "unc_last_digits": 98,
+     "unc": 0.0098,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S29, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1382,
+     "source_line_layout": "    A0 (MHz)      5876.912 1 (98)           5848             A0 (MHz)          5876.924 (12)             5848",
+     "raw_line_no": 1498,
+     "source_line_raw": "A0 (MHz) 5876.912 1 (98) 5848 A0 (MHz) 5876.924 (12) 5848",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5876.924 (12)"
+    },
+    "B0": {
+     "value_text": "5222.506 (11)",
+     "value": 5222.506,
+     "decimals": 3,
+     "unc_last_digits": 11,
+     "unc": 0.011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S29, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1383,
+     "source_line_layout": "    B0 (MHz)      5222.506 (11)             5201             B0 (MHz)          5222.504 (11)             5201",
+     "raw_line_no": 1499,
+     "source_line_raw": "B0 (MHz) 5222.506 (11) 5201 B0 (MHz) 5222.504 (11) 5201",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5222.504 (11)"
+    },
+    "C0": {
+     "value_text": "2764.709 74 (48)",
+     "value": 2764.70974,
+     "decimals": 5,
+     "unc_last_digits": 48,
+     "unc": 0.00048000000000000007,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S29, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1384,
+     "source_line_layout": "    C0 (MHz)      2764.709 74 (48)          2752             C0 (MHz)          2764.708 53 (57)          2752",
+     "raw_line_no": 1500,
+     "source_line_raw": "C0 (MHz) 2764.709 74 (48) 2752 C0 (MHz) 2764.708 53 (57) 2752",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2764.708 53 (57)"
+    }
+   },
+   "note": "A0'' zero-weighted in the authors' fit (B0'', C0'' used); NOT scored",
+   "not_scored": true,
+   "xrefit": {
+    "entry": 28,
+    "tag": "ISO043",
+    "B0pp_line_no": 131,
+    "B0pp_line": "5876.919 5222.5052 2764.71119           ISO043",
+    "weights_line": "0.0  1.0  1.0",
+    "vib_line": "43.63594638          37.48474925          20.88221503     ISO043",
+    "el_line": "-0.29265 -0.21881 0.06494   ISO043",
+    "isotopomer_line": "1 12 12 12 12 12 1 2 2 1 14  ISO028",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 1 1 2 1    ISO028"
+   }
+  },
+  {
+   "label": "[2,6-2H]",
+   "table": "Table S30",
+   "title_line_no": 1414,
+   "title_line": "Table S30. Experimental and computed spectroscopic constants for [2,6-2H]-pyridine",
+   "label_as_printed": "[2,6-2H]-pyridine",
+   "subs": {
+    "6 (H2)": 2.01410177812,
+    "10 (H6)": 2.01410177812
+   },
+   "n_lines_printed": 938,
+   "constants": {
+    "A0": {
+     "value_text": "5598.540 44 (18)",
+     "value": 5598.54044,
+     "decimals": 5,
+     "unc_last_digits": 18,
+     "unc": 0.00018,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S30, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1417,
+     "source_line_layout": "    A0 (MHz)      5598.540 44 (18)          5566             A0 (MHz)          5598.539 04 (25)          5566",
+     "raw_line_no": 1534,
+     "source_line_raw": "A0 (MHz) 5598.540 44 (18) 5566 A0 (MHz) 5598.539 04 (25) 5566",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5598.539 04 (25)"
+    },
+    "B0": {
+     "value_text": "5482.370 84 (13)",
+     "value": 5482.37084,
+     "decimals": 5,
+     "unc_last_digits": 13,
+     "unc": 0.00013000000000000002,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S30, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1418,
+     "source_line_layout": "    B0 (MHz)      5482.370 84 (13)          5465             B0 (MHz)          5482.371 84 (17)          5465",
+     "raw_line_no": 1535,
+     "source_line_raw": "B0 (MHz) 5482.370 84 (13) 5465 B0 (MHz) 5482.371 84 (17) 5465",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5482.371 84 (17)"
+    },
+    "C0": {
+     "value_text": "2769.420 651 (82)",
+     "value": 2769.420651,
+     "decimals": 6,
+     "unc_last_digits": 82,
+     "unc": 8.2e-05,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S30, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1419,
+     "source_line_layout": "    C0 (MHz)      2769.420 651 (82)         2757             C0 (MHz)          2769.420 02 (20)          2757",
+     "raw_line_no": 1536,
+     "source_line_raw": "C0 (MHz) 2769.420 651 (82) 2757 C0 (MHz) 2769.420 02 (20) 2757",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2769.420 02 (20)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 29,
+    "tag": "ISO044",
+    "B0pp_line_no": 133,
+    "B0pp_line": "5598.54038 5482.37154 2769.42232        ISO044",
+    "weights_line": "1.0  1.0  1.0",
+    "vib_line": "39.99876738          41.25240254          21.02984460     ISO044",
+    "el_line": "-0.29284 -0.21396 0.06541   ISO044",
+    "isotopomer_line": "1 12 12 12 12 12 1 1 2 2 14  ISO029",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 2 2 1 1 1    ISO029"
+   }
+  },
+  {
+   "label": "[3,4-2H]",
+   "table": "Table S31",
+   "title_line_no": 1449,
+   "title_line": "Table S31. Experimental and computed spectroscopic constants for [3,4-2H]-pyridine",
+   "label_as_printed": "[3,4-2H]-pyridine",
+   "subs": {
+    "7 (H3)": 2.01410177812,
+    "8 (H4)": 2.01410177812
+   },
+   "n_lines_printed": 806,
+   "constants": {
+    "A0": {
+     "value_text": "5781.746 58 (16)",
+     "value": 5781.74658,
+     "decimals": 5,
+     "unc_last_digits": 16,
+     "unc": 0.00016,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S31, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1452,
+     "source_line_layout": "    A0 (MHz)      5781.746 58 (16)          5762             A0 (MHz)          5781.745 59 (20)          5762",
+     "raw_line_no": 1570,
+     "source_line_raw": "A0 (MHz) 5781.746 58 (16) 5762 A0 (MHz) 5781.745 59 (20) 5762",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5781.745 59 (20)"
+    },
+    "B0": {
+     "value_text": "5292.276 25 (10)",
+     "value": 5292.27625,
+     "decimals": 5,
+     "unc_last_digits": 10,
+     "unc": 0.0001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S31, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1453,
+     "source_line_layout": "    B0 (MHz)      5292.276 25 (10)          5263             B0 (MHz)          5292.277 63 (15)          5263",
+     "raw_line_no": 1571,
+     "source_line_raw": "B0 (MHz) 5292.276 25 (10) 5263 B0 (MHz) 5292.277 63 (15) 5263",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5292.277 63 (15)"
+    },
+    "C0": {
+     "value_text": "2762.578 63 (11)",
+     "value": 2762.57863,
+     "decimals": 5,
+     "unc_last_digits": 11,
+     "unc": 0.00011,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S31, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1454,
+     "source_line_layout": "    C0 (MHz)      2762.578 63 (11)          2750             C0 (MHz)          2762.578 09 (22)          2750",
+     "raw_line_no": 1572,
+     "source_line_raw": "C0 (MHz) 2762.578 63 (11) 2750 C0 (MHz) 2762.578 09 (22) 2750",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2762.578 09 (22)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 30,
+    "tag": "ISO045",
+    "B0pp_line_no": 135,
+    "B0pp_line": "5781.746778 5292.277081 2762.580451     ISO045",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "44.13440512          36.59474115          20.77642033     ISO045",
+    "el_line": "-0.24559 -0.25738 0.06448   ISO045",
+    "isotopomer_line": "2 12 12 12 12 12 2 1 1 1 14  ISO030",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 2 1 2    ISO030"
+   }
+  },
+  {
+   "label": "[3,5-2H]",
+   "table": "Table S32",
+   "title_line_no": 1484,
+   "title_line": "Table S32. Experimental and computed spectroscopic constants for [3,5-2H]-pyridine",
+   "label_as_printed": "[3,5-2H]-pyridine",
+   "subs": {
+    "7 (H3)": 2.01410177812,
+    "9 (H5)": 2.01410177812
+   },
+   "n_lines_printed": 202,
+   "constants": {
+    "A0": {
+     "value_text": "5620.175 86 (85)",
+     "value": 5620.17586,
+     "decimals": 5,
+     "unc_last_digits": 85,
+     "unc": 0.0008500000000000001,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S32, row 'A0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1487,
+     "source_line_layout": "    A0 (MHz)      5620.175 86 (85)          5587             A0 (MHz)          5620.174 93 (84)          5587",
+     "raw_line_no": 1606,
+     "source_line_raw": "A0 (MHz) 5620.175 86 (85) 5587 A0 (MHz) 5620.174 93 (84) 5587",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5620.174 93 (84)"
+    },
+    "B0": {
+     "value_text": "5434.287 00 (64)",
+     "value": 5434.287,
+     "decimals": 5,
+     "unc_last_digits": 64,
+     "unc": 0.00064,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S32, row 'B0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1488,
+     "source_line_layout": "    B0 (MHz)      5434.287 00 (64)          5417             B0 (MHz)          5434.288 19 (64)          5417",
+     "raw_line_no": 1607,
+     "source_line_raw": "B0 (MHz) 5434.287 00 (64) 5417 B0 (MHz) 5434.288 19 (64) 5417",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "5434.288 19 (64)"
+    },
+    "C0": {
+     "value_text": "2762.311 21 (39)",
+     "value": 2762.31121,
+     "decimals": 5,
+     "unc_last_digits": 39,
+     "unc": 0.00039000000000000005,
+     "unit": "MHz",
+     "source": "Zdanovskaia, Esselman, Kougias, Atwood, Jones, Stanton, Woods & McMahon, J. Phys. Chem. A 129, 10737 (2025), doi 10.1021/acs.jpca.5c07184, SI Table S32, row 'C0 (MHz)', column 'S Reduction, Ir representation' / 'Experimental'",
+     "layout_line_no": 1489,
+     "source_line_layout": "    C0 (MHz)      2762.311 21 (39)          2750             C0 (MHz)          2762.310 80 (38)          2750",
+     "raw_line_no": 1608,
+     "source_line_raw": "C0 (MHz) 2762.311 21 (39) 2750 C0 (MHz) 2762.310 80 (38) 2750",
+     "layout_raw_agree": true,
+     "A_reduction_same_row": "2762.310 80 (38)"
+    }
+   },
+   "note": null,
+   "not_scored": false,
+   "xrefit": {
+    "entry": 31,
+    "tag": "ISO046",
+    "B0pp_line_no": 137,
+    "B0pp_line": "5620.176064 5434.287767 2762.312950     ISO046",
+    "weights_line": "1.0 1.0 1.0",
+    "vib_line": "39.72473194          40.44627937          20.77958214     ISO046",
+    "el_line": "-0.29691 -0.21017 0.06459   ISO046",
+    "isotopomer_line": "1 12 12 12 12 12 2 2 1 1 14  ISO031",
+    "alt_zmat_isotopomer_line": "14 12 12 12 12 12 1 1 2 2 1    ISO031"
+   }
+  }
+ ],
+ "table3_inertial_defects": {
+  "caption": "Inertial Defects (Δ i ) of Pyridine Isotopologues Used in the Current r e SE Structure Determination",
+  "footnotes": [
+   "aInertial defect (Δ i = I c – I a – I b ).",
+   "bInertial defect using B e with vibration–rotation interaction corrections only.",
+   "cInertial defect using B e with vibration–rotation interaction and electron-mass corrections.",
+   "dInertial defects were calculated manually using PLANM due to xrefit disallowing entry of values that do not conform to A > B > C."
+  ],
+  "rows": [
+   {
+    "row": [
+     "C5H5N",
+     "0.038 54",
+     "–0.013 27",
+     "–0.000 83"
+    ],
+    "fulltext_txt_line_no": 56,
+    "fulltext_txt_line": "C5H5N | 0.038 54 | –0.013 27 | –0.000 83"
+   },
+   {
+    "row": [
+     "[15N]-C5H5N",
+     "0.039 13",
+     "–0.013 22",
+     "–0.000 78"
+    ],
+    "fulltext_txt_line_no": 57,
+    "fulltext_txt_line": "[15N]-C5H5N | 0.039 13 | –0.013 22 | –0.000 78"
+   },
+   {
+    "row": [
+     "[2-13C]-C5H5N",
+     "0.039 12",
+     "–0.013 32",
+     "–0.000 87"
+    ],
+    "fulltext_txt_line_no": 58,
+    "fulltext_txt_line": "[2-13C]-C5H5N | 0.039 12 | –0.013 32 | –0.000 87"
+   },
+   {
+    "row": [
+     "[3-13C]-C5H5N",
+     "0.039 16",
+     "–0.013 31",
+     "–0.000 87"
+    ],
+    "fulltext_txt_line_no": 59,
+    "fulltext_txt_line": "[3-13C]-C5H5N | 0.039 16 | –0.013 31 | –0.000 87"
+   },
+   {
+    "row": [
+     "[4-13C]-C5H5N",
+     "0.039 20",
+     "–0.013 24",
+     "–0.000 80"
+    ],
+    "fulltext_txt_line_no": 60,
+    "fulltext_txt_line": "[4-13C]-C5H5N | 0.039 20 | –0.013 24 | –0.000 80"
+   },
+   {
+    "row": [
+     "[2-13C, 15N]-C5H5N",
+     "0.039 70",
+     "–0.013 25",
+     "–0.000 81"
+    ],
+    "fulltext_txt_line_no": 61,
+    "fulltext_txt_line": "[2-13C, 15N]-C5H5N | 0.039 70 | –0.013 25 | –0.000 81"
+   },
+   {
+    "row": [
+     "[3-13C, 15N]-C5H5N",
+     "0.039 77",
+     "–0.013 24",
+     "–0.000 80"
+    ],
+    "fulltext_txt_line_no": 62,
+    "fulltext_txt_line": "[3-13C, 15N]-C5H5N | 0.039 77 | –0.013 24 | –0.000 80"
+   },
+   {
+    "row": [
+     "[4-13C, 15N]-C5H5N",
+     "0.039 77",
+     "–0.013 20",
+     "–0.000 76"
+    ],
+    "fulltext_txt_line_no": 63,
+    "fulltext_txt_line": "[4-13C, 15N]-C5H5N | 0.039 77 | –0.013 20 | –0.000 76"
+   },
+   {
+    "row": [
+     "[2-2H]-C5H5N",
+     "0.036 45",
+     "–0.013 48",
+     "–0.001 04"
+    ],
+    "fulltext_txt_line_no": 64,
+    "fulltext_txt_line": "[2-2H]-C5H5N | 0.036 45 | –0.013 48 | –0.001 04"
+   },
+   {
+    "row": [
+     "[3-2H]-C5H5N",
+     "0.036 45",
+     "–0.013 48",
+     "–0.001 04"
+    ],
+    "fulltext_txt_line_no": 65,
+    "fulltext_txt_line": "[3-2H]-C5H5N | 0.036 45 | –0.013 48 | –0.001 04"
+   },
+   {
+    "row": [
+     "[4-2H]-C5H5N",
+     "0.036 29",
+     "–0.013 24",
+     "–0.000 80"
+    ],
+    "fulltext_txt_line_no": 66,
+    "fulltext_txt_line": "[4-2H]-C5H5N | 0.036 29 | –0.013 24 | –0.000 80"
+   },
+   {
+    "row": [
+     "[3-2H, 2-13C]-C5H5N",
+     "0.037 05",
+     "–0.013 42",
+     "–0.000 98"
+    ],
+    "fulltext_txt_line_no": 67,
+    "fulltext_txt_line": "[3-2H, 2-13C]-C5H5N | 0.037 05 | –0.013 42 | –0.000 98"
+   },
+   {
+    "row": [
+     "[3-2H, 3-13C]-C5H5N",
+     "0.037 37",
+     "–0.013 11",
+     "–0.000 67"
+    ],
+    "fulltext_txt_line_no": 68,
+    "fulltext_txt_line": "[3-2H, 3-13C]-C5H5N | 0.037 37 | –0.013 11 | –0.000 67"
+   },
+   {
+    "row": [
+     "[3-2H, 4-13C]-C5H5N",
+     "0.037 29",
+     "–0.013 22",
+     "–0.000 77"
+    ],
+    "fulltext_txt_line_no": 69,
+    "fulltext_txt_line": "[3-2H, 4-13C]-C5H5N | 0.037 29 | –0.013 22 | –0.000 77"
+   },
+   {
+    "row": [
+     "[3-2H, 5-13C]-C5H5N",
+     "0.036 90",
+     "–0.013 67",
+     "–0.001 23"
+    ],
+    "fulltext_txt_line_no": 70,
+    "fulltext_txt_line": "[3-2H, 5-13C]-C5H5N | 0.036 90 | –0.013 67 | –0.001 23"
+   },
+   {
+    "row": [
+     "[3-2H, 6-13C]-C5H5N",
+     "0.036 98",
+     "–0.013 48",
+     "–0.001 04"
+    ],
+    "fulltext_txt_line_no": 71,
+    "fulltext_txt_line": "[3-2H, 6-13C]-C5H5N | 0.036 98 | –0.013 48 | –0.001 04"
+   },
+   {
+    "row": [
+     "[2,3-2H]-C5H5N",
+     "0.033 35",
+     "–0.013 69",
+     "–0.001 24"
+    ],
+    "fulltext_txt_line_no": 72,
+    "fulltext_txt_line": "[2,3-2H]-C5H5N | 0.033 35 | –0.013 69 | –0.001 24"
+   },
+   {
+    "row": [
+     "[2,5-2H]-C5H5N",
+     "0.032 98",
+     "–0.013 94",
+     "–0.001 49"
+    ],
+    "fulltext_txt_line_no": 73,
+    "fulltext_txt_line": "[2,5-2H]-C5H5N | 0.032 98 | –0.013 94 | –0.001 49"
+   },
+   {
+    "row": [
+     "[2,6-2H]-C5H5N",
+     "0.033 02",
+     "–0.013 45",
+     "–0.001 00"
+    ],
+    "fulltext_txt_line_no": 74,
+    "fulltext_txt_line": "[2,6-2H]-C5H5N | 0.033 02 | –0.013 45 | –0.001 00"
+   },
+   {
+    "row": [
+     "[3,4-2H]-C5H5N",
+     "0.034 22",
+     "–0.013 36",
+     "–0.000 92"
+    ],
+    "fulltext_txt_line_no": 75,
+    "fulltext_txt_line": "[3,4-2H]-C5H5N | 0.034 22 | –0.013 36 | –0.000 92"
+   },
+   {
+    "row": [
+     "[3,5-2H]-C5H5N",
+     "0.034 54",
+     "–0.013 29",
+     "–0.000 85"
+    ],
+    "fulltext_txt_line_no": 76,
+    "fulltext_txt_line": "[3,5-2H]-C5H5N | 0.034 54 | –0.013 29 | –0.000 85"
+   },
+   {
+    "row": [
+     "[2,4,6-2H]-C5H5N",
+     "0.030 75",
+     "–0.013 53",
+     "–0.001 09"
+    ],
+    "fulltext_txt_line_no": 77,
+    "fulltext_txt_line": "[2,4,6-2H]-C5H5N | 0.030 75 | –0.013 53 | –0.001 09"
+   },
+   {
+    "row": [
+     "[2,5,6-2H]-C5H5N",
+     "0.030 64",
+     "–0.013 54",
+     "–0.001 09"
+    ],
+    "fulltext_txt_line_no": 78,
+    "fulltext_txt_line": "[2,5,6-2H]-C5H5N | 0.030 64 | –0.013 54 | –0.001 09"
+   },
+   {
+    "row": [
+     "[3,4,5-2H]-C5H5N",
+     "0.032 20",
+     "–0.013 33",
+     "–0.000 89"
+    ],
+    "fulltext_txt_line_no": 79,
+    "fulltext_txt_line": "[3,4,5-2H]-C5H5N | 0.032 20 | –0.013 33 | –0.000 89"
+   },
+   {
+    "row": [
+     "[2,3,5,6-2H]-C5H5N",
+     "0.028 38",
+     "–0.013 46",
+     "–0.001 02"
+    ],
+    "fulltext_txt_line_no": 80,
+    "fulltext_txt_line": "[2,3,5,6-2H]-C5H5N | 0.028 38 | –0.013 46 | –0.001 02"
+   },
+   {
+    "row": [
+     "[2,4,5,6-2H]-C5H5N",
+     "0.028 48",
+     "–0.013 54",
+     "–0.001 09"
+    ],
+    "fulltext_txt_line_no": 81,
+    "fulltext_txt_line": "[2,4,5,6-2H]-C5H5N | 0.028 48 | –0.013 54 | –0.001 09"
+   },
+   {
+    "row": [
+     "[3,4,5,6-2H]-C5H5N",
+     "0.029 11",
+     "–0.013 52",
+     "–0.001 07"
+    ],
+    "fulltext_txt_line_no": 82,
+    "fulltext_txt_line": "[3,4,5,6-2H]-C5H5N | 0.029 11 | –0.013 52 | –0.001 07"
+   },
+   {
+    "row": [
+     "[2,3,4,5,6-2H]-C5H5N",
+     "0.026 13",
+     "–0.013 48",
+     "–0.001 03"
+    ],
+    "fulltext_txt_line_no": 83,
+    "fulltext_txt_line": "[2,3,4,5,6-2H]-C5H5N | 0.026 13 | –0.013 48 | –0.001 03"
+   },
+   {
+    "row": [
+     "[2,3,4,5,6-2H, 15N]-C5H5N",
+     "0.026 59",
+     "–0.013 48",
+     "–0.001 04"
+    ],
+    "fulltext_txt_line_no": 84,
+    "fulltext_txt_line": "[2,3,4,5,6-2H, 15N]-C5H5N | 0.026 59 | –0.013 48 | –0.001 04"
+   },
+   {
+    "row": [
+     "[2,3,4,5,6-2H, 2-13C]-C5H5N",
+     "0.026 58",
+     "–0.013 53",
+     "–0.001 08"
+    ],
+    "fulltext_txt_line_no": 85,
+    "fulltext_txt_line": "[2,3,4,5,6-2H, 2-13C]-C5H5N | 0.026 58 | –0.013 53 | –0.001 08"
+   },
+   {
+    "row": [
+     "[2,3,4,5,6-2H, 3-13C]-C5H5N",
+     "0.026 54",
+     "–0.013 52",
+     "–0.001 07"
+    ],
+    "fulltext_txt_line_no": 86,
+    "fulltext_txt_line": "[2,3,4,5,6-2H, 3-13C]-C5H5N | 0.026 54 | –0.013 52 | –0.001 07"
+   },
+   {
+    "row": [
+     "[2,3,4,5,6-2H, 4-13C]-C5H5N",
+     "0.026 68",
+     "–0.013 47",
+     "–0.001 03"
+    ],
+    "fulltext_txt_line_no": 87,
+    "fulltext_txt_line": "[2,3,4,5,6-2H, 4-13C]-C5H5N | 0.026 68 | –0.013 47 | –0.001 03"
+   },
+   {
+    "row": [
+     "Average (x̅)",
+     "0.034 02",
+     "–0.013 42",
+     "–0.000 97"
+    ],
+    "fulltext_txt_line_no": 88,
+    "fulltext_txt_line": "Average (x̅) | 0.034 02 | –0.013 42 | –0.000 97"
+   },
+   {
+    "row": [
+     "Std. Dev. (s)",
+     "0.004 70",
+     "0.000 17",
+     "0.000 17"
+    ],
+    "fulltext_txt_line_no": 89,
+    "fulltext_txt_line": "Std. Dev. (s) | 0.004 70 | 0.000 17 | 0.000 17"
+   }
+  ]
+ },
+ "statements": {
+  "abstract_2sigma": "The structural parameters of pyridine are in generally good agreement with those of previously published r e SE structures, but the precision achieved here is substantially improved: bond lengths are determined to ±0.0002 Å and bond angles are determined to ±0.020° (2σ uncertainties).",
+  "fig4_caption_2sigma": "Graphical comparison of pyridine structural parameters with interatomic distances in Ångstrom (Å) and angles in degree (°). Uncertainties shown for current r e SE CCSD­(T) are 2σ,",
+  "si_S34_footnote_a": {
+   "line_no": 1595,
+   "line": "     Uncertainties reported are multiplied by two to achieve 2σ."
+  },
+  "si_S34_n_isotopologues": {
+   "line_no": 1592,
+   "line": "    Number of             32               31                8                  10                     8                       8"
+  },
+  "table4_footnote_a": "aUsing all available isotopologues (32 in total), with only C 0 ″ used from [3-2H, 2-13C]-pyridine, [3-2H, 3-13C]-pyridine, [2,3,4,5,6-2H, 4-13C]-pyridine, and [2,3,4,5,6-2H, 15N]-pyridine and only B 0 ″ and C 0 ″ for [2,5-2H, 15N]-pyridine.",
+  "table4_footnote_c": "cValues were determined using an alternate z-matrix in the current work.",
+  "text_zero_weights": [
+   "Specifically, A 0 ″ and B 0 ″ were zero-weighted for [3-2H, 2-13C]-, [3-2H, 3-13C]-, and [2,3,4,5,6-2H, 4-13C]-pyridine.",
+   "A 0 ″ was zero-weighted for [2,5-2H]-pyridine.",
+   "Because the averaged determinable constants of [2,3,4,5,6-2H, 15N]-pyridine, like the determinable constants from each reduction, have A 0 ″ < B 0 ″, they could not be included in the structure determination, and only C 0 ″ was used in the structure determination."
+  ],
+  "text_averaging_rule": "As long as the determinable constants from the A and S reductions agreed to within 0.008 MHz, the values were averaged for use in xrefit.",
+  "text_Ir": "− We therefore use the I r representation for all A- and S-reduction least-squares fits presented in this work.",
+  "text_ten_parameters": "The planar, C 2v geometry of pyridine consists of ten independent structural parameters (six bond lengths, four bond angles).",
+  "text_corrections": "The computed vibration–rotation interaction and electron-mass corrections were combined with the averaged determinable constants (B 0 ″) to obtain the semiexperimental equilibrium determinable constants (B e ″).",
+  "text_d5_15N": "In both reductions, the A 0 and B 0 values are exceptionally close to one another (and even A 0 < B 0), resulting from the extreme near-oblate asymmetric-top nature of this isotopologue.",
+  "text_last_isotopologue": "The final isotopologue to be incorporated ([3-2H, 6-13C]-pyridine) causes a sharp increase in the uncertainties to approximately the same level as that of the 19th isotopologue, but does not cause a significant change in the value of any parameter (Figure ).",
+  "xrefit_vib_header": {
+   "line_no": 142,
+   "line": "VIBRATIONAL (Be-B'' CCSD[T]/cc-pCVTZ)"
+  },
+  "xrefit_el_header": {
+   "line_no": 176,
+   "line": "ELECTRONIC (at CCSD(T)/cc-pCVTZ)"
+  },
+  "xrefit_constants_header": {
+   "line_no": 76,
+   "line": "EXPERIMENTAL CONSTANTS (Ave Determinable Constants)"
+  },
+  "xrefit_final_header": "Parameter     Rfinal         Stat. Uncert.",
+  "xrefit_point_group": "Full molecular point group is C2v .",
+  "si_eq_S1_S6": {
+   "eq_S1": {
+    "line_no": 253,
+    "line": "                                     𝐴𝐴′′0 = 𝐴𝐴0 + 2ΔJ                                          (S1)"
+   },
+   "eq_S2": {
+    "line_no": 255,
+    "line": "                             𝐵𝐵0′′ = 𝐵𝐵0 + 2ΔJ + ΔJK − 2δ𝐽𝐽 − 2δ𝐾𝐾                              (S2)"
+   },
+   "eq_S3": {
+    "line_no": 257,
+    "line": "                             𝐶𝐶0′′ = 𝐶𝐶0 + 2ΔJ + ΔJK + 2δ𝐽𝐽 + 2δ𝐾𝐾                              (S3)"
+   },
+   "eq_S4": {
+    "line_no": 260,
+    "line": "                                     𝐴𝐴′′0 = 𝐴𝐴0 + 2𝐷𝐷J + 6𝑑𝑑2                                  (S4)"
+   },
+   "eq_S5": {
+    "line_no": 262,
+    "line": "                             𝐵𝐵0′′ = 𝐵𝐵0 + 2𝐷𝐷𝐽𝐽 + 𝐷𝐷𝐽𝐽𝐽𝐽 + 2𝑑𝑑1 + 4𝑑𝑑2                         (S5)"
+   },
+   "eq_S6": {
+    "line_no": 264,
+    "line": "                             𝐶𝐶0′′ = 𝐶𝐶0 + 2𝐷𝐷𝐽𝐽 + 𝐷𝐷𝐽𝐽𝐽𝐽 − 2𝑑𝑑1 + 4𝑑𝑑2                         (S6)"
+   }
+  },
+  "si_scheme_S3_numbering": {
+   "line_no": 1760,
+   "line": "used does not always adhere to IUPAC guidelines for using the numbering sequence that gives the"
+  },
+  "xrefit_zmatrix_reSE": [
+   "H",
+   "C 1 R1*",
+   "C 2 R2* 1 A1*",
+   "C 2 R2* 1 A1* 3 D180",
+   "C 3 R3* 2 A2* 1 D180",
+   "C 4 R3* 2 A2* 1 D180",
+   "H 3 R4* 2 A3* 1 D0",
+   "H 4 R4* 2 A3* 1 D0",
+   "H 5 R5* 3 A4* 2 D180",
+   "H 6 R5* 4 A4* 2 D180",
+   "X 2 R 1 A90 3 D90",
+   "N 2 R6* 11 A90 1 D180"
+  ],
+  "xrefit_zmatrix_alt": [
+   "N",
+   "C 1 R1*",
+   "C 1 R2* 2 A1*",
+   "C 1 R2* 2 A1* 3 D180",
+   "C 3 R3* 1 A2* 4 D0",
+   "C 4 R3* 1 A2* 3 D0",
+   "H 3 R4* 1 A3* 4 D180",
+   "H 4 R4* 1 A3* 3 D180",
+   "H 5 R5* 3 A4* 1 D180",
+   "H 6 R5* 4 A4* 1 D180",
+   "X 2 R 1 A90 4 D90",
+   "H 2 R6* 11 A90 1 D180"
+  ]
+ }
+}

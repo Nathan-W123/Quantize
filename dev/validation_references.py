@@ -29,6 +29,7 @@ of several isotopologues with their stated uncertainties.
                              corrections; constants: its SI)
     maleic_anhydride  C4H2O3 r_e^SE, Vogt et al. 2011 via            10 species
                              Piccardo et al. 2015 (constants: its SI)
+    pyridine          C5H5N  r_e^SE, Zdanovskaia et al. 2025         27 of 32 species
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -72,6 +73,13 @@ Conventions decided here, not in the sources
   The SI labels its species in furan-2,5-dione numbering, settled from the
   numbers (the entry's docstring); its ground-state inertial defects are
   slightly negative, as acrolein's.
+* Pyridine (D-225, T-120): 32 isotopologues, CCSD(T)-corrected with
+  electron-mass corrections, 2-sigma (2) on four bonds, so 0.1 mA at 1-sigma.
+  Five species are not scored: the five whose constants the authors' own fit
+  gave zero weight (A and B of [3-2H, 2-13C], [3-2H, 3-13C],
+  [2,3,4,5,6-2H, 4-13C] and [2,3,4,5,6-2H, 15N], whose A0 < B0; A of [2,5-2H]).
+  Its ortho and meta 13C sit closer in the heavy-atom shift test than any
+  earlier pair (wrong site 0.088 points), so that test's line is 0.075.
 """
 
 from __future__ import annotations
@@ -86,6 +94,7 @@ from dev.validation_molecules import (
     formic_acid,
     ketene,
     maleic_anhydride,
+    pyridine,
     pyrimidine,
     sulfur_dioxide,
     thiazole,
@@ -95,7 +104,8 @@ from dev.validation_molecules import (
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
-                 thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride)
+                 thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
+                 pyridine)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -121,6 +131,10 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # parameter; the largest independent one is r(C4-C5), 0.48), 2-sigma
     # (text: "2σ statistical uncertainties of ≤0.0009 Å").
     "thiazole": 0.45,
+    # Zdanovskaia et al. 2025 Table 4, (2) on R C4-H, C2-C3, C3-C4 and the
+    # dependent N-C2, 2-sigma (abstract, Fig. 4 caption, SI Table S34
+    # footnote a); the fit's own largest 1-sigma is 0.098 mA.
+    "pyridine": 0.1,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -128,6 +142,8 @@ SCORED_SPECIES = {
     "sulfur_dioxide": ("32S16O2", "33S16O2", "34S16O2"),
     "aziridine": tuple(s["label"] for s in aziridine.SPECIES
                        if s["label"] not in aziridine.NOT_SCORED),
+    "pyridine": tuple(s["label"] for s in pyridine.SPECIES
+                      if s["label"] not in pyridine.NOT_SCORED),
 }
 
 
@@ -184,7 +200,9 @@ FORMIC_ACID = reference_molecule(formic_acid.ENTRY)
 AZIRIDINE = reference_molecule(aziridine.ENTRY)
 ACROLEIN = reference_molecule(acrolein.ENTRY)
 MALEIC_ANHYDRIDE = reference_molecule(maleic_anhydride.ENTRY)
+PYRIDINE = reference_molecule(pyridine.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
-                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE]
+                  THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
+                  PYRIDINE]
