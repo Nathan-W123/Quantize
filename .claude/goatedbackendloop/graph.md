@@ -337,3 +337,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-118 --measured--> N63 · 2026-12-02
 - T-118 --opened--> N64 · 2026-12-02 (score blind to shape)
 - T-118 --revised--> L-29 · 2026-12-02 (check the whole shape)
+- T-119 --decided--> D-224 · 2026-12-02 (built)
+- T-119 --touched--> C:benchmark rows (scripts/accuracy_upgrades_benchmark.py), C:symmetry (group_order) · 2026-12-02
+- T-119 --closed--> N64 · 2026-12-02

@@ -1834,3 +1834,7 @@
 ### D-223 · Q-207 (1): N64, a shape column in the benchmark's rows (2026-12-02)
 - Decision: add to every benchmark row the hybrid answer's aligned Cartesian RMSD to the reference (and to r_e where the molecule has one) and its point group against the theory minimum's, with a printed warning when the answer's group is lower. Report only: no fit, default or existing number changes; new fields appear on rows as they are re-run.
 - Source: auto-picked, no answer in 15 min (Q-207, 20:03 UTC)
+
+### D-224 · T-119 outcome: benchmark rows record each structure's shape (2026-12-02)
+- Decision: built and committed (820d59d, e4fd8eb). Every benchmark row carries 'shape' (prior, ME, hybrid: aligned RMSD to the reference and to r_e, point group at 0.005 A) beside the theory minimum's group; a hybrid answer lacking one of its operations prints [SYMMETRY LOWERED]. Report only: no fit, default or score changed (checked on 130 stubbed rows and on real cached rows). Archived rows gain the field when re-run.
+- Source: within D-223 (auto-picked); a record, not a default or published-number change, so not gated.

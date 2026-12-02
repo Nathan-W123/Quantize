@@ -74,7 +74,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Evidence: 2026-11-21 · T-19: 7-14% reported; re-timed with exactly the change, 0% (formyl fluoride) and 4.5% (fluoroethane, repeats 4%). The wrong figure had already reached a gate question.
 - Adjustment: before quoting a time as a cost, read what the timed code does per call; time the exact change with nothing recording inside the loop, alternating with the baseline, at least two runs each, and state the repeats' spread beside it.
 - Scope: workflow · Status: provisional · Outcomes: -
-- Outcomes: +2026-11-23 (T-69: bit-identical fits varied 10-20% between sequential runs, so a cost under that is noise) +2026-11-26 (T-83, T-84: verifiers handed the success criteria and their own experiments found 1 and 3 real defects, each with a repro)
+- Outcomes: +2026-11-23 (T-69: bit-identical fits varied 10-20% between sequential runs, so a cost under that is noise) +2026-11-26 (T-83, T-84: verifiers handed the success criteria and their own experiments found 1 and 3 real defects, each with a repro) +2026-12-02 (T-119: the verifier scaled each real pucker down until the flag went off and found it caught them only at 0.84-0.99 of their size)
 
 ### L-12 · Date a change from the full history, not a shallow clone
 - Observation: `git log --follow` in a shallow clone showed a default flipping at a grafted root commit; the real change was a day earlier on GitHub.
@@ -156,3 +156,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-02 project L-37 extended (uncertainty confidence levels) and L-38 outcome + (T-116).
 - 2026-12-02 project L-39 added (T-117: check a side effect against the reference before removing it).
 - 2026-12-02 project L-29 extended and outcome - (T-118: averaged scores and pair spreads miss an out-of-plane pucker).
+- 2026-12-02 L-10 outcome + (T-119).
