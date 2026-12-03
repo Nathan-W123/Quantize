@@ -1861,3 +1861,7 @@
 ### D-229 · Q-210 (1): N66, populate the one-member order classes with calibration-only references, then re-measure the order rule, measure only (2026-12-03)
 - Decision: ethylene (C=C) and ethane (single C-C) as calibration-only references contributing ONLY their carbon-carbon bond (as T-116's C-S references did), if a published r_e passes the bar; then three arms through quantize run at today's width on the twelve: A today's pool + element-pair classes (existing), B new pool + element-pair classes, C new pool + order rule. Which classes to populate was chosen after seeing T-121's result; stated as such.
 - Source: auto-picked, no answer in 15 min (Q-210, 05:44 UTC)
+
+### D-230 · T-122 outcome: no C=C or C-C calibration reference passes the bar; the order rule is not re-tested (2026-12-03)
+- Decision: stop at the source check. Ethylene's best r_e (Craig et al. 2006, 1.3305(10), a range not a sigma) misses the 0.5 mA bar and the open B3LYP-corrected value (Piccardo 2015, 1.3317(1)) disagrees with it by 1.2 mA; ethane has nothing better than 1.522(2). Element-pair classes stay (D-228).
+- Source: within D-229 (measure only; nothing built).

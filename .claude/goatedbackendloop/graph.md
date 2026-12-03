@@ -348,3 +348,5 @@ the decisions record; tasks before T-01 live in git history only.
 - T-121 --touched--> C:bond-offsets · 2026-12-03 (measured only: bond-order classes)
 - T-121 --measured--> N41 · 2026-12-03 ; --opened--> N66
 - T-121 --informs--> page item 20 (N57) · 2026-12-03 (element-pair classes kept)
+- T-122 --decided--> D-230 · 2026-12-03 (stopped at the source check)
+- T-122 --measured--> N66 · 2026-12-03
