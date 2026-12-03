@@ -355,4 +355,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-123 --touched--> C:bond-offsets · 2026-12-03 (measured only: five C-C calibration references, order rule)
 - T-123 --informs--> page item 20 (N57), page item 21 (combination not measured) · 2026-12-03
 - T-123 --produced--> L-40 · 2026-12-03 ; --revised--> L-38 (outcome)
+- T-124 --decided--> D-233, D-234 · 2026-12-03 (prototype passes)
+- T-124 --measured--> N67 · 2026-12-03
+- T-124 --informs--> page item 23 · 2026-12-03 (v47, v48)
 
