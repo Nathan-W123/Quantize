@@ -221,5 +221,5 @@ once by a container swap).
 - Adjustment: before proposing a change to a shared function, list its callers and measure the change on each path that matters; scope the proposal to the paths where it helps.
 - Scope: project (likely general)
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-03 (T-128: the reverse held on the benchmark path: the route that won in quantize run lost in the benchmark, so each path keeps its own measured choice)
 

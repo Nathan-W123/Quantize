@@ -1914,3 +1914,8 @@
 ### D-241 · Q-216 (1): N69, item 22's other route on the benchmark, measure only (2026-12-03)
 - Decision: keep offset_corrected_geometry as shipped and give the benchmark's offsets fitter the theory minimum's symmetry (as quantize run takes it); measure the ring molecules' benchmark offsets rows at both levels against today's rows and T-118's symmetric-correction rows (bond score and shape). No default change.
 - Source: auto-picked, no answer in 15 min (Q-216, 13:42 UTC)
+
+### D-242 · T-128 outcome: the theory-symmetry route is worse than item 22's symmetric correction on the benchmark; item 22 unchanged (2026-12-03)
+- Decision: report (page v52, item 22 row 'Another route (measured)'); item 22's option A stays (benchmark only, symmetric correction). Benchmark offsets rows, three rings (pyrimidine, thiophene, thiazole), mean bond / angle / answer RMSD to ref: HF head 8.710 / 0.726 / 36.5, sym 8.849 / 0.723 / 10.0, thsym 9.464 / 0.738 / 10.4; B3LYP 3.349 / 0.160 / 17.7, 3.264 / 0.160 / 3.7, 3.414 / 0.166 / 4.0. Both sym and thsym answers flat (oop < 0.0005 A).
+- Note: the two paths disagree. In quantize run (tilted surface, T-126) a puckered target with theory symmetry beat the symmetric correction; in the benchmark (harmonic prior centred on the target) it loses. Each path keeps what measured better (L-42).
+- Source: within D-241 (auto-picked; measure only).

@@ -366,4 +366,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-126 --produced--> L-42 · 2026-12-03
 - T-127 --decided--> D-239, D-240 · 2026-12-03 (not proposed)
 - T-127 --measured--> N68 · 2026-12-03 ; --informs--> page item 23 (v51)
+- T-128 --decided--> D-241, D-242 · 2026-12-03 (item 22 unchanged)
+- T-128 --closed--> N69 · 2026-12-03 ; --informs--> page item 22 (v52)
 
