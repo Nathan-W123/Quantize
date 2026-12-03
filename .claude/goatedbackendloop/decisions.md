@@ -1910,3 +1910,7 @@
 - Decision: no change to item 23's proposal; measured variant noted on its card (page v51). Pyridazine (Owen et al. 2021, CCSD(T)/cc-pCVTZ r_e^SE, C-C 0.38 / 0.48 mA at 1 sigma) passes D-239's source criteria; benzene fails (1.0 mA, MP4 corrections). Added to items 21 + 23 (arm DA), twelve held out, quantize run tiltbw2: HF 3.128 -> 3.257 (pyridine 3.30 -> 4.30, pyrimidine 5.47 -> 6.02), B3LYP 1.552 -> 1.449 (0.53, 0.67; angles 0.165 -> 0.157); |z|>2 0 throughout. Applying T-123's test (not worse at either level; D-239 named no rule, so the earlier one is used, stated here): fails at HF.
 - Why: the 1.5 class holds one molecule, so its offset is pyridazine's own error: HF -1.0 mA (pyridine and pyrimidine need about +7 at HF), B3LYP +6.8 (matching them). L-40 again.
 - Source: within D-239 (auto-picked; measure only).
+
+### D-241 · Q-216 (1): N69, item 22's other route on the benchmark, measure only (2026-12-03)
+- Decision: keep offset_corrected_geometry as shipped and give the benchmark's offsets fitter the theory minimum's symmetry (as quantize run takes it); measure the ring molecules' benchmark offsets rows at both levels against today's rows and T-118's symmetric-correction rows (bond score and shape). No default change.
+- Source: auto-picked, no answer in 15 min (Q-216, 13:42 UTC)
