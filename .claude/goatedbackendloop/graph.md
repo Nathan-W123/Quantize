@@ -358,4 +358,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-124 --decided--> D-233, D-234 · 2026-12-03 (prototype passes)
 - T-124 --measured--> N67 · 2026-12-03
 - T-124 --informs--> page item 23 · 2026-12-03 (v47, v48)
+- T-125 --decided--> D-235, D-236 · 2026-12-03 (21 + 23 together)
+- T-125 --informs--> page item 21 (N61), page item 23 (N66, N67) · 2026-12-03 (v49)
+- T-125 --produced--> L-41 · 2026-12-03
 

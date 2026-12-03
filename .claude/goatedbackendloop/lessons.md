@@ -207,3 +207,11 @@ once by a container swap).
 - Status: provisional
 - Outcomes:
 
+### L-41 · Measure open proposals that act on the same mechanism together
+- Observation: items 21 (C-S references) and 23 (bond-order classes) both change the offsets' class means. Measured apart they gave HF -0.6% / -7% and B3LYP -8% / -3%; together -12% / -17%, more than the sum, because the order rule changes what the C-S references do (single vs double C-S). The user deciding each on its own card would have under-read both.
+- Evidence: 2026-12-03 · T-125 (t125/summary125.json).
+- Adjustment: when two open proposals touch the same mechanism, measure the combination before asking the user to decide either, and put it on both cards.
+- Scope: project (likely general)
+- Status: provisional
+- Outcomes:
+
