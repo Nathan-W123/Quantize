@@ -1941,3 +1941,7 @@
 ### D-247 · Q-219 (1): N71, source check for new held-out aromatic molecules, measure only (2026-12-03)
 - Decision: look for six-membered aromatic molecules outside the twelve held out and outside A2's references (pyridazine, benzene) with an r_e^SE inside the bar on every bond (CCSD(T)-level corrections) and open isotopologue rotational constants with sigmas. Start from T-129's two searches (which already failed every other aromatic r_e^SE on method, uncertainty or access), plus a few targeted searches for 2021-2026 papers they may have missed. Source check only.
 - Source: auto-picked, no answer in 15 min (Q-219, 16:29 UTC)
+
+### D-248 · T-131 outcome: no new held-out aromatic molecule exists to confirm A2 (2026-12-03)
+- Decision: N71 stays open; nothing to add. Six-membered aromatics with a CCSD(T)-corrected r_e^SE (McMahon/Woods/Stanton series): benzene (2023, A2 reference), pyridine (2025, held out), pyrimidine (held out), pyridazine (2021, A2 reference). Two targeted searches (2022-2025) found no benzonitrile, halobenzene or pyrazine r_e^SE; T-129's searches had failed every other aromatic on method, uncertainty or access. 1H-1,2,4-triazole (2022, 26 isotopologues) is a five-membered ring with one Kekule structure, outside the 1.5 class. The nearest test: swap benzene from reference to held out (its isotopologue constants are in Esselman 2023), which tests only A2's C-C part.
+- Source: within D-247 (auto-picked; source check only).

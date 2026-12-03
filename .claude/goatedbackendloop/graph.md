@@ -373,4 +373,5 @@ the decisions record; tasks before T-01 live in git history only.
 - T-130 --decided--> D-245, D-246 · 2026-12-03 (A2 offered, lean A)
 - T-130 --measured--> N70 ; --opened--> N71 ; --produced--> L-43 · 2026-12-03
 - T-130 --informs--> page item 23 (v54, v55) · 2026-12-03
+- T-131 --decided--> D-247, D-248 · 2026-12-03 (nothing to add) ; --measured--> N71
 
