@@ -350,3 +350,9 @@ the decisions record; tasks before T-01 live in git history only.
 - T-121 --informs--> page item 20 (N57) · 2026-12-03 (element-pair classes kept)
 - T-122 --decided--> D-230 · 2026-12-03 (stopped at the source check)
 - T-122 --measured--> N66 · 2026-12-03
+- T-123 --decided--> D-232 · 2026-12-03 (proposed, page item 23)
+- T-123 --measured--> N66 · 2026-12-03 ; --opened--> N67, N68
+- T-123 --touched--> C:bond-offsets · 2026-12-03 (measured only: five C-C calibration references, order rule)
+- T-123 --informs--> page item 20 (N57), page item 21 (combination not measured) · 2026-12-03
+- T-123 --produced--> L-40 · 2026-12-03 ; --revised--> L-38 (outcome)
+

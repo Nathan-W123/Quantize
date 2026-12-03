@@ -189,7 +189,7 @@ once by a container swap).
 - Adjustment: use the prior-level screen only to find which molecules a rule changes. Decide from quantize run with offsets at the shipped width. Treat a prior-level or narrow-width 'harm' as a lead until a run confirms it.
 - Scope: project
 - Status: provisional
-- Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49) +2026-12-03 (T-121: the prior screen said the order rule makes B3LYP ketene worse, 2.15 -> 4.40 mA; the run made it better, 1.25 -> 0.43)
+- Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49) +2026-12-03 (T-121: the prior screen said the order rule makes B3LYP ketene worse, 2.15 -> 4.40 mA; the run made it better, 1.25 -> 0.43) +2026-12-03 (T-123: the prior screen said arm C helps HF aziridine, 14.58 -> 11.36 mA; the run made it worse, 1.91 -> 2.25)
 
 ### L-39 · Check a side effect against the reference before removing it
 - Observation: T-117 removed the bond-only tilt's angle drift (the minimum's angles relaxing away from theory) on the view that it was unintended. Through quantize run, pinning made HF worse (ten 3.47 -> 3.60 mA, angles 0.32 -> 0.35 deg). The drift is the theory's own bond-angle coupling responding to the bond corrections, and at HF it moves the prior's angles toward the reference (pooled 2.03 -> 1.88 deg), a check that took two minutes and was run only after 28 runs.
@@ -198,3 +198,12 @@ once by a container swap).
 - Scope: project (likely general)
 - Status: provisional
 - Outcomes:
+
+### L-40 · A rule that splits a pooled correction needs every new class populated before it is judged
+- Observation: T-121 split the offsets' C-C class by bond order on today's pool and it lost at B3LYP, because the C=C class held one molecule whose error had the opposite sign to the class mean. After T-123 added five references (class 4 -> 11 members), the same rule won at both levels, and the references alone (no split) lost at both. Judged on the thin pool, the rule would have been dropped for a reason that was about the pool, not the rule.
+- Evidence: 2026-12-03 · T-121 (B3LYP 1.870 -> 1.934), T-123 (arm C 1.783, arm B 1.898; t122/summary123.json).
+- Adjustment: before measuring a rule that splits a pooled correction, count each new class's members; with one or two, say the result measures that molecule, populate first, or report it as inconclusive rather than a loss.
+- Scope: project (likely general)
+- Status: provisional
+- Outcomes:
+
