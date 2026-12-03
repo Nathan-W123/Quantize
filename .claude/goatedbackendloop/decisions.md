@@ -1905,3 +1905,8 @@
 ### D-239 · Q-215 (1): N68, aromatic C-C calibration references, source check then measure only (2026-12-03)
 - Decision: source-check calibration-only references for the aromatic (1.5) C-C class. Criteria fixed before reading values: not one of the twelve held out or the pool; the molecule has C-C bonds the T-124 automatic step calls 1.5 (a ring with two or more Kekule structures); r_e^SE of those bonds from CCSD(T)-level vibrational corrections (or two correction levels within 0.5 mA), stated uncertainty <= 0.5 mA as printed (level noted); openly readable. Each contributes only its aromatic C-C bonds. If any pass: re-measure items 21 + 23 (arm D) on the molecules whose x_c moves, both levels.
 - Source: auto-picked, no answer in 15 min (Q-215, 12:18 UTC)
+
+### D-240 · T-127 outcome: pyridazine as an aromatic C-C reference helps B3LYP, hurts HF; not proposed (2026-12-03)
+- Decision: no change to item 23's proposal; measured variant noted on its card (page v51). Pyridazine (Owen et al. 2021, CCSD(T)/cc-pCVTZ r_e^SE, C-C 0.38 / 0.48 mA at 1 sigma) passes D-239's source criteria; benzene fails (1.0 mA, MP4 corrections). Added to items 21 + 23 (arm DA), twelve held out, quantize run tiltbw2: HF 3.128 -> 3.257 (pyridine 3.30 -> 4.30, pyrimidine 5.47 -> 6.02), B3LYP 1.552 -> 1.449 (0.53, 0.67; angles 0.165 -> 0.157); |z|>2 0 throughout. Applying T-123's test (not worse at either level; D-239 named no rule, so the earlier one is used, stated here): fails at HF.
+- Why: the 1.5 class holds one molecule, so its offset is pyridazine's own error: HF -1.0 mA (pyridine and pyrimidine need about +7 at HF), B3LYP +6.8 (matching them). L-40 again.
+- Source: within D-239 (auto-picked; measure only).

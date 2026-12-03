@@ -205,7 +205,7 @@ once by a container swap).
 - Adjustment: before measuring a rule that splits a pooled correction, count each new class's members; with one or two, say the result measures that molecule, populate first, or report it as inconclusive rather than a loss.
 - Scope: project (likely general)
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-03 (T-127: a one-molecule aromatic class (pyridazine) helped B3LYP and hurt HF, as the lesson predicts; flagged before the runs)
 
 ### L-41 · Measure open proposals that act on the same mechanism together
 - Observation: items 21 (C-S references) and 23 (bond-order classes) both change the offsets' class means. Measured apart they gave HF -0.6% / -7% and B3LYP -8% / -3%; together -12% / -17%, more than the sum, because the order rule changes what the C-S references do (single vs double C-S). The user deciding each on its own card would have under-read both.
