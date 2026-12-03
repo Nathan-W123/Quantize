@@ -1865,3 +1865,7 @@
 ### D-230 · T-122 outcome: no C=C or C-C calibration reference passes the bar; the order rule is not re-tested (2026-12-03)
 - Decision: stop at the source check. Ethylene's best r_e (Craig et al. 2006, 1.3305(10), a range not a sigma) misses the 0.5 mA bar and the open B3LYP-corrected value (Piccardo 2015, 1.3317(1)) disagrees with it by 1.2 mA; ethane has nothing better than 1.522(2). Element-pair classes stay (D-228).
 - Source: within D-229 (measure only; nothing built).
+
+### D-231 · Q-211 (1): N66 continued, C=C / single C-C references from Piccardo 2015's CCse set, measure only (2026-12-03)
+- Decision: source-check the CCse set's C=C and C-C bonds (allene, cis-CHF=CHCl, cyclobutene, trans-glyoxal, diacetylene) against the bar with the CCSD(T)-corrected r_e^SE; if any pass, add them as calibration-only references (C-C bonds only) and re-test the order rule (arms A/B/C) through quantize run. Criteria fixed before reading the values; the classes to populate were chosen after T-121's result (stated).
+- Source: auto-picked, no answer in 15 min (Q-211, 06:15 UTC)
