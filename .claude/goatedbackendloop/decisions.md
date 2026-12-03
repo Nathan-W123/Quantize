@@ -1848,3 +1848,7 @@
 - Measured (quantize run, today's width): HF twelve 5.190 -> 3.541 mA with today's offsets (two new 3.761 -> 3.879: pyridine helped, maleic anhydride hurt by bond-order mixing), B3LYP twelve 2.894 -> 1.870 (two new 2.503 -> 1.138). Page item 20 updated; the lean holds out of sample.
 - Second tier, not added: glycolaldehyde (O-H r_e^SE differs 2.5 mA between methods), 1H-1,2,3-triazole (constants only in an AIP supplement the session cannot fetch), pyridazine (only a non-recommended subset passes). Backlog N65.
 - Source: within D-225 (auto-picked); a data addition with new tests, not a default or published-number change.
+
+### D-227 · Q-209 (1): N41(a), offsets classes split by bond order, measured on the twelve, measure only (2026-12-03)
+- Decision: measure T-115's 'orderfb' rule through quantize run at today's width on the twelve held out at both levels: a bond takes the mean offset of the pool's bonds of the same element pair AND bond order; where the pool has none of that order, today's element-pair class mean. Orders by hand from T-115's table (Kekule for rings; aromatic 1.5), extended now, before any result, to pyridine (every ring bond 1.5, as pyrimidine) and maleic anhydride (C1=C2 2, C3=O7 2, others 1). The strict 'order' rule (no offset without a same-order member) is not run: it drops every aromatic correction, the 'skip' effect T-115 measured as worse at HF.
+- Source: auto-picked, no answer in 15 min (Q-209, 04:42 UTC)
