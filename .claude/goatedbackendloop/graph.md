@@ -361,4 +361,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-125 --decided--> D-235, D-236 · 2026-12-03 (21 + 23 together)
 - T-125 --informs--> page item 21 (N61), page item 23 (N66, N67) · 2026-12-03 (v49)
 - T-125 --produced--> L-41 · 2026-12-03
+- T-126 --decided--> D-237, D-238 · 2026-12-03 (item 22 scoped to the benchmark)
+- T-126 --informs--> page item 22 (N63) · 2026-12-03 (v50) ; --opened--> N69
+- T-126 --produced--> L-42 · 2026-12-03
 

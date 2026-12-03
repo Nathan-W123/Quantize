@@ -215,3 +215,11 @@ once by a container swap).
 - Status: provisional
 - Outcomes:
 
+### L-42 · Re-measure a fix on every path that calls the function before changing the function
+- Observation: item 22's symmetric correction was measured on the benchmark (where the fitter takes symmetry from the corrected geometry and answers came out puckered). In quantize run, which calls the same function but takes symmetry from the theory minimum, the answers were flat already and the fix only cost bond accuracy (twelve HF 3.13 -> 3.23, B3LYP 1.55 -> 1.60). The proposal as written would have changed the shared function and degraded the shipped path.
+- Evidence: 2026-12-03 · T-118 (benchmark), T-126 (quantize run; t125/summary126.json).
+- Adjustment: before proposing a change to a shared function, list its callers and measure the change on each path that matters; scope the proposal to the paths where it helps.
+- Scope: project (likely general)
+- Status: provisional
+- Outcomes:
+

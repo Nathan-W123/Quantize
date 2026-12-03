@@ -1896,3 +1896,8 @@
 ### D-237 · Q-214 (1): item 22's symmetric x_c with items 21 + 23, measure only (2026-12-03)
 - Decision: arm DS = arm D (T-125) with x_c solved inside the theory minimum's point group (t118 symgeom route, per-bond offsets unchanged); quantize run tiltbw2 at today's width on the twelve held out, both levels. Rerun molecules whose x_c moves by more than 0.1 mA from D's; the others keep D's value (their shift reported). Compare with D and A.
 - Source: auto-picked, no answer in 15 min (Q-214, 10:41 UTC)
+
+### D-238 · T-126 outcome: in quantize run the symmetric correction is slightly worse; item 22 scoped to the benchmark (2026-12-03)
+- Decision: report; item 22's option A now reads 'adopt in the benchmark only; quantize run keeps today's correction' (page v50; still the user's call). With items 21 + 23 on the twelve held out (quantize run tiltbw2, today's width): mean bond HF 3.128 -> 3.230, B3LYP 1.552 -> 1.597 with the symmetric x_c; angles HF 0.328 both, B3LYP 0.165 -> 0.166; |z|>2 HF 0 -> 1 (thiophene, at 2.0). Five rings HF 5.725 -> 5.970, B3LYP 1.700 -> 1.809; thiophene carries it (HF 9.91 -> 11.49, B3LYP 1.35 -> 2.00); pyridine, pyrimidine, maleic gain slightly.
+- Why: quantize run takes symmetry from the theory minimum, so its answers are flat with either x_c (out of plane < 0.0005 A in both arms, all five rings); the symmetric solve only changes bond targets (ring closure absorbs part of the offsets, up to 5.8 mA on HF thiophene). The puckering defect (N63) therefore affects the benchmark, whose fitter takes symmetry from x_c. Not measured: the benchmark fitter given the theory's symmetry instead (backlog N69).
+- Source: within D-237 (auto-picked; measure only).
