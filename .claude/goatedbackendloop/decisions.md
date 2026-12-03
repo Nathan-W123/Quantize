@@ -1857,3 +1857,7 @@
 - Decision: keep element-pair classes. Splitting by bond order ('orderfb': same element pair and order, else today's class) lowers the twelve held out's mean bond error at HF (3.541 -> 3.138 mA through quantize run at today's width) but raises it at B3LYP (1.870 -> 1.934); the brief needs neither level worse.
 - Why: the pool has one C=C bond (vinyl fluoride), so the double-bond offset is a single molecule's error, and at B3LYP its sign is opposite to the class mean. A rule like this needs each order class populated first (backlog N66).
 - Source: assumed within D-227 (measure only; nothing to gate).
+
+### D-229 · Q-210 (1): N66, populate the one-member order classes with calibration-only references, then re-measure the order rule, measure only (2026-12-03)
+- Decision: ethylene (C=C) and ethane (single C-C) as calibration-only references contributing ONLY their carbon-carbon bond (as T-116's C-S references did), if a published r_e passes the bar; then three arms through quantize run at today's width on the twelve: A today's pool + element-pair classes (existing), B new pool + element-pair classes, C new pool + order rule. Which classes to populate was chosen after seeing T-121's result; stated as such.
+- Source: auto-picked, no answer in 15 min (Q-210, 05:44 UTC)
