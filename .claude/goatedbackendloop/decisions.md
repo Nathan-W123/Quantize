@@ -1919,3 +1919,7 @@
 - Decision: report (page v52, item 22 row 'Another route (measured)'); item 22's option A stays (benchmark only, symmetric correction). Benchmark offsets rows, three rings (pyrimidine, thiophene, thiazole), mean bond / angle / answer RMSD to ref: HF head 8.710 / 0.726 / 36.5, sym 8.849 / 0.723 / 10.0, thsym 9.464 / 0.738 / 10.4; B3LYP 3.349 / 0.160 / 17.7, 3.264 / 0.160 / 3.7, 3.414 / 0.166 / 4.0. Both sym and thsym answers flat (oop < 0.0005 A).
 - Note: the two paths disagree. In quantize run (tilted surface, T-126) a puckered target with theory symmetry beat the symmetric correction; in the benchmark (harmonic prior centred on the target) it loses. Each path keeps what measured better (L-42).
 - Source: within D-241 (auto-picked; measure only).
+
+### D-243 · Q-217 (1): N68 continued, web source check for more aromatic C-C references, measure only (2026-12-03)
+- Decision: search the open literature for calibration-only aromatic C-C references under D-239's criteria (outside the twelve held out and the pool; ring C-C bonds the T-124 step calls 1.5; r_e^SE with CCSD(T)-level corrections or two correction levels within 0.5 mA; <= 0.5 mA at 1 sigma, stated 2-sigma or 95% converted, unstated level as printed; openly readable). If at least one passes, the aromatic class gets two or more molecules with pyridazine; then re-measure items 21 + 23 (+ the aromatic references) on pyridine and pyrimidine, both levels, with T-123's test (not worse at either level).
+- Source: auto-picked, no answer in 15 min (Q-217, 14:12 UTC)
