@@ -340,3 +340,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-119 --decided--> D-224 · 2026-12-02 (built)
 - T-119 --touched--> C:benchmark rows (scripts/accuracy_upgrades_benchmark.py), C:symmetry (group_order) · 2026-12-02
 - T-119 --closed--> N64 · 2026-12-02
+- T-120 --decided--> D-226 · 2026-12-03 (twelve held out)
+- T-120 --touched--> C:validation set (dev/validation_references.py, dev/validation_molecules/pyridine.py, maleic_anhydride.py), C:tests (shift line 0.075) · 2026-12-03
+- T-120 --opened--> N65 · 2026-12-03 (second-tier candidates)
+- T-120 --informs--> page item 20 (N57) · 2026-12-03 (lean holds at twelve), page item 22 / N63 (a fourth puckered ring), N41 / N62 (bond-order mixing out of sample)

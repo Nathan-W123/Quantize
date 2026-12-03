@@ -1842,3 +1842,9 @@
 ### D-225 · Q-208 (1): grow the held-out set again, measure only (2026-12-02)
 - Decision: add another batch of held-out molecules (published r_e^SE, never pooled), transcribed, independently re-read, wired into dev/validation_references.py, then measured through quantize run (base and today's offsets tilt) at both levels.
 - Source: auto-picked, no answer in 15 min (Q-208, 20:39 UTC)
+
+### D-226 · T-120 outcome: pyridine and maleic anhydride join the held-out set (2026-12-03)
+- Decision: added (6ec0296, f308cbc). Of eight candidates checked against the bar (r_e^SE <= 0.5 mA at 1-sigma on every bond, constants with sigmas, semirigid, <= 11 atoms), two passed: pyridine (Zdanovskaia et al. 2025; 27 of 32 species scored, the authors' zero-weighted five not) and maleic anhydride (Vogt et al. 2011 via Piccardo et al. 2015 Table 4, level unstated, read at 1-sigma as for formic acid). Both transcribed with provenance files and independently re-read (0 wrong numbers). The heavy-atom isotope-shift tests' line moved 0.15 -> 0.075 percentage points (pyridine's ortho/meta 13C sit 0.088 apart; the right-site check gets stricter).
+- Measured (quantize run, today's width): HF twelve 5.190 -> 3.541 mA with today's offsets (two new 3.761 -> 3.879: pyridine helped, maleic anhydride hurt by bond-order mixing), B3LYP twelve 2.894 -> 1.870 (two new 2.503 -> 1.138). Page item 20 updated; the lean holds out of sample.
+- Second tier, not added: glycolaldehyde (O-H r_e^SE differs 2.5 mA between methods), 1H-1,2,3-triazole (constants only in an AIP supplement the session cannot fetch), pyridazine (only a non-recommended subset passes). Backlog N65.
+- Source: within D-225 (auto-picked); a data addition with new tests, not a default or published-number change.

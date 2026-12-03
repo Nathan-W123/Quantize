@@ -284,6 +284,19 @@ N41). At B3LYP the offsets make thiazole worse (3.63 → 5.21), as they do
 thiophene: both have a C–S bond with no offsets class, so the offsets shorten
 every other bond and the fit moves the ring's error into C–S (backlog N61).
 
+**Two more molecules (2026-12-03, decision D-225).** Pyridine (27 of its 32
+species scored; the five its authors' own fit down-weighted are kept but not
+scored) and maleic anhydride (10), from published r_e^SE (Zdanovskaia et al.
+2025; Vogt et al. 2011 as Piccardo et al. 2015 quote it), transcribed with
+provenance files and independently re-read, in
+[`dev/validation_molecules/`](dev/validation_molecules/). Maleic anhydride adds a
+ring C–O between two carbonyls. Through `quantize run` (three starts, the same
+harness as the ten) their bond RMS against r_e^SE is 3.10 and 4.42 mÅ at RHF and
+1.73 and 3.27 at B3LYP; the mean over all twelve is 5.19 mÅ at RHF and 2.89 at
+B3LYP. Their benchmark rows were not run: the offsets configuration's prior
+puckers maleic anhydride's ring as it does the other three rings (backlog N63,
+an open decision), and the tables above are not rebuilt.
+
 **When the data cannot pin the structure down.** Cut to one to three
 isotopologues each (fewer independent constants than structural parameters,
 as chlorofluoromethane's two chlorine species are), the hybrid still moves the
