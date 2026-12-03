@@ -157,3 +157,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-02 project L-39 added (T-117: check a side effect against the reference before removing it).
 - 2026-12-02 project L-29 extended and outcome - (T-118: averaged scores and pair spreads miss an out-of-plane pucker).
 - 2026-12-02 L-10 outcome + (T-119).
+- 2026-12-03 project L-38 outcome + (T-121).

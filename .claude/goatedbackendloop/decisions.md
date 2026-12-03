@@ -1852,3 +1852,8 @@
 ### D-227 · Q-209 (1): N41(a), offsets classes split by bond order, measured on the twelve, measure only (2026-12-03)
 - Decision: measure T-115's 'orderfb' rule through quantize run at today's width on the twelve held out at both levels: a bond takes the mean offset of the pool's bonds of the same element pair AND bond order; where the pool has none of that order, today's element-pair class mean. Orders by hand from T-115's table (Kekule for rings; aromatic 1.5), extended now, before any result, to pyridine (every ring bond 1.5, as pyrimidine) and maleic anhydride (C1=C2 2, C3=O7 2, others 1). The strict 'order' rule (no offset without a same-order member) is not run: it drops every aromatic correction, the 'skip' effect T-115 measured as worse at HF.
 - Source: auto-picked, no answer in 15 min (Q-209, 04:42 UTC)
+
+### D-228 · T-121 outcome: offsets classes stay element pairs (no change) (2026-12-03)
+- Decision: keep element-pair classes. Splitting by bond order ('orderfb': same element pair and order, else today's class) lowers the twelve held out's mean bond error at HF (3.541 -> 3.138 mA through quantize run at today's width) but raises it at B3LYP (1.870 -> 1.934); the brief needs neither level worse.
+- Why: the pool has one C=C bond (vinyl fluoride), so the double-bond offset is a single molecule's error, and at B3LYP its sign is opposite to the class mean. A rule like this needs each order class populated first (backlog N66).
+- Source: assumed within D-227 (measure only; nothing to gate).

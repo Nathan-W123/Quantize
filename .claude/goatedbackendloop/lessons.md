@@ -189,7 +189,7 @@ once by a container swap).
 - Adjustment: use the prior-level screen only to find which molecules a rule changes. Decide from quantize run with offsets at the shipped width. Treat a prior-level or narrow-width 'harm' as a lead until a run confirms it.
 - Scope: project
 - Status: provisional
-- Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49)
+- Outcomes: +2026-12-02 (T-116: prior and run agreed in direction on all six molecule-level changes but not in size: HF thiophene prior 40.1 -> 16.2 mA, run 11.59 -> 11.49) +2026-12-03 (T-121: the prior screen said the order rule makes B3LYP ketene worse, 2.15 -> 4.40 mA; the run made it better, 1.25 -> 0.43)
 
 ### L-39 · Check a side effect against the reference before removing it
 - Observation: T-117 removed the bond-only tilt's angle drift (the minimum's angles relaxing away from theory) on the view that it was unintended. Through quantize run, pinning made HF worse (ten 3.47 -> 3.60 mA, angles 0.32 -> 0.35 deg). The drift is the theory's own bond-angle coupling responding to the bond corrections, and at HF it moves the prior's angles toward the reference (pooled 2.03 -> 1.88 deg), a check that took two minutes and was run only after 28 runs.

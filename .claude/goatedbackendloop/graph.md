@@ -344,3 +344,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-120 --touched--> C:validation set (dev/validation_references.py, dev/validation_molecules/pyridine.py, maleic_anhydride.py), C:tests (shift line 0.075) · 2026-12-03
 - T-120 --opened--> N65 · 2026-12-03 (second-tier candidates)
 - T-120 --informs--> page item 20 (N57) · 2026-12-03 (lean holds at twelve), page item 22 / N63 (a fourth puckered ring), N41 / N62 (bond-order mixing out of sample)
+- T-121 --decided--> D-228 · 2026-12-03 (no change)
+- T-121 --touched--> C:bond-offsets · 2026-12-03 (measured only: bond-order classes)
+- T-121 --measured--> N41 · 2026-12-03 ; --opened--> N66
+- T-121 --informs--> page item 20 (N57) · 2026-12-03 (element-pair classes kept)
