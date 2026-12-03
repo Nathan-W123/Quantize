@@ -370,4 +370,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-128 --closed--> N69 · 2026-12-03 ; --informs--> page item 22 (v52)
 - T-129 --decided--> D-243, D-244 · 2026-12-03 (no proposal)
 - T-129 --measured--> N68 · 2026-12-03 ; --opened--> N70 ; --informs--> page item 23 (v53), page item 20 (aromatic C-N at HF)
+- T-130 --decided--> D-245, D-246 · 2026-12-03 (A2 offered, lean A)
+- T-130 --measured--> N70 ; --opened--> N71 ; --produced--> L-43 · 2026-12-03
+- T-130 --informs--> page item 23 (v54, v55) · 2026-12-03
 

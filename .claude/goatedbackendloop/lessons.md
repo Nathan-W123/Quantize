@@ -223,3 +223,11 @@ once by a container swap).
 - Status: provisional
 - Outcomes: +2026-12-03 (T-128: the reverse held on the benchmark path: the route that won in quantize run lost in the benchmark, so each path keeps its own measured choice)
 
+### L-43 · A fix chosen by reading held-out errors is a development result, not validation
+- Observation: T-129 diagnosed the aromatic C-N over-correction by comparing offsets with pyridine's and pyrimidine's own theory-minus-reference errors (held-out data), and T-130's fix then improved those same molecules. I first wrote a lean for it on the page; the project's rule (no tuning on the validation set) means its numbers cannot validate it. Corrected within minutes.
+- Evidence: 2026-12-03 · T-129, T-130 (D-246; page v54 -> v55).
+- Adjustment: before reading any held-out molecule's per-bond theory error to explain a result, note that whatever fix follows will need out-of-sample confirmation; present such fixes as development results with the confirmation as the next step.
+- Scope: project
+- Status: provisional
+- Outcomes:
+
