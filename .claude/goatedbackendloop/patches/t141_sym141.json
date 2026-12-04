@@ -1,0 +1,882 @@
+[
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "formaldehyde",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 3,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.535,
+   0.539,
+   0.577
+  ],
+  "median_bond_sd_ma": 2.3979548542594107
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "thioformaldehyde",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 3,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.315,
+   0.325,
+   0.311
+  ],
+  "median_bond_sd_ma": 2.7601569594540543
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "ketene",
+  "start_groups": [
+   "C2v",
+   "Cs",
+   "C2v"
+  ],
+  "reported_start": 3,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   3.116,
+   3.119,
+   3.121
+  ],
+  "median_bond_sd_ma": 5.570269865876868
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "sulfur_dioxide",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.422,
+   0.422,
+   0.422
+  ],
+  "median_bond_sd_ma": 0.48080689274155336
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "formic_acid",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   3.479,
+   3.479,
+   3.477
+  ],
+  "median_bond_sd_ma": 7.257616423880738
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "aziridine",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   3.927,
+   4.045,
+   4.044
+  ],
+  "median_bond_sd_ma": 9.346808609097515
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "acrolein",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   5.486,
+   5.467,
+   5.485
+  ],
+  "median_bond_sd_ma": 12.346860787386404
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "maleic_anhydride",
+  "start_groups": [
+   "C2v",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   4.417,
+   4.417,
+   4.417
+  ],
+  "median_bond_sd_ma": 10.417586284012541
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "benzene",
+  "start_groups": [
+   "D6h",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "D6h",
+  "lower_than_start1": false,
+  "answer_group_detected": "D6h",
+  "start_bond_rms": [
+   3.454,
+   3.46,
+   3.46
+  ],
+  "median_bond_sd_ma": 4.3930108011594085
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "pyridine",
+  "start_groups": [
+   "C2v",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   3.104,
+   3.127,
+   3.125
+  ],
+  "median_bond_sd_ma": 8.535014596581552
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "pyrimidine",
+  "start_groups": [
+   "C2v",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   6.596,
+   6.606,
+   6.606
+  ],
+  "median_bond_sd_ma": 9.108871149022196
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "thiophene",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C1"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   14.524,
+   14.524,
+   14.522
+  ],
+  "median_bond_sd_ma": 7.705582766312958
+ },
+ {
+  "level": "hf",
+  "set": "held",
+  "key": "thiazole",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   16.321,
+   16.32,
+   16.321
+  ],
+  "median_bond_sd_ma": 12.981438189395126
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "water",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.581,
+   0.581,
+   0.581
+  ],
+  "median_bond_sd_ma": 1.855920053306327
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "ozone",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   1.745,
+   1.745,
+   1.745
+  ],
+  "median_bond_sd_ma": 1.0764144645147424
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "formyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 2,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   6.67,
+   6.671,
+   6.669
+  ],
+  "median_bond_sd_ma": 10.66995265231297
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "fluoroacetylene",
+  "start_groups": [
+   "Cinf_v",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 2,
+  "reported_group": "Cs",
+  "lower_than_start1": true,
+  "answer_group_detected": "Cinf_v",
+  "start_bond_rms": [
+   13.409,
+   13.41,
+   13.409
+  ],
+  "median_bond_sd_ma": 10.412585742048941
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "isocyanic_acid",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   6.936,
+   6.939,
+   6.939
+  ],
+  "median_bond_sd_ma": 13.652410424802186
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "vinyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   13.514,
+   13.511,
+   13.513
+  ],
+  "median_bond_sd_ma": 10.893748653539317
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "chlorofluoromethane",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 2,
+  "reported_group": "C1",
+  "lower_than_start1": true,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   13.943,
+   13.943,
+   13.942
+  ],
+  "median_bond_sd_ma": 16.933280552222538
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "fluoroethane",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   9.434,
+   9.429,
+   9.379
+  ],
+  "median_bond_sd_ma": 9.379760727761305
+ },
+ {
+  "level": "hf",
+  "set": "cal",
+  "key": "acetyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   13.93,
+   13.961,
+   13.952
+  ],
+  "median_bond_sd_ma": 12.714430704014587
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "formaldehyde",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   2.125,
+   2.129,
+   2.126
+  ],
+  "median_bond_sd_ma": 2.3968504002207847
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "thioformaldehyde",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   1.85,
+   1.85,
+   1.814
+  ],
+  "median_bond_sd_ma": 2.505143114493067
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "ketene",
+  "start_groups": [
+   "C2v",
+   "Cs",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "Cs",
+  "lower_than_start1": true,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   4.446,
+   4.45,
+   4.447
+  ],
+  "median_bond_sd_ma": 2.993318752784639
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "sulfur_dioxide",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 3,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.465,
+   0.465,
+   0.465
+  ],
+  "median_bond_sd_ma": 0.5441205844149098
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "formic_acid",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 2,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   2.681,
+   2.682,
+   2.681
+  ],
+  "median_bond_sd_ma": 4.162917560683637
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "aziridine",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   4.572,
+   4.451,
+   4.445
+  ],
+  "median_bond_sd_ma": 4.5093830351742605
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "acrolein",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   4.373,
+   4.382,
+   4.369
+  ],
+  "median_bond_sd_ma": 5.933612972259298
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "maleic_anhydride",
+  "start_groups": [
+   "C2v",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 2,
+  "reported_group": "C1",
+  "lower_than_start1": true,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   3.273,
+   3.274,
+   3.273
+  ],
+  "median_bond_sd_ma": 6.73099751299012
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "benzene",
+  "start_groups": [
+   "D6h",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "D6h",
+  "lower_than_start1": false,
+  "answer_group_detected": "D6h",
+  "start_bond_rms": [
+   2.971,
+   2.972,
+   2.971
+  ],
+  "median_bond_sd_ma": 1.846746597452738
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "pyridine",
+  "start_groups": [
+   "C2v",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   1.731,
+   1.731,
+   1.727
+  ],
+  "median_bond_sd_ma": 3.521681852921563
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "pyrimidine",
+  "start_groups": [
+   "C2v",
+   "C1",
+   "C1"
+  ],
+  "reported_start": 1,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   2.47,
+   2.47,
+   2.472
+  ],
+  "median_bond_sd_ma": 3.5895567397016093
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "thiophene",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C1"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   2.974,
+   2.975,
+   2.974
+  ],
+  "median_bond_sd_ma": 3.9531432422907815
+ },
+ {
+  "level": "b3lyp",
+  "set": "held",
+  "key": "thiazole",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "C1"
+  ],
+  "reported_start": 3,
+  "reported_group": "C1",
+  "lower_than_start1": true,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   3.755,
+   3.756,
+   3.757
+  ],
+  "median_bond_sd_ma": 5.526759818806484
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "water",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 3,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   0.204,
+   0.204,
+   0.204
+  ],
+  "median_bond_sd_ma": 1.6845576014154746
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "ozone",
+  "start_groups": [
+   "C2v",
+   "C2v",
+   "C2v"
+  ],
+  "reported_start": 2,
+  "reported_group": "C2v",
+  "lower_than_start1": false,
+  "answer_group_detected": "C2v",
+  "start_bond_rms": [
+   1.479,
+   1.479,
+   1.479
+  ],
+  "median_bond_sd_ma": 0.7328262324303924
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "formyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 2,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   2.472,
+   2.449,
+   2.472
+  ],
+  "median_bond_sd_ma": 4.3804704321755175
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "fluoroacetylene",
+  "start_groups": [
+   "Cinf_v",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cinf_v",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cinf_v",
+  "start_bond_rms": [
+   3.777,
+   3.794,
+   3.775
+  ],
+  "median_bond_sd_ma": 4.324218848869437
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "isocyanic_acid",
+  "start_groups": [
+   "Cs",
+   "Cs",
+   "Cs"
+  ],
+  "reported_start": 3,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   3.018,
+   2.992,
+   3.018
+  ],
+  "median_bond_sd_ma": 4.8398006044225905
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "vinyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 3,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   5.048,
+   5.047,
+   5.049
+  ],
+  "median_bond_sd_ma": 4.540073453380321
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "chlorofluoromethane",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 3,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   10.794,
+   10.792,
+   10.791
+  ],
+  "median_bond_sd_ma": 4.977115688783572
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "fluoroethane",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 1,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   6.559,
+   6.561,
+   6.593
+  ],
+  "median_bond_sd_ma": 4.772809288571795
+ },
+ {
+  "level": "b3lyp",
+  "set": "cal",
+  "key": "acetyl_fluoride",
+  "start_groups": [
+   "Cs",
+   "C1",
+   "Cs"
+  ],
+  "reported_start": 3,
+  "reported_group": "Cs",
+  "lower_than_start1": false,
+  "answer_group_detected": "Cs",
+  "start_bond_rms": [
+   8.111,
+   8.112,
+   8.111
+  ],
+  "median_bond_sd_ma": 5.304264074646993
+ }
+]
