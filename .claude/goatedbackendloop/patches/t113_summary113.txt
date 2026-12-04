@@ -1,0 +1,116 @@
+===== thiophene b3lyp
+  V0 (T-112)   bond 2.9752 mA  angle 0.1404 deg  max|z| 1.14  cd rows 0 chi2 0  time 721 s  hess {'hits': 49, 'misses': 0, 'grad_calls': 9}
+               per-bond [3.797, -2.98, -3.024, 0.735, 3.358]  per-angle [-0.146, -0.102, 0.175, -0.114, 0.216, -0.102, -0.073]
+               starts [2.974, 2.9752, 2.9734] refresh [1, 1, 1] settled [True, True, True]
+  V2 (T-112)   bond 2.8504 mA  angle 0.1353 deg  max|z| 1.09  cd rows 40 chi2 1.915  time 2702 s  hess {'hits': 46, 'misses': 6, 'grad_calls': 10}
+               per-bond [3.607, -2.915, -2.711, 0.798, 3.336]  per-angle [-0.143, -0.091, 0.163, -0.121, 0.212, -0.093, -0.07]
+               starts [2.8504, 2.8407, 2.8482] refresh [2, 2, 2] settled [True, True, True]
+               rows: DJ n24 pred/obs-1 -4.4% chi2 0.286; DJK n16 pred/obs-1 -12.5% chi2 1.63
+  V2F          bond 3.7172 mA  angle 0.1872 deg  max|z| 1.61  cd rows 40 chi2 1.553  time 3152 s  hess {'hits': 46, 'misses': 7, 'grad_calls': 9}
+               per-bond [5.057, -4.081, -3.881, 0.424, 3.408]  per-angle [-0.202, -0.128, 0.229, -0.159, 0.287, -0.145, -0.084]
+               the selected start moved 0.164 mA RMS in 2 pass(es)
+               starts [3.7185, 3.7172, 3.7184] refresh [2, 2, 3] settled [True, True, True]
+               rows: DJ n24 pred/obs-1 -4.2% chi2 0.264; DJK n16 pred/obs-1 -11.1% chi2 1.29
+  V2Fmin       bond 3.5969 mA  angle 0.1792 deg  max|z| 1.52  cd rows 40 chi2 1.599  time 3298 s  hess {'hits': 46, 'misses': 7, 'grad_calls': 9}
+               per-bond [4.863, -3.919, -3.733, 0.462, 3.395]  per-angle [-0.194, -0.123, 0.22, -0.15, 0.274, -0.139, -0.082]
+               the selected start moved 0.213 mA RMS in 2 pass(es)
+               starts [3.5993, 3.5969, 3.5944] refresh [2, 2, 3] settled [True, True, True]
+               rows: DJ n24 pred/obs-1 -4.2% chi2 0.267; DJK n16 pred/obs-1 -11.3% chi2 1.33
+  V2 - V0      bonds mA [-0.19, 0.065, 0.314, 0.063, -0.022]
+  V2F - V0     bonds mA [1.261, -1.101, -0.857, -0.311, 0.05]
+  V2F - V2     bonds mA [1.45, -1.166, -1.17, -0.374, 0.072]
+  V2Fmin - V0  bonds mA [1.066, -0.939, -0.709, -0.272, 0.037]
+===== thiophene hf
+  V0 (T-112)   bond 14.5240 mA  angle 0.5545 deg  max|z| 2.55  cd rows 0 chi2 0  time 211 s  hess {'hits': 50, 'misses': 0, 'grad_calls': 15}
+               per-bond [19.598, -25.378, 0.621, -3.549, 3.691]  per-angle [-1.232, 0.131, 0.485, -0.357, 0.226, -0.035, -0.45]
+               starts [14.5241, 14.524, 14.5222] refresh [1, 1, 1] settled [True, True, True]
+  V2 (T-112)   bond 14.4149 mA  angle 0.5523 deg  max|z| 2.51  cd rows 40 chi2 8.197  time 2024 s  hess {'hits': 46, 'misses': 9, 'grad_calls': 15}
+               per-bond [18.9, -25.603, 2.598, -3.042, 3.2]  per-angle [-1.241, 0.205, 0.415, -0.357, 0.152, 0.06, -0.476]
+               starts [14.4149, 14.4137, 14.4169] refresh [3, 3, 2] settled [False, True, True]
+               rows: DJ n24 pred/obs-1 -18.5% chi2 5.14; DJK n16 pred/obs-1 -17.4% chi2 3.05
+  V2F          bond 19.2582 mA  angle 0.7780 deg  max|z| 4.31  cd rows 40 chi2 5.963  time 2044 s  hess {'hits': 46, 'misses': 8, 'grad_calls': 13}
+               per-bond [26.966, -32.079, -5.085, -5.062, 6.832]  per-angle [-1.554, -0.047, 0.824, -0.607, 0.654, -0.361, -0.463]
+               the selected start moved 0.994 mA RMS in 3 pass(es)
+               starts [19.2592, 19.2582, 19.2526] refresh [3, 3, 2] settled [True, True, True]
+               rows: DJ n24 pred/obs-1 -17.8% chi2 4.74; DJK n16 pred/obs-1 -11.0% chi2 1.22
+  V2Fmin       bond 17.9355 mA  angle 0.7037 deg  max|z| 3.51  cd rows 40 chi2 6.46  time 2106 s  hess {'hits': 46, 'misses': 9, 'grad_calls': 15}
+               per-bond [24.917, -30.302, -3.359, -4.757, 5.953]  per-angle [-1.47, 0.01, 0.725, -0.504, 0.495, -0.266, -0.459]
+               the selected start moved 0.702 mA RMS in 3 pass(es)
+               starts [17.9344, 17.9355, 17.9327] refresh [3, 3, 2] settled [True, True, True]
+               rows: DJ n24 pred/obs-1 -18.0% chi2 4.84; DJK n16 pred/obs-1 -12.7% chi2 1.62
+  V2 - V0      bonds mA [-0.698, -0.225, 1.977, 0.507, -0.491]
+  V2F - V0     bonds mA [7.368, -6.701, -5.706, -1.513, 3.142]
+  V2F - V2     bonds mA [8.066, -6.476, -7.682, -2.019, 3.633]
+  V2Fmin - V0  bonds mA [5.318, -4.924, -3.98, -1.208, 2.263]
+===== water analytic
+  V0           bond 1.2819 mA  angle 0.6341 deg  max|z| 0.63  cd rows 0 chi2 0  time 0 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.282]  per-angle [0.634]
+               the selected start moved 0.000259 mA RMS in 1 pass(es)
+               starts [1.2819, 1.2819, 12.9441] refresh [1, 1, 1] settled [True, True, True]
+  V2           bond 1.2506 mA  angle 0.6404 deg  max|z| 0.62  cd rows 3 chi2 0.09207  time 4 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.251]  per-angle [0.64]
+               the selected start moved 0.00243 mA RMS in 1 pass(es)
+               starts [1.2506, 1.2506, 12.9441] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -2.6% chi2 0.00436; DJK n1 pred/obs-1 -1.8% chi2 0.00192; DK n1 pred/obs-1 -11.7% chi2 0.0858
+  V2F          bond 1.2355 mA  angle 0.6407 deg  max|z| 0.61  cd rows 3 chi2 0.09171  time 4 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.235]  per-angle [0.641]
+               the selected start moved 0.0213 mA RMS in 2 pass(es)
+               starts [1.2355, 1.2355, 12.9441] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -2.6% chi2 0.00432; DJK n1 pred/obs-1 -1.7% chi2 0.00185; DK n1 pred/obs-1 -11.7% chi2 0.0855
+  V2Fmin       bond 1.2352 mA  angle 0.6408 deg  max|z| 0.61  cd rows 3 chi2 0.0917  time 5 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.235]  per-angle [0.641]
+               the selected start moved 0.0196 mA RMS in 2 pass(es)
+               starts [1.2352, 1.2352, 12.9441] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -2.6% chi2 0.00432; DJK n1 pred/obs-1 -1.7% chi2 0.00185; DK n1 pred/obs-1 -11.7% chi2 0.0855
+  V2 - V0      O-H -0.031 mA  HOH +0.0063 deg
+  V2F - V0     O-H -0.046 mA  HOH +0.0067 deg
+  V2F - V2     O-H -0.015 mA  HOH +0.0003 deg
+  V2Fmin - V0  O-H -0.047 mA  HOH +0.0067 deg
+===== water detuned
+  V0           bond 1.5113 mA  angle 0.6472 deg  max|z| 0.77  cd rows 0 chi2 0  time 0 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.511]  per-angle [0.647]
+               the selected start moved 0.0035 mA RMS in 1 pass(es)
+               starts [1.5113, 1.5113, 24.2073] refresh [1, 1, 1] settled [True, True, True]
+  V2           bond 1.5070 mA  angle 0.6510 deg  max|z| 0.77  cd rows 3 chi2 0.08737  time 4 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.507]  per-angle [0.651]
+               the selected start moved 0.0303 mA RMS in 2 pass(es)
+               starts [1.507, 1.507, 24.2073] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -1.2% chi2 0.000911; DJK n1 pred/obs-1 +8.9% chi2 0.0496; DK n1 pred/obs-1 -7.7% chi2 0.0369
+  V2F          bond 1.5181 mA  angle 0.6519 deg  max|z| 0.78  cd rows 3 chi2 0.08721  time 4 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.518]  per-angle [0.652]
+               the selected start moved 0.00391 mA RMS in 1 pass(es)
+               starts [1.5181, 1.5181, 24.2073] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -1.2% chi2 0.000931; DJK n1 pred/obs-1 +8.9% chi2 0.0494; DK n1 pred/obs-1 -7.7% chi2 0.0369
+  V2Fmin       bond 1.5180 mA  angle 0.6517 deg  max|z| 0.78  cd rows 3 chi2 0.08723  time 4 s  hess {'hits': 0, 'misses': 0, 'grad_calls': 0}
+               per-bond [1.518]  per-angle [0.652]
+               the selected start moved 0.0151 mA RMS in 2 pass(es)
+               starts [1.518, 1.518, 24.2073] refresh [1, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -1.2% chi2 0.000929; DJK n1 pred/obs-1 +8.9% chi2 0.0494; DK n1 pred/obs-1 -7.7% chi2 0.0369
+  V2 - V0      O-H -0.004 mA  HOH +0.0038 deg
+  V2F - V0     O-H +0.007 mA  HOH +0.0046 deg
+  V2F - V2     O-H +0.011 mA  HOH +0.0008 deg
+  V2Fmin - V0  O-H +0.007 mA  HOH +0.0044 deg
+===== water hf
+  V0           bond 0.4925 mA  angle 0.2505 deg  max|z| 0.22  cd rows 0 chi2 0  time 2 s  hess {'hits': 8, 'misses': 5, 'grad_calls': 10}
+               per-bond [0.492]  per-angle [-0.251]
+               the selected start moved 0.058 mA RMS in 1 pass(es)
+               starts [0.4926, 0.4925, 0.4926] refresh [1, 1, 1] settled [True, True, True]
+  V2           bond 0.3649 mA  angle 0.2387 deg  max|z| 0.16  cd rows 3 chi2 2.324  time 8 s  hess {'hits': 10, 'misses': 5, 'grad_calls': 10}
+               per-bond [0.365]  per-angle [-0.239]
+               the selected start moved 0.00602 mA RMS in 1 pass(es)
+               starts [0.3649, 0.3649, 0.3649] refresh [2, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -22.9% chi2 0.327; DJK n1 pred/obs-1 -43.4% chi2 1.17; DK n1 pred/obs-1 -36.3% chi2 0.823
+  V2F          bond 0.2674 mA  angle 0.2287 deg  max|z| 0.12  cd rows 3 chi2 2.315  time 8 s  hess {'hits': 10, 'misses': 5, 'grad_calls': 10}
+               per-bond [0.267]  per-angle [-0.229]
+               the selected start moved 0.00732 mA RMS in 1 pass(es)
+               starts [0.2674, 0.2674, 0.2674] refresh [2, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -22.9% chi2 0.326; DJK n1 pred/obs-1 -43.3% chi2 1.17; DK n1 pred/obs-1 -36.2% chi2 0.819
+  V2Fmin       bond 0.2585 mA  angle 0.2270 deg  max|z| 0.12  cd rows 3 chi2 2.314  time 8 s  hess {'hits': 10, 'misses': 5, 'grad_calls': 10}
+               per-bond [0.259]  per-angle [-0.227]
+               the selected start moved 0.00754 mA RMS in 1 pass(es)
+               starts [0.2586, 0.2586, 0.2585] refresh [2, 2, 1] settled [True, True, True]
+               rows: DJ n1 pred/obs-1 -22.9% chi2 0.326; DJK n1 pred/obs-1 -43.3% chi2 1.17; DK n1 pred/obs-1 -36.2% chi2 0.818
+  V2 - V0      O-H -0.128 mA  HOH +0.0118 deg
+  V2F - V0     O-H -0.225 mA  HOH +0.0218 deg
+  V2F - V2     O-H -0.098 mA  HOH +0.0100 deg
+  V2Fmin - V0  O-H -0.234 mA  HOH +0.0235 deg

@@ -464,7 +464,16 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > (chi-square 0.0007 over 40 rows, geometry moved by 0.006 mÅ); and each row's
 > derivative holds the Hessian fixed, while the constants depend more on how the
 > force field changes with geometry, in the opposite direction for $\Delta_{JK}$
-> there -- so without the floor the rows pull along the wrong slope. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
+> there -- so without the floor the rows pull along the wrong slope. A derivative that
+> follows the force field (from the cubic force field; on the larger components mostly within
+> 15% of recomputed Hessians, where the fixed-Hessian one often has the wrong sign) fixes the
+> slope but not the result (T-113, 40% model error, no floor): thiophene's bond RMS against
+> r_e^SE goes from 2.98 mÅ without rows to 3.72 with them at B3LYP, and from 14.52 to 19.26 at
+> RHF; water improves by 0.23 mÅ at RHF and moves by 0.05 or less on the analytic surfaces.
+> Even at the r_e^SE geometry the level's own force field misses the parent's observed
+> $\Delta_{JK}$ by −15.6% (B3LYP) and −32.5% (RHF), so the rows' target lies away from
+> the true structure and a better slope only reaches it
+> faster. The fixed-Hessian derivative stays, and the rows are best left off for geometry. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
 >
 > Measured 2026-11-22 (HF/6-31G; formyl fluoride, vinyl fluoride and chlorofluoromethane;
 > synthetic `cd_observed` at 0.7, 1.0 and 1.3 times the harmonic prediction at the reference

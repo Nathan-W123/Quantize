@@ -384,3 +384,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-134 --decided--> D-253, D-254 · 2026-12-04 (base benchmark rows, newest three)
 - T-134 --touched--> C:benchmark (scripts/accuracy_upgrades_benchmark.py, scratch), C:README · 2026-12-04
 - T-134 --applied--> L-43 (held-out observation not used to tune) · 2026-12-04
+- T-113 --decided--> D-255, D-256 · 2026-12-04 (distortion derivative: right, not adopted)
+- T-113 --touched--> C:distortion rows (spectral.py _cd_jacobian, prototype only), C:README · 2026-12-04
+- T-113 --produced--> L-45; closes N59; opens N72 · 2026-12-04

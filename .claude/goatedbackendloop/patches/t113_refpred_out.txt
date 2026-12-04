@@ -1,0 +1,18 @@
+level minimum              bond RMS   8.136 mA  DJ  -36.9%  DJK  -36.2%  DK  +23.7%
+reference geometry         bond RMS   0.000 mA  DJ  -23.4%  DJK  -43.3%  DK  -35.1%
+V0 answer                  bond RMS   0.492 mA  DJ  -22.9%  DJK  -43.5%  DK  -36.5%
+V2 answer                  bond RMS   0.365 mA  DJ  -22.9%  DJK  -43.4%  DK  -36.3%
+V2F answer                 bond RMS   0.267 mA  DJ  -22.9%  DJK  -43.3%  DK  -36.2%
+hessians {'hits': 5, 'computed': 0}
+level minimum              bond RMS  38.852 mA  DJ  -16.3%  DJK  +31.1%  d1  -18.3%  d2  -13.6%
+reference geometry         bond RMS   0.000 mA  DJ  -20.1%  DJK  -32.5%  d1  -20.6%  d2  -23.5%
+V0 answer                  bond RMS  14.524 mA  DJ  -18.5%  DJK  -17.1%  d1  -19.2%  d2  -20.1%
+V2 answer                  bond RMS  14.415 mA  DJ  -18.6%  DJK  -17.7%  d1  -19.3%  d2  -20.2%
+V2F answer                 bond RMS  19.259 mA  DJ  -17.8%  DJK  -10.9%  d1  -18.5%  d2  -18.5%
+hessians {'hits': 5, 'computed': 0}
+level minimum              bond RMS  12.247 mA  DJ   -4.1%  DJK   +9.8%  d1   -4.3%  d2   -2.7%
+reference geometry         bond RMS   0.000 mA  DJ   -4.6%  DJK  -15.6%  d1   -4.1%  d2   -5.7%
+V0 answer                  bond RMS   2.975 mA  DJ   -4.3%  DJK  -11.9%  d1   -3.7%  d2   -4.8%
+V2 answer                  bond RMS   2.851 mA  DJ   -4.3%  DJK  -12.1%  d1   -3.8%  d2   -4.8%
+V2F answer                 bond RMS   3.718 mA  DJ   -4.1%  DJK  -10.6%  d1   -3.6%  d2   -4.4%
+hessians {'hits': 5, 'computed': 0}

@@ -240,3 +240,11 @@ once by a container swap).
 - Scope: general
 - Status: provisional
 - Outcomes:
+
+### L-45 · Before improving how a fit chases a data type, check the model reproduces it at the true answer
+- Observation: T-113 fixed the distortion rows' derivative (checked against brute force) and the held-out geometry got worse (thiophene B3LYP 2.85 -> 3.72 mA, HF 14.41 -> 19.26). The cheap diagnostic, written last, explained it: at the reference geometry the level's force field misses DJK by -15.6% / -32.5%, so the rows' optimum lies away from the truth and a correct slope reaches it faster. Run first, it would have predicted the outcome in minutes, before ~3 h of fits.
+- Evidence: 2026-12-04 · T-113 (t113/refpred113.py; summary113.txt).
+- Adjustment: for any new or repaired data type in the joint fit, first predict that data with the model AT the reference structure; if the miss is systematic and comparable to the row's sigma, expect the rows to pull away from the reference whatever their derivative.
+- Scope: project (joint fits with model-predicted data)
+- Status: provisional
+- Outcomes:
