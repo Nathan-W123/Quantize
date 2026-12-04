@@ -265,3 +265,11 @@ once by a container swap).
 - Scope: project (any Cartesian comparison)
 - Status: provisional
 - Outcomes:
+
+### L-48 · A failed optimiser is not a converged one: check the status before reading 'no gain'
+- Observation: T-139's first polish used L-BFGS-B with a finite-difference gradient; on vinyl fluoride and chlorofluoromethane it stopped at iteration 0-1 with ABNORMAL status, which the summary would have read as 'already at the optimum'. Adding a derivative-free pass (Powell) and recording each method's status separated real optima (gain 1e-12) from failures.
+- Evidence: 2026-12-04 · T-139 (t139/polish.py methods field).
+- Adjustment: whenever a numerical optimiser's result is evidence (a gain, a 'no change'), record its success flag and message, and confirm a 'no change' with a second method that does not share the failure mode.
+- Scope: general
+- Status: provisional
+- Outcomes:
