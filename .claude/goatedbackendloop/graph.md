@@ -387,3 +387,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-113 --decided--> D-255, D-256 · 2026-12-04 (distortion derivative: right, not adopted)
 - T-113 --touched--> C:distortion rows (spectral.py _cd_jacobian, prototype only), C:README · 2026-12-04
 - T-113 --produced--> L-45; closes N59; opens N72 · 2026-12-04
+- T-135 --decided--> D-257, D-258 · 2026-12-04 (distortion ratios: no geometry information)
+- T-135 --touched--> C:distortion rows (diagnostic only), C:README · 2026-12-04
+- T-135 --applied--> L-45 (strengthened); closes N72 · 2026-12-04

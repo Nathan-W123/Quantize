@@ -248,3 +248,4 @@ once by a container swap).
 - Scope: project (joint fits with model-predicted data)
 - Status: provisional
 - Outcomes:
+  - 2026-12-04 T-135: applied first (2 min, cached Hessians) to N72's ratio idea; it settled the question without any fit. Strengthened.

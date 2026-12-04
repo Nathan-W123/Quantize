@@ -1,0 +1,14 @@
+level hf; species with data 24; mol species not in Table II: []
+level minimum      bond RMS  38.852 mA  DJ: n 24 scale  -16.0% spread  0.46% chi2   55207.1 (meas median 0.01%)  DJK: n 16 scale  +29.0% spread  7.10% chi2  960508.6 (meas median 0.06%)
+reference          bond RMS   0.000 mA  DJ: n 24 scale  -20.0% spread  0.22% chi2    6698.3 (meas median 0.01%)  DJK: n 16 scale  -31.9% spread  4.58% chi2  297141.9 (meas median 0.06%)
+V0 answer          bond RMS  14.524 mA  DJ: n 24 scale  -18.4% spread  0.22% chi2    7669.8 (meas median 0.01%)  DJK: n 16 scale  -17.1% spread  1.21% chi2     999.0 (meas median 0.06%)
+  DJ ratio residual, reference minus minimum (%): RMS 0.381; largest ('[2,4-2H]', -0.9098911825171946)
+  DJK ratio residual, reference minus minimum (%): RMS 11.409; largest ('[2,5-2H, 34S]', -23.012065192476506)
+hessians {'hits': 3, 'computed': 0}
+level b3lyp; species with data 24; mol species not in Table II: []
+level minimum      bond RMS  12.247 mA  DJ: n 24 scale   -4.1% spread  0.20% chi2    2786.0 (meas median 0.01%)  DJK: n 16 scale   +9.0% spread  2.35% chi2  138881.5 (meas median 0.06%)
+reference          bond RMS   0.000 mA  DJ: n 24 scale   -4.6% spread  0.20% chi2    2281.7 (meas median 0.01%)  DJK: n 16 scale  -15.3% spread  3.92% chi2  115014.5 (meas median 0.06%)
+V0 answer          bond RMS   2.975 mA  DJ: n 24 scale   -4.2% spread  0.21% chi2    2160.0 (meas median 0.01%)  DJK: n 16 scale  -11.8% spread  3.04% chi2   53958.4 (meas median 0.06%)
+  DJ ratio residual, reference minus minimum (%): RMS 0.117; largest ('[2,4-2H]', -0.25632242737520583)
+  DJK ratio residual, reference minus minimum (%): RMS 5.545; largest ('[2,5-2H, 34S]', -12.304403196550755)
+hessians {'hits': 3, 'computed': 0}

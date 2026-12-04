@@ -473,7 +473,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > Even at the r_e^SE geometry the level's own force field misses the parent's observed
 > $\Delta_{JK}$ by −15.6% (B3LYP) and −32.5% (RHF), so the rows' target lies away from
 > the true structure and a better slope only reaches it
-> faster. The fixed-Hessian derivative stays, and the rows are best left off for geometry. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
+> faster. Nor do the isotopologue ratios carry the geometry once that shared error is divided
+> out (T-135): at the r_e^SE geometry $\Delta_{JK}$'s ratios still miss by 4.6% (RHF) and 3.9%
+> (B3LYP) RMS, against a change of 11.4% and 5.5% between the theory minimum and r_e^SE; at
+> B3LYP they fit better at the minimum (2.4%), and at RHF best at the answer without rows
+> (1.2%, 14.5 mÅ from r_e^SE). The fixed-Hessian derivative stays, and the rows are best left off for geometry. A linear molecule has one quartic constant, $D$: give it as `DJ`; its prediction comes from the two perpendicular axes, so it stays smooth as the geometry bends (fluoroacetylene and HCN, HF/6-31G: under 0.4% at 5°), and `DJK` or `DK` stated for it are not fitted. It is recognised once per isotopologue -- every isotopologue observes B alone and every atom of the start geometry lies within 0.4 Å of the molecule's axis -- or stated with `cd_reduction: linear`. `fit_cd_constants` defaults to off.
 >
 > Measured 2026-11-22 (HF/6-31G; formyl fluoride, vinyl fluoride and chlorofluoromethane;
 > synthetic `cd_observed` at 0.7, 1.0 and 1.3 times the harmonic prediction at the reference
