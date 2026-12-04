@@ -40,7 +40,7 @@ THE MASS PARENT IS C6H5D, NOT C6H6. dev/validation_references.reference_molecule
     Each species' full mass vector puts D exactly where its name says ("d_atoms" records the
     absolute positions). NORMAL_MASSES is C6H6's. Because every species is a deuterium
     substitution, the heavy-atom isotope-shift tests do not apply; the placements are settled by
-    test_benzene_deuterium_placements (dev/tests/test_validation_references.py).
+    test_benzene_deuterium_placements_and_parent (dev/tests/test_validation_references.py).
 
 Atom order: 0-5 ring carbons C1..C6 in sequence (C_i bonded to C_i+1, C6 to C1), 6-11 H1..H6
     with H_i on C_i (atom 6+i on atom i). D positions (ring numbering -> absolute indices):

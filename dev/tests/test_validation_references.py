@@ -277,7 +277,12 @@ def test_heavy_atom_isotope_shifts_match_their_sites(mol):
     # shifts cannot tell an axis swap of an H site; the independent re-read
     # checked those (pyridine's from its equilibrium constants: wrong
     # placements >= 2.5 MHz, right <= 0.13 MHz).
-    for sp in _heavy_atom_species(mol):
+    heavy = _heavy_atom_species(mol)
+    if not heavy:
+        # Benzene: every species is a deuterium substitution; its placements
+        # are tested by test_benzene_deuterium_placements_and_parent.
+        pytest.skip(f"{mol.key}: no heavy-atom species")
+    for sp in heavy:
         assert _shift_error_pp(mol, sp, sp.subs) < SHIFT_LINE_PP, sp.label
 
 
@@ -754,7 +759,11 @@ def test_benzene_deuterium_placements_and_parent():
     assert BZ.SPECIES[0]["abc_mhz"] != BZ.SPECIES_TABLE1[0]["abc_mhz"]
     h_sites = [i for i, el in enumerate(mol.elems) if el == "H"]
     for sp, entry in zip(mol.species, BZ.SPECIES):
-        right = tuple(entry["d_atoms"])
+        # The placement scored is the one the species' own masses carry (its
+        # subs on the parent), which must be the one its label and d_atoms say.
+        full = np.asarray(sp.masses(mol.masses), dtype=float)
+        right = tuple(i for i, m in enumerate(full) if abs(m - REF.M_D) < 1e-6)
+        assert right == tuple(entry["d_atoms"]), (sp.label, right, entry["d_atoms"])
         spread, calc_right = _ratio_spread(mol, sp, right)
         assert spread < 4e-4, (sp.label, spread)
         for alt in itertools.combinations(h_sites, len(right)):
