@@ -1954,3 +1954,7 @@
 - Decision: report (page v58): item 20 gains an out-of-sample row; item 23's lean becomes 'no lean' (mixed evidence: twelve held out +5-7% / +12-17% with item 21; benzene slightly worse); A2 marked 'would drop'. Benzene held out (Esselman 2023 Table 3 refit constants, seven C2v species; transcribed, independently re-read, no wrong number), quantize run tiltbw2 at today's width, bond RMS mA: HF none 3.454, today 0.325, A+21 0.856, A2m 1.614; B3LYP 2.971, 0.270, 0.302, 0.746. Pre-registered test (A2m no worse than today and A at both levels): fails at both. C-C right in every offsets arm (|err| <= 0.36 mA); the differences sit in C-H (corrected identically in all three arms).
 - Cost note: the B3LYP runs took ~9 h of wall time (cold cache duplicated across four parallel runs for 2 h; a container restart at 00:01 cost a further ~4 h of the warm-up, recovered from the disk cache).
 - Source: within D-249 (auto-picked; measure only).
+
+### D-251 · Q-221 (1): add benzene to the repository's held-out set, data + tests (2026-12-04)
+- Decision: wire the re-read benzene entry (patches/t132_benzene.py: Esselman 2023, Table 3 refit constants for the seven C2v deuterated species; r_e^SE Table 2) into dev/validation_molecules/ and dev/validation_references.py with tests, as T-120 did for pyridine and maleic anhydride. A data addition: no default, fit or score of existing molecules changes. Independent review before commit.
+- Source: auto-picked, no answer in 15 min (Q-221, 02:31 UTC)
