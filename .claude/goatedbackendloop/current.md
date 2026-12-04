@@ -230,6 +230,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Why the direction is not trustworthy (CONFIRMED numbers, INFERRED mechanism): the rows' Jacobian holds the Hessian fixed; from the B3LYP minimum to the answer DJK falls 20% with the Hessian following and rises 6% with it held. The rows push along the smaller, opposite-signed term. Same at HF.
 - Fixed here (N60): d1/d2 (or any unknown key) in cd_observed were filtered before the 'not fitted' warning; now named (test fails on old code). README distortion paragraph: stale DJK -36% replaced; the floor and fixed-Hessian limits stated. Full CI 2009 + 63.
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
+## Task T-140 (D-266: item 24 through quantize run) · building
+- Brief: t140/h_P offrun.py base|basepol, 13 held out x 2 levels, worker queue (started ~08:06 UTC). A blocked rm (safety check) left the first queue empty; recreated without removal.
 ## Task T-139 (D-264: N73 prototype, polish to the fit's own optimum) · done (D-265; page v59 item 24); four B3LYP held-out rows rerunning
 - Brief: t139/polish.py (from t137/n73.py): rerun base hybrid, polish within symmetric rigid-free directions, report gain/shift/accuracy. Batch: 17 calibration + 26 held-out rows, three at a time (started ~05:45 UTC).
 - Done 07:40 UTC for 18 + 22 rows (2 h limit cut four B3LYP held-out rows; rerun started 07:41, t139/run_rest.sh). Calibration 7.011 -> 6.972 (1/18 material), held out 4.005 -> 3.921 (3/22). Page v59 item 24, lean A.
@@ -487,7 +489,6 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Nine published molecules, HF/6-31G (t79/me_sym.py, three ME variants at every ME call of main(); out/me_hf_6-31g_benchmark_all.final.json): chlorofluoromethane ME C-H pair 964 mA apart, averaged score base 31.38 / offsets 4.26 mA; symmetry imposed 26.00 / 6.03 (the README's 'ME beats the hybrid on chlorofluoromethane, 4.26 against 5.43' rests on the broken structure). Fluoroethane spread 63-67 mA: base 12.66 -> 11.28, offsets 8.24 -> 9.07. Acetyl fluoride spread 8-17 mA, scores within 0.02. Water, ozone, vinyl fluoride, formyl fluoride, fluoroacetylene, HNCO unchanged. Soft (per-pair, D-160 recipe) equals sym except fluoroethane base (12.00, spread 7 mA).
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
-- Q-229 (what's next after T-139), asked 07:41 UTC, deadline 07:57 UTC (trig_01HhSsn5QPWi1fS2QmsuCLvG): 1 measure item 24 through quantize run (Recommended) / 2 N40 remainder (linear-bend pairs, spectral-only fits) / 3 Done for now.
 - Gate (open): page item 24 (finish each fit at its own optimum: A build + re-measure (my lean) / B leave); never auto-picked.
 - Gate (open): page item 23 (C-C offsets by bond order: A build the order step then adopt (my lean, weakly) / B neither); never auto-picked.
 - Gate (open): page item 19; waits for the user (never auto-picked). Page item 8 is the user's too.
