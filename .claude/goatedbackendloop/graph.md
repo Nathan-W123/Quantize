@@ -403,3 +403,4 @@ the decisions record; tasks before T-01 live in git history only.
 - T-140 --touched--> C:multistart selection (diagnostic), C:decision page v61 · opens N74 · applied L-42 (outcome recorded) · 2026-12-04
 - T-141 --decided--> D-268, D-269 · 2026-12-04 (per-start symmetry; page item 25)
 - T-141 --touched--> C:multistart starts + symmetry auto (diagnostic), C:decision page v62 · 2026-12-04
+- T-142 --decided--> D-270 · touched C:internal prior (Cartesian, spectral-only; diagnostic) · closes N40(b) · 2026-12-04
