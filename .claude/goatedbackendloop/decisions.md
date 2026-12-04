@@ -2028,3 +2028,4 @@
 ### D-266 · Q-229 (1): measure page item 24 through quantize run, measure only (2026-12-04)
 - Decision: t140/h_P (copy of t132/h_A; theory cache t130/root; shared Hessian cache) with a 'basepol' mode: polish_patch.py wraps MolecularOptimizer.refresh_hessian_at_answer so each start's answer is polished (own log p, proxy energy, symmetric rigid-free directions; L-BFGS-B then Powell) after the refresh, before the posterior. Thirteen held out x {base, basepol}, HF then B3LYP, one job at a time. First pair: HF formaldehyde 0.577 -> 0.524 mA (10 s each). Item 24 stays gated.
 - Source: auto-picked, no answer in 15 min (Q-229, 07:57 UTC)
+- Addendum (08:25 UTC): the four B3LYP held-out rows finished (acrolein 0, pyrimidine -0.057, thiophene -0.011, thiazole 0 mA). All 26 held out: mean 3.907 -> 3.833, 15 better, 2 worse, 3 over the line. Page v60 updated (20 better, 3 worse overall).

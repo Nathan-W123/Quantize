@@ -231,8 +231,8 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Fixed here (N60): d1/d2 (or any unknown key) in cd_observed were filtered before the 'not fitted' warning; now named (test fails on old code). README distortion paragraph: stale DJK -36% replaced; the floor and fixed-Hessian limits stated. Full CI 2009 + 63.
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
 ## Task T-140 (D-266: item 24 through quantize run) · building
-- Brief: t140/h_P offrun.py base|basepol, 13 held out x 2 levels, worker queue (started ~08:06 UTC). A blocked rm (safety check) left the first queue empty; recreated without removal.
-## Task T-139 (D-264: N73 prototype, polish to the fit's own optimum) · done (D-265; page v59 item 24); four B3LYP held-out rows rerunning
+- Brief: t140/h_P offrun.py base|basepol, 13 held out x 2 levels, worker queue (started ~08:06 UTC). A blocked rm (safety check) left the first queue empty; recreated without removal. Benzene jobs failed on the old scratch import (t132 common.py); now loaded from the repository's VALIDATION_SET and re-queued (80_, 81_, run last).
+## Task T-139 (D-264: N73 prototype, polish to the fit's own optimum) · done (D-265; page v60 item 24; all 26 held-out rows in)
 - Brief: t139/polish.py (from t137/n73.py): rerun base hybrid, polish within symmetric rigid-free directions, report gain/shift/accuracy. Batch: 17 calibration + 26 held-out rows, three at a time (started ~05:45 UTC).
 - Done 07:40 UTC for 18 + 22 rows (2 h limit cut four B3LYP held-out rows; rerun started 07:41, t139/run_rest.sh). Calibration 7.011 -> 6.972 (1/18 material), held out 4.005 -> 3.921 (3/22). Page v59 item 24, lean A.
 - Observation: the first launch ran L-BFGS-B alone and misread failures as optima (L-48); stopped, added Powell, relaunched.
