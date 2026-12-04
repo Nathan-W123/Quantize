@@ -401,3 +401,5 @@ the decisions record; tasks before T-01 live in git history only.
 - T-139 --touched--> C:optimizer stop (prototype only), C:decision page v59 · produced L-48 · 2026-12-04
 - T-140 --decided--> D-266, D-267 · 2026-12-04 (item 24 via quantize run: lean B)
 - T-140 --touched--> C:multistart selection (diagnostic), C:decision page v61 · opens N74 · applied L-42 (outcome recorded) · 2026-12-04
+- T-141 --decided--> D-268, D-269 · 2026-12-04 (per-start symmetry; page item 25)
+- T-141 --touched--> C:multistart starts + symmetry auto (diagnostic), C:decision page v62 · 2026-12-04
