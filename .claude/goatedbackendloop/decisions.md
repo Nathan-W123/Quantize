@@ -1967,3 +1967,8 @@
 ### D-253 · Q-222 (1): benchmark base rows for pyridine, maleic anhydride and benzene, measure only (2026-12-04)
 - Decision: run scripts/accuracy_upgrades_benchmark.py configs=base scored=validation for the three newest held-out molecules at both levels in scratch roots (theory cache = the repository's 22 keys + the three, from t130/root; shared Hessian cache), so the held-out table's base column is complete. Offsets rows wait on page item 22. Nothing in output/ is written.
 - Source: auto-picked, no answer in 15 min (Q-222, 03:06 UTC)
+
+### D-254 · T-134 outcome: base benchmark rows for the newest three held out (2026-12-04)
+- Decision: done, measure only (README note; committed tables unchanged). scripts/accuracy_upgrades_benchmark.py configs=base scored=validation in scratch roots (t134/roots), 24-58 s per row with the warm Hessian cache. Bond RMS vs r_e^SE, mA, theory / ME / hybrid: RHF pyridine 7.01 / 4.71 / 3.03, maleic anhydride 6.18 / 5.88 / 4.39, benzene 5.82 / 1.40 / 3.42; B3LYP 6.00 / 1.89 / 1.79, 6.86 / 1.72 / 3.32, 5.84 / 2.14 / 2.99. Hybrid within 0.07 mA of the quantize run base values. Thirteen-molecule base means: RHF hybrid 5.08 (ME 7.64, theory 23.85), B3LYP 3.06 (3.54, 9.88). ME beats the hybrid on 3 of the 6 new rows (benzene both levels, maleic B3LYP), against 2/10 RHF and 3/10 B3LYP committed; held-out data, so an observation only (L-43), not a tuning target.
+- Vintage: two HF rows stamped d71a7fd, four 78434f3; the commits between change only current.md.
+- Source: within D-253 (auto-picked; measure only).

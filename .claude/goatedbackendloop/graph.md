@@ -381,3 +381,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-133 --decided--> D-251, D-252 · 2026-12-04 (benzene held out)
 - T-133 --touched--> C:validation set (dev/validation_molecules/benzene.py, dev/validation_references.py), C:tests · 2026-12-04
 - T-133 --produced--> L-44 · 2026-12-04
+- T-134 --decided--> D-253, D-254 · 2026-12-04 (base benchmark rows, newest three)
+- T-134 --touched--> C:benchmark (scripts/accuracy_upgrades_benchmark.py, scratch), C:README · 2026-12-04
+- T-134 --applied--> L-43 (held-out observation not used to tune) · 2026-12-04

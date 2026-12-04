@@ -293,7 +293,7 @@ provenance files and independently re-read, in
 ring C–O between two carbonyls. Through `quantize run` (three starts, the same
 harness as the ten) their bond RMS against r_e^SE is 3.10 and 4.42 mÅ at RHF and
 1.73 and 3.27 at B3LYP; the mean over all twelve is 5.19 mÅ at RHF and 2.89 at
-B3LYP. Their benchmark rows were not run: the offsets configuration's prior
+B3LYP. Their offsets benchmark rows were not run: the offsets configuration's prior
 puckers maleic anhydride's ring as it does the other three rings (backlog N63,
 an open decision), and the tables above are not rebuilt.
 
@@ -304,7 +304,19 @@ constant each and are left out, so the mass parent is C6H5D. It was transcribed
 and independently re-read before any run. Through `quantize run` (the same
 harness) its bond RMS against r_e^SE is 3.45 mÅ at RHF and 2.97 at B3LYP, and
 0.32 and 0.27 with the bond-class offsets at today's width: benzene was never
-used to set or test them. Its benchmark rows were not run.
+used to set or test them.
+
+**Base benchmark rows for the newest three (2026-12-04, decision D-254).**
+`scripts/accuracy_upgrades_benchmark.py configs=base scored=validation`, run in
+a scratch root so the committed tables are unchanged, gives a hybrid bond RMS
+against r_e^SE (theory minimum in brackets) of 3.03 mÅ (7.01) for pyridine,
+4.39 (6.18) for maleic anhydride and 3.42 (5.82) for benzene at RHF, and 1.79
+(6.00), 3.32 (6.86) and 2.99 (5.84) at B3LYP, within 0.07 mÅ of the `quantize
+run` values above. ME beats the hybrid on benzene at both levels (1.40 and
+2.14) and on maleic anhydride at B3LYP (1.72), as it does on 2 of the ten RHF
+rows and 3 of the ten B3LYP rows already committed. Over all thirteen the base
+hybrid mean is 5.08 mÅ at RHF and 3.06 at B3LYP (ME 7.64 and 3.54). Their
+offsets rows wait on an open decision.
 
 **When the data cannot pin the structure down.** Cut to one to three
 isotopologues each (fewer independent constants than structural parameters,
