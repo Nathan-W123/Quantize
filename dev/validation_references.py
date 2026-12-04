@@ -30,6 +30,8 @@ of several isotopologues with their stated uncertainties.
     maleic_anhydride  C4H2O3 r_e^SE, Vogt et al. 2011 via            10 species
                              Piccardo et al. 2015 (constants: its SI)
     pyridine          C5H5N  r_e^SE, Zdanovskaia et al. 2025         27 of 32 species
+    benzene           C6H6   r_e^SE, Esselman et al. 2023          7 species
+                             (constants: its Table 3 refit)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -80,6 +82,14 @@ Conventions decided here, not in the sources
   [2,3,4,5,6-2H, 4-13C] and [2,3,4,5,6-2H, 15N], whose A0 < B0; A of [2,5-2H]).
   Its ortho and meta 13C sit closer in the heavy-atom shift test than any
   earlier pair (wrong site 0.088 points), so that test's line is 0.075.
+* Benzene (D-251, T-133; built and tested out of sample in T-132, D-249):
+  CCSD(T)-corrected with electron-mass corrections, 2-sigma (2) on C-C and
+  (10) on C-H, so 0.05 mA at 1-sigma. Its seven species are the C2v
+  deuterated asymmetric tops with the authors' refit constants (Table 3, the
+  set the structure used); the four D6h tops print one constant each and are
+  left out. The mass parent is therefore C6H5D, not C6H6, and every species
+  is a deuterium substitution, so the heavy-atom shift tests do not apply;
+  the D placements are settled by observed/rigid ratios instead.
 """
 
 from __future__ import annotations
@@ -90,6 +100,7 @@ from dev.monofluoro_references import Isotopologue, ReferenceMolecule
 from dev.validation_molecules import (
     acrolein,
     aziridine,
+    benzene,
     formaldehyde,
     formic_acid,
     ketene,
@@ -105,7 +116,7 @@ from dev.validation_molecules import (
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
                  thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
-                 pyridine)
+                 pyridine, benzene)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -135,6 +146,9 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # dependent N-C2, 2-sigma (abstract, Fig. 4 caption, SI Table S34
     # footnote a); the fit's own largest 1-sigma is 0.098 mA.
     "pyridine": 0.1,
+    # Esselman et al. 2023 Table 2, r_e^SE this work, R(C-H) 1.08093(10) A
+    # (C-C 1.39134(2)), 2-sigma (footnote b).
+    "benzene": 0.05,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -201,8 +215,9 @@ AZIRIDINE = reference_molecule(aziridine.ENTRY)
 ACROLEIN = reference_molecule(acrolein.ENTRY)
 MALEIC_ANHYDRIDE = reference_molecule(maleic_anhydride.ENTRY)
 PYRIDINE = reference_molecule(pyridine.ENTRY)
+BENZENE = reference_molecule(benzene.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
                   THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
-                  PYRIDINE]
+                  PYRIDINE, BENZENE]

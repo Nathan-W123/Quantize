@@ -85,6 +85,9 @@ PUBLISHED = {
     "pyridine": {"C2-H": 1.0821, "C3-H": 1.0801, "C4-H": 1.0806, "C2-C3": 1.3905,
                  "C3-C4": 1.3883, "C2-C3-C4": 118.544, "C3-C2-H": 120.316,
                  "C4-C3-H": 121.332, "C3-C4-H": 120.778},
+    # Esselman et al. 2023, Table 2, reSE this work (11 isotopologues); D6h,
+    # so every angle is 120 by symmetry, not a printed parameter.
+    "benzene": {"C-C": 1.39134, "C-H": 1.08093, "C-C-C": 120.0, "C-C-H": 120.0},
 }
 
 
@@ -354,6 +357,9 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     assert VAL.MALEIC_ANHYDRIDE.geometry_re_uncertainty_ma == 0.5
     assert VAL.ENTRIES["pyridine"]["geometry_re_uncertainty_ma"] == 0.2
     assert VAL.PYRIDINE.geometry_re_uncertainty_ma == pytest.approx(0.1)
+    # Benzene's (10) on C-H is 2-sigma (Table 2 footnote b).
+    assert VAL.ENTRIES["benzene"]["geometry_re_uncertainty_ma"] == 0.1
+    assert VAL.BENZENE.geometry_re_uncertainty_ma == pytest.approx(0.05)
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
@@ -714,4 +720,46 @@ def test_pyridine_dependent_parameters_cross_ring_distance_and_scored_species():
     assert len(labels) == 27 and len(PY.SPECIES) == 32
     assert not set(labels) & set(PY.NOT_SCORED)
     assert len(PY.NOT_SCORED) == 5
+
+
+def _ratio_spread(mol, sp, d_atoms):
+    """Spread of observed/rigid over A, B, C with D on ``d_atoms`` (absolute
+    indices) and the rest of the parent's hydrogens at M_H."""
+    masses = np.asarray(mol.masses, dtype=float).copy()
+    for i, el in enumerate(mol.elems):
+        if el == "H":
+            masses[i] = REF.M_H
+    for i in d_atoms:
+        masses[i] = REF.M_D
+    calc = np.asarray(rotational_constants_mhz(mol.geometry, masses), dtype=float)
+    ratio = np.asarray(sp.abc_mhz, dtype=float) / calc
+    return float(np.ptp(ratio)), calc
+
+
+def test_benzene_deuterium_placements_and_parent():
+    """Every benzene species is a deuterium substitution, so the heavy-atom
+    shift tests above skip it. Its placements are settled instead by the
+    ratio observed/rigid, which is nearly the same on A, B and C for the right
+    placement (vibrational averaging, ~0.993) and not for any other: right
+    <= 0.00033 within a species, every non-equivalent placement of the same
+    number of D >= 0.0028 (T-132)."""
+    import itertools
+    import dev.validation_molecules.benzene as BZ
+    mol = VAL.BENZENE
+    assert [sp.label for sp in mol.species] == ["C6H5D", "o-C6H4D2", "m-C6H4D2", "1,2,3-C6H3D3",
+                                                "o-C6H2D4", "m-C6H2D4", "C6HD5"]
+    assert not mol.species[0].subs and mol.masses[6] == REF.M_D, "C6H5D is the mass parent"
+    # The scored constants are Table 3's refit; Table 1's are kept but not used.
+    assert [s["abc_mhz"] for s in BZ.SPECIES] == [tuple(sp.abc_mhz) for sp in mol.species]
+    assert BZ.SPECIES[0]["abc_mhz"] != BZ.SPECIES_TABLE1[0]["abc_mhz"]
+    h_sites = [i for i, el in enumerate(mol.elems) if el == "H"]
+    for sp, entry in zip(mol.species, BZ.SPECIES):
+        right = tuple(entry["d_atoms"])
+        spread, calc_right = _ratio_spread(mol, sp, right)
+        assert spread < 4e-4, (sp.label, spread)
+        for alt in itertools.combinations(h_sites, len(right)):
+            alt_spread, calc_alt = _ratio_spread(mol, sp, alt)
+            if np.allclose(calc_alt, calc_right, rtol=1e-9):
+                continue                     # a symmetry-equivalent placement
+            assert alt_spread > 2e-3, (sp.label, alt, alt_spread)
 

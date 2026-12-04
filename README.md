@@ -297,6 +297,15 @@ B3LYP. Their benchmark rows were not run: the offsets configuration's prior
 puckers maleic anhydride's ring as it does the other three rings (backlog N63,
 an open decision), and the tables above are not rebuilt.
 
+**Benzene (2026-12-04, decision D-251).** Benzene's r_e^SE (Esselman et al.
+2023, CCSD(T)-corrected) joins the held-out set with its seven deuterated
+asymmetric tops, the authors' refit constants; its four symmetric tops print one
+constant each and are left out, so the mass parent is C6H5D. It was transcribed
+and independently re-read before any run. Through `quantize run` (the same
+harness) its bond RMS against r_e^SE is 3.45 mÅ at RHF and 2.97 at B3LYP, and
+0.32 and 0.27 with the bond-class offsets at today's width: benzene was never
+used to set or test them. Its benchmark rows were not run.
+
 **When the data cannot pin the structure down.** Cut to one to three
 isotopologues each (fewer independent constants than structural parameters,
 as chlorofluoromethane's two chlorine species are), the hybrid still moves the

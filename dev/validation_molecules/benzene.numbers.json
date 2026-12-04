@@ -1,0 +1,999 @@
+{
+ "molecule": "benzene c-C6H6 (D6h, planar, 12 atoms); entry: the seven C2v deuterated isotopologues",
+ "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109",
+ "downloaded": "open copy https://par.nsf.gov/servlets/purl/10500792 (paper.pdf, 13 pages) and its text layer (paper.txt); downloaded 2026-12-03 (T-129)",
+ "files": {
+  "paper.pdf": "13 pages (sha256 6f860f679f94a065bb2c9a00df5c229bd14aa5bd3c66fcc279cec2fbd7401a87)",
+  "paper.txt": "text layer (sha256 a240de865be909b366b88c45a3458efe0fbcc1cf322781965f9b95e208c7db27)"
+ },
+ "text_extraction": "rows read by check_benzene.py (regex on paper.txt; python -I, paths as arguments); every Table 1, 2, 3, 4 number used here was also read by eye off pdftoppm -r 300 renders of pages 3, 5, 6 and printed what the text layer says. Line numbers below are paper.txt's.",
+ "atom_numbering": "0-5 C1..C6 around the ring (C_i-C_i+1, C6-C1), 6-11 H1..H6 with H_i on C_i (atom 6+i on atom i): the calibration-only benzene of T-129 (scratch) geometry() and the T-129 theory minima (scratch) 'benzene'. D placements: C6H5D 6; o-C6H4D2 6,7; m-C6H4D2 6,8; 1,2,3-C6H3D3 6,7,8; o-C6H2D4 6,7,8,9; m-C6H2D4 6,7,8,10; C6HD5 6,7,8,9,10.",
+ "mass_parent": "C6H5D (D on atom 6): dev/validation_references.reference_molecule requires the first species to have empty subs; C6H6 has only one printed constant and is not a species. ENTRY['masses'] = C6H5D's; subs are relative to it; each species' 'd_atoms' gives the absolute D positions; NORMAL_MASSES = C6H6's.",
+ "frame": "C6H5D principal axes, origin at its centre of mass; x = a (C1...C4, D on +x), y = b, z = c; ring centre at x = -0.03147 A",
+ "sigma_levels": {
+  "structure": "2sigma (Table 2 footnote b: 'The statistical uncertainty for the current work is reported at the 2σ level.')",
+  "constants": "not stated (Table 1 footnote a: 'Values and statistical uncertainties from the most recent reference.'); Table 3 refit: not stated either"
+ },
+ "geometry_re_uncertainty_ma": {
+  "printed_2sigma": 0.1,
+  "one_sigma": 0.05,
+  "why": "largest printed bond uncertainty: R C-H 1.08093 (10), 1e-4 A; R C-C (2) = 0.02 mA"
+ },
+ "masses": {
+  "copied_from": "dev/monofluoro_references.py (M_H, M_D, M_C12, M_C13)"
+ },
+ "species_scored": [
+  "C6H5D",
+  "o-C6H4D2",
+  "m-C6H4D2",
+  "1,2,3-C6H3D3",
+  "o-C6H2D4",
+  "m-C6H2D4",
+  "C6HD5"
+ ],
+ "left_out": [
+  {
+   "label": "C6H6",
+   "line_no": 152,
+   "source_line": "        C6H6                        D6h               IR,     UV/vis                   5689.212 (9)62,63",
+   "A0": {
+    "value_text": "5689.212 (9)",
+    "value": 5689.212,
+    "decimals": 3,
+    "unc_last_digits": 9,
+    "unc": 0.009
+   },
+   "n_constants_printed": 1,
+   "why_left_out": "D6h symmetric top: one constant printed (A0 = B0); no species with fewer than three constants in the validation format"
+  },
+  {
+   "label": "C6D6",
+   "line_no": 160,
+   "source_line": "        C6D6                        D6h               IR,35 UV/vis62                   4707.125 (6)62",
+   "A0": {
+    "value_text": "4707.125 (6)",
+    "value": 4707.125,
+    "decimals": 3,
+    "unc_last_digits": 6,
+    "unc": 0.006
+   },
+   "n_constants_printed": 1,
+   "why_left_out": "D6h symmetric top: one constant printed (A0 = B0); no species with fewer than three constants in the validation format"
+  },
+  {
+   "label": "13C6H6",
+   "line_no": 162,
+   "source_line": "          C6H6                      D6h               IR35,58                          5337.92 (6)58",
+   "A0": {
+    "value_text": "5337.92 (6)",
+    "value": 5337.92,
+    "decimals": 2,
+    "unc_last_digits": 6,
+    "unc": 0.06
+   },
+   "n_constants_printed": 1,
+   "why_left_out": "D6h symmetric top: one constant printed (A0 = B0); no species with fewer than three constants in the validation format"
+  },
+  {
+   "label": "13C6D6",
+   "line_no": 164,
+   "source_line": "          C6D6                      D6h               IR60                             4464.37 (24)",
+   "A0": {
+    "value_text": "4464.37 (24)",
+    "value": 4464.37,
+    "decimals": 2,
+    "unc_last_digits": 24,
+    "unc": 0.24
+   },
+   "n_constants_printed": 1,
+   "why_left_out": "D6h symmetric top: one constant printed (A0 = B0); no species with fewer than three constants in the validation format"
+  },
+  {
+   "label": "13C12C5H6 (IR, ref 59)",
+   "line_no": 167,
+   "source_line": "          C12C5H6b                  C2v               IR59                             5689.31                       5568.17                          2814.03",
+   "values_as_printed": [
+    "5689.31",
+    "5568.17",
+    "2814.03"
+   ],
+   "why_left_out": "footnote b"
+  },
+  {
+   "label": "13C12C5H6 (Raman, ref 6)",
+   "line_no": 169,
+   "source_line": "          C12C5H6c                  C2v               Raman6                           5689.474 (18)                 5568.473 (23)                    2868.6 (73)",
+   "values_as_printed": [
+    "5689.474 (18)",
+    "5568.473 (23)",
+    "2868.6 (73)"
+   ],
+   "why_left_out": "footnote c"
+  },
+  {
+   "label": "13C12C5D6 (Raman, ref 6)",
+   "line_no": 172,
+   "source_line": "                                    C2v               Raman6                           4707.541 (36)                 4624.188 (31)                    2332.0 (16)",
+   "values_as_printed": [
+    "4707.541 (36)",
+    "4624.188 (31)",
+    "2332.0 (16)"
+   ],
+   "why_left_out": "footnote c"
+  }
+ ],
+ "checks": {
+  "script": "check_benzene.py (output check_output.txt): all checks passed",
+  "transcription": "Table 1: 7/7 C2v rows equal SPECIES_TABLE1 (value, decimals, sigma); 4 symmetric-top and 3 footnote-b/c rows equal LEFT_OUT; Table 2 'this work' and 'recommended' equal the module; Table 3: 7/7 equal the Table 3 set (the module's SPECIES; SPECIES_TABLE3_REFIT in the T-132 draft) (and N_lines); Table 4: 7 rows parsed",
+  "geometry": "6 C-C = 1.39134, 6 C-H = 1.08093 A exactly, all angles 120, planar, C6H5D principal-axis frame; both theory caches have the same atom order (H_i on C_i)",
+  "registry": "dev.validation_references.reference_molecule(ENTRY) builds the same ReferenceMolecule as BENZENE except geometry_re_uncertainty_ma (0.1 printed vs 0.05, the registry's 1-sigma convention, applied once 'benzene': 0.05 is in ONE_SIGMA_UNCERTAINTY_MA); equilibrium_reference_quality() 'ok'",
+  "labels": "Table 1: right placements spread <= 0.000327, vs C6H5D <= 0.000458, pred miss <= 1.863 MHz; closest wrong spread >= 0.002810, vs C6H5D >= 0.001970, pred miss >= 10.244 MHz; observed/rigid 0.9925..0.9931 (pyridine 0.9922/0.9929/0.9923, pyrimidine 0.9924/0.9927/0.9924)",
+  "labels_table3": "right spread <= 0.000317, vs C6H5D <= 0.000433; closest wrong spread >= 0.002808, vs C6H5D >= 0.001999",
+  "label_rows": {
+   "C6H5D": {
+    "right_spread": 0.0003269218496035897,
+    "right_dev_ref": 0.0,
+    "right_pred_miss_mhz": 0.0,
+    "min_wrong_spread": null,
+    "min_wrong_dev_ref": null,
+    "min_wrong_pred_miss_mhz": null,
+    "ratios_right": [
+     0.9925414523117635,
+     0.9927937999503563,
+     0.9924668781007527
+    ],
+    "rigid_right_mhz": [
+     5731.895616801911,
+     5362.577808469612,
+     2770.5448520981877
+    ],
+    "n_placements": 1
+   },
+   "o-C6H4D2": {
+    "right_spread": 0.0002753099632289979,
+    "right_dev_ref": 0.0001273105351660142,
+    "right_pred_miss_mhz": 0.6602371366543593,
+    "min_wrong_spread": 0.003419731420221228,
+    "min_wrong_dev_ref": 0.002445568079630922,
+    "min_wrong_pred_miss_mhz": 12.689917417243123,
+    "ratios_right": [
+     0.9926606563930281,
+     0.9928694985991477,
+     0.9925941886359188
+    ],
+    "rigid_right_mhz": [
+     5538.712514282554,
+     5201.330091503763,
+     2682.3610600208717
+    ],
+    "n_placements": 3
+   },
+   "m-C6H4D2": {
+    "right_spread": 0.00028008491401987357,
+    "right_dev_ref": 0.00014414331496015453,
+    "right_pred_miss_mhz": 0.6056802683997375,
+    "min_wrong_spread": 0.002965609552709192,
+    "min_wrong_dev_ref": 0.0022669713578485906,
+    "min_wrong_pred_miss_mhz": 11.791266340154834,
+    "ratios_right": [
+     0.9926507136448851,
+     0.9928911063297328,
+     0.9926110214157129
+    ],
+    "rigid_right_mhz": [
+     5543.409100865812,
+     5188.944655819119,
+     2680.161657086641
+    ],
+    "n_placements": 3
+   },
+   "1,2,3-C6H3D3": {
+    "right_spread": 0.00016638197394691634,
+    "right_dev_ref": 0.00030254012798147656,
+    "right_pred_miss_mhz": 1.574801818308515,
+    "min_wrong_spread": 0.10567212017457361,
+    "min_wrong_dev_ref": 0.05398478856773126,
+    "min_wrong_pred_miss_mhz": 282.4514340131118,
+    "ratios_right": [
+     0.992843992439745,
+     0.9928672093702885,
+     0.9927008273963416
+    ],
+    "rigid_right_mhz": [
+     5205.265922293067,
+     5188.944655819118,
+     2598.5462375061447
+    ],
+    "n_placements": 3
+   },
+   "o-C6H2D4": {
+    "right_spread": 0.00024093780952483268,
+    "right_dev_ref": 0.0003435728655492021,
+    "right_pred_miss_mhz": 1.4814266191560819,
+    "min_wrong_spread": 0.002809637308004098,
+    "min_wrong_dev_ref": 0.0025963536405845256,
+    "min_wrong_pred_miss_mhz": 13.472335347927583,
+    "ratios_right": [
+     0.9928262858643662,
+     0.9930513887758268,
+     0.9928104509663019
+    ],
+    "rigid_right_mhz": [
+     5201.025671378563,
+     4880.728283331699,
+     2517.894526157489
+    ],
+    "n_placements": 3
+   },
+   "m-C6H2D4": {
+    "right_spread": 0.00023945287018678485,
+    "right_dev_ref": 0.0003376025609327371,
+    "right_pred_miss_mhz": 1.7473353479272191,
+    "min_wrong_spread": 0.0031957524882425536,
+    "min_wrong_dev_ref": 0.0019695294790054163,
+    "min_wrong_pred_miss_mhz": 10.243573380844282,
+    "ratios_right": [
+     0.9928781942629361,
+     0.9930439335318723,
+     0.9928044806616855
+    ],
+    "rigid_right_mhz": [
+     5188.944655819119,
+     4884.285413989015,
+     2516.003955114301
+    ],
+    "n_placements": 3
+   },
+   "C6HD5": {
+    "right_spread": 0.0001822624143262841,
+    "right_dev_ref": 0.00045790085389052493,
+    "right_pred_miss_mhz": 1.8632519870188844,
+    "min_wrong_spread": null,
+    "min_wrong_dev_ref": null,
+    "min_wrong_pred_miss_mhz": null,
+    "ratios_right": [
+     0.9929115966856961,
+     0.9930938591000223,
+     0.9929247789546433
+    ],
+    "rigid_right_mhz": [
+     5033.851973009194,
+     4739.954795678481,
+     2441.24232910369
+    ],
+    "n_placements": 1
+   }
+  },
+  "inertial_defects": {
+   "C6H5D": {
+    "table1": 0.037944,
+    "table3": 0.035946,
+    "table4_printed": "0.036 0",
+    "table4": 0.036
+   },
+   "o-C6H4D2": {
+    "table1": 0.033298,
+    "table3": 0.033057,
+    "table4_printed": "0.033 0",
+    "table4": 0.033
+   },
+   "m-C6H4D2": {
+    "table1": 0.031351,
+    "table3": 0.031405,
+    "table4_printed": "0.031 4",
+    "table4": 0.0314
+   },
+   "1,2,3-C6H3D3": {
+    "table1": 0.030544,
+    "table3": 0.030647,
+    "table4_printed": "0.030 7",
+    "table4": 0.0307
+   },
+   "o-C6H2D4": {
+    "table1": 0.026866,
+    "table3": 0.027454,
+    "table4_printed": "0.027 5",
+    "table4": 0.0275
+   },
+   "m-C6H2D4": {
+    "table1": 0.032414,
+    "table3": 0.02717,
+    "table4_printed": "0.027 2",
+    "table4": 0.0272
+   },
+   "C6HD5": {
+    "table1": 0.01694,
+    "table3": 0.024983,
+    "table4_printed": "0.025 0",
+    "table4": 0.025
+   }
+  },
+  "table3_minus_table1_mhz": {
+   "C6H5D": [
+    -0.0052,
+    0.0005,
+    0.0288
+   ],
+   "o-C6H4D2": [
+    -0.0024,
+    0.0003,
+    0.0029
+   ],
+   "m-C6H4D2": [
+    0.0073,
+    0.0054,
+    0.0024
+   ],
+   "1,2,3-C6H3D3": [
+    -0.003,
+    0.006,
+    -0.0006
+   ],
+   "o-C6H2D4": [
+    0.0059,
+    0.015,
+    -0.0019
+   ],
+   "m-C6H2D4": [
+    -0.1598,
+    -0.0392,
+    0.01678
+   ],
+   "C6HD5": [
+    0.108,
+    0.123,
+    -0.0355
+   ]
+  },
+  "independent_reread": "T-132: an independent agent re-read Tables 1-3 from 300 dpi renders and its own text extraction: no wrong number (21 Table 3 constants, Table 1 values, geometry); deuterium placements: observed/rigid ratios 0.9925-0.9931, spread <= 0.00032 within each species vs >= 0.0028 for any wrong placement"
+ },
+ "table2_re_SE_this_work": {
+  "line_no": 189,
+  "source_line": "    reSE this work                                            vibration-rotation and electron mass, CCSD(T)/cc-pCVTZ      11c         1.39134 (2)          1.08093 (10)",
+  "C-C": {
+   "value_text": "1.39134 (2)",
+   "value": 1.39134,
+   "decimals": 5,
+   "unc_last_digits": 2,
+   "unc": 2e-05,
+   "unit": "A",
+   "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 2, row 'reSE this work', column 'RC−C (Å)'"
+  },
+  "C-H": {
+   "value_text": "1.08093 (10)",
+   "value": 1.08093,
+   "decimals": 5,
+   "unc_last_digits": 10,
+   "unc": 0.0001,
+   "unit": "A",
+   "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 2, row 'reSE this work', column 'RC−H (Å)'"
+  }
+ },
+ "table2_re_SE_recommended": {
+  "line_no": 190,
+  "source_line": "    reSE this work (recommended)                              vibration-rotation and electron mass, CCSD(T)/cc-pCVTZ      11c         1.3913 (1)           1.0809 (1)",
+  "C-C": {
+   "value_text": "1.3913 (1)",
+   "value": 1.3913,
+   "decimals": 4,
+   "unc_last_digits": 1,
+   "unc": 0.0001
+  },
+  "C-H": {
+   "value_text": "1.0809 (1)",
+   "value": 1.0809,
+   "decimals": 4,
+   "unc_last_digits": 1,
+   "unc": 0.0001
+  },
+  "level": "not stated ('quite conservative')"
+ },
+ "table1_rows": [
+  {
+   "label": "C6H5D",
+   "line_no": 153,
+   "source_line": "        C6H5D                       C2v               microwave55                      5689.144 (6)                  5323.934 (6)                     2749.674 (6)",
+   "constants": {
+    "A0": {
+     "value_text": "5689.144 (6)",
+     "value": 5689.144,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6H5D', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "5323.934 (6)",
+     "value": 5323.934,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6H5D', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2749.674 (6)",
+     "value": 2749.674,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6H5D', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "o-C6H4D2",
+   "line_no": 154,
+   "source_line": "        o-C6H4D2                    C2v               microwave37,56                   5498.062 (4)56                5164.242 (4)                     2662.496 (4)",
+   "constants": {
+    "A0": {
+     "value_text": "5498.062 (4)",
+     "value": 5498.062,
+     "decimals": 3,
+     "unc_last_digits": 4,
+     "unc": 0.004,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H4D2', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "5164.242 (4)",
+     "value": 5164.242,
+     "decimals": 3,
+     "unc_last_digits": 4,
+     "unc": 0.004,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H4D2', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2662.496 (4)",
+     "value": 2662.496,
+     "decimals": 3,
+     "unc_last_digits": 4,
+     "unc": 0.004,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H4D2', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "m-C6H4D2",
+   "line_no": 155,
+   "source_line": "        m-C6H4D2                    C2v               microwave56                      5502.669 (7)                  5152.057 (6)                     2660.358 (6)",
+   "constants": {
+    "A0": {
+     "value_text": "5502.669 (7)",
+     "value": 5502.669,
+     "decimals": 3,
+     "unc_last_digits": 7,
+     "unc": 0.007,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H4D2', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "5152.057 (6)",
+     "value": 5152.057,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H4D2', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2660.358 (6)",
+     "value": 2660.358,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H4D2', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "1,2,3-C6H3D3",
+   "line_no": 156,
+   "source_line": "        1,2,3-C6H3D3                C2v               microwave37                      5168.017 (15)                 5151.933 (6)                     2579.579 (6)",
+   "constants": {
+    "A0": {
+     "value_text": "5168.017 (15)",
+     "value": 5168.017,
+     "decimals": 3,
+     "unc_last_digits": 15,
+     "unc": 0.015,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row '1,2,3-C6H3D3', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "5151.933 (6)",
+     "value": 5151.933,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row '1,2,3-C6H3D3', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2579.579 (6)",
+     "value": 2579.579,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row '1,2,3-C6H3D3', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "o-C6H2D4",
+   "line_no": 157,
+   "source_line": "        o-C6H2D4                    C2v               microwave37                      5163.715 (6)                  4846.814 (6)                     2499.792 (3)",
+   "constants": {
+    "A0": {
+     "value_text": "5163.715 (6)",
+     "value": 5163.715,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H2D4', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "4846.814 (6)",
+     "value": 4846.814,
+     "decimals": 3,
+     "unc_last_digits": 6,
+     "unc": 0.006,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H2D4', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2499.792 (3)",
+     "value": 2499.792,
+     "decimals": 3,
+     "unc_last_digits": 3,
+     "unc": 0.003,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'o-C6H2D4', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "m-C6H2D4",
+   "line_no": 158,
+   "source_line": "        m-C6H2D4                    C2v               microwave37                      5151.99 (12)                  4850.31 (12)                     2497.90 (3)",
+   "constants": {
+    "A0": {
+     "value_text": "5151.99 (12)",
+     "value": 5151.99,
+     "decimals": 2,
+     "unc_last_digits": 12,
+     "unc": 0.12,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H2D4', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "4850.31 (12)",
+     "value": 4850.31,
+     "decimals": 2,
+     "unc_last_digits": 12,
+     "unc": 0.12,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H2D4', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2497.90 (3)",
+     "value": 2497.9,
+     "decimals": 2,
+     "unc_last_digits": 3,
+     "unc": 0.03,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'm-C6H2D4', column 'C0 (MHz)'"
+    }
+   }
+  },
+  {
+   "label": "C6HD5",
+   "line_no": 159,
+   "source_line": "        C6HD5                       C2v               microwave37                      4998.17 (15)                  4707.22 (15)                     2423.97 (6)",
+   "constants": {
+    "A0": {
+     "value_text": "4998.17 (15)",
+     "value": 4998.17,
+     "decimals": 2,
+     "unc_last_digits": 15,
+     "unc": 0.15,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6HD5', column 'A0 (MHz)'"
+    },
+    "B0": {
+     "value_text": "4707.22 (15)",
+     "value": 4707.22,
+     "decimals": 2,
+     "unc_last_digits": 15,
+     "unc": 0.15,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6HD5', column 'B0 (MHz)'"
+    },
+    "C0": {
+     "value_text": "2423.97 (6)",
+     "value": 2423.97,
+     "decimals": 2,
+     "unc_last_digits": 6,
+     "unc": 0.06,
+     "unit": "MHz",
+     "source": "Esselman, Zdanovskaia, Owen, Stanton, Woods & McMahon, J. Am. Chem. Soc. 145, 21785 (2023), doi 10.1021/jacs.3c03109, Table 1, row 'C6HD5', column 'C0 (MHz)'"
+    }
+   }
+  }
+ ],
+ "table3_refit_S_reduction_IIIr": {
+  "C6H5D": {
+   "lines": [
+    304,
+    305,
+    306
+   ],
+   "source_lines": [
+    "       A0 (MHz)                    5689.1388 (78)                  5498.0596 (36)                     5502.6763 (68)                       5168.014 (14)",
+    "       B0 (MHz)                    5323.9345 (75)                  5164.2423 (32)                     5152.0624 (67)                       5151.939 (44)",
+    "       C0 (MHz)                    2749.7028 (71)                  2662.4989 (27)                     2660.3604 (66)                       2579.5784 (56)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5689.1388 (78)",
+     "value": 5689.1388,
+     "decimals": 4,
+     "unc_last_digits": 78,
+     "unc": 0.0078
+    },
+    "B0": {
+     "value_text": "5323.9345 (75)",
+     "value": 5323.9345,
+     "decimals": 4,
+     "unc_last_digits": 75,
+     "unc": 0.0075
+    },
+    "C0": {
+     "value_text": "2749.7028 (71)",
+     "value": 2749.7028,
+     "decimals": 4,
+     "unc_last_digits": 71,
+     "unc": 0.0071
+    }
+   },
+   "n_lines": 20
+  },
+  "o-C6H4D2": {
+   "lines": [
+    304,
+    305,
+    306
+   ],
+   "source_lines": [
+    "       A0 (MHz)                    5689.1388 (78)                  5498.0596 (36)                     5502.6763 (68)                       5168.014 (14)",
+    "       B0 (MHz)                    5323.9345 (75)                  5164.2423 (32)                     5152.0624 (67)                       5151.939 (44)",
+    "       C0 (MHz)                    2749.7028 (71)                  2662.4989 (27)                     2660.3604 (66)                       2579.5784 (56)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5498.0596 (36)",
+     "value": 5498.0596,
+     "decimals": 4,
+     "unc_last_digits": 36,
+     "unc": 0.0036
+    },
+    "B0": {
+     "value_text": "5164.2423 (32)",
+     "value": 5164.2423,
+     "decimals": 4,
+     "unc_last_digits": 32,
+     "unc": 0.0032
+    },
+    "C0": {
+     "value_text": "2662.4989 (27)",
+     "value": 2662.4989,
+     "decimals": 4,
+     "unc_last_digits": 27,
+     "unc": 0.0027
+    }
+   },
+   "n_lines": 21
+  },
+  "m-C6H4D2": {
+   "lines": [
+    304,
+    305,
+    306
+   ],
+   "source_lines": [
+    "       A0 (MHz)                    5689.1388 (78)                  5498.0596 (36)                     5502.6763 (68)                       5168.014 (14)",
+    "       B0 (MHz)                    5323.9345 (75)                  5164.2423 (32)                     5152.0624 (67)                       5151.939 (44)",
+    "       C0 (MHz)                    2749.7028 (71)                  2662.4989 (27)                     2660.3604 (66)                       2579.5784 (56)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5502.6763 (68)",
+     "value": 5502.6763,
+     "decimals": 4,
+     "unc_last_digits": 68,
+     "unc": 0.0068
+    },
+    "B0": {
+     "value_text": "5152.0624 (67)",
+     "value": 5152.0624,
+     "decimals": 4,
+     "unc_last_digits": 67,
+     "unc": 0.0067
+    },
+    "C0": {
+     "value_text": "2660.3604 (66)",
+     "value": 2660.3604,
+     "decimals": 4,
+     "unc_last_digits": 66,
+     "unc": 0.0066
+    }
+   },
+   "n_lines": 20
+  },
+  "1,2,3-C6H3D3": {
+   "lines": [
+    304,
+    305,
+    306
+   ],
+   "source_lines": [
+    "       A0 (MHz)                    5689.1388 (78)                  5498.0596 (36)                     5502.6763 (68)                       5168.014 (14)",
+    "       B0 (MHz)                    5323.9345 (75)                  5164.2423 (32)                     5152.0624 (67)                       5151.939 (44)",
+    "       C0 (MHz)                    2749.7028 (71)                  2662.4989 (27)                     2660.3604 (66)                       2579.5784 (56)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5168.014 (14)",
+     "value": 5168.014,
+     "decimals": 3,
+     "unc_last_digits": 14,
+     "unc": 0.014
+    },
+    "B0": {
+     "value_text": "5151.939 (44)",
+     "value": 5151.939,
+     "decimals": 3,
+     "unc_last_digits": 44,
+     "unc": 0.044
+    },
+    "C0": {
+     "value_text": "2579.5784 (56)",
+     "value": 2579.5784,
+     "decimals": 4,
+     "unc_last_digits": 56,
+     "unc": 0.0056
+    }
+   },
+   "n_lines": 6
+  },
+  "o-C6H2D4": {
+   "lines": [
+    315,
+    316,
+    317
+   ],
+   "source_lines": [
+    "         A0 (MHz)                      5163.7209 (41)                        5151.8302 (70)                        4998.2780 (54)",
+    "         B0 (MHz)                      4846.829 (12)                         4850.2708 (66)                        4707.3430 (49)",
+    "         C0 (MHz)                      2499.7901 (16)                        2497.91678 (65)                       2423.93450 (87)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5163.7209 (41)",
+     "value": 5163.7209,
+     "decimals": 4,
+     "unc_last_digits": 41,
+     "unc": 0.0041
+    },
+    "B0": {
+     "value_text": "4846.829 (12)",
+     "value": 4846.829,
+     "decimals": 3,
+     "unc_last_digits": 12,
+     "unc": 0.012
+    },
+    "C0": {
+     "value_text": "2499.7901 (16)",
+     "value": 2499.7901,
+     "decimals": 4,
+     "unc_last_digits": 16,
+     "unc": 0.0016
+    }
+   },
+   "n_lines": 6
+  },
+  "m-C6H2D4": {
+   "lines": [
+    315,
+    316,
+    317
+   ],
+   "source_lines": [
+    "         A0 (MHz)                      5163.7209 (41)                        5151.8302 (70)                        4998.2780 (54)",
+    "         B0 (MHz)                      4846.829 (12)                         4850.2708 (66)                        4707.3430 (49)",
+    "         C0 (MHz)                      2499.7901 (16)                        2497.91678 (65)                       2423.93450 (87)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "5151.8302 (70)",
+     "value": 5151.8302,
+     "decimals": 4,
+     "unc_last_digits": 70,
+     "unc": 0.007
+    },
+    "B0": {
+     "value_text": "4850.2708 (66)",
+     "value": 4850.2708,
+     "decimals": 4,
+     "unc_last_digits": 66,
+     "unc": 0.0066
+    },
+    "C0": {
+     "value_text": "2497.91678 (65)",
+     "value": 2497.91678,
+     "decimals": 5,
+     "unc_last_digits": 65,
+     "unc": 0.00065
+    }
+   },
+   "n_lines": 4
+  },
+  "C6HD5": {
+   "lines": [
+    315,
+    316,
+    317
+   ],
+   "source_lines": [
+    "         A0 (MHz)                      5163.7209 (41)                        5151.8302 (70)                        4998.2780 (54)",
+    "         B0 (MHz)                      4846.829 (12)                         4850.2708 (66)                        4707.3430 (49)",
+    "         C0 (MHz)                      2499.7901 (16)                        2497.91678 (65)                       2423.93450 (87)"
+   ],
+   "constants": {
+    "A0": {
+     "value_text": "4998.2780 (54)",
+     "value": 4998.278,
+     "decimals": 4,
+     "unc_last_digits": 54,
+     "unc": 0.0054
+    },
+    "B0": {
+     "value_text": "4707.3430 (49)",
+     "value": 4707.343,
+     "decimals": 4,
+     "unc_last_digits": 49,
+     "unc": 0.0049
+    },
+    "C0": {
+     "value_text": "2423.93450 (87)",
+     "value": 2423.9345,
+     "decimals": 5,
+     "unc_last_digits": 87,
+     "unc": 0.00087
+    }
+   },
+   "n_lines": 4
+  }
+ },
+ "table4_inertial_defects": {
+  "C6H5D": {
+   "line_no": 379,
+   "printed": [
+    "0.036 0",
+    "−0.009 56",
+    "0.002 95"
+   ],
+   "delta_i0": 0.036,
+   "delta_ie_vib": -0.00956,
+   "delta_ie_vib_el": 0.00295
+  },
+  "o-C6H4D2": {
+   "line_no": 380,
+   "printed": [
+    "0.033 0",
+    "−0.010 27",
+    "0.002 24"
+   ],
+   "delta_i0": 0.033,
+   "delta_ie_vib": -0.01027,
+   "delta_ie_vib_el": 0.00224
+  },
+  "m-C6H4D2": {
+   "line_no": 381,
+   "printed": [
+    "0.031 4",
+    "−0.011 97",
+    "0.000 55"
+   ],
+   "delta_i0": 0.0314,
+   "delta_ie_vib": -0.01197,
+   "delta_ie_vib_el": 0.00055
+  },
+  "1,2,3-C6H3D3": {
+   "line_no": 382,
+   "printed": [
+    "0.030 7",
+    "−0.010 35",
+    "0.002 17"
+   ],
+   "delta_i0": 0.0307,
+   "delta_ie_vib": -0.01035,
+   "delta_ie_vib_el": 0.00217
+  },
+  "o-C6H2D4": {
+   "line_no": 383,
+   "printed": [
+    "0.027 5",
+    "−0.011 05",
+    "0.002 10"
+   ],
+   "delta_i0": 0.0275,
+   "delta_ie_vib": -0.01105,
+   "delta_ie_vib_el": 0.0021
+  },
+  "m-C6H2D4": {
+   "line_no": 384,
+   "printed": [
+    "0.027 2",
+    "−0.011 45",
+    "0.001 06"
+   ],
+   "delta_i0": 0.0272,
+   "delta_ie_vib": -0.01145,
+   "delta_ie_vib_el": 0.00106
+  },
+  "C6HD5": {
+   "line_no": 385,
+   "printed": [
+    "0.025 0",
+    "−0.011 13",
+    "0.001 39"
+   ],
+   "delta_i0": 0.025,
+   "delta_ie_vib": -0.01113,
+   "delta_ie_vib_el": 0.00139
+  }
+ },
+ "statements": {
+  "table1_caption": [
+   149,
+   "Table 1. Benzene Isotopologues: Molecular Symmetry, Experimental Rotational Constants, and Method of Observation"
+  ],
+  "table1_footnote_a": [
+   174,
+   "Values and statistical uncertainties from the most recent reference. bThe rotational constants from ref 59 were not determined directly and are"
+  ],
+  "table1_footnote_b_c": [
+   174,
+   "Values and statistical uncertainties from the most recent reference. bThe rotational constants from ref 59 were not determined directly and are thus not suitable for inclusion in a structure determination. cThe statistical uncertainties of the rotational constants from ref 6 are relatively large, and the inertial defects deviate substantially from the other isotopologues. As a result, these isotopologues are not suitable for inclusion in a structure determination."
+  ],
+  "table2_footnote_b": [
+   192,
+   "Number of isotopologues. bStatistical uncertainties for previous works are reported as available. The statistical uncertainty for the current work is reported at the 2σ level. cAll previously available microwave transitions for asymmetric-top isotopologues37,55,56 were refit (vide inf ra) to obtain"
+  ],
+  "table2_footnote_c": [
+   193,
+   "reported at the 2σ level. cAll previously available microwave transitions for asymmetric-top isotopologues37,55,56 were refit (vide inf ra) to obtain more accurate rotational constants. Rotational constants from the more recent rotationally resolved UV/vis works were used for symmetric-top"
+  ],
+  "symmetric_top_one_constant": [
+   198,
+   "The symmetric-top species have only a single independent rotational constant (A0 = B0 ≈ 2C0) that can be determined experimentally, thus only a single constant (A0) is displayed for these species. The rotational  [two-column text: left column line 220, then right column lines 198-200]"
+  ],
+  "table3_caption": [
+   301,
+   "Table 3. Spectroscopic Constants for Benzene Asymmetric-Top Isotopologues Determined in the Current Analysis and Used in the reSE Structure Determination of Benzene (S-Reduced Hamiltonian, IIIr Representation)a"
+  ],
+  "conclusion_conservative": [
+   481,
+   "and RC−H = 1.080 9 (1) Å, with both (quite conservative) error"
+  ]
+ },
+ "species_scored_from": "Table 3 (table3_refit_S_reduction_IIIr): the module's SPECIES; Table 1 (table1_rows) is SPECIES_TABLE1, provenance only (T-132 decision, before any run)"
+}
