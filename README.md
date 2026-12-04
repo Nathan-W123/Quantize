@@ -318,6 +318,26 @@ rows and 3 of the ten B3LYP rows already committed. Over all thirteen the base
 hybrid mean is 5.08 mÅ at RHF and 3.06 at B3LYP (ME 7.64 and 3.54). Their
 offsets rows wait on an open decision.
 
+**Why ME is sometimes ahead (2026-12-04, decision D-260).** Rerun at the current
+code against the four calibration molecules with an r_e, ME is ahead on two of eight
+rows (RHF water 0.17 against 0.59 mÅ, RHF ozone 2.88 against 3.15) and behind on six;
+the means are 9.26 against 6.17 mÅ at RHF and 4.78 against 2.97 at B3LYP (the older
+counts mixed stale rows and r_s references that cannot rank a 1 mÅ gap). The two fits
+share the corrected constants and their weights exactly (benzene: all 21 rows to
+0.000 MHz), and the hybrid's chi-square rescale changes nothing. They differ in the prior's
+shape: ME holds each named bond and angle with one width, the hybrid holds the
+Hessian's directions. Where the data pin every direction (water, ozone, vinyl
+fluoride), both reach the same answer as the prior is widened, and for water and
+ozone which one is ahead at the default width flips with the level. Where the data
+pin the structure only to within the stated model error (0.1% of each constant),
+differences that small decide: with the prior 100 times wider, the hybrid's RHF
+benzene stops on its plateau test 2.31 mÅ from r_e^SE while ME's reaches 0.57; the
+hybrid's own objective is better at ME's answer, but only by a data chi-square of
+0.11, and at the default width its answer is the best point on the line between
+them. Where the
+isotopologues leave a direction open (chlorofluoromethane), the Hessian's shape is
+far ahead: 10.55 against 23.29 mÅ at RHF.
+
 **When the data cannot pin the structure down.** Cut to one to three
 isotopologues each (fewer independent constants than structural parameters,
 as chlorofluoromethane's two chlorine species are), the hybrid still moves the

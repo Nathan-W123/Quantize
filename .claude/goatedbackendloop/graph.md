@@ -390,3 +390,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-135 --decided--> D-257, D-258 · 2026-12-04 (distortion ratios: no geometry information)
 - T-135 --touched--> C:distortion rows (diagnostic only), C:README · 2026-12-04
 - T-135 --applied--> L-45 (strengthened); closes N72 · 2026-12-04
+- T-136 --decided--> D-259, D-260 · 2026-12-04 (ME vs hybrid: prior shape, no defect)
+- T-136 --touched--> C:benchmark (scratch), C:optimizer plateau stop (diagnostic only), C:README · 2026-12-04
+- T-136 --produced--> L-46; opens N73; applied L-43 (held out only to confirm) · 2026-12-04

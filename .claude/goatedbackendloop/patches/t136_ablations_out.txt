@@ -1,0 +1,113 @@
+=== b3lyp ozone: vs r_e
+  ME            bond   0.201 mA  angle 0.0093 deg   O-O +0.201 | O-O-O -0.0093
+  ME_s025       bond   0.457 mA  angle 0.0612 deg   O-O +0.457 | O-O-O -0.0612
+  ME_wide       bond   0.472 mA  angle 0.0643 deg   O-O +0.472 | O-O-O -0.0643
+  HY            bond   0.034 mA  angle 0.0307 deg   O-O +0.034 | O-O-O -0.0307
+  HY_norescale  bond   0.034 mA  angle 0.0307 deg   O-O +0.034 | O-O-O -0.0307
+  HY_wide       bond   0.451 mA  angle 0.0679 deg   O-O +0.451 | O-O-O -0.0679
+  theory        bond   8.639 mA  angle 1.0247 deg   O-O -8.639 | O-O-O +1.0247
+=== b3lyp water: vs r_e
+  ME            bond   0.403 mA  angle 0.0094 deg   O-H -0.403 | H-O-H +0.0094
+  ME_s025       bond   0.843 mA  angle 0.1309 deg   O-H -0.843 | H-O-H +0.1309
+  ME_wide       bond   0.869 mA  angle 0.1389 deg   O-H -0.869 | H-O-H +0.1389
+  HY            bond   0.184 mA  angle 0.1094 deg   O-H -0.184 | H-O-H +0.1094
+  HY_norescale  bond   0.184 mA  angle 0.1094 deg   O-H -0.184 | H-O-H +0.1094
+  HY_wide       bond   0.867 mA  angle 0.1402 deg   O-H -0.867 | H-O-H +0.1402
+  theory        bond  10.890 mA  angle 0.6150 deg   O-H +10.890 | H-O-H -0.6150
+=== hf chlorofluoromethane: vs r_e
+  ME            bond  23.288 mA  angle 1.2312 deg   C-Cl +28.634 C-F -19.070 C-H -21.057 | F-C-Cl -1.2001 Cl-C-H -0.4874 F-C-H -0.0220 H-C-H +2.0940
+  ME_s025       bond  20.564 mA  angle 1.2893 deg   C-Cl +26.183 C-F -18.341 C-H -15.706 | F-C-Cl -1.0622 Cl-C-H -0.5871 F-C-H -0.0794 H-C-H +2.2737
+  ME_wide       bond  15.683 mA  angle 1.2734 deg   C-Cl +19.238 C-F -11.792 C-H -15.124 | F-C-Cl -0.8368 Cl-C-H -0.7420 F-C-H -0.0397 H-C-H +2.2877
+  HY            bond  10.554 mA  angle 0.8211 deg   C-Cl +7.601 C-F -0.544 C-H -16.617 | F-C-Cl -0.5230 Cl-C-H +0.0342 F-C-H -0.5229 H-C-H +1.4659
+  HY_norescale  bond  10.554 mA  angle 0.8211 deg   C-Cl +7.601 C-F -0.544 C-H -16.617 | F-C-Cl -0.5230 Cl-C-H +0.0342 F-C-H -0.5229 H-C-H +1.4658
+  HY_wide       bond   8.874 mA  angle 1.1638 deg   C-Cl +5.369 C-F +1.539 C-H -14.319 | F-C-Cl -0.4596 Cl-C-H -0.1240 F-C-H -0.7447 H-C-H +2.1533
+  theory        bond  45.679 mA  angle 0.9686 deg   C-Cl +73.243 C-F +25.888 C-H -14.995 | F-C-Cl -1.0088 Cl-C-H -0.4312 F-C-H +0.0894 H-C-H +1.5942
+=== hf ozone: vs r_e
+  ME            bond   2.881 mA  angle 0.0393 deg   O-O -2.881 | O-O-O -0.0393
+  ME_s025       bond   2.715 mA  angle 0.0770 deg   O-O -2.715 | O-O-O -0.0770
+  ME_wide       bond   2.705 mA  angle 0.0792 deg   O-O -2.705 | O-O-O -0.0792
+  HY            bond   3.152 mA  angle 0.0427 deg   O-O -3.152 | O-O-O -0.0427
+  HY_norescale  bond   3.152 mA  angle 0.0427 deg   O-O -3.152 | O-O-O -0.0427
+  HY_wide       bond   2.753 mA  angle 0.0844 deg   O-O -2.753 | O-O-O -0.0844
+  theory        bond  22.089 mA  angle 2.8035 deg   O-O -22.089 | O-O-O +2.8035
+=== hf vinyl_fluoride: vs r_e
+  ME            bond  10.699 mA  angle 0.9320 deg   C1=C2 -14.797 C1-F +17.016 C1-H4 -1.821 C2-H5 -4.908 C2-H6 -6.038 | F-C1=C2 -0.3587 H4-C1=C2 +1.1537 F-C1-H4 -0.7962 C1=C2-H5 +0.7143 C1=C2-H6 +0.6965 H5-C2-H6 -1.4570
+  ME_s025       bond   4.637 mA  angle 0.6241 deg   C1=C2 -6.715 C1-F +7.629 C1-H4 +1.115 C2-H5 -1.678 C2-H6 -0.364 | F-C1=C2 -0.1464 H4-C1=C2 +1.0819 F-C1-H4 -0.9355 C1=C2-H5 +0.3264 C1=C2-H6 +0.0696 H5-C2-H6 -0.3980
+  ME_wide       bond   1.844 mA  angle 0.4282 deg   C1=C2 -2.228 C1-F +3.228 C1-H4 +1.085 C2-H5 -0.479 C2-H6 -0.462 | F-C1=C2 -0.0813 H4-C1=C2 +0.7768 F-C1-H4 -0.6955 C1=C2-H5 +0.0404 C1=C2-H6 +0.0238 H5-C2-H6 -0.0643
+  HY            bond  10.387 mA  angle 0.6571 deg   C1=C2 -14.719 C1-F +16.547 C1-H4 -2.411 C2-H5 -6.275 C2-H6 -1.944 | F-C1=C2 -0.3416 H4-C1=C2 +0.6332 F-C1-H4 -0.2917 C1=C2-H5 +0.9064 C1=C2-H6 +0.1615 H5-C2-H6 -1.0679
+  HY_norescale  bond  10.387 mA  angle 0.6571 deg   C1=C2 -14.719 C1-F +16.547 C1-H4 -2.411 C2-H5 -6.275 C2-H6 -1.944 | F-C1=C2 -0.3416 H4-C1=C2 +0.6332 F-C1-H4 -0.2917 C1=C2-H5 +0.9064 C1=C2-H6 +0.1615 H5-C2-H6 -1.0679
+  HY_wide       bond   1.288 mA  angle 0.1490 deg   C1=C2 -1.302 C1-F +2.363 C1-H4 +0.125 C2-H5 -0.987 C2-H6 +0.158 | F-C1=C2 -0.0778 H4-C1=C2 +0.2851 F-C1-H4 -0.2073 C1=C2-H5 +0.0367 C1=C2-H6 -0.0390 H5-C2-H6 +0.0022
+  theory        bond  17.981 mA  angle 0.9880 deg   C1=C2 -11.091 C1-F +35.307 C1-H4 -11.909 C2-H5 -7.662 C2-H6 -6.815 | F-C1=C2 -0.5055 H4-C1=C2 +1.2128 F-C1-H4 -0.7073 C1=C2-H5 +0.1922 C1=C2-H6 +1.2407 H5-C2-H6 -1.4329
+=== hf water: vs r_e
+  ME            bond   0.170 mA  angle 0.0658 deg   O-H +0.170 | H-O-H -0.0658
+  ME_s025       bond   0.656 mA  angle 0.2786 deg   O-H +0.656 | H-O-H -0.2786
+  ME_wide       bond   0.684 mA  angle 0.2909 deg   O-H +0.684 | H-O-H -0.2909
+  HY            bond   0.594 mA  angle 0.2591 deg   O-H +0.594 | H-O-H -0.2591
+  HY_norescale  bond   0.594 mA  angle 0.2591 deg   O-H +0.594 | H-O-H -0.2591
+  HY_wide       bond   0.689 mA  angle 0.2929 deg   O-H +0.689 | H-O-H -0.2929
+  theory        bond   8.136 mA  angle 7.0649 deg   O-H -8.136 | H-O-H +7.0649
+=== b3lyp benzene: vs r_e
+  ME            bond   2.142 mA  angle 0.0192 deg   C-C -0.126 C-H +3.026 | C-C-C -0.0033 C-C-H -0.0269
+  ME_s025       bond   0.272 mA  angle 0.0066 deg   C-C +0.381 C-H -0.048 | C-C-C -0.0041 C-C-H -0.0084
+  ME_wide       bond   0.438 mA  angle 0.0205 deg   C-C +0.489 C-H -0.380 | C-C-C -0.0105 C-C-H -0.0271
+  HY            bond   2.994 mA  angle 0.0000 deg   C-C -0.381 C-H +4.217 | C-C-C -0.0000 C-C-H +0.0000
+  HY_norescale  bond   2.994 mA  angle 0.0000 deg   C-C -0.381 C-H +4.217 | C-C-C -0.0000 C-C-H +0.0000
+  HY_wide       bond   1.344 mA  angle 0.0000 deg   C-C -0.009 C-H +1.900 | C-C-C -0.0000 C-C-H +0.0000
+  theory        bond   5.845 mA  angle 0.0000 deg   C-C +5.614 C-H +6.067 | C-C-C -0.0000 C-C-H -0.0000
+=== b3lyp maleic_anhydride: vs r_e
+  ME            bond   1.720 mA  angle 0.0520 deg   C1=C2 +0.079 C2-C3 +0.733 C3-O4 +0.594 C3=O7 -0.421 C1-H +3.704 | C1=C2-C3 +0.0211 C2-C3=O7 +0.0052 C1=C2-H -0.0480 C2-C3-O4 -0.1010 C3-O4-C5 +0.0430 O4-C5=O6 -0.0376
+  ME_s025       bond   0.735 mA  angle 0.0357 deg   C1=C2 -0.744 C2-C3 +0.670 C3-O4 +0.634 C3=O7 -0.383 C1-H +1.072 | C1=C2-C3 +0.0338 C2-C3=O7 +0.0410 C1=C2-H -0.0391 C2-C3-O4 -0.0528 C3-O4-C5 +0.0218 O4-C5=O6 -0.0055
+  ME_wide       bond   0.611 mA  angle 0.0493 deg   C1=C2 -0.897 C2-C3 +0.708 C3-O4 +0.597 C3=O7 -0.209 C1-H +0.399 | C1=C2-C3 +0.0192 C2-C3=O7 +0.0425 C1=C2-H -0.0981 C2-C3-O4 -0.0509 C3-O4-C5 +0.0145 O4-C5=O6 -0.0040
+  HY            bond   3.320 mA  angle 0.2037 deg   C1=C2 -0.129 C2-C3 -2.533 C3-O4 -1.785 C3=O7 +5.532 C1-H +3.860 | C1=C2-C3 -0.1131 C2-C3=O7 -0.1144 C1=C2-H +0.1805 C2-C3-O4 +0.2675 C3-O4-C5 -0.3088 O4-C5=O6 -0.1531
+  HY_norescale  bond   3.320 mA  angle 0.2037 deg   C1=C2 -0.129 C2-C3 -2.533 C3-O4 -1.785 C3=O7 +5.532 C1-H +3.860 | C1=C2-C3 -0.1131 C2-C3=O7 -0.1144 C1=C2-H +0.1805 C2-C3-O4 +0.2675 C3-O4-C5 -0.3089 O4-C5=O6 -0.1531
+  HY_wide       bond   2.477 mA  angle 0.1528 deg   C1=C2 -1.104 C2-C3 -2.168 C3-O4 -1.084 C3=O7 +4.850 C1-H +0.267 | C1=C2-C3 -0.0629 C2-C3=O7 -0.0403 C1=C2-H -0.0003 C2-C3-O4 +0.1965 C3-O4-C5 -0.2673 O4-C5=O6 -0.1563
+  theory        bond   6.856 mA  angle 0.1469 deg   C1=C2 +3.535 C2-C3 +6.425 C3-O4 +8.486 C3=O7 +8.769 C1-H +5.686 | C1=C2-C3 +0.1627 C2-C3=O7 +0.0682 C1=C2-H -0.0864 C2-C3-O4 -0.2252 C3-O4-C5 +0.1249 O4-C5=O6 +0.1570
+=== hf benzene: vs r_e
+  ME            bond   1.403 mA  angle 0.0051 deg   C-C +0.520 C-H -1.915 | C-C-C -0.0065 C-C-H +0.0030
+  ME_s025       bond   0.548 mA  angle 0.0123 deg   C-C +0.348 C-H -0.692 | C-C-C -0.0101 C-C-H -0.0142
+  ME_wide       bond   0.499 mA  angle 0.0133 deg   C-C +0.338 C-H -0.619 | C-C-C -0.0101 C-C-H -0.0159
+  HY            bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_norescale  bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_wide       bond   2.469 mA  angle 0.0000 deg   C-C +0.739 C-H -3.412 | C-C-C -0.0000 C-C-H +0.0000
+  theory        bond   5.815 mA  angle 0.0000 deg   C-C -3.039 C-H -7.642 | C-C-C -0.0000 C-C-H -0.0000
+=== b3lyp maleic_anhydride: vs r_e
+  ME            bond   1.720 mA  angle 0.0520 deg   C1=C2 +0.079 C2-C3 +0.733 C3-O4 +0.594 C3=O7 -0.421 C1-H +3.704 | C1=C2-C3 +0.0211 C2-C3=O7 +0.0052 C1=C2-H -0.0480 C2-C3-O4 -0.1010 C3-O4-C5 +0.0430 O4-C5=O6 -0.0376
+  ME_wide       bond   0.611 mA  angle 0.0493 deg   C1=C2 -0.897 C2-C3 +0.708 C3-O4 +0.597 C3=O7 -0.209 C1-H +0.399 | C1=C2-C3 +0.0192 C2-C3=O7 +0.0425 C1=C2-H -0.0981 C2-C3-O4 -0.0509 C3-O4-C5 +0.0145 O4-C5=O6 -0.0040
+  ME_x100       bond   0.456 mA  angle 0.0310 deg   C1=C2 +0.595 C2-C3 +0.165 C3-O4 +0.301 C3=O7 +0.306 C1-H -0.690 | C1=C2-C3 -0.0073 C2-C3=O7 -0.0058 C1=C2-H -0.0715 C2-C3-O4 +0.0095 C3-O4-C5 -0.0076 O4-C5=O6 -0.0202
+  HY            bond   3.320 mA  angle 0.2037 deg   C1=C2 -0.129 C2-C3 -2.533 C3-O4 -1.785 C3=O7 +5.532 C1-H +3.860 | C1=C2-C3 -0.1131 C2-C3=O7 -0.1144 C1=C2-H +0.1805 C2-C3-O4 +0.2675 C3-O4-C5 -0.3088 O4-C5=O6 -0.1531
+  HY_wide       bond   2.477 mA  angle 0.1528 deg   C1=C2 -1.104 C2-C3 -2.168 C3-O4 -1.084 C3=O7 +4.850 C1-H +0.267 | C1=C2-C3 -0.0629 C2-C3=O7 -0.0403 C1=C2-H -0.0003 C2-C3-O4 +0.1965 C3-O4-C5 -0.2673 O4-C5=O6 -0.1563
+  HY_x100       bond   1.824 mA  angle 0.0929 deg   C1=C2 -1.350 C2-C3 -1.216 C3-O4 -0.868 C3=O7 +3.545 C1-H -0.132 | C1=C2-C3 -0.0328 C2-C3=O7 -0.0110 C1=C2-H -0.0076 C2-C3-O4 +0.1145 C3-O4-C5 -0.1634 O4-C5=O6 -0.1035
+  theory        bond   6.856 mA  angle 0.1469 deg   C1=C2 +3.535 C2-C3 +6.425 C3-O4 +8.486 C3=O7 +8.769 C1-H +5.686 | C1=C2-C3 +0.1627 C2-C3=O7 +0.0682 C1=C2-H -0.0864 C2-C3-O4 -0.2252 C3-O4-C5 +0.1249 O4-C5=O6 +0.1570
+=== hf benzene: vs r_e
+  ME            bond   1.403 mA  angle 0.0051 deg   C-C +0.520 C-H -1.915 | C-C-C -0.0065 C-C-H +0.0030
+  ME_wide       bond   0.499 mA  angle 0.0133 deg   C-C +0.338 C-H -0.619 | C-C-C -0.0101 C-C-H -0.0159
+  ME_x100       bond   0.571 mA  angle 0.0054 deg   C-C +0.313 C-H -0.744 | C-C-C -0.0073 C-C-H +0.0022
+  HY            bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_wide       bond   2.469 mA  angle 0.0000 deg   C-C +0.739 C-H -3.412 | C-C-C -0.0000 C-C-H +0.0000
+  HY_x100       bond   2.314 mA  angle 0.0000 deg   C-C +0.700 C-H -3.197 | C-C-C -0.0000 C-C-H +0.0000
+  theory        bond   5.815 mA  angle 0.0000 deg   C-C -3.039 C-H -7.642 | C-C-C -0.0000 C-C-H -0.0000
+=== hf benzene: vs r_e
+  ME            bond   1.403 mA  angle 0.0051 deg   C-C +0.520 C-H -1.915 | C-C-C -0.0065 C-C-H +0.0030
+  ME_x100       bond   0.571 mA  angle 0.0054 deg   C-C +0.313 C-H -0.744 | C-C-C -0.0073 C-C-H +0.0022
+  HY            bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_cf1        bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_cf001      bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_restart    bond   3.416 mA  angle 0.0000 deg   C-C +0.973 C-H -4.732 | C-C-C -0.0000 C-C-H +0.0000
+  HY_x100_cf001 bond   2.314 mA  angle 0.0000 deg   C-C +0.700 C-H -3.197 | C-C-C -0.0000 C-C-H +0.0000
+  theory        bond   5.815 mA  angle 0.0000 deg   C-C -3.039 C-H -7.642 | C-C-C -0.0000 C-C-H -0.0000
+  termination: HY_cf1 plateau 11; HY_cf001 plateau 11; HY_restart plateau 11; HY_x100_cf001 plateau 11
+    t=-0.25: data chi2 0.1497  structural prior chi2 0.0000  weighted energy 0.000028
+    t=+0.00: data chi2 0.1163  structural prior chi2 0.0000  weighted energy 0.000029
+    t=+0.25: data chi2 0.0847  structural prior chi2 0.0000  weighted energy 0.000033
+    t=+0.50: data chi2 0.0505  structural prior chi2 0.0000  weighted energy 0.000041
+    t=+0.75: data chi2 0.0186  structural prior chi2 0.0000  weighted energy 0.000053
+    t=+1.00: data chi2 0.0031  structural prior chi2 0.0000  weighted energy 0.000069
+    t=+1.25: data chi2 0.0278  structural prior chi2 0.0000  weighted energy 0.000088
+  log p (the hybrid's own objective, proxy energy) along HY -> ME: t=-0.25: -0.0749 (2.73 mA), t=+0.00: -0.0582 (2.31 mA), t=+0.25: -0.0424 (1.89 mA), t=+0.50: -0.0253 (1.46 mA), t=+0.75: -0.0093 (1.02 mA), t=+1.00: -0.0016 (0.57 mA), t=+1.25: -0.0140 (0.18 mA)
+  log p exact energy: HY 37.4669  ME 37.5235
+  weight 0.1627; termination {'reason': 'plateau', 'iterations': 11}
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-Quantize/80067e24-9466-59f5-b6f1-9d25f6d4986e/scratchpad/t136/lp100_136.py", line 125, in <module>
+    print(f"  {k:13s} bond {v['bond_rms']:7.3f} mA  angle {v['angle_rms']:.4f} deg   "
+                            ~^^^^^^^^^^^^
+KeyError: 'bond_rms'

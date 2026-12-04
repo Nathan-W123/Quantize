@@ -249,3 +249,11 @@ once by a container swap).
 - Status: provisional
 - Outcomes:
   - 2026-12-04 T-135: applied first (2 min, cached Hessians) to N72's ratio idea; it settled the question without any fit. Strengthened.
+
+### L-46 · Re-measure a gap at HEAD, against references that can rank it, before diagnosing it
+- Observation: Q-225 offered 'ME beats the hybrid on 4/9 RHF and 3/9 B3LYP calibration rows'; the rows were weeks stale and most references r_s (+-5 mA). Rerun at HEAD against the four r_e, ME is ahead on 2/8 by <= 0.42 mA. The question shrank before any mechanism work; I wrote the option from the stale count.
+- Evidence: 2026-12-04 · T-136 (t136/summ136.py).
+- Adjustment: before offering or starting a 'why is X ahead' task, rerun the compared rows at HEAD and keep only references that can rank the gap's size; state the re-measured gap in the option.
+- Scope: general (comparisons from cached results)
+- Status: provisional
+- Outcomes:
