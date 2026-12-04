@@ -240,6 +240,7 @@ once by a container swap).
 - Scope: general
 - Status: provisional
 - Outcomes:
+  - 2026-12-04 T-140: item 24's benchmark gain (20 better / 3 worse) nearly vanished through quantize run, which also showed an interaction with start selection; my lean A on page v59 came before that path was measured and flipped to B on v61. Strengthened: lean only after the shipped path is measured.
 
 ### L-45 · Before improving how a fit chases a data type, check the model reproduces it at the true answer
 - Observation: T-113 fixed the distortion rows' derivative (checked against brute force) and the held-out geometry got worse (thiophene B3LYP 2.85 -> 3.72 mA, HF 14.41 -> 19.26). The cheap diagnostic, written last, explained it: at the reference geometry the level's force field misses DJK by -15.6% / -32.5%, so the rows' optimum lies away from the truth and a correct slope reaches it faster. Run first, it would have predicted the outcome in minutes, before ~3 h of fits.

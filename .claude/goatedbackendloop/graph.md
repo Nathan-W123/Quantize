@@ -399,3 +399,5 @@ the decisions record; tasks before T-01 live in git history only.
 - T-138 --decided--> D-263 · touched C:quantize.py correction table (progress line), C:tests · closes N54 · 2026-12-04
 - T-139 --decided--> D-264, D-265 · 2026-12-04 (polish to own optimum; page item 24)
 - T-139 --touched--> C:optimizer stop (prototype only), C:decision page v59 · produced L-48 · 2026-12-04
+- T-140 --decided--> D-266, D-267 · 2026-12-04 (item 24 via quantize run: lean B)
+- T-140 --touched--> C:multistart selection (diagnostic), C:decision page v61 · opens N74 · applied L-42 (outcome recorded) · 2026-12-04
