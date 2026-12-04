@@ -2053,3 +2053,7 @@
 - Decision: t140/h_P 'symall' mode (symall_patch.py): symmetry 'auto' detects the group from the unjittered start (theory minimum) for every start, and each jittered start is projected onto that group's symmetric subspace before its fit. Runs: the nine held out whose jittered starts lost symmetry, at HF; B3LYP ketene and aziridine only (symmetrised starts are new geometries, so their Hessians miss the cache: HF ketene 24 misses, 95 s against 26 s; at B3LYP that is hours per ring molecule). Compare widths, bonds and quantum calls with T-140's base rows. Item 25 stays gated.
 - First run: HF ketene, every start C2v, bond 3.1207 mA (base 3.121).
 - Source: auto-picked, no answer in 15 min (Q-232, 15:11 UTC)
+
+### D-272 · T-143 outcome: item 25's prototype gives the symmetric widths with three starts and no extra quantum work (2026-12-04)
+- Decision: page v63 (item 25 'Prototype (option A)' and 'Cost' rows). No code change; item 25 stays gated, lean A. HF chlorofluoromethane median width 16.93 -> 13.89 mA (one-start symmetric 13.90), bonds unchanged; HF fluoroacetylene and B3LYP ketene widths unchanged (ketene bond 4.450 -> 4.442); HF ketene, aziridine, acrolein, maleic anhydride (already symmetric reports) identical within 0.003 mA. Quantum calls equal in every pair (21/21, 25/25, 25/25, 43/43, 49/49); the slowness was cold cache for the symmetrised start geometries. Not run: B3LYP maleic anhydride and thiazole (hours each with an empty cache), HF ring molecules after maleic (moved to jobs/skipped).
+- Source: within D-271 (auto-picked; measure only).
