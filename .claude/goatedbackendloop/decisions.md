@@ -2013,3 +2013,8 @@
 ### D-263 · Q-227 (1) and T-138 outcome: N54 fixed, the normal-mode cubic's cost line counts 3N-5 for a linear geometry (2026-12-04)
 - Decision: done. MolecularOptimizer._normal_mode_cubic_hessians: 2 x (3N - rigid_mode_count) along the cubic's reference isotopologue (the build's own rule); the progress line uses it. Found while building the test: that line prints only where the table is built at the fit's own Hessian (corrections_at_theory_minimum=False, or the D-182 fallback); the default correction-level path prints no cubic count. New dev/tests/test_normal_mode_cubic_cost_line.py (HCCF 14, water 6, HNCO 12, the count equals the build's Hessian calls on water, the printed line); a 3N-6 mutant fails the linear test. Full suite 2069 passed, 21 skipped. Message only: no number moves.
 - Source: auto-picked, no answer in 15 min (Q-227, 05:13 UTC)
+
+### D-264 · Q-228 (1): N73 prototype, measure only (2026-12-04)
+- Decision: instead of a new stop rule first, measure how far each default-width hybrid answer is from its own objective's optimum: t139/polish.py polishes the answer (L-BFGS-B on the fit's log p, proxy energy, over the fit's symmetric rigid-free directions) and reports the log p gain, the bond shift and the accuracy change. 18 calibration rows first; the 13 held out x 2 as confirmation only (L-43). A stop rule that reaches these optima would move published rows: the user's call.
+- First row: HF fluoroethane gains 0.065 in log p (data chi2 0.60 -> 0.36), bonds move 0.9 mA RMS (max 1.6), 9.34 -> 8.69 mA vs its effective reference; L-BFGS-B reported no convergence at 95 iterations, so the gain is a lower bound.
+- Source: auto-picked, no answer in 15 min (Q-228, 05:37 UTC)
