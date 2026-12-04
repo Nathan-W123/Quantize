@@ -1958,3 +1958,8 @@
 ### D-251 · Q-221 (1): add benzene to the repository's held-out set, data + tests (2026-12-04)
 - Decision: wire the re-read benzene entry (patches/t132_benzene.py: Esselman 2023, Table 3 refit constants for the seven C2v deuterated species; r_e^SE Table 2) into dev/validation_molecules/ and dev/validation_references.py with tests, as T-120 did for pyridine and maleic anhydride. A data addition: no default, fit or score of existing molecules changes. Independent review before commit.
 - Source: auto-picked, no answer in 15 min (Q-221, 02:31 UTC)
+
+### D-252 · T-133 outcome: benzene is the thirteenth held-out molecule (2026-12-04)
+- Decision: done (c64539b + review fix). dev/validation_molecules/benzene.py (+ provenance), wired into dev/validation_references.py (VALIDATION_SET, 1-sigma 0.05 mA), tests, README note (quantize run: RHF 3.45 -> 0.32 mA with offsets, B3LYP 2.97 -> 0.27; measured in T-132 before the addition). Full suite 2066 passed, 20 skipped at c64539b; validation tests 94 passed, 1 skipped after the fix.
+- Review (independent agent): five of six criteria pass (only the five intended files; every number matches the PDF; loader right; no other behaviour changes; README numbers supported). One defect: the new placement test read the 'd_atoms' annotation, never the scored 'subs'; three subs-only mutants passed. Fixed: the test takes D positions from the species' own masses and asserts they equal d_atoms (all three mutants now fail); the heavy-atom shift test now skips benzene instead of passing with zero checks. Noted: any scored=validation benchmark run now also optimises benzene's theory minimum into output/theory_geometries_<tag>.json, as for pyridine and maleic anhydride.
+- Source: within D-251 (auto-picked; data addition).

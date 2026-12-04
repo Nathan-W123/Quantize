@@ -231,3 +231,13 @@ once by a container swap).
 - Status: provisional
 - Outcomes: +2026-12-04 (T-132: the fix chosen on held-out data failed on the one new molecule at both levels; the twelve's improvement did not carry over)
 
+
+
+### L-44 · Test the field the code uses, not an annotation beside it
+- Observation: T-133's placement test checked each species' 'd_atoms' (a provenance annotation) while the fit scores its 'subs'; three mutants that changed only 'subs' passed. My own mutant changed 'd_atoms', so it 'failed as it should' and hid the gap. The independent review found it by mutating the scored field.
+- Evidence: 2026-12-04 · T-133 (c64539b, fix commit after it).
+- Adjustment: when a record carries both a working field and an annotation of it, the test derives the checked quantity from the working field (and asserts the annotation agrees); mutate the working field to prove the test.
+- Scope: general
+- Status: provisional
+- Outcomes:
+\n

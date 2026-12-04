@@ -377,3 +377,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-132 --decided--> D-249, D-250 · 2026-12-04 (A2 fails out of sample; item 23 no lean)
 - T-132 --informs--> page item 20 (out-of-sample support), page item 23 (v56, v58) ; --revised--> L-43 (outcome)
 
+
+- T-133 --decided--> D-251, D-252 · 2026-12-04 (benzene held out)
+- T-133 --touched--> C:validation set (dev/validation_molecules/benzene.py, dev/validation_references.py), C:tests · 2026-12-04
+- T-133 --produced--> L-44 · 2026-12-04
+\n
