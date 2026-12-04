@@ -232,6 +232,7 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
 ## Task T-143 (D-271: page item 25 prototype) · building
 - Brief: symall mode; HF 9 + B3LYP ketene, aziridine; worker 5 started ~15:20 UTC.
+- 17:15 UTC: the 2 h limit stopped worker 5 after HF aziridine, acrolein, maleic (each slow: cold-cache Hessians for the symmetrised starts). Those four HF rows (with ketene): bonds identical, median widths within 0.003 mA, quantum calls equal (25/43/43/49). They already reported symmetric answers, so no change was expected. Re-pointed at the informative cases (default runs that reported a lower-symmetry start): HF fluoroacetylene, HF chlorofluoromethane, B3LYP ketene; ring jobs moved to jobs/skipped.
 ## Task T-142 (D-270: N40(b), the straight-angle prior row) · done (measured immaterial; no change)
 - t142/lin.py: V1 / V2 (no >175 deg angle rows) / V3 (symmetry auto), three starts, fluoroacetylene, HNCO, ketene (check). <= 0.22 mA on straight angles; HNCO's real 176 deg bend loses information if dropped (15-19 mA).
 - Observation: measuring the candidate remedy alongside the defect showed the remedy, not the defect, was the risk (HNCO).
