@@ -1774,6 +1774,23 @@ class MolecularOptimizer:
                 f"no optimise()")
         return be
 
+    def _normal_mode_cubic_hessians(self):
+        """Hessians the normal-mode cubic costs, for the progress line: two per
+        vibrational mode, 3N - 5 for a linear geometry and 3N - 6 otherwise, by
+        the rigid-mode rule the build itself uses (centrifugal_distortion.
+        rigid_mode_count, along the isotopologue the cubic is sampled on). The
+        build also skips modes below its min_freq_cm, hence 'about'. It said
+        2(3N-6) for every molecule: 12 for fluoroacetylene, which takes 14.
+        """
+        from backend.spectral.centrifugal_distortion import rigid_mode_count  # pylint: disable=import-outside-toplevel
+        from backend.spectral.harmonic_alpha import _cubic_reference_isotopologue  # pylint: disable=import-outside-toplevel
+        n_atoms = len(self.elems)
+        ref = _cubic_reference_isotopologue(self._raw_isotopologues)
+        masses = (np.asarray(ref["masses"], dtype=float) if ref is not None
+                  else np.ones(n_atoms))
+        n_vib = 3 * n_atoms - rigid_mode_count(np.asarray(self.coords, dtype=float), masses)
+        return 2 * max(n_vib, 1)
+
     def _correction_level_table(self):
         """The Hessian-built correction table at the correction level, at that
         level's own minimum: built once, then kept across Hessian refreshes.
@@ -1945,9 +1962,9 @@ class MolecularOptimizer:
                     )
                 else:
                     if self._cubic_scheme == "normal_mode":
-                        n_vib = 3 * len(self.elems) - 6
                         print(f"  [anharmonic] Building the cubic force field along the normal "
-                              f"modes (about {2 * max(n_vib, 1)} Hessian evaluations)...")
+                              f"modes (about {self._normal_mode_cubic_hessians()} Hessian "
+                              f"evaluations)...")
                     else:
                         print(f"  [anharmonic] Building Cartesian cubic force field "
                               f"({6 * len(self.elems)} Hessian evaluations)...")

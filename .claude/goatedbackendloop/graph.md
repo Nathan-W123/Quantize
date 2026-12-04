@@ -396,3 +396,4 @@ the decisions record; tasks before T-01 live in git history only.
 - T-137 --decided--> D-261, D-262 · 2026-12-04 (plateau stop: 1/18 small)
 - T-137 --touched--> C:optimizer plateau stop (diagnostic only), C:README · 2026-12-04
 - T-137 --produced--> L-47; corrects T-136's line claim; N73 updated · 2026-12-04
+- T-138 --decided--> D-263 · touched C:quantize.py correction table (progress line), C:tests · closes N54 · 2026-12-04

@@ -2009,3 +2009,7 @@
 - Correction: T-136's 'at the default width its answer is the best point on the line' came from unaligned lines (the proxy energy is not rotation-invariant; ME's answer comes back rotated); with alignment the best point is at t = 0.1. The 100x claim stands (endpoint data chi2 is rotation-invariant; the energy term there is ~5e-5). T-136 also finished all 18 rows (B3LYP acetyl fluoride 5.96 / 8.16, fluoroethane 6.66 / 6.58 vs effective references); r_e counts unchanged.
 - Fixing the stop would move published rows (HF fluoroethane by ~0.8 mA), so it is the user's call; benefit small, inside the fit's stated noise.
 - Source: within D-261 (auto-picked; measure only).
+
+### D-263 · Q-227 (1) and T-138 outcome: N54 fixed, the normal-mode cubic's cost line counts 3N-5 for a linear geometry (2026-12-04)
+- Decision: done. MolecularOptimizer._normal_mode_cubic_hessians: 2 x (3N - rigid_mode_count) along the cubic's reference isotopologue (the build's own rule); the progress line uses it. Found while building the test: that line prints only where the table is built at the fit's own Hessian (corrections_at_theory_minimum=False, or the D-182 fallback); the default correction-level path prints no cubic count. New dev/tests/test_normal_mode_cubic_cost_line.py (HCCF 14, water 6, HNCO 12, the count equals the build's Hessian calls on water, the printed line); a 3N-6 mutant fails the linear test. Full suite 2069 passed, 21 skipped. Message only: no number moves.
+- Source: auto-picked, no answer in 15 min (Q-227, 05:13 UTC)
