@@ -257,3 +257,11 @@ once by a container swap).
 - Scope: general (comparisons from cached results)
 - Status: provisional
 - Outcomes:
+
+### L-47 · Align Cartesian answers before comparing or interpolating them
+- Observation: T-136 judged 'the hybrid's answer is the best point on the line to ME's' from a straight line between unaligned answers; ME's least-squares answer comes back rotated, and the proxy energy H(x - x0) is not rotation-invariant, so the line ran through rotated, distorted points (water: 65.7 mA RMS apart unaligned, 0.16 aligned). Aligned, RHF benzene's best point is at t = 0.1. A README sentence had to be corrected.
+- Evidence: 2026-12-04 · T-136, T-137 (t137/n73.py kabsch).
+- Adjustment: Kabsch-align any Cartesian geometry onto the reference frame before differences, lines or frame-dependent terms; report the aligned RMS distance as a sanity check (a large distance between answers with near-equal bonds means a frame mismatch).
+- Scope: project (any Cartesian comparison)
+- Status: provisional
+- Outcomes:

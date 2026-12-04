@@ -1,0 +1,22 @@
+b3lyp_acetyl_fluoride              plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 8.16->8.16 | to_data_only: best t +0.00 dlogp +0.0000 bond 8.16->8.16
+b3lyp_benzene                      plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 2.99->2.99 | to_data_only: best t +0.02 dlogp +0.0009 bond 2.99->2.92
+b3lyp_chlorofluoromethane          plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 8.89->8.89 | to_data_only: best t +0.00 dlogp +0.0000 bond 8.89->8.89
+b3lyp_fluoroacetylene              plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 3.81->3.81 | to_data_only: best t +0.00 dlogp +0.0000 bond 3.81->3.81
+b3lyp_fluoroethane                 plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 6.58->6.58 | to_data_only: best t +0.02 dlogp +0.0008 bond 6.58->6.51
+b3lyp_formyl_fluoride              plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 2.53->2.53 | to_data_only: best t +0.00 dlogp +0.0000 bond 2.53->2.53
+b3lyp_isocyanic_acid               plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 3.06->3.06 | to_data_only: best t +0.00 dlogp +0.0000 bond 3.06->3.06
+b3lyp_maleic_anhydride             plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 3.32->3.32 | to_data_only: best t +0.00 dlogp +0.0000 bond 3.32->3.32
+b3lyp_ozone                        plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 0.03->0.03 | to_data_only: best t +0.00 dlogp +0.0000 bond 0.03->0.03
+b3lyp_vinyl_fluoride               plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 2.76->2.76 | to_data_only: best t +0.00 dlogp +0.0000 bond 2.76->2.76
+b3lyp_water                        plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 0.18->0.18 | to_data_only: best t +0.00 dlogp +0.0000 bond 0.18->0.18
+hf_acetyl_fluoride                 plateau 11 | to_ME: best t +0.05 dlogp +0.0004 bond 13.91->13.86 | to_data_only: best t +0.00 dlogp +0.0000 bond 13.91->13.91
+hf_benzene                         plateau 11 | to_ME: best t +0.10 dlogp +0.0035 bond 3.42->3.22 | to_data_only: best t +0.10 dlogp +0.0042 bond 3.42->3.14
+hf_chlorofluoromethane             plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 10.55->10.55 | to_data_only: best t +0.00 dlogp +0.0000 bond 10.55->10.55
+hf_fluoroacetylene                 plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 13.29->13.29 | to_data_only: best t +0.00 dlogp +0.0000 bond 13.29->13.29
+hf_fluoroethane                    plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 9.34->9.34 | to_data_only: best t +0.10 dlogp +0.0112 bond 9.34->8.58  <-- AFFECTED
+hf_formyl_fluoride                 plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 6.63->6.63 | to_data_only: best t +0.00 dlogp +0.0000 bond 6.63->6.63
+hf_isocyanic_acid                  plateau 14 | to_ME: best t +0.00 dlogp +0.0000 bond 22.34->22.34 | to_data_only: best t +0.00 dlogp +0.0000 bond 22.34->22.34
+hf_ozone                           plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 3.15->3.15 | to_data_only: best t +0.00 dlogp +0.0000 bond 3.15->3.15
+hf_vinyl_fluoride                  plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 10.39->10.39 | to_data_only: best t +0.00 dlogp +0.0000 bond 10.39->10.39
+hf_water                           plateau 11 | to_ME: best t +0.00 dlogp +0.0000 bond 0.59->0.59 | to_data_only: best t +0.00 dlogp +0.0000 bond 0.59->0.59
+affected: [('hf_fluoroethane', 'to_data_only', [0.1, 0.01118703947037325, 8.575115357591606])]

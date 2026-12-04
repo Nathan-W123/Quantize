@@ -230,8 +230,10 @@ Request: Find more validation molecules (published equilibrium structures + isot
 - Why the direction is not trustworthy (CONFIRMED numbers, INFERRED mechanism): the rows' Jacobian holds the Hessian fixed; from the B3LYP minimum to the answer DJK falls 20% with the Hessian following and rises 6% with it held. The rows push along the smaller, opposite-signed term. Same at HF.
 - Fixed here (N60): d1/d2 (or any unknown key) in cd_observed were filtered before the 'not fitted' warning; now named (test fails on old code). README distortion paragraph: stale DJK -36% replaced; the floor and fixed-Hessian limits stated. Full CI 2009 + 63.
 - Brief: thiophene (held out; measure only) through quantize run at B3LYP and HF: V0 no CD rows; V1 today's sigmas (0.01 MHz floor); V2 40% without the floor; V3 V2 + d1/d2 as fit keys. Against r_e^SE, widths, rows' chi2, time.
-## Task T-137 (D-261: N73, do default-width hybrid answers sit at their objective's best point?) · building
+## Task T-137 (D-261: N73, do default-width hybrid answers sit at their objective's best point?) · done (D-262; README corrected)
 - Brief: t137/n73.py (from t136/lp136.py), 18 rows, three at a time (started 04:54 UTC; B3LYP acetyl fluoride last, its Hessians still being cached by t136).
+- Done 04:56 UTC: 17/18 at optimum; HF fluoroethane +0.011 log p at t = 0.1 (over the pre-set line); HF benzene (held out) +0.0035. Caught: T-136's line check was unaligned (L-47); README sentence corrected.
+- Observation: a print bug cost one relaunch, and pkill on the runner script left xargs running its jobs; killing xargs by PID stopped them.
 ## Task T-136 (D-259: why ME beats the hybrid, calibration rows) · done (D-260; README note; N73)
 - Brief: t136/bench_cal.py (T-134 route + capture of ME/hybrid answers and chi2-rescale checks), configs=base, nine calibration keys x 2 levels at HEAD, four at a time (started 04:1x UTC). Then: ME vs hybrid against r_e for water, ozone, vinyl fluoride, chlorofluoromethane; if ME still wins, ablate the hybrid (rescale off; prior shape) on those.
 - Note: committed calibration rows are stale (ba67cfe HF, 4614cd0 B3LYP); against r_e, ME won 3/4 at RHF (by 0.25-0.7 mA) and 0/4 at B3LYP; formyl/acetyl fluoride 'wins' are against r_s references and cannot rank.

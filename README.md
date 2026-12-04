@@ -333,8 +333,12 @@ pin the structure only to within the stated model error (0.1% of each constant),
 differences that small decide: with the prior 100 times wider, the hybrid's RHF
 benzene stops on its plateau test 2.31 mÅ from r_e^SE while ME's reaches 0.57; the
 hybrid's own objective is better at ME's answer, but only by a data chi-square of
-0.11, and at the default width its answer is the best point on the line between
-them. Where the
+0.11. At the default width, with the two answers aligned, the best point on the line
+between them lies a tenth of the way along: 0.0035 higher in log p and 0.2 mÅ closer
+to r_e^SE. Of the eighteen calibration rows, one stops further from its own optimum:
+RHF fluoroethane, 0.011 in log p (a data chi-square of 0.02) toward the data-only
+answer, where its bond RMS against its effective reference is 0.8 mÅ lower (backlog
+N73). Where the
 isotopologues leave a direction open (chlorofluoromethane), the Hessian's shape is
 far ahead: 10.55 against 23.29 mÅ at RHF.
 
