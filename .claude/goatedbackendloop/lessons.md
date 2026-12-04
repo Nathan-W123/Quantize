@@ -229,5 +229,5 @@ once by a container swap).
 - Adjustment: before reading any held-out molecule's per-bond theory error to explain a result, note that whatever fix follows will need out-of-sample confirmation; present such fixes as development results with the confirmation as the next step.
 - Scope: project
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-04 (T-132: the fix chosen on held-out data failed on the one new molecule at both levels; the twelve's improvement did not carry over)
 

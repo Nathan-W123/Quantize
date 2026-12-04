@@ -374,4 +374,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-130 --measured--> N70 ; --opened--> N71 ; --produced--> L-43 · 2026-12-03
 - T-130 --informs--> page item 23 (v54, v55) · 2026-12-03
 - T-131 --decided--> D-247, D-248 · 2026-12-03 (nothing to add) ; --measured--> N71
+- T-132 --decided--> D-249, D-250 · 2026-12-04 (A2 fails out of sample; item 23 no lean)
+- T-132 --informs--> page item 20 (out-of-sample support), page item 23 (v56, v58) ; --revised--> L-43 (outcome)
 

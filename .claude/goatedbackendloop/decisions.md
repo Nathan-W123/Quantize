@@ -1949,3 +1949,8 @@
 ### D-249 · Q-220 (1): benzene as a held-out molecule for a partial out-of-sample test of A2, measure only (2026-12-03)
 - Decision: check feasibility first (open isotopologue constants with sigmas in Esselman 2023 or its sources); if feasible, transcribe benzene as a held-out entry (re-read independently), drop it from A2's references, and score A vs A2-without-benzene on it at both levels.
 - Source: auto-picked, no answer in 15 min (Q-220, 16:46 UTC)
+
+### D-250 · T-132 outcome: benzene out of sample: offsets (item 20) confirmed tenfold; item 23 slightly worse than today; A2 fails (2026-12-04)
+- Decision: report (page v58): item 20 gains an out-of-sample row; item 23's lean becomes 'no lean' (mixed evidence: twelve held out +5-7% / +12-17% with item 21; benzene slightly worse); A2 marked 'would drop'. Benzene held out (Esselman 2023 Table 3 refit constants, seven C2v species; transcribed, independently re-read, no wrong number), quantize run tiltbw2 at today's width, bond RMS mA: HF none 3.454, today 0.325, A+21 0.856, A2m 1.614; B3LYP 2.971, 0.270, 0.302, 0.746. Pre-registered test (A2m no worse than today and A at both levels): fails at both. C-C right in every offsets arm (|err| <= 0.36 mA); the differences sit in C-H (corrected identically in all three arms).
+- Cost note: the B3LYP runs took ~9 h of wall time (cold cache duplicated across four parallel runs for 2 h; a container restart at 00:01 cost a further ~4 h of the warm-up, recovered from the disk cache).
+- Source: within D-249 (auto-picked; measure only).
