@@ -253,9 +253,11 @@ offsets row now records what its class's offset was pooled from, and the
 benchmark warns when a bond borrows only from bonds more than 0.08 Å
 different in theory length (D-171): it flags this C–N, and also vinyl
 fluoride's C=C and fluoroacetylene's C≡C, whose offsets help them. And
-thiophene's S–C bond has no offsets class at all: at RHF/6-31G (no d functions
-on sulfur) it starts 80 mÅ long. At B3LYP the offsets help pyrimidine's hybrid
-(2.98 → 1.57) but not thiophene's (3.01 → 3.47).
+thiophene's S–C bond had no offsets class when these rows were run: at RHF/6-31G
+(no d functions on sulfur) it starts 80 mÅ long. At B3LYP the offsets help
+pyrimidine's hybrid (2.98 → 1.57) but not thiophene's (3.01 → 3.47). The pool
+has had a C–S class since T-145 (below, under bond-class offsets); these tables
+are not rebuilt.
 
 **Four more molecules (2026-12-02, decision D-213).** Thiazole (24 species),
 trans-formic acid (11), aziridine (7) and s-trans-acrolein (9), each from a
@@ -283,8 +285,9 @@ misses r_e^SE by more than two of its own reported widths, except HF thiophene
 offset, which comes from multiple bonds, also lengthens aziridine's single C–N
 and makes its offsets row worse (2.89 → 5.51; the D-171 warning flags it, backlog
 N41). At B3LYP the offsets make thiazole worse (3.63 → 5.21), as they do
-thiophene: both have a C–S bond with no offsets class, so the offsets shorten
-every other bond and the fit moves the ring's error into C–S (backlog N61).
+thiophene: both have a C–S bond, which had no offsets class then, so the offsets
+shorten every other bond and the fit moves the ring's error into C–S (backlog
+N61, since closed by the C–S class of T-145; these rows predate it).
 
 **Two more molecules (2026-12-03, decision D-225).** Pyridine (27 of its 32
 species scored; the five its authors' own fit down-weighted are kept but not
@@ -605,10 +608,15 @@ extra optimisation and Hessian, so it is not done silently.)
 The offsets come from the benchmark's own pool (the nine benchmark molecules
 and the calibration-only references; never a held-out molecule), are generated
 by `scripts/build_bond_offset_table.py`, and are pinned by
-`dev/tests/test_bond_offset_tilt.py`. A class with no pool member (C–S, for
-example) gets no offset. The setup costs a few gradients once per run (RHF
-formaldehyde: 6 gradients, under a second); the fits themselves do the same
-quantum work. The run summary and report say which classes were applied.
+`dev/tests/test_bond_offset_tilt.py`. A class with no pool member gets no
+offset. The C–S class comes from six calibration-only references with
+published r_e^SE (thiirane, thioketene, 1,3,4-, 1,2,3- and 1,2,4-thiadiazole,
+isothiocyanic acid; Penocchio et al. 2016): +79 mÅ from five of them at
+HF/6-31G, where isothiocyanic acid's minimum is linear and fails the conformer
+check, and +21 mÅ from all six at B3LYP/6-31G(d) (T-145). The setup costs a
+few gradients once per run (RHF formaldehyde: 6 gradients, under a second); the
+fits themselves do the same quantum work. The run summary and report say which
+classes were applied.
 
 | `bond_offsets` | Effect |
 |---|---|
@@ -630,8 +638,16 @@ since the prior width is, and each run takes 1–3% longer. The scratch prototyp
 measured before the build gave 5.19 → 3.54 at HF and, on all twelve,
 2.89 → 1.87 at B3LYP (decisions D-201, D-203, D-226, D-250). Some molecules
 get worse, as they do in the benchmark's offsets configuration: in the
-prototype B3LYP water, formyl fluoride, fluoroethane and thiazole (thiazole and
-thiophene carry a C–S bond, which has no class).
+prototype B3LYP water, formyl fluoride, fluoroethane and thiazole (the
+prototype had no C–S class).
+
+These numbers predate the C–S class. Adding it (T-145) changes only the three
+sulfur molecules with a C–S bond, without → with the class. HF/6-31G: thiophene
+11.47 → 9.95 mÅ, thiazole 9.64 → 8.61, thioformaldehyde 0.71 → 1.58 (its C=S
+is the price; the class ignores bond order); the twelve 3.57 → 3.43 mÅ, angles
+0.339° → 0.334°, and no fit over two of its widths (thiophene 1.99 → 1.73). The
+scratch prototype predicted thiazole and thioformaldehyde (8.62, 1.58) but only
+11.49 for thiophene; its tilt code is lost, so that gap is not traced.
 
 | Control | Effect |
 |---------|--------|
