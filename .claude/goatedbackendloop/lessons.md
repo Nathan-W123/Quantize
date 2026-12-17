@@ -274,3 +274,11 @@ once by a container swap).
 - Scope: general
 - Status: provisional
 - Outcomes:
+
+### L-49 · Constrain a solver's parameters with its steps, and test convergence in the full space
+- Observation: T-144's review fix gave the tilt refinement the point-group projector, so its Newton steps stayed symmetric, but tau was still solved freely. A minimum converged to ~1e-5 A has unequal targets on equivalent bonds; no symmetric step can reach them, and least squares put an unbounded antisymmetric tilt on them (B3LYP formaldehyde tau -1.33/+1.32 Ha/bohr; a 2.2 Ha/bohr force). The convergence test looked only in the symmetric subspace, so it reported converged; tests passed; the fit then stalled (bonds 2.13 -> 6.99 mA). The real-path measurement caught it, not the tests or the review.
+- Evidence: 2026-12-17 · T-144 (70bd885 fix, a36a2f3 follow-up; analytic-water regression gives tau -22/+22 on the old code).
+- Adjustment: when a fix restricts where a solver may step, restrict every parameter that feeds those steps to the same space, and measure convergence (gradient, residual) in the unrestricted space. After any fix to a numerical method, re-run one real-path measurement before building on it.
+- Scope: general
+- Status: provisional
+- Outcomes:
