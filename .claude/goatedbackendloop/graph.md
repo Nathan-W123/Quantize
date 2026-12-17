@@ -61,6 +61,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-99 · page item 18 built: quantize run defaults to the normal_mode cubic scheme (D-191) · 2026-11-28 · done
 - T-100 · quantize run against the published benchmark rows, nine HF molecules: the gap is the prior target (page item 19) · 2026-11-28 · done (proposal open)
 - T-114 · validation set grown 6 -> 10 (thiazole, formic acid, aziridine, acrolein); offsets tested out of sample (page item 20) · 2026-12-02 · done
+- T-144 · page item 20 built: bond-class offsets (surface tilt) in quantize run, default at HF/6-31G and B3LYP/6-31G(d) · 2026-12-17 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -405,3 +406,8 @@ the decisions record; tasks before T-01 live in git history only.
 - T-141 --touched--> C:multistart starts + symmetry auto (diagnostic), C:decision page v62 · 2026-12-04
 - T-142 --decided--> D-270 · touched C:internal prior (Cartesian, spectral-only; diagnostic) · closes N40(b) · 2026-12-04
 - T-143 --decided--> D-271, D-272 · touched C:multistart starts + symmetry (prototype only), C:decision page v63 · 2026-12-04
+- T-144 --decided--> D-273, D-274 · 2026-12-17
+- T-144 --touched--> C:bond-offsets, C:multistart, C:joint-optimizer, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (new module .github/backend/spectral/bond_offset_tilt.py, table data/bond_offsets_by_level.json)
+- T-144 --taught--> L-49 · 2026-12-17
+- D-274 --governs--> C:bond-offsets, C:multistart, C:cli-config · 2026-12-17
+- C:multistart --depends-on--> C:bond-offsets · 2026-12-17 (the tilt is set up once per run, after the held corrections)

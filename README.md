@@ -616,14 +616,22 @@ quantum work. The run summary and report say which classes were applied.
 | `true` | On; a level without a table is refused at config time. |
 | `false` | Off: the fit runs on the untilted surface. |
 
-Measured before the build, through the same `quantize run` path at today's
-prior width (scratch prototype, decisions D-201, D-203, D-226, D-250): mean
-bond error against r_e^SE on the twelve held-out molecules HF 5.19 → 3.54 mÅ,
-B3LYP 2.89 → 1.87; on benzene, never used to set or test anything, 3.45 →
-0.32 and 2.97 → 0.27. Fits with a bond error over two of their own widths
-1 → 0 (HF) and 0 → 0 (B3LYP). Some molecules get worse, as they do in the
-benchmark's offsets configuration: B3LYP water, formyl fluoride, fluoroethane
-and thiazole (thiazole and thiophene carry a C–S bond, which has no class).
+Measured through the built `quantize run` (three starts, today's prior width,
+held corrections on; T-144), mean bond error against r_e^SE without → with the
+offsets. HF/6-31G, the twelve held-out molecules: 5.19 → 3.57 mÅ (9 better;
+2 worse, maleic anhydride 4.42 → 5.55 and thioformaldehyde 0.31 → 0.71; SO₂ has
+no S–O class and is unchanged), mean angle error 0.414° → 0.339°; benzene, never
+used to set or test anything, 3.45 → 0.32. B3LYP/6-31G(d), six of them:
+2.69 → 1.29 mÅ (ketene 4.45 → 1.25, formic acid 2.68 → 0.82, aziridine
+4.57 → 2.12, thioformaldehyde 1.85 → 0.97, formaldehyde 2.13 → 2.11; SO₂
+unchanged). Fits with a bond error over two of their own widths: 1 → 0 at HF
+(thiophene 2.55 → 1.99), 0 → 0 at B3LYP. Median reported widths are unchanged,
+since the prior width is, and each run takes 1–3% longer. The scratch prototype
+measured before the build gave 5.19 → 3.54 at HF and, on all twelve,
+2.89 → 1.87 at B3LYP (decisions D-201, D-203, D-226, D-250). Some molecules
+get worse, as they do in the benchmark's offsets configuration: in the
+prototype B3LYP water, formyl fluoride, fluoroethane and thiazole (thiazole and
+thiophene carry a C–S bond, which has no class).
 
 | Control | Effect |
 |---------|--------|
