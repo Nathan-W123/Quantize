@@ -2381,17 +2381,28 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     _off_level = _level_for_backend(backend, orca_method, orca_basis,
                                     optimizer_kwargs.get("psi4_method"), optimizer_kwargs.get("psi4_basis"))
     _off_table = _offsets_for_level(*_off_level)[0] is not None
-    if bond_offsets == "on" and spectral_only:
-        raise ValueError("bond_offsets: true needs a quantum backend: the offsets tilt the quantum surface")
-    if bond_offsets == "on" and not _off_table:
-        raise ValueError(f"bond_offsets: true, but there are no bond-class offsets for "
-                         f"{_off_level[0]}/{_off_level[1]} (set bond_offsets: false or auto)")
+    # The tilt starts from the theory minimum and its Hessian that the held
+    # vibrational corrections compute (no extra quantum work), so it applies
+    # only where those are built at the fit level's own minimum.
+    _off_why_not = None
+    if spectral_only:
+        _off_why_not = "spectral-only fit (no quantum surface to tilt)"
+    elif not _off_table:
+        _off_why_not = f"no bond-class offsets for {_off_level[0]}/{_off_level[1]}"
+    elif not harmonic_from_hessian:
+        _off_why_not = ("they start from the held corrections' theory minimum: set "
+                        "rovibrational_corrections.harmonic_from_hessian: true")
+    elif correction_method or correction_basis:
+        _off_why_not = "the corrections are at a separate level (correction_method/correction_basis)"
+    elif not corrections_at_theory_minimum:
+        _off_why_not = "rovibrational_corrections.corrections_at_theory_minimum is false"
+    if bond_offsets == "on" and _off_why_not:
+        raise ValueError(f"bond_offsets: true, but they cannot apply: {_off_why_not}")
     if verbose:
         if bond_offsets == "off":
             print(f"[{name}] bond offsets : off")
-        elif spectral_only or not _off_table:
-            print(f"[{name}] bond offsets : auto, none for {_off_level[0]}/{_off_level[1]}"
-                  + (" (spectral-only)" if spectral_only else ""))
+        elif _off_why_not:
+            print(f"[{name}] bond offsets : auto, not applied: {_off_why_not}")
         else:
             print(f"[{name}] bond offsets : {bond_offsets}, {_off_level[0]}/{_off_level[1]} table")
 

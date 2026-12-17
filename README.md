@@ -588,7 +588,16 @@ So `quantize run` corrects it before fitting (decision D-273, page item 20):
    own response.
 4. Every start fits on the tilted surface: its energy, gradient, Hessian, the
    refresh at the answer and the posterior's curvature. The prior width is
-   unchanged.
+   unchanged. Reported energies are on the tilted surface, and the report
+   says so. The vibrational corrections, their fallback Hessians and the
+   distortion predictions still read the real surface.
+
+The tilt starts from the held corrections' theory minimum, so it needs them:
+`rovibrational_corrections.harmonic_from_hessian: true`, corrections at the
+theory minimum, and no separate `correction_method`/`correction_basis`.
+Without those, `auto` runs untilted and prints why; `true` is refused at
+config time. (Running the offsets without the held corrections would cost an
+extra optimisation and Hessian, so it is not done silently.)
 
 The offsets come from the benchmark's own pool (the nine benchmark molecules
 and the calibration-only references; never a held-out molecule), are generated
@@ -600,7 +609,7 @@ quantum work. The run summary and report say which classes were applied.
 
 | `bond_offsets` | Effect |
 |---|---|
-| `auto` (default) | On at a level with a table (HF/6-31G, B3LYP/6-31G(d)); every other level runs exactly as before, and the run says so. |
+| `auto` (default) | On at a level with a table (HF/6-31G, B3LYP/6-31G(d)) when the held corrections are on (above); otherwise the run is exactly as before, and the run says why. |
 | `true` | On; a level without a table is refused at config time. |
 | `false` | Off: the fit runs on the untilted surface. |
 

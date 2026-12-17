@@ -352,14 +352,18 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
     if not pairs or all(r["offset_ma"] is None for r in rows):
         info["reason"] = "no covalent bond of this molecule has a class with an offset"
         return None, info
+    # The refinement's steps keep the minimum's point group, as the fit's do
+    # (symmetry "auto"). ``projection`` is a property (a 3N x 3N matrix).
     sym = None
+    from backend.symmetry import create_symmetry
     try:
-        from backend.symmetry import create_symmetry
         s = create_symmetry("auto", list(elems), np.asarray(x_min_ang, dtype=float))
+    except (ValueError, KeyError, np.linalg.LinAlgError) as exc:
+        info["point_group"] = f"none ({type(exc).__name__}: {exc})"
+    else:
+        info["point_group"] = s.point_group
         if s.point_group != "C1":
-            sym = s.projection()
-    except Exception:       # no point group: steps simply carry no symmetry constraint
-        sym = None
+            sym = np.asarray(s.projection, dtype=float)
     t0 = time.time()
     fit = fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets, sym_projection=sym)
     info["setup"] = {"rounds": fit["rounds"], "gradient_calls": fit["gradient_calls"],
@@ -367,6 +371,10 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
                      "seconds": time.time() - t0}
     info["applied"] = True
     info["tau_ha_per_bohr"] = [float(t) for t in fit["tau_ha_per_bohr"]]
+    if not fit["converged"]:
+        print(f"[offsets] WARNING: the tilt's refinement did not converge: the tilted minimum misses "
+              f"its targets by up to {1e3 * fit['max_miss_ang']:.3f} mA (applied anyway; the run "
+              f"report says so).")
     if verbose:
         shift = [r for r in rows if r["offset_ma"] is not None]
         classes = sorted({(r["class"], r["offset_ma"]) for r in shift})

@@ -1980,7 +1980,9 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
         f"- Run directory: `{result.get('run_dir', '.')}`",
         f"- Best start: `{best.get('idx', 'n/a')}`",
         f"- Spectral RMS: `{float(best.get('freq_rms', np.nan)):.6f}` MHz",
-        f"- Energy at the last quantum point: `{float(best.get('energy', np.nan)):.10g}` Eh",
+        f"- Energy at the last quantum point: `{float(best.get('energy', np.nan)):.10g}` Eh"
+        + (" (on the bond-offset tilted surface: the real energy minus sum of tau_b r_b; see below)"
+           if (result.get("bond_offsets") or {}).get("applied") else ""),
     ]
     _near = _near_tie_note(best)
     if _near:
@@ -1993,7 +1995,12 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
             f"- Bond-class offsets ({_off.get('level')}): the quantum surface was tilted so its "
             f"minimum has the offset-corrected bond lengths ({_cls}"
             + (f"; no offset for {', '.join(_unc)}" if _unc else "") + "). "
+            "Energies reported here are on the tilted surface. "
             "Set `bond_offsets: false` to fit on the untilted surface.")
+        _su = _off.get("setup") or {}
+        if _su and not _su.get("converged", True):
+            lines.append(f"- Warning: the offsets' tilt did not converge; its minimum misses the corrected "
+                         f"bond lengths by up to {float(_su.get('max_miss_ma', np.nan)):.3f} mA.")
     elif _off.get("reason") and _off.get("setting") != "off":
         lines.append(f"- Bond-class offsets not applied: {_off['reason']}.")
     if score:
@@ -2209,7 +2216,9 @@ def write_html_report(path: Path, result: dict[str, Any], artifacts: dict[str, A
         f"<div><strong>Run directory:</strong> {result.get('run_dir', '.')}</div>",
         f"<div><strong>Best start:</strong> {best.get('idx', 'n/a')}</div>",
         f"<div><strong>Spectral RMS:</strong> {float(best.get('freq_rms', np.nan)):.6f} MHz</div>",
-        f"<div><strong>Energy at the last quantum point:</strong> {float(best.get('energy', np.nan)):.10g} Eh</div>",
+        f"<div><strong>Energy at the last quantum point:</strong> {float(best.get('energy', np.nan)):.10g} Eh"
+        + (" (on the bond-offset tilted surface)" if (result.get("bond_offsets") or {}).get("applied") else "")
+        + "</div>",
         *( [f"<div><strong>Warning:</strong> {html.escape(_near_tie_note(best))}</div>"]
            if _near_tie_note(best) else [] ),
         f"<div><strong>Convergence score:</strong> {float(score.get('score', np.nan)):.1f} (measures agreement between starts, the fit to the data and convergence; not how well each coordinate is known)</div>",

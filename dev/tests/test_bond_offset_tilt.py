@@ -214,3 +214,90 @@ def test_resolve_setting_values():
     assert T.resolve_setting(False) == "off" and T.resolve_setting("off") == "off"
     with pytest.raises(ValueError):
         T.resolve_setting("maybe")
+
+
+def test_refinement_receives_the_minimums_point_group(monkeypatch):
+    """setup_tilt hands fit_tilt the point group's projector (a property, not a
+    method: calling it raised, a bare except hid it, and no step kept symmetry)."""
+    be, x0, H0 = _water_min()
+    seen = {}
+    real = T.fit_tilt
+
+    def spy(*a, **k):
+        seen["sym"] = k.get("sym_projection")
+        return real(*a, **k)
+
+    monkeypatch.setattr(T, "fit_tilt", spy)
+    table = {"testm/testb": {"classes": {"H-O": {"offset_ang": 0.008, "n": 1, "members": ["x"]}},
+                             "pool": ["x"]}}
+    with contextlib.redirect_stdout(io.StringIO()):
+        _, info = T.setup_tilt(be, ELEMS, x0, H0, "testm", "testb", "auto", table=table)
+    assert info["point_group"] == "C2v"
+    P = seen["sym"]
+    assert P is not None and P.shape == (9, 9) and np.allclose(P @ P, P, atol=1e-10)
+
+
+def test_corrections_read_the_real_surface_under_a_tilt():
+    """The fit's backend is tilted; the corrections' fallback Hessian, the
+    anharmonic Hessians and the distortion predictions read the real surface."""
+    from backend.quantize import MolecularOptimizer
+
+    iso = {"name": "H2-16O", "masses": [15.99491461956, 1.00782503207, 1.00782503207],
+           "obs_constants": [835840.3, 435351.7, 278138.7], "sigma_constants": [0.2, 0.2, 0.2],
+           "alpha_constants": [0.0, 0.0, 0.0], "component_indices": [0, 1, 2]}
+    tilt = {"pairs": [[0, 1], [0, 2]], "tau_ha_per_bohr": [0.02, 0.02], "level": "x/y"}
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = MolecularOptimizer(elems=ELEMS, coords=WATER, isotopologues=[iso], quantum_backend="analytic_water",
+                                 harmonic_from_hessian=True, coordinate_mode="cartesian", quantum_tilt=tilt)
+    real = opt._real_backend()
+    assert not isinstance(real, T.TiltedBackend) and real is opt._backend._inner
+    x = WATER + 0.003
+    H_tilted = opt._backend.run_hessian(x).hessian_bohr
+    assert np.allclose(opt._real_surface_hessian(H_tilted, x), real.run_hessian(x).hessian_bohr, atol=1e-12)
+    with contextlib.redirect_stdout(io.StringIO()):
+        plain = MolecularOptimizer(elems=ELEMS, coords=WATER, isotopologues=[iso], quantum_backend="analytic_water",
+                                   harmonic_from_hessian=True, coordinate_mode="cartesian")
+    assert plain._real_backend() is plain._backend
+    assert plain._real_surface_hessian(H_tilted, x) is H_tilted
+
+
+def test_true_is_refused_where_the_offsets_cannot_apply():
+    """bond_offsets: true at a level with a table, but without the held
+    corrections the tilt starts from, is a config error, not a run-time note."""
+    from runner.run_generic import translate_config
+    from runner.usability import ConfigError
+
+    cfg = copy.deepcopy(yaml.safe_load((_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml").read_text()))
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "hf", "basis": "6-31g"}
+    cfg["rovibrational_corrections"]["harmonic_from_hessian"] = False
+    cfg["bond_offsets"] = True
+    import dev.pyscf_backend  # noqa: F401  registers pyscf_hf
+    with pytest.raises(ConfigError, match="harmonic_from_hessian"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            translate_config(cfg)
+    cfg["rovibrational_corrections"]["harmonic_from_hessian"] = True
+    cfg["rovibrational_corrections"]["correction_method"] = "hf"
+    cfg["rovibrational_corrections"]["correction_basis"] = "sto-3g"
+    with pytest.raises(ConfigError, match="separate level"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            translate_config(cfg)
+    cfg["bond_offsets"] = "auto"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        translate_config(cfg)
+    assert "not applied: the corrections are at a separate level" in buf.getvalue()
+
+
+def test_table_pool_is_the_benchmarks_pool():
+    """Checkable on a clean checkout: every level's pool holds all nine scored
+    benchmark molecules and otherwise only calibration-only references."""
+    sys.argv = [sys.argv[0], "method=hf", "basis=6-31g"]
+    import scripts.accuracy_upgrades_benchmark as AUB
+    from dev.monofluoro_references import CALIBRATION_ONLY
+
+    nine = {m.key for m in AUB.benchmark_pool()}
+    allowed = nine | {m.key for m in CALIBRATION_ONLY}
+    for key, entry in T.load_table().items():
+        pool = set(entry["pool"])
+        assert nine <= pool, (key, sorted(nine - pool))
+        assert pool <= allowed, (key, sorted(pool - allowed))

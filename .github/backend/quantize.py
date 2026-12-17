@@ -1510,6 +1510,27 @@ class MolecularOptimizer:
             self._backend = TiltedBackend(self._backend, pairs, quantum_tilt["tau_ha_per_bohr"])
             self.quantum_tilt = dict(quantum_tilt)
 
+    def _real_backend(self):
+        """The untilted fit-level backend: the bond-offset tilt (D-273) wraps
+        ``self._backend`` for the fit, and the vibrational corrections and
+        distortion predictions read the real surface through this."""
+        be = self._backend
+        if getattr(self, "quantum_tilt", None) is not None:
+            from backend.spectral.bond_offset_tilt import TiltedBackend  # pylint: disable=import-outside-toplevel
+            if isinstance(be, TiltedBackend):
+                return be._inner
+        return be
+
+    def _real_surface_hessian(self, hess_bohr, at_coords):
+        """The real surface's Hessian from the fit's: the bond-offset tilt's
+        analytic Hessian at ``at_coords`` removed, when a tilt is on."""
+        tilt = getattr(self, "quantum_tilt", None)
+        if tilt is None or hess_bohr is None:
+            return hess_bohr
+        from backend.spectral.bond_offset_tilt import tilt_terms  # pylint: disable=import-outside-toplevel
+        _, _, Ht = tilt_terms(np.asarray(at_coords, dtype=float), tilt["pairs"], tilt["tau_ha_per_bohr"])
+        return np.asarray(hess_bohr, dtype=float) - Ht
+
     @staticmethod
     def _covalent_radius(elem):
         table = {
@@ -1885,7 +1906,7 @@ class MolecularOptimizer:
             cubic_scheme=self._cubic_scheme,
             freq_scale=self._freq_scale,
             lam_freq_cm=self._lam_freq_cm,
-            torsion_replacement=(self._torsion_replacement if be is self._backend else None),
+            torsion_replacement=(self._torsion_replacement if be is self._real_backend() else None),
         )
         here = np.asarray(self.coords, dtype=float)
         shift = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
@@ -1966,7 +1987,12 @@ class MolecularOptimizer:
         if built is not None:
             ctbl_raw, _res_info = built
         else:
-            hess_bohr = self.quantum._hessian_bohr
+            # On the real surface even when the fit runs on a bond-offset tilt
+            # (D-273): the tilt's analytic Hessian is removed, at the point the
+            # Hessian was computed.
+            hess_bohr = self._real_surface_hessian(
+                self.quantum._hessian_bohr,
+                self._hessian_ref_coords if self._hessian_ref_coords is not None else self.coords)
 
             # The anharmonic (cubic) term is the dominant contribution to alpha and
             # carries the opposite sign to the harmonic one, so omitting it biases
@@ -1989,7 +2015,7 @@ class MolecularOptimizer:
                               f"({6 * len(self.elems)} Hessian evaluations)...")
 
                     def hessian_fn(coords_ang):
-                        return self._backend.run_hessian(coords_ang).hessian_bohr
+                        return self._real_backend().run_hessian(coords_ang).hessian_bohr
 
             label = "alpha (harmonic+Coriolis+anharmonic)" if hessian_fn else "harmonic alpha"
             print(f"\n  [harmonic-alpha] Computing {label} from Hessian...")
@@ -2132,7 +2158,11 @@ class MolecularOptimizer:
 
         if self.quantum is None:
             return
-        hess_bohr = self.quantum._hessian_bohr
+        # The real surface's force field, as for the vibrational corrections,
+        # when the fit runs on a bond-offset tilt (D-273).
+        hess_bohr = self._real_surface_hessian(
+            self.quantum._hessian_bohr,
+            self._hessian_ref_coords if self._hessian_ref_coords is not None else self.coords)
         print("\n  [harmonic-cd] Computing harmonic CD constants from Hessian...")
         if not self._warned_cd_unvalidated:
             self._warned_cd_unvalidated = True
