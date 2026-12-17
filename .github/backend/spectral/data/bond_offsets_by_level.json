@@ -1,6 +1,126 @@
 {
  "about": "Bond-class offsets (theory minus reference bond length, Angstrom) per level, from scripts/build_bond_offset_table.py; read by backend.spectral.bond_offset_tilt.",
  "levels": {
+  "b3lyp/6-31g(d)": {
+   "basis": "6-31g(d)",
+   "calibration_left_out": "",
+   "classes": {
+    "C-C": {
+     "members": [
+      "acetyl_fluoride",
+      "fluoroacetylene",
+      "fluoroethane",
+      "vinyl_fluoride"
+     ],
+     "n": 4,
+     "offset_ang": 0.0021126766855697476,
+     "spread_ang": 0.005983210418314291
+    },
+    "C-Cl": {
+     "members": [
+      "chlorofluoromethane",
+      "methyl_chloride"
+     ],
+     "n": 2,
+     "offset_ang": 0.03431835984329579,
+     "spread_ang": 0.00894135039375843
+    },
+    "C-F": {
+     "members": [
+      "acetyl_fluoride",
+      "chlorofluoromethane",
+      "fluoroacetylene",
+      "fluoroethane",
+      "formyl_fluoride",
+      "vinyl_fluoride"
+     ],
+     "n": 6,
+     "offset_ang": 0.003715741537098823,
+     "spread_ang": 0.006314113733292544
+    },
+    "C-H": {
+     "members": [
+      "acetyl_fluoride",
+      "chlorofluoromethane",
+      "fluoroacetylene",
+      "fluoroethane",
+      "formyl_fluoride",
+      "hydrogen_cyanide",
+      "methyl_chloride",
+      "vinyl_fluoride"
+     ],
+     "n": 13,
+     "offset_ang": 0.005148307587491066,
+     "spread_ang": 0.003118985195982063
+    },
+    "C-N": {
+     "members": [
+      "hydrogen_cyanide",
+      "isocyanic_acid"
+     ],
+     "n": 2,
+     "offset_ang": 0.004374388937848472,
+     "spread_ang": 0.0006177441228158997
+    },
+    "C-O": {
+     "members": [
+      "acetyl_fluoride",
+      "formyl_fluoride",
+      "isocyanic_acid"
+     ],
+     "n": 3,
+     "offset_ang": 0.007852759156835884,
+     "spread_ang": 0.0018862513024213788
+    },
+    "H-N": {
+     "members": [
+      "isocyanic_acid"
+     ],
+     "n": 1,
+     "offset_ang": 0.005912577327047641,
+     "spread_ang": 0.0
+    },
+    "H-O": {
+     "members": [
+      "hydrogen_peroxide",
+      "water"
+     ],
+     "n": 2,
+     "offset_ang": 0.011431286246936567,
+     "spread_ang": 0.0005412890419989047
+    },
+    "O-O": {
+     "members": [
+      "hydrogen_peroxide",
+      "ozone"
+     ],
+     "n": 2,
+     "offset_ang": -0.0021329691536242645,
+     "spread_ang": 0.005446175100380035
+    }
+   },
+   "generated": {
+    "commit": "9cc6e2a",
+    "date": "2026-12-17",
+    "pyscf": "2.15.1"
+   },
+   "method": "b3lyp",
+   "pool": [
+    "vinyl_fluoride",
+    "acetyl_fluoride",
+    "fluoroethane",
+    "formyl_fluoride",
+    "fluoroacetylene",
+    "chlorofluoromethane",
+    "water",
+    "ozone",
+    "isocyanic_acid",
+    "methyl_chloride",
+    "hydrogen_cyanide",
+    "hydrogen_peroxide"
+   ],
+   "theory_cache": "output/theory_geometries_b3lyp_6-31gd.json"
+  },
   "hf/6-31g": {
    "basis": "6-31g",
    "calibration_left_out": "[calibration] hydrogen_peroxide left out: its hf/6-31g minimum is 0.274 A from the reference shape (> 0.10), a different conformer",
