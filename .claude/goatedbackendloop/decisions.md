@@ -2122,3 +2122,10 @@
 - Alternatives considered: a curvature-preserving tilt (angle terms cancelling -tau K at the target): it would put back the tension term, the curvature of a surface that is not stationary at the prior's centre; nothing measured needs it.
 - Source: recommended and approved (D-280 measure-only; outcome measured).
 - Revisit if: a run's coordinates are prior-dominated (few isotopologues). There the prior's curvature sets the width, and the stationary curvature at the corrected geometry can differ a lot from the theory minimum's (HF NH3 umbrella 0.003 vs 0.042 Ha/bohr^2; prior-only widths 5-8% on formaldehyde and water). Which one suits a prior centred off the minimum is untested; no held-out molecule has such a coordinate.
+
+### D-282 · Q-237 (1): measure a calibration-free prior centre, MP2/cc-pVTZ bond lengths as the tilt's targets (2026-12-17)
+- Decision: T-148 measures, on the held out through quantize run's default, the bond-offset tilt with per-bond targets from the molecule's own MP2(fc)/cc-pVTZ minimum (gradients only, quasi-Newton from the HF/6-31G minimum seeded with its Hessian) in place of the calibrated class offsets; HF/6-31G and B3LYP/6-31G(d) keep the force field and corrections. HF on the thirteen against T-146/T-147's rows; B3LYP on formaldehyde, thioformaldehyde, ketene, SO2 and formic acid against baselines from the same code. Measure only; nothing chosen from held-out errors; the extra MP2 cost is reported and flagged (efficiency trade).
+- Why: the user asked (2026-12-17) whether the engine can avoid empirical calibration: the class offsets cover only bond classes in the reference pool (SO2's O-S has none) and come from other molecules. A better calculation of the same molecule needs no pool and covers every bond.
+- Alternatives considered: 2 add larger or flexible held-out molecules; 3 speed (parallel cubic-field Hessians; skip displacements that cannot move B); earlier: item 23 (C-C by order), parent-only measurement, N77, records consolidation.
+- Source: auto-picked, no answer in 15 min (Q-237 revised, 22:15 UTC).
+- Revisit if: the user picks another option.
