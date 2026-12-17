@@ -338,8 +338,7 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     ]
     if max_workers <= 1:
         results = [_run_one_start(p) for p in payloads]
-        for r in results:
-            r["bond_offsets"] = offsets_info
+        _attach_offsets(results, offsets_info)
         return results
 
     if not spectral_only:
@@ -354,9 +353,15 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
         for fut in as_completed(fut_map):
             results.append(fut.result())
     results.sort(key=lambda r: r["idx"])
-    for r in results:
-        r["bond_offsets"] = offsets_info
+    _attach_offsets(results, offsets_info)
     return results
+
+
+def _attach_offsets(results, offsets_info):
+    """Every start's result carries the run's bond-offset setup (one tilt for all starts)."""
+    for r in results:
+        if isinstance(r, dict):
+            r["bond_offsets"] = offsets_info
 
 
 def multistart_seed_metrics(result):
