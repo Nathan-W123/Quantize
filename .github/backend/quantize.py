@@ -598,6 +598,7 @@ class MolecularOptimizer:
         ic_prior_adaptive=None,
         corrections_at_theory_minimum=True,
         held_correction_table=None,
+        quantum_tilt=None,
     ):
         self.coords = np.asarray(coords, dtype=float).copy()
         self.elems = list(elems)
@@ -1493,6 +1494,21 @@ class MolecularOptimizer:
             else:
                 print("  [correction-level] the held correction table does not cover these "
                       "atoms and isotopologues; building this fit's own.")
+        # Bond-class offsets as a tilt of the quantum surface (page item 20,
+        # D-273; backend.spectral.bond_offset_tilt). Applied to the FIT's backend
+        # only, after the correction backend was bound above, so energies,
+        # gradients, Hessians, the refresh and the posterior come from the
+        # tilted surface while the vibrational corrections stay on the real
+        # one. quantize run builds the tilt once per run (multistart) and hands
+        # it to every start.
+        self.quantum_tilt = None
+        if quantum_tilt is not None and self._backend is not None:
+            from backend.spectral.bond_offset_tilt import TiltedBackend  # pylint: disable=import-outside-toplevel
+            pairs = [tuple(int(a) for a in p) for p in quantum_tilt["pairs"]]
+            if pairs and max(max(p) for p in pairs) >= len(self.elems):
+                raise ValueError("quantum_tilt names an atom this molecule does not have")
+            self._backend = TiltedBackend(self._backend, pairs, quantum_tilt["tau_ha_per_bohr"])
+            self.quantum_tilt = dict(quantum_tilt)
 
     @staticmethod
     def _covalent_radius(elem):
@@ -1852,6 +1868,9 @@ class MolecularOptimizer:
             self._corr_backend = None
             self._corr_at_fit_level = False
             return None
+        # Kept for the bond-offset tilt (multistart._shared_bond_offset_tilt),
+        # which starts from this minimum and its curvature: one Hessian, not two.
+        self._corr_min_hessian_bohr = hess
         hessian_fn = None
         if self._anharmonic_from_hessian:
             def hessian_fn(coords_ang):

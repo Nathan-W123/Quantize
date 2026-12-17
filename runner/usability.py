@@ -370,6 +370,13 @@ def _validate_run_controls(cfg: dict[str, Any], elements: list[Any]) -> None:
     mode = cfg.get("coordinate_mode")
     if mode is not None and str(mode).strip().lower() not in {"internal", "cartesian"}:
         raise ConfigError(f"'coordinate_mode' must be internal or cartesian (got {mode!r}).")
+    if "bond_offsets" in cfg:
+        from backend.spectral.bond_offset_tilt import resolve_setting
+
+        try:
+            resolve_setting(cfg["bond_offsets"])
+        except ValueError as exc:
+            raise ConfigError(f"'bond_offsets' must be auto, true or false (got {cfg['bond_offsets']!r}).") from exc
     if cfg.get("symmetry") not in (None, ""):
         from backend.symmetry import _GROUP_OPS, _normalize_pg
 
@@ -1978,6 +1985,17 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     _near = _near_tie_note(best)
     if _near:
         lines.append(f"- Warning: {_near}")
+    _off = result.get("bond_offsets") or {}
+    if _off.get("applied"):
+        _cls = ", ".join(f"{c} {v:+.1f} mA" for c, v in sorted((_off.get("classes_ma") or {}).items()))
+        _unc = _off.get("uncovered_classes") or []
+        lines.append(
+            f"- Bond-class offsets ({_off.get('level')}): the quantum surface was tilted so its "
+            f"minimum has the offset-corrected bond lengths ({_cls}"
+            + (f"; no offset for {', '.join(_unc)}" if _unc else "") + "). "
+            "Set `bond_offsets: false` to fit on the untilted surface.")
+    elif _off.get("reason") and _off.get("setting") != "off":
+        lines.append(f"- Bond-class offsets not applied: {_off['reason']}.")
     if score:
         lines.extend(
             [

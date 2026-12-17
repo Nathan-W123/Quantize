@@ -1,0 +1,216 @@
+"""Bond-class offsets in the engine: the tilted surface (page item 20, D-273).
+
+backend.spectral.bond_offset_tilt tilts the quantum surface, E' = E - sum tau r,
+so its minimum carries the offset-corrected bond lengths, and quantize run fits
+on it by default where a level has a shipped offsets table. These tests pin:
+the tilt's analytic derivatives, that the refined tau put the tilted minimum on
+its targets, that only the fit's backend is tilted (the corrections stay on the
+real surface), the shipped table's provenance (never a held-out molecule; equal
+to a fresh computation when the theory cache exists), and the config switch.
+"""
+from __future__ import annotations
+
+import contextlib
+import copy
+import io
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+_ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(_ROOT / ".github"))
+sys.path.insert(0, str(_ROOT))
+
+import dev.analytic_water_backend  # noqa: F401,E402  (registers analytic_water)
+from backend.quantum import ANG_TO_BOHR  # noqa: E402
+from backend.registry import get_backend  # noqa: E402
+from backend.spectral import bond_offset_tilt as T  # noqa: E402
+
+WATER = np.array([[0.0, 0.0, 0.0], [0.0, 0.7572, 0.5865], [0.0, -0.7572, 0.5865]])
+ELEMS = ["O", "H", "H"]
+
+
+def _water_min():
+    """The analytic surface's minimum (scipy; the backend has no optimiser)."""
+    from scipy.optimize import minimize
+
+    be = get_backend("analytic_water")(elems=ELEMS)
+
+    def f(flat):
+        r = be.run_gradient(flat.reshape(-1, 3))
+        return float(r.energy), np.ravel(r.gradient_bohr) * ANG_TO_BOHR
+
+    x = minimize(f, WATER.ravel(), jac=True, method="BFGS", options={"gtol": 1e-11}).x.reshape(-1, 3)
+    return be, x, np.asarray(be.run_hessian(x).hessian_bohr, dtype=float)
+
+
+def _oh(x):
+    x = np.asarray(x, dtype=float)
+    return np.linalg.norm(x[1] - x[0]), np.linalg.norm(x[2] - x[0])
+
+
+def test_tilt_terms_match_finite_differences():
+    rng = np.random.default_rng(3)
+    x = WATER + rng.normal(0.0, 0.02, WATER.shape)
+    pairs = [(0, 1), (0, 2), (1, 2)]
+    tau = np.array([0.013, -0.021, 0.004])
+    e0, g, H = T.tilt_terms(x, pairs, tau)
+    h = 1e-5
+    fd_g = np.zeros(x.size)
+    fd_H = np.zeros((x.size, x.size))
+    for k in range(x.size):
+        dx = np.zeros(x.size)
+        dx[k] = h
+        ep, gp, _ = T.tilt_terms(x + dx.reshape(x.shape), pairs, tau)
+        em, gm, _ = T.tilt_terms(x - dx.reshape(x.shape), pairs, tau)
+        fd_g[k] = (ep - em) / (2 * h * ANG_TO_BOHR)
+        fd_H[:, k] = (gp - gm) / (2 * h * ANG_TO_BOHR)
+    assert np.allclose(g, fd_g, atol=1e-9)
+    assert np.allclose(H, fd_H, atol=1e-7)
+    # E_t = -sum tau r with r in bohr
+    r, _ = T.bond_rows(x, pairs)
+    assert e0 == pytest.approx(-float(tau @ r), abs=1e-14)
+
+
+def test_tilted_backend_adds_the_tilt_and_has_no_optimiser():
+    be = get_backend("analytic_water")(elems=ELEMS)
+    pairs, tau = [(0, 1), (0, 2)], [0.01, 0.01]
+    tb = T.TiltedBackend(be, pairs, tau)
+    x = WATER + 0.01
+    real, tilted = be.run_hessian(x), tb.run_hessian(x)
+    e, g, H = T.tilt_terms(x, pairs, tau)
+    assert tilted.energy == pytest.approx(real.energy + e)
+    assert np.allclose(tilted.gradient_bohr, np.ravel(real.gradient_bohr) + g)
+    assert np.allclose(tilted.hessian_bohr, real.hessian_bohr + H)
+    rg = tb.run_gradient(x)
+    assert np.allclose(rg.gradient_bohr, np.ravel(be.run_gradient(x).gradient_bohr) + g)
+    assert not callable(getattr(tb, "optimise", None))
+    assert tb.name == be.name
+
+
+def test_fit_tilt_puts_the_tilted_minimum_on_its_targets():
+    """The refined tau make the tilted surface's minimum carry the targets --
+    checked by minimising the tilted energy independently (scipy), symmetry free."""
+    from scipy.optimize import minimize
+
+    be, x0, H0 = _water_min()
+    r0 = _oh(x0)[0]
+    targets = np.array([r0 - 0.010, r0 - 0.010])
+    fit = T.fit_tilt(be, x0, H0, [(0, 1), (0, 2)], targets)
+    assert fit["converged"] and fit["max_miss_ang"] < 2e-5
+    tb = T.TiltedBackend(be, [(0, 1), (0, 2)], fit["tau_ha_per_bohr"])
+
+    def f(flat):
+        r = tb.run_gradient(flat.reshape(-1, 3))
+        return float(r.energy), np.ravel(r.gradient_bohr) * ANG_TO_BOHR
+
+    sol = minimize(f, x0.ravel(), jac=True, method="BFGS", options={"gtol": 1e-10})
+    a, b = _oh(sol.x.reshape(-1, 3))
+    assert a == pytest.approx(targets[0], abs=3e-5)
+    assert b == pytest.approx(targets[1], abs=3e-5)
+
+
+def test_setup_tilt_reports_and_respects_the_setting():
+    be, x0, H0 = _water_min()
+    table = {"testm/testb": {"classes": {"H-O": {"offset_ang": 0.008, "n": 1, "members": ["x"]}},
+                             "pool": ["x"]}}
+    with contextlib.redirect_stdout(io.StringIO()):
+        tilt, info = T.setup_tilt(be, ELEMS, x0, H0, "TESTM", "TESTB", "auto", table=table)
+    assert info["applied"] and tilt["level"] == "testm/testb"
+    assert [r["class"] for r in info["bonds"]] == ["H-O", "H-O"]
+    for row in info["bonds"]:
+        assert row["target_ang"] == pytest.approx(row["theory_ang"] - 0.008, abs=2e-4)
+    none, info = T.setup_tilt(be, ELEMS, x0, H0, "testm", "testb", "off", table=table)
+    assert none is None and info["reason"] == "bond_offsets: false"
+    none, info = T.setup_tilt(be, ELEMS, x0, H0, "other", "level", "auto", table=table)
+    assert none is None and "no bond-class offsets" in info["reason"]
+    with pytest.raises(ValueError, match="no bond-class offsets"):
+        T.setup_tilt(be, ELEMS, x0, H0, "other", "level", "on", table=table)
+    uncovered = {"testm/testb": {"classes": {"C-H": {"offset_ang": 0.01, "n": 1, "members": ["x"]}}}}
+    none, info = T.setup_tilt(be, ELEMS, x0, H0, "testm", "testb", "auto", table=uncovered)
+    assert none is None and "no covalent bond" in info["reason"]
+
+
+def test_only_the_fit_backend_is_tilted():
+    """Corrections stay on the real surface: _corr_backend is the real backend."""
+    from backend.quantize import MolecularOptimizer
+
+    iso = {"name": "H2-16O", "masses": [15.99491461956, 1.00782503207, 1.00782503207],
+           "obs_constants": [835840.3, 435351.7, 278138.7], "sigma_constants": [0.2, 0.2, 0.2],
+           "alpha_constants": [0.0, 0.0, 0.0], "component_indices": [0, 1, 2]}
+    tilt = {"pairs": [[0, 1], [0, 2]], "tau_ha_per_bohr": [0.01, 0.01], "level": "x/y"}
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = MolecularOptimizer(elems=ELEMS, coords=WATER, isotopologues=[iso], quantum_backend="analytic_water",
+                                 harmonic_from_hessian=True, coordinate_mode="cartesian", quantum_tilt=tilt)
+    assert isinstance(opt._backend, T.TiltedBackend)
+    assert opt._corr_backend is not None and not isinstance(opt._corr_backend, T.TiltedBackend)
+    assert opt.quantum_tilt["level"] == "x/y"
+    with pytest.raises(ValueError, match="atom"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            MolecularOptimizer(elems=ELEMS, coords=WATER, isotopologues=[iso], quantum_backend="analytic_water",
+                               quantum_tilt={"pairs": [[0, 7]], "tau_ha_per_bohr": [0.0]})
+
+
+def test_shipped_table_never_pools_a_held_out_molecule():
+    from dev.validation_references import VALIDATION_SET
+
+    levels = T.load_table()
+    assert levels, "the shipped offsets table is missing"
+    held = {m.key for m in VALIDATION_SET}
+    for key, entry in levels.items():
+        assert not set(entry["pool"]) & held, key
+        for cls, c in entry["classes"].items():
+            assert set(c["members"]) <= set(entry["pool"]), (key, cls)
+            assert c["n"] >= 1
+
+
+@pytest.mark.parametrize("method,basis", [("hf", "6-31g"), ("b3lyp", "6-31g(d)")])
+def test_shipped_table_equals_the_benchmark_pool(method, basis):
+    """Recomputed from the benchmark's own pool and theory cache, when the cache
+    exists (scripts/build_bond_offset_table.py writes both)."""
+    tag = f"{method}_{basis}".replace("(", "").replace(")", "")
+    cache = _ROOT / "output" / f"theory_geometries_{tag}.json"
+    entry = T.load_table().get(f"{method}/{basis}")
+    if entry is None or not cache.exists():
+        pytest.skip(f"no table or no theory cache for {method}/{basis}")
+    theory = json.loads(cache.read_text())
+    if not all(k in theory for k in entry["pool"]):
+        pytest.skip("theory cache does not hold the whole pool")
+    from backend.spectral.bond_offsets import leave_one_out_offsets
+    per = {k: theory[k]["offsets"] for k in entry["pool"]}
+    means = leave_one_out_offsets(per, exclude_key="__none__")
+    assert set(means) == set(entry["classes"])
+    for cls, v in means.items():
+        assert entry["classes"][cls]["offset_ang"] == pytest.approx(v, abs=1e-9), cls
+
+
+def test_config_setting_is_validated_and_refused_where_no_table():
+    from runner.run_generic import translate_config
+    from runner.usability import ConfigError, validate_config
+
+    cfg = copy.deepcopy(yaml.safe_load((_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml").read_text()))
+    cfg["bond_offsets"] = "sometimes"
+    with pytest.raises(ConfigError, match="bond_offsets"):
+        validate_config(cfg)
+    cfg["bond_offsets"] = True        # analytic water runs at no level with a table
+    with pytest.raises(ConfigError, match="no bond-class offsets"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            translate_config(cfg)
+    cfg["bond_offsets"] = "auto"
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert translate_config(cfg)["bond_offsets"] == "auto"
+    cfg.pop("bond_offsets")
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert translate_config(cfg)["bond_offsets"] == "auto"
+
+
+def test_resolve_setting_values():
+    assert T.resolve_setting(None) == "auto"
+    assert T.resolve_setting(True) == "on" and T.resolve_setting("yes") == "on"
+    assert T.resolve_setting(False) == "off" and T.resolve_setting("off") == "off"
+    with pytest.raises(ValueError):
+        T.resolve_setting("maybe")

@@ -12,6 +12,8 @@ Quantize optimizes molecular structures (bond lengths and angles) for spectrosco
 - Minimize one **joint objective**, the spectral $\tfrac12\chi^2$ plus $\alpha_q$ times the electronic energy, with damped Newton steps $`(J^TJ + \alpha_q H + \lambda I)\,\Delta p = J^T r - \alpha_q g`$. No direction is handed wholesale to either source: each carries weight in proportion to how well it determines that direction, so theory holds the structure where the data are silent and yields where they are informative.
 - Set $\alpha_q$ through `quantum_prior_sigma_ang`, the displacement over which the quantum surface is trusted (roughly the method's geometry error; `MolecularOptimizer` defaults to 0.020 Å). $\alpha_q$ is chosen so the prior's RMS bond-stretch width equals it, from each molecule's own Hessian (D-170); `optimizer.match_prior_bond_widths: false` restores $\alpha_q = 1/(\tfrac12\bar\lambda\sigma_x^2)$, whose bond widths came out 0.65–0.77 $\sigma_x$ on the nine benchmark molecules.
 
+- At HF/6-31G and B3LYP/6-31G(d), `quantize run` corrects the level's known bond-length bias before fitting: the quantum surface is tilted so its minimum carries bond-class offset-corrected bond lengths (`bond_offsets`, on by default at those two levels; see [Bond-class offsets](#bond-class-offsets-the-default-at-hf6-31g-and-b3lyp6-31gd)).
+
 An SVD-based `split` objective is also available; see [How data and theory share authority](#how-data-and-theory-share-authority).
 
 Key formulas are documented in module docstrings (see `.github/backend/spectral/`, `.github/backend/kraitchman.py`, and `.github/backend/torsion/`); primary literature references are cited inline (Gordy & Cook 1984 for spectroscopic relations).
@@ -565,6 +567,51 @@ and theory gets no vote in it. Water's bond angle is such a direction, and under
 The Python API instead defaults `sv_min_abs` to $1/\sigma_x$ when the quantum
 prior is on, which hands a direction the data resolve less well than the prior
 to theory.
+
+### Bond-class offsets (the default at HF/6-31G and B3LYP/6-31G(d))
+
+The quantum prior trusts the level of theory's own minimum, but a level's bond
+errors are biased by element pair: at HF/6-31G every C–F bond in the reference
+set is 25–31 mÅ too long, every C–H 2–23 mÅ too short. Where the rotational
+constants cannot see a direction, that bias passes straight into the answer.
+So `quantize run` corrects it before fitting (decision D-273, page item 20):
+
+1. The held vibrational corrections are built at the real surface's minimum,
+   as before.
+2. Each covalent bond of that minimum gets its class's mean offset (theory
+   minus reference, from [`data/bond_offsets_by_level.json`](.github/backend/spectral/data/bond_offsets_by_level.json)),
+   and the corrected geometry is solved as a whole
+   (`bond_offsets.offset_corrected_geometry`, angles held at theory).
+3. The surface is tilted, $E'(x) = E(x) - \sum_b \tau_b r_b(x)$, with the
+   $\tau_b$ refined on the real surface until the tilted minimum's bonds sit on
+   those corrected lengths. Angles are not pinned; they follow the surface's
+   own response.
+4. Every start fits on the tilted surface: its energy, gradient, Hessian, the
+   refresh at the answer and the posterior's curvature. The prior width is
+   unchanged.
+
+The offsets come from the benchmark's own pool (the nine benchmark molecules
+and the calibration-only references; never a held-out molecule), are generated
+by `scripts/build_bond_offset_table.py`, and are pinned by
+`dev/tests/test_bond_offset_tilt.py`. A class with no pool member (C–S, for
+example) gets no offset. The setup costs a few gradients once per run (RHF
+formaldehyde: 6 gradients, under a second); the fits themselves do the same
+quantum work. The run summary and report say which classes were applied.
+
+| `bond_offsets` | Effect |
+|---|---|
+| `auto` (default) | On at a level with a table (HF/6-31G, B3LYP/6-31G(d)); every other level runs exactly as before, and the run says so. |
+| `true` | On; a level without a table is refused at config time. |
+| `false` | Off: the fit runs on the untilted surface. |
+
+Measured before the build, through the same `quantize run` path at today's
+prior width (scratch prototype, decisions D-201, D-203, D-226, D-250): mean
+bond error against r_e^SE on the twelve held-out molecules HF 5.19 → 3.54 mÅ,
+B3LYP 2.89 → 1.87; on benzene, never used to set or test anything, 3.45 →
+0.32 and 2.97 → 0.27. Fits with a bond error over two of their own widths
+1 → 0 (HF) and 0 → 0 (B3LYP). Some molecules get worse, as they do in the
+benchmark's offsets configuration: B3LYP water, formyl fluoride, fluoroethane
+and thiazole (thiazole and thiophene carry a C–S bond, which has no class).
 
 | Control | Effect |
 |---------|--------|

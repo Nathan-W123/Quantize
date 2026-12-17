@@ -2130,6 +2130,13 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # the API and the benchmark imposed the detected group -- and without it
     # formyl fluoride leaves the plane and fluoroacetylene bends.
     symmetry_spec = (cfg["symmetry"] if "symmetry" in cfg else "auto") or None
+    # Bond-class offsets (page item 20, D-273; backend.spectral.bond_offset_tilt):
+    # "auto", the default, tilts the quantum surface so its minimum carries the
+    # offset-corrected bond lengths wherever the level has a shipped offsets
+    # table (HF/6-31G and B3LYP/6-31G(d)) and changes nothing elsewhere;
+    # true insists (and refuses a level without a table), false turns it off.
+    from backend.spectral.bond_offset_tilt import resolve_setting as _resolve_offsets
+    bond_offsets = _resolve_offsets(cfg.get("bond_offsets"))
     # null reads as absent (it became 'none', which the constructor refused).
     coordinate_mode = str(cfg.get("coordinate_mode") or "internal").strip().lower()
     internal_cfg = cfg.get("internal_coordinates", {}) or {}
@@ -2369,6 +2376,24 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
             )
         if symmetry_spec:
             print(f"[{name}] symmetry     : {symmetry_spec}")
+    from backend.spectral.bond_offset_tilt import offsets_for_level as _offsets_for_level
+    from backend.spectral.prior_widths import level_for_backend as _level_for_backend
+    _off_level = _level_for_backend(backend, orca_method, orca_basis,
+                                    optimizer_kwargs.get("psi4_method"), optimizer_kwargs.get("psi4_basis"))
+    _off_table = _offsets_for_level(*_off_level)[0] is not None
+    if bond_offsets == "on" and spectral_only:
+        raise ValueError("bond_offsets: true needs a quantum backend: the offsets tilt the quantum surface")
+    if bond_offsets == "on" and not _off_table:
+        raise ValueError(f"bond_offsets: true, but there are no bond-class offsets for "
+                         f"{_off_level[0]}/{_off_level[1]} (set bond_offsets: false or auto)")
+    if verbose:
+        if bond_offsets == "off":
+            print(f"[{name}] bond offsets : off")
+        elif spectral_only or not _off_table:
+            print(f"[{name}] bond offsets : auto, none for {_off_level[0]}/{_off_level[1]}"
+                  + (" (spectral-only)" if spectral_only else ""))
+        else:
+            print(f"[{name}] bond offsets : {bond_offsets}, {_off_level[0]}/{_off_level[1]} table")
 
     return {
         "name": name,
@@ -2393,7 +2418,24 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         "conformer_workflow": conformer_workflow,
         "use_conformer_mixture": use_conformer_mixture,
         "optimizer_kwargs": optimizer_kwargs,
+        "bond_offsets": bond_offsets,
     }
+
+
+def _offsets_summary(info):
+    """The run summary's bond-offsets entry: setting, level, whether the tilt
+    was applied (and why not), the classes used and the setup's cost."""
+    if not info:
+        return {"applied": False, "reason": "not set up"}
+    out = {k: info.get(k) for k in ("setting", "level", "applied", "reason", "uncovered_classes", "setup")
+           if info.get(k) is not None}
+    rows = info.get("bonds") or []
+    out["classes_ma"] = {r["class"]: round(float(r["offset_ma"]), 2) for r in rows
+                         if r.get("offset_ma") is not None}
+    out["bonds"] = [{"pair": r["pair"], "class": r["class"],
+                     "theory_ang": round(float(r["theory_ang"]), 6),
+                     "target_ang": round(float(r["target_ang"]), 6)} for r in rows]
+    return out
 
 
 def translate_config(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, Any]:
@@ -2451,6 +2493,7 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         max_workers=min(int(preset["max_workers"]), int(preset["n_starts"])),
         job_name=name,
         refresh_hessian=refresh_hessian,
+        bond_offsets=_inputs["bond_offsets"],
     )
     for r in results:
         labeled = _compute_metrics(r["coords"], bonds, elems)
@@ -2668,6 +2711,8 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
             "method": orca_method,
             "basis": orca_basis,
         },
+        # Bond-class offsets (page item 20, D-273): what was applied, or why not.
+        "bond_offsets": _offsets_summary(best.get("bond_offsets")),
         "conformer_mixture": {
             "enabled": bool(optimizer_kwargs.get("use_conformer_mixture", False)),
             "weight_mode": optimizer_kwargs.get("conformer_weight_mode", "fixed"),
