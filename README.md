@@ -932,6 +932,29 @@ each start's answer and re-converges before ranking, as `quantize uncertainty`
 does for its answer (below), which reaches the optimum and removes that
 variation for one Hessian per start (+15-21% of the run here).
 
+`run` fits its first start from the config geometry and the others from copies
+with every atom nudged by about 0.03 Å. Each fit used to take its point group
+from its own start, and a nudged start often lost part of it (28 of 44 default
+runs; HF benzene's came out C1 and Cs), so it was fitted under fewer
+constraints and reported wider widths when it won. `run` now projects every
+nudged start onto the first start's point group (D-277, D-279) once the held
+corrections' probe shows that the first start leads to a minimum in that group
+(read at the 0.05 Å detection tolerance). Otherwise the first start sits on or
+near a saddle (planar NH$_3$, or NH$_3$ 0.02 Å off planar, which still reads
+D$_{3h}$ but descends to the pyramid), and the nudged starts are kept as built,
+since one that lost the saddle's symmetry is the run's way off it. Without
+Hessian-built corrections nothing confirms where the minimum is, and they are
+also kept. The run summary's `start_symmetry` says which happened, and the
+dihedral choice (D-148) is made over the starts actually fitted. From theory
+minima (thirteen held out, HF/6-31G) accuracy and widths are unchanged: mean
+bond error 3.191 → 3.196 mÅ, angles 0.308 → 0.310°, mean width 7.195 → 7.195
+mÅ, largest |z| 1.73 → 1.73. Ten rows move by under 0.001 mÅ; benzene moves
++0.12 mÅ because a different start is reported, and its three starts now agree
+to 0.19 mÅ, where before two of them sat 2.0 mÅ away and were flagged as
+near-tied; pyridine −0.04 and aziridine −0.01 mÅ, also a different start. At B3LYP/6-31G(d): formaldehyde 2.109 → 2.107, thioformaldehyde 1.794
+→ 1.798 mÅ, ketene 1.252 → 1.248 (its nudged start had read C$_s$). Hessian counts are unchanged and gradient
+counts equal or lower (ketene 15 → 10 at HF and 13 → 9 at B3LYP, formaldehyde 13 → 11 at HF).
+
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.
 

@@ -297,5 +297,5 @@ once by a container swap).
 - Adjustment: point a measurement worktree's cache directory (output/) at the main tree's (symlink) when creating it, or merge its caches back into main before `git worktree remove`.
 - Scope: project
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-17 (T-146: t146/frozen, before, fixed, fixed2 symlinked output/ caches; no recompute needed after the first)
 

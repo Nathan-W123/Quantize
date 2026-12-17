@@ -120,6 +120,14 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Adjustment: before a number from a search result enters a record, a config or a message, read it in the source itself. For a PDF the fetch tool cannot read, extract the saved copy locally with pdftotext into its own directory.
 - Scope: workflow · Status: provisional · Outcomes:
 
+### L-19 · Measure the noise floor before setting a tolerance
+- Observation: T-146 set a 0.01 A check on "is this minimum in start 1's point group" from one old comment ("~2e-4 A from the minimum"); the first noisier real minimum (B3LYP ketene, 0.015 A off C2v) misfired and silently skipped the change on the affected row. A 1-second scan of the cached minima showed four at 0.013-0.015 A.
+- Evidence: 2026-12-17 · B3LYP ketene run on 585e135 reported applied False; fixed in a45f024 (the engine's own detection tolerance) and re-measured.
+- Adjustment: before fixing a numerical tolerance, measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set it against that spread, or reuse the tolerance the code already reads the same property with.
+- Scope: workflow
+- Status: provisional
+- Outcomes:
+
 ## Retired
 
 ## Changelog
@@ -159,3 +167,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-02 L-10 outcome + (T-119).
 - 2026-12-03 project L-38 outcome + (T-121).
 - 2026-12-17 L-14 outcome + (T-145); project L-50 added (contended run times).
+- 2026-12-17 · added L-19 (measure the noise floor before setting a tolerance; T-146).
