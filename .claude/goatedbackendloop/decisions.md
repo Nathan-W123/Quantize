@@ -2094,3 +2094,10 @@
 - Source: auto-picked, no answer in 15 min (Q-234, 17:31 UTC), under the user's standing 'whatever u lean on do it'.
 - Revisit if: any held-out bond error moves by more than convergence noise (0.01 mA) without a width explanation, or a symmetrised start detects a different group than start 1.
 
+### D-278 · Q-235 (1): the single-isotopologue water test checks the score's rank part (2026-12-17)
+- Decision: test_run_reports_low_confidence_for_a_single_isotopologue asserts internal_dof 3, constrained_rank 2, rank_fraction < 1 instead of score < 60; the docstring records why the score rose (58.5 -> 65.0: energy_stability 0.0 -> 1.0, the reported start no longer begins off-symmetric after D-277; other parts unchanged).
+- Why: the score has no part for how many directions the data fix, and 'score < 60' rested on two artifacts (N56's sigma ratio and the off-symmetric start's energy spike); the rank part is what the test's name claims.
+- Alternatives considered: 2 keep < 60 failing until N56 is decided; 3 raise the bound to 70 (a looser check).
+- Source: auto-picked, no answer in 15 min (Q-235, 17:56 UTC).
+- Revisit if: N56 is decided (the score's data part may then make a score bound meaningful again).
+

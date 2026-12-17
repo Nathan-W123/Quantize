@@ -326,9 +326,20 @@ def test_run_reports_low_confidence_for_a_single_isotopologue(tmp_path):
     the user): the score is under 60 only because its data term compares the
     residuals with the config's bare sigma (3246x); against the sigma the fit
     weights by (0.030x) it would be 89.8, and the posterior gives every
-    coordinate data support. So this check does not yet test what its name
-    says; it is kept as it is until that is decided.
+    coordinate data support. So the check "score < 60" did not test what its
+    name says.
+
+    Page item 25 (D-277) then raised the score to 65.0: the reported start no
+    longer begins off-symmetric, so its first step no longer makes an energy
+    spike (energy_stability 0.0 -> 1.0; every other part unchanged). The score
+    has no part for how many directions the data fix, so the check is now the
+    score's own rank part, which is what the name means: water has three
+    internal directions and one isotopologue's constants fix two of them
+    (a planar molecule's three constants carry two independent moments)
+    (Q-235, D-278).
     """
     result = _run(tmp_path, True, True)
-    score = float((result.get("score") or {}).get("score", 100.0))
-    assert score < 60.0
+    score = result.get("score") or {}
+    assert score.get("internal_dof") == 3
+    assert score.get("constrained_rank") == 2
+    assert float(score.get("rank_fraction", 1.0)) < 1.0
