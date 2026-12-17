@@ -629,7 +629,8 @@ held corrections on; T-144), mean bond error against r_e^SE without → with the
 offsets. HF/6-31G, the twelve held-out molecules: 5.19 → 3.57 mÅ (9 better;
 2 worse, maleic anhydride 4.42 → 5.55 and thioformaldehyde 0.31 → 0.71; SO₂ has
 no S–O class and is unchanged), mean angle error 0.414° → 0.339°; benzene, never
-used to set or test anything, 3.45 → 0.32. B3LYP/6-31G(d), six of them:
+used to set or test anything, 3.45 → 0.32 (and 2.97 → 0.27 at B3LYP/6-31G(d),
+max |z| 1.43 → 0.47). B3LYP/6-31G(d), six of them:
 2.69 → 1.29 mÅ (ketene 4.45 → 1.25, formic acid 2.68 → 0.82, aziridine
 4.57 → 2.12, thioformaldehyde 1.85 → 0.97, formaldehyde 2.13 → 2.11; SO₂
 unchanged). Fits with a bond error over two of their own widths: 1 → 0 at HF
