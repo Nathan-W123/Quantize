@@ -1997,10 +1997,6 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
             + (f"; no offset for {', '.join(_unc)}" if _unc else "") + "). "
             "Energies reported here are on the tilted surface. "
             "Set `bond_offsets: false` to fit on the untilted surface.")
-        _su = _off.get("setup") or {}
-        if _su and not _su.get("converged", True):
-            lines.append(f"- Warning: the offsets' tilt did not converge; its minimum misses the corrected "
-                         f"bond lengths by up to {float(_su.get('max_miss_ma', np.nan)):.3f} mA.")
     elif _off.get("reason") and _off.get("setting") != "off":
         lines.append(f"- Bond-class offsets not applied: {_off['reason']}.")
     if score:

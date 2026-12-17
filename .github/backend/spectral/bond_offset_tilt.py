@@ -276,10 +276,17 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
     H0 = np.asarray(hess_min_bohr, dtype=float)
     r_t = np.asarray(targets_ang, dtype=float) * ANG_TO_BOHR
     V = _rigid_free_basis(x, sym_projection)
+    V_all = V if sym_projection is None else _rigid_free_basis(x)
     r, B = bond_rows(x, pairs)
+    # Only tilts whose force keeps the point group: equal tau on equivalent
+    # bonds. Steps confined to the symmetric subspace cannot see the rest, so
+    # a free solve would put an unbounded tilt there (B3LYP formaldehyde: tau
+    # -1.33 / +1.32 Ha/bohr on its two C-H bonds, from a 0.013 mA asymmetry
+    # in the minimum, leaving a 2.2 Ha/bohr force the steps never saw).
+    Z = _symmetric_tilts(B, sym_projection)
     Hinv = _newton_inverse(H0, V)
     S = B @ Hinv @ B.T
-    tau = np.linalg.lstsq(S, r_t - r, rcond=1e-10)[0]
+    tau = Z @ np.linalg.lstsq(S @ Z, r_t - r, rcond=1e-10)[0]
     # The quadratic model's own minimum, as the first round's start.
     x = x + (Hinv @ (B.T @ tau)).reshape(x.shape) / ANG_TO_BOHR
     calls = 0
@@ -294,6 +301,7 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
             calls += 1
             _, gt, Ht = tilt_terms(x, pairs, tau)
             g = np.asarray(res.gradient_bohr, dtype=float).ravel() + gt
+            g_all = float(np.abs(V_all @ (V_all.T @ g)).max())
             gp = V @ (V.T @ g)
             gmax = float(np.abs(gp).max())
             if verbose:
@@ -316,11 +324,29 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
             break
         _, _, Ht = tilt_terms(x, pairs, tau)
         Hinv = _newton_inverse(H0 + Ht, V)
-        dtau = np.linalg.lstsq(B @ Hinv @ B.T, d, rcond=1e-10)[0]
+        dtau = Z @ np.linalg.lstsq(B @ Hinv @ B.T @ Z, d, rcond=1e-10)[0]
         tau = tau + dtau
         x = x + (Hinv @ (B.T @ dtau)).reshape(x.shape) / ANG_TO_BOHR
+    # Converged means the bonds sit on their targets AND the point is a
+    # minimum of the tilted surface in every internal direction, not only the
+    # symmetric ones the steps took.
     return {"tau_ha_per_bohr": tau, "coords_ang": x, "rounds": rounds, "gradient_calls": calls,
-            "max_miss_ang": miss, "converged": bool(miss < 10 * tol_ang)}
+            "max_miss_ang": miss, "max_gradient_ha_per_bohr": g_all,
+            "converged": bool(miss < 10 * tol_ang and g_all < 10 * gtol)}
+
+
+def _symmetric_tilts(B, sym_projection=None):
+    """Basis (columns) of the tilt amplitudes whose force ``B^T tau`` lies in
+    the symmetric subspace; the identity when no point group is imposed."""
+    nb = B.shape[0]
+    if sym_projection is None or nb == 0:
+        return np.eye(nb)
+    P = np.asarray(sym_projection, dtype=float)
+    A = B.T - P @ B.T
+    _, sv, Vt = np.linalg.svd(A, full_matrices=True)
+    scale = max(1.0, float(np.abs(B).max()))
+    rank = int(np.sum(sv > 1e-8 * scale))
+    return Vt[rank:].T
 
 
 def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting: str = "auto",
@@ -364,17 +390,27 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
         info["point_group"] = s.point_group
         if s.point_group != "C1":
             sym = np.asarray(s.projection, dtype=float)
+            # Targets from the symmetrised minimum, so equivalent bonds get
+            # equal targets (a minimum converged to 1e-5 A is not exactly
+            # symmetric, and no symmetric tilt can reach unequal targets).
+            x_sym = s.symmetrize(np.asarray(x_min_ang, dtype=float))
+            pairs, targets, rows = bond_targets(elems, x_sym, offsets)
+            info["bonds"] = rows
+            x_min_ang = x_sym
     t0 = time.time()
     fit = fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets, sym_projection=sym)
     info["setup"] = {"rounds": fit["rounds"], "gradient_calls": fit["gradient_calls"],
-                     "max_miss_ma": 1e3 * fit["max_miss_ang"], "converged": fit["converged"],
-                     "seconds": time.time() - t0}
-    info["applied"] = True
+                     "max_miss_ma": 1e3 * fit["max_miss_ang"],
+                     "max_gradient_ha_per_bohr": fit["max_gradient_ha_per_bohr"],
+                     "converged": fit["converged"], "seconds": time.time() - t0}
     info["tau_ha_per_bohr"] = [float(t) for t in fit["tau_ha_per_bohr"]]
     if not fit["converged"]:
-        print(f"[offsets] WARNING: the tilt's refinement did not converge: the tilted minimum misses "
-              f"its targets by up to {1e3 * fit['max_miss_ang']:.3f} mA (applied anyway; the run "
-              f"report says so).")
+        info["reason"] = (f"the tilt's refinement did not converge (bonds miss their targets by up to "
+                          f"{1e3 * fit['max_miss_ang']:.3f} mA, largest tilted force "
+                          f"{fit['max_gradient_ha_per_bohr']:.1e} Ha/bohr); the fit runs untilted")
+        print(f"[offsets] WARNING: {info['reason']}.")
+        return None, info
+    info["applied"] = True
     if verbose:
         shift = [r for r in rows if r["offset_ma"] is not None]
         classes = sorted({(r["class"], r["offset_ma"]) for r in shift})

@@ -301,3 +301,58 @@ def test_table_pool_is_the_benchmarks_pool():
         pool = set(entry["pool"])
         assert nine <= pool, (key, sorted(nine - pool))
         assert pool <= allowed, (key, sorted(pool - allowed))
+
+
+def test_a_slightly_asymmetric_minimum_gets_equal_tilts_on_equivalent_bonds():
+    """A minimum converged to ~1e-5 A is not exactly symmetric. The refinement's
+    steps keep the point group, so unequal targets on equivalent bonds cannot be
+    reached; solved freely, tau put an unbounded antisymmetric tilt there
+    (B3LYP formaldehyde: -1.33 / +1.32 Ha/bohr on its C-H bonds, a 2.2 Ha/bohr
+    force the steps never saw, and a fit stuck at 274 MHz). Targets now come
+    from the symmetrised minimum and tau is equal on equivalent bonds."""
+    be, x0, H0 = _water_min()
+    x = x0.copy()
+    x[1] += 3e-5 * (x0[1] - x0[0]) / np.linalg.norm(x0[1] - x0[0])   # O-H1 0.03 mA longer
+    table = {"testm/testb": {"classes": {"H-O": {"offset_ang": 0.008, "n": 1, "members": ["x"]}},
+                             "pool": ["x"]}}
+    with contextlib.redirect_stdout(io.StringIO()):
+        tilt, info = T.setup_tilt(be, ELEMS, x, H0, "testm", "testb", "auto", table=table)
+    assert info["applied"] and info["point_group"] == "C2v"
+    tau = np.asarray(tilt["tau_ha_per_bohr"])
+    assert abs(tau[0] - tau[1]) < 1e-9 * abs(tau[0])
+    assert np.abs(tau).max() < 0.1                         # ~ k * 8 mA, not Ha/bohr-sized
+    assert abs(tilt["targets_ang"][0] - tilt["targets_ang"][1]) < 1e-9     # vs the 3e-5 asymmetry
+    assert info["setup"]["max_gradient_ha_per_bohr"] < 2e-4
+    # The tilted surface's minimum, found without any symmetry, is where the
+    # setup says: both O-H on the (equal) target.
+    from scipy.optimize import minimize
+
+    tb = T.TiltedBackend(be, tilt["pairs"], tau)
+
+    def f(flat):
+        r = tb.run_gradient(flat.reshape(-1, 3))
+        return float(r.energy), np.ravel(r.gradient_bohr) * ANG_TO_BOHR
+
+    xt = minimize(f, x.ravel(), jac=True, method="BFGS", options={"gtol": 1e-11}).x.reshape(-1, 3)
+    assert np.allclose(_oh(xt), tilt["targets_ang"][:2], atol=2e-6)
+
+
+def test_a_tilt_that_does_not_converge_is_not_applied(monkeypatch):
+    """A refinement that misses its targets or leaves a force is not applied:
+    the fit runs untilted and the run says why."""
+    be, x0, H0 = _water_min()
+    real = T.fit_tilt
+
+    def broken(*a, **k):
+        out = real(*a, **k)
+        out.update(converged=False, max_gradient_ha_per_bohr=2.2)
+        return out
+
+    monkeypatch.setattr(T, "fit_tilt", broken)
+    table = {"testm/testb": {"classes": {"H-O": {"offset_ang": 0.008, "n": 1, "members": ["x"]}},
+                             "pool": ["x"]}}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        tilt, info = T.setup_tilt(be, ELEMS, x0, H0, "testm", "testb", "auto", table=table)
+    assert tilt is None and not info["applied"]
+    assert "did not converge" in info["reason"] and "WARNING" in buf.getvalue()
