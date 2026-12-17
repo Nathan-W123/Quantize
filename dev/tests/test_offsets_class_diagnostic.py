@@ -168,6 +168,8 @@ def test_only_classes_that_got_an_offset_appear():
 _ALL = (list(REF.MOLECULES) + list(REF.MOLECULES_SET2)
         + [REF.WATER_SET[0], REF.OZONE, REF.ISOCYANIC_ACID]
         + list(REF.CALIBRATION_ONLY) + list(VAL.VALIDATION_SET))
+#: The offsets pool: the nine scored benchmark molecules and every calibration entry.
+_POOL = _ALL[:9 + len(REF.CALIBRATION_ONLY)]
 
 
 def _theory_like(mol):
@@ -191,7 +193,7 @@ def test_lengths_line_up_with_offsets_entry_for_entry(mol):
 
 
 def test_n_pooled_is_the_count_the_offset_averaged():
-    pool = _ALL[:12]
+    pool = _POOL
     xs = {m.key: _theory_like(m) for m in pool}
     per_off = {m.key: measure_offsets(m, xs[m.key]) for m in pool}
     per_len = {m.key: measure_theory_lengths(m, xs[m.key]) for m in pool}
@@ -206,7 +208,7 @@ def test_n_pooled_is_the_count_the_offset_averaged():
 # ── no number changes ──────────────────────────────────────────────────────
 
 def test_offsets_priors_and_widths_are_unchanged_by_the_diagnostic():
-    pool = _ALL[:12]
+    pool = _POOL
     xs = {m.key: _theory_like(m) for m in _ALL}
     per_off = {m.key: measure_offsets(m, xs[m.key]) for m in pool}
     per_len = {m.key: measure_theory_lengths(m, xs[m.key]) for m in pool}
@@ -303,7 +305,7 @@ def test_main_warns_and_records_the_diagnostic_on_offsets_rows(tmp_path, monkeyp
     assert diag["classes"]["C-N"]["n_pooled"] == 2
     assert rows["base"]["offsets_class_diagnostic"] is None
     # The row's offsets are the leave-one-out table of the whole pool, as before.
-    pool_keys = [m.key for m in _ALL[:12]]
+    pool_keys = [m.key for m in _POOL]
     assert rows["offsets"]["offsets_pool"] == sorted(pool_keys)
     per_off = {k: fake[k]["offsets"] for k in pool_keys}
     loo = leave_one_out_offsets(per_off, "pyrimidine")

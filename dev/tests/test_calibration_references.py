@@ -53,6 +53,13 @@ PUBLISHED = {
     "methyl_chloride": {"C-Cl": 1.777716, "C-H": 1.083484, "Cl-C-H": 108.3723},
     "hydrogen_cyanide": {"C-H": 1.06501, "C-N": 1.15324},
     "hydrogen_peroxide": {"O-O": 1.4523, "O-H": 0.9618, "O-O-H": 99.78},
+    # Penocchio et al. 2016 (Can. J. Chem. 94, 1065), r_e^SE, B2PLYP/VTZ column.
+    "thiirane": {"S-C": 1.8111},
+    "thioketene": {"S-C": 1.5556},
+    "thiadiazole_134": {"S-C": 1.7161},
+    "thiadiazole_123": {"C-S": 1.6844},
+    "thiadiazole_124": {"C-S": 1.7031},
+    "isothiocyanic_acid": {"C-S": 1.5678},
 }
 
 
@@ -146,9 +153,11 @@ def test_a_calibration_entry_on_another_conformer_is_left_out():
         "methyl_chloride": {"coords": REF._ch3cl_geometry(1.8633, 1.0736, 107.0).tolist()},
         "hydrogen_cyanide": {"coords": HYDROGEN_CYANIDE.geometry.tolist()},
     }
+    theory.update({m.key: {"coords": m.geometry.tolist()} for m in REF.CALIBRATION_CS})
     with contextlib.redirect_stdout(io.StringIO()) as out:
         kept = b.usable_calibration(list(CALIBRATION_ONLY), theory)
-    assert [m.key for m in kept] == ["methyl_chloride", "hydrogen_cyanide"]
+    assert [m.key for m in kept] == (["methyl_chloride", "hydrogen_cyanide"]
+                                     + [m.key for m in REF.CALIBRATION_CS])
     assert "hydrogen_peroxide left out" in out.getvalue()
     assert b.aligned_rmsd(theory["methyl_chloride"]["coords"], METHYL_CHLORIDE.geometry) < 0.05
 
@@ -201,7 +210,7 @@ def test_main_pools_and_files_by_the_flag(tmp_path, monkeypatch):
     # anywhere), and the rows live in the default file (a wrong file would
     # hold no rows and main() would start fitting).
     keys, scored = _run_main(tmp_path / "d", monkeypatch)
-    assert keys == scored + ["methyl_chloride", "hydrogen_cyanide"]
+    assert keys == scored + ["methyl_chloride", "hydrogen_cyanide"] + [m.key for m in REF.CALIBRATION_CS]
     # calibration=scored: the earlier pool, rows in the _calscored file.
     keys, scored = _run_main(tmp_path / "s", monkeypatch, "calibration=scored")
     assert keys == scored
@@ -213,3 +222,89 @@ def test_the_pool_flag_defaults_to_extended_and_is_validated():
     assert _bench("calibration=scored").EXTENDED_CALIBRATION is False
     with pytest.raises(SystemExit):
         _bench("calibration=everything")
+
+
+# ── the C-S references (T-145, page item 21) ────────────────────────────────
+
+def _d(x, i, j):
+    return float(np.linalg.norm(x[i] - x[j]))
+
+
+def _a(x, i, j, k):
+    u, v = x[i] - x[j], x[k] - x[j]
+    return float(np.degrees(np.arccos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1))))
+
+
+# Every parameter Penocchio et al. 2016 tabulate for each molecule (Tables 1-2,
+# r_e^SE, B2PLYP/VTZ column), as (kind, atoms, value), typed from the paper
+# independently of the builders; symmetry copies are listed separately.
+CS_TABULATED = {
+    "thiirane": [  # S, C1, C2, H1a, H1b, H2a, H2b
+        ("r", (0, 1), 1.8111), ("r", (0, 2), 1.8111),
+        ("r", (1, 3), 1.0798), ("r", (1, 4), 1.0798), ("r", (2, 5), 1.0798), ("r", (2, 6), 1.0798),
+        ("a", (1, 0, 2), 48.25),
+        ("a", (0, 1, 3), 114.98), ("a", (0, 1, 4), 114.98), ("a", (0, 2, 5), 114.98), ("a", (0, 2, 6), 114.98),
+        ("a", (3, 1, 4), 115.66), ("a", (5, 2, 6), 115.66)],
+    "thioketene": [  # S, C1, C2, H, H
+        ("r", (0, 1), 1.5556), ("r", (1, 2), 1.3107), ("r", (2, 3), 1.0806), ("r", (2, 4), 1.0806),
+        ("a", (1, 2, 3), 120.15), ("a", (1, 2, 4), 120.15), ("a", (0, 1, 2), 180.0)],
+    "thiadiazole_134": [  # S1, C2, N3, N4, C5, H2, H5
+        ("r", (0, 1), 1.7161), ("r", (0, 4), 1.7161), ("r", (1, 2), 1.2987), ("r", (4, 3), 1.2987),
+        ("r", (1, 5), 1.0782), ("r", (4, 6), 1.0782),
+        ("a", (1, 0, 4), 86.31), ("a", (0, 1, 2), 114.74), ("a", (0, 4, 3), 114.74),
+        ("a", (0, 1, 5), 122.25), ("a", (0, 4, 6), 122.25)],
+    "thiadiazole_123": [  # S1, N2, N3, C4, C5, H4, H5
+        ("r", (0, 1), 1.6845), ("r", (1, 2), 1.2855), ("r", (2, 3), 1.3645), ("r", (4, 0), 1.6844),
+        ("r", (3, 5), 1.0764), ("r", (4, 6), 1.0753),
+        ("a", (4, 0, 1), 93.05), ("a", (1, 2, 3), 113.90), ("a", (0, 1, 2), 111.29),
+        ("a", (2, 3, 5), 119.15), ("a", (0, 4, 6), 124.01)],
+    "thiadiazole_124": [  # S1, N2, C3, N4, C5, H3, H5
+        ("r", (0, 1), 1.6449), ("r", (1, 2), 1.3146), ("r", (3, 4), 1.3088), ("r", (4, 0), 1.7031),
+        ("r", (2, 5), 1.0784), ("r", (4, 6), 1.0782),
+        ("a", (4, 0, 1), 92.74), ("a", (0, 1, 2), 107.12), ("a", (3, 4, 0), 112.37),
+        ("a", (1, 2, 5), 119.54), ("a", (0, 4, 6), 123.90)],
+    "isothiocyanic_acid": [  # N, H, C, S
+        ("r", (2, 3), 1.5678), ("r", (0, 2), 1.2047), ("r", (0, 1), 1.0070),
+        ("a", (3, 2, 0), 172.23), ("a", (1, 0, 2), 129.75)],
+}
+
+
+@pytest.mark.parametrize("mol", REF.CALIBRATION_CS, ids=lambda m: m.key)
+def test_each_cs_reference_reproduces_every_tabulated_parameter(mol):
+    x = mol.geometry
+    for kind, atoms, want in CS_TABULATED[mol.key]:
+        got = _d(x, *atoms) if kind == "r" else _a(x, *atoms)
+        assert got == pytest.approx(want, abs=1e-9), (kind, atoms)
+
+
+@pytest.mark.parametrize("mol", REF.CALIBRATION_CS, ids=lambda m: m.key)
+def test_each_cs_reference_has_its_shape(mol):
+    x = np.asarray(mol.geometry, float)
+    # Planar rings and HNCS (the smallest singular value of the centred atoms).
+    if mol.key.startswith("thiadiazole") or mol.key == "isothiocyanic_acid":
+        assert np.linalg.svd(x - x.mean(0), compute_uv=False)[-1] < 1e-9
+    if mol.key == "isothiocyanic_acid":      # trans: H and S on opposite sides of N-C
+        n, h, c, s = x
+        axis = (c - n) / np.linalg.norm(c - n)
+        side = lambda p: np.cross(axis, p - n)  # noqa: E731
+        assert side(h) @ side(s) < 0
+    if mol.key == "thiadiazole_134":         # ring closure: the N-N bond is a ring bond
+        assert 1.2 < _d(x, 2, 3) < 1.5
+    if mol.key in ("thiadiazole_123", "thiadiazole_124"):   # hydrogens outside the ring
+        centre = x[:5].mean(0)
+        for h, c in ((5, 3), (6, 4)) if mol.key == "thiadiazole_123" else ((5, 2), (6, 4)):
+            assert np.linalg.norm(x[h] - centre) > np.linalg.norm(x[c] - centre) + 0.5
+
+
+@pytest.mark.parametrize("mol", REF.CALIBRATION_CS, ids=lambda m: m.key)
+def test_each_cs_reference_adds_only_c_s_members(mol):
+    assert set(bond_classes_of(mol).values()) == {"C-S"}
+    assert mol.key in {m.key for m in CALIBRATION_ONLY}
+
+
+def test_no_cs_reference_is_a_validation_molecule():
+    from dev.validation_references import VALIDATION_SET
+    held = {m.key for m in VALIDATION_SET} | {m.formula for m in VALIDATION_SET}
+    for m in REF.CALIBRATION_CS:
+        assert m.key not in held and m.formula not in held, m.key
+

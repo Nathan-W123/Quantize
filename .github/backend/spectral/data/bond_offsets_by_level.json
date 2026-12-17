@@ -123,7 +123,7 @@
   },
   "hf/6-31g": {
    "basis": "6-31g",
-   "calibration_left_out": "[calibration] hydrogen_peroxide left out: its hf/6-31g minimum is 0.274 A from the reference shape (> 0.10), a different conformer",
+   "calibration_left_out": "[calibration] hydrogen_peroxide left out: its hf/6-31g minimum is 0.274 A from the reference shape (> 0.10), a different conformer\n  [calibration] isothiocyanic_acid left out: its hf/6-31g minimum is 0.240 A from the reference shape (> 0.10), a different conformer",
    "classes": {
     "C-C": {
      "members": [
@@ -192,6 +192,18 @@
      "offset_ang": 0.007077690105336358,
      "spread_ang": 0.004923656675426305
     },
+    "C-S": {
+     "members": [
+      "thiadiazole_123",
+      "thiadiazole_124",
+      "thiadiazole_134",
+      "thiirane",
+      "thioketene"
+     ],
+     "n": 5,
+     "offset_ang": 0.0791902858855507,
+     "spread_ang": 0.016702437425689214
+    },
     "H-N": {
      "members": [
       "isocyanic_acid"
@@ -218,7 +230,7 @@
     }
    },
    "generated": {
-    "commit": "a00aa81",
+    "commit": "3ed83bc",
     "date": "2026-12-17",
     "pyscf": "2.15.1"
    },
@@ -234,7 +246,12 @@
     "ozone",
     "isocyanic_acid",
     "methyl_chloride",
-    "hydrogen_cyanide"
+    "hydrogen_cyanide",
+    "thiirane",
+    "thioketene",
+    "thiadiazole_134",
+    "thiadiazole_123",
+    "thiadiazole_124"
    ],
    "theory_cache": "output/theory_geometries_hf_6-31g.json"
   }

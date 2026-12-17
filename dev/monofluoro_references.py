@@ -1467,5 +1467,223 @@ HYDROGEN_PEROXIDE = ReferenceMolecule(
     angles={"O-O-H": [(1, 0, 2), (0, 1, 3)]},
 )
 
+
+# --- C-S calibration references (T-116 / T-145, page item 21) -------------------
+#
+# Penocchio, Mendolicchio, Tasinato & Barone, "Structural features of the
+# carbon-sulfur chemical bond: a semi-experimental perspective", Can. J. Chem.
+# 94, 1065-1076 (2016), doi:10.1139/cjc-2016-0282, Tables 1 and 2: the r_e^SE
+# column with B2PLYP/VTZ vibrational corrections (Angstrom, degrees).
+#
+# Selection, fixed before any offset was computed (T-116): every molecule in
+# those tables with a C-S bond, outside the validation set, whose C-S
+# uncertainty in that column is within RE_REFERENCE_MAX_UNCERTAINTY_MA (as
+# 1 sigma) and whose B3LYP- and B2PLYP-corrected C-S agree within 0.5 mA. The
+# paper's parenthesised values are 95% half-widths (its Eq. 11, Student t),
+# divided here by 1.96, an upper bound on 1 sigma at any number of degrees of
+# freedom. Each entry names its C-S bond(s) only, so it adds members to the
+# C-S class and to no other: its other parameters build the geometry and are
+# pinned by dev/tests/test_calibration_references.py.
+
+M_S32 = 31.9720711744
+_CS_T95 = 1.96
+_CS_SOURCE = ("r_e^SE, Penocchio, Mendolicchio, Tasinato & Barone, Can. J. Chem. 94, "
+              "1065 (2016), doi:10.1139/cjc-2016-0282, Table {t}, B2PLYP/VTZ-corrected "
+              "column ({values}). Calibration-only: contributes its C-S bond(s) only.")
+
+
+def _cs_unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def _cs_dist(x, i, j):
+    return float(np.linalg.norm(x[i] - x[j]))
+
+
+def _cs_angle(x, i, j, k):
+    a, b = x[i] - x[j], x[k] - x[j]
+    return float(np.degrees(np.arccos(np.clip(a @ b / np.linalg.norm(a) / np.linalg.norm(b), -1, 1))))
+
+
+def _cs_planar(start2d, bonds, angles):
+    """Planar structure (z = 0) meeting the bond lengths and angles exactly.
+
+    The system is square (two coordinates per atom against the bonds, the
+    angles and three frame conditions), solved from a rough start.
+    """
+    from scipy.optimize import least_squares
+
+    n = len(start2d)
+
+    def res(p):
+        x = np.zeros((n, 3))
+        x[:, :2] = p.reshape(n, 2)
+        r = [_cs_dist(x, i, j) - d for (i, j), d in bonds]
+        r += [np.radians(_cs_angle(x, i, j, k) - a) for (i, j, k), a in angles]
+        r += [x[0, 0], x[0, 1], x[1, 1]]       # atom 0 at the origin, atom 1 on +x
+        return np.array(r)
+
+    sol = least_squares(res, np.asarray(start2d, float).ravel(), xtol=1e-15, ftol=1e-15, gtol=1e-15)
+    worst = float(np.max(np.abs(res(sol.x))))
+    if worst > 1e-9:
+        raise RuntimeError(f"planar reference geometry not solved (worst residual {worst:.1e})")
+    x = np.zeros((n, 3))
+    x[:, :2] = sol.x.reshape(n, 2)
+    return x
+
+
+def _cs_ring5_start(radius=1.15):
+    t = np.radians(90 + 72 * np.arange(5))
+    return np.c_[radius * np.cos(t), radius * np.sin(t)]
+
+
+#: Thiirane, Table 1 (C2v): S, C1, C2, H1a, H1b, H2a, H2b.
+CS_THIIRANE_PARAMS = dict(r_SC=1.8111, r_CH=1.0798, a_CSC=48.25, a_SCH=114.98, a_HCH=115.66)
+
+
+def _thiirane_geometry(r_SC, r_CH, a_CSC, a_SCH, a_HCH):
+    """S on +z, the carbons on the x axis, each CH2 symmetric about the xz plane."""
+    h, hh = np.radians(a_CSC / 2), np.radians(a_HCH / 2)
+    s = np.array([0.0, 0.0, r_SC * np.cos(h)])
+    c1 = np.array([r_SC * np.sin(h), 0.0, 0.0])
+
+    def hydrogens(c, side):
+        # The H-C-H bisector w lies in the xz plane, pointing away from the
+        # other carbon; S-C-H fixes its angle to C->S: cos(hh) w.v = cos(SCH).
+        v = _cs_unit(s - c)
+        phi = np.arctan2(v[2], v[0])
+        d = np.arccos(np.cos(np.radians(a_SCH)) / np.cos(hh))
+        f = next(f for f in (phi + d, phi - d) if np.sign(np.cos(f)) == side)
+        w = np.array([np.cos(f), 0.0, np.sin(f)])
+        return [c + r_CH * (np.cos(hh) * w + y * np.sin(hh) * np.array([0.0, 1.0, 0.0]))
+                for y in (+1, -1)]
+
+    return np.array([s, c1, -c1, *hydrogens(c1, +1), *hydrogens(-c1, -1)])
+
+
+#: Thioketene, Table 2 (C2v, S=C=C linear): S, C1, C2, H, H.
+CS_THIOKETENE_PARAMS = dict(r_SC=1.5556, r_CC=1.3107, r_CH=1.0806, a_CCH=120.15)
+
+
+def _thioketene_geometry(r_SC, r_CC, r_CH, a_CCH):
+    s = np.zeros(3)
+    c1 = np.array([0.0, 0.0, r_SC])
+    c2 = np.array([0.0, 0.0, r_SC + r_CC])
+    t = np.radians(180.0 - a_CCH)
+    return np.array([s, c1, c2,
+                     c2 + r_CH * np.array([np.sin(t), 0.0, np.cos(t)]),
+                     c2 + r_CH * np.array([-np.sin(t), 0.0, np.cos(t)])])
+
+
+#: 1,3,4-Thiadiazole, Table 1 (C2v, planar): S1, C2, N3, N4, C5, H2, H5.
+CS_THIADIAZOLE_134_PARAMS = dict(r_SC=1.7161, r_CN=1.2987, r_CH=1.0782,
+                                 a_CSC=86.31, a_SCN=114.74, a_SCH=122.25)
+
+
+def _thiadiazole134_geometry(r_SC, r_CN, r_CH, a_CSC, a_SCN, a_SCH):
+    ring = _cs_ring5_start()
+    S, C2, N3, N4, C5, H2, H5 = range(7)
+    return _cs_planar(np.vstack([ring, 2.0 * ring[1], 2.0 * ring[4]]),
+                      [((S, C2), r_SC), ((S, C5), r_SC), ((C2, N3), r_CN), ((C5, N4), r_CN),
+                       ((C2, H2), r_CH), ((C5, H5), r_CH)],
+                      [((C2, S, C5), a_CSC), ((S, C2, N3), a_SCN), ((S, C5, N4), a_SCN),
+                       ((S, C2, H2), a_SCH), ((S, C5, H5), a_SCH)])
+
+
+#: 1,2,3-Thiadiazole, Table 1 (Cs, planar): S1, N2, N3, C4, C5, H4, H5.
+CS_THIADIAZOLE_123_PARAMS = dict(r_SN=1.6845, r_NN=1.2855, r_NC=1.3645, r_CS=1.6844,
+                                 r_C4H=1.0764, r_C5H=1.0753, a_CSN=93.05, a_NNC=113.90,
+                                 a_SNN=111.29, a_NCH=119.15, a_SCH=124.01)
+
+
+def _thiadiazole123_geometry(r_SN, r_NN, r_NC, r_CS, r_C4H, r_C5H, a_CSN, a_NNC, a_SNN, a_NCH, a_SCH):
+    ring = _cs_ring5_start()
+    S, N2, N3, C4, C5, H4, H5 = range(7)
+    return _cs_planar(np.vstack([ring, 2.0 * ring[3], 2.0 * ring[4]]),
+                      [((S, N2), r_SN), ((N2, N3), r_NN), ((N3, C4), r_NC), ((C5, S), r_CS),
+                       ((C4, H4), r_C4H), ((C5, H5), r_C5H)],
+                      [((C5, S, N2), a_CSN), ((N2, N3, C4), a_NNC), ((S, N2, N3), a_SNN),
+                       ((N3, C4, H4), a_NCH), ((S, C5, H5), a_SCH)])
+
+
+#: 1,2,4-Thiadiazole, Table 1 (Cs, planar): S1, N2, C3, N4, C5, H3, H5.
+CS_THIADIAZOLE_124_PARAMS = dict(r_S1N2=1.6449, r_N2C3=1.3146, r_N4C5=1.3088, r_C5S1=1.7031,
+                                 r_C3H=1.0784, r_C5H=1.0782, a_C5S1N2=92.74, a_S1N2C3=107.12,
+                                 a_N4C5S1=112.37, a_N2C3H=119.54, a_S1C5H=123.90)
+
+
+def _thiadiazole124_geometry(r_S1N2, r_N2C3, r_N4C5, r_C5S1, r_C3H, r_C5H,
+                             a_C5S1N2, a_S1N2C3, a_N4C5S1, a_N2C3H, a_S1C5H):
+    ring = _cs_ring5_start()
+    S, N2, C3, N4, C5, H3, H5 = range(7)
+    return _cs_planar(np.vstack([ring, 2.0 * ring[2], 2.0 * ring[4]]),
+                      [((S, N2), r_S1N2), ((N2, C3), r_N2C3), ((N4, C5), r_N4C5), ((C5, S), r_C5S1),
+                       ((C3, H3), r_C3H), ((C5, H5), r_C5H)],
+                      [((C5, S, N2), a_C5S1N2), ((S, N2, C3), a_S1N2C3), ((N4, C5, S), a_N4C5S1),
+                       ((N2, C3, H3), a_N2C3H), ((S, C5, H5), a_S1C5H)])
+
+
+#: Isothiocyanic acid, Table 2 (planar, trans-bent like isocyanic acid): N, H, C, S.
+CS_HNCS_PARAMS = dict(r_SC=1.5678, r_CN=1.2047, r_NH=1.0070, a_SCN=172.23, a_HNC=129.75)
+
+
+def _hncs_geometry(r_SC, r_CN, r_NH, a_SCN, a_HNC):
+    n = np.zeros(3)
+    c = np.array([r_CN, 0.0, 0.0])
+    t, b = np.radians(a_HNC), np.radians(180.0 - a_SCN)
+    return np.array([n, r_NH * np.array([np.cos(t), np.sin(t), 0.0]), c,
+                     c + r_SC * np.array([np.cos(b), -np.sin(b), 0.0])])
+
+
+def _cs_reference(key, name, formula, elems, masses, geometry, table, params, sigma95_ma, bonds):
+    values = ", ".join(f"{k} {v}" for k, v in params.items())
+    return ReferenceMolecule(
+        key=key, name=name, formula=formula, elems=elems, geometry=geometry,
+        masses=np.array(masses), species=[],
+        structure_source=_CS_SOURCE.format(t=table, values=values),
+        structure_type="r_e",
+        #: The paper's 95% half-width on C-S, as 1 sigma (upper bound).
+        geometry_re_uncertainty_ma=sigma95_ma / _CS_T95,
+        constants_source="none: calibration-only entry, nothing is fitted",
+        bonds=bonds, angles={},
+    )
+
+
+THIIRANE = _cs_reference(
+    "thiirane", "Thiirane", "C2H4S", ["S", "C", "C", "H", "H", "H", "H"],
+    [M_S32, M_C12, M_C12, M_H, M_H, M_H, M_H],
+    _thiirane_geometry(**CS_THIIRANE_PARAMS), 1, CS_THIIRANE_PARAMS, 0.1,
+    {"S-C": [(0, 1), (0, 2)]})
+THIOKETENE = _cs_reference(
+    "thioketene", "Thioketene", "H2CCS", ["S", "C", "C", "H", "H"],
+    [M_S32, M_C12, M_C12, M_H, M_H],
+    _thioketene_geometry(**CS_THIOKETENE_PARAMS), 2, CS_THIOKETENE_PARAMS, 0.4,
+    {"S-C": [(0, 1)]})
+THIADIAZOLE_134 = _cs_reference(
+    "thiadiazole_134", "1,3,4-Thiadiazole", "C2H2N2S", ["S", "C", "N", "N", "C", "H", "H"],
+    [M_S32, M_C12, M_N14, M_N14, M_C12, M_H, M_H],
+    _thiadiazole134_geometry(**CS_THIADIAZOLE_134_PARAMS), 1, CS_THIADIAZOLE_134_PARAMS, 0.2,
+    {"S-C": [(0, 1), (0, 4)]})
+THIADIAZOLE_123 = _cs_reference(
+    "thiadiazole_123", "1,2,3-Thiadiazole", "C2H2N2S", ["S", "N", "N", "C", "C", "H", "H"],
+    [M_S32, M_N14, M_N14, M_C12, M_C12, M_H, M_H],
+    _thiadiazole123_geometry(**CS_THIADIAZOLE_123_PARAMS), 1, CS_THIADIAZOLE_123_PARAMS, 0.4,
+    {"C-S": [(4, 0)]})
+THIADIAZOLE_124 = _cs_reference(
+    "thiadiazole_124", "1,2,4-Thiadiazole", "C2H2N2S", ["S", "N", "C", "N", "C", "H", "H"],
+    [M_S32, M_N14, M_C12, M_N14, M_C12, M_H, M_H],
+    _thiadiazole124_geometry(**CS_THIADIAZOLE_124_PARAMS), 1, CS_THIADIAZOLE_124_PARAMS, 0.6,
+    {"C-S": [(4, 0)]})
+ISOTHIOCYANIC_ACID = _cs_reference(
+    "isothiocyanic_acid", "Isothiocyanic acid", "HNCS", ["N", "H", "C", "S"],
+    [M_N14, M_H, M_C12, M_S32],
+    _hncs_geometry(**CS_HNCS_PARAMS), 2, CS_HNCS_PARAMS, 0.7,
+    {"C-S": [(2, 3)]})
+
+#: The C-S references, in the paper's table order.
+CALIBRATION_CS = [THIIRANE, THIOKETENE, THIADIAZOLE_134, THIADIAZOLE_123,
+                  THIADIAZOLE_124, ISOTHIOCYANIC_ACID]
+
 #: Calibration-only entries, in the order they were added.
-CALIBRATION_ONLY = [METHYL_CHLORIDE, HYDROGEN_CYANIDE, HYDROGEN_PEROXIDE]
+CALIBRATION_ONLY = [METHYL_CHLORIDE, HYDROGEN_CYANIDE, HYDROGEN_PEROXIDE, *CALIBRATION_CS]

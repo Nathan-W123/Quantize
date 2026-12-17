@@ -2071,3 +2071,10 @@
 - Alternatives considered: the review fixes changed the design (symmetric tilts, refusal of non-converged tilts, frame alignment); running offsets without held corrections (extra optimisation + Hessian per run) left as N76, an efficiency trade for the user.
 - Source: within D-273 (stated by user 2026-12-17; item and option my lean).
 - Revisit if: B3LYP benzene does not reproduce the prototype (2.97 -> 0.27), or N75's width measurement shows the tilt's curvature term moves widths materially.
+
+### D-275 · Q-233 (1): page item 21, the six C-S references in the offsets pool (2026-12-17)
+- Decision: build item 21 option A: Penocchio et al. 2016's six C-S molecules (thiirane, thioketene, 1,3,4-, 1,2,3-, 1,2,4-thiadiazole, isothiocyanic acid) join CALIBRATION_ONLY, each contributing its C-S bond(s) only; regenerate both level tables; tests; independent check; re-measure the three sulfur molecules through quantize run at both levels (others' targets unchanged by construction, checked). The benchmark's offsets configuration takes them too (its validation sulfur rows change; the nine have no C-S).
+- Why: my lean on page item 21 (T-116: B3LYP sulfur three 3.26 -> 2.68 mA, ten 2.02 -> 1.84; HF small gain); it removes the shipped offsets' known loss on sulfur rings at B3LYP.
+- Alternatives considered: 2 item 25 (per-start symmetry), 3 N75 (tilt curvature on widths); item 23 (order classes) has no lean.
+- Source: auto-picked, no answer in 15 min (Q-233, 07:15 UTC), under the user's standing 'whatever u lean on do it'.
+- Revisit if: the measurement through the built engine does not reproduce T-116 (sulfur three B3LYP gain), or thioformaldehyde's loss grows beyond T-116's (HF 0.71 -> 1.58, B3LYP 0.97 -> 1.79).
