@@ -63,6 +63,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-114 · validation set grown 6 -> 10 (thiazole, formic acid, aziridine, acrolein); offsets tested out of sample (page item 20) · 2026-12-02 · done
 - T-144 · page item 20 built: bond-class offsets (surface tilt) in quantize run, default at HF/6-31G and B3LYP/6-31G(d) · 2026-12-17 · done
 - T-145 · page item 21 built: six C-S calibration references in the offsets pool (C-S class at both levels) · 2026-12-17 · done
+- T-146 · page item 25 built: start 1's point group on every start once the probe shows start 1 leads to a minimum in it · 2026-12-17 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -415,5 +416,10 @@ the decisions record; tasks before T-01 live in git history only.
 - T-145 --decided--> D-275, D-276 · 2026-12-17
 - T-145 --touched--> C:references, C:bond-offsets, C:benchmark, C:readme · 2026-12-17 (dev/monofluoro_references.py CALIBRATION_CS; data/bond_offsets_by_level.json C-S rows; benchmark pool docstrings)
 - T-145 --taught--> L-50 · 2026-12-17
+- T-146 --decided--> D-277, D-278, D-279 · 2026-12-17
+- T-146 --touched--> C:multistart, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (multistart._shared_start_symmetry, run_generic summary, run_from_config, quantize._correction_level_table saddle record)
+- T-146 --taught--> L-51 · 2026-12-17
+- D-279 --governs--> C:multistart · 2026-12-17
+- L-51 --applies-to--> C:benchmark · 2026-12-17
 - D-276 --governs--> C:bond-offsets, C:references · 2026-12-17
 - L-50 --applies-to--> C:benchmark · 2026-12-17
