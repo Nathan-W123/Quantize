@@ -242,6 +242,43 @@ def _shared_bond_offset_tilt(elems, kwargs, setting, capture):
     return {**kwargs, "quantum_tilt": tilt}, info
 
 
+def symmetrize_starts(starts, elems, symmetry):
+    """Give every start the point group of the first (page item 25, D-277).
+
+    ``quantize run`` fits its first start from the given geometry (usually the
+    theory minimum) and the others from copies with every atom nudged by
+    N(0, 0.03 A) per coordinate. With ``symmetry="auto"`` each fit detects its
+    point group from its own start, at a 0.05 A tolerance, so a nudged start
+    often lost part or all of the molecule's symmetry (28 of 44 default runs,
+    T-141) and was fitted under fewer constraints. When the run then reported
+    such a start, the bonds were the same but the widths carried the directions
+    the lost symmetry no longer fixed (B3LYP maleic anhydride, median width
+    6.73 mA against 4.10 from its symmetric start).
+
+    Here the group is read once, from the first start, and every later start
+    is projected onto that group's symmetric subspace (the nearest symmetric
+    geometry, about its own centroid), so it keeps only the part of its nudge
+    the symmetry allows and its own detection finds the same group. The first
+    start is returned as given. ``symmetry`` is the run's setting: None (no
+    symmetry imposed) returns the starts unchanged, and so does a first start
+    in C1; a group label imposes that group, as each fit then does.
+
+    Returns ``(starts, info)``; ``info`` is None when nothing was imposed, and
+    otherwise names the group and the largest move any start took (A).
+    """
+    starts = [np.asarray(s, dtype=float) for s in starts]
+    if symmetry is None or len(starts) < 2:
+        return starts, None
+    from backend.symmetry import PointGroupSymmetry, create_symmetry
+    sym = symmetry if isinstance(symmetry, PointGroupSymmetry) else create_symmetry(
+        str(symmetry), list(elems), starts[0])
+    if sym.point_group == "C1":
+        return starts, None
+    out = [starts[0]] + [sym.symmetrize(s) for s in starts[1:]]
+    moved = max(float(np.max(np.linalg.norm(o - s, axis=1))) for o, s in zip(out[1:], starts[1:]))
+    return out, {"point_group": sym.point_group, "max_move_ang": moved}
+
+
 def _shared_dihedral_choice(starts, elems, isotopologues, kwargs):
     """Resolve ic_use_dihedrals="auto" once for every start: dihedrals for all
     of them when any one start's bonds and angles miss a direction dihedrals

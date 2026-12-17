@@ -290,3 +290,12 @@ once by a container swap).
 - Scope: project
 - Status: provisional
 - Outcomes:
+
+### L-51 · Copy a measurement worktree's caches back before removing it
+- Observation: T-145's cleanup ran `git worktree remove` on t144/frozen and t145/frozen; it removes gitignored files without asking, so the theory minima those worktrees had computed (HF pyrimidine, thiophene, thiazole, pyridine; every B3LYP validation molecule) were lost, and T-146 had to recompute them.
+- Evidence: 2026-12-17 · main's output/theory_geometries_*.json had 27 / 21 keys; the worktrees' had the validation molecules too.
+- Adjustment: point a measurement worktree's cache directory (output/) at the main tree's (symlink) when creating it, or merge its caches back into main before `git worktree remove`.
+- Scope: project
+- Status: provisional
+- Outcomes:
+

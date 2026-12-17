@@ -1,7 +1,14 @@
 # Current task
-Task: T-145
-Status: done
-Request: (Q-233 auto-pick, D-275) page item 21: six C-S references in the offsets pool
+Task: T-146
+Status: building
+Request: (Q-234 auto-pick, D-277) page item 25 option A: every quantize run start in the theory minimum's point group
+## Task T-146 (D-277) · building
+- Brief: backend/multistart.symmetrize_starts(starts, elems, symmetry): detect the group once from starts[0] (create_symmetry), project starts[1:] onto it (sym.symmetrize); None or C1 -> unchanged; called in run_generic where the jittered starts are built (quantize run and run_from_config both take those starts). Print the imposed group per run.
+- Success: (1) every symmetrised start detects starts[0]'s group (tests over all reference molecules, several seeds); start 1 bit-identical; symmetry null unchanged; (2) held-out bond errors unchanged within ~0.01 mA where the reported start was symmetric; (3) no median width wider; previously asymmetric reports narrower; (4) same quantum calls; (5) full suite green; (6) independent check.
+- Graph: N1 build helper + tests -> N2 precompute HF theory minima (rings lost with the worktrees) -> N3 measure HF thirteen + affected B3LYP rows (<= 4 at once, L-50) -> N4 verify (independent) -> N5 README/page/records.
+- N0 explore done (t146/startsym.py, no quantum work): today's default starts lose the theory minimum's group at HF for ketene (start 2 Cs), aziridine (2, 3 C1), acrolein (2 C1), maleic anhydride (2, 3 C1), benzene (2 C1, 3 Cs); at B3LYP ketene (2 Cs). Symmetrised, every start detects the full group. In the T-144/T-145 HF rows the reported start was a symmetric one each time (best_idx), so little visible change is expected there.
+- Observation: removing t144/t145 worktrees with git worktree remove deleted their gitignored theory-minimum caches (HF rings; B3LYP validation keys); they must be recomputed. Copy a worktree's caches back before removing it (L-51).
+
 ## Task T-145 (D-275) · done 2026-12-17 (D-276)
 - Brief: move patches/t116_csref.py's six Penocchio 2016 C-S molecules into dev/monofluoro_references.py (CALIBRATION_ONLY), C-S bonds only; thiirane's H placement in closed form; tests pin every tabulated parameter and that only the C-S class changes; regenerate both tables (theory minima for six small molecules per level; HNCS dropped at HF by the conformer guard); measure thiophene, thiazole, thioformaldehyde through quantize run at both levels (off rows from T-144 stand); independent check.
 - Success: (1) every tabulated r_e^SE parameter reproduced to 1e-9; (2) only C-S changes in both tables; other molecules' targets bit-identical; (3) sulfur three B3LYP mean falls (T-116: 3.26 -> 2.68), HF not worse in mean; no fit over two widths; (4) full suite green; (5) independent check.
@@ -539,7 +546,6 @@ Request: (user, 2026-12-17) "keep going with the goatedbackendloop and implement
 - Nine published molecules, HF/6-31G (t79/me_sym.py, three ME variants at every ME call of main(); out/me_hf_6-31g_benchmark_all.final.json): chlorofluoromethane ME C-H pair 964 mA apart, averaged score base 31.38 / offsets 4.26 mA; symmetry imposed 26.00 / 6.03 (the README's 'ME beats the hybrid on chlorofluoromethane, 4.26 against 5.43' rests on the broken structure). Fluoroethane spread 63-67 mA: base 12.66 -> 11.28, offsets 8.24 -> 9.07. Acetyl fluoride spread 8-17 mA, scores within 0.02. Water, ozone, vinyl fluoride, formyl fluoride, fluoroacetylene, HNCO unchanged. Soft (per-pair, D-160 recipe) equals sym except fluoroethane base (12.00, spread 7 mA).
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
-- Q-234 (asked 17:15 UTC, deadline 17:31, wake-up trig_011RqZWCPPeWB45H1PQpgbhM): what's next? 1 page item 25, per-start symmetry (Recommended; lean A); 2 N75, does the tilt's curvature term move widths; 3 page item 23, bond-order classes (no lean); 4 done for now.
 ## Handoff (2026-12-04 18:00 UTC; superseded 2026-12-17: the user asked for the highest-impact engine change, T-144)
 - Was waiting on the user. Decision page v63 (https://claude.ai/artifact/144eMMauzGEeS3WLmW51Db) holds every open choice: 8, 19, 20 (offsets in quantize run, lean B default), 21 (C-S refs, lean add), 22 (benchmark-only symmetric x_c, lean A), 23 (C-C by bond order, no lean), 24 (polish, lean B), 25 (per-start symmetry, lean A); plus N56. Today's ungated tasks T-134..T-143 are recorded (D-254..D-272). Scratch harness for quantize run measurements: t140/h_P (modes base, basepol, sym1, symall).
 - Gate (open): page item 25 (impose the unjittered start's point group on every quantize run start: A (my lean) / B leave); never auto-picked.

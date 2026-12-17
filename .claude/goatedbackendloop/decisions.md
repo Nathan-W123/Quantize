@@ -2086,3 +2086,11 @@
 - Alternatives considered: none at build time (option A of page item 21). The price is thioformaldehyde at both levels (HF +0.87, B3LYP +0.83 mA), from one class holding single and double C-S; item 23's order rule would split it.
 - Source: within D-275 (auto-picked, Q-233, under the user's standing 'whatever u lean on do it').
 - Revisit if: item 23 is decided (C-S would split by order); or HF thiophene's gain over the prototype (9.95 vs 11.49, prototype code lost) matters to a decision -- it is untraced.
+
+### D-277 · Q-234 (1): page item 25 option A, every start in the theory minimum's point group (2026-12-17)
+- Decision: build item 25 option A: quantize run (run_generic's starts, so config runs too) detects the point group once from the unjittered start and projects each jittered start onto it before its fit; symmetry null unchanged; start 1 untouched. Tests on every reference molecule over several seeds; measure HF thirteen held out (after arm; before = T-144/T-145 outputs) and the B3LYP rows whose starts lose symmetry; independent check; README, page item 25, records.
+- Why: my lean A on page item 25 (D-269, D-272): widths that do not depend on which start wins (CH2ClF HF 16.93 -> 13.89 mA in the prototype), bonds unchanged, the same quantum calls.
+- Alternatives considered: 2 N75 (tilt curvature on widths), 3 item 23 (no lean).
+- Source: auto-picked, no answer in 15 min (Q-234, 17:31 UTC), under the user's standing 'whatever u lean on do it'.
+- Revisit if: any held-out bond error moves by more than convergence noise (0.01 mA) without a width explanation, or a symmetrised start detects a different group than start 1.
+
