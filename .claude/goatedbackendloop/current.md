@@ -1,7 +1,13 @@
 # Current task
-Task: T-146
-Status: done
-Request: (Q-234 auto-pick, D-277) page item 25 option A: every quantize run start in the theory minimum's point group
+Task: T-147
+Status: building
+Request: (Q-236 auto-pick, D-280) N75: measure whether the bond-offset tilt's curvature moves the reported widths
+## Task T-147 (D-280: N75, does the bond-offset tilt's curvature move the reported widths; measure only) · building
+- Brief: the tilt E' = E - sum tau_b r_b adds -sum tau_b d2r_b/dx2 (transverse curvature (I - u u^T)/r per bond) to every Hessian the fit reads, so the posterior's quantum block (alpha_q spd(H), alpha_q itself calibrated from H) carries it. Harness t147/qwidth.py reruns quantize run's default (bond_offsets auto) per molecule and, at every internal_coordinate_posterior call, recomputes the posterior with the tilt's Hessian (and gradient) term removed at the Hessian's own coordinates: the real surface's curvature at the same answer, no quantum calls (asserted). Reports per-coordinate width ratios (untilted / tilted), median bond width and max|z| both ways, and the rigid-projected Hessian eigenvalues both ways.
+- Success: (1) the reported (tilted) widths reproduce T-146's after rows; (2) the untilted posterior makes no quantum call; (3) per molecule and per coordinate kind, the width ratio distribution; a change over ~5% in any reported width on a held-out molecule counts as mattering (then propose a curvature-preserving tilt); (4) independent check of the harness.
+- Graph: N1 harness + trial (done) -> N2 runs (13 HF + B3LYP formaldehyde, thioformaldehyde, ketene; 4 lanes, t147/frozen at 1ec3a80) -> N3 verify (independent) -> N4 records / proposal or close N75.
+- N1 done: HF formaldehyde: tilted widths reproduce T-146 (median 2.39785 mA); untilted bond widths x1.0003-1.0004, angles x0.9999; lowest rigid-projected eigenvalue 0.1578 (tilted) vs 0.1627 Ha/bohr^2 (real): the tilt softens it 3% and the widths barely move.
+
 ## Task T-146 (D-277) · done 2026-12-17 (D-279)
 - Brief: backend/multistart.symmetrize_starts(starts, elems, symmetry): detect the group once from starts[0] (create_symmetry), project starts[1:] onto it (sym.symmetrize); None or C1 -> unchanged; called in run_generic where the jittered starts are built (quantize run and run_from_config both take those starts). Print the imposed group per run.
 - Success: (1) every symmetrised start detects starts[0]'s group (tests over all reference molecules, several seeds); start 1 bit-identical; symmetry null unchanged; (2) held-out bond errors unchanged within ~0.01 mA where the reported start was symmetric; (3) no median width wider; previously asymmetric reports narrower; (4) same quantum calls; (5) full suite green; (6) independent check.
@@ -563,7 +569,6 @@ Request: (user, 2026-12-17) "keep going with the goatedbackendloop and implement
 - Nine published molecules, HF/6-31G (t79/me_sym.py, three ME variants at every ME call of main(); out/me_hf_6-31g_benchmark_all.final.json): chlorofluoromethane ME C-H pair 964 mA apart, averaged score base 31.38 / offsets 4.26 mA; symmetry imposed 26.00 / 6.03 (the README's 'ME beats the hybrid on chlorofluoromethane, 4.26 against 5.43' rests on the broken structure). Fluoroethane spread 63-67 mA: base 12.66 -> 11.28, offsets 8.24 -> 9.07. Acetyl fluoride spread 8-17 mA, scores within 0.02. Water, ozone, vinyl fluoride, formyl fluoride, fluoroacetylene, HNCO unchanged. Soft (per-pair, D-160 recipe) equals sym except fluoroethane base (12.00, spread 7 mA).
 - The container restarted at 05:14 UTC and stopped the B3LYP validation run (cache kept, 155 B3LYP Hessians) and the B3LYP ME study; both relaunched on the D-161 commit with the HF validation run (its 0f28ca9 rows archived in t75/n11/pre_d161).
 ## Pending question
-- Q-236 (asked 19:59 UTC, deadline 20:15 UTC, wake-up trig_01E9cbpHGGcaqDskrkDq5bXb): what's next after T-146? 1 (Recommended) N75: does the bond-offset tilt's curvature term (-tau K) move the reported widths under today's default; measure-only first on the thirteen held out, then a proposal. 2 consolidate the loop records (current.md ~190 KB, decisions.md ~280 KB, far past the thresholds). 3 N77: when start 1 is a saddle, seed the later starts from the probe's minimum so a fit actually reaches it. Or Done for now.
 
 ## Handoff (2026-12-04 18:00 UTC; superseded 2026-12-17: the user asked for the highest-impact engine change, T-144)
 - Was waiting on the user. Decision page v63 (https://claude.ai/artifact/144eMMauzGEeS3WLmW51Db) holds every open choice: 8, 19, 20 (offsets in quantize run, lean B default), 21 (C-S refs, lean add), 22 (benchmark-only symmetric x_c, lean A), 23 (C-C by bond order, no lean), 24 (polish, lean B), 25 (per-start symmetry, lean A); plus N56. Today's ungated tasks T-134..T-143 are recorded (D-254..D-272). Scratch harness for quantize run measurements: t140/h_P (modes base, basepol, sym1, symall).

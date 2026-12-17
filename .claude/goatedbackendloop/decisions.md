@@ -2108,3 +2108,10 @@
 - Alternatives considered: keep the build_run_inputs projection (loses the escape); impose without a probe (no confirmation that start 1 is a minimum); a Hessian at start 1 to confirm when no probe ran (one extra quantum call per run: an efficiency trade, not taken).
 - Source: assumption, unconfirmed (my design from the reviewers' confirmed defects, under D-277).
 - Revisit if: default configs gain Hessian-built corrections (the projection then covers them), or N77 (seeding later starts from the probe's minimum) is built.
+
+### D-280 · Q-236 (1): N75, measure whether the bond-offset tilt's curvature moves the reported widths (2026-12-17)
+- Decision: T-147 measures, on the held-out molecules through quantize run's own posterior, how much the tilt's curvature term (-sum_b tau_b d2r_b/dx2) moves the reported widths, against the same posterior with the real surface's curvature at the same answer. Measure only; a curvature-preserving tilt is proposed only if it matters.
+- Why: item 20's offsets are now the default at both calibrated levels; the tilt is meant to move the prior's centre, not its curvature, so any width change from it is an artefact in every default run's uncertainty (HF ammonia's umbrella 0.042 -> 0.003 Ha/bohr^2).
+- Alternatives considered: 2 consolidate the records; 3 N77 (seed later starts from the probe's minimum at a saddle).
+- Source: auto-picked, no answer in 15 min (Q-236, 20:15 UTC).
+- Revisit if: the user picks another option.
