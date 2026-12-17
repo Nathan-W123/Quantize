@@ -8,6 +8,11 @@ often lost part of the molecule's symmetry and was fitted under fewer
 constraints (28 of 44 default runs, T-141; HF benzene's nudged starts came out
 C1 and Cs). backend.multistart.symmetrize_starts reads the group once, from
 the first start, and projects every later start onto it.
+
+A run does that only once the held corrections' probe has found that the first
+start reaches a minimum (_shared_start_symmetry). A first start on a symmetric
+saddle (planar NH3) would otherwise hold every start to the saddle's group,
+where a nudged start that lost it is the run's way off.
 """
 from __future__ import annotations
 
@@ -27,7 +32,8 @@ sys.path.insert(0, str(_ROOT))
 
 import dev.analytic_water_backend  # noqa: F401,E402  (registers analytic_water)
 import dev.monofluoro_references as REF  # noqa: E402
-from backend.multistart import symmetrize_starts  # noqa: E402
+from backend.multistart import _shared_start_symmetry, symmetrize_starts  # noqa: E402
+from backend.quantize import MolecularOptimizer  # noqa: E402
 from backend.symmetry import detect_symmetry  # noqa: E402
 from dev.validation_references import VALIDATION_SET  # noqa: E402
 
@@ -130,37 +136,148 @@ def test_a_stated_group_is_imposed_on_every_start():
     assert [detect_symmetry(elems, s)[0] for s in out] == ["C2v"] * 3
 
 
+def _run_helper(starts, elems, capture, **kw):
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        got = _shared_start_symmetry(starts, elems, {"symmetry": "auto", **kw}, capture)
+    return (*got, out.getvalue())
+
+
+def _formaldehyde_starts():
+    mol = _MOLS["formaldehyde"]
+    x = _geometry(mol)
+    starts = _default_starts(x, 17)
+    elems = list(mol.elems)
+    assert {detect_symmetry(elems, s)[0] for s in starts[1:]} != {"C2v"}, "premise"
+    return starts, elems
+
+
+def test_the_starts_take_the_group_when_start_1_reached_the_minimum():
+    starts, elems = _formaldehyde_starts()
+    out, info, printed = _run_helper(starts, elems, {"from_start": 1})
+    assert info["applied"] and info["point_group"] == "C2v"
+    assert np.array_equal(out[0], starts[0])
+    assert [detect_symmetry(elems, s)[0] for s in out] == ["C2v"] * 3
+    assert "every start in C2v" in printed
+
+
+def test_a_first_start_on_a_saddle_keeps_the_nudged_starts():
+    """The probe reached a minimum only from start 2: start 1's group may be
+    a saddle's, and the nudged starts are how the run leaves it."""
+    starts, elems = _formaldehyde_starts()
+    out, info, printed = _run_helper(starts, elems, {"from_start": 2})
+    assert info["applied"] is False and "start 1 reached no minimum" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+    assert "keep their own point groups" in printed
+
+
+def test_with_no_probe_the_nudged_starts_are_kept():
+    """Corrections not built from Hessians: nothing says start 1 is a minimum."""
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, {})
+    assert info["applied"] is False and "no start was confirmed a minimum" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+def test_a_table_built_by_the_caller_leaves_the_starts_to_the_caller():
+    """quantize uncertainty builds the table, and the starts, before it calls
+    run_multistart; run_multistart then takes the starts as given."""
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, {}, held_correction_table=object())
+    assert info is None
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+@pytest.mark.parametrize("setting", [None, "object"])
+def test_no_symmetry_or_a_symmetry_object_leaves_the_starts_alone(setting):
+    starts, elems = _formaldehyde_starts()
+    if setting == "object":
+        from backend.symmetry import create_symmetry
+        setting = create_symmetry("auto", elems, starts[0])
+    out, info, _ = _run_helper(starts, elems, {"from_start": 1}, symmetry=setting)
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+    assert info is None if setting is None else info["applied"] is False
+
+
 def _water_cfg(**over):
     cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text()))
     cfg.update(over)
     return cfg
 
 
-def _translate(cfg):
-    from runner.run_generic import translate_config
+def _run(cfg, tmp_path, monkeypatch):
+    """quantize run on the analytic water surface, in process, recording the
+    coordinates every start was fitted from."""
+    import backend.multistart as ms
+    import runner.run_generic as rg
+    from runner.usability import prepare_run_directory, validate_config
+    real_ms, real_one = rg.run_multistart, ms._run_one_start
+    fitted = []
+
+    def one(payload):
+        fitted.append(np.asarray(payload["coords"], dtype=float).copy())
+        return real_one(payload)
+    monkeypatch.setattr(ms, "_run_one_start", one)
+    monkeypatch.setattr(rg, "run_multistart", lambda *a, **k: real_ms(*a, **{**k, "max_workers": 1}))
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+    validate_config(cfg)
+    prepare_run_directory(cfg, CONFIG)
     with contextlib.redirect_stdout(io.StringIO()) as out:
-        inputs = translate_config(cfg)
-    return inputs, out.getvalue()
+        summary = rg.main(cfg, refresh_hessian=True)
+    return summary, fitted, out.getvalue()
+
+
+def _nudged(cfg):
+    x = np.asarray(cfg["geometry"]["coords_angstrom"], dtype=float)
+    return _default_starts(x, int(cfg.get("rng_seed", 42)))
 
 
 @pytest.mark.parametrize("setting", ["auto", "C2v"])
-def test_the_run_gives_every_start_the_point_group_and_says_so(setting):
-    inputs, printed = _translate(_water_cfg(symmetry=setting))
-    elems = inputs["elems"]
-    starts = inputs["starts"]
-    assert len(starts) == 3
-    assert [detect_symmetry(elems, s)[0] for s in starts] == ["C2v"] * 3
-    assert inputs["start_symmetry"]["point_group"] == "C2v"
+def test_the_run_fits_every_start_in_the_group_and_says_so(setting, tmp_path, monkeypatch):
+    cfg = _water_cfg(symmetry=setting)
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch)
+    elems = list(cfg["elements"])
+    assert len(fitted) == 3
+    assert [detect_symmetry(elems, s)[0] for s in fitted] == ["C2v"] * 3
+    assert summary["start_symmetry"]["applied"] and summary["start_symmetry"]["point_group"] == "C2v"
     assert "every start in C2v" in printed
 
 
-def test_the_run_without_symmetry_keeps_the_nudged_starts():
+def test_the_run_keeps_the_nudged_starts_when_start_1_is_a_saddle(tmp_path, monkeypatch):
+    """The probe stops on a saddle from start 1 (as planar NH3 does at
+    HF/STO-3G) and reaches the minimum from start 2: the starts are fitted as
+    nudged, so a start that lost start 1's group can leave it."""
+    real = MolecularOptimizer._stationary_point_is_saddle
+    seen = []
+
+    def first_is_saddle(self, geom, hess):
+        seen.append(1)
+        return True if len(seen) == 1 else real(self, geom, hess)
+    monkeypatch.setattr(MolecularOptimizer, "_stationary_point_is_saddle", first_is_saddle)
+    cfg = _water_cfg()
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch)
+    assert "trying start 2" in printed
+    info = summary["start_symmetry"]
+    assert info["applied"] is False and "start 1 reached no minimum (start 2 did)" in info["reason"]
+    assert len(fitted) == 3
+    assert all(np.array_equal(a, b) for a, b in zip(fitted, _nudged(cfg)))
+
+
+def test_the_run_without_symmetry_keeps_the_nudged_starts(tmp_path, monkeypatch):
     """symmetry: null means no group is imposed, so the starts are the nudged
     copies exactly as before."""
     cfg = _water_cfg(symmetry=None)
-    inputs, printed = _translate(cfg)
-    starts = inputs["starts"]
-    assert inputs["start_symmetry"] is None
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch)
+    assert summary["start_symmetry"] is None
     assert "every start in" not in printed
-    expected = _default_starts(np.asarray(starts[0], dtype=float), int(cfg["rng_seed"]))
-    assert all(np.array_equal(a, b) for a, b in zip(starts, expected))
+    assert all(np.array_equal(a, b) for a, b in zip(fitted, _nudged(cfg)))
+
+
+def test_quantize_run_builds_the_nudged_starts_unchanged():
+    """The starts leave build_run_inputs as nudged; the group is imposed in
+    run_multistart, after the probe."""
+    from runner.run_generic import translate_config
+    cfg = _water_cfg(symmetry="auto")
+    with contextlib.redirect_stdout(io.StringIO()):
+        inputs = translate_config(cfg)
+    assert "start_symmetry" not in inputs
+    assert all(np.array_equal(a, b) for a, b in zip(inputs["starts"], _nudged(cfg)))

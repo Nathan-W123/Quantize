@@ -27,7 +27,7 @@ _ROOT = ensure_repo_paths(Path(__file__).resolve().parent.parent)
 from backend.conformers.conformer_generation import build_conformer_ensemble
 from backend.conformers.geometryguess import guess_geometry_molecular_input
 from backend.multistart import (near_tie_note, near_tied_starts, run_multistart, select_best_result,
-                                symmetrize_starts, underconstrained_success_score)
+                                underconstrained_success_score)
 from backend.spectral.spectral import SpectralEngine
 from backend.spectral.spectral_model import normalize_spectral_model
 from backend.torsion.torsion_hamiltonian import (
@@ -2173,10 +2173,6 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         jitter = rng.normal(0.0, 0.03, size=(n_atoms, 3))
         jitter[0] = 0.0  # keep first (usually heavy) atom anchored
         starts.append(coords + jitter)
-    # Every start in the first start's point group (page item 25, D-277): a
-    # nudged start detected its own group and often lost part of it, and was
-    # then fitted under fewer constraints, with wider widths when it won.
-    starts, start_symmetry = symmetrize_starts(starts, elems, symmetry_spec)
     conformer_workflow = build_conformer_ensemble(
         coords,
         elems,
@@ -2371,10 +2367,6 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
             print(f"[{name}] curvature    : Gauss-Newton only (exact_curvature_where_flagged off)")
         print(f"[{name}] preset       : {preset_name}")
         print(f"[{name}] n_starts     : {preset['n_starts']}  max_workers: {preset['max_workers']}")
-        if start_symmetry is not None:
-            print(f"[{name}] starts       : every start in {start_symmetry['point_group']}, the first "
-                  f"start's point group (nudged starts projected onto it, largest move "
-                  f"{start_symmetry['max_move_ang']:.3f} A)")
         if conformer_workflow["summary"]["requested_enabled"]:
             print(
                 f"[{name}] conformers   : {conformer_workflow['summary']['n_conformers']} "
@@ -2434,7 +2426,6 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         "symmetry_spec": symmetry_spec,
         "coordinate_mode": coordinate_mode,
         "starts": starts,
-        "start_symmetry": start_symmetry,
         "conformer_workflow": conformer_workflow,
         "use_conformer_mixture": use_conformer_mixture,
         "optimizer_kwargs": optimizer_kwargs,
@@ -2733,9 +2724,10 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         },
         # Bond-class offsets (page item 20, D-273): what was applied, or why not.
         "bond_offsets": _offsets_summary(best.get("bond_offsets")),
-        # The point group every start was fitted under (page item 25, D-277);
-        # None when no symmetry was imposed or the first start has none.
-        "start_symmetry": _inputs.get("start_symmetry"),
+        # Whether every start was fitted in the first start's point group
+        # (page item 25, D-277), and why not when it was not; None when no
+        # symmetry was imposed.
+        "start_symmetry": best.get("start_symmetry"),
         "conformer_mixture": {
             "enabled": bool(optimizer_kwargs.get("use_conformer_mixture", False)),
             "weight_mode": optimizer_kwargs.get("conformer_weight_mode", "fixed"),

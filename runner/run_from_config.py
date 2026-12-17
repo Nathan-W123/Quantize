@@ -108,13 +108,18 @@ def build_optimizer_from_config(
         _shared_bond_offset_tilt,
         _shared_dihedral_choice,
         _shared_held_corrections,
+        _shared_start_symmetry,
     )
-    kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)
     # One held correction table for the seeding starts and the optimizer
     # returned (D-182), as quantize run shares it across its starts; built
     # here so the returned optimizer does not optimise and build it again.
     _held = {}
     kwargs = _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=_held)
+    # Every start in the first start's point group when it is a minimum, as
+    # quantize run does (page item 25, D-277); the coordinate set is then
+    # decided over the starts actually fitted.
+    starts, _start_symmetry = _shared_start_symmetry(starts, elems, kwargs, _held)
+    kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)
     # The same bond-class offset tilt quantize run fits on (page item 20,
     # D-273), so the widths this reports describe the same surface.
     kwargs, _offsets_info = _shared_bond_offset_tilt(elems, kwargs, inputs.get("bond_offsets", "off"), _held)

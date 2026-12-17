@@ -185,6 +185,9 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
                 capture["corr_at_fit_level"] = bool(getattr(probe, "_corr_at_fit_level", False))
                 capture["min_coords"] = np.asarray(probe._corr_table[0], dtype=float)
                 capture["min_hessian_bohr"] = getattr(probe, "_corr_min_hessian_bohr", None)
+                # Which start reached it: _shared_start_symmetry takes the
+                # run's point group from the first start only when it did.
+                capture["from_start"] = k + 1
             return {**kwargs, "held_correction_table": probe._corr_table}
         if k + 1 < len(starts):
             print(f"[multistart] no minimum reached from start {k + 1} for the held "
@@ -265,18 +268,62 @@ def symmetrize_starts(starts, elems, symmetry):
 
     Returns ``(starts, info)``; ``info`` is None when nothing was imposed, and
     otherwise names the group and the largest move any start took (A).
+
+    A run calls this through _shared_start_symmetry, which first makes sure
+    the first start is a minimum: from a symmetric saddle every start would be
+    held to the saddle's group.
     """
     starts = [np.asarray(s, dtype=float) for s in starts]
-    if symmetry is None or len(starts) < 2:
+    if symmetry is None or not isinstance(symmetry, str) or len(starts) < 2:
         return starts, None
-    from backend.symmetry import PointGroupSymmetry, create_symmetry
-    sym = symmetry if isinstance(symmetry, PointGroupSymmetry) else create_symmetry(
-        str(symmetry), list(elems), starts[0])
+    from backend.symmetry import create_symmetry
+    sym = create_symmetry(symmetry, list(elems), starts[0])
     if sym.point_group == "C1":
         return starts, None
     out = [starts[0]] + [sym.symmetrize(s) for s in starts[1:]]
     moved = max(float(np.max(np.linalg.norm(o - s, axis=1))) for o, s in zip(out[1:], starts[1:]))
     return out, {"point_group": sym.point_group, "max_move_ang": moved}
+
+
+def _shared_start_symmetry(starts, elems, kwargs, capture):
+    """The starts a run fits: every start in the first start's point group
+    (symmetrize_starts) when the first start is known to be a minimum, and the
+    nudged starts as they are otherwise (page item 25, D-277).
+
+    ``capture`` is what _shared_held_corrections recorded. Its probe tries the
+    starts in order until one reaches a minimum, so it says whether the first
+    start is one. When the first start reached none (a symmetric saddle:
+    linear water, planar NH3), a nudged start that lost the saddle's symmetry
+    is the run's way off it, so the starts are left alone. When no probe ran
+    (corrections not built from Hessians) nothing says where the minimum is,
+    and the starts are also left alone. Returns ``(starts, info)``; ``info``
+    says what was done, or why not, for the run summary, and is None when the
+    held table came from the caller (it decided) or nothing is imposed.
+    """
+    starts = [np.asarray(s, dtype=float) for s in starts]
+    setting = kwargs.get("symmetry", "auto")
+    if len(starts) < 2 or setting is None:
+        return starts, None
+    if not isinstance(setting, str):
+        return starts, {"applied": False, "reason": "a symmetry object was passed; the starts are as given"}
+    if not capture:
+        if kwargs.get("held_correction_table") is not None:
+            return starts, None
+        return starts, {"applied": False, "reason": (
+            "no start was confirmed a minimum before the fits (no held corrections "
+            "at the theory minimum), so the nudged starts keep their own point groups")}
+    if capture.get("from_start") != 1:
+        print(f"[multistart] the nudged starts keep their own point groups: start 1 reached "
+              f"no minimum for the held corrections (start {capture.get('from_start')} did).")
+        return starts, {"applied": False, "reason": (
+            f"start 1 reached no minimum (start {capture.get('from_start')} did), so the "
+            "nudged starts keep their own point groups")}
+    out, info = symmetrize_starts(starts, elems, setting)
+    if info is None:
+        return out, {"applied": False, "reason": "the first start has no point group (C1)"}
+    print(f"[multistart] every start in {info['point_group']}, the first start's point group "
+          f"(nudged starts projected onto it, largest move {info['max_move_ang']:.3f} A).")
+    return out, {"applied": True, **info}
 
 
 def _shared_dihedral_choice(starts, elems, isotopologues, kwargs):
@@ -358,9 +405,13 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
         max_workers = 1
 
     start_kwargs = {**optimizer_kwargs, "job_name": job_name}
-    start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
     _held = {}
+    # The held corrections' probe goes first and from the starts as given: when
+    # the first start is a saddle, a nudged start is its way to the minimum.
     start_kwargs = _shared_held_corrections(starts, elems, isotopologues, start_kwargs, capture=_held)
+    starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held)
+    # The coordinate set is decided over the starts actually fitted.
+    start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
     start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held)
     payloads = [
         {
@@ -375,7 +426,7 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     ]
     if max_workers <= 1:
         results = [_run_one_start(p) for p in payloads]
-        _attach_offsets(results, offsets_info)
+        _attach_offsets(results, offsets_info, start_symmetry)
         return results
 
     if not spectral_only:
@@ -390,15 +441,17 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
         for fut in as_completed(fut_map):
             results.append(fut.result())
     results.sort(key=lambda r: r["idx"])
-    _attach_offsets(results, offsets_info)
+    _attach_offsets(results, offsets_info, start_symmetry)
     return results
 
 
-def _attach_offsets(results, offsets_info):
-    """Every start's result carries the run's bond-offset setup (one tilt for all starts)."""
+def _attach_offsets(results, offsets_info, start_symmetry=None):
+    """Every start's result carries the run's bond-offset setup (one tilt for
+    all starts) and what was done about the starts' point group."""
     for r in results:
         if isinstance(r, dict):
             r["bond_offsets"] = offsets_info
+            r["start_symmetry"] = start_symmetry
 
 
 def multistart_seed_metrics(result):
