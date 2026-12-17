@@ -356,3 +356,71 @@ def test_a_tilt_that_does_not_converge_is_not_applied(monkeypatch):
         tilt, info = T.setup_tilt(be, ELEMS, x0, H0, "testm", "testb", "auto", table=table)
     assert tilt is None and not info["applied"]
     assert "did not converge" in info["reason"] and "WARNING" in buf.getvalue()
+
+
+def test_targets_are_orbit_means_whatever_the_detected_frame():
+    """The detected symmetry frame can be ~1.5 deg off a minimum converged to
+    1e-6 A; projecting the misaligned molecule shortened its bonds by up to
+    0.3 mA, and the targets with them (verifier, T-144). The minimum is now
+    rotated into the frame first: symmetrised bonds equal their orbit's mean."""
+    from scipy.spatial.transform import Rotation
+    from backend.symmetry import create_symmetry
+
+    elems = ["C", "O", "H", "H"]
+    x = np.array([[0, 0, -0.528], [0, 0, 0.682], [0, 0.9367, -1.1117], [0, -0.9367, -1.1117]], float)
+    pairs = [(0, 1), (0, 2), (0, 3)]
+    orbits = [[0], [1, 2]]
+
+    def bonds(y):
+        return np.array([np.linalg.norm(y[j] - y[i]) for i, j in pairs])
+
+    rng = np.random.default_rng(1)
+    worst_plain = worst = 0.0
+    for _ in range(60):
+        R = Rotation.random(random_state=int(rng.integers(1 << 31))).as_matrix()
+        xr = x @ R.T + rng.normal(0.0, 1e-6, x.shape)
+        s = create_symmetry("auto", elems, xr)
+        b0 = bonds(xr)
+        mean = np.array([b0[o].mean() for o in orbits for _ in o])
+        worst_plain = max(worst_plain, np.abs(bonds(s.symmetrize(xr)) - mean).max())
+        xs, _ = T._symmetrised_minimum(s, xr, np.eye(12))
+        worst = max(worst, np.abs(bonds(xs) - mean).max())
+    assert worst_plain > 1e-4            # the misaligned frame does occur here
+    assert worst < 1e-8
+
+
+def test_the_symmetrised_minimum_carries_its_hessian_with_it():
+    from scipy.spatial.transform import Rotation
+    from backend.symmetry import create_symmetry
+
+    be, x0, H0 = _water_min()
+    R = Rotation.from_euler("xyz", [0.3, -0.7, 1.1]).as_matrix()
+    xr = x0 @ R.T + np.random.default_rng(2).normal(0.0, 1e-6, x0.shape)
+    Hr = np.asarray(be.run_hessian(xr).hessian_bohr, dtype=float)
+    s = create_symmetry("auto", ELEMS, xr)
+    xs, Hs = T._symmetrised_minimum(s, xr, Hr)
+    Hdirect = np.asarray(be.run_hessian(xs).hessian_bohr, dtype=float)
+    assert np.abs(Hs - Hdirect).max() < 1e-4 * np.abs(Hdirect).max()
+
+
+def test_fit_tilt_refuses_an_unsymmetrised_start_under_a_projector():
+    from backend.symmetry import create_symmetry
+
+    be, x0, H0 = _water_min()
+    s = create_symmetry("auto", ELEMS, x0)
+    x = x0.copy()
+    x[1, 1] += 1e-4
+    with pytest.raises(ValueError, match="symmetrise it first"):
+        T.fit_tilt(be, x, H0, [(0, 1), (0, 2)], [0.95, 0.95], sym_projection=np.asarray(s.projection))
+
+
+def test_the_step_model_stays_positive_definite_under_a_floor():
+    """A tilt can flatten a soft mode of the model (HF ammonia's umbrella); an
+    indefinite model steps uphill, so the refinement floors its curvature."""
+    V = np.eye(3)
+    H = np.diag([1.0, 0.2, -0.01])
+    g = np.array([0.0, 0.0, 1e-3])
+    step_free = -T._newton_inverse(H, V) @ g
+    step = -T._newton_inverse(H, V, floor=0.05) @ g
+    assert g @ step_free > 0             # uphill along the negative mode
+    assert g @ step < 0 and np.isclose(step[2], -1e-3 / 0.05)

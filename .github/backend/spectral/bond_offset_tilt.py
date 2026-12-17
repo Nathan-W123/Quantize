@@ -246,10 +246,18 @@ def _rigid_free_basis(coords_ang, sym_projection=None):
     return V[:, w > 0.5]
 
 
-def _newton_inverse(H, V):
-    """(V^T H V)^+ mapped back: the step operator on the allowed subspace."""
+def _newton_inverse(H, V, floor: float = 0.0):
+    """(V^T H V)^+ mapped back: the step operator on the allowed subspace.
+
+    With ``floor > 0`` every eigenvalue is raised to at least ``floor`` first,
+    so the model stays positive definite: the tilt's own curvature (-tau K)
+    can make a soft mode of the model flat or negative (HF ammonia's umbrella
+    0.042 -> 0.003 -> < 0 Ha/bohr^2 as tau grows), and an indefinite model
+    steps uphill."""
     M = V.T @ (0.5 * (H + H.T)) @ V
     w, U = np.linalg.eigh(M)
+    if floor > 0.0:
+        w = np.maximum(w, floor)
     keep = np.abs(w) > 1e-8 * max(float(np.abs(w).max()), 1e-30)
     inv = (U[:, keep] / w[keep]) @ U[:, keep].T
     return V @ inv @ V.T
@@ -275,6 +283,12 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
     x = np.asarray(x_min_ang, dtype=float).reshape(-1, 3).copy()
     H0 = np.asarray(hess_min_bohr, dtype=float)
     r_t = np.asarray(targets_ang, dtype=float) * ANG_TO_BOHR
+    if sym_projection is not None:
+        xc = (x - x.mean(axis=0)).ravel()
+        off = float(np.abs(xc - np.asarray(sym_projection, dtype=float) @ xc).max())
+        if off > 1e-7:
+            raise ValueError(f"fit_tilt: x_min_ang is {off:.1e} A from its point group's symmetric "
+                             "subspace; symmetrise it first (setup_tilt does)")
     V = _rigid_free_basis(x, sym_projection)
     V_all = V if sym_projection is None else _rigid_free_basis(x)
     r, B = bond_rows(x, pairs)
@@ -284,6 +298,10 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
     # -1.33 / +1.32 Ha/bohr on its two C-H bonds, from a 0.013 mA asymmetry
     # in the minimum, leaving a 2.2 Ha/bohr force the steps never saw).
     Z = _symmetric_tilts(B, sym_projection)
+    # Curvature floor for the tilted model: a quarter of the real minimum's
+    # softest allowed mode.
+    w0 = np.linalg.eigvalsh(V.T @ (0.5 * (H0 + H0.T)) @ V) if V.shape[1] else np.zeros(1)
+    floor = 0.25 * max(float(w0.min()), 0.0)
     Hinv = _newton_inverse(H0, V)
     S = B @ Hinv @ B.T
     tau = Z @ np.linalg.lstsq(S @ Z, r_t - r, rcond=1e-10)[0]
@@ -293,37 +311,50 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
     miss = np.inf
     rounds = 0
     for rounds in range(1, max_rounds + 1):
-        # Newton on the tilted real surface.
+        # Newton on the tilted real surface, with backtracking: the model
+        # Hessian is the real minimum's, and where the surface is anharmonic
+        # along the tilt (HF ammonia's N-H at -23.5 mA) full steps overshoot
+        # and two-cycle.
         prev = np.inf
         stall = 0
+        x_prev = e_prev = dx_last = None
+        halvings = 0
         for _step in range(max_steps):
             res = backend.run_gradient(x)
             calls += 1
-            _, gt, Ht = tilt_terms(x, pairs, tau)
+            et, gt, Ht = tilt_terms(x, pairs, tau)
+            e = float(res.energy) + et
             g = np.asarray(res.gradient_bohr, dtype=float).ravel() + gt
             g_all = float(np.abs(V_all @ (V_all.T @ g)).max())
             gp = V @ (V.T @ g)
             gmax = float(np.abs(gp).max())
             if verbose:
-                print(f"  [offsets] round {rounds} step {_step}: |g'| {gmax:.2e} Ha/bohr")
+                print(f"  [offsets] round {rounds} step {_step}: |g'| {gmax:.2e} Ha/bohr, E' {e:.10f}")
             if gmax < gtol:
                 break
+            if e_prev is not None and e > e_prev + 1e-7 and halvings < 6:
+                halvings += 1                     # overshoot: half the last step
+                dx_last = 0.5 * dx_last
+                x = x_prev + dx_last.reshape(x.shape) / ANG_TO_BOHR
+                continue
+            halvings = 0
             stall = stall + 1 if gmax > 0.7 * prev else 0
             if stall >= 3:          # SCF noise floor: no further progress
                 break
             prev = gmax
-            dx = -_newton_inverse(H0 + Ht, V) @ g
+            dx = -_newton_inverse(H0 + Ht, V, floor) @ g
             big = float(np.abs(dx).max())
             if big > 0.1:
                 dx *= 0.1 / big
+            x_prev, e_prev, dx_last = x.copy(), e, dx
             x = x + dx.reshape(x.shape) / ANG_TO_BOHR
         r, B = bond_rows(x, pairs)
         d = r_t - r
         miss = float(np.abs(d).max()) / ANG_TO_BOHR
-        if miss < tol_ang:
-            break
+        if miss < tol_ang or rounds == max_rounds:
+            break          # tau and x stay those the miss and force were measured at
         _, _, Ht = tilt_terms(x, pairs, tau)
-        Hinv = _newton_inverse(H0 + Ht, V)
+        Hinv = _newton_inverse(H0 + Ht, V, floor)
         dtau = Z @ np.linalg.lstsq(B @ Hinv @ B.T @ Z, d, rcond=1e-10)[0]
         tau = tau + dtau
         x = x + (Hinv @ (B.T @ dtau)).reshape(x.shape) / ANG_TO_BOHR
@@ -333,6 +364,29 @@ def fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets_ang, sym_projecti
     return {"tau_ha_per_bohr": tau, "coords_ang": x, "rounds": rounds, "gradient_calls": calls,
             "max_miss_ang": miss, "max_gradient_ha_per_bohr": g_all,
             "converged": bool(miss < 10 * tol_ang and g_all < 10 * gtol)}
+
+
+def _symmetrised_minimum(sym, x_min_ang, hess_min_bohr):
+    """``x_min_ang`` rotated into the point group's frame (Kabsch onto its own
+    symmetrised image, repeated until the rotation vanishes) and then
+    symmetrised, so equivalent bonds take their orbit's mean length; the
+    Hessian rotated with it. Returns ``(x_sym, hess_bohr)``."""
+    x = np.asarray(x_min_ang, dtype=float).reshape(-1, 3).copy()
+    Q = np.eye(3)                                  # x_now (columns) = Q x_min
+    for _ in range(5):
+        xs = sym.symmetrize(x)
+        a, b = x - x.mean(axis=0), xs - xs.mean(axis=0)
+        U, _, Wt = np.linalg.svd(a.T @ b)
+        D = np.diag([1.0, 1.0, float(np.sign(np.linalg.det(U @ Wt)))])
+        R = U @ D @ Wt                             # rows: a @ R ~ b
+        x = a @ R + x.mean(axis=0)
+        Q = R.T @ Q
+        if np.abs(R - np.eye(3)).max() < 1e-12:
+            break
+    n = x.shape[0]
+    Qb = np.kron(np.eye(n), Q)
+    H = Qb @ np.asarray(hess_min_bohr, dtype=float) @ Qb.T
+    return sym.symmetrize(x), 0.5 * (H + H.T)
 
 
 def _symmetric_tilts(B, sym_projection=None):
@@ -393,10 +447,12 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
             # Targets from the symmetrised minimum, so equivalent bonds get
             # equal targets (a minimum converged to 1e-5 A is not exactly
             # symmetric, and no symmetric tilt can reach unequal targets).
-            x_sym = s.symmetrize(np.asarray(x_min_ang, dtype=float))
-            pairs, targets, rows = bond_targets(elems, x_sym, offsets)
+            # Rotated into the group's frame first: the detected frame can be
+            # ~1.5 deg off, and projecting a misaligned molecule shortens its
+            # bonds by O(phi^2 r), up to 0.3 mA (verifier, T-144).
+            x_min_ang, hess_min_bohr = _symmetrised_minimum(s, x_min_ang, hess_min_bohr)
+            pairs, targets, rows = bond_targets(elems, x_min_ang, offsets)
             info["bonds"] = rows
-            x_min_ang = x_sym
     t0 = time.time()
     fit = fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets, sym_projection=sym)
     info["setup"] = {"rounds": fit["rounds"], "gradient_calls": fit["gradient_calls"],
@@ -408,7 +464,9 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
         info["reason"] = (f"the tilt's refinement did not converge (bonds miss their targets by up to "
                           f"{1e3 * fit['max_miss_ang']:.3f} mA, largest tilted force "
                           f"{fit['max_gradient_ha_per_bohr']:.1e} Ha/bohr); the fit runs untilted")
-        print(f"[offsets] WARNING: {info['reason']}.")
+        if verbose:
+            print(f"[offsets] WARNING: {info['reason']}.")
+        info["warned"] = bool(verbose)
         return None, info
     info["applied"] = True
     if verbose:
