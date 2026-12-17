@@ -585,7 +585,10 @@ So `quantize run` corrects it before fitting (decision D-273, page item 20):
 3. The surface is tilted, $E'(x) = E(x) - \sum_b \tau_b r_b(x)$, with the
    $\tau_b$ refined on the real surface until the tilted minimum's bonds sit on
    those corrected lengths. Angles are not pinned; they follow the surface's
-   own response.
+   own response. The tilt keeps the minimum's point group (equivalent bonds
+   get the same tilt), and one whose refinement does not converge is not
+   applied: the run fits untilted and says why (HF/6-31G ammonia, whose
+   tilted surface is nearly flat along the umbrella, is one).
 4. Every start fits on the tilted surface: its energy, gradient, Hessian, the
    refresh at the answer and the posterior's curvature. The prior width is
    unchanged. Reported energies are on the tilted surface, and the report
