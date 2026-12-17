@@ -313,3 +313,15 @@ def test_no_cs_reference_is_a_validation_or_pool_molecule():
         assert m.key not in held_keys, m.key
         assert tuple(sorted(m.elems)) not in held_comp, m.key
 
+
+
+@pytest.mark.parametrize("level", ["hf/6-31g", "b3lyp/6-31g(d)"])
+def test_shipped_c_s_class_comes_only_from_the_c_s_references(level):
+    table = json.loads((_ROOT / ".github" / "backend" / "spectral" / "data"
+                        / "bond_offsets_by_level.json").read_text())["levels"][level]
+    cs = table["classes"]["C-S"]
+    assert set(cs["members"]) <= {m.key for m in REF.CALIBRATION_CS}
+    assert cs["n"] == len(cs["members"]) >= 5       # one C-S per molecule, up to one left out
+    # No held-out molecule anywhere in the pool.
+    from dev.validation_references import VALIDATION_SET
+    assert not set(table["pool"]) & {m.key for m in VALIDATION_SET}

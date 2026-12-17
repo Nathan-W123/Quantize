@@ -72,6 +72,19 @@
      "offset_ang": 0.007852759156835884,
      "spread_ang": 0.0018862513024213788
     },
+    "C-S": {
+     "members": [
+      "isothiocyanic_acid",
+      "thiadiazole_123",
+      "thiadiazole_124",
+      "thiadiazole_134",
+      "thiirane",
+      "thioketene"
+     ],
+     "n": 6,
+     "offset_ang": 0.021365950218553587,
+     "spread_ang": 0.006604417814804584
+    },
     "H-N": {
      "members": [
       "isocyanic_acid"
@@ -100,7 +113,7 @@
     }
    },
    "generated": {
-    "commit": "9cc6e2a",
+    "commit": "a598e6e",
     "date": "2026-12-17",
     "pyscf": "2.15.1"
    },
@@ -117,7 +130,13 @@
     "isocyanic_acid",
     "methyl_chloride",
     "hydrogen_cyanide",
-    "hydrogen_peroxide"
+    "hydrogen_peroxide",
+    "thiirane",
+    "thioketene",
+    "thiadiazole_134",
+    "thiadiazole_123",
+    "thiadiazole_124",
+    "isothiocyanic_acid"
    ],
    "theory_cache": "output/theory_geometries_b3lyp_6-31gd.json"
   },
