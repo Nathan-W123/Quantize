@@ -112,7 +112,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Observation: three backlog refinements turned out not to need code once their exposure was measured. N47's alpha step is never reached: since D-182 the theory minima of linear molecules sit within 7.3e-5 A of the axis. N46's projector drift moved no answer, and the fix slowed fits 2.6x. N51 found the widths honest.
 - Evidence: 2026-11-28 · Quantize T-94, T-97, T-98 (scratchpad t94/, t97/, t98/). Each took one script and minutes, against a build-plus-verify cycle.
 - Adjustment: for a backlog item that refines a rare path, first measure how often the shipped default reaches it and what it moves. Build only when the measurement shows a reachable effect bigger than noise; otherwise close the item with the numbers.
-- Scope: workflow · Status: provisional · Outcomes: + 2026-12-02 (T-115: measuring on the shipped path reversed the prior screen's verdict before anything was built)
+- Scope: workflow · Status: provisional · Outcomes: + 2026-12-02 (T-115: measuring on the shipped path reversed the prior screen's verdict before anything was built); + 2026-12-17 (T-147: measured before building a curvature-preserving tilt; the measurement showed none is needed)
 
 ### L-18 · A search summary is a lead, not a fact; read the source before using it
 - Observation: a web search summary named arXiv 1607.03799 as giving HNCO's r_e^SE with uncertainties. The extracted PDF is about HNCS. An earlier summary also conflated formaldehyde (H2C18O) constants with water's.
@@ -127,6 +127,12 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Scope: workflow
 - Status: provisional
 - Outcomes:
+
+### L-20 · Work out what a suspected artefact does in the reported coordinates before measuring it
+- Observation: N75 framed the bond tilt's Cartesian Hessian term (-tau K) as softening the prior. The independent check showed in a few lines that the tilt is linear in bond lengths: no curvature in the internal coordinates the widths are reported in, and its Cartesian term only cancels the real surface's gradient term at the tilted minimum. Sixteen runs (about 1.5 h on four CPUs) then confirmed the widths move <= 2.7%.
+- Evidence: 2026-12-17 · T-147 verify (c); t147/out.
+- Adjustment: before measuring a suspected artefact, write down what the term contributes in the coordinates the output is reported in, and what it cancels; measure only what that leaves open, and say which question the measurement answers.
+- Scope: workflow · Status: provisional · Outcomes:
 
 ## Retired
 
@@ -168,3 +174,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-03 project L-38 outcome + (T-121).
 - 2026-12-17 L-14 outcome + (T-145); project L-50 added (contended run times).
 - 2026-12-17 · added L-19 (measure the noise floor before setting a tolerance; T-146).
+- 2026-12-17 · added L-20 (what a term does in the reported coordinates, before measuring it; T-147); L-17 outcome +.

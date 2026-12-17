@@ -289,7 +289,7 @@ once by a container swap).
 - Adjustment: queue quantum runs so no more than nproc run at once (fewer for B3LYP, whose integrals thread); compare cost by gradient/Hessian counts or by paired runs started together, never by wall time across lanes.
 - Scope: project
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-17 (T-147: four lanes, never over four runs; nothing compared by wall time)
 
 ### L-51 · Copy a measurement worktree's caches back before removing it
 - Observation: T-145's cleanup ran `git worktree remove` on t144/frozen and t145/frozen; it removes gitignored files without asking, so the theory minima those worktrees had computed (HF pyrimidine, thiophene, thiazole, pyridine; every B3LYP validation molecule) were lost, and T-146 had to recompute them.
@@ -297,5 +297,5 @@ once by a container swap).
 - Adjustment: point a measurement worktree's cache directory (output/) at the main tree's (symlink) when creating it, or merge its caches back into main before `git worktree remove`.
 - Scope: project
 - Status: provisional
-- Outcomes: +2026-12-17 (T-146: t146/frozen, before, fixed, fixed2 symlinked output/ caches; no recompute needed after the first)
+- Outcomes: +2026-12-17 (T-146: t146/frozen, before, fixed, fixed2 symlinked output/ caches; no recompute needed after the first); +2026-12-17 (T-147: t147/frozen symlinked, no recompute)
 

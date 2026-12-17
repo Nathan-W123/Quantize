@@ -64,6 +64,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-144 · page item 20 built: bond-class offsets (surface tilt) in quantize run, default at HF/6-31G and B3LYP/6-31G(d) · 2026-12-17 · done
 - T-145 · page item 21 built: six C-S calibration references in the offsets pool (C-S class at both levels) · 2026-12-17 · done
 - T-146 · page item 25 built: start 1's point group on every start once the probe shows start 1 leads to a minimum in it · 2026-12-17 · done
+- T-147 · N75 measured: the bond-offset tilt's curvature is the real surface's stationary curvature at the corrected geometry; removing it moves reported widths <= 2.7%; no change · 2026-12-17 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -423,3 +424,7 @@ the decisions record; tasks before T-01 live in git history only.
 - L-51 --applies-to--> C:benchmark · 2026-12-17
 - D-276 --governs--> C:bond-offsets, C:references · 2026-12-17
 - L-50 --applies-to--> C:benchmark · 2026-12-17
+- T-147 --decided--> D-280, D-281 · 2026-12-17
+- T-147 --touched--> C:bond-offsets, C:uncertainty · 2026-12-17 (measured only: the tilt's Hessian term in the posterior widths)
+- T-147 --taught--> L-20 · 2026-12-17
+- D-281 --governs--> C:bond-offsets, C:uncertainty · 2026-12-17
