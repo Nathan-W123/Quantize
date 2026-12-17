@@ -289,12 +289,17 @@ def symmetrize_starts(starts, elems, symmetry):
     return out, {"point_group": sym.point_group, "max_move_ang": moved}
 
 
-#: Largest distance (A, per atom, after alignment) between the minimum the
-#: held corrections' probe reached from start 1 and its projection onto start
-#: 1's point group for that group to be imposed on every start. A converged
-#: minimum in the group sits within ~2e-4 A of it; NH3 started 0.02 A off
-#: planar (detected D3h) descends to a pyramid ~0.3 A out of the plane.
-START_GROUP_MIN_TOL_ANG = 0.01
+def _start_group_min_tol():
+    """Largest distance (A, per atom, after alignment) between the minimum the
+    held corrections' probe reached from start 1 and its projection onto start
+    1's point group for that group to be imposed on every start: the
+    tolerance the engine reads a point group at (DETECT_TOL_ANG, 0.05 A). A
+    geometry detection reads as having the group projects onto it by less
+    than that. The theory minima in the cache sit up to 0.015 A off their
+    group (HF formaldehyde and thiirane, B3LYP ketene and formaldehyde); NH3
+    started 0.02 A off planar (read D3h) descends to a pyramid ~0.3 A off."""
+    from backend.symmetry import DETECT_TOL_ANG
+    return float(DETECT_TOL_ANG)
 
 
 def _shared_start_symmetry(starts, elems, kwargs, capture):
@@ -307,7 +312,7 @@ def _shared_start_symmetry(starts, elems, kwargs, capture):
     the first start leads to one, and which. The group is imposed only when
     the first start did, the point reached is a minimum (also at a separate
     correction level) and it has the first start's group (within
-    START_GROUP_MIN_TOL_ANG). Otherwise the first start sits on or near a
+    the engine's detection tolerance). Otherwise the first start sits on or near a
     saddle (planar NH3, or NH3 0.02 A off planar), and a nudged start that
     lost the saddle's symmetry is the run's way off it; with no probe (no
     corrections built from Hessians) nothing says where the minimum is. In
@@ -346,9 +351,9 @@ def _shared_start_symmetry(starts, elems, kwargs, capture):
         return as_built("the minimum reached from start 1 was not recorded")
     aligned = _kabsch_align(np.asarray(x_min, dtype=float), starts[0])
     off = float(np.max(np.linalg.norm(sym.symmetrize(aligned) - aligned, axis=1)))
-    if off > START_GROUP_MIN_TOL_ANG:
+    if off > _start_group_min_tol():
         return as_built(f"the minimum reached from start 1 is {off:.3f} A off its point group "
-                        f"{sym.point_group} (start 1 is near a saddle)")
+                        f"{sym.point_group} (start 1 is on or near a saddle)")
     out, info = symmetrize_starts(starts, elems, setting)
     print(f"[multistart] every start in {info['point_group']}, the first start's point group "
           f"(nudged starts projected onto it, largest move {info['max_move_ang']:.3f} A).")

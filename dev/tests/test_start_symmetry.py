@@ -192,11 +192,22 @@ def test_a_minimum_outside_start_1s_group_keeps_the_nudged_starts():
     saddle, and the minimum lies where the nudged starts can go."""
     starts, elems = _formaldehyde_starts()
     off = starts[0].copy()
-    off[2, 2] += 0.05  # one H out of the molecular plane
+    off[2, 2] += 0.3  # one H well out of the molecular plane (NH3's pyramid: ~0.3 A)
     out, info, printed = _run_helper(starts, elems, _reached(off))
     assert info["applied"] is False and "off its point group C2v" in info["reason"]
     assert all(np.array_equal(a, b) for a, b in zip(out, starts))
     assert "near a saddle" in printed
+
+
+def test_a_minimum_off_its_group_by_optimiser_noise_still_counts():
+    """Optimised minima sit slightly off their group (the cached B3LYP ketene
+    minimum 0.015 A off C2v): the group is read at the engine's detection
+    tolerance, not exactly."""
+    starts, elems = _formaldehyde_starts()
+    noisy = starts[0] + np.random.default_rng(5).normal(0.0, 0.012, size=starts[0].shape)
+    assert detect_symmetry(elems, noisy)[0] == "C2v", "premise"  # 0.018 A off C2v
+    _, info, _ = _run_helper(starts, elems, _reached(noisy))
+    assert info["applied"] and info["point_group"] == "C2v"
 
 
 def test_a_saddle_at_a_separate_correction_level_keeps_the_nudged_starts():
