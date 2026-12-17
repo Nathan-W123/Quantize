@@ -649,6 +649,11 @@ is the price; the class ignores bond order); the twelve 3.57 → 3.43 mÅ, angle
 0.339° → 0.334°, and no fit over two of its widths (thiophene 1.99 → 1.73). The
 scratch prototype predicted thiazole and thioformaldehyde (8.62, 1.58) but only
 11.49 for thiophene; its tilt code is lost, so that gap is not traced.
+B3LYP/6-31G(d): thiophene 3.47 → 1.96 mÅ (2.98 with no offsets), thiazole
+5.37 → 4.18 (3.76 with none, so the offsets still cost it), thioformaldehyde
+0.97 → 1.79; the three 3.27 → 2.65 (prototype 3.26 → 2.68), and the eight
+measured at this level 2.07 → 1.84 (2.86 with no offsets). Largest |z| on the
+three falls (1.63 → 0.93 on thiophene) and median widths are unchanged.
 
 | Control | Effect |
 |---------|--------|

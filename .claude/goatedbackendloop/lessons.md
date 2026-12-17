@@ -282,3 +282,11 @@ once by a container swap).
 - Scope: general
 - Status: provisional
 - Outcomes:
+
+### L-50 · Run at most nproc quantum runs at once, and do not read run time from contended runs
+- Observation: T-144/T-145 ran five pyscf quantize runs on four CPUs for about ten hours. B3LYP benzene took 35 000 s per arm; the same quantum work timed 734 s vs 1110 s (B3LYP thioformaldehyde without vs with C-S) and 13 300-16 800 s for thiophene's three arms, depending on what else was running.
+- Evidence: 2026-12-17 · T-145 qA/qB/qC lanes plus T-144's two benzene runs (pids 9556, 9898), all at once.
+- Adjustment: queue quantum runs so no more than nproc run at once (fewer for B3LYP, whose integrals thread); compare cost by gradient/Hessian counts or by paired runs started together, never by wall time across lanes.
+- Scope: project
+- Status: provisional
+- Outcomes:
