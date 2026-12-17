@@ -23,13 +23,16 @@ offsets pooled from the *other* molecules only, and a bond class with no other
 member is left uncorrected. That makes the reported gain a lower bound on what
 a table calibrated on an external set would give, and never an artefact.
 
-The pool also holds three calibration-only references
-(dev.monofluoro_references.CALIBRATION_ONLY: methyl chloride, hydrogen cyanide,
-hydrogen peroxide, each with an r_e or r_e^SE inside the 0.5 mA bar). They are
-measured, never fitted or scored, and give C-Cl, C-N, O-H and O-O -- each seen
-in one scored molecule -- a second member. One is left out at a level whose
-minimum is a different conformer (HF/6-31G puts H2O2 trans-planar). N-H still
-has one member. calibration=scored runs the earlier pool, into its own results
+The pool also holds nine calibration-only references
+(dev.monofluoro_references.CALIBRATION_ONLY, each with an r_e or r_e^SE inside
+the 0.5 mA bar). They are measured, never fitted or scored. Methyl chloride,
+hydrogen cyanide and hydrogen peroxide give C-Cl, C-N, O-H and O-O -- each
+seen in one scored molecule -- a second member; six C-S molecules (Penocchio
+et al. 2016: thiirane, thioketene, three thiadiazoles, isothiocyanic acid;
+CALIBRATION_CS) give C-S, which no scored molecule has, its only members. An
+entry is left out at a level whose minimum is a different conformer (HF/6-31G
+puts H2O2 trans-planar and isothiocyanic acid linear). N-H still has one
+member. calibration=scored runs the earlier pool, into its own results
 file.
 
     python scripts/accuracy_upgrades_benchmark.py [method=hf] [basis=6-31g]
@@ -350,7 +353,7 @@ RUN_DIAGNOSTICS = True
 #: The bond-offsets pool. By default it is the scored molecules plus the
 #: calibration-only references (dev.monofluoro_references.CALIBRATION_ONLY),
 #: which are measured, never fitted or scored, and give C-Cl, C-N, O-H and O-O
-#: a second member (decisions D-36 to D-38). calibration=scored restores the
+#: a second member (decisions D-36 to D-38) and C-S its members (D-275). calibration=scored restores the
 #: earlier pool, the scored molecules alone; its rows go to a separate results
 #: file (see main()), so the two pools' rows never share one.
 EXTENDED_CALIBRATION = True

@@ -302,9 +302,14 @@ def test_each_cs_reference_adds_only_c_s_members(mol):
     assert mol.key in {m.key for m in CALIBRATION_ONLY}
 
 
-def test_no_cs_reference_is_a_validation_molecule():
+def test_no_cs_reference_is_a_validation_or_pool_molecule():
+    # By key and by composition (formulas are written in several notations).
     from dev.validation_references import VALIDATION_SET
-    held = {m.key for m in VALIDATION_SET} | {m.formula for m in VALIDATION_SET}
+    others = list(VALIDATION_SET) + [m for m in CALIBRATION_ONLY if m not in REF.CALIBRATION_CS] \
+        + list(REF.MOLECULES) + list(REF.MOLECULES_SET2) + [REF.WATER_SET[0], OZONE, ISOCYANIC_ACID]
+    held_keys = {m.key for m in others}
+    held_comp = {tuple(sorted(m.elems)) for m in others}
     for m in REF.CALIBRATION_CS:
-        assert m.key not in held and m.formula not in held, m.key
+        assert m.key not in held_keys, m.key
+        assert tuple(sorted(m.elems)) not in held_comp, m.key
 

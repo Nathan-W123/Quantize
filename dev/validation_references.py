@@ -1,8 +1,8 @@
 """Validation set: molecules no calibration in this repository has seen.
 
 The nine benchmark molecules (dev.monofluoro_references) are the ones every
-default was tuned on, and the three calibration-only references feed the
-bond-class offsets. A score on them is partly a score of the tuning. These
+default was tuned on, and the calibration-only references
+(dev.monofluoro_references.CALIBRATION_ONLY) feed the bond-class offsets. A score on them is partly a score of the tuning. These
 molecules are held out of both: nothing is fitted to them, they are not in the
 offsets pool, and the benchmark scores them in a results file of its own
 (``scripts/accuracy_upgrades_benchmark.py scored=validation``), so the existing
