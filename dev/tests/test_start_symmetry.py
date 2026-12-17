@@ -10,9 +10,10 @@ C1 and Cs). backend.multistart.symmetrize_starts reads the group once, from
 the first start, and projects every later start onto it.
 
 A run does that only once the held corrections' probe has found that the first
-start reaches a minimum (_shared_start_symmetry). A first start on a symmetric
-saddle (planar NH3) would otherwise hold every start to the saddle's group,
-where a nudged start that lost it is the run's way off.
+start descends to a minimum in its own point group (_shared_start_symmetry). A
+first start on or near a symmetric saddle (planar NH3, or NH3 0.02 A off
+planar, which still reads D3h) would otherwise hold every start to the
+saddle's group, where a nudged start that lost it is the run's way off.
 """
 from __future__ import annotations
 
@@ -151,9 +152,14 @@ def _formaldehyde_starts():
     return starts, elems
 
 
+def _reached(x, **over):
+    """What the probe records when it reached the minimum x from start 1."""
+    return {"from_start": 1, "min_is_saddle": False, "min_coords": np.asarray(x, dtype=float), **over}
+
+
 def test_the_starts_take_the_group_when_start_1_reached_the_minimum():
     starts, elems = _formaldehyde_starts()
-    out, info, printed = _run_helper(starts, elems, {"from_start": 1})
+    out, info, printed = _run_helper(starts, elems, _reached(starts[0]))
     assert info["applied"] and info["point_group"] == "C2v"
     assert np.array_equal(out[0], starts[0])
     assert [detect_symmetry(elems, s)[0] for s in out] == ["C2v"] * 3
@@ -167,7 +173,44 @@ def test_a_first_start_on_a_saddle_keeps_the_nudged_starts():
     out, info, printed = _run_helper(starts, elems, {"from_start": 2})
     assert info["applied"] is False and "start 1 reached no minimum" in info["reason"]
     assert all(np.array_equal(a, b) for a, b in zip(out, starts))
-    assert "keep their own point groups" in printed
+    assert "fitted as built" in printed
+
+
+def test_a_minimum_reached_elsewhere_in_the_frame_still_counts():
+    """The probe's minimum may come back rotated and shifted: it is aligned
+    to start 1 before its symmetry is read."""
+    starts, elems = _formaldehyde_starts()
+    c, s_ = np.cos(0.7), np.sin(0.7)
+    rot = np.array([[c, -s_, 0.0], [s_, c, 0.0], [0.0, 0.0, 1.0]])
+    moved = (rot @ (starts[0] - starts[0].mean(axis=0)).T).T + [3.0, -1.0, 2.0]
+    _, info, _ = _run_helper(starts, elems, _reached(moved))
+    assert info["applied"] and info["point_group"] == "C2v"
+
+
+def test_a_minimum_outside_start_1s_group_keeps_the_nudged_starts():
+    """Start 1 reads C2v but descends to a point off C2v: it sat near a
+    saddle, and the minimum lies where the nudged starts can go."""
+    starts, elems = _formaldehyde_starts()
+    off = starts[0].copy()
+    off[2, 2] += 0.05  # one H out of the molecular plane
+    out, info, printed = _run_helper(starts, elems, _reached(off))
+    assert info["applied"] is False and "off its point group C2v" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+    assert "near a saddle" in printed
+
+
+def test_a_saddle_at_a_separate_correction_level_keeps_the_nudged_starts():
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, _reached(starts[0], min_is_saddle=True))
+    assert info["applied"] is False and "is a saddle" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+def test_an_unrecorded_minimum_keeps_the_nudged_starts():
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, {"from_start": 1})
+    assert info["applied"] is False and "not recorded" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
 
 
 def test_with_no_probe_the_nudged_starts_are_kept():
@@ -193,7 +236,7 @@ def test_no_symmetry_or_a_symmetry_object_leaves_the_starts_alone(setting):
     if setting == "object":
         from backend.symmetry import create_symmetry
         setting = create_symmetry("auto", elems, starts[0])
-    out, info, _ = _run_helper(starts, elems, {"from_start": 1}, symmetry=setting)
+    out, info, _ = _run_helper(starts, elems, _reached(starts[0]), symmetry=setting)
     assert all(np.array_equal(a, b) for a, b in zip(out, starts))
     assert info is None if setting is None else info["applied"] is False
 
@@ -204,7 +247,7 @@ def _water_cfg(**over):
     return cfg
 
 
-def _run(cfg, tmp_path, monkeypatch):
+def _run(cfg, tmp_path, monkeypatch, config_path=CONFIG):
     """quantize run on the analytic water surface, in process, recording the
     coordinates every start was fitted from."""
     import backend.multistart as ms
@@ -220,7 +263,7 @@ def _run(cfg, tmp_path, monkeypatch):
     monkeypatch.setattr(rg, "run_multistart", lambda *a, **k: real_ms(*a, **{**k, "max_workers": 1}))
     cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
     validate_config(cfg)
-    prepare_run_directory(cfg, CONFIG)
+    prepare_run_directory(cfg, config_path)
     with contextlib.redirect_stdout(io.StringIO()) as out:
         summary = rg.main(cfg, refresh_hessian=True)
     return summary, fitted, out.getvalue()
@@ -281,3 +324,97 @@ def test_quantize_run_builds_the_nudged_starts_unchanged():
         inputs = translate_config(cfg)
     assert "start_symmetry" not in inputs
     assert all(np.array_equal(a, b) for a, b in zip(inputs["starts"], _nudged(cfg)))
+
+
+# A real saddle: NH3 at HF/STO-3G. Planar NH3 is the inversion saddle (D3h);
+# the minimum is pyramidal (C3v).
+_NH3_PLANAR = [[0.0, 0.0, 0.0], [1.01, 0.0, 0.0], [-0.505, 0.874686, 0.0], [-0.505, -0.874686, 0.0]]
+
+
+def _nh3_cfg(dz=0.0, **quantum):
+    xyz = [list(r) for r in _NH3_PLANAR]
+    for r in xyz[1:]:
+        r[2] -= dz
+    return {
+        "name": "nh3_start_symmetry", "coordinate_mode": "internal",
+        "elements": ["N", "H", "H", "H"],
+        "geometry": {"method": "coords", "coords_angstrom": xyz},
+        "symmetry": "auto",
+        "isotopologues": [{
+            "name": "14NH3", "masses": [14.00307400443, 1.00782503207, 1.00782503207, 1.00782503207],
+            "components": ["B", "C"], "obs_b0_mhz": [298117.0, 186726.0],
+            "alpha_mhz": [0.0, 0.0], "sigma_mhz": [0.20, 0.20]}],
+        "quantum": {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g", **quantum},
+        "rovibrational_corrections": {
+            "mode": "user_only", "harmonic_from_hessian": True, "harmonic_sigma_fraction": 0.02,
+            "anharmonic_from_hessian": False, "nonconvergent_policy": "warn"},
+        "preset": "BALANCED", "rng_seed": 17,
+    }
+
+
+def _probe(cfg, tmp_path):
+    """The held corrections' probe and the start-symmetry step, as a run does them."""
+    from backend.multistart import _shared_held_corrections
+    from runner.run_generic import build_run_inputs
+    with contextlib.redirect_stdout(io.StringIO()):
+        inputs = build_run_inputs(cfg, verbose=False)
+    kw = {**inputs["optimizer_kwargs"], "base_workdir": str(tmp_path), "job_name": "nh3"}
+    capture = {}
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        kw = _shared_held_corrections(inputs["starts"], inputs["elems"], inputs["isotopologues"],
+                                      kw, capture=capture)
+        got, info = _shared_start_symmetry(inputs["starts"], inputs["elems"], kw, capture)
+    return inputs, capture, got, info, out.getvalue()
+
+
+def test_a_run_from_the_planar_nh3_saddle_keeps_its_way_off(tmp_path, monkeypatch):
+    """Start 1 is the D3h saddle: the probe reaches the minimum only from a
+    nudged start, and the starts are fitted as built, not held to D3h. (Where
+    the fits then go depends on each nudged start's own group at the 0.05 A
+    detection tolerance; here they read Cs and C3h.)"""
+    pytest.importorskip("pyscf")
+    cfg = _nh3_cfg()
+    path = tmp_path / "nh3.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    assert "no minimum reached from start 1" in printed
+    info = summary["start_symmetry"]
+    assert info["applied"] is False and "start 1 reached no minimum" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(fitted, _nudged(cfg)))
+    assert {detect_symmetry(cfg["elements"], x)[0] for x in fitted[1:]} != {"D3h"}
+
+
+def test_a_start_near_the_nh3_saddle_keeps_the_nudged_starts(tmp_path):
+    """0.02 A off planar still reads D3h, and the probe descends from it to
+    the pyramid: start 1's group is not the minimum's."""
+    pytest.importorskip("pyscf")
+    inputs, capture, got, info, printed = _probe(_nh3_cfg(dz=0.02), tmp_path)
+    assert detect_symmetry(inputs["elems"], inputs["starts"][0])[0] == "D3h", "premise"
+    assert capture["from_start"] == 1 and not capture["min_is_saddle"]
+    assert info["applied"] is False and "off its point group D3h" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(got, inputs["starts"]))
+
+
+def test_the_planar_nh3_saddle_at_a_separate_correction_level_is_caught(tmp_path):
+    """At a separate correction level the probe builds its corrections at the
+    planar saddle (as before); the saddle is now recorded, so the starts are
+    not held to D3h."""
+    pytest.importorskip("pyscf")
+    cfg = _nh3_cfg()
+    cfg["rovibrational_corrections"].update({"correction_method": "hf", "correction_basis": "6-31g"})
+    inputs, capture, got, info, _ = _probe(cfg, tmp_path)
+    assert capture["from_start"] == 1 and capture["min_is_saddle"]
+    assert info["applied"] is False and "is a saddle" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(got, inputs["starts"]))
+
+
+def test_a_start_at_the_nh3_minimum_takes_its_group(tmp_path):
+    """The control: from the pyramid itself the group (C3v) is imposed."""
+    pytest.importorskip("pyscf")
+    _, capture, _, _, _ = _probe(_nh3_cfg(dz=0.02), tmp_path / "a")
+    cfg = _nh3_cfg()
+    cfg["geometry"]["coords_angstrom"] = np.asarray(capture["min_coords"]).tolist()
+    inputs, capture2, got, info, _ = _probe(cfg, tmp_path / "b")
+    assert capture2["from_start"] == 1
+    assert info["applied"] and info["point_group"] == "C3v"
+    assert [detect_symmetry(inputs["elems"], s)[0] for s in got] == ["C3v"] * 3

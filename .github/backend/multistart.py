@@ -185,9 +185,11 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
                 capture["corr_at_fit_level"] = bool(getattr(probe, "_corr_at_fit_level", False))
                 capture["min_coords"] = np.asarray(probe._corr_table[0], dtype=float)
                 capture["min_hessian_bohr"] = getattr(probe, "_corr_min_hessian_bohr", None)
-                # Which start reached it: _shared_start_symmetry takes the
-                # run's point group from the first start only when it did.
+                # Which start reached it, and whether it is a minimum at a
+                # separate correction level too: _shared_start_symmetry takes
+                # the run's point group from the first start only when it did.
                 capture["from_start"] = k + 1
+                capture["min_is_saddle"] = bool(getattr(probe, "_corr_min_is_saddle", False))
             return {**kwargs, "held_correction_table": probe._corr_table}
         if k + 1 < len(starts):
             print(f"[multistart] no minimum reached from start {k + 1} for the held "
@@ -266,12 +268,14 @@ def symmetrize_starts(starts, elems, symmetry):
     symmetry imposed) returns the starts unchanged, and so does a first start
     in C1; a group label imposes that group, as each fit then does.
 
-    Returns ``(starts, info)``; ``info`` is None when nothing was imposed, and
-    otherwise names the group and the largest move any start took (A).
+    ``symmetry`` is a point-group label or "auto"; None or anything else
+    imposes nothing. Returns ``(starts, info)``; ``info`` is None when nothing
+    was imposed, and otherwise names the group and the largest move any start
+    took (A).
 
     A run calls this through _shared_start_symmetry, which first makes sure
-    the first start is a minimum: from a symmetric saddle every start would be
-    held to the saddle's group.
+    the first start leads to a minimum in its own group: from a symmetric
+    saddle every start would be held to the saddle's group.
     """
     starts = [np.asarray(s, dtype=float) for s in starts]
     if symmetry is None or not isinstance(symmetry, str) or len(starts) < 2:
@@ -285,42 +289,67 @@ def symmetrize_starts(starts, elems, symmetry):
     return out, {"point_group": sym.point_group, "max_move_ang": moved}
 
 
+#: Largest distance (A, per atom, after alignment) between the minimum the
+#: held corrections' probe reached from start 1 and its projection onto start
+#: 1's point group for that group to be imposed on every start. A converged
+#: minimum in the group sits within ~2e-4 A of it; NH3 started 0.02 A off
+#: planar (detected D3h) descends to a pyramid ~0.3 A out of the plane.
+START_GROUP_MIN_TOL_ANG = 0.01
+
+
 def _shared_start_symmetry(starts, elems, kwargs, capture):
     """The starts a run fits: every start in the first start's point group
-    (symmetrize_starts) when the first start is known to be a minimum, and the
-    nudged starts as they are otherwise (page item 25, D-277).
+    (symmetrize_starts) when the first start is known to lead to a minimum in
+    that group, and the nudged starts as built otherwise (page item 25, D-277).
 
-    ``capture`` is what _shared_held_corrections recorded. Its probe tries the
-    starts in order until one reaches a minimum, so it says whether the first
-    start is one. When the first start reached none (a symmetric saddle:
-    linear water, planar NH3), a nudged start that lost the saddle's symmetry
-    is the run's way off it, so the starts are left alone. When no probe ran
-    (corrections not built from Hessians) nothing says where the minimum is,
-    and the starts are also left alone. Returns ``(starts, info)``; ``info``
-    says what was done, or why not, for the run summary, and is None when the
-    held table came from the caller (it decided) or nothing is imposed.
+    ``capture`` is what _shared_held_corrections recorded. Its probe descends
+    from the starts in order until one reaches a minimum, so it says whether
+    the first start leads to one, and which. The group is imposed only when
+    the first start did, the point reached is a minimum (also at a separate
+    correction level) and it has the first start's group (within
+    START_GROUP_MIN_TOL_ANG). Otherwise the first start sits on or near a
+    saddle (planar NH3, or NH3 0.02 A off planar), and a nudged start that
+    lost the saddle's symmetry is the run's way off it; with no probe (no
+    corrections built from Hessians) nothing says where the minimum is. In
+    those cases the nudged starts are fitted as built. Returns ``(starts,
+    info)``; ``info`` says what was done, or why not, for the run summary, and
+    is None when no symmetry is imposed or the held table came from the
+    caller (it decided).
     """
     starts = [np.asarray(s, dtype=float) for s in starts]
     setting = kwargs.get("symmetry", "auto")
     if len(starts) < 2 or setting is None:
         return starts, None
+
+    def as_built(reason):
+        print(f"[multistart] the nudged starts are fitted as built: {reason}.")
+        return starts, {"applied": False, "reason": reason}
+
     if not isinstance(setting, str):
-        return starts, {"applied": False, "reason": "a symmetry object was passed; the starts are as given"}
+        return as_built("a symmetry object was passed")
     if not capture:
         if kwargs.get("held_correction_table") is not None:
             return starts, None
-        return starts, {"applied": False, "reason": (
-            "no start was confirmed a minimum before the fits (no held corrections "
-            "at the theory minimum), so the nudged starts keep their own point groups")}
+        return as_built("no start was confirmed a minimum before the fits (no held "
+                        "corrections at the theory minimum)")
     if capture.get("from_start") != 1:
-        print(f"[multistart] the nudged starts keep their own point groups: start 1 reached "
-              f"no minimum for the held corrections (start {capture.get('from_start')} did).")
-        return starts, {"applied": False, "reason": (
-            f"start 1 reached no minimum (start {capture.get('from_start')} did), so the "
-            "nudged starts keep their own point groups")}
+        return as_built(f"start 1 reached no minimum (start {capture.get('from_start')} did)")
+    if capture.get("min_is_saddle"):
+        return as_built("the stationary point the correction level reached from start 1 "
+                        "is a saddle")
+    from backend.symmetry import create_symmetry
+    sym = create_symmetry(setting, list(elems), starts[0])
+    if sym.point_group == "C1":
+        return as_built("the point group is C1")
+    x_min = capture.get("min_coords")
+    if x_min is None or np.shape(x_min) != starts[0].shape:
+        return as_built("the minimum reached from start 1 was not recorded")
+    aligned = _kabsch_align(np.asarray(x_min, dtype=float), starts[0])
+    off = float(np.max(np.linalg.norm(sym.symmetrize(aligned) - aligned, axis=1)))
+    if off > START_GROUP_MIN_TOL_ANG:
+        return as_built(f"the minimum reached from start 1 is {off:.3f} A off its point group "
+                        f"{sym.point_group} (start 1 is near a saddle)")
     out, info = symmetrize_starts(starts, elems, setting)
-    if info is None:
-        return out, {"applied": False, "reason": "the first start has no point group (C1)"}
     print(f"[multistart] every start in {info['point_group']}, the first start's point group "
           f"(nudged starts projected onto it, largest move {info['max_move_ang']:.3f} A).")
     return out, {"applied": True, **info}

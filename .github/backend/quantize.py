@@ -1880,7 +1880,13 @@ class MolecularOptimizer:
                             geom, rtol=0.0, atol=1e-10)
         hess = (np.asarray(self.quantum._hessian_bohr, dtype=float) if held
                 else np.asarray(be.run_hessian(geom).hessian_bohr, dtype=float))
-        if getattr(self, "_corr_at_fit_level", False) and self._stationary_point_is_saddle(geom, hess):
+        saddle = self._stationary_point_is_saddle(geom, hess)
+        # Kept for multistart._shared_start_symmetry, which imposes start 1's
+        # point group on every start only from a minimum. At a separate
+        # correction level the corrections are still built there (as before);
+        # the check reuses the Hessian just computed, no quantum call.
+        self._corr_min_is_saddle = bool(saddle)
+        if getattr(self, "_corr_at_fit_level", False) and saddle:
             # Not a minimum: alpha there describes a transition state, so fall
             # back to building the corrections at the fit's own Hessian.
             print(f"  [correction-level] WARNING: the {label} stationary point reached from "
