@@ -16,6 +16,7 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 ## Progress
 - HF/6-31G done 16:12 (bond RMS mA, meas -> total): CH2ClF 1.962 -> 1.844; ozone 2.831 (|z| 2.67) -> 4.367 (|z| 4.57); vinyl fluoride 1.255 -> 0.559; water 0.516 -> 0.714. Mean 1.641 -> 1.871 (+14%). RULE FAILS at HF (mean > +10% and ozone |z| > 3), so D-297 goes to the user (Q-246) once B3LYP is in.
 - Ozone diagnosis (t155/oz.py, applied minus reference-implied vib correction, MHz): common offset A +182, B +60, C +59; spread across isotopologues A 31.6, B 5.65, C 3.60, against the total-floor independent part (~0.1% floor: B 12.6, C 11.2 vs sigma_eff 33.7, 27.3). The isotopologue-to-isotopologue part of the correction error is not shared at rho = 0.99, and "total" leaves it almost no independent variance. This is the N1 risk of D-292 showing up out of sample. Water: A spread 2326 MHz on 2 isotopologues (s 9118). Vinyl fluoride, CH2ClF: small spreads.
+- Mechanism check, all 17 HF molecules (t155/oz2.py): ratio of the isotopologue spread of the correction error to the modelled non-shared part sqrt(1-rho)*s. Mostly < 1 (the model is conservative). Above 1: ozone B 1.68 C 1.32, water A 2.55 B 1.46 (both lost under "total"), ketene A 1.25 (lost slightly), thioformaldehyde A 2.17 (gained). Supports the mechanism but does not separate winners from losers cleanly; the ratio needs the reference, so it is not a runtime guard.
 - B3LYP/6-31G(d) x9 x2: running from 16:11 (4 lanes).
 
 ## Observations
