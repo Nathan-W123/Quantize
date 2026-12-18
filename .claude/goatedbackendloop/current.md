@@ -10,9 +10,12 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 ## Graph
 - N1 · explore · offline: can each molecule's own residuals estimate the independent part (REML)? · after: none · done
 - N2 · explore · instrumented arm-1 pyrimidine (t155/qarm1.py: qgls.py + keyed cache + engine weighting off + histories): (a) default stop, (b) no plateau stop (conv_freq 1e-6), (c) started from the shipped answer · after: N1 · done · handoff: early stop, not bistability; full convergence 11.98 -> 1.03 mA
-- N2b · explore · arm 1 + conv_freq 1e-6 on the other 12 (t155/lane.sh a1, 3 lanes, claims/) · after: N2 · running (started 12:25 UTC)
-- N3 · build · (R1) under whitening, judge the plateau/stall stops on the weighted objective with a relative tolerance; (R2) arm-1 error model (floor on the total sigma, not added noise) · after: N2b · pending
-- N4 · verify (independent, mutation pass) · N5 · measure on 13 · N6 · records · pending
+- N2b · explore · arm 1 (harness) + conv_freq 1e-6 on benzene, pyridine, thiophene only, as a cross-check of the engine build (the other 9 held via claims/) · after: N2 · running (started 12:25 UTC)
+- N3 · build · (R1) under whitening the plateau stop judges the weighted RMS (0.1% relative over its window); (R2) model_error.correlated_floor: "total" (arm 1) opt-in, rescale scales the whole covariance · after: N2 · done (85cf191) · handoff: 12 new tests; stall guard and Hessian schedule still watch the MHz RMS (not seen to misfire)
+- N4 · verify · independent subagent, mutation pass on the new tests · after: N3 · running
+- N5 · measure · engine at 85cf191 (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · queued (lanes start as CPU frees)
+- N6 · build · if total wins with honest widths: make it the default, README · after: N4, N5 · pending
+- N7 · records, wrap-up, Q-245 · pending
 
 ## Progress
 - N1 (t155/vc.py, vc13.jsonl; no quantum work): at the shipped answers every molecule's REML estimate of the independent part hits its lower bound; projected contrast chi^2 at today's 0.1% is 0.001-1.4 over 5-62 dof. But the reference shows the corrections' real isotopologue-to-isotopologue errors are large where the data cannot see them: formaldehyde A 120 MHz, ketene A 96, thioformaldehyde A 309 (vs rings 0.1-0.6). Those errors are geometry-shaped (H/D shifts in A mimic a structure change), so they vanish into the fitted geometry and no residual-based estimate can find them. The planned per-molecule estimate is refuted: it would pick arm-1 tightness everywhere, including the three molecules arm 1 made worse.
