@@ -500,7 +500,9 @@ class MolecularOptimizer:
         # 0.46 -> 1.31, ozone |z| 3.2 (4.6 at HF). On ozone and water the
         # correction's error differs between isotopologues by up to 2.5x
         # what rho 0.99 allows, and "total" leaves no independent part to
-        # absorb it.
+        # absorb it. "spread" (opt-in, T-158) is "total" with that
+        # independent part sized from the data: at least the spread across
+        # isotopologues of the corrections applied to the constant type.
         correlated_floor="measurement",
         max_spectral_weight=None,
         component_weight_map=None,
@@ -833,6 +835,8 @@ class MolecularOptimizer:
         # on for rows this fit corrects with nothing (T-153 verify).
         for _iso in isotopologues:
             _iso.pop("vibrational_correction_rows", None)
+            _iso.pop("vibrational_correction_mhz", None)
+            _iso.pop("correction_spread_scale", None)
         _filled = []
         _sys_filled = []
         _both_from_model = set()
@@ -1108,8 +1112,8 @@ class MolecularOptimizer:
         self.spectral.correlated_weighting = (
             (self.systematic_isotopologue_correlation, self.systematic_component_correlation)
             if self.correlated_data_weighting else None)
-        if correlated_floor not in ("measurement", "total"):
-            raise ValueError(f"correlated_floor must be 'measurement' or 'total', "
+        if correlated_floor not in ("measurement", "total", "spread"):
+            raise ValueError(f"correlated_floor must be 'measurement', 'total' or 'spread', "
                              f"got {correlated_floor!r}")
         self.spectral.correlated_floor = correlated_floor
         self.use_conformer_mixture = bool(use_conformer_mixture)
@@ -2268,6 +2272,13 @@ class MolecularOptimizer:
                 old_iso["vibrational_correction_rows"] = np.asarray(_v, dtype=bool)
             else:
                 old_iso.pop("vibrational_correction_rows", None)
+            _v = new_iso.get("vibrational_correction_mhz")
+            if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
+                old_iso["vibrational_correction_mhz"] = np.asarray(_v, dtype=float)
+            else:
+                old_iso.pop("vibrational_correction_mhz", None)
+            # A widening's record goes with the sigmas it widened, rewritten above.
+            old_iso.pop("correction_spread_scale", None)
 
     def _apply_harmonic_cd_corrections(self):
         """Attach harmonic CD predictions from the current Hessian to rovib_correction.pred_cd."""

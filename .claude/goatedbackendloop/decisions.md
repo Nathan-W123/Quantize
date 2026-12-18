@@ -2260,3 +2260,10 @@
 - Alternatives considered: 2 B3LYP baseline on the rest of the 13 (rings uncached); 3 the stall guard and Hessian schedule on the weighted residual.
 - Source: auto-picked, no answer in 15 min (Q-247, 17:44 UTC).
 - Revisit if: the user picks another option.
+
+### D-301 · Q-248 (1): opt-in placement "spread", measured against "measurement" on the 26 runs (2026-12-18)
+- Decision: T-158 adds correlated_floor "spread" (opt-in) and measures it with the rule in current.md, committed before any run. No default change in this task.
+- Why: T-157 found a runtime estimate of the non-shared correction error (isotopologue spread of the applied corrections, log-log correlation 0.90 over 78 groups; max 1.6x overconfident at c = 1 against 4.8x for "total").
+- Alternatives considered: 2 the rings at B3LYP (uncached minima, hours each); 3 the stall guard and Hessian schedule on the weighted residual.
+- Source: auto-picked, no answer in 15 min (Q-248, 18:03 UTC).
+- Revisit if: the user picks another option.

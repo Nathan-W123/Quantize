@@ -982,6 +982,10 @@ def apply_corrections_to_isotopologues(
       vibrational_correction_rows → per row, whether its systematic sigma is
           a vibrational correction's (the rows the fit's correlated weighting
           covers, SpectralEngine.weighting_covariance; D-292).
+      vibrational_correction_mhz → per row, the vibrational correction added
+          to B0 there (MHz; NaN on rows without one). Its spread across
+          isotopologues sizes the non-shared part of the correction's error
+          under correlated_floor "spread" (SpectralEngine.constant_error_parts).
 
     The corrected dicts are otherwise identical to the originals and remain
     compatible with SpectralEngine without any changes to that class.
@@ -1017,6 +1021,7 @@ def apply_corrections_to_isotopologues(
         touched = False
         vib_corrected = False
         vib_rows = np.zeros(n, dtype=bool)
+        vib_delta = np.full(n, np.nan)
 
         for k, comp in enumerate(idx):
             key = (name, int(comp))
@@ -1037,6 +1042,8 @@ def apply_corrections_to_isotopologues(
                     sys_out[k] = float(np.sqrt(vib_sq))
                     vib_corrected = True
                     vib_rows[k] = True
+                    vib_delta[k] = sum(float(r.delta_mhz) for r in t.correction_records
+                                       if _is_vibrational(r))
 
         new_iso = dict(iso)
         new_iso["obs_constants"] = obs
@@ -1047,6 +1054,7 @@ def apply_corrections_to_isotopologues(
             if vib_corrected or sys_in is not None:
                 new_iso["sigma_systematic_constants"] = sys_out
             new_iso["vibrational_correction_rows"] = vib_rows.tolist()
+            new_iso["vibrational_correction_mhz"] = vib_delta.tolist()
         result.append(new_iso)
 
     return result

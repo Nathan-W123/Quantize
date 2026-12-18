@@ -526,9 +526,9 @@ def _validate_model_error(cfg: dict[str, Any]) -> None:
                               f"isotopologue_correlation, correlated_weighting and "
                               f"correlated_floor.")
         floor = me.get("correlated_floor")
-        if floor is not None and floor not in ("measurement", "total"):
-            raise ConfigError(f"'model_error.correlated_floor' must be \"measurement\" or "
-                              f"\"total\" (got {floor!r}).")
+        if floor is not None and floor not in ("measurement", "total", "spread"):
+            raise ConfigError(f"'model_error.correlated_floor' must be \"measurement\", "
+                              f"\"total\" or \"spread\" (got {floor!r}).")
         for flag in ("auto", "correlated_weighting"):
             if me.get(flag) is not None and not isinstance(me[flag], bool):
                 raise ConfigError(f"'model_error.{flag}' must be true or false (got {me[flag]!r}).")

@@ -404,6 +404,7 @@ def sanitize_isotopologues(
             "sigma_systematic_constants",
             "sigma_measurement_constants",
             "vibrational_correction_rows",
+            "vibrational_correction_mhz",
         ):
             sliced = _slice_optional(key)
             if sliced is not None:
@@ -527,6 +528,7 @@ class SpectralEngine:
                 "sigma_correction_constants",
                 "sigma_effective_constants",
                 "vibrational_correction_rows",
+                "vibrational_correction_mhz",
             ):
                 arr = _opt_arr(iso, opt_key)
                 if arr is not None:
@@ -596,8 +598,10 @@ class SpectralEngine:
         self.correlated_weighting = None
         #: Under correlated_weighting, where the relative floor sits on rows a
         #: vibrational correction was applied to: "measurement" (D-292, the
-        #: default again since D-299) or "total" (constant_error_parts; D-297).
-        #: Set by MolecularOptimizer.
+        #: default again since D-299), "total" (constant_error_parts; D-297) or
+        #: "spread" ("total" with an independent part of at least the
+        #: corrections' spread across isotopologues; T-158). Set by
+        #: MolecularOptimizer.
         self.correlated_floor = "measurement"
         self._weighting_cache = None
         self.conformer_mixture = None
@@ -1048,6 +1052,38 @@ class SpectralEngine:
                     out[k] = max(float(sc_arr[k]), 0.0)
         return out
 
+    def _correction_delta(self, iso, n):
+        """Length-``n`` vibrational correction applied to each of the iso's
+        rows (MHz), NaN where none is known: a RovibCorrection's delta_vib,
+        else the one apply_corrections_to_isotopologues recorded
+        (vibrational_correction_mhz), else delta_vib_constants, else
+        delta_total_constants."""
+        out = np.full(int(n), np.nan)
+        idx = np.asarray(iso.get("component_indices", list(range(int(n)))), dtype=int)
+        rc = iso.get("rovib_correction")
+        if isinstance(rc, RovibCorrection):
+            dv = rc.delta_vib_vector()
+            for k in range(min(int(n), idx.size)):
+                if 0 <= int(idx[k]) < 3:
+                    out[k] = float(dv[int(idx[k])])
+            return out
+        for key in ("vibrational_correction_mhz", "delta_vib_constants", "delta_total_constants"):
+            v = iso.get(key)
+            if v is not None:
+                v = np.asarray(v, dtype=float).ravel()
+                if v.size == int(n):
+                    return v.copy()
+        return out
+
+    #: correlated_floor "spread": the non-shared part of a correction's error
+    #: is taken as at least this times the spread (population sd) across
+    #: isotopologues of the corrections applied to a constant type. 1 is
+    #: fixed a priori -- the harmonic isotope dependence known to no better
+    #: than its own size -- not fitted: over 78 molecule x level x component
+    #: groups the realised spread of the correction error ran 0.19 of it at
+    #: the median, 1.15 at the 95th percentile (T-157).
+    _SPREAD_FACTOR = 1.0
+
     def _effective_sigma(self, sigma, iso=None, model_error=True):
         """
         Apply optional sigma floor/cap and maximum weighting.
@@ -1342,7 +1378,9 @@ class SpectralEngine:
         measurement part to nothing wherever the correction dominates. A
         tightening never lowers a correction's sigma. With correlated_floor
         "total" a widening scales each corrected row's whole weighting sigma,
-        floor included, so the covariance scales by f^2 exactly.
+        floor included, so the covariance scales by f^2 exactly; under
+        "spread" the independent part, written back as the measurement part,
+        carries the spread's share too, so the same holds.
         """
         f = float(factor)
         if not np.isfinite(f) or f <= 0.0:
@@ -1370,7 +1408,7 @@ class SpectralEngine:
                     corrected, meas * f,
                     np.sqrt(np.maximum((scaled - inside) * (scaled + inside), 0.0)))
                 scaled = np.where(corrected, np.hypot(meas * f, inside * max(f, 1.0)), scaled)
-            if corrected.any() and f > 1.0 and self.correlated_floor == "total":
+            if corrected.any() and f > 1.0 and self.correlated_floor in ("total", "spread"):
                 # With the floor on the total, a widening has to carry the
                 # floor's share too. Scaling the stated measurement part
                 # leaves a row the floor binds at the floor, while the
@@ -1390,6 +1428,8 @@ class SpectralEngine:
                     iso["sigma_measurement_constants"] = np.where(
                         corrected, f * parts["sig_meas"][sl],
                         iso["sigma_measurement_constants"])
+                if self.correlated_floor == "spread":
+                    iso["correction_spread_scale"] = f * float(iso.get("correction_spread_scale", 1.0))
             if corrected.any() and f > 1.0:
                 self._widen_correction_sigma(iso, corrected, f)
             iso["sigma_constants"] = scaled
@@ -1445,8 +1485,10 @@ class SpectralEngine:
         measurement part (no model-error channels, the floors kept; under
         correlated weighting with correlated_floor "total", on a corrected
         row, what sig_eff leaves over s_corr, never below the stated
-        measurement sigma; only where the weights can be correlated --
-        robust or component weights keep the old parts);
+        measurement sigma, and under "spread" at least the corrections'
+        spread across isotopologues for that constant type; only where the
+        weights can be correlated -- robust or component weights keep the
+        old parts);
         ``s_corr`` the sigma of the vibrational correction applied to the row
         (0 where none with a stated sigma was): the correction sigma not yet
         folded in (sigma_correction_constants, a RovibCorrection's), or, on a
@@ -1458,7 +1500,9 @@ class SpectralEngine:
         row's component and isotopologue index. None without constants.
         """
         sig_rows, meas_rows, corr_rows, model_rows, comp_rows, iso_rows = [], [], [], [], [], []
-        floor_on_total = (self.correlated_floor == "total" and self._correlated_weighting_applies())
+        delta_rows, spread_scale_rows = [], []
+        floor_on_total = (self.correlated_floor in ("total", "spread")
+                          and self._correlated_weighting_applies())
         for i_iso, iso in enumerate(self.isotopologues):
             idx = np.asarray(iso["component_indices"], dtype=int)
             n = idx.size
@@ -1511,15 +1555,43 @@ class SpectralEngine:
                                     sig_meas)
             sig_rows.append(sig_eff)
             meas_rows.append(sig_meas)
+            delta_rows.append(self._correction_delta(iso, n))
+            spread_scale_rows.append(np.full(n, float(iso.get("correction_spread_scale", 1.0))))
             corr_rows.append(s_corr)
             model_rows.append(np.where(corr > 0.0, corr, s_model))
             comp_rows.append(idx)
             iso_rows.append(np.full(n, i_iso))
         if not sig_rows:
             return None
-        return {"sig_eff": np.concatenate(sig_rows), "sig_meas": np.concatenate(meas_rows),
-                "s_corr": np.concatenate(corr_rows), "s_model": np.concatenate(model_rows),
-                "comp": np.concatenate(comp_rows), "iso": np.concatenate(iso_rows)}
+        sig_meas = np.concatenate(meas_rows)
+        s_corr = np.concatenate(corr_rows)
+        comp = np.concatenate(comp_rows)
+        if floor_on_total and self.correlated_floor == "spread":
+            # THE NON-SHARED PART OF THE CORRECTION'S ERROR, SIZED FROM THE
+            # CORRECTIONS. rho 0.99 leaves a correction's error 10% unshared
+            # between isotopologues, and "total" adds nothing independent
+            # where the correction's sigma fills the floor -- 4.8x too little
+            # on ozone and water, where the harmonic isotope dependence is
+            # off by more than its share (T-156, T-157). The spread across
+            # isotopologues of the corrections applied to a constant type
+            # tracks that error (log-log correlation 0.90 over 78 groups), so
+            # a corrected row's independent part is at least
+            # _SPREAD_FACTOR times it, per component; "total" where that is
+            # less. Nothing changes where one isotopologue carries the type.
+            # A chi-square widening scales it with the rest of the row
+            # (correction_spread_scale, scale_sigma).
+            delta = np.concatenate(delta_rows)
+            scale = np.concatenate(spread_scale_rows)
+            for c in np.unique(comp):
+                on = (comp == c) & (s_corr > 0.0)
+                known = on & np.isfinite(delta)
+                if np.count_nonzero(known) < 2:
+                    continue
+                spread = self._SPREAD_FACTOR * float(np.std(delta[known])) * scale
+                sig_meas = np.where(on, np.maximum(sig_meas, spread), sig_meas)
+        return {"sig_eff": np.concatenate(sig_rows), "sig_meas": sig_meas,
+                "s_corr": s_corr, "s_model": np.concatenate(model_rows),
+                "comp": comp, "iso": np.concatenate(iso_rows)}
 
     def error_correlation(self, comp, iso):
         """R_ab = Q[comp_a, comp_b] * (1 if the same isotopologue else rho),

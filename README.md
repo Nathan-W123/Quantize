@@ -601,7 +601,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > ozone at |z| 3.2 (4.6 at HF), though B3LYP angle RMS improved 0.18 → 0.14°
 > (T-156). On ozone and water the correction's error differs between
 > isotopologues by up to 2.5× what the shared-error model allows, and `total`
-> leaves no independent part to absorb it.
+> leaves no independent part to absorb it. `spread` (opt-in, T-158) is `total`
+> with that independent part at least the spread across isotopologues of the
+> corrections applied to each constant type, which tracks the realised
+> non-shared error (log-log correlation 0.90 over 78 molecule × level ×
+> component groups; T-157).
 
 ## How data and theory share authority
 
