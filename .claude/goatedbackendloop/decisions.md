@@ -2173,3 +2173,11 @@
 - Alternatives considered: 2 consolidate the records; 3 page item 26 A (efficiency trade, the user's call).
 - Source: auto-picked, no answer in 15 min (Q-240, 05:02 UTC).
 - Revisit if: the user picks another option.
+
+### D-289 · T-151 outcome: shared correction error in the fit's weights helps; how much depends on the independent part; fix the axis defect first (2026-12-18)
+- Decision: no engine change in T-151. Next: fix N85 (held corrections mapped to A/B/C by moment order at the correction geometry; pyrimidine's [2-13C], [5-13C] get swapped A/B corrections), then re-measure. A default change to the weighting is a page item, decided after that.
+- Why: 13 held out at HF/6-31G, class-offset targets, against T-147 (bond RMS mA): arm 2, the engine's own constants error model (diag sigma_meas^2 + S R S, rho 0.99, the 0.1% relative floor independent) in the weights: 3.196 -> 2.934 (10 better, 3 worse), widths 7.20 -> 6.69, pooled z rms 0.51. Arm 1, independent part only the measurement and electronic sigma (contrasts to ~0.1 s): 3.196 -> 2.533 (9 better, 4 worse), but pyrimidine 5.25 -> 17.70 from the axis defect; the other twelve 3.03 -> 1.27 with honest widths (z rms 0.69 over 80 pairs, none > 2) 3x narrower. Independent check (t151/verify): algebra and paths pass; it caught that arm 1 is not the engine's model (which arm 2 then measured).
+- Caution: arms 1 and 2 were both measured on the held-out set, so picking arm 1 from these numbers is selection on it. The principled case for arm 1 stands apart from them: the engine's own comment says the relative floor stands for the uncorrected rigid-rotor model error, which a vibrational correction supersedes (the systematic floor is already skipped for that reason). Formaldehyde, ketene and SO2 lose in both arms (formaldehyde's A error is ~55% shared across its 6 species).
+- Alternatives considered: adopt arm 2 now (honest, -8%, but leaves most of the gain); adopt arm 1 now (pyrimidine breaks until N85); calibrate the independent part on the pool (its references are effective structures, so not possible against true corrections); estimate it per molecule from its own contrasts (possible next).
+- Source: recommended (outcome of D-288's measure-only task).
+- Revisit if: arm 1 with N85 fixed loses its gain on pyrimidine or its widths turn dishonest; B3LYP disagrees.

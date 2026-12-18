@@ -142,6 +142,14 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Status: provisional
 - Outcomes:
 
+### L-22 · Check a harness's claim to reproduce a model against that model's own function
+- Observation: T-151's harness said its weights were "the engine's own error model"; they were not (diagonal sigma_eff^2 against the engine's sigma_meas^2 + S R S), and the widths it reported described a different, tighter model.
+- Evidence: 2026-12-18 · the independent verifier rebuilt the engine's constant_error_covariance offline and found widths 2.4-4.1x wider at the same answer; a second arm then measured the engine's model (3.20 -> 2.93 mA, against 2.53 for the harness's).
+- Adjustment: when a harness claims to reproduce a function's model, compare its matrix numerically with that function's output on one case before running the batch, and name each arm by what it actually computes.
+- Scope: workflow
+- Status: provisional
+- Outcomes:
+
 ## Retired
 
 ## Changelog
@@ -184,3 +192,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-17 · added L-19 (measure the noise floor before setting a tolerance; T-146).
 - 2026-12-17 · added L-20 (what a term does in the reported coordinates, before measuring it; T-147); L-17 outcome +.
 - 2026-12-18 · added L-21 (mutation-test the new tests; T-149); L-10 outcome +.
+- 2026-12-18: L-22 added (T-151: a harness misdescribed the model it used; the verifier caught it).

@@ -68,6 +68,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-148 · calibration-free tilt targets (MP2/cc-pVTZ minimum) measured: HF 3.20 -> 2.21 mA, B3LYP 1.29 -> 0.95 against the class offsets; proposed as page item 26 · 2026-12-18 · done
 - T-149 · page item 26 B built: opt-in bond_targets: mp2 (tilt targets from the molecule's own MP2(fc)/cc-pVTZ minimum), falls back to the class offsets on failure · 2026-12-18 · done
 - T-150 · thiophene/thiazole split (oracle arms): MP2 targets, not corrections, set their error; data under-weighted by the independent correction sigma; proposal N84 · 2026-12-18 · done
+- T-151 · shared correction error in the fit's weights measured (13 held out, HF): engine model 3.20 -> 2.93 mA; tighter model 3.03 -> 1.27 on twelve; axis-swap defect found (N85) · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -445,3 +446,9 @@ the decisions record; tasks before T-01 live in git history only.
 - D-287 --governs--> C:correction-tables · 2026-12-18
 - T-150 --taught--> L-53 · 2026-12-18
 - L-53 --applies-to--> C:joint-optimizer · 2026-12-18
+- T-151 --decided--> D-288, D-289 · 2026-12-18
+- T-151 --touched--> C:joint-optimizer · 2026-12-18 (measured only: data weighting)
+- T-151 --touched--> C:uncertainty · 2026-12-18 (measured only: systematic covariance consistent with the weights)
+- T-151 --broke--> C:correction-tables · 2026-12-18 (found, not caused: A/B mapping by moment order, N85)
+- D-289 --governs--> C:joint-optimizer · 2026-12-18
+- T-151 --taught--> L-22 · 2026-12-18
