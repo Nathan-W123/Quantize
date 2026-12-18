@@ -150,6 +150,14 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Status: provisional
 - Outcomes:
 
+### L-23 · Test a new mode through the path production takes, and make runs say whether it was on
+- Observation: T-153's correlated weighting passed 15 unit tests and then did nothing in the first real fit: the unit tests set the correction's sigma on a field the production pipeline never fills (it folds that sigma into another field), so the mode's trigger was never true. The run's own report ("correlated False") showed it at once.
+- Evidence: 2026-12-18 · Quantize T-153: formaldehyde "on" equalled "off" to 0 A; fixed by marking corrected rows where the pipeline applies corrections, plus a test that builds the input the way the runner does.
+- Adjustment: for a new mode, write at least one test that builds its input through the same entry point production uses (config -> runner -> engine), and have the run's output state whether the mode was active; check that flag on the first real run before measuring anything.
+- Scope: workflow
+- Status: provisional
+- Outcomes:
+
 ## Retired
 
 ## Changelog
