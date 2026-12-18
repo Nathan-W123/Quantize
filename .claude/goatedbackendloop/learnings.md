@@ -153,7 +153,8 @@ Sessions: 0 · Last consolidated: 2026-11-20
 ### L-23 · Test a new mode through the path production takes, and make runs say whether it was on
 - Observation: T-153's correlated weighting passed 15 unit tests and then did nothing in the first real fit: the unit tests set the correction's sigma on a field the production pipeline never fills (it folds that sigma into another field), so the mode's trigger was never true. The run's own report ("correlated False") showed it at once.
 - Evidence: 2026-12-18 · Quantize T-153: formaldehyde "on" equalled "off" to 0 A; fixed by marking corrected rows where the pipeline applies corrections, plus a test that builds the input the way the runner does.
-- Adjustment: for a new mode, write at least one test that builds its input through the same entry point production uses (config -> runner -> engine), and have the run's output state whether the mode was active; check that flag on the first real run before measuring anything.
+- Evidence: 2026-12-18 · Quantize T-152 (found in T-153): a scan for axis crossings used invented corrections between the theory minimum and the reference geometry; production also assigns at nudged starts, where aziridine's ND crossed and moved its answer 0.27 mA. The equivalence runs (engine vs harness) exposed it.
+- Adjustment: for a new mode, write at least one test that builds its input through the same entry point production uses (config -> runner -> engine), and have the run's output state whether the mode was active; check that flag on the first real run before measuring anything. When scanning for where a rule fires, scan every geometry production applies it at (each start, each refresh), with the real inputs, not a stand-in pair.
 - Scope: workflow
 - Status: provisional
 - Outcomes:
