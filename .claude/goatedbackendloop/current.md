@@ -6,7 +6,7 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 ## Brief
 - D-297 chose the floor placement on the 13 held-out molecules at HF/6-31G. Check it where it was not chosen: other molecules, and another theory level.
 - Set: HF/6-31G on the four benchmark-pool molecules with r_e references and isotopologue data (vinyl fluoride, chlorofluoromethane, water, ozone: bond-offset calibration members, so in-sample for the offsets but not for the weighting choice); B3LYP/6-31G(d) on those four plus the five held-out molecules with cached B3LYP minima (formaldehyde, formic acid, ketene, SO2, thioformaldehyde). The rings need uncached B3LYP minima (hours each): later, if wanted. The calibration-only molecules have no isotopologue data; the five r_s-reference pool rows are too coarse to judge mA differences.
-- Rule, fixed before any run (16:20 UTC): raise D-297 with the user if, at either level separately, "total" has a mean bond RMS more than 10% above "measurement", or a pooled z rms above 1, or any |z| > 3. Otherwise D-297 stands and the numbers are reported. The set is small (4 + 9 molecules); a pass is weak evidence, a fail is a strong signal.
+- Rule, fixed before any run (committed 16:08:58 UTC in 7c17a12; first output 16:10:43): raise D-297 with the user if, at either level separately, "total" has a mean bond RMS more than 10% above "measurement", or a pooled z rms above 1, or any |z| > 3. Otherwise D-297 stands and the numbers are reported. The set is small (4 + 9 molecules); a pass is weak evidence, a fail is a strong signal.
 
 ## Graph
 - N1 · plan · inventory and rule · done
@@ -14,6 +14,9 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 - N3 · records, wrap-up, Q-246 · after: N2 · pending
 
 ## Progress
+- HF/6-31G done 16:12 (bond RMS mA, meas -> total): CH2ClF 1.962 -> 1.844; ozone 2.831 (|z| 2.67) -> 4.367 (|z| 4.57); vinyl fluoride 1.255 -> 0.559; water 0.516 -> 0.714. Mean 1.641 -> 1.871 (+14%). RULE FAILS at HF (mean > +10% and ozone |z| > 3), so D-297 goes to the user (Q-246) once B3LYP is in.
+- Ozone diagnosis (t155/oz.py, applied minus reference-implied vib correction, MHz): common offset A +182, B +60, C +59; spread across isotopologues A 31.6, B 5.65, C 3.60, against the total-floor independent part (~0.1% floor: B 12.6, C 11.2 vs sigma_eff 33.7, 27.3). The isotopologue-to-isotopologue part of the correction error is not shared at rho = 0.99, and "total" leaves it almost no independent variance. This is the N1 risk of D-292 showing up out of sample. Water: A spread 2326 MHz on 2 isotopologues (s 9118). Vinyl fluoride, CH2ClF: small spreads.
+- B3LYP/6-31G(d) x9 x2: running from 16:11 (4 lanes).
 
 ## Observations
 
