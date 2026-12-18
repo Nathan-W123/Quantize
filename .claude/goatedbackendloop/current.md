@@ -1,6 +1,6 @@
 # Current task
 Task: T-156
-Status: verifying
+Status: done
 Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the total); measure only
 
 ## Brief
@@ -12,8 +12,8 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 - N1 · plan · inventory and rule · done
 - N2 · measure · t155/qeng4.py (qeng3 at a chosen level) via lane4.sh, worktree wt156 at c9df022: HF x4 molecules x2 placements, then B3LYP x9 x2 · after: N1 · done · handoff: rule fails at both levels; out4, sum4.py
 - N3 · gate · Q-246: what to do with the D-297 default · after: N2 · done · handoff: auto-picked option 1 at 17:22 UTC (D-299)
-- N4 · build · default back to "measurement" (quantize.py, spectral.py, run_generic comment, README, the default test), D-299 · after: N3 · done · handoff: water and ozone HF with the key unset reproduce the "measurement" runs bit for bit (t155/qeng5.py); suite running
-- N5 · records, wrap-up, what's next · after: N4 · pending
+- N4 · build · default back to "measurement" (quantize.py, spectral.py, run_generic comment, README, the default test), D-299 · after: N3 · done · handoff: water and ozone HF with the key unset reproduce the "measurement" runs bit for bit (t155/qeng5.py); suite 2274 passed, 14 skipped (commit 18c0366)
+- N5 · records, wrap-up, what's next · after: N4 · done · handoff: D-299, B1 rewritten, L-P43 validated, L-24 tightened; Q-247 asked
 
 ## Progress
 - HF/6-31G done 16:12 (bond RMS mA, meas -> total): CH2ClF 1.962 -> 1.844; ozone 2.831 (|z| 2.67) -> 4.367 (|z| 4.57); vinyl fluoride 1.255 -> 0.559; water 0.516 -> 0.714. Mean 1.641 -> 1.871 (+14%). RULE FAILS at HF (mean > +10% and ozone |z| > 3), so D-297 goes to the user (Q-246) once B3LYP is in.
@@ -28,6 +28,7 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 - The level matters: at B3LYP the "measurement" placement is already good (0.87 mA over nine) and "total" hurts bonds; at HF on the 13, "total" helped a lot. A weighting gain measured at one level can be compensating for that level's prior (backlog B1a).
 
 ## Pending question
+- Q-247 (asked 17:28 UTC, deadline 17:44 UTC, wake-up trig_01EtQzk5LcGNKrVH2TCXH3dm): what next? 1 (Recommended) B1a measure only: why "total" helps at HF on the 13 and hurts at B3LYP / out of sample (compensating for the HF prior?) and whether the non-shared correction error can be estimated without a reference; 2 B3LYP baseline of the shipped default on the rest of the 13 (ring minima uncached, hours each); 3 B1b stall guard and Hessian schedule on the weighted residual; 4 Done for now. Recommended: 1.
 
 ## Handoff
 
