@@ -595,9 +595,10 @@ class SpectralEngine:
         #: every row on its own (see stacked).
         self.correlated_weighting = None
         #: Under correlated_weighting, where the relative floor sits on rows a
-        #: vibrational correction was applied to: "total" (constant_error_parts;
-        #: D-297) or "measurement" (D-292). Set by MolecularOptimizer.
-        self.correlated_floor = "total"
+        #: vibrational correction was applied to: "measurement" (D-292, the
+        #: default again since D-299) or "total" (constant_error_parts; D-297).
+        #: Set by MolecularOptimizer.
+        self.correlated_floor = "measurement"
         self._weighting_cache = None
         self.conformer_mixture = None
         if conformer_defs is not None:
@@ -1552,10 +1553,11 @@ class SpectralEngine:
         isotopologues (rho 0.99, one force field), constrains their common
         offset once rather than once per isotopologue, and their differences
         -- what the geometry is read from -- at the measurement's weight.
-        With correlated_floor "total" (the default, D-297) sigma_meas is what
-        the floored total leaves over S, so the diagonal is sigma_eff^2
-        (constant_error_parts): bond RMS 2.93 -> 1.25 mA on the same thirteen,
-        median width 6.7 -> 2.4 mA, pooled z rms 0.66 (T-155).
+        With correlated_floor "total" (D-297; opt-in since D-299) sigma_meas
+        is what the floored total leaves over S, so the diagonal is
+        sigma_eff^2 (constant_error_parts): bond RMS 2.93 -> 1.25 mA on the
+        same thirteen (T-155), but worse outside them (T-156: B3LYP/6-31G(d),
+        nine molecules, 0.87 -> 1.22 mA, pooled z rms 0.46 -> 1.31).
         Rows without one keep sigma_eff^2 on the diagonal: their model error
         (the flat gap estimate) stays out of the weights, as it always has
         (widths only). Robust or component weights keep the independent

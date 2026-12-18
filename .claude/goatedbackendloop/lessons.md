@@ -64,7 +64,7 @@ Format: adjustment, then one line of evidence · status · outcomes.
 ### L-P40 · Populate every new class before judging a rule that splits a pooled correction
 - Count each new class's members; with one or two, populate first or report inconclusive. Ev: 2026-12-03 T-121 lost, T-123 won with 11 members; +T-127. · provisional
 ### L-P43 · A fix chosen by reading held-out errors is a development result
-- Present it with out-of-sample confirmation as the next step (no tuning on the validation set). Ev: 2026-12-03 T-129/T-130; T-132 it failed on the new molecule. · provisional
+- Present it with out-of-sample confirmation as the next step (no tuning on the validation set); before it becomes a default, confirm it on other molecules and at a second theory level. Ev: 2026-12-03 T-129/T-130; T-132 it failed on the new molecule; +2026-12-18 T-156: D-297 (chosen on the 13 at HF, 2.93 -> 1.25 mA) lost out of sample at HF (+14%) and B3LYP (+40%), reverted (D-299). · validated
 ### L-P45 · Before improving how a fit chases a data type, predict that data at the reference structure
 - If the model misses it there systematically at about the row's sigma, the rows pull away from the reference whatever their derivative. Ev: 2026-12-04 T-113 (DJK -15.6% / -32.5%); +T-135. · provisional
 

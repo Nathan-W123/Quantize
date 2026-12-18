@@ -1,6 +1,6 @@
 # Current task
 Task: T-156
-Status: gate (Q-246)
+Status: verifying
 Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the total); measure only
 
 ## Brief
@@ -11,8 +11,8 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 ## Graph
 - N1 · plan · inventory and rule · done
 - N2 · measure · t155/qeng4.py (qeng3 at a chosen level) via lane4.sh, worktree wt156 at c9df022: HF x4 molecules x2 placements, then B3LYP x9 x2 · after: N1 · done · handoff: rule fails at both levels; out4, sum4.py
-- N3 · gate · Q-246: what to do with the D-297 default · after: N2 · running
-- N4 · build · apply the answer (if revert: default back to "measurement", tests, README, D-299) · after: N3 · pending
+- N3 · gate · Q-246: what to do with the D-297 default · after: N2 · done · handoff: auto-picked option 1 at 17:22 UTC (D-299)
+- N4 · build · default back to "measurement" (quantize.py, spectral.py, run_generic comment, README, the default test), D-299 · after: N3 · done · handoff: water and ozone HF with the key unset reproduce the "measurement" runs bit for bit (t155/qeng5.py); suite running
 - N5 · records, wrap-up, what's next · after: N4 · pending
 
 ## Progress
@@ -23,9 +23,11 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 - Out of sample (everything except the HF 13 that D-297 was chosen on, 13 runs): meas 1.107 vs total 1.418 mA mean. Including the HF 13: total 1.335 vs meas 2.017. The D-297 gain does not carry outside the set it was chosen on.
 
 ## Observations
+- The pre-registered rule made the decision mechanical: it failed at HF on all three conditions and at B3LYP on all three; no molecule-by-molecule reading was needed (L-24).
+- The rule's timestamp in this file had been guessed ("16:20"); the commit time (16:08:58) is what proves it came first. L-24 tightened.
+- The level matters: at B3LYP the "measurement" placement is already good (0.87 mA over nine) and "total" hurts bonds; at HF on the 13, "total" helped a lot. A weighting gain measured at one level can be compensating for that level's prior (backlog B1a).
 
 ## Pending question
-- Q-246 (asked 17:06 UTC, deadline 17:22 UTC, wake-up trig_01N6wzFMEH9ZftQepHJMN2Uq): D-297 failed its pre-registered out-of-sample rule at both levels. Options: 1 (Recommended) revert the correlated_floor default to "measurement", keep "total" opt-in, keep the weighted plateau stop; 2 keep "total" and first look for a guard for non-shared correction error, measured on all 26 runs; 3 keep "total" as is. Recommended: 1.
 
 ## Handoff
 

@@ -585,11 +585,11 @@ def test_with_the_floor_on_the_total_a_tightening_stops_at_the_floor():
 
 
 def test_the_optimizer_takes_the_floor_placement():
-    tot = _fit(_isos())
-    meas = _fit(_isos(), correlated_floor="measurement")
-    assert tot.spectral.correlated_floor == "total"                      # the default
-    assert meas.spectral.correlated_floor == "measurement"
-    assert SpectralEngine(copy.deepcopy(_isos())).correlated_floor == "total"
+    meas = _fit(_isos())
+    tot = _fit(_isos(), correlated_floor="total")
+    assert meas.spectral.correlated_floor == "measurement"               # the default (D-299)
+    assert tot.spectral.correlated_floor == "total"
+    assert SpectralEngine(copy.deepcopy(_isos())).correlated_floor == "measurement"
     assert np.max(np.abs(tot.coords - meas.coords)) > 1e-8
     # The weights are still the reported error model: nothing is added.
     cov, J, scale, extra = _pieces(tot)

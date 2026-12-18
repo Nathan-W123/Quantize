@@ -30,6 +30,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-153 · correlated data weighting made the default (13 held out 3.19 -> 2.92 mA); nudged starts assigned at the first start · 2026-12-18 · done
 - T-154 · records consolidated (learnings, lessons, graph, backlog, current.md) · 2026-12-18 · done
 - T-155 · tighter weighting made safe: plateau stop on the weighted residual, floor on the total by default (13 held out 2.93 -> 1.25 mA) · 2026-12-18 · done
+- T-156 · out-of-sample check of the floor on the total: failed at HF and B3LYP; default back to "measurement" · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -101,3 +102,8 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - D-297 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
 - L-P55 --applies-to--> C:joint-optimizer · 2026-12-18
 - T-155 --supersedes--> T-152 · 2026-12-18 (T-152's "arm 1 bistable" reading: an early stop)
+- T-156 --decided--> D-298, D-299 · 2026-12-18
+- T-156 --touched--> C:joint-optimizer, C:uncertainty, C:cli-config, C:readme · 2026-12-18 (correlated_floor default)
+- T-156 --taught--> L-P43, L-24 · 2026-12-18
+- D-299 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
+- D-299 --supersedes--> D-297 · 2026-12-18 (the "total" default only; the weighted plateau stop stands)

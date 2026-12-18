@@ -99,8 +99,8 @@ Sessions: 0 · Last consolidated: 2026-12-18
 - Evidence: 2026-12-18 · T-151's "engine model" weights were a tighter model (widths 2.4-4.1x narrower); T-153's harness rerun at HEAD whitened already-whitened rows. · Status: provisional · Outcomes: +2026-12-18 (T-153: molecule-by-molecule equivalence exposed the nudge defect), +2026-12-18 (T-155: engine = harness on four molecules before trusting the round)
 
 ### L-24 · Write the decision rule down before the held-out results arrive
-- Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md with a timestamp before the first result lands, then apply it as written.
-- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. · Status: provisional
+- Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md and commit it before the first result lands (the commit time is the timestamp; don't write a clock time from memory), then apply it as written.
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. +2026-12-18 T-156: the out-of-sample rule (commit 16:08:58, first output 16:10:43) failed at both levels and the revert followed from it; a guessed "16:20" in the note was caught by the commit time. · Status: provisional
 
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
@@ -112,3 +112,4 @@ Sessions: 0 · Last consolidated: 2026-12-18
 - 2026-12-17 .. 2026-12-18: L-19 .. L-23 added.
 - 2026-12-18: consolidated 205 -> ~120 lines (T-154): outcome lists compressed to dates and task ids; L-23 merged into L-04; validated L-04, L-06, L-10, L-14, L-17 (helped on two or more dates); L-11's misfiled outcomes moved to L-10; the AskUserQuestion preference marked superseded by the skill's in-message questions; project lessons renumbered L-Pnn so the two files' ids no longer collide.
 - 2026-12-18: L-24 added (T-155); outcomes added to L-19, L-21, L-22.
+- 2026-12-18: L-24 adjustment tightened (commit the rule; the commit time is the timestamp) after T-156.

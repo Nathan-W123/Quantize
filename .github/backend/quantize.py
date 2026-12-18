@@ -488,16 +488,20 @@ class MolecularOptimizer:
         # 7.2 -> 6.7 mA, z rms 0.51. False weights every row on its own, as
         # before, and the reported covariance adds the correlation instead.
         correlated_data_weighting=True,
-        # Where the relative sigma floor sits on those rows: "total" floors
-        # the whole sigma, the correction's part included, as the floor does
-        # on every other row (SpectralEngine.constant_error_parts; D-297);
-        # "measurement" floors their measurement part and adds the
-        # correction's sigma on top (D-292), which charged the floor twice
-        # and weighed the isotopologue differences ~7x looser. Held out at
-        # HF/6-31G (13 molecules, same round): bond RMS 2.93 -> 1.25 mA
-        # (10 better, 3 worse), median width 6.7 -> 2.4 mA, pooled z rms
-        # 0.66 with none |z| > 2; +23 gradients, +1 Hessian of 782 calls.
-        correlated_floor="total",
+        # Where the relative sigma floor sits on those rows: "measurement"
+        # floors their measurement part and adds the correction's sigma on
+        # top (D-292; the default again since D-299); "total" floors the
+        # whole sigma, the correction's part included, as on every other row
+        # (SpectralEngine.constant_error_parts; D-297), which weighs the
+        # isotopologue differences ~7x tighter. "total" won on the thirteen
+        # it was chosen on (HF/6-31G, bond RMS 2.93 -> 1.25 mA) and lost
+        # outside them (T-156): HF, four more molecules 1.64 -> 1.87 mA;
+        # B3LYP/6-31G(d), nine molecules 0.87 -> 1.22 mA, pooled z rms
+        # 0.46 -> 1.31, ozone |z| 3.2 (4.6 at HF). On ozone and water the
+        # correction's error differs between isotopologues by up to 2.5x
+        # what rho 0.99 allows, and "total" leaves no independent part to
+        # absorb it.
+        correlated_floor="measurement",
         max_spectral_weight=None,
         component_weight_map=None,
         torsion_aware_weighting=False,

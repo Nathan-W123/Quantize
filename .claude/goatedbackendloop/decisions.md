@@ -2238,6 +2238,7 @@
 - Alternatives considered: each molecule estimates its own independent part from its residuals (refuted offline, N1: the correction errors that matter are geometry-shaped and invisible to residuals); conv_freq 1e-6 (switches the plateau off and leans on the stall guard); warm-starting arm 1 from the D-292 answer (an extra fit stage per start).
 - Source: assumption under D-296 (auto-picked: build only if a measured fix holds on the 13 with honest widths), decision rule written before the results.
 - Revisit if: out-of-sample molecules or B3LYP show widths going dishonest (pooled z rms > 1, |z| > 3) or a mean loss; formaldehyde / aziridine / ketene losses grow.
+- Status: part (2), the "total" default, superseded by D-299 (2026-12-18). Part (1), the weighted plateau stop, stands.
 
 ### D-298 · Q-245 (1): out-of-sample check of D-297, measure only (2026-12-18)
 - Decision: T-156 runs both floor placements at HF on four benchmark-pool molecules not used for D-297, and at B3LYP/6-31G(d) on those plus five held-out molecules with cached minima; the pass/fail rule is in current.md, written before any run.
@@ -2245,3 +2246,10 @@
 - Alternatives considered: 2 the stall guard and Hessian schedule on the weighted residual (B1b); 3 cache the MP2 minimum (B3d).
 - Source: auto-picked, no answer in 15 min (Q-245, 16:07 UTC).
 - Revisit if: the user picks another option.
+
+### D-299 · Q-246 (1): floor placement back to "measurement" by default; "total" opt-in (2026-12-18)
+- Decision: model_error.correlated_floor defaults to "measurement" again (D-292's placement); "total" stays available. D-297's weighted plateau stop stays (every T-156 run used it). Commit after 364c010.
+- Why: D-297's pre-registered out-of-sample rule (current.md, committed 16:08:58 UTC before any output) failed at both levels. HF/6-31G, four pool molecules: mean bond RMS 1.64 -> 1.87 mA (+14%), pooled z rms 1.07 -> 1.83, ozone |z| 4.6. B3LYP/6-31G(d), nine molecules: 0.87 -> 1.22 mA (+40%), pooled z rms 0.46 -> 1.31, ozone |z| 3.2; angles 0.18 -> 0.14 deg better. Outside the 13 it was chosen on, "measurement" leads 1.11 vs 1.42 mA. Mechanism (t155/oz2.py): on ozone and water the correction's error differs between isotopologues by up to 2.5x sqrt(1-rho)*s, and "total" leaves no independent part to absorb it. Verified: with the key unset the engine reproduces the "measurement" runs bit for bit (water, ozone HF).
+- Alternatives considered: 2 keep "total" and first look for a guard for non-shared correction error (no runtime signal found yet: the ratio needs the reference); 3 keep "total" as is.
+- Source: auto-picked, no answer in 15 min (Q-246, 17:22 UTC).
+- Revisit if: the user picks another option, or a guard for non-shared correction error passes out of sample at both levels.

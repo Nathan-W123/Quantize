@@ -585,21 +585,23 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > the weights, as above. `correlated_weighting: false` weights each row on its
 > own, as before.
 >
-> **On those rows the floor bounds the whole sigma** (`model_error.correlated_floor`,
-> `total` by default since D-297). The 0.1% relative sigma floor is a floor on
-> each row's total sigma, the correction's part included, as on every other
-> row. D-292 had floored the measurement part alone and added the correction's
-> sigma on top, which charged the floor a second time as independent noise and
-> weighed the differences between isotopologues about seven times looser than
-> the error model says. Under correlated weighting the optimizer's plateau stop
-> also watches the weighted residual the step minimises (flat to 0.1% across
-> its 10-iteration window) rather than the plain MHz RMS, which had stopped
-> pyrimidine early (11.98 mÅ against 1.05 run to convergence). Same thirteen,
-> same round: bond RMS 2.93 → 1.25 mÅ (10 better; 3 slightly worse:
-> formaldehyde 0.42 → 0.66, aziridine 0.74 → 0.89, ketene 1.23 → 1.26), angle
-> RMS 0.28 → 0.16°, median bond width 6.7 → 2.4 mÅ, pooled z rms 0.66 with no
-> |z| > 2, for 23 more gradients and one more Hessian over 782 quantum calls
-> (T-155). `correlated_floor: measurement` restores D-292's placement.
+> **Under correlated weighting the optimizer's plateau stop watches the
+> weighted residual** the step minimises (flat to 0.1% across its 10-iteration
+> window) rather than the plain MHz RMS, which had stopped pyrimidine early
+> (11.98 mÅ against 1.05 run to convergence; T-155).
+>
+> **Where the 0.1% floor sits on those rows** (`model_error.correlated_floor`):
+> `measurement` (the default) floors the measurement part and adds the
+> correction's sigma on top; `total` floors the whole sigma, as on every other
+> row, and so weighs the differences between isotopologues about seven times
+> tighter. `total` was the default briefly (D-297) and is now opt-in (D-299).
+> On the thirteen it was chosen on (HF/6-31G) it cut bond RMS 2.93 → 1.25 mÅ,
+> but outside them it lost: HF on four more molecules 1.64 → 1.87 mÅ, and
+> B3LYP/6-31G(d) on nine 0.87 → 1.22 mÅ with pooled z rms 0.46 → 1.31 and
+> ozone at |z| 3.2 (4.6 at HF), though B3LYP angle RMS improved 0.18 → 0.14°
+> (T-156). On ozone and water the correction's error differs between
+> isotopologues by up to 2.5× what the shared-error model allows, and `total`
+> leaves no independent part to absorb it.
 
 ## How data and theory share authority
 
