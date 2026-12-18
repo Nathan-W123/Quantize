@@ -1072,3 +1072,13 @@ def test_the_config_rejects_an_unknown_placement():
     cfg["model_error"] = {"correlated_floor": "spred"}
     with pytest.raises(ConfigError, match="correlated_floor"):
         validate_config(cfg)
+
+
+def test_delta_vib_comes_before_delta_total():
+    """delta_total_constants carries the electronic and BOB terms too."""
+    isos = _isos()
+    for i, d in enumerate(isos):
+        d["delta_vib_constants"] = list(DELTA[d["name"]])
+        d["delta_total_constants"] = list(np.asarray(DELTA[d["name"]]) + [90.0 * i, -35.0 * i, 12.0 * i])
+    ps = _spread(isos, sigma_floor_rel=0.0).weighting_covariance()[1]
+    np.testing.assert_allclose(ps["sig_meas"], np.tile(SPREAD, 3), rtol=1e-12)
