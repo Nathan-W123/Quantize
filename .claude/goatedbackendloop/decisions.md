@@ -2189,7 +2189,7 @@
 - Source: auto-picked, no answer in 15 min (Q-241, 08:44 UTC).
 - Revisit if: the user picks another option.
 
-### D-291 · T-152 outcome: held corrections follow their principal axes (N85 fixed); arm 1 is bistable on pyrimidine (2026-12-18)
+### D-291 · T-152 outcome: held corrections follow their principal axes (N85 fixed); arm 1 is bistable on pyrimidine (2026-12-18) · amended by D-293 (first assignment at the first start)
 - Decision: keep the fix (bb19ff5 + 0f64304): harmonic_alpha.assign_table_to_geometry carries the held table's axes to the current geometry and hands out A/B/C by B_e - delta at each Hessian; symmetric-top pairs (moment gap < 1e-4 of the mean, the spectral Jacobian's own test) are left alone; the final refresh repeats while the assignment at the answer differs from the one in force; the report warns otherwise. Do not adopt arm 1 (T-151's tighter weighting) as it stands.
 - Why: pyrimidine's [2-13C], [5-13C] correction errors at the answer -6.7/-1.2 -> -3.9/-4.0 MHz (the other 14 ~-4); formaldehyde unchanged to 1.5e-14 A; suite 2221 passed. Bond RMS (mA): today 5.245 -> 5.541 (prior-dominated: the data barely move ring bonds there, D-287), arm 2 5.169 -> 5.045, arm 1 17.70 -> 11.70: arm 1's answer stays on the HF side of the crossing, where the parent's A - B is 95 MHz against 210 observed, a common offset its 99%-shared model absorbs, so the prior wins. Thirteen-molecule means with the fix: today 3.22, arm 2 2.92, arm 1 2.07 but with a pyrimidine max|z| 6.6.
 - Alternatives considered: assign by the reference structure (needs a reference; the fit must work without one); pick the assignment by residual at the current geometry (the two assignments differ only by delta_a - delta_b there, so the residual does not identify the axis).
@@ -2203,3 +2203,9 @@
 - Source: auto-picked, no answer in 15 min (Q-242, 09:49 UTC).
 - Revisit if: the user picks another option; B3LYP disagrees.
 
+### D-293 · T-153 outcome: the fit's weights use the engine's error model on corrected rows (default); nudged starts assign at the first start (2026-12-18)
+- Decision: keep correlated data weighting on by default (bd6c247, 8010796): on rows a vibrational correction with a stated sigma was applied to, the weights are the engine's constants error covariance (diag sigma_meas^2 + S R S, rho 0.99), equal to T-151's arm 2 to <= 1e-8 A on six molecules. Amend D-291: a held table's first assignment is made at the first start (c632c8c), not at a nudged start, since the 0.03 A nudge is a search device and close axes cross under it. Verify fixes kept: a widening chi^2 rescale scales the correction sigma too (Birge on Sigma_w), a tightening only the measurement part; an input mark on corrected rows is dropped; the identifiability table reads each start's weighted Jacobian. Follow-ups N87-N89.
+- Why: 13 held out at HF/6-31G (pyrimidine with the nudge fix): bond RMS 3.19 -> 2.92 mA (10 better; SO2, ketene, formaldehyde worse), angles 0.309 -> 0.277 deg, mean median width 7.19 -> 6.69 mA, max|z| 1.73 -> 1.68, pooled z rms 0.51 over 90 pairs, none |z| > 2. No extra quantum cost. The nudge fix alone moves pyrimidine under today's weighting 5.541 -> 5.178 and aziridine back to T-151 (0.709 mA). Nothing tuned on the held-out set.
+- Alternatives considered: keep the nudge-start assignment and rely on the refresh to restore labels (it does, but pass 1 decides where the refresh Hessian lands: aziridine 0.709 -> 0.782 mA).
+- Source: recommended (outcome of D-292's task); every verifier defect confirmed before fixing.
+- Revisit if: B3LYP disagrees; a nudged start's own first assignment ever matters (e.g. user-supplied starts far from the theory minimum).

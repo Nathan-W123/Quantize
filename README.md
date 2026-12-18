@@ -579,7 +579,7 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > differences between isotopologues, which carry the geometry, keep the
 > measurement's weight; the reported covariance needs no separate model-error
 > term on those rows. Through `quantize run` at HF/6-31G on the thirteen
-> held-out molecules: bond RMS 3.22 → 2.92 mÅ (10 better, 3 worse:
+> held-out molecules: bond RMS 3.19 → 2.92 mÅ (10 better, 3 worse:
 > formaldehyde, ketene, SO₂), median bond width 7.2 → 6.7 mÅ, pooled z rms
 > 0.51, at no extra quantum cost (T-151, T-153). The flat estimate stays out of
 > the weights, as above. `correlated_weighting: false` weights each row on its

@@ -1497,9 +1497,9 @@ class SpectralEngine:
         (the flat gap estimate) stays out of the weights, as it always has
         (widths only). Robust or component weights keep the independent
         weighting (their per-row factors are not a covariance). Through
-        quantize run at HF/6-31G, the thirteen held out: bond RMS 3.22 ->
+        quantize run at HF/6-31G, the thirteen held out: bond RMS 3.19 ->
         2.92 mA (10 better, 3 worse), median bond width 7.2 -> 6.7 mA,
-        pooled z rms 0.51 (T-151, T-152).
+        pooled z rms 0.51 (T-151, T-153).
         """
         if self.correlated_weighting is None or self.robust_loss != "none":
             return None

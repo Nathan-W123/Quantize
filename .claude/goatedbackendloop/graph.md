@@ -469,4 +469,6 @@ the decisions record; tasks before T-01 live in git history only.
 - T-153 --fixed--> C:multistart · 2026-12-18 (held_assignment_coords: nudged starts assigned at the first start; a T-152 defect)
 - T-153 --touched--> C:readme · 2026-12-18
 - T-153 --taught--> L-23 · 2026-12-18
+- D-293 --governs--> C:joint-optimizer, C:multistart · 2026-12-18
+- D-293 --supersedes--> D-291 (amends: first assignment at the first start) · 2026-12-18
 - D-292 --governs--> C:joint-optimizer · 2026-12-18
