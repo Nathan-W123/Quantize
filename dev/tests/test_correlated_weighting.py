@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import dataclasses
 import io
 import sys
 from pathlib import Path
@@ -741,7 +742,7 @@ def test_the_weighted_plateau_tolerance_is_checked(bad):
 # ── correlated_floor "spread" (T-158) ───────────────────────────────────────
 
 # Vibrational corrections applied per isotopologue (MHz), A/B/C. Their
-# population sd across the three isotopologues: A 40.82, B 8.165, C 2.494.
+# population sd across the three isotopologues: A 40.82, B 8.165, C 2.625.
 DELTA = {"H2-16O": [-400.0, 100.0, 50.0], "D2-16O": [-300.0, 120.0, 55.0],
          "HD-16O": [-350.0, 110.0, 49.0]}
 SPREAD = np.array([np.std([DELTA[n][c] for n in MASSES]) for c in range(3)])
@@ -892,3 +893,182 @@ def test_a_recorded_correction_carried_in_with_the_input_is_dropped():
         d["vibrational_correction_mhz"] = [1e6, 1e6, 1e6]
     opt = _fit(isos, correlated_floor="spread")
     assert all("vibrational_correction_mhz" not in d for d in opt.spectral.isotopologues)
+
+
+# ── "spread" through the optimizer, and the verify's surviving mutants ──────
+
+WATER_TABLE = {n: {"A": {"alpha_sum_mhz": 2000.0 + 300 * i, "sigma_mhz": 300.0},
+                   "B": {"alpha_sum_mhz": 900.0 - 50 * i, "sigma_mhz": 150.0}}
+               for i, n in enumerate(MASSES)}
+
+
+def _table_fit(floor):
+    return _fit(_isos(corrected=()), correction_table=WATER_TABLE, correction_mode="user_only",
+                correction_sigma_vib_fraction=0.0, sigma_floor_rel=0.0, correlated_floor=floor)
+
+
+def test_spread_reaches_the_corrections_on_the_optimizer_path():
+    """The optimizer attaches a RovibCorrection to every isotopologue, and
+    after the apply step its alpha is zero: read first, it gave every
+    isotopologue a correction of 0 and "spread" was "total" (T-158 verify)."""
+    tot, spr = _table_fit("total"), _table_fit("spread")
+    sp = spr.spectral
+    rec = np.array([np.asarray(i["vibrational_correction_mhz"], dtype=float) for i in sp.isotopologues])
+    assert np.all(np.isfinite(rec[:, :2])) and np.all(np.isnan(rec[:, 2]))
+    for i in sp.isotopologues:
+        np.testing.assert_array_equal(sp._correction_delta(i, 3)[:2],
+                                      np.asarray(i["vibrational_correction_mhz"])[:2])
+    sd = np.std(rec[:, :2], axis=0)
+    assert np.all(sd > 10.0)
+    ps, pt = sp.constant_error_parts(), tot.spectral.constant_error_parts()
+    for c in (0, 1):
+        on = (ps["comp"] == c) & (ps["s_corr"] > 0.0)
+        assert on.sum() == 3
+        np.testing.assert_allclose(ps["sig_meas"][on], np.maximum(pt["sig_meas"][on], sd[c]), rtol=1e-12)
+    assert not np.array_equal(sp.weighting_covariance()[0], tot.spectral.weighting_covariance()[0])
+
+
+def _harmonic_three(floor):
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import load_config, validate_config
+    cfg = load_config(_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml")
+    h2o = cfg["isotopologues"][0]
+    cfg["isotopologues"] = [h2o] + [dict(h2o, name=n, masses=MASSES[n], obs_b0_mhz=B0[n])
+                                    for n in ("D2-16O", "HD-16O")]
+    cfg["model_error"] = {"correlated_floor": floor, "correlated_weighting": True}
+    validate_config(cfg)
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = build_optimizer_from_config(cfg, verbose=False, multistart=False)
+        opt.run()
+    return opt
+
+
+def test_spread_on_the_harmonic_config_path_and_its_reapply():
+    tot, spr = _harmonic_three("total"), _harmonic_three("spread")
+    sp = spr.spectral
+    ps, pt = sp.constant_error_parts(), tot.spectral.constant_error_parts()
+    rec = np.concatenate([np.asarray(i["vibrational_correction_mhz"], dtype=float)
+                          for i in sp.isotopologues])
+    raised = False
+    for c in range(3):
+        on = (ps["comp"] == c) & (ps["s_corr"] > 0.0)
+        known = on & np.isfinite(rec)
+        if known.sum() < 2:
+            continue
+        want = np.maximum(pt["sig_meas"][on], np.std(rec[known]))
+        np.testing.assert_allclose(ps["sig_meas"][on], want, rtol=1e-9)
+        raised |= bool(np.any(want > pt["sig_meas"][on]))
+    assert raised
+    # Re-applying the corrections rewrites the record and drops a widening's.
+    for i in sp.isotopologues:
+        i["correction_spread_scale"] = 3.0
+        i["vibrational_correction_mhz"] = np.full(3, 1e9)
+    with contextlib.redirect_stdout(io.StringIO()):
+        spr._apply_harmonic_alpha_corrections()
+    for i in sp.isotopologues:
+        assert "correction_spread_scale" not in i
+        assert np.nanmax(np.abs(np.asarray(i["vibrational_correction_mhz"], dtype=float))) < 1e8
+
+
+def test_the_optimizer_drops_a_carried_in_spread_scale():
+    isos = _isos()
+    for d in isos:
+        d["correction_spread_scale"] = 7.0
+    opt = _fit(isos, correlated_floor="spread")
+    assert all("correction_spread_scale" not in d for d in opt.spectral.isotopologues)
+
+
+def test_an_uncorrected_isotopologue_joins_no_spread_group():
+    isos = _with_deltas("marked")
+    isos[2]["vibrational_correction_rows"] = [False] * 3                 # HD: no correction applied
+    isos[2]["sigma_systematic_constants"] = [0.0] * 3
+    ps = _spread(isos, sigma_floor_rel=0.0).weighting_covariance()[1]
+    two = np.array([np.std([DELTA[n][c] for n in ("H2-16O", "D2-16O")]) for c in range(3)])
+    np.testing.assert_allclose(ps["sig_meas"][:6], np.tile(two, 2), rtol=1e-12)
+    assert np.all(ps["s_corr"][6:] == 0.0)
+    assert np.all(ps["sig_meas"][6:] < 1.0)
+
+
+def test_an_infinite_correction_is_unknown():
+    isos = _with_deltas("marked")
+    isos[2]["vibrational_correction_mhz"] = [np.inf, -np.inf, np.inf]
+    ps = _spread(isos, sigma_floor_rel=0.0).weighting_covariance()[1]
+    two = np.array([np.std([DELTA[n][c] for n in ("H2-16O", "D2-16O")]) for c in range(3)])
+    assert np.all(np.isfinite(ps["sig_meas"]))
+    np.testing.assert_allclose(ps["sig_meas"], np.tile(two, 3), rtol=1e-12)
+
+
+@pytest.mark.parametrize("source", ["marked", "stated", "rovib"])
+def test_under_spread_widenings_compound(source):
+    isos = _with_deltas(source)
+    eng = _spread(isos, sigma_floor_rel=0.0)
+    before, p0 = eng.weighting_covariance()
+    assert np.all(p0["sig_meas"] > 1.0)
+    eng.scale_sigma(2.0)
+    eng.scale_sigma(1.5)
+    after, _p = eng.weighting_covariance()
+    np.testing.assert_allclose(after, 9.0 * before, rtol=1e-12)
+
+
+def test_the_recorded_correction_comes_before_the_other_sources():
+    from backend.spectral.correction_models import RovibCorrection
+    isos = _with_deltas("marked")
+    for d in isos:
+        d["delta_total_constants"] = [0.0, 0.0, 0.0]
+        d["rovib_correction"] = RovibCorrection(isotopologue=d["name"], alpha_A=0.0, alpha_B=0.0,
+                                                alpha_C=0.0)
+    ps = _spread(isos, sigma_floor_rel=0.0).weighting_covariance()[1]
+    np.testing.assert_allclose(ps["sig_meas"], np.tile(SPREAD, 3), rtol=1e-12)
+
+
+def test_a_rovib_correction_gives_its_vibrational_part_only():
+    from backend.spectral.correction_models import RovibCorrection
+    isos = _with_deltas("rovib")
+    for i, d in enumerate(isos):
+        d["rovib_correction"] = dataclasses.replace(
+            d["rovib_correction"], delta_elec_A=100.0 * i, delta_bob_B=-40.0 * i)
+    ps = _spread(isos, sigma_floor_rel=0.0).weighting_covariance()[1]
+    np.testing.assert_allclose(ps["sig_meas"], np.tile(SPREAD, 3), rtol=1e-12)
+    assert isinstance(isos[0]["rovib_correction"], RovibCorrection)
+
+
+def test_a_record_of_the_wrong_length_is_ignored():
+    isos = _with_deltas("marked")
+    isos[0]["vibrational_correction_mhz"] = [1.0, 2.0]
+    eng = _spread(isos, sigma_floor_rel=0.0)
+    ps = eng.weighting_covariance()[1]
+    two = np.array([np.std([DELTA[n][c] for n in ("D2-16O", "HD-16O")]) for c in range(3)])
+    np.testing.assert_allclose(ps["sig_meas"], np.tile(two, 3), rtol=1e-12)
+
+
+def test_the_engine_slices_the_record_with_the_components():
+    """A reordered subset of components: the record is sliced like any
+    per-row field (checked against sigma_systematic_constants given the
+    same values)."""
+    d = {"name": "p", "masses": MASSES["H2-16O"], "obs_constants": [B0["H2-16O"][2], B0["H2-16O"][1]],
+         "component_indices": [2, 1], "sigma_constants": [0.2, 0.2],
+         "vibrational_correction_mhz": [55.0, 120.0], "sigma_systematic_constants": [55.0, 120.0]}
+    eng = SpectralEngine([d])
+    got = eng.isotopologues[0]
+    np.testing.assert_array_equal(np.asarray(got["vibrational_correction_mhz"], dtype=float),
+                                  np.asarray(got["sigma_systematic_constants"], dtype=float))
+
+
+def test_the_apply_step_records_only_the_vibrational_records():
+    from backend.spectral.rovib_corrections import (
+        CorrectedSpectralTarget, CorrectionRecord, apply_corrections_to_isotopologues)
+    isos = [{"name": "p", "masses": MASSES["H2-16O"], "obs_constants": list(B0["H2-16O"]),
+             "component_indices": [0, 1, 2], "sigma_constants": [0.2] * 3}]
+    recs = [CorrectionRecord("p", "A", 10.0, 1.0, "user", "VPT2"),
+            CorrectionRecord("p", "A", 5.0, 0.5, "user", "elec")]
+    t = CorrectedSpectralTarget("p", "A", 0, B0["H2-16O"][0], 0.2, B0["H2-16O"][0] + 15.0, 1.2, recs)
+    new = apply_corrections_to_isotopologues(isos, [t])[0]
+    assert new["vibrational_correction_mhz"][0] == pytest.approx(10.0)
+
+
+def test_the_config_rejects_an_unknown_placement():
+    from runner.usability import ConfigError, load_config, validate_config
+    cfg = load_config(_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml")
+    cfg["model_error"] = {"correlated_floor": "spred"}
+    with pytest.raises(ConfigError, match="correlated_floor"):
+        validate_config(cfg)

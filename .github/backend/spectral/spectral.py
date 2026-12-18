@@ -1054,25 +1054,48 @@ class SpectralEngine:
 
     def _correction_delta(self, iso, n):
         """Length-``n`` vibrational correction applied to each of the iso's
-        rows (MHz), NaN where none is known: a RovibCorrection's delta_vib,
-        else the one apply_corrections_to_isotopologues recorded
-        (vibrational_correction_mhz), else delta_vib_constants, else
-        delta_total_constants."""
-        out = np.full(int(n), np.nan)
-        idx = np.asarray(iso.get("component_indices", list(range(int(n)))), dtype=int)
+        rows (MHz), NaN (never inf) where none is known. Per row, the first
+        finite of: the one apply_corrections_to_isotopologues recorded
+        (vibrational_correction_mhz) -- what was applied, on a row whose
+        observation it already corrected; then a RovibCorrection's
+        delta_vib; then delta_vib_constants; then delta_total_constants.
+
+        The record comes first: MolecularOptimizer attaches a RovibCorrection
+        to every isotopologue, and on a row the apply step corrected its
+        alpha is zeroed, so its delta_vib reads 0 for every isotopologue --
+        which made "spread" "total" on every optimizer path (T-158 verify).
+        """
+        n = int(n)
+        out = np.full(n, np.nan)
+        idx = np.asarray(iso.get("component_indices", list(range(n))), dtype=int)
+
+        def _fill(vals):
+            vals = np.asarray(vals, dtype=float)
+            take = ~np.isfinite(out) & np.isfinite(vals)
+            out[take] = vals[take]
+
+        def _keyed(key):
+            v = iso.get(key)
+            if v is None:
+                return None
+            v = np.asarray(v, dtype=float).ravel()
+            return v if v.size == n else None
+
+        rec = _keyed("vibrational_correction_mhz")
+        if rec is not None:
+            _fill(rec)
         rc = iso.get("rovib_correction")
         if isinstance(rc, RovibCorrection):
             dv = rc.delta_vib_vector()
-            for k in range(min(int(n), idx.size)):
+            per_row = np.full(n, np.nan)
+            for k in range(min(n, idx.size)):
                 if 0 <= int(idx[k]) < 3:
-                    out[k] = float(dv[int(idx[k])])
-            return out
-        for key in ("vibrational_correction_mhz", "delta_vib_constants", "delta_total_constants"):
-            v = iso.get(key)
+                    per_row[k] = float(dv[int(idx[k])])
+            _fill(per_row)
+        for key in ("delta_vib_constants", "delta_total_constants"):
+            v = _keyed(key)
             if v is not None:
-                v = np.asarray(v, dtype=float).ravel()
-                if v.size == int(n):
-                    return v.copy()
+                _fill(v)
         return out
 
     #: correlated_floor "spread": the non-shared part of a correction's error
