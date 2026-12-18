@@ -2152,3 +2152,10 @@
 - Alternatives considered: fall back untilted (worse accuracy, verify measured); abort the run on a failed reference (loses the held corrections already built); allow any backend that accepts method/basis (the analytic surfaces silently gave their own minimum as "MP2").
 - Source: recommended (verify findings), within D-284's scope.
 - Revisit if: the user picks page item 26 A (make it the default), or another backend gains frozen-core MP2.
+
+### D-286 · Q-239 (1): measure what keeps thiophene and thiazole worst at HF with MP2 targets (2026-12-18)
+- Decision: T-150 splits the two molecules' HF bond error (MP2 targets: 5.06, 7.25 mA; about 40% of the thirteen's mean) into vibrational corrections, prior targets and the rest, with oracle arms built from their own r_e^SE (used for diagnosis and scoring only, never as an engine input). Measure only.
+- Why: they dominate the held-out mean; knowing which part is wrong decides the next engine change (better corrections, better targets, or neither).
+- Alternatives considered: 2 speed (parallel cubic-field Hessians); 3 larger or flexible test molecules.
+- Source: auto-picked, no answer in 15 min (Q-239, 03:30 UTC).
+- Revisit if: the user picks another option.
