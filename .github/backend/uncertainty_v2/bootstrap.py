@@ -618,7 +618,14 @@ class BootstrapEngine:
                                   for iso in opt.spectral.isotopologues])
             n_rot = sig.size
             A = cov @ np.asarray(J, dtype=float)[:n_rot].T
-            target_cov = (A * (np.asarray(scale, dtype=float) * sig) ** 2) @ A.T
+            if opt.spectral.whitening_active():
+                # Rows whitened by the weighting covariance: a shift e in the
+                # constants moves them by W e (row_weight_matrix), not by a
+                # per-row scale.
+                AW = A @ opt.spectral.row_weight_matrix(x)
+                target_cov = (AW * sig ** 2) @ AW.T
+            else:
+                target_cov = (A * (np.asarray(scale, dtype=float) * sig) ** 2) @ A.T
             label = "independent quoted-sigma draws (legacy)"
         cs = InternalCoordinateSet(x, opt.elems, opt._ic_use_dihedrals)
         Bq = np.asarray(cs.active_B_matrix(x), dtype=float)

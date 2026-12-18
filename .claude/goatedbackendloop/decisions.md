@@ -2196,3 +2196,10 @@
 - Source: recommended (outcome of D-290's task); the verifier's defects were confirmed before fixing.
 - Revisit if: a fit lands on the wrong side of a crossing under the default weighting (it did not for pyrimidine: today and arm 2 crossed).
 
+### D-292 · Q-242 (1): make arm 2 the default (the engine's own error covariance in the fit's weights) (2026-12-18)
+- Decision: T-153 changes the engine so that rows a vibrational correction with a stated sigma was applied to are weighted with the engine's constants error covariance (diag sigma_meas^2 + S R S, rho 0.99), i.e. T-151's arm 2; the reported covariance's sandwich term then vanishes where weights and model agree. Opt-out config key.
+- Why: weights and reported widths then describe one error model; 13 held out at HF 3.22 -> 2.92 mA bond RMS with N85 fixed (10 better / 3 worse), widths 7.2 -> 6.7 mA, z rms 0.51, no extra quantum cost. Nothing tuned on the held-out set: rho 0.99 and the model are the engine's pre-existing ones.
+- Alternatives considered: 2 consolidate the records; 3 make arm 1 safe (N86).
+- Source: auto-picked, no answer in 15 min (Q-242, 09:49 UTC).
+- Revisit if: the user picks another option; B3LYP disagrees.
+

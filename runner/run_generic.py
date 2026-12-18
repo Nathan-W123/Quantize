@@ -2358,6 +2358,11 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     if me_cfg.get("isotopologue_correlation") is not None:
         optimizer_kwargs["systematic_isotopologue_correlation"] = float(
             me_cfg["isotopologue_correlation"])
+    # correlated_weighting: false -> the fit weights each constant on its own
+    # (before D-292); the default weights corrected rows with the same error
+    # model the widths propagate.
+    if me_cfg.get("correlated_weighting") is not None:
+        optimizer_kwargs["correlated_data_weighting"] = bool(me_cfg["correlated_weighting"])
     cm_enabled, cm_defs, cm_mode, cm_temp_k = _build_conformer_mixture_from_config(cfg, np.asarray(coords, dtype=float))
     if cm_enabled:
         optimizer_kwargs["use_conformer_mixture"] = True

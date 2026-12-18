@@ -476,6 +476,14 @@ class MolecularOptimizer:
         # independent model.
         systematic_isotopologue_correlation=0.99,
         systematic_component_correlation=None,
+        # The fit's weights on rows a vibrational correction was applied to:
+        # the same error model the reported covariance propagates, the
+        # correction's error shared across isotopologues by the correlation
+        # above (SpectralEngine.weighting_covariance; D-292). Held out at
+        # HF/6-31G (13 molecules): bond RMS 3.22 -> 2.92 mA, widths
+        # 7.2 -> 6.7 mA, z rms 0.51. False weights every row on its own, as
+        # before, and the reported covariance adds the correlation instead.
+        correlated_data_weighting=True,
         max_spectral_weight=None,
         component_weight_map=None,
         torsion_aware_weighting=False,
@@ -1062,6 +1070,10 @@ class MolecularOptimizer:
         )
         if any(bool(iso.get("torsion_sensitive", False)) for iso in self.spectral.isotopologues):
             self.spectral.torsion_aware_weighting = True
+        self.correlated_data_weighting = bool(correlated_data_weighting)
+        self.spectral.correlated_weighting = (
+            (self.systematic_isotopologue_correlation, self.systematic_component_correlation)
+            if self.correlated_data_weighting else None)
         self.use_conformer_mixture = bool(use_conformer_mixture)
         self.use_internal_priors = bool(use_internal_priors)
         self.prior_weight = max(float(prior_weight), 0.0)
@@ -2202,6 +2214,14 @@ class MolecularOptimizer:
                 _v = new_iso.get(_key)
                 if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
                     old_iso[_key] = np.asarray(_v, dtype=float)
+            # Which rows' systematic sigma is now a correction's: the rows the
+            # fit's correlated weighting covers (D-292). Replaced each time,
+            # so a row the new table no longer corrects is not left marked.
+            _v = new_iso.get("vibrational_correction_rows")
+            if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
+                old_iso["vibrational_correction_rows"] = np.asarray(_v, dtype=bool)
+            else:
+                old_iso.pop("vibrational_correction_rows", None)
 
     def _apply_harmonic_cd_corrections(self):
         """Attach harmonic CD predictions from the current Hessian to rovib_correction.pred_cd."""
@@ -5285,6 +5305,9 @@ class MolecularOptimizer:
             "systematic_component_correlation": (
                 None if not has_sys or self.systematic_component_correlation is None
                 else self.systematic_component_correlation.tolist()),
+            # Whether the fit's own weights carried that correlation
+            # (correlated_data_weighting, on rows with a correction).
+            "correlated_data_weighting": bool(self.spectral.whitening_active()),
             "warnings": gn,
         }
 
@@ -5339,6 +5362,8 @@ class MolecularOptimizer:
         """
         J = np.asarray(J, dtype=float)
         cov = np.asarray(cov, dtype=float)
+        if self.spectral.whitening_active():
+            return self._systematic_covariance_whitened(J, cov, coords=coords)
         rows = self._constant_error_rows(coords=coords, row_scale=row_scale)
         if rows is None:
             return np.zeros_like(cov)
@@ -5358,6 +5383,33 @@ class MolecularOptimizer:
             return np.zeros_like(cov)
         return out
 
+    def _systematic_covariance_whitened(self, J, cov, coords=None):
+        """_systematic_covariance when the fit's rows are whitened by the
+        weighting covariance Sigma_w = L L^T (correlated_data_weighting):
+        A (W Sigma W^T - I) A^T, W = L^-1, Sigma the constants' error model
+        (constant_error_covariance). Exactly zero where the weights are that
+        model -- every row corrected, so the Laplace already describes it;
+        rows without a correction keep their flat model error out of the
+        weights, and this adds it."""
+        built = self.spectral.weighting_covariance()
+        Sig_w = built[0]
+        n_rot = Sig_w.shape[0]
+        if J.shape[0] < n_rot:
+            return np.zeros_like(cov)
+        Sig = self.constant_error_covariance(coords=coords)
+        if Sig.shape != Sig_w.shape:
+            return np.zeros_like(cov)
+        if np.allclose(Sig, Sig_w, rtol=1e-12, atol=0.0):
+            return np.zeros_like(cov)
+        W = self.spectral.row_weight_matrix(coords)
+        K = W @ Sig @ W.T - np.eye(n_rot)
+        A = cov @ J[:n_rot].T
+        out = A @ K @ A.T
+        out = 0.5 * (out + out.T)
+        if not np.all(np.isfinite(out)):
+            return np.zeros_like(cov)
+        return out
+
     def _constant_error_rows(self, coords=None, row_scale=None):
         """Per stacked constant: the pieces of the constants' error model.
 
@@ -5370,44 +5422,16 @@ class MolecularOptimizer:
         """
         sp = self.spectral
         x = np.asarray(self.coords if coords is None else coords, dtype=float)
-        s_rows, m2_rows, iso_rows, comp_rows = [], [], [], []
-        for i_iso, iso in enumerate(sp.isotopologues):
-            idx = np.asarray(iso["component_indices"], dtype=int)
-            n = idx.size
-
-            def _row_vec(key, _iso=iso, _n=n):
-                v = _iso.get(key)
-                if v is None:
-                    return None
-                v = np.asarray(v, dtype=float).ravel()
-                return v if v.size == _n else None
-
-            sig_eff = np.asarray(sp._effective_sigma(iso["sigma_constants"], iso=iso),
-                                 dtype=float).ravel()
-            meas_raw = _row_vec("sigma_measurement_constants")
-            if meas_raw is None:
-                meas_raw = np.asarray(iso["sigma_constants"], dtype=float).ravel()
-            sig_meas = np.asarray(sp._effective_sigma(meas_raw, iso=iso, model_error=False),
-                                  dtype=float).ravel()
-            sys_sig = _row_vec("sigma_systematic_constants")
-            s_model = np.zeros(n) if sys_sig is None else np.abs(sys_sig)
-            # A row a vibrational correction with a stated sigma was applied
-            # to: the gap is gone, and what is left of the model error is the
-            # correction's sigma. A correction of unstated quality does not
-            # retire the gap -- the same rule the weighting's floor follows.
-            corr = np.asarray(sp._correction_sigma(iso, n), dtype=float)
-            s_model = np.where(corr > 0.0, corr, s_model)
-            s_rows.append(s_model)
-            m2_rows.append((sig_meas / sig_eff) ** 2)
-            iso_rows.append(np.full(n, i_iso))
-            comp_rows.append(idx)
-        if not s_rows:
+        # One source for these parts: the fit's weights (correlated
+        # weighting) are built from the same ones.
+        parts = sp.constant_error_parts()
+        if parts is None:
             return None
-        s_model = np.concatenate(s_rows)
-        m2 = np.concatenate(m2_rows)
+        s_model = parts["s_model"]
+        m2 = (parts["sig_meas"] / parts["sig_eff"]) ** 2
         n_rot = s_model.size
-        iso_i = np.concatenate(iso_rows)
-        comp = np.concatenate(comp_rows)
+        iso_i = parts["iso"]
+        comp = parts["comp"]
         Qc = (np.eye(3) if self.systematic_component_correlation is None
               else self.systematic_component_correlation)
         R = Qc[np.ix_(comp, comp)] * np.where(

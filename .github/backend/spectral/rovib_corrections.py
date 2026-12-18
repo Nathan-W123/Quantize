@@ -979,6 +979,9 @@ def apply_corrections_to_isotopologues(
       sigma_measurement_constants → everything else in sigma_eff: the
           measurement part of the original sigma (its stated measurement part
           if it had one, else all of it) and any electronic or BOB term.
+      vibrational_correction_rows → per row, whether its systematic sigma is
+          a vibrational correction's (the rows the fit's correlated weighting
+          covers, SpectralEngine.weighting_covariance; D-292).
 
     The corrected dicts are otherwise identical to the originals and remain
     compatible with SpectralEngine without any changes to that class.
@@ -1013,6 +1016,7 @@ def apply_corrections_to_isotopologues(
         sys_out = np.zeros(n) if sys_in is None else sys_in.copy()
         touched = False
         vib_corrected = False
+        vib_rows = np.zeros(n, dtype=bool)
 
         for k, comp in enumerate(idx):
             key = (name, int(comp))
@@ -1032,6 +1036,7 @@ def apply_corrections_to_isotopologues(
                 if vib_sq > 0.0:
                     sys_out[k] = float(np.sqrt(vib_sq))
                     vib_corrected = True
+                    vib_rows[k] = True
 
         new_iso = dict(iso)
         new_iso["obs_constants"] = obs
@@ -1041,6 +1046,7 @@ def apply_corrections_to_isotopologues(
             new_iso["sigma_measurement_constants"] = meas
             if vib_corrected or sys_in is not None:
                 new_iso["sigma_systematic_constants"] = sys_out
+            new_iso["vibrational_correction_rows"] = vib_rows.tolist()
         result.append(new_iso)
 
     return result

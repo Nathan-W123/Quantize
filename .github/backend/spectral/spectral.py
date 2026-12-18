@@ -402,6 +402,7 @@ def sanitize_isotopologues(
             "sigma_effective_constants",
             "sigma_systematic_constants",
             "sigma_measurement_constants",
+            "vibrational_correction_rows",
         ):
             sliced = _slice_optional(key)
             if sliced is not None:
@@ -524,6 +525,7 @@ class SpectralEngine:
                 "delta_total_constants",
                 "sigma_correction_constants",
                 "sigma_effective_constants",
+                "vibrational_correction_rows",
             ):
                 arr = _opt_arr(iso, opt_key)
                 if arr is not None:
@@ -586,6 +588,12 @@ class SpectralEngine:
         }
         self.torsion_aware_weighting = bool(torsion_aware_weighting)
         self.torsion_a_weight = float(torsion_a_weight)
+        #: (rho, Q) of the vibrational correction's error: shared by one
+        #: constant type across isotopologues (rho) and between types (Q, 3x3).
+        #: Set by MolecularOptimizer (correlated_data_weighting); None weights
+        #: every row on its own (see stacked).
+        self.correlated_weighting = None
+        self._weighting_cache = None
         self.conformer_mixture = None
         if conformer_defs is not None:
             reference_coords = (
@@ -1349,6 +1357,144 @@ class SpectralEngine:
             return 1.0 / (1.0 + (a / c) ** 2)
         raise ValueError(f"Unknown robust_loss='{self.robust_loss}'. Use none|huber|cauchy.")
 
+    def constant_error_parts(self):
+        """Per stacked constant (isotopologue, then component_indices): the
+        pieces of the constants' error model, from which both the fit's
+        weights (stacked) and the reported covariance
+        (MolecularOptimizer._constant_error_rows) are built.
+
+        ``sig_eff`` the weighting sigma (_effective_sigma); ``sig_meas`` its
+        measurement part (no model-error channels, the floors kept);
+        ``s_corr`` the sigma of the vibrational correction applied to the row
+        (0 where none with a stated sigma was): the correction sigma not yet
+        folded in (sigma_correction_constants, a RovibCorrection's), or, on a
+        row apply_corrections_to_isotopologues marked
+        (vibrational_correction_rows), the systematic sigma it wrote there;
+        ``s_model`` the model-error
+        sigma -- s_corr where there is one (the gap it stood for is gone),
+        else sigma_systematic_constants, else 0; ``comp`` and ``iso`` each
+        row's component and isotopologue index. None without constants.
+        """
+        sig_rows, meas_rows, corr_rows, model_rows, comp_rows, iso_rows = [], [], [], [], [], []
+        for i_iso, iso in enumerate(self.isotopologues):
+            idx = np.asarray(iso["component_indices"], dtype=int)
+            n = idx.size
+
+            def _row_vec(key, _iso=iso, _n=n):
+                v = _iso.get(key)
+                if v is None:
+                    return None
+                v = np.asarray(v, dtype=float).ravel()
+                return v if v.size == _n else None
+
+            sig_eff = np.asarray(self._effective_sigma(iso["sigma_constants"], iso=iso),
+                                 dtype=float).ravel()
+            meas_raw = _row_vec("sigma_measurement_constants")
+            if meas_raw is None:
+                meas_raw = np.asarray(iso["sigma_constants"], dtype=float).ravel()
+            sig_meas = np.asarray(self._effective_sigma(meas_raw, iso=iso, model_error=False),
+                                  dtype=float).ravel()
+            sys_sig = _row_vec("sigma_systematic_constants")
+            s_model = np.zeros(n) if sys_sig is None else np.abs(sys_sig)
+            # A row a vibrational correction with a stated sigma was applied
+            # to: the gap is gone, and what is left of the model error is the
+            # correction's sigma. A correction of unstated quality does not
+            # retire the gap -- the same rule the weighting's floor follows.
+            corr = np.asarray(self._correction_sigma(iso, n), dtype=float)
+            s_corr = np.where(corr > 0.0, corr, 0.0)
+            vib_rows = iso.get("vibrational_correction_rows")
+            if vib_rows is not None and sys_sig is not None and len(vib_rows) == n:
+                s_corr = np.where(np.asarray(vib_rows, dtype=bool) & (s_corr == 0.0),
+                                  np.abs(sys_sig), s_corr)
+            sig_rows.append(sig_eff)
+            meas_rows.append(sig_meas)
+            corr_rows.append(s_corr)
+            model_rows.append(np.where(corr > 0.0, corr, s_model))
+            comp_rows.append(idx)
+            iso_rows.append(np.full(n, i_iso))
+        if not sig_rows:
+            return None
+        return {"sig_eff": np.concatenate(sig_rows), "sig_meas": np.concatenate(meas_rows),
+                "s_corr": np.concatenate(corr_rows), "s_model": np.concatenate(model_rows),
+                "comp": np.concatenate(comp_rows), "iso": np.concatenate(iso_rows)}
+
+    def error_correlation(self, comp, iso):
+        """R_ab = Q[comp_a, comp_b] * (1 if the same isotopologue else rho),
+        from correlated_weighting's (rho, Q)."""
+        rho, Q = self.correlated_weighting
+        Q = np.eye(3) if Q is None else np.asarray(Q, dtype=float)
+        comp = np.asarray(comp, dtype=int)
+        iso = np.asarray(iso, dtype=int)
+        return Q[np.ix_(comp, comp)] * np.where(iso[:, None] == iso[None, :], 1.0, float(rho))
+
+    def weighting_covariance(self):
+        """The covariance the rotational rows are weighted with (MHz^2), and
+        the parts it was built from; None when they are weighted on their own
+        (each divided by its effective sigma, as before).
+
+        Correlated weighting (D-292, T-151's arm 2): on rows a vibrational
+        correction with a stated sigma was applied to, the constants' error
+        model the reported covariance propagates,
+
+            Sigma_w = diag(sigma_meas^2) + S R S,  S = the correction sigma,
+
+        so the correction's error, shared by a constant type across
+        isotopologues (rho 0.99, one force field), constrains their common
+        offset once rather than once per isotopologue, and their differences
+        -- what the geometry is read from -- at the measurement's weight.
+        Rows without one keep sigma_eff^2 on the diagonal: their model error
+        (the flat gap estimate) stays out of the weights, as it always has
+        (widths only). Robust or component weights keep the independent
+        weighting (their per-row factors are not a covariance). Through
+        quantize run at HF/6-31G, the thirteen held out: bond RMS 3.22 ->
+        2.92 mA (10 better, 3 worse), median bond width 7.2 -> 6.7 mA,
+        pooled z rms 0.51 (T-151, T-152).
+        """
+        if self.correlated_weighting is None or self.robust_loss != "none":
+            return None
+        for iso in self.isotopologues:
+            if np.any(self._component_weights(iso) != 1.0):
+                return None
+        parts = self.constant_error_parts()
+        if parts is None or not np.any(parts["s_corr"] > 0.0):
+            return None
+        s = parts["s_corr"]
+        Sig = (s[:, None] * self.error_correlation(parts["comp"], parts["iso"])) * s[None, :]
+        Sig[np.diag_indices_from(Sig)] = np.where(s > 0.0, parts["sig_meas"] ** 2 + s ** 2,
+                                                  parts["sig_eff"] ** 2)
+        return 0.5 * (Sig + Sig.T), parts
+
+    def _weighting_factor(self):
+        """Lower Cholesky factor of weighting_covariance, cached by what it
+        was built from; None when the rows are weighted on their own."""
+        built = self.weighting_covariance()
+        if built is None:
+            return None
+        Sig, _parts = built
+        key = Sig.tobytes()
+        cache = self._weighting_cache
+        if cache is not None and cache[0] == key:
+            return cache[1]
+        L = np.linalg.cholesky(Sig)
+        self._weighting_cache = (key, L)
+        return L
+
+    def whitening_active(self):
+        """Whether stacked weights the rotational rows with a full covariance
+        (weighting_covariance) rather than row by row."""
+        return self.weighting_covariance() is not None
+
+    def row_weight_matrix(self, coords):
+        """W, taking a shift in the stacked constants (MHz) to the shift it
+        makes in stacked's rotational rows: L^-1 under correlated weighting
+        (Sigma_w = L L^T), else diag(row scale)."""
+        L = self._weighting_factor()
+        if L is not None:
+            from scipy.linalg import solve_triangular  # pylint: disable=import-outside-toplevel
+            return solve_triangular(L, np.eye(L.shape[0]), lower=True)
+        _J, _r, scale = self.stacked(coords, want_jacobian=False, return_row_scale=True)
+        return np.diag(np.asarray(scale, dtype=float))
+
     def stacked(self, coords, want_jacobian: bool = True, return_row_scale: bool = False):
         """
         Stacked (3k × 3N) Jacobian and (3k,) residual vector across all k isotopologues.
@@ -1376,9 +1522,16 @@ class SpectralEngine:
         stacked constant, so a caller propagating a shift in the constants
         uses the units J carries. Centrifugal-distortion rows follow the
         constants in J and r and are not included.
+
+        Under correlated weighting (weighting_covariance) the rotational rows
+        are instead (target - calculated) and its Jacobian whitened by the
+        covariance's Cholesky factor, L^-1; the row scale returned is still
+        the diagonal one, and row_weight_matrix gives the transform itself.
         """
         coords = np.asarray(coords, dtype=float)
         J_blocks, r_blocks, scale_blocks = [], [], []
+        L_w = self._weighting_factor()
+        raw_r, raw_J = [], []
         conf_coords = [coords]
         conf_weights = np.array([1.0], dtype=float)
         if self.conformer_mixture is not None:
@@ -1400,6 +1553,10 @@ class SpectralEngine:
                     if Jc is not None:
                         j_mix += w * Jc
             r = be_target - calc_mix
+            if L_w is not None:
+                raw_r.append(r)
+                if want_jacobian:
+                    raw_J.append(j_mix)
             sigma = self._effective_sigma(iso["sigma_constants"], iso=iso)
             rw = r / sigma
             comp_w = self._component_weights(iso)
@@ -1410,6 +1567,12 @@ class SpectralEngine:
             if want_jacobian:
                 Jw = comp_w[:, None] * (j_mix / sigma[:, None])
                 J_blocks.append(robust_w[:, None] * Jw)
+
+        if L_w is not None and raw_r:
+            from scipy.linalg import solve_triangular  # pylint: disable=import-outside-toplevel
+            r_blocks = [solve_triangular(L_w, np.concatenate(raw_r), lower=True)]
+            if want_jacobian:
+                J_blocks = [solve_triangular(L_w, np.vstack(raw_J), lower=True)]
 
         if self._cd_rows_active():
             w_cd = np.sqrt(self.cd_weight)

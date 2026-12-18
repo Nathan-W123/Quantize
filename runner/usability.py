@@ -512,18 +512,19 @@ _OPTIMIZER_KEYS = (_OPTIMIZER_FLOATS + _OPTIMIZER_NULLABLE_FLOATS + _OPTIMIZER_I
 
 
 def _validate_model_error(cfg: dict[str, Any]) -> None:
-    """model_error: {auto, isotopologue_correlation} and the per-isotopologue
-    sigma_systematic_mhz / sigma_includes_systematic."""
+    """model_error: {auto, isotopologue_correlation, correlated_weighting} and
+    the per-isotopologue sigma_systematic_mhz / sigma_includes_systematic."""
     me = cfg.get("model_error")
     if me is not None:
         if not isinstance(me, dict):
             raise ConfigError("'model_error' must be a mapping/object.")
-        unknown = sorted(set(me) - {"auto", "isotopologue_correlation"})
+        unknown = sorted(set(me) - {"auto", "isotopologue_correlation", "correlated_weighting"})
         if unknown:
-            raise ConfigError(f"'model_error' has unknown key(s) {unknown}; it takes auto "
-                              f"and isotopologue_correlation.")
-        if me.get("auto") is not None and not isinstance(me["auto"], bool):
-            raise ConfigError(f"'model_error.auto' must be true or false (got {me['auto']!r}).")
+            raise ConfigError(f"'model_error' has unknown key(s) {unknown}; it takes auto, "
+                              f"isotopologue_correlation and correlated_weighting.")
+        for flag in ("auto", "correlated_weighting"):
+            if me.get(flag) is not None and not isinstance(me[flag], bool):
+                raise ConfigError(f"'model_error.{flag}' must be true or false (got {me[flag]!r}).")
         rho = me.get("isotopologue_correlation")
         if rho is not None:
             why = _number_problem(rho, "model_error.isotopologue_correlation")
