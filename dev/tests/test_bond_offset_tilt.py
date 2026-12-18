@@ -473,7 +473,9 @@ def test_reference_minimum_finds_the_reference_surfaces_own_minimum(use_symmetry
         x_fit, H_fit = T._symmetrised_minimum(s, x_fit, H_fit)
         sym = np.asarray(s.projection, dtype=float)
     out = T.reference_minimum(ref, x_fit, H_fit, sym_projection=sym, gtol_ha_per_ang=1e-7)
-    assert out["converged"] and out["gradient_calls"] <= 12
+    # Seeded with the fit level's Hessian and updated (BFGS): 4 gradients here;
+    # an unseeded or never-updated search takes 7-9.
+    assert out["converged"] and out["gradient_calls"] <= 5
     assert np.allclose(_oh(out["coords_ang"]), _oh(x_ref), atol=2e-6)
     assert _hoh(out["coords_ang"]) == pytest.approx(_hoh(x_ref), abs=2e-4)
     assert abs(_oh(x_fit)[0] - _oh(x_ref)[0]) > 5e-3        # the two surfaces really differ
@@ -533,8 +535,9 @@ def test_an_unconverged_reference_minimum_leaves_the_fit_untilted(monkeypatch):
     with contextlib.redirect_stdout(io.StringIO()) as buf:
         tilt, info = T.setup_tilt(be, ELEMS, x_fit, H_fit, "x", "y", "auto", targets="mp2",
                                   reference_backend=get_backend("analytic_water")(elems=ELEMS))
-    assert tilt is None and not info["applied"] and "did not converge" in info["reason"]
-    assert "WARNING" in buf.getvalue()
+    # No table at x/y, so nothing to fall back to: untilted, with both reasons kept.
+    assert tilt is None and not info["applied"] and "did not converge" in info["fallback_from"]["reason"]
+    assert "no bond-class offsets" in info["reason"] and "WARNING" in buf.getvalue()
 
 
 def test_shared_tilt_builds_the_reference_through_the_fit_backend(monkeypatch):
@@ -604,12 +607,25 @@ def test_bond_targets_config_is_validated():
     from runner.run_generic import translate_config
     from runner.usability import ConfigError, validate_config
 
+    import dev.pyscf_backend  # noqa: F401  registers pyscf_hf
     base = copy.deepcopy(yaml.safe_load((_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml").read_text()))
     cfg = copy.deepcopy(base)
     cfg["bond_targets"] = "ccsd"
     with pytest.raises(ConfigError, match="bond_targets"):
         validate_config(cfg)
     cfg["bond_targets"] = "mp2"
+    # The analytic surface has no frozen-core MP2: refused by validate and by run.
+    with pytest.raises(ConfigError, match="no frozen-core MP2"):
+        validate_config(cfg)
+    with pytest.raises(ConfigError, match="no frozen-core MP2"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            translate_config(cfg)
+    for qb in ("orca", "psi4"):
+        bad = copy.deepcopy(cfg)
+        bad["quantum"] = {"backend": qb, "method": "hf", "basis": "6-31g"}
+        with pytest.raises(ConfigError, match="not wired"):
+            validate_config(bad)
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"}     # a level with no table
     cfg["bond_offsets"] = False
     with pytest.raises(ConfigError, match="bond_offsets: false"):
         validate_config(cfg)
@@ -618,6 +634,7 @@ def test_bond_targets_config_is_validated():
             translate_config(cfg)
     # No table at this level, but mp2 targets need none.
     cfg.pop("bond_offsets")
+    validate_config(cfg)
     with contextlib.redirect_stdout(io.StringIO()) as buf:
         out = translate_config(cfg)
     assert out["bond_targets"] == "mp2" and "own MP2(fc)/cc-pVTZ minimum" in buf.getvalue()
@@ -628,6 +645,158 @@ def test_bond_targets_config_is_validated():
     with pytest.raises(ConfigError, match="harmonic_from_hessian"):
         with contextlib.redirect_stdout(io.StringIO()):
             translate_config(cfg)
+
+
+def test_reference_backend_problem_names_the_backends_that_can():
+    import dev.pyscf_backend  # noqa: F401
+
+    assert T.reference_backend_problem("pyscf_hf") is None
+    assert "not wired" in T.reference_backend_problem("ORCA")
+    assert "not wired" in T.reference_backend_problem("psi4")
+    assert "no frozen-core MP2" in T.reference_backend_problem("analytic_water")
+    assert T.reference_backend_problem("no_such_backend") is None      # left to backend validation
+    with pytest.raises(ValueError, match="no frozen-core MP2"):
+        T.make_reference_backend({"quantum_backend": "analytic_water"}, ELEMS)
+
+
+class _Stop(Exception):
+    pass
+
+
+def test_quantize_run_hands_bond_targets_to_the_multistart(monkeypatch):
+    """runner.run_generic.main passes the config's bond_targets to run_multistart."""
+    import runner.run_generic as RG
+
+    import dev.pyscf_backend  # noqa: F401
+    cfg = copy.deepcopy(yaml.safe_load((_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml").read_text()))
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"}
+    cfg["bond_targets"] = "mp2"
+    cfg.setdefault("output", {})["root"] = str(Path(__file__).resolve().parent / ".." / ".." / ".cache" / "t149")
+    seen = {}
+
+    def spy(*a, **k):
+        seen.update(k)
+        raise _Stop
+
+    monkeypatch.setattr(RG, "run_multistart", spy)
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        RG.main(cfg)
+    assert seen["bond_targets"] == "mp2" and seen["bond_offsets"] == "auto"
+
+
+def test_run_multistart_hands_bond_targets_to_the_shared_tilt(monkeypatch):
+    from backend import multistart as MS
+
+    seen = {}
+
+    def spy(elems, kwargs, setting, capture, targets="offsets"):
+        seen["targets"], seen["setting"] = targets, setting
+        raise _Stop
+
+    monkeypatch.setattr(MS, "_shared_held_corrections", lambda starts, elems, isos, kw, capture=None: kw)
+    monkeypatch.setattr(MS, "_shared_start_symmetry", lambda starts, elems, kw, held: (starts, None))
+    monkeypatch.setattr(MS, "_shared_dihedral_choice", lambda starts, elems, isos, kw: kw)
+    monkeypatch.setattr(MS, "_shared_bond_offset_tilt", spy)
+    kw = {"quantum_backend": "analytic_water", "spectral_only": False}
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        MS.run_multistart([WATER], ELEMS, [], kw, bond_offsets="auto", bond_targets="mp2")
+    assert seen == {"targets": "mp2", "setting": "auto"}
+
+
+def test_the_uncertainty_path_hands_bond_targets_to_the_shared_tilt(monkeypatch):
+    """quantize uncertainty (run_from_config) builds the tilt with the config's targets."""
+    from backend import multistart as MS
+    from runner.run_from_config import build_optimizer_from_config
+
+    import dev.pyscf_backend  # noqa: F401
+    cfg = copy.deepcopy(yaml.safe_load((_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml").read_text()))
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"}
+    cfg["bond_targets"] = "mp2"
+    seen = {}
+
+    def spy(elems, kwargs, setting, capture, targets="offsets"):
+        seen["targets"] = targets
+        raise _Stop
+
+    monkeypatch.setattr(MS, "_shared_held_corrections", lambda starts, elems, isos, kwargs, capture=None: kwargs)
+    monkeypatch.setattr(MS, "_shared_bond_offset_tilt", spy)
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        build_optimizer_from_config(cfg, multistart=False)
+    assert seen["targets"] == "mp2"
+
+
+def test_reference_search_steps_stay_in_the_point_groups_subspace():
+    """With a projector every step is symmetric: from a start with a small
+    asymmetric distortion, the search moves only within the symmetric subspace
+    (the distortion is kept exactly), so it cannot wander off the point group."""
+    from backend.symmetry import create_symmetry
+
+    _, x_fit, H_fit = _surface_min("analytic_water_detuned")
+    ref = get_backend("analytic_water")(elems=ELEMS)
+    s = create_symmetry("auto", ELEMS, x_fit)
+    x_sym, H_sym = T._symmetrised_minimum(s, x_fit, H_fit)
+    P = np.asarray(s.projection, dtype=float)
+    kick = np.zeros_like(x_sym)
+    kick[1, 1] += 2e-3                       # stretch one O-H only
+    x0 = x_sym + kick
+    out = T.reference_minimum(ref, x0, H_sym, sym_projection=P, gtol_ha_per_ang=1e-6)
+    d = (np.asarray(out["coords_ang"]) - x0).ravel()
+    asym = float(np.linalg.norm(d - P @ d))
+    assert np.linalg.norm(d) > 5e-3                   # it moved
+    # Only symmetrically, up to the rigid-motion basis of the distorted start
+    # (which does not commute exactly with the projector there; the real
+    # starts are symmetrised, where it does).
+    assert asym < 1e-3 * np.linalg.norm(d)
+    free = T.reference_minimum(ref, x0, H_sym, gtol_ha_per_ang=1e-6)
+    df = (np.asarray(free["coords_ang"]) - x0).ravel()
+    assert float(np.linalg.norm(df - P @ df)) > 100 * asym    # unrestricted, it removes the distortion
+
+
+def test_setup_tilt_gives_the_reference_search_the_point_group(monkeypatch):
+    be, x_fit, H_fit = _surface_min("analytic_water_detuned")
+    seen = {}
+    real = T.reference_minimum
+
+    def spy(*a, **k):
+        seen["sym"] = k.get("sym_projection")
+        return real(*a, **k)
+
+    monkeypatch.setattr(T, "reference_minimum", spy)
+    with contextlib.redirect_stdout(io.StringIO()):
+        T.setup_tilt(be, ELEMS, x_fit, H_fit, "x", "y", "auto", targets="mp2",
+                     reference_backend=get_backend("analytic_water")(elems=ELEMS))
+    assert seen["sym"] is not None and seen["sym"].shape == (9, 9)
+
+
+_TABLE = {"testm/testb": {"classes": {"H-O": {"offset_ang": 0.008, "n": 1, "members": ["x"]}}, "pool": ["x"]}}
+
+
+@pytest.mark.parametrize("failure", ["no_convergence", "scf_error"])
+def test_a_failed_mp2_reference_falls_back_to_the_class_offsets(monkeypatch, failure):
+    be, x_fit, H_fit = _surface_min("analytic_water_detuned")
+    real = T.reference_minimum
+    if failure == "no_convergence":
+        monkeypatch.setattr(T, "reference_minimum", lambda *a, **k: real(*a, **{**k, "max_iter": 0}))
+    else:
+        def boom(*a, **k):
+            raise RuntimeError("PySCF SCF did not converge (mp2/cc-pvtz)")
+        monkeypatch.setattr(T, "reference_minimum", boom)
+    ref = get_backend("analytic_water")(elems=ELEMS)
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        tilt, info = T.setup_tilt(be, ELEMS, x_fit, H_fit, "testm", "testb", "auto", table=_TABLE,
+                                  targets="mp2", reference_backend=ref)
+    assert tilt is not None and info["applied"] and info["targets"] == "offsets"
+    assert info["fallback_from"]["targets"] == "mp2"
+    assert ("did not converge" if failure == "no_convergence" else "search failed") in info["fallback_from"]["reason"]
+    assert "falling back to the level's class offsets" in buf.getvalue()
+    for row in info["bonds"]:
+        assert row["target_ang"] == pytest.approx(row["theory_ang"] - 0.008, abs=2e-4)
+    # No table at the level: nothing to fall back to, the fit runs untilted.
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        none, info = T.setup_tilt(be, ELEMS, x_fit, H_fit, "other", "level", "on", table=_TABLE,
+                                  targets="mp2", reference_backend=ref)
+    assert none is None and info["fallback_from"]["targets"] == "mp2" and info["setting"] == "on"
+    assert "the fit runs untilted" in buf.getvalue()
 
 
 def test_the_run_summary_lists_per_bond_shifts_for_mp2_targets():
@@ -641,3 +810,36 @@ def test_the_run_summary_lists_per_bond_shifts_for_mp2_targets():
     assert [b["shift_ma"] for b in out["bonds"]] == [-2.5, -2.5]
     plain = _offsets_summary({"setting": "auto", "applied": True, "targets": "offsets", "bonds": rows})
     assert "targets" not in plain and plain["classes_ma"] == {"H-O": -2.5}
+
+
+def test_summary_and_report_carry_the_mp2_reference_and_any_fallback(tmp_path):
+    from runner.run_generic import _offsets_summary
+    from runner.usability import write_markdown_report
+
+    rows = [{"pair": [0, 1], "class": "H-O", "offset_ma": -2.5, "theory_ang": 0.9, "target_ang": 0.9025}]
+    ref = {"level": "mp2(fc)/cc-pvtz", "gradient_calls": 5, "seconds": 20.0, "converged": True}
+    out = _offsets_summary({"setting": "auto", "applied": True, "targets": "mp2", "bonds": rows,
+                            "reference": ref})
+    assert out["reference"] == ref
+    result = {"name": "w", "elems": ["O"], "best": {"coords": [[0.0, 0.0, 0.0]]}, "residual_rows": [],
+              "bond_offsets": out}
+    path = tmp_path / "report.md"
+    write_markdown_report(path, result)
+    text = path.read_text(encoding="utf-8")
+    assert "own mp2(fc)/cc-pvtz minimum (5 gradients, 20 s)" in text and "H-O -2.5" in text
+    fb = _offsets_summary({"setting": "auto", "applied": True, "targets": "offsets", "bonds": rows,
+                           "fallback_from": {"targets": "mp2", "reason": "the search failed"}})
+    assert fb["fallback_from"]["targets"] == "mp2" and "targets" not in fb
+    write_markdown_report(path, {**result, "bond_offsets": fb})
+    assert "`bond_targets: mp2` was not applied (the search failed)" in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("scale", [0.4, 2.5])
+def test_reference_search_learns_its_curvature_when_the_seed_is_off(scale):
+    """BFGS corrects a seed Hessian that is off by a factor (7-8 gradients
+    here); a search that never updated its model would take 26-41."""
+    _, x_fit, H_fit = _surface_min("analytic_water_detuned")
+    ref, x_ref, _ = _surface_min("analytic_water")
+    out = T.reference_minimum(ref, x_fit, scale * H_fit, gtol_ha_per_ang=1e-7)
+    assert out["converged"] and out["gradient_calls"] <= 12
+    assert np.allclose(_oh(out["coords_ang"]), _oh(x_ref), atol=2e-6)

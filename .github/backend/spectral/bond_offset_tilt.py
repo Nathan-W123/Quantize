@@ -111,19 +111,40 @@ def resolve_targets(value) -> str:
     raise ValueError(f"bond_targets must be offsets or mp2, not {value!r}")
 
 
+def reference_backend_problem(name) -> str | None:
+    """Why ``bond_targets: mp2`` cannot run through quantum backend ``name``, or
+    None. The reference is the fit's own backend class at MP2/cc-pVTZ with a
+    frozen core, so the class must say it does frozen-core MP2
+    (``frozen_core_mp2 = True``; pyscf_hf does). ORCA and Psi4 take their own
+    constructor arguments and are not wired for it. An unknown name is left to
+    the backend's own validation (None)."""
+    from backend.registry import get_backend
+    qb = str(name).strip().lower()
+    why = (f"bond_targets: mp2 optimises the molecule at MP2/cc-pVTZ (frozen core) through the fit's "
+           f"backend; the '{qb}' backend")
+    if qb in ("orca", "psi4"):
+        return f"{why} is not wired for that (pyscf_hf is)"
+    try:
+        cls = get_backend(qb)
+    except ValueError:
+        return None
+    if not getattr(cls, "frozen_core_mp2", False):
+        return f"{why} has no frozen-core MP2 (pyscf_hf does)"
+    return None
+
+
 def make_reference_backend(kwargs: dict, elems):
     """The backend that optimises the reference minimum for ``bond_targets: mp2``:
-    the fit's own backend class at MP2/cc-pVTZ with a frozen core.
+    the fit's own backend class at MP2/cc-pVTZ with a frozen core
+    (:func:`reference_backend_problem` says which classes can).
 
-    ``kwargs`` are the fit's MolecularOptimizer keywords. ORCA and Psi4 take
-    their own constructor arguments and are not wired for a frozen-core
-    reference here, so they are refused, as a separate correction level is.
+    ``kwargs`` are the fit's MolecularOptimizer keywords.
     """
     from backend.registry import get_backend
     qb = str(kwargs.get("quantum_backend", "Psi4")).strip().lower()
-    if qb in ("orca", "psi4"):
-        raise ValueError(f"bond_targets: mp2 optimises the molecule at MP2/cc-pVTZ through the fit's "
-                         f"backend; the '{qb}' backend is not wired for that (pyscf_hf is)")
+    problem = reference_backend_problem(qb)
+    if problem:
+        raise ValueError(problem)
     method, basis = TARGET_SOURCES["mp2"]
     return get_backend(qb)(elems=list(elems), method=method, basis=basis,
                            charge=int(kwargs.get("charge", 0) or 0),
@@ -547,6 +568,40 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
                reference_backend=None):
     """The ``quantum_tilt`` keyword for MolecularOptimizer, and a report.
 
+    As :func:`_setup_tilt`, and when per-molecule targets (``targets="mp2"``)
+    cannot be made -- the reference search fails or does not converge, or the
+    tilt's refinement does not -- it falls back to the level's class offsets
+    where they exist, rather than fitting untilted, and says so
+    (``info["fallback_from"]``). Untilted, HF formaldehyde's bonds were 0.574
+    mA off against 0.251 with the offsets (T-149 verify).
+    """
+    targets = resolve_targets(targets)
+    tilt, info = _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting=setting,
+                             table=table, verbose=verbose, targets=targets,
+                             reference_backend=reference_backend)
+    if tilt is not None or targets == "offsets" or setting == "off":
+        return tilt, info
+    why = info.get("reason", "not applied")
+    if verbose:
+        print(f"[offsets] WARNING: bond_targets: {targets} not applied ({why}); "
+              "falling back to the level's class offsets.", flush=True)
+    tilt, back = _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting="auto",
+                             table=table, verbose=verbose, targets="offsets")
+    back["setting"] = setting
+    back["fallback_from"] = {"targets": targets, "reason": why}
+    if info.get("reference") is not None:
+        back["fallback_from"]["reference"] = {k: v for k, v in info["reference"].items() if k != "coords_ang"}
+    if tilt is None and verbose and not back.get("warned"):
+        print(f"[offsets] no class offsets either: {back.get('reason', 'not applied')}; the fit runs untilted.")
+        back["warned"] = True
+    return tilt, back
+
+
+def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting: str = "auto",
+                table: dict | None = None, verbose: bool = True, targets: str = "offsets",
+                reference_backend=None):
+    """The ``quantum_tilt`` keyword for MolecularOptimizer, and a report.
+
     ``backend`` is the REAL fit-level backend, ``x_min_ang`` its minimum (the
     held corrections' geometry) and ``hess_min_bohr`` its Hessian there.
     ``targets`` is ``"offsets"`` (theory minus the level's class offsets) or
@@ -615,8 +670,18 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
         if verbose:
             print(f"[offsets] bond targets from the molecule's own {info['reference_level']} minimum: "
                   f"optimising it from the {m}/{b} minimum (gradients only; one per step)", flush=True)
-        ref = reference_minimum(reference_backend, x_min_ang, hess_min_bohr, sym_projection=sym,
-                                verbose=verbose)
+        try:
+            ref = reference_minimum(reference_backend, x_min_ang, hess_min_bohr, sym_projection=sym,
+                                    verbose=verbose)
+        except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
+            # pyscf's "SCF did not converge" is a RuntimeError; one reference
+            # calculation failing should not abort a run whose held
+            # corrections are already built (setup_tilt falls back).
+            info["reason"] = f"the {info['reference_level']} minimum search failed ({type(exc).__name__}: {exc})"
+            if verbose:
+                print(f"[offsets] WARNING: {info['reason']}.")
+            info["warned"] = bool(verbose)
+            return None, info
         info["reference"] = {"level": info["reference_level"], "gradient_calls": ref["gradient_calls"],
                              "max_gradient_ha_per_ang": ref["max_gradient_ha_per_ang"],
                              "converged": ref["converged"], "seconds": ref["seconds"],
@@ -625,7 +690,7 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
         if not ref["converged"]:
             info["reason"] = (f"the {info['reference_level']} minimum did not converge in "
                               f"{ref['gradient_calls']} gradients (largest force "
-                              f"{ref['max_gradient_ha_per_ang']:.1e} Ha/A); the fit runs untilted")
+                              f"{ref['max_gradient_ha_per_ang']:.1e} Ha/A)")
             if verbose:
                 print(f"[offsets] WARNING: {info['reason']}.")
             info["warned"] = bool(verbose)
@@ -642,7 +707,8 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
     if not fit["converged"]:
         info["reason"] = (f"the tilt's refinement did not converge (bonds miss their targets by up to "
                           f"{1e3 * fit['max_miss_ang']:.3f} mA, largest tilted force "
-                          f"{fit['max_gradient_ha_per_bohr']:.1e} Ha/bohr); the fit runs untilted")
+                          f"{fit['max_gradient_ha_per_bohr']:.1e} Ha/bohr)"
+                          + ("; the fit runs untilted" if targets == "offsets" else ""))
         if verbose:
             print(f"[offsets] WARNING: {info['reason']}.")
         info["warned"] = bool(verbose)

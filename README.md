@@ -667,10 +667,12 @@ quasi-Newton search that keeps the point group, seeded with the fit level's
 Hessian (4–7 MP2 gradients for each held-out molecule). Each bond's target is
 its length there, and the tilt (step 3 above) does the rest. The force field,
 the vibrational corrections and the prior width stay as they are. It needs the
-same held corrections as the offsets, runs through `pyscf_hf` (ORCA and Psi4
-are refused at config time), and cannot be combined with `bond_offsets: false`.
-The run summary lists each bond's shift (theory − target) and the MP2 search's
-cost.
+same held corrections as the offsets, runs through a backend with frozen-core
+MP2 (`pyscf_hf`; ORCA, Psi4 and the analytic test surfaces are refused at
+config time), and cannot be combined with `bond_offsets: false`. If the MP2
+search fails or does not converge, the run warns and falls back to the level's
+class offsets where it has them (untilted otherwise). The run summary lists
+each bond's shift (theory − target) and the MP2 search's cost.
 
 Measured held out through `quantize run`'s default against the class offsets
 (T-148, D-283): HF/6-31G, the thirteen molecules, mean bond error 3.20 → 2.21 mÅ

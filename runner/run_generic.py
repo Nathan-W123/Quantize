@@ -2409,9 +2409,10 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     if bond_targets != "offsets":
         if _off_why_not:
             raise ValueError(f"bond_targets: {bond_targets}, but the tilt cannot apply: {_off_why_not}")
-        if str(backend).strip().lower() in ("orca", "psi4"):
-            raise ValueError(f"bond_targets: {bond_targets} optimises the molecule at MP2/cc-pVTZ through "
-                             f"the fit's backend; the '{backend}' backend is not wired for that (pyscf_hf is)")
+        from backend.spectral.bond_offset_tilt import reference_backend_problem as _ref_problem
+        _ref_why = _ref_problem(backend)
+        if _ref_why:
+            raise ValueError(_ref_why)
     if verbose:
         if bond_offsets == "off":
             print(f"[{name}] bond offsets : off")
@@ -2459,6 +2460,8 @@ def _offsets_summary(info):
     out = {k: info.get(k) for k in ("setting", "level", "applied", "reason", "uncovered_classes", "setup")
            if info.get(k) is not None}
     rows = info.get("bonds") or []
+    if info.get("fallback_from") is not None:
+        out["fallback_from"] = info["fallback_from"]
     if info.get("targets", "offsets") != "offsets":
         # Per-bond targets (bond_targets: mp2): no class offsets to list; each
         # bond carries its own theory - target shift, and the reference

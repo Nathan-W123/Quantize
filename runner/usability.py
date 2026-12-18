@@ -391,6 +391,13 @@ def _validate_run_controls(cfg: dict[str, Any], elements: list[Any]) -> None:
         if _targets != "offsets" and _offsets_off:
             raise ConfigError(f"'bond_targets: {_targets}' tilts the quantum surface, so it cannot run with "
                               "'bond_offsets: false'.")
+        if _targets != "offsets":
+            from backend.spectral.bond_offset_tilt import reference_backend_problem
+
+            _qsec = cfg.get("quantum") if isinstance(cfg.get("quantum"), dict) else {}
+            _why = reference_backend_problem(_qsec.get("backend", "orca"))
+            if _why:
+                raise ConfigError(f"{_why}.")
     if cfg.get("symmetry") not in (None, ""):
         from backend.symmetry import _GROUP_OPS, _normalize_pg
 
@@ -2010,8 +2017,12 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
             f"({_ref.get('gradient_calls', '?')} gradients, {float(_ref.get('seconds', 0.0)):.0f} s): the "
             f"quantum surface was tilted so its minimum has those bond lengths (theory - target per bond, "
             f"mA: {_sh}). Energies reported here are on the tilted surface. "
-            "Remove `bond_targets: mp2` for the calibrated class offsets.")
+            "Without `bond_targets: mp2` the level's calibrated class offsets apply, where it has them.")
     elif _off.get("applied"):
+        if _off.get("fallback_from"):
+            _fb = _off["fallback_from"]
+            lines.append(f"- Warning: `bond_targets: {_fb.get('targets')}` was not applied "
+                         f"({_fb.get('reason')}); the class offsets below were used instead.")
         _cls = ", ".join(f"{c} {v:+.1f} mA" for c, v in sorted((_off.get("classes_ma") or {}).items()))
         _unc = _off.get("uncovered_classes") or []
         lines.append(
@@ -2021,6 +2032,10 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
             "Energies reported here are on the tilted surface. "
             "Set `bond_offsets: false` to fit on the untilted surface.")
     elif _off.get("reason") and _off.get("setting") != "off":
+        if _off.get("fallback_from"):
+            _fb = _off["fallback_from"]
+            lines.append(f"- Warning: `bond_targets: {_fb.get('targets')}` was not applied "
+                         f"({_fb.get('reason')}).")
         lines.append(f"- Bond-class offsets not applied: {_off['reason']}.")
     if score:
         lines.extend(

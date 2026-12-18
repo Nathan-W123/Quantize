@@ -2145,3 +2145,10 @@
 - Alternatives considered: A make it the default (efficiency trade, left as the user's call on page item 26); C leave; 2 speed (parallel Hessians); 3 larger or flexible test molecules.
 - Source: auto-picked, no answer in 15 min (Q-238, 02:28 UTC).
 - Revisit if: the user picks A or another option.
+
+### D-285 · T-149 outcome: bond_targets: mp2 built (opt-in), falls back to the class offsets on failure (2026-12-18)
+- Decision: ship bond_targets (offsets default | mp2) in quantize run and the uncertainty path. mp2 needs a backend whose class declares frozen-core MP2 (pyscf_hf), refused otherwise at validate and run time; when the MP2 targets cannot be made (reference search error or no convergence, or the tilt's refinement) the run warns and uses the level's class offsets where they exist, untilted otherwise.
+- Why: verified end to end (reproduces T-148's HF formaldehyde and thioformaldehyde rows exactly; independent verify passed all criteria). The fallback: untilted HF formaldehyde was 0.574 mA against 0.251 with the offsets (verify), so the offsets are the better floor for a user who asked for more accuracy.
+- Alternatives considered: fall back untilted (worse accuracy, verify measured); abort the run on a failed reference (loses the held corrections already built); allow any backend that accepts method/basis (the analytic surfaces silently gave their own minimum as "MP2").
+- Source: recommended (verify findings), within D-284's scope.
+- Revisit if: the user picks page item 26 A (make it the default), or another backend gains frozen-core MP2.

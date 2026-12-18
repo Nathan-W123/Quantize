@@ -120,6 +120,9 @@ class PySCFBackend(QuantumBackend):
 
     name = "pyscf_hf"
     supports_parallel = False           # PySCF already threads internally
+    #: Can run frozen-core MP2 (``method="mp2", frozen_core=True``), which the
+    #: opt-in MP2 bond targets need (bond_offset_tilt.reference_backend_problem).
+    frozen_core_mp2 = True
 
     def __init__(self, elems=None, method: str = "hf", basis: str = "sto-3g",
                  charge: int = 0, multiplicity: int = 1, frozen_core: bool = False,
