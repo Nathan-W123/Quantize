@@ -2363,6 +2363,10 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # model the widths propagate.
     if me_cfg.get("correlated_weighting") is not None:
         optimizer_kwargs["correlated_data_weighting"] = bool(me_cfg["correlated_weighting"])
+    # correlated_floor: where the relative sigma floor sits on corrected rows
+    # under that weighting -- "measurement" (D-292) or "total".
+    if me_cfg.get("correlated_floor") is not None:
+        optimizer_kwargs["correlated_floor"] = str(me_cfg["correlated_floor"])
     cm_enabled, cm_defs, cm_mode, cm_temp_k = _build_conformer_mixture_from_config(cfg, np.asarray(coords, dtype=float))
     if cm_enabled:
         optimizer_kwargs["use_conformer_mixture"] = True

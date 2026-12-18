@@ -486,3 +486,159 @@ def test_each_start_records_its_own_weighted_jacobian(tmp_path, monkeypatch):
     assert opt.spectral.whitening_active()
     J, _r = opt.spectral.stacked(res["coords"])
     np.testing.assert_array_equal(res["spectral_jacobian_at_answer"], J)
+
+
+# ── The floor on the total (correlated_floor "total", T-155) ────────────────
+
+def _total(isos, **kw):
+    eng = _engine(isos, **kw)
+    eng.correlated_floor = "total"
+    return eng
+
+
+@pytest.mark.parametrize("source", ["marked", "stated"])
+def test_with_the_floor_on_the_total_the_diagonal_is_sigma_eff(source):
+    """Water's constants are 145-836 GHz, so the 0.1% floor (145-836 MHz)
+    binds over the 10-30 MHz corrections: "measurement" weighs each row at
+    floor^2 + s^2 and the isotopologue differences at floor^2 + (1 - rho) s^2;
+    "total" at floor^2 and floor^2 - rho s^2. The shared part is the same."""
+    isos = _marked() if source == "marked" else _isos()
+    meas_mode = _engine(isos)
+    tot = _total(isos)
+    Sm, pm = meas_mode.weighting_covariance()
+    St, pt = tot.weighting_covariance()
+    s = pt["s_corr"]
+    assert np.all(s > 0.0) and np.all(pt["sig_eff"] > 1.5 * s)   # the floor binds
+    np.testing.assert_allclose(np.diag(St), pt["sig_eff"] ** 2, rtol=1e-12)
+    np.testing.assert_allclose(np.diag(Sm), pm["sig_meas"] ** 2 + s ** 2, rtol=1e-12)
+    off = ~np.eye(s.size, dtype=bool)
+    np.testing.assert_array_equal(St[off], Sm[off])
+    np.testing.assert_allclose(St, _by_hand(tot), rtol=1e-12)
+    # Same constant type, two isotopologues: the difference's variance.
+    a, b = 0, 3
+    var_t = St[a, a] + St[b, b] - 2 * St[a, b]
+    assert var_t == pytest.approx(pt["sig_eff"][a] ** 2 + pt["sig_eff"][b] ** 2
+                                  - 2 * RHO * s[a] * s[b], rel=1e-12)
+    assert var_t < Sm[a, a] + Sm[b, b] - 2 * Sm[a, b]
+
+
+def test_where_no_floor_binds_the_two_placements_agree():
+    """sigma_eff = hypot(meas, s) there, so what the total leaves over s is
+    the measurement part itself."""
+    isos = _marked()
+    Sm, _ = _engine(isos, sigma_floor_rel=0.0).weighting_covariance()
+    St, _ = _total(isos, sigma_floor_rel=0.0).weighting_covariance()
+    np.testing.assert_allclose(St, Sm, rtol=1e-12)
+
+
+def test_the_floor_placement_needs_correlated_weighting():
+    """Without correlated weighting the parts -- and the reported
+    covariance built from them -- are the old ones."""
+    isos = _marked()
+    ref = SpectralEngine(copy.deepcopy(isos)).constant_error_parts()
+    eng = SpectralEngine(copy.deepcopy(isos))
+    eng.correlated_floor = "total"
+    got = eng.constant_error_parts()
+    for k in ref:
+        np.testing.assert_array_equal(got[k], ref[k])
+
+
+@pytest.mark.parametrize("source", ["marked", "stated", "rovib"])
+def test_with_the_floor_on_the_total_a_widening_scales_the_covariance(source):
+    """With the floor binding, scaling the stated measurement part leaves the
+    row at the floor while s grows by f, so the differences' variance
+    sig_eff^2 - rho s^2 would shrink under a widening. The row's whole sigma
+    goes to f sig_eff instead: Sigma -> f^2 Sigma."""
+    from backend.spectral.correction_models import RovibCorrection
+    if source == "marked":
+        isos = _marked()
+    else:
+        isos = _isos()
+        if source == "rovib":
+            for d in isos:
+                d.pop("sigma_correction_constants")
+                d["rovib_correction"] = RovibCorrection(
+                    isotopologue=d["name"], sigma_delta_A=30.0, sigma_delta_B=20.0,
+                    sigma_delta_C=10.0)
+    eng = _total(isos)
+    before, p0 = eng.weighting_covariance()
+    assert np.all(p0["sig_eff"] > 1.5 * p0["s_corr"])               # the floor binds
+    eng.scale_sigma(2.5)
+    after, p1 = eng.weighting_covariance()
+    np.testing.assert_allclose(after, 6.25 * before, rtol=1e-12)
+    np.testing.assert_allclose(p1["s_corr"], 2.5 * p0["s_corr"], rtol=1e-12)
+    np.testing.assert_allclose(p1["sig_meas"], 2.5 * p0["sig_meas"], rtol=1e-12)
+
+
+def test_with_the_floor_on_the_total_a_tightening_stops_at_the_floor():
+    eng = _total(_marked(meas=5.0))
+    before, p0 = eng.weighting_covariance()
+    eng.scale_sigma(0.5)
+    after, p1 = eng.weighting_covariance()
+    np.testing.assert_array_equal(p1["s_corr"], p0["s_corr"])
+    np.testing.assert_allclose(np.diag(after), np.diag(before), rtol=1e-12)
+    floor = 1e-3 * np.concatenate([np.abs(B0[n]) for n in MASSES])
+    np.testing.assert_allclose(p1["sig_eff"], floor, rtol=1e-12)
+
+
+def test_the_optimizer_takes_the_floor_placement():
+    tot = _fit(_isos(), correlated_floor="total")
+    meas = _fit(_isos())
+    assert tot.spectral.correlated_floor == "total"
+    assert meas.spectral.correlated_floor == "measurement"
+    assert np.max(np.abs(tot.coords - meas.coords)) > 1e-8
+    # The weights are still the reported error model: nothing is added.
+    cov, J, scale, extra = _pieces(tot)
+    np.testing.assert_array_equal(extra, np.zeros_like(cov))
+    np.testing.assert_allclose(tot.constant_error_covariance(),
+                               tot.spectral.weighting_covariance()[0], rtol=1e-12)
+    with pytest.raises(ValueError, match="correlated_floor"):
+        _fit(_isos(), correlated_floor="both")
+
+
+def test_the_floor_config_key_is_validated_and_reaches_the_optimizer():
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import ConfigError, load_config, validate_config
+    cfg = load_config(_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml")
+    bad = copy.deepcopy(cfg)
+    bad["model_error"] = {"correlated_floor": "independent"}
+    with pytest.raises(ConfigError, match="correlated_floor"):
+        validate_config(bad)
+    for place in ("measurement", "total"):
+        c = copy.deepcopy(cfg)
+        c["model_error"] = {"correlated_floor": place}
+        validate_config(c)
+        with contextlib.redirect_stdout(io.StringIO()):
+            opt = build_optimizer_from_config(c, verbose=False, multistart=False)
+        assert opt.spectral.correlated_floor == place
+
+
+# ── The plateau test watches what the step minimises (T-155) ─────────────────
+
+def _hist(wrms, freq):
+    return [{"wrms": float(w), "freq_rms": float(f)} for w, f in zip(wrms, freq)]
+
+
+def test_under_whitening_the_plateau_is_judged_on_the_weighted_rms():
+    """Pyrimidine's arm-1 stop: the MHz RMS flat to well inside conv_freq
+    while the weighted RMS still falls ~3% per 10 iterations."""
+    opt = _fit(_isos())
+    assert opt.spectral.whitening_active()
+    freq_flat = 43.0 + 0.01 * np.arange(10)
+    falling = 47.6 * 0.997 ** np.arange(10)
+    assert not opt._plateau_flat(_hist(falling, freq_flat))
+    settled = 0.6444 * (1.0 + 0.0009 * np.linspace(1.0, 0.0, 10))
+    assert opt._plateau_flat(_hist(settled, 1e3 * np.arange(10)))   # MHz not read
+    edge = 0.5 * (1.0 + np.r_[opt.conv_wrms_rel, np.zeros(9)])
+    assert opt._plateau_flat(_hist(edge, freq_flat))
+    over = 0.5 * (1.0 + np.r_[1.01 * opt.conv_wrms_rel, np.zeros(9)])
+    assert not opt._plateau_flat(_hist(over, freq_flat))
+    assert opt._plateau_flat(_hist(np.zeros(10), freq_flat))           # an exact fit
+
+
+def test_rows_weighted_on_their_own_keep_the_mhz_plateau():
+    opt = _fit(_isos(), correlated_data_weighting=False)
+    assert not opt.spectral.whitening_active()
+    falling = 47.6 * 0.97 ** np.arange(10)
+    assert opt._plateau_flat(_hist(falling, 43.0 + 0.09 * np.arange(10)))
+    assert not opt._plateau_flat(_hist(np.ones(10), 43.0 + 0.2 * np.arange(10)))

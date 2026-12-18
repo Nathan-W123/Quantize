@@ -412,6 +412,10 @@ class MolecularOptimizer:
         max_iter=500,
         conv_step=1e-7,
         conv_freq=1.0,
+        # Under correlated weighting the plateau test asks whether the
+        # weighted RMS moved by less than this fraction across its window
+        # (conv_freq, in MHz, answers it otherwise); see run().
+        conv_wrms_rel=1e-3,
         conv_energy=1e-8,
         spectral_accept_relax=0.0,
         conv_step_range=1e-6,
@@ -484,6 +488,12 @@ class MolecularOptimizer:
         # 7.2 -> 6.7 mA, z rms 0.51. False weights every row on its own, as
         # before, and the reported covariance adds the correlation instead.
         correlated_data_weighting=True,
+        # Where the relative sigma floor sits on those rows: "measurement"
+        # floors their measurement part and adds the correction's sigma on
+        # top (D-292); "total" floors the whole sigma, the correction's part
+        # included, as the floor does on every other row
+        # (SpectralEngine.constant_error_parts).
+        correlated_floor="measurement",
         max_spectral_weight=None,
         component_weight_map=None,
         torsion_aware_weighting=False,
@@ -1090,6 +1100,10 @@ class MolecularOptimizer:
         self.spectral.correlated_weighting = (
             (self.systematic_isotopologue_correlation, self.systematic_component_correlation)
             if self.correlated_data_weighting else None)
+        if correlated_floor not in ("measurement", "total"):
+            raise ValueError(f"correlated_floor must be 'measurement' or 'total', "
+                             f"got {correlated_floor!r}")
+        self.spectral.correlated_floor = correlated_floor
         self.use_conformer_mixture = bool(use_conformer_mixture)
         self.use_internal_priors = bool(use_internal_priors)
         self.prior_weight = max(float(prior_weight), 0.0)
@@ -1223,6 +1237,7 @@ class MolecularOptimizer:
         self.max_iter = max_iter
         self.conv_step = conv_step
         self.conv_freq = conv_freq
+        self.conv_wrms_rel = float(conv_wrms_rel)
         self.conv_energy = float(conv_energy)
         self.spectral_accept_relax = self._base_spectral_accept_relax
         self.conv_step_range = float(conv_step_range)
@@ -4598,12 +4613,12 @@ class MolecularOptimizer:
                     break
             prev_freq_rms = freq_rms
 
-            # Plateau convergence: freq_rms hasn't moved within conv_freq AND the geometry
-            # has also settled (step_norm small).  Fall back after 40 flat iterations even
+            # Plateau convergence: the residual hasn't moved (_plateau_flat: freq_rms
+            # within conv_freq, or under correlated weighting the weighted RMS within
+            # conv_wrms_rel) AND the geometry has also settled (step_norm small).  Fall back after 40 flat iterations even
             # if geometry is still drifting (null-space oscillation without further progress).
             if it >= _plateau_window:
-                recent = [h["freq_rms"] for h in self.history[-_plateau_window:]]
-                freq_flat = max(recent) - min(recent) < self.conv_freq
+                freq_flat = self._plateau_flat(self.history[-_plateau_window:])
                 geom_flat = step_norm < 1e-3
                 if freq_flat:
                     _plateau_count += 1
@@ -4625,6 +4640,31 @@ class MolecularOptimizer:
             self.termination = {"reason": "max_iter", "iterations": len(self.history)}
 
         return self.coords.copy()
+
+    def _plateau_flat(self, recent):
+        """Whether the plateau test's window of history entries is flat.
+
+        UNDER CORRELATED WEIGHTING, FLAT MEANS THE WEIGHTED RESIDUAL IS FLAT.
+        The step minimises the whitened residual (wrms: the rotational rows
+        times L^-1, plus the prior rows), and the differences between
+        isotopologues it is made of barely move the plain MHz RMS. With the
+        correction's error shared at rho 0.99 and the relative floor counted
+        inside the total (correlated_floor "total") pyrimidine's three starts
+        stopped on the MHz test at 11, 495 and 24 iterations: MHz RMS flat to
+        1 MHz while the weighted RMS still fell ~3% per 10 iterations (47.6,
+        24.8, 44.4 at the stop; bond RMS 11.98 mA, max|z| 7.0). Run on to the
+        stall guard the same fit reaches 0.64 and 1.03 mA, max|z| 0.69
+        (T-155). The tolerance is relative -- the weighted RMS has no natural
+        MHz scale -- and its value is not sensitive there: 1%, 0.3% and 0.1%
+        all stop that trace within 0.3% of its final value and never in the
+        slow descent before. Rows weighted one by one keep the MHz test
+        (conv_freq), bit for bit.
+        """
+        if self.spectral.whitening_active():
+            w = [h["wrms"] for h in recent]
+            return max(w) - min(w) <= self.conv_wrms_rel * min(w)
+        f = [h["freq_rms"] for h in recent]
+        return max(f) - min(f) < self.conv_freq
 
     # ── Output ────────────────────────────────────────────────────────────────
 

@@ -594,6 +594,10 @@ class SpectralEngine:
         #: Set by MolecularOptimizer (correlated_data_weighting); None weights
         #: every row on its own (see stacked).
         self.correlated_weighting = None
+        #: Under correlated_weighting, where the relative floor sits on rows a
+        #: vibrational correction was applied to: "measurement" (D-292) or
+        #: "total" (constant_error_parts). Set by MolecularOptimizer.
+        self.correlated_floor = "measurement"
         self._weighting_cache = None
         self.conformer_mixture = None
         if conformer_defs is not None:
@@ -1335,7 +1339,9 @@ class SpectralEngine:
         (f^2 - rho)/(1 - rho) instead of f^2: chi2/nu 7.1 went to 0.06 in one
         pass, widths x6.5-7.2 (T-153 verify); a tightening collapsed the
         measurement part to nothing wherever the correction dominates. A
-        tightening never lowers a correction's sigma.
+        tightening never lowers a correction's sigma. With correlated_floor
+        "total" a widening scales each corrected row's whole weighting sigma,
+        floor included, so the covariance scales by f^2 exactly.
         """
         f = float(factor)
         if not np.isfinite(f) or f <= 0.0:
@@ -1363,6 +1369,26 @@ class SpectralEngine:
                     corrected, meas * f,
                     np.sqrt(np.maximum((scaled - inside) * (scaled + inside), 0.0)))
                 scaled = np.where(corrected, np.hypot(meas * f, inside * max(f, 1.0)), scaled)
+            if corrected.any() and f > 1.0 and self.correlated_floor == "total":
+                # With the floor on the total, a widening has to carry the
+                # floor's share too. Scaling the stated measurement part
+                # leaves a row the floor binds at the floor, while the
+                # correction's sigma -- the shared part -- grows by f, so its
+                # independent part sig_eff^2 - s^2 SHRANK: a widening that
+                # tightened the isotopologue differences. The row's sigma
+                # goes to f times what sig_eff holds besides the correction
+                # sigma _effective_sigma adds itself, so sig_eff -> f sig_eff
+                # and, with s -> f s below, the covariance -> f^2 times itself.
+                k = scaled.size
+                sl = slice(row - k, row)
+                c_in = np.asarray(self._correction_sigma(iso, k), dtype=float)
+                se = parts["sig_eff"][sl]
+                scaled = np.where(
+                    corrected, f * np.sqrt(np.maximum((se - c_in) * (se + c_in), 0.0)), scaled)
+                if meas is not None and np.asarray(meas).size == k:
+                    iso["sigma_measurement_constants"] = np.where(
+                        corrected, f * parts["sig_meas"][sl],
+                        iso["sigma_measurement_constants"])
             if corrected.any() and f > 1.0:
                 self._widen_correction_sigma(iso, corrected, f)
             iso["sigma_constants"] = scaled
@@ -1415,7 +1441,9 @@ class SpectralEngine:
         (MolecularOptimizer._constant_error_rows) are built.
 
         ``sig_eff`` the weighting sigma (_effective_sigma); ``sig_meas`` its
-        measurement part (no model-error channels, the floors kept);
+        measurement part (no model-error channels, the floors kept; under
+        correlated weighting with correlated_floor "total", on a corrected
+        row, what sig_eff leaves over s_corr);
         ``s_corr`` the sigma of the vibrational correction applied to the row
         (0 where none with a stated sigma was): the correction sigma not yet
         folded in (sigma_correction_constants, a RovibCorrection's), or, on a
@@ -1457,6 +1485,22 @@ class SpectralEngine:
             if vib_rows is not None and sys_sig is not None and len(vib_rows) == n:
                 s_corr = np.where(np.asarray(vib_rows, dtype=bool) & (s_corr == 0.0),
                                   np.abs(sys_sig), s_corr)
+            if self.correlated_weighting is not None and self.correlated_floor == "total":
+                # THE FLOOR BOUNDS THE TOTAL, AS IT DOES ON EVERY OTHER ROW.
+                # sig_eff floors the whole sigma, correction included; the
+                # measurement part floored on its own and the correction's
+                # sigma added on top (D-292) charge the 0.1% relative floor
+                # a second time, as noise independent per constant -- the
+                # quadrature sum _effective_sigma's floor exists to avoid.
+                # Here the independent part is what the total leaves over the
+                # correction's: sig_eff^2 - s^2, so the weights' diagonal is
+                # sig_eff^2 and the isotopologue differences are weighed at
+                # sig_eff^2 - rho s^2 rather than sig_meas^2 + (1 - rho) s^2
+                # (pyrimidine A: 0.7 against 5.7 MHz).
+                sig_meas = np.where(
+                    s_corr > 0.0,
+                    np.sqrt(np.maximum((sig_eff - s_corr) * (sig_eff + s_corr), 0.0)),
+                    sig_meas)
             sig_rows.append(sig_eff)
             meas_rows.append(sig_meas)
             corr_rows.append(s_corr)
@@ -1493,6 +1537,8 @@ class SpectralEngine:
         isotopologues (rho 0.99, one force field), constrains their common
         offset once rather than once per isotopologue, and their differences
         -- what the geometry is read from -- at the measurement's weight.
+        With correlated_floor "total" sigma_meas is what the floored total
+        leaves over S, so the diagonal is sigma_eff^2 (constant_error_parts).
         Rows without one keep sigma_eff^2 on the diagonal: their model error
         (the flat gap estimate) stays out of the weights, as it always has
         (widths only). Robust or component weights keep the independent
