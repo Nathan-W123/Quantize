@@ -33,6 +33,9 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
   Shipped weighting (trend.py over t153 logs): final passes are flat (0-2.6% per 10 iterations), first passes stop early but refresh passes follow, so the early stop mainly hurts arm 1.
   Projection: arm-1 13-molecule mean 2.07 -> ~1.25 mA if the other 12 hold (N2b re-measures them with full convergence).
 
+- N5 (engine 85cf191, out3, sum3.py), "total" on 12 of 13 so far (maleic anhydride pending), against shipped (t151 arm 2 _eng): bond RMS 2.72 -> 0.96 mA mean, 9 better / 3 worse (aziridine 0.71->0.89, ketene 1.23->1.26, formaldehyde 0.42->0.66), angle 0.26 -> 0.15 deg, median width 6.4 -> 2.0 mA, pooled z rms 0.65 over 81 bonds, none |z| > 2; quantum calls +21 gradients, +1 Hessian, seconds +2% so far.
+  Engine = harness where both ran: pyrimidine 1.049 vs 1.032 (same counts), thiophene 1.871 = 1.871, benzene 0.178 = 0.178, pyridine 0.921 vs 0.922. The new plateau fired at 345/336 on pyrimidine, where the trace analysis put it.
+
 ## Observations
 - The planned estimator was refuted offline in minutes (L-20, L-17): what the data cannot see, the data cannot estimate.
 - T-152 read a stop-rule artefact as physics (bistability); instrumenting the termination reason (N2) found it in one run. A stop rule must watch the objective the weights define.
