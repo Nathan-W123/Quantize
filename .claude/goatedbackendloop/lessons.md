@@ -1,5 +1,5 @@
 # Project lessons (Quantize)
-Last consolidated: 2026-12-18 (325 -> ~95 lines; ids renumbered L-nn -> L-Pnn so they no longer collide with the workflow reference's L-nn; older records say "L-38" etc. for what is now L-P38). Earlier: 2026-11-20, 2026-11-17. Reasoning before 2026-11-10 lives in commit messages.
+Last consolidated: 2026-12-18 (twice: 325 -> ~95, then 85 -> ~79 lines; ids L-nn renamed L-Pnn, so older records' "L-38" is L-P38). Earlier: 2026-11-20, 2026-11-17.
 Format: adjustment, then one line of evidence · status · outcomes.
 
 ## Measuring and comparing
@@ -45,14 +45,10 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Route every reader of a config key through one helper; read provenance from the raw file; read optional numbers with `is not None`; test through load_config. Ev: 2026-11-17 rng_seed read three ways. · validated
 ### L-P25 · A change reaches every caller, consumer and row family: list them and check each
 - Before changing a shared function, default, projection or step, grep its callers, consumers and stacked row families; rerun every mode's reproduction on both versions; run the real CLI on a shipped config with it on and off; read what each consumer assumes the blocks mean; scope a proposal to the paths where it helps; a copied guard brings its failure check. Ev: 2026-11-13 split broken by a joint fix; T-38 conformer mixture; T-71 bootstrap target; T-81 (10 tests failed on a default flip, 2 real); T-91 (box copied without its check); T-126 (item 22 helped one path, hurt quantize run). (Merged L-11, L-31, L-36, L-42.) · provisional · -T-41, +T-45, -T-49, +T-128
-### L-P35 · An approved rule applies where it was measured, and no further
-- Write the measured conditions (mode, refresh, symmetry, level) into the rule's guard and fall back outside them. Ev: 2026-11-28 T-89 (model-energy ranking worse unrefreshed). · provisional
 ### L-P49 · Constrain a solver's parameters with its steps; test convergence in the full space
 - When a fix restricts where a solver steps, restrict every parameter feeding those steps the same way and measure convergence unrestricted; re-run one real-path measurement after any numerical fix. Ev: 2026-12-17 T-144 (free tau, 2.13 -> 6.99 mA, reported converged). · provisional
 ### L-P22 · A threshold or a status is not a convergence certificate
 - Certify stationarity by the score's trend over three or more restarts from a non-minimum start; record an optimiser's success flag and confirm a "no change" with a second method. Ev: 2026-11-21 T-21 drift; T-30 (a "no-op" refit moved); T-139 (L-BFGS-B ABNORMAL read as optimal). (Merged L-48.) · provisional
-### L-P06 · A library module with only a script consumer is misplaced
-- List a backend module's importers before committing it. Ev: 2026-11-10 force_field_diagnostics. · provisional
 
 ## Proposals, data and validation
 ### L-P26 · Check a backlog item is still open before starting it
@@ -64,7 +60,7 @@ Format: adjustment, then one line of evidence · status · outcomes.
 ### L-P40 · Populate every new class before judging a rule that splits a pooled correction
 - Count each new class's members; with one or two, populate first or report inconclusive. Ev: 2026-12-03 T-121 lost, T-123 won with 11 members; +T-127. · provisional
 ### L-P43 · A fix chosen by reading held-out errors is a development result
-- Present it with out-of-sample confirmation as the next step (no tuning on the validation set); before it becomes a default, confirm it on other molecules and at a second theory level. Ev: 2026-12-03 T-129/T-130; T-132 it failed on the new molecule; +2026-12-18 T-156: D-297 (chosen on the 13 at HF, 2.93 -> 1.25 mA) lost out of sample at HF (+14%) and B3LYP (+40%), reverted (D-299). · validated
+- Present it with out-of-sample confirmation as the next step (no tuning on the validation set); before it becomes a default, confirm it on other molecules and at a second theory level; an approved rule applies only where measured (guard it, fall back outside). Ev: 2026-11-28 T-89 (ranking worse unrefreshed); 2026-12-03 T-129/T-130; T-132 it failed on the new molecule; +2026-12-18 T-156: D-297 (chosen on the 13 at HF, 2.93 -> 1.25 mA) lost out of sample at HF (+14%) and B3LYP (+40%), reverted (D-299). · validated
 ### L-P56 · Before reading a difference as a level effect, check the two arms ran the same molecules
 - A comparison across theory levels (or any factor) is confounded when the molecule sets differ; recompute on the shared molecules first. Ev: 2026-12-18 T-157: "total" looked HF-good / B3LYP-bad; B3LYP had no rings, and on the shared nine it lost at both levels. · provisional
 ### L-P45 · Before improving how a fit chases a data type, predict that data at the reference structure
@@ -79,6 +75,7 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Symlink its output/ to main's when creating it, or merge caches back before `git worktree remove`. Ev: 2026-12-17 T-145 lost validation minima. · validated · +T-146, +T-147, +T-148
 
 ## Retired
+- 2026-12-18 (second pass): L-P35 merged into L-P43; L-P06 (library module with only a script consumer) retired, one 2026-11-10 instance and no later use.
 - L-P54 (an estimate-dependent rule can have two self-consistent answers): its evidence was an early stop (T-155); replaced by L-P55.
 - Merged 2026-12-18: L-27 -> L-P32; L-28 -> L-P04; L-29 -> L-P16; L-30, L-33, L-44 -> L-P15; L-11, L-31, L-36, L-42 -> L-P25; L-39, L-46 -> L-P38; L-41 -> L-P34; L-48 -> L-P22; L-52 -> L-P03.
 - L-18 (name the row and file behind each number in results prose): covered by the workflow reference's L-13; its yardstick rule (config, leg, reference beside every figure) kept there.

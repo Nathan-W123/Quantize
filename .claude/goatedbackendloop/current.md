@@ -11,11 +11,13 @@ Request: (Q-248 auto-pick, D-301) opt-in correlated_floor "spread" (independent 
 
 ## Graph
 - N1 · build · the option, tests (test_correlated_weighting.py, 72) · done · handoff: 63 pass in the file
-- N2 · measure · t155/qeng6.py at worktree wt158: 3 baseline checks, then "spread" x 26 (4 lanes) · after: N1 · pending
-- N3 · verify · independent verifier on the diff (mutation-test the new tests, L-21) · after: N1 · pending
+- N2 · measure · t155/qeng6.py at worktree wt158 (e6def7d): 4 baseline checks (HF formaldehyde, ketene, acrolein; B3LYP water), then "spread" x 26 (4 lanes, lane6.sh, from 18:08) · after: N1 · running
+- N3 · verify · independent verifier on the diff (mutation-test the new tests, L-21); full suite · after: N1 · running
 - N4 · records, wrap-up, Q-249 · after: N2, N3 · pending
 
 ## Progress
+- Baseline: HF formaldehyde "measurement" at e6def7d reproduces T-155's bit for bit (coords, counts).
+- lessons.md consolidated (85 -> 82 lines: L-P35 into L-P43, L-P06 retired).
 
 ## Observations
 
