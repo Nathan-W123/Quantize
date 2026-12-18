@@ -649,6 +649,7 @@ class MolecularOptimizer:
                   None if correction_basis is None else str(correction_basis).strip()))
         self._corr_backend = None
         self._corr_table = None     # (geometry, raw table, info), built once
+        self._held_moved = None     # its assignment in force (N85), set at each Hessian
         if self._correction_level is not None:
             if not self._harmonic_from_hessian:
                 raise ValueError(
@@ -1946,24 +1947,49 @@ class MolecularOptimizer:
         scale = float(np.max(np.abs(ev))) if ev.size else 0.0
         return bool(scale > 0.0 and float(ev.min()) < -1e-4 * scale)
 
+    def held_assignment_stale(self, coords=None):
+        """Whether the held table's species would take their corrections on
+        other constants at ``coords`` (default: the current geometry) than the
+        ones in force (N85): the assignment is made at each Hessian, so an
+        answer that crossed a reordering after its last Hessian is fitted to
+        the other assignment's targets. False without a held table."""
+        tbl = getattr(self, "_corr_table", None)
+        in_force = getattr(self, "_held_moved", None)
+        if tbl is None or self._corr_backend is None or in_force is None:
+            return False
+        from backend.spectral.harmonic_alpha import assign_table_to_geometry  # pylint: disable=import-outside-toplevel
+        x = self.coords if coords is None else np.asarray(coords, dtype=float)
+        _t, here = assign_table_to_geometry(tbl[1], tbl[0], x, self._raw_isotopologues)
+        return here != in_force
+
     def held_corrections_note(self):
         """A warning when the answer lies far from where its held corrections
-        were evaluated (HELD_CORRECTIONS_FAR_ANG), else None."""
+        were evaluated (HELD_CORRECTIONS_FAR_ANG), or when its species' axes
+        are ordered otherwise at the answer than where the corrections were
+        last assigned (held_assignment_stale); else None."""
         tbl = getattr(self, "_corr_table", None)
         if tbl is None or self._corr_backend is None:
             return None
+        notes = []
+        if self.held_assignment_stale():
+            notes.append("A species' principal axes are ordered differently at this answer "
+                         "than where its held vibrational corrections were last assigned (at "
+                         "the last quantum Hessian), so the answer was fitted with those "
+                         "corrections on other constants. refresh_hessian_at_answer (which "
+                         "quantize run and quantize uncertainty run unless told not to) "
+                         "reassigns them and re-converges.")
         geom = np.asarray(tbl[0], dtype=float)
         here = np.asarray(self.coords, dtype=float)
-        if geom.shape != here.shape:
-            return None
-        d = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
-        if d <= self.HELD_CORRECTIONS_FAR_ANG:
-            return None
-        return (f"The vibrational corrections were evaluated at the correction level's "
-                f"minimum, {d:.3f} A RMS from this answer (more than "
-                f"{self.HELD_CORRECTIONS_FAR_ANG} A): they describe a different region of "
-                f"the surface. rovibrational_corrections.corrections_at_theory_minimum: "
-                f"false rebuilds them at the fit's Hessian instead.")
+        if geom.shape == here.shape:
+            d = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
+            if d > self.HELD_CORRECTIONS_FAR_ANG:
+                notes.append(
+                    f"The vibrational corrections were evaluated at the correction level's "
+                    f"minimum, {d:.3f} A RMS from this answer (more than "
+                    f"{self.HELD_CORRECTIONS_FAR_ANG} A): they describe a different region of "
+                    f"the surface. rovibrational_corrections.corrections_at_theory_minimum: "
+                    f"false rebuilds them at the fit's Hessian instead.")
+        return " ".join(notes) or None
 
     def _apply_harmonic_alpha_corrections(self):
         """Apply the Hessian-built vibrational corrections to the spectral targets.
@@ -1996,14 +2022,21 @@ class MolecularOptimizer:
             # there: each species' corrections go to the constants their axes
             # have here, which differ where a near-symmetric top's two close
             # axes are ordered the other way round (N85, D-290).
-            from backend.spectral.harmonic_alpha import assign_table_to_geometry  # pylint: disable=import-outside-toplevel
+            from backend.spectral.harmonic_alpha import (  # pylint: disable=import-outside-toplevel
+                assign_table_to_geometry, describe_moved)
+            _partial: list = []
             ctbl_raw, _moved = assign_table_to_geometry(
-                ctbl_raw, self._corr_table[0], self.coords, self._raw_isotopologues)
-            for _iso_name, _map in _moved.items():
+                ctbl_raw, self._corr_table[0], self.coords, self._raw_isotopologues,
+                notes=_partial)
+            # What is in force, for refresh_hessian_at_answer and the report:
+            # the assignment is made here, at each Hessian, not at every step.
+            self._held_moved = _moved
+            for _line in describe_moved(_moved):
+                print(f"  [correction-level] {_line}")
+            for _iso_name in _partial:
                 print(f"  [correction-level] {_iso_name}: its principal axes are ordered "
-                      f"differently here than at the correction level's minimum; "
-                      + ", ".join(f"{lbl} takes the {src} correction" for lbl, src in sorted(_map.items()))
-                      + ".")
+                      f"differently here than at the correction level's minimum, but its "
+                      f"table lacks a component, so its corrections stay on their labels.")
         else:
             # On the real surface even when the fit runs on a bond-offset tilt
             # (D-273): the tilt's analytic Hessian is removed, at the point the
@@ -2935,7 +2968,11 @@ class MolecularOptimizer:
         Where the corrections follow the Hessian, each pass also rebuilds
         their sigmas from the configured isotopologues (water config: B's
         9470 -> 8039 MHz), so the widths move with them; with a fixed
-        correction table the sigmas are left exactly as they were.
+        correction table the sigmas are left exactly as they were. A held
+        table's entries move only where a species' axes are ordered
+        differently (N85): each pass reassigns them at its start, and another
+        pass runs if the answer then crossed such a reordering
+        (held_assignment_stale), which ``settled`` also requires not to be so.
 
         Returns {"passes", "age_before_ang", "age_after_ang", "moved_ang",
         "last_move_ang", "termination", "settled"} (RMS distances), or None
@@ -2964,7 +3001,8 @@ class MolecularOptimizer:
             if passes:
                 drift = float(self.hessian_distance() or 0.0)
                 if drift <= float(self.orca_update_thresh) and (
-                        not follows or (last is not None and last <= self.REFRESH_SETTLED_ANG)):
+                        not follows or (last is not None and last <= self.REFRESH_SETTLED_ANG)) \
+                        and not self.held_assignment_stale():
                     break
             before = np.asarray(self.coords, dtype=float).copy()
             self._force_hessian_refresh()
@@ -2976,7 +3014,8 @@ class MolecularOptimizer:
         after = self.hessian_distance()
         ended = (getattr(self, "termination", None) or {}).get("reason")
         settled = bool(ended != "max_iter" and float(after or 0.0) <= float(self.orca_update_thresh)
-                       and (not follows or (last is not None and last <= self.REFRESH_SETTLED_ANG)))
+                       and (not follows or (last is not None and last <= self.REFRESH_SETTLED_ANG))
+                       and not self.held_assignment_stale())
         return {"passes": passes, "age_before_ang": age, "age_after_ang": after,
                 "moved_ang": moved, "last_move_ang": last, "termination": ended,
                 "settled": settled}

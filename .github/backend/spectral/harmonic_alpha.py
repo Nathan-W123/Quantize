@@ -1523,10 +1523,17 @@ def build_correction_table_from_hessian(
 # table is returned unchanged, so nothing else moves. The current geometry is
 # the fit's estimate of the real one; no reference structure is read.
 
-#: Relative gap between two principal moments at the table's geometry below
-#: which its axes are not identifiable (a symmetric top's degenerate pair): the
-#: labels are left alone there.
-_AXIS_DEGENERATE_REL = 1e-9
+#: Gap between two principal moments at the table's geometry, relative to
+#: their mean, below which its axes are not identifiable (a symmetric top's
+#: degenerate pair): the labels are left alone there. The spectral Jacobian's
+#: own test for degenerate moments (degeneracy_rel_tol). A theory minimum is a
+#: symmetric top only to its convergence: methyl chloride with 1e-6 to 1e-4 A
+#: of noise has gaps up to 5.5e-7 to 5.0e-5, and at 1e-9 (the first threshold)
+#: its B and C swapped on a 0.001 MHz difference in their corrections, and back
+#: again at the next refresh (T-152 verifier). The smallest real gap among the
+#: 148 pool species at HF/6-31G is 2.35e-3 (a benzene-d3); pyrimidine's
+#: crossing pair have 4.8e-3 and 6.8e-3.
+_AXIS_DEGENERATE_REL = 1e-4
 
 
 def _principal_axes(coords_ang, masses_amu):
@@ -1540,7 +1547,20 @@ def _principal_axes(coords_ang, masses_amu):
     return r, inertia, evals, V
 
 
-def assign_table_to_geometry(table, table_coords_ang, coords_ang, isotopologues):
+def _entry_delta(entry):
+    """An entry's correction delta (B_e = B_0 + delta) as the targets read it
+    (rovib_corrections): delta_mhz if given, else vpt2_delta_b(alpha_sum_mhz);
+    None without either."""
+    from backend.spectral.correction_models import vpt2_delta_b  # pylint: disable=import-outside-toplevel
+    if "delta_mhz" in entry:
+        return float(entry["delta_mhz"])
+    if "alpha_sum_mhz" in entry:
+        return vpt2_delta_b(float(entry["alpha_sum_mhz"]))
+    return None
+
+
+def assign_table_to_geometry(table, table_coords_ang, coords_ang, isotopologues,
+                             notes=None):
     """The held table with each species' A/B/C entries on the constants their
     axes have at ``coords_ang`` (see the note above).
 
@@ -1548,25 +1568,30 @@ def assign_table_to_geometry(table, table_coords_ang, coords_ang, isotopologues)
     move are the input's own objects; the input is not changed) and
     ``{species: {label: table label it now takes}}`` for the species whose
     labels moved. Species need all three labels in the table and distinct
-    moments at the table's geometry; others are left alone.
+    moments at the table's geometry; others are left alone. A species left
+    alone only because its table lacks a label, whose axes are nonetheless
+    ordered differently here (rigidly), is named in ``notes`` (a list, if
+    given): its entries stay on their labels, which is the defect this
+    corrects.
     """
     x_t = np.asarray(table_coords_ang, dtype=float)
     x_c = np.asarray(coords_ang, dtype=float)
     out = dict(table)
     moved: dict = {}
-    if x_t.shape != x_c.shape:
+    if x_t.shape != x_c.shape or not (np.all(np.isfinite(x_t)) and np.all(np.isfinite(x_c))):
         return out, moved
+    labels = ("A", "B", "C")
     for iso in isotopologues:
         name = str(iso.get("name", "iso"))
         comps = table.get(name)
         masses = iso.get("masses")
-        if not comps or masses is None or not all(k in comps for k in ("A", "B", "C")):
+        if not comps or masses is None:
             continue
         m = np.asarray(masses, dtype=float)
         if m.size != x_t.shape[0]:
             continue
         r_t, _I_t, ev_t, V_t = _principal_axes(x_t, m)
-        if np.min(np.diff(ev_t)) <= _AXIS_DEGENERATE_REL * float(ev_t[-1]):
+        if np.min(np.diff(ev_t)) < _AXIS_DEGENERATE_REL * max(float(np.mean(ev_t)), 1e-12):
             continue
         r_c, I_c, _ev_c, _V_c = _principal_axes(x_c, m)
         # Rotation taking the table geometry onto the current one (mass-
@@ -1580,14 +1605,26 @@ def assign_table_to_geometry(table, table_coords_ang, coords_ang, isotopologues)
         if np.any(moments <= 0.0):
             continue
         b_e = _INERTIA_TO_MHZ / moments
-        labels = ("A", "B", "C")
-        delta = np.array([0.5 * float(comps[k]["alpha_sum_mhz"]) for k in labels])
-        order = np.argsort(-(b_e - delta), kind="stable")
+        delta = [(_entry_delta(comps[k]) if k in comps else None) for k in labels]
+        if any(d is None for d in delta):
+            if notes is not None and not np.array_equal(np.argsort(-b_e, kind="stable"), np.arange(3)):
+                notes.append(name)
+            continue
+        order = np.argsort(-(b_e - np.asarray(delta, dtype=float)), kind="stable")
         if np.array_equal(order, np.arange(3)):
             continue
         out[name] = {**comps, **{labels[i]: comps[labels[k]] for i, k in enumerate(order)}}
         moved[name] = {labels[i]: labels[k] for i, k in enumerate(order) if i != k}
     return out, moved
+
+
+def describe_moved(moved):
+    """One line per species in ``assign_table_to_geometry``'s ``moved``."""
+    return [f"{name}: its principal axes are ordered differently here than at the "
+            f"correction level's minimum; "
+            + ", ".join(f"{lbl} takes the {src} correction" for lbl, src in sorted(mp.items()))
+            + "."
+            for name, mp in moved.items()]
 
 
 # ── Correction self-consistency ──────────────────────────────────────────────

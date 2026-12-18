@@ -24,7 +24,7 @@ sys.path.insert(0, str(_ROOT))
 
 import dev.analytic_water_backend  # noqa: F401,E402  (registers analytic_water)
 from backend.spectral.centrifugal_distortion import rotational_constants_mhz  # noqa: E402
-from backend.spectral.harmonic_alpha import assign_table_to_geometry  # noqa: E402
+from backend.spectral.harmonic_alpha import assign_table_to_geometry, describe_moved  # noqa: E402
 from runner.run_from_config import build_optimizer_from_config  # noqa: E402
 from runner.usability import load_config  # noqa: E402
 
@@ -103,6 +103,70 @@ def test_the_ground_state_constants_decide_not_the_rigid_ones():
     assert moved == {"x": {"A": "B", "B": "A"}}
 
 
+@pytest.mark.parametrize("ratio, moves", [(1.5, False), (2.5, True)])
+def test_the_correction_is_half_the_alpha_sum(ratio, moves):
+    """delta = alpha_sum / 2 (vpt2_delta_b): an alpha_sum difference of 1.5
+    gaps is a correction difference of 0.75 of one, which keeps the order;
+    2.5 gaps (1.25) reverses it."""
+    x_table = _rhombus(1.05)
+    k = float(rotational_constants_mhz(_rhombus(1.0), _MASSES)[0]) * 24.0
+    x_now = _rhombus(np.sqrt(1.0 / (24.0 * (1.5 / k + 1.0 / 28.0))))
+    gap = float(np.subtract(*rotational_constants_mhz(x_now, _MASSES)[:2]))
+    table = {"x": {"A": {"alpha_sum_mhz": 2.0 + ratio * gap}, "B": {"alpha_sum_mhz": 2.0},
+                   "C": {"alpha_sum_mhz": 1.0}}}
+    _o, moved = assign_table_to_geometry(table, x_table, x_now, _ISO)
+    assert moved == ({"x": {"A": "B", "B": "A"}} if moves else {})
+    # A delta_mhz entry is read as the targets read it: before alpha_sum_mhz.
+    table["x"]["A"] = {"delta_mhz": 1.0 + 1.25 * gap, "alpha_sum_mhz": 0.0}
+    table["x"]["B"] = {"delta_mhz": 1.0}
+    _o, moved = assign_table_to_geometry(table, x_table, x_now, _ISO)
+    assert moved == {"x": {"A": "B", "B": "A"}}
+
+
+def _octahedron(a, b, c):
+    """Six equal masses at +-a, +-b, +-c on x, y, z: moments 2m(b^2 + c^2),
+    2m(a^2 + c^2), 2m(a^2 + b^2) about x, y, z, set independently."""
+    return np.array([[a, 0, 0], [-a, 0, 0], [0, b, 0], [0, -b, 0], [0, 0, c], [0, 0, -c]], float)
+
+
+def test_three_labels_that_turn_over_each_go_to_their_own_axis():
+    """The table's a, b, c axes on x, y, z; here x has the largest moment, y
+    the smallest: A takes B's entry, B takes C's, C takes A's (a three-cycle,
+    which a swap cannot tell from its inverse)."""
+    iso = [{"name": "o", "masses": [12.0] * 6}]
+    table = {"o": {"A": _entry(5.0), "B": _entry(2.0), "C": _entry(1.0)}}
+    out, moved = assign_table_to_geometry(table, _octahedron(1.3, 1.2, 1.1),
+                                          _octahedron(1.1, 1.3, 1.2), iso)
+    assert moved == {"o": {"A": "B", "B": "C", "C": "A"}}
+    assert out["o"]["A"] is table["o"]["B"] and out["o"]["B"] is table["o"]["C"]
+    assert out["o"]["C"] is table["o"]["A"]
+    lines = describe_moved({"o": moved["o"], "p": {"A": "B", "B": "A"}})
+    assert lines == [
+        "o: its principal axes are ordered differently here than at the correction level's "
+        "minimum; A takes the B correction, B takes the C correction, C takes the A correction.",
+        "p: its principal axes are ordered differently here than at the correction level's "
+        "minimum; A takes the B correction, B takes the A correction."]
+
+
+@pytest.mark.parametrize("noise", [1e-6, 1e-5, 1e-4])
+def test_a_symmetric_top_from_an_optimiser_is_left_alone(noise):
+    """A theory minimum is a symmetric top only to its convergence: methyl
+    chloride with noise on both geometries, and B and C corrections 0.01 MHz
+    apart either way, keeps its labels (at a 1e-9 threshold it swapped them
+    whenever the difference had one sign)."""
+    from dev.monofluoro_references import METHYL_CHLORIDE as mol
+    x0 = np.asarray(mol.geometry, float)
+    iso = [{"name": "ch3cl", "masses": list(mol.masses)}]
+    rng = np.random.default_rng(7)
+    for _ in range(20):
+        for d_bc in (0.01, -0.01):
+            table = {"ch3cl": {"A": _entry(80.0), "B": _entry(20.0 + d_bc), "C": _entry(20.0)}}
+            _o, moved = assign_table_to_geometry(
+                table, x0 + rng.normal(0.0, noise, x0.shape),
+                x0 + rng.normal(0.0, noise, x0.shape), iso)
+            assert moved == {}
+
+
 def test_a_symmetric_top_and_a_partial_table_are_left_alone():
     tri = np.array([[1.0, 0.0, 0.0], [-0.5, np.sqrt(3) / 2, 0.0], [-0.5, -np.sqrt(3) / 2, 0.0]])
     iso = [{"name": "t", "masses": [12.0, 12.0, 12.0]}]
@@ -110,8 +174,17 @@ def test_a_symmetric_top_and_a_partial_table_are_left_alone():
     _o, moved = assign_table_to_geometry(table, tri, tri * [1.01, 1.0, 1.0], iso)
     assert moved == {}
     partial = {"x": {"B": _entry(2.0), "C": _entry(1.0)}}
-    out, moved = assign_table_to_geometry(partial, _rhombus(1.05), _rhombus(1.11), _ISO)
+    notes = []
+    out, moved = assign_table_to_geometry(partial, _rhombus(1.05), _rhombus(1.11), _ISO, notes=notes)
     assert moved == {} and out["x"] is partial["x"]
+    # ... but named, where its axes did cross; not where they did not.
+    assert notes == ["x"]
+    notes = []
+    assign_table_to_geometry(partial, _rhombus(1.05), _rhombus(1.06), _ISO, notes=notes)
+    assert notes == []
+    # A geometry that is not finite changes nothing.
+    out, moved = assign_table_to_geometry(_table(), _rhombus(1.05), _rhombus(1.11) * np.nan, _ISO)
+    assert moved == {}
 
 
 # The HF/6-31G minimum of pyrimidine (the benchmark's theory cache,
@@ -155,14 +228,20 @@ def _bent(x, angle_deg):
                      o + np.linalg.norm(h2 - o) * (np.cos(t) * bis - np.sin(t) * perp)])
 
 
-def test_the_optimizer_applies_a_held_table_by_axis():
-    """Water's two in-plane moments cross near a 90 degree H-O-H angle (O
-    sits nearer the centre of mass along the C2 axis): a table held at 70
-    degrees, applied at the fit's answer, gives A the table's B correction."""
+def _water_fit():
     cfg = load_config(CONFIG)
     with contextlib.redirect_stdout(io.StringIO()):
         opt = build_optimizer_from_config(cfg, verbose=False, multistart=False)
         opt.run()
+    return opt
+
+
+def test_the_optimizer_applies_a_held_table_by_axis(monkeypatch):
+    """Water's two in-plane moments cross near a 90 degree H-O-H angle (O
+    sits nearer the centre of mass along the C2 axis): a table held at 70
+    degrees, applied at the fit's answer, gives A the table's B correction."""
+    import backend.spectral.harmonic_alpha as ha
+    opt = _water_fit()
     assert opt._corr_table is not None
     geom, raw, info = opt._corr_table
     names = [str(i["name"]) for i in opt._raw_isotopologues]
@@ -175,12 +254,24 @@ def test_the_optimizer_applies_a_held_table_by_axis():
         assert b70[0] - b70[1] > 1e3 and bnow[0] - bnow[1] > 1e3
     table = {n: {"A": _entry(100.0), "B": _entry(40.0), "C": _entry(20.0)} for n in names}
     opt._corr_table = (x70, table, info)
+    calls = []
+    real = ha.assign_table_to_geometry
+    monkeypatch.setattr(ha, "assign_table_to_geometry",
+                        lambda *a, **k: calls.append(a) or real(*a, **k))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         opt._apply_harmonic_alpha_corrections()
+    monkeypatch.setattr(ha, "assign_table_to_geometry", real)
     log = buf.getvalue()
     for n in names:
         assert f"{n}: its principal axes are ordered differently" in log
+    # From where the table was built, to where the fit is.
+    (_tbl, x_from, x_to, _isos), = calls
+    assert x_from is x70 and np.array_equal(x_to, opt.coords)
+    # The assignment in force, and whether the answer still has it.
+    assert opt._held_moved == {n: {"A": "B", "B": "A"} for n in names}
+    assert opt.held_assignment_stale() is False
+    assert opt.held_assignment_stale(coords=x70) is True
     swapped = {str(i["name"]): np.asarray(i["obs_constants"], float).copy()
                for i in opt.spectral.isotopologues}
     # The same table held where it was built: nothing moves.
@@ -195,3 +286,22 @@ def test_the_optimizer_applies_a_held_table_by_axis():
         diff = swapped[str(iso["name"])] - np.asarray(iso["obs_constants"], float)
         for k, c in enumerate(iso["component_indices"]):
             assert abs(diff[k] - want[int(c)]) < 1e-6, (iso["name"], c, diff[k])
+    # Back at 70 degrees, the answer would have crossed after its last
+    # assignment: the report says so.
+    opt.coords = x70.copy()
+    note = opt.held_corrections_note()
+    assert note is not None and "ordered differently at this answer" in note
+
+
+def test_the_refresh_does_not_call_a_crossed_assignment_settled():
+    """refresh_hessian_at_answer runs another pass while the held table's
+    assignment at the answer differs from the one in force, and reports
+    settled only when it does not."""
+    opt = _water_fit()
+    with contextlib.redirect_stdout(io.StringIO()):
+        first = opt.refresh_hessian_at_answer(max_passes=3)
+    assert first["settled"] is True and first["passes"] == 1
+    opt.held_assignment_stale = lambda coords=None: True
+    with contextlib.redirect_stdout(io.StringIO()):
+        again = opt.refresh_hessian_at_answer(max_passes=2)
+    assert again["passes"] == 2 and again["settled"] is False
