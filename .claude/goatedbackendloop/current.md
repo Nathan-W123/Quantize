@@ -10,16 +10,19 @@ Request: (Q-248 auto-pick, D-301) opt-in correlated_floor "spread" (independent 
 - Baseline: T-155/T-156's "measurement" runs (out3, out4) if three of them reproduce bit for bit at this commit (HF formaldehyde, pyrimidine, thiophene); otherwise "measurement" is rerun for all.
 
 ## Graph
-- N1 · build · the option, tests (test_correlated_weighting.py, 72) · done · handoff: 63 pass in the file
-- N2 · measure · t155/qeng6.py at worktree wt158 (e6def7d): 4 baseline checks (HF formaldehyde, ketene, acrolein; B3LYP water), then "spread" x 26 (4 lanes, lane6.sh, from 18:08) · after: N1 · running
-- N3 · verify · independent verifier on the diff (mutation-test the new tests, L-21); full suite · after: N1 · running
+- N1 · build · the option, tests (test_correlated_weighting.py) · done · handoff: e6def7d; fixed after verify in f2e7c4d, 36e78d2 (78 tests in the file)
+- N2 · measure · t155/qeng6.py at worktree wt158 (36e78d2): 4 baseline checks done (bit for bit), then "spread" x 26 (4 lanes, lane6.sh, relaunched 18:33 after the verify fix) · after: N1, N3 · running
+- N3 · verify · independent verifier (L-21); full suite · after: N1 · done · handoff: D1 found and fixed (below); 30/34 mutants killed plus 5 new, the 2 survivors equivalent; suite 2287 passed at e6def7d
 - N4 · records, wrap-up, Q-249 · after: N2, N3 · pending
 
 ## Progress
+- Verify D1 (major, confirmed by its reproduction): MolecularOptimizer attaches a RovibCorrection to every isotopologue, alpha zeroed after the apply step, and _correction_delta read it first: every correction 0, "spread" == "total" on every optimizer path. The first launch (18:08) was stopped at 18:2x before any "spread" output (4 HF ring runs killed, claims cleared, logs moved to t155/stale6). Fix: the recorded correction first, row by row (f2e7c4d). HF water spread spot check: bond 0.618 mA (meas 0.516, total 0.714), median width 2.68, max|z| 0.23. The rule (committed 18:07:44) is unchanged; no "spread" result had been seen when it was fixed.
+- Mutants: the verifier's 34 rerun on f2e7c4d: 30 killed; M08 (inf through the filter) and M28 (optimizer drops the scale) are equivalent now (the reader maps inf to NaN; the engine constructor drops the key); M18/M19/M21 targeted the old reader. Five new mutants of the reader (mut2.py): all killed after test_delta_vib_comes_before_delta_total (36e78d2).
 - Baseline: HF formaldehyde "measurement" at e6def7d reproduces T-155's bit for bit (coords, counts).
 - lessons.md consolidated (85 -> 82 lines: L-P35 into L-P43, L-P06 retired).
 
 ## Observations
+- The verifier caught a defect every engine-level test missed: the tests built SpectralEngine directly, and the optimizer's placeholder RovibCorrection exists only on the optimizer path. A new option needs one test through the path it ships on (L-04, L-P15). Stopping the lanes at once saved ~1.5 h of runs that would have measured "total" twice.
 
 ## Pending question
 
