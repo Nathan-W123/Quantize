@@ -2159,3 +2159,10 @@
 - Alternatives considered: 2 speed (parallel cubic-field Hessians); 3 larger or flexible test molecules.
 - Source: auto-picked, no answer in 15 min (Q-239, 03:30 UTC).
 - Revisit if: the user picks another option.
+
+### D-287 · T-150 outcome: the MP2 bond targets, not the corrections, keep thiophene and thiazole worst; the data are under-weighted (2026-12-18)
+- Decision: no engine change in T-150. Propose a shared correction-error model (backlog N84) as the next measured step: each component's correction error mostly shared across isotopologues (one force field), so isotopic differences keep their information.
+- Why: oracle arms through quantize run (HF/6-31G, MP2 targets; bond RMS mA base / perfect corrected data / r_e^SE targets / both): thiophene 5.06 / 5.15 / 0.93 / 0.82, thiazole 7.25 / 7.25 / 2.61 / 2.57; independent check passed all five criteria (t150/verify). 72-90% of each MP2 ring-bond target error reaches the answer even with perfect data, because today's sigma model treats the ~10% correction error as independent per row: data-only bond SE 23-61 mA against a 20 mA prior. A linear check (t150/model) gives data-only SE 2-6 mA at 99% shared; the HF correction error, measured ~97% shared on these two molecules, then moves bonds only 1.2-1.8 mA.
+- Alternatives considered: better targets for sulfur rings (N81: their MP2 errors sit on C-C / C-N, not on S bonds, so a tight-d basis on S is not the likely fix); narrower prior (would trust the wrong targets more); scale the HF corrections (their ~6% shortfall moves bonds < 2 mA).
+- Source: recommended (outcome of D-286's measure-only task).
+- Revisit if: the shared fraction measured on the benchmark pool is far below 0.9, or the gain does not hold on the held-out thirteen.

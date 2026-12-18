@@ -67,6 +67,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-147 · N75 measured: the bond-offset tilt's curvature is the real surface's stationary curvature at the corrected geometry; removing it moves reported widths <= 2.7%; no change · 2026-12-17 · done
 - T-148 · calibration-free tilt targets (MP2/cc-pVTZ minimum) measured: HF 3.20 -> 2.21 mA, B3LYP 1.29 -> 0.95 against the class offsets; proposed as page item 26 · 2026-12-18 · done
 - T-149 · page item 26 B built: opt-in bond_targets: mp2 (tilt targets from the molecule's own MP2(fc)/cc-pVTZ minimum), falls back to the class offsets on failure · 2026-12-18 · done
+- T-150 · thiophene/thiazole split (oracle arms): MP2 targets, not corrections, set their error; data under-weighted by the independent correction sigma; proposal N84 · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -438,3 +439,9 @@ the decisions record; tasks before T-01 live in git history only.
 - T-149 --touched--> C:bond-offsets · 2026-12-18 (bond_targets key, reference_minimum, fallback)
 - D-285 --governs--> C:bond-offsets · 2026-12-18
 - T-149 --taught--> L-21 · 2026-12-18
+- T-150 --decided--> D-286, D-287 · 2026-12-18
+- T-150 --touched--> C:correction-tables · 2026-12-18 (measured only: correction error and its sigma model)
+- T-150 --touched--> C:bond-offsets · 2026-12-18 (measured only: MP2 targets pass-through)
+- D-287 --governs--> C:correction-tables · 2026-12-18
+- T-150 --taught--> L-53 · 2026-12-18
+- L-53 --applies-to--> C:joint-optimizer · 2026-12-18

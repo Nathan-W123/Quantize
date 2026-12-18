@@ -306,3 +306,11 @@ once by a container swap).
 - Scope: project
 - Status: provisional
 - Outcomes:
+
+### L-53 · Split an error with oracle arms, one input at a time, and read a null arm as a weight problem
+- Observation: T-150 swapped each fit input for the reference (corrected data, bond targets, both) through the real command; four runs per molecule located the error, and the perfect-data arm changing nothing showed the data's weight, not their value, was the limit.
+- Evidence: 2026-12-18 · thiophene 5.06 / 5.15 / 0.93 / 0.82 mA, thiazole 7.25 / 7.25 / 2.61 / 2.57; a linear data-only check then gave the cause (SE 23-61 mA under the independent sigma model).
+- Adjustment: when a held-out row is bad, run base / oracle-per-input / all-oracle arms through the shipped path (oracles for diagnosis only); report the interaction term; when a perfect-input arm changes nothing, check that input's weight (its data-only SE against the prior) before improving its value.
+- Scope: project
+- Status: provisional
+- Outcomes:
