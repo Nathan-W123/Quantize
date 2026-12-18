@@ -2274,3 +2274,10 @@
 - Alternatives considered: making it the default anyway (overrides a pre-registered rule; the user's call, not taken); a different factor or a small-n correction for two-isotopologue molecules (tuning on these molecules).
 - Source: decision rule written before the results (D-301).
 - Revisit if: molecules outside these 26 (backlog B5) or the rings at B3LYP are measured; the user wants it as default despite the rule.
+
+### D-303 · Q-249 (1): B3LYP check on the three HF-winning rings, measure only (2026-12-18)
+- Decision: run pyrimidine, thiophene and thiazole at B3LYP/6-31G(d) under "measurement", "spread" and "total", with the rule in current.md (T-159) committed before any run.
+- Why: D-302's B3LYP miss came from small molecules (water); the HF gain was on rings, and no ring had been run at B3LYP (L-P56 confound).
+- Alternatives considered: weighted-residual stall guard and Hessian schedule (B1b); making "spread" the default despite the rule miss (user's call).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
