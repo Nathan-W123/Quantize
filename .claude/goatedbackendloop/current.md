@@ -9,8 +9,9 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 
 ## Graph
 - N1 · explore · offline: can each molecule's own residuals estimate the independent part (REML)? · after: none · done
-- N2 · explore · instrumented arm-1 pyrimidine (t155/qarm1.py: qgls.py + keyed cache + engine weighting off + histories): (a) default stop, (b) no plateau stop (conv_freq 1e-6), (c) started from the shipped answer · after: N1 · running (started 11:40 UTC)
-- N3 · build · whichever fix N2 supports, in the engine (opt-in first) · after: N2 · pending
+- N2 · explore · instrumented arm-1 pyrimidine (t155/qarm1.py: qgls.py + keyed cache + engine weighting off + histories): (a) default stop, (b) no plateau stop (conv_freq 1e-6), (c) started from the shipped answer · after: N1 · done · handoff: early stop, not bistability; full convergence 11.98 -> 1.03 mA
+- N2b · explore · arm 1 + conv_freq 1e-6 on the other 12 (t155/lane.sh a1, 3 lanes, claims/) · after: N2 · running (started 12:25 UTC)
+- N3 · build · (R1) under whitening, judge the plateau/stall stops on the weighted objective with a relative tolerance; (R2) arm-1 error model (floor on the total sigma, not added noise) · after: N2b · pending
 - N4 · verify (independent, mutation pass) · N5 · measure on 13 · N6 · records · pending
 
 ## Progress
@@ -19,8 +20,17 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 
 - N1 cont. (t155/chi13.py): arm 1's own weighted data chi^2 at its 13 answers: 0.1-4.8 on twelve, 101,887 on pyrimidine. Pyrimidine's arm-1 answer is a failed fit; at it the parent's in-plane axes are swapped relative to the HF minimum (log: "m-C4H4N2 ... A takes the B correction"), i.e. the fit went through the parent's A = B crossing, where constants sorted by size have a kink.
 
+- N2 (pyrimidine HF/6-31G, arm 1, t155/out + logs):
+  (a) default stop: bond RMS 11.98 mA, max|z| 6.99; starts stopped on the plateau rule at 11/495/24 iterations with weighted RMS 47.6/24.8/44.4 still falling ~3% per 10 iterations.
+  (b) conv_freq 1e-6 (plateau rule off): 1.03 mA, angle 0.14 deg, max|z| 0.69, rms z 0.35; starts 0 and 2 ended on the stall guard at 355/339 iterations (weighted RMS 0.644/0.645), start 1 hit max_iter 500 at 24.5. +13 gradients, 0 extra Hessians.
+  (c) default stop, started from the shipped answer: 1.04 mA, max|z| 0.71.
+  Reading: arm 1's pyrimidine failure was the plateau rule stopping on a flat unweighted MHz RMS while the weighted objective was still falling; T-152's bistability reading was wrong. Settling in (b): weighted RMS within 1% of final ~34 iterations and within 0.1% ~17 iterations before the stall fired.
+  Shipped weighting (trend.py over t153 logs): final passes are flat (0-2.6% per 10 iterations), first passes stop early but refresh passes follow, so the early stop mainly hurts arm 1.
+  Projection: arm-1 13-molecule mean 2.07 -> ~1.25 mA if the other 12 hold (N2b re-measures them with full convergence).
+
 ## Observations
 - The planned estimator was refuted offline in minutes (L-20, L-17): what the data cannot see, the data cannot estimate.
+- T-152 read a stop-rule artefact as physics (bistability); instrumenting the termination reason (N2) found it in one run. A stop rule must watch the objective the weights define.
 
 ## Pending question
 
@@ -33,12 +43,3 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - Environment: venv /tmp/claude-0/s/640900173570/scratchpad/venv (pyscf, numpy 2.5.x; no xdist). Suite: `PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 python -m pytest -q -p no:cacheprovider -m "not network and not orca and not slow"` (2251 passed, 14 skipped at 8010796). At most 4 quantum runs at once (L-P50). output/ caches are untracked: symlink them into measurement worktrees (L-P51).
 - Measurement harnesses (scratchpad): t147/out (13 held-out baseline JSONs), t151 (correlated-weighting arms; qgls*.py patch the engine and must not be run at HEAD, which whitens itself), t153 (engine equivalence, compare.py), t148 (MP2 targets).
 
-- N1 cont. (t155/chi13.py): arm 1's own weighted data chi^2 at its 13 answers: 0.1-4.8 on twelve, 101,887 on pyrimidine. Pyrimidine's arm-1 answer is a failed fit; at it the parent's in-plane axes are swapped relative to the HF minimum (log: "m-C4H4N2 ... A takes the B correction"), i.e. the fit went through the parent's A = B crossing, where constants sorted by size have a kink.
-
-## Observations
-- The two lesson files had used overlapping ids since 2026-11-20 (L-07 .. L-23 in both); a graph edge to L-23 was ambiguous. Renumbered project lessons to L-Pnn.
-
-## Pending question
-- Q-244 (asked 11:18 UTC, deadline 11:34 UTC, wake-up trig_015xcpCoUpMszd48kekhdstr): what's next after T-154? 1 (Recommended) B1/N86 make the tighter weighting safe (measure-first: each molecule's independent correction-error part from its own contrasts); 2 B3LYP check of correlated weighting; 3 B2(c) stacked per-call overhead (N89); 4 done for now.
-
-## Handoff
