@@ -2188,3 +2188,11 @@
 - Alternatives considered: 2 estimate the independent part per molecule from its own contrasts; 3 consolidate the records.
 - Source: auto-picked, no answer in 15 min (Q-241, 08:44 UTC).
 - Revisit if: the user picks another option.
+
+### D-291 · T-152 outcome: held corrections follow their principal axes (N85 fixed); arm 1 is bistable on pyrimidine (2026-12-18)
+- Decision: keep the fix (bb19ff5 + 0f64304): harmonic_alpha.assign_table_to_geometry carries the held table's axes to the current geometry and hands out A/B/C by B_e - delta at each Hessian; symmetric-top pairs (moment gap < 1e-4 of the mean, the spectral Jacobian's own test) are left alone; the final refresh repeats while the assignment at the answer differs from the one in force; the report warns otherwise. Do not adopt arm 1 (T-151's tighter weighting) as it stands.
+- Why: pyrimidine's [2-13C], [5-13C] correction errors at the answer -6.7/-1.2 -> -3.9/-4.0 MHz (the other 14 ~-4); formaldehyde unchanged to 1.5e-14 A; suite 2221 passed. Bond RMS (mA): today 5.245 -> 5.541 (prior-dominated: the data barely move ring bonds there, D-287), arm 2 5.169 -> 5.045, arm 1 17.70 -> 11.70: arm 1's answer stays on the HF side of the crossing, where the parent's A - B is 95 MHz against 210 observed, a common offset its 99%-shared model absorbs, so the prior wins. Thirteen-molecule means with the fix: today 3.22, arm 2 2.92, arm 1 2.07 but with a pyrimidine max|z| 6.6.
+- Alternatives considered: assign by the reference structure (needs a reference; the fit must work without one); pick the assignment by residual at the current geometry (the two assignments differ only by delta_a - delta_b there, so the residual does not identify the axis).
+- Source: recommended (outcome of D-290's task); the verifier's defects were confirmed before fixing.
+- Revisit if: a fit lands on the wrong side of a crossing under the default weighting (it did not for pyrimidine: today and arm 2 crossed).
+

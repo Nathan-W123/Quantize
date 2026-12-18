@@ -314,3 +314,12 @@ once by a container swap).
 - Scope: project
 - Status: provisional
 - Outcomes:
+
+### L-54 · A rule that reads the fit's own estimate can have two self-consistent answers: measure from both sides
+- Observation: the axis assignment is made at the fit's geometry; under a weighting that lets a prior win (arm 1), pyrimidine's fit stayed on the HF side of the crossing, where the old labels are self-consistent, and the fix changed nothing for it.
+- Evidence: 2026-12-18 · T-152: arm 1 with the fix 11.70 mA, no reassignment line; today's weighting and arm 2 crossed (5.54, 5.05). The verifier had flagged that both assignments are fixed points of the rule.
+- Adjustment: for any estimate-dependent switch (assignment, branch, active set), check which side each run ended on (log the switch) and say so with the result; do not read "the fix is in" as "the fix took effect".
+- Scope: project
+- Status: provisional
+- Outcomes:
+

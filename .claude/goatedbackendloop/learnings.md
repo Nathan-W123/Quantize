@@ -140,7 +140,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Adjustment: in every verify brief for new code, ask for a mutation pass over the new tests (one mutation per new branch, wiring call and constant), and close each survivor with a test before calling the task done.
 - Scope: workflow
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-18 T-152: 6 of 26 mutants survived (0.5 factor, guard, map direction, call-site order, multi-species print); new tests killed 16/16; the guard survivor pointed at a real defect (symmetric tops).
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
 - Observation: T-151's harness said its weights were "the engine's own error model"; they were not (diagonal sigma_eff^2 against the engine's sigma_meas^2 + S R S), and the widths it reported described a different, tighter model.
@@ -193,3 +193,4 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - 2026-12-17 · added L-20 (what a term does in the reported coordinates, before measuring it; T-147); L-17 outcome +.
 - 2026-12-18 · added L-21 (mutation-test the new tests; T-149); L-10 outcome +.
 - 2026-12-18: L-22 added (T-151: a harness misdescribed the model it used; the verifier caught it).
+- 2026-12-18 · L-21 outcome + (T-152).

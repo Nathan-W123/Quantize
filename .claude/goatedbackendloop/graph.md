@@ -69,6 +69,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-149 · page item 26 B built: opt-in bond_targets: mp2 (tilt targets from the molecule's own MP2(fc)/cc-pVTZ minimum), falls back to the class offsets on failure · 2026-12-18 · done
 - T-150 · thiophene/thiazole split (oracle arms): MP2 targets, not corrections, set their error; data under-weighted by the independent correction sigma; proposal N84 · 2026-12-18 · done
 - T-151 · shared correction error in the fit's weights measured (13 held out, HF): engine model 3.20 -> 2.93 mA; tighter model 3.03 -> 1.27 on twelve; axis-swap defect found (N85) · 2026-12-18 · done
+- T-152 · held vibrational corrections follow their principal axes (N85 fixed): symmetric-top guard, reassignment in the refresh loop; pyrimidine's swapped corrections corrected; arm 1 found bistable (N86) · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -452,3 +453,10 @@ the decisions record; tasks before T-01 live in git history only.
 - T-151 --broke--> C:correction-tables · 2026-12-18 (found, not caused: A/B mapping by moment order, N85)
 - D-289 --governs--> C:joint-optimizer · 2026-12-18
 - T-151 --taught--> L-22 · 2026-12-18
+- T-152 --decided--> D-290, D-291 · 2026-12-18
+- T-152 --fixed--> C:correction-tables · 2026-12-18 (harmonic_alpha.assign_table_to_geometry; N85)
+- T-152 --touched--> C:joint-optimizer · 2026-12-18 (quantize held branch, refresh_hessian_at_answer, held_assignment_stale, held_corrections_note)
+- T-152 --touched--> C:readme · 2026-12-18
+- D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18
+- T-152 --taught--> L-54 · 2026-12-18
+- L-54 --applies-to--> C:correction-tables · 2026-12-18

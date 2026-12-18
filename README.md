@@ -433,6 +433,19 @@ stops short of a stationary point), the corrections follow the fit's Hessian
 instead, with a warning. An answer more than 0.1 Å from where they were
 evaluated is flagged.
 
+**Each correction belongs to a principal axis, not to a label.** Where two of a
+species' moments are close (a near-symmetric top), its axes can be ordered the
+other way round at the fit's geometry than at the minimum the corrections were
+built at; the corrections then go with their axes, reassigned at each quantum
+Hessian, and each reassignment is printed (`[correction-level] … A takes the B
+correction`). Pyrimidine's [2-13C] and [5-13C] at HF/6-31G are two such
+species: their A and B corrections missed what $r_e^{SE}$ needs by
+$-6.7/-1.2$ and $-6.4/-1.5$ MHz, against about $-4$ for the other 14 species,
+and now by $-3.9/-4.0$ and $-3.9/-4.1$. A symmetric top's degenerate pair is
+left alone. The final Hessian refresh runs another pass if the answer crossed
+such a reordering after its last Hessian, and the report warns when it was not
+refreshed.
+
 **The cubic term is sampled along the normal modes** (`cubic_scheme: normal_mode`),
 as every benchmark does; `cartesian`, the older route, carries each correction
 with an uncertainty equal to its whole anharmonic term, 3–10× wider than its
