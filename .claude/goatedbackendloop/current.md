@@ -1,7 +1,12 @@
 # Current task
-Task: T-151
-Status: done
-Request: (Q-240 auto-pick, D-288) measure a shared correction-error model in the fit's data weights through quantize run at HF; rho from the engine's existing value or the benchmark pool, never the validation set; measure only
+Task: T-152
+Status: building
+Request: (Q-241 auto-pick, D-290) fix N85: held vibrational corrections assigned to A/B/C by body-fixed axis at the current geometry; tests; re-measure pyrimidine in both T-151 weighting arms
+## Task T-152 (D-290: N85, held corrections follow their axes) · building
+- Brief: the held table (built at the correction level's minimum, labelled A/B/C by moment there) is applied at each Hessian refresh; harmonic_alpha.assign_table_to_geometry aligns the table's geometry to the current one (mass-weighted Kabsch), reads each table axis's rigid constant there, and hands out the labels by B_e - delta (the ground-state order the observed constants were labelled in). Where the order is the table's own the table is returned unchanged (same objects), so only crossing species move; a line is printed for each. quantize._apply_harmonic_alpha_corrections calls it on the held branch only (a table built at the current geometry needs nothing).
+- Success: (1) unit tests: crossing pair swaps, no crossing no change, rotation/translation invariant, B_e - delta decides, symmetric top and partial tables left alone, pyrimidine's HF minimum vs r_e^SE moves exactly [2-13C] and [5-13C], optimizer applies a held table by axis (analytic water); (2) full suite green; (3) default answers unchanged where nothing crosses (formaldehyde rho 0 = T-147); (4) pyrimidine re-measured: today's weighting, arm 1, arm 2; (5) independent verify with mutation testing (L-21); (6) README note if user-visible, records.
+- N1 done: 9 tests in dev/tests/test_axis_assignment.py pass. Full suite running; pyrimidine x3 + formaldehyde control running (t151/queue3.sh, live tree).
+
 ## Task T-151 (D-288: shared correction-error model in the fit's weights; measure only) · done 2026-12-18 (D-289)
 - Brief: today the fit divides each constant's residual by its sigma_eff (independent rows), while the reported covariance already models the correction error as shared across isotopologues (systematic_isotopologue_correlation 0.99, set on pool molecules). t151/qgls.py whitens the rotational rows with Sigma^-1/2, Sigma = diag(sigma_eff^2) off-diagonal rho s_a s_b (same component, different isotopologue; s = the correction's sigma), so rho = 0 is today's fit; at rho = 0.99 the weights equal the error model and the sandwich term (_systematic_covariance) is exactly zero, so it is zeroed. Default targets (class offsets); 13 held out at HF/6-31G against T-147's rows.
 - Success: (1) rho = 0 reproduces today's answer (control); (2) per molecule and mean: bond RMS, angle RMS, median width, max|z|, RMS z, against T-147; (3) independent check of the harness; (4) records; a proposal only if the mean improves without widths going dishonest (max|z| ~<= 2), else a note on what a pool-calibrated model would need.

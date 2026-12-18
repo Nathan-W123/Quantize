@@ -2181,3 +2181,10 @@
 - Alternatives considered: adopt arm 2 now (honest, -8%, but leaves most of the gain); adopt arm 1 now (pyrimidine breaks until N85); calibrate the independent part on the pool (its references are effective structures, so not possible against true corrections); estimate it per molecule from its own contrasts (possible next).
 - Source: recommended (outcome of D-288's measure-only task).
 - Revisit if: arm 1 with N85 fixed loses its gain on pyrimidine or its widths turn dishonest; B3LYP disagrees.
+
+### D-290 · Q-241 (1): fix N85, held corrections assigned by body-fixed axis (2026-12-18)
+- Decision: T-152 changes the engine so a held vibrational correction (built once at the correction level's minimum) is applied to the rotational constant whose principal axis it was computed about, judged at the current fit geometry, instead of by moment order at the correction geometry; tests; then re-measure pyrimidine in both T-151 weighting arms.
+- Why: T-151 (D-289) found pyrimidine's [2-13C] and [5-13C] get swapped A/B corrections (their a and b axes swap between the HF minimum and r_e^SE); it is a correctness defect for near-symmetric tops and blocks any shared-error weighting.
+- Alternatives considered: 2 estimate the independent part per molecule from its own contrasts; 3 consolidate the records.
+- Source: auto-picked, no answer in 15 min (Q-241, 08:44 UTC).
+- Revisit if: the user picks another option.

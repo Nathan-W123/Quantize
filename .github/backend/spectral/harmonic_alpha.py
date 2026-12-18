@@ -1501,6 +1501,95 @@ def build_correction_table_from_hessian(
     }
 
 
+# ── Which constant a held correction belongs to ─────────────────────────────
+#
+# A table's A, B and C are the corrections about the principal axes of the
+# geometry it was built at, labelled there by moment (A the smallest). The
+# observed A, B and C are labelled the same way, but in the real molecule.
+# Where two moments are close (a near-symmetric top), the two geometries can
+# order the same pair of axes differently, and a table applied by label puts
+# each correction on the other constant (N85, T-151): pyrimidine's [2-13C] and
+# [5-13C] at HF/6-31G have A - B = 40 and 56 MHz at the HF minimum, but their a
+# and b axes are the other way round at r_e^SE (A - B = 88, 68 MHz), so their
+# A and B corrections missed by -6.7 / -1.2 MHz against about -4.0 / -3.8 for
+# the other 14 species (the A + B sum unchanged).
+#
+# A correction belongs to a body-fixed axis, so it follows the axis: the
+# table's axes are carried to the current geometry (mass-weighted alignment),
+# each axis's rigid constant there is read off, the ground-state constant it
+# implies is B_e - delta (delta = alpha_sum / 2, B_0 = B_e - delta), and the
+# labels go out in order of those, largest A, as the observed ones were. Where
+# the order is the table's own -- every species but a crossing one -- the
+# table is returned unchanged, so nothing else moves. The current geometry is
+# the fit's estimate of the real one; no reference structure is read.
+
+#: Relative gap between two principal moments at the table's geometry below
+#: which its axes are not identifiable (a symmetric top's degenerate pair): the
+#: labels are left alone there.
+_AXIS_DEGENERATE_REL = 1e-9
+
+
+def _principal_axes(coords_ang, masses_amu):
+    """Centre-of-mass coordinates, moments (ascending) and axes (columns)."""
+    m = np.asarray(masses_amu, dtype=float)
+    x = np.asarray(coords_ang, dtype=float)
+    r = x - (m[:, None] * x).sum(0) / m.sum()
+    inertia = (np.eye(3) * float(np.einsum("i,ia,ia->", m, r, r))
+               - np.einsum("i,ia,ib->ab", m, r, r))
+    evals, V = np.linalg.eigh(inertia)
+    return r, inertia, evals, V
+
+
+def assign_table_to_geometry(table, table_coords_ang, coords_ang, isotopologues):
+    """The held table with each species' A/B/C entries on the constants their
+    axes have at ``coords_ang`` (see the note above).
+
+    Returns ``(table, moved)``: a new table (entries for species that do not
+    move are the input's own objects; the input is not changed) and
+    ``{species: {label: table label it now takes}}`` for the species whose
+    labels moved. Species need all three labels in the table and distinct
+    moments at the table's geometry; others are left alone.
+    """
+    x_t = np.asarray(table_coords_ang, dtype=float)
+    x_c = np.asarray(coords_ang, dtype=float)
+    out = dict(table)
+    moved: dict = {}
+    if x_t.shape != x_c.shape:
+        return out, moved
+    for iso in isotopologues:
+        name = str(iso.get("name", "iso"))
+        comps = table.get(name)
+        masses = iso.get("masses")
+        if not comps or masses is None or not all(k in comps for k in ("A", "B", "C")):
+            continue
+        m = np.asarray(masses, dtype=float)
+        if m.size != x_t.shape[0]:
+            continue
+        r_t, _I_t, ev_t, V_t = _principal_axes(x_t, m)
+        if np.min(np.diff(ev_t)) <= _AXIS_DEGENERATE_REL * float(ev_t[-1]):
+            continue
+        r_c, I_c, _ev_c, _V_c = _principal_axes(x_c, m)
+        # Rotation taking the table geometry onto the current one (mass-
+        # weighted Kabsch, proper rotation): r_t @ R ~ r_c.
+        H = (m[:, None] * r_t).T @ r_c
+        U, _s, Wt = np.linalg.svd(H)
+        d = np.sign(np.linalg.det(U @ Wt)) or 1.0
+        R = U @ np.diag([1.0, 1.0, d]) @ Wt
+        axes = R.T @ V_t                      # the table's a, b, c axes, now
+        moments = np.einsum("ak,ab,bk->k", axes, I_c, axes)
+        if np.any(moments <= 0.0):
+            continue
+        b_e = _INERTIA_TO_MHZ / moments
+        labels = ("A", "B", "C")
+        delta = np.array([0.5 * float(comps[k]["alpha_sum_mhz"]) for k in labels])
+        order = np.argsort(-(b_e - delta), kind="stable")
+        if np.array_equal(order, np.arange(3)):
+            continue
+        out[name] = {**comps, **{labels[i]: comps[labels[k]] for i, k in enumerate(order)}}
+        moved[name] = {labels[i]: labels[k] for i, k in enumerate(order) if i != k}
+    return out, moved
+
+
 # ── Correction self-consistency ──────────────────────────────────────────────
 #
 # alpha is expanded about the quantum minimum x_QM and then frozen, but the

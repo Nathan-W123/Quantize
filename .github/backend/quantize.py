@@ -1992,6 +1992,18 @@ class MolecularOptimizer:
             built = self._correction_level_table()
         if built is not None:
             ctbl_raw, _res_info = built
+            # Held at the correction level's minimum, labelled by moment
+            # there: each species' corrections go to the constants their axes
+            # have here, which differ where a near-symmetric top's two close
+            # axes are ordered the other way round (N85, D-290).
+            from backend.spectral.harmonic_alpha import assign_table_to_geometry  # pylint: disable=import-outside-toplevel
+            ctbl_raw, _moved = assign_table_to_geometry(
+                ctbl_raw, self._corr_table[0], self.coords, self._raw_isotopologues)
+            for _iso_name, _map in _moved.items():
+                print(f"  [correction-level] {_iso_name}: its principal axes are ordered "
+                      f"differently here than at the correction level's minimum; "
+                      + ", ".join(f"{lbl} takes the {src} correction" for lbl, src in sorted(_map.items()))
+                      + ".")
         else:
             # On the real surface even when the fit runs on a bond-offset tilt
             # (D-273): the tilt's analytic Hessian is removed, at the point the
