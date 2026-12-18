@@ -1,6 +1,6 @@
 # Current task
 Task: T-156
-Status: building (measuring)
+Status: gate (Q-246)
 Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the total); measure only
 
 ## Brief
@@ -10,18 +10,22 @@ Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the tot
 
 ## Graph
 - N1 · plan · inventory and rule · done
-- N2 · measure · t155/qeng4.py (qeng3 at a chosen level) via lane4.sh, worktree wt156 at c9df022: HF x4 molecules x2 placements, then B3LYP x9 x2 · after: N1 · running
-- N3 · records, wrap-up, Q-246 · after: N2 · pending
+- N2 · measure · t155/qeng4.py (qeng3 at a chosen level) via lane4.sh, worktree wt156 at c9df022: HF x4 molecules x2 placements, then B3LYP x9 x2 · after: N1 · done · handoff: rule fails at both levels; out4, sum4.py
+- N3 · gate · Q-246: what to do with the D-297 default · after: N2 · running
+- N4 · build · apply the answer (if revert: default back to "measurement", tests, README, D-299) · after: N3 · pending
+- N5 · records, wrap-up, what's next · after: N4 · pending
 
 ## Progress
 - HF/6-31G done 16:12 (bond RMS mA, meas -> total): CH2ClF 1.962 -> 1.844; ozone 2.831 (|z| 2.67) -> 4.367 (|z| 4.57); vinyl fluoride 1.255 -> 0.559; water 0.516 -> 0.714. Mean 1.641 -> 1.871 (+14%). RULE FAILS at HF (mean > +10% and ozone |z| > 3), so D-297 goes to the user (Q-246) once B3LYP is in.
 - Ozone diagnosis (t155/oz.py, applied minus reference-implied vib correction, MHz): common offset A +182, B +60, C +59; spread across isotopologues A 31.6, B 5.65, C 3.60, against the total-floor independent part (~0.1% floor: B 12.6, C 11.2 vs sigma_eff 33.7, 27.3). The isotopologue-to-isotopologue part of the correction error is not shared at rho = 0.99, and "total" leaves it almost no independent variance. This is the N1 risk of D-292 showing up out of sample. Water: A spread 2326 MHz on 2 isotopologues (s 9118). Vinyl fluoride, CH2ClF: small spreads.
 - Mechanism check, all 17 HF molecules (t155/oz2.py): ratio of the isotopologue spread of the correction error to the modelled non-shared part sqrt(1-rho)*s. Mostly < 1 (the model is conservative). Above 1: ozone B 1.68 C 1.32, water A 2.55 B 1.46 (both lost under "total"), ketene A 1.25 (lost slightly), thioformaldehyde A 2.17 (gained). Supports the mechanism but does not separate winners from losers cleanly; the ratio needs the reference, so it is not a runtime guard.
-- B3LYP/6-31G(d) x9 x2: running from 16:11 (4 lanes).
+- B3LYP/6-31G(d) x9 x2 done 17:06 (t155/sum4.py b3lyp; bond RMS mA, meas -> total): CH2ClF 3.080 -> 2.973; formaldehyde 0.364 -> 0.856; formic acid 0.958 -> 1.202; ketene 1.247 -> 1.115; ozone 0.177 -> 2.069 (|z| 3.24); SO2 0.720 -> 0.651; thioformaldehyde 0.552 -> 1.135; vinyl fluoride 0.659 -> 0.638; water 0.072 -> 0.317. Mean 0.870 -> 1.217 (+40%); angle 0.184 -> 0.135 deg; pooled z rms 0.46 -> 1.31; |z| > 3: 0 -> 2. RULE FAILS at B3LYP on all three conditions. Quantum calls and seconds unchanged.
+- Out of sample (everything except the HF 13 that D-297 was chosen on, 13 runs): meas 1.107 vs total 1.418 mA mean. Including the HF 13: total 1.335 vs meas 2.017. The D-297 gain does not carry outside the set it was chosen on.
 
 ## Observations
 
 ## Pending question
+- Q-246 (asked 17:06 UTC, deadline 17:22 UTC, wake-up trig_01N6wzFMEH9ZftQepHJMN2Uq): D-297 failed its pre-registered out-of-sample rule at both levels. Options: 1 (Recommended) revert the correlated_floor default to "measurement", keep "total" opt-in, keep the weighted plateau stop; 2 keep "total" and first look for a guard for non-shared correction error, measured on all 26 runs; 3 keep "total" as is. Recommended: 1.
 
 ## Handoff
 
