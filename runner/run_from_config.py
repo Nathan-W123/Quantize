@@ -122,7 +122,8 @@ def build_optimizer_from_config(
     kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)
     # The same bond-class offset tilt quantize run fits on (page item 20,
     # D-273), so the widths this reports describe the same surface.
-    kwargs, _offsets_info = _shared_bond_offset_tilt(elems, kwargs, inputs.get("bond_offsets", "off"), _held)
+    kwargs, _offsets_info = _shared_bond_offset_tilt(elems, kwargs, inputs.get("bond_offsets", "off"), _held,
+                                                     targets=inputs.get("bond_targets", "offsets"))
 
     coords = np.asarray(starts[0], dtype=float)
     if multistart and len(starts) > 1:

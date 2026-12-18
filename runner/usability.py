@@ -377,6 +377,20 @@ def _validate_run_controls(cfg: dict[str, Any], elements: list[Any]) -> None:
             resolve_setting(cfg["bond_offsets"])
         except ValueError as exc:
             raise ConfigError(f"'bond_offsets' must be auto, true or false (got {cfg['bond_offsets']!r}).") from exc
+    if "bond_targets" in cfg:
+        from backend.spectral.bond_offset_tilt import resolve_setting, resolve_targets
+
+        try:
+            _targets = resolve_targets(cfg["bond_targets"])
+        except ValueError as exc:
+            raise ConfigError(f"'bond_targets' must be offsets or mp2 (got {cfg['bond_targets']!r}).") from exc
+        try:
+            _offsets_off = resolve_setting(cfg.get("bond_offsets")) == "off"
+        except ValueError:
+            _offsets_off = False      # reported above
+        if _targets != "offsets" and _offsets_off:
+            raise ConfigError(f"'bond_targets: {_targets}' tilts the quantum surface, so it cannot run with "
+                              "'bond_offsets: false'.")
     if cfg.get("symmetry") not in (None, ""):
         from backend.symmetry import _GROUP_OPS, _normalize_pg
 
@@ -1988,7 +2002,16 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     if _near:
         lines.append(f"- Warning: {_near}")
     _off = result.get("bond_offsets") or {}
-    if _off.get("applied"):
+    if _off.get("applied") and _off.get("targets", "offsets") != "offsets":
+        _ref = _off.get("reference") or {}
+        _sh = ", ".join(f"{b['class']} {b['shift_ma']:+.1f}" for b in (_off.get("bonds") or []))
+        lines.append(
+            f"- Bond targets from the molecule's own {_ref.get('level', 'MP2(fc)/cc-pVTZ')} minimum "
+            f"({_ref.get('gradient_calls', '?')} gradients, {float(_ref.get('seconds', 0.0)):.0f} s): the "
+            f"quantum surface was tilted so its minimum has those bond lengths (theory - target per bond, "
+            f"mA: {_sh}). Energies reported here are on the tilted surface. "
+            "Remove `bond_targets: mp2` for the calibrated class offsets.")
+    elif _off.get("applied"):
         _cls = ", ".join(f"{c} {v:+.1f} mA" for c, v in sorted((_off.get("classes_ma") or {}).items()))
         _unc = _off.get("uncovered_classes") or []
         lines.append(

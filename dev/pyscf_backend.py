@@ -122,9 +122,21 @@ class PySCFBackend(QuantumBackend):
     supports_parallel = False           # PySCF already threads internally
 
     def __init__(self, elems=None, method: str = "hf", basis: str = "sto-3g",
-                 charge: int = 0, multiplicity: int = 1, **_kwargs):
+                 charge: int = 0, multiplicity: int = 1, frozen_core: bool = False,
+                 scf_conv_tol: float | None = None, **_kwargs):
         self.elems = list(elems or [])
         self.method = str(method or "hf").strip().lower()
+        #: MP2 only: leave the chemical core uncorrelated (pyscf's set_frozen),
+        #: the usual frozen-core MP2. Off by default, which keeps every
+        #: existing MP2 run all-electron. The MP2 bond targets
+        #: (bond_offset_tilt, bond_targets: mp2) ask for it.
+        self.frozen_core = bool(frozen_core)
+        if self.frozen_core and self.method != "mp2":
+            raise ValueError(f"frozen_core is implemented for mp2 only, not {self.method!r}")
+        #: SCF energy tolerance when not differencing a Hessian (None keeps
+        #: pyscf's default, 1e-9). An MP2 gradient converged to 1e-5 Ha/Ang
+        #: needs a tighter SCF than the default gives (T-148 used 1e-10).
+        self.scf_conv_tol = None if scf_conv_tol is None else float(scf_conv_tol)
         #: Correlated methods are built on an RHF reference rather than being
         #: an exchange-correlation functional, so they branch before the DFT
         #: path. Anything not named here is still handed to dft.RKS as an xc
@@ -179,6 +191,8 @@ class PySCFBackend(QuantumBackend):
         if self._tight:
             mf.conv_tol = _TIGHT_SCF_CONV
             mf.conv_tol_grad = _TIGHT_SCF_CONV_GRAD
+        elif self.scf_conv_tol is not None:
+            mf.conv_tol = self.scf_conv_tol
         if self._last_dm is not None:
             # Chain the density from the previous geometry. Successive points
             # in an optimisation or a finite-difference Hessian are close, so
@@ -237,6 +251,8 @@ class PySCFBackend(QuantumBackend):
 
         if self.method == "mp2":
             obj = mp.MP2(mf)
+            if self.frozen_core:
+                obj.set_frozen()
             obj.kernel()
             return obj, float(obj.e_tot), obj.nuc_grad_method().kernel
 

@@ -38,6 +38,17 @@ scored benchmark molecules and the calibration-only references; never a held-out
 molecule) and pinned by dev/tests/test_bond_offset_tilt.py. Only levels in that
 table have offsets; ``bond_offsets: auto`` (the default) leaves every other level
 exactly as before.
+
+MP2 TARGETS (``bond_targets: mp2``, page item 26, D-284). Opt-in: the targets
+are the bond lengths of the molecule's own MP2(fc)/cc-pVTZ minimum instead of
+theory minus a class offset (:func:`reference_minimum`), so no calibration
+pool is needed and every bond gets a target, at any level. Measured held out
+through ``quantize run`` (T-148, D-283): mean bond error HF/6-31G 3.20 -> 2.21
+mA on thirteen molecules, B3LYP/6-31G(d) 1.29 -> 0.95 on five; error bars
+unchanged; worse on the C=O molecules (MP2/cc-pVTZ puts C=O 5-7 mA long).
+It costs one MP2 optimisation per run (4-7 gradients from the fit level's
+minimum), about one extra HF run on a six-membered ring, so it is not the
+default.
 """
 from __future__ import annotations
 
@@ -76,6 +87,48 @@ def resolve_setting(value) -> str:
     if v in _OFF:
         return "off"
     raise ValueError(f"bond_offsets must be auto, true or false, not {value!r}")
+
+
+#: ``bond_targets`` values and the reference level each one optimises at.
+#: "offsets" (the default) is the calibrated class table; "mp2" the molecule's
+#: own MP2/cc-pVTZ minimum with a frozen core, as measured in T-148.
+TARGET_SOURCES = {"offsets": None, "mp2": ("mp2", "cc-pvtz")}
+
+#: The reference optimisation's settings, as measured (T-148).
+REFERENCE_GTOL_HA_PER_ANG = 1e-5
+REFERENCE_SCF_CONV_TOL = 1e-10
+REFERENCE_MAX_ITER = 40
+REFERENCE_MAX_STEP_ANG = 0.05
+
+
+def resolve_targets(value) -> str:
+    """``"offsets"`` or ``"mp2"`` from a config value; ``None`` is ``"offsets"``."""
+    if value is None:
+        return "offsets"
+    v = str(value).strip().lower()
+    if v in TARGET_SOURCES:
+        return v
+    raise ValueError(f"bond_targets must be offsets or mp2, not {value!r}")
+
+
+def make_reference_backend(kwargs: dict, elems):
+    """The backend that optimises the reference minimum for ``bond_targets: mp2``:
+    the fit's own backend class at MP2/cc-pVTZ with a frozen core.
+
+    ``kwargs`` are the fit's MolecularOptimizer keywords. ORCA and Psi4 take
+    their own constructor arguments and are not wired for a frozen-core
+    reference here, so they are refused, as a separate correction level is.
+    """
+    from backend.registry import get_backend
+    qb = str(kwargs.get("quantum_backend", "Psi4")).strip().lower()
+    if qb in ("orca", "psi4"):
+        raise ValueError(f"bond_targets: mp2 optimises the molecule at MP2/cc-pVTZ through the fit's "
+                         f"backend; the '{qb}' backend is not wired for that (pyscf_hf is)")
+    method, basis = TARGET_SOURCES["mp2"]
+    return get_backend(qb)(elems=list(elems), method=method, basis=basis,
+                           charge=int(kwargs.get("charge", 0) or 0),
+                           multiplicity=int(kwargs.get("multiplicity", 1) or 1),
+                           frozen_core=True, scf_conv_tol=REFERENCE_SCF_CONV_TOL)
 
 
 def load_table(path: Path = TABLE_PATH) -> dict:
@@ -139,6 +192,92 @@ def bond_targets(elems, x_min_ang, offsets_ang: dict):
                      "offset_ma": (1e3 * offsets_ang[cls]) if cls in offsets_ang else None,
                      "theory_ang": float(np.linalg.norm(x0[j] - x0[i])), "target_ang": float(t)})
     return pairs, targets, rows
+
+
+def targets_from_geometry(elems, x_min_ang, x_ref_ang):
+    """Covalent bonds of the theory minimum and their lengths in a reference
+    geometry of the same molecule (atoms in the same order), for
+    ``bond_targets: mp2``.
+
+    Returns ``(pairs, targets_ang, rows)`` as :func:`bond_targets` does; each
+    row's ``offset_ma`` is that bond's own theory minus target, in mA (the
+    class table's sign: target = theory - offset).
+    """
+    x0 = np.asarray(x_min_ang, dtype=float).reshape(-1, 3)
+    xr = np.asarray(x_ref_ang, dtype=float).reshape(-1, 3)
+    if xr.shape != x0.shape:
+        raise ValueError(f"reference geometry has shape {xr.shape}, the minimum {x0.shape}")
+    pairs = [(int(i), int(j)) for i, j in _detect_bonds(x0, list(elems))]
+    targets = np.array([np.linalg.norm(xr[j] - xr[i]) for i, j in pairs], dtype=float)
+    rows = []
+    for (i, j), t in zip(pairs, targets):
+        th = float(np.linalg.norm(x0[j] - x0[i]))
+        rows.append({"pair": [i, j], "class": bond_class(elems[i], elems[j]),
+                     "offset_ma": 1e3 * (th - float(t)), "theory_ang": th, "target_ang": float(t)})
+    return pairs, targets, rows
+
+
+def reference_minimum(backend, x0_ang, hess0_bohr, sym_projection=None,
+                      gtol_ha_per_ang: float = REFERENCE_GTOL_HA_PER_ANG,
+                      max_iter: int = REFERENCE_MAX_ITER, max_step_ang: float = REFERENCE_MAX_STEP_ANG,
+                      verbose: bool = False):
+    """Minimum of ``backend``'s surface near ``x0_ang``, from gradients only.
+
+    Quasi-Newton (BFGS) in the rigid-free subspace, restricted to the point
+    group's symmetric subspace when ``sym_projection`` is given, seeded with
+    ``hess0_bohr`` (the fit level's Hessian at ``x0_ang``): the reference
+    surface's curvature is close to it, so the first steps are already good.
+    Each step moves no atom more than ``max_step_ang``; curvature in the model
+    is floored at 1e-3 Ha/A^2. Stops when the largest Cartesian component of
+    the allowed gradient is below ``gtol_ha_per_ang``. T-148 found every
+    held-out molecule's MP2(fc)/cc-pVTZ minimum this way in 4-7 gradients.
+
+    Returns a dict: ``coords_ang``, ``energy``, ``gradient_calls``,
+    ``iterations``, ``max_gradient_ha_per_ang``, ``converged``, ``seconds``.
+    """
+    t0 = time.time()
+    x = np.asarray(x0_ang, dtype=float).reshape(-1, 3).copy()
+    V = _rigid_free_basis(x, sym_projection)
+    Bm = V.T @ (np.asarray(hess0_bohr, dtype=float) * ANG_TO_BOHR ** 2) @ V      # Ha/A^2
+    Bm = 0.5 * (Bm + Bm.T)
+    calls = 0
+
+    def grad(xa):
+        nonlocal calls
+        res = backend.run_gradient(xa)
+        calls += 1
+        return float(res.energy), np.asarray(res.gradient_bohr, dtype=float).ravel() * ANG_TO_BOHR
+
+    e, g = grad(x)
+    gq = V.T @ g
+    gmax = float(np.abs(V @ gq).max()) if V.shape[1] else 0.0
+    it = 0
+    for it in range(max_iter):
+        if verbose:
+            print(f"[offsets]   reference step {it}: E {e:.10f} Ha, largest force "
+                  f"{gmax:.1e} Ha/A ({calls} gradients, {time.time() - t0:.0f} s)", flush=True)
+        if gmax < gtol_ha_per_ang:
+            break
+        w, U = np.linalg.eigh(0.5 * (Bm + Bm.T))
+        w = np.maximum(w, 1e-3)
+        step = -(U / w) @ (U.T @ gq)
+        dx = (V @ step).reshape(-1, 3)
+        big = float(np.linalg.norm(dx, axis=1).max())
+        if big > max_step_ang:
+            step *= max_step_ang / big
+        x_new = x + (V @ step).reshape(-1, 3)
+        e_new, g_new = grad(x_new)
+        gq_new = V.T @ g_new
+        y = gq_new - gq
+        sy = float(step @ y)
+        if sy > 1e-12:
+            Bs = Bm @ step
+            Bm = Bm + np.outer(y, y) / sy - np.outer(Bs, Bs) / float(step @ Bs)
+        x, e, g, gq = x_new, e_new, g_new, gq_new
+        gmax = float(np.abs(V @ gq).max())
+    return {"coords_ang": x, "energy": e, "gradient_calls": calls, "iterations": it,
+            "max_gradient_ha_per_ang": gmax, "converged": bool(gmax < gtol_ha_per_ang),
+            "seconds": time.time() - t0}
 
 
 def tilt_terms(coords_ang, pairs, tau_ha_per_bohr, want_hessian: bool = True):
@@ -404,34 +543,52 @@ def _symmetric_tilts(B, sym_projection=None):
 
 
 def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting: str = "auto",
-               table: dict | None = None, verbose: bool = True):
+               table: dict | None = None, verbose: bool = True, targets: str = "offsets",
+               reference_backend=None):
     """The ``quantum_tilt`` keyword for MolecularOptimizer, and a report.
 
     ``backend`` is the REAL fit-level backend, ``x_min_ang`` its minimum (the
     held corrections' geometry) and ``hess_min_bohr`` its Hessian there.
+    ``targets`` is ``"offsets"`` (theory minus the level's class offsets) or
+    ``"mp2"`` (the bond lengths of ``reference_backend``'s own minimum, found
+    from ``x_min_ang`` by :func:`reference_minimum`; no table needed).
     Returns ``(tilt or None, info)``; ``info["applied"]`` says whether a tilt
     was made and ``info["reason"]`` why not.
     """
-    info = {"setting": setting, "applied": False}
+    targets = resolve_targets(targets)
+    info = {"setting": setting, "applied": False, "targets": targets}
     m, b = normalise_level(method, basis)
     info["level"] = f"{m}/{b}"
     if setting == "off":
+        if targets != "offsets":
+            raise ValueError(f"bond_targets: {targets} needs the tilt, but bond_offsets is false")
         info["reason"] = "bond_offsets: false"
         return None, info
-    offsets, entry = offsets_for_level(m, b, table)
-    if offsets is None:
-        info["reason"] = f"no bond-class offsets for {m}/{b}"
-        if setting == "on":
-            raise ValueError(f"bond_offsets: true, but there are no bond-class offsets for {m}/{b} "
-                             f"(levels with offsets: {', '.join(sorted(load_table())) or 'none'})")
-        return None, info
-    pairs, targets, rows = bond_targets(elems, x_min_ang, offsets)
-    info["bonds"] = rows
-    info["uncovered_classes"] = sorted({r["class"] for r in rows if r["offset_ma"] is None})
-    info["pool"] = list(entry.get("pool", []))
-    if not pairs or all(r["offset_ma"] is None for r in rows):
-        info["reason"] = "no covalent bond of this molecule has a class with an offset"
-        return None, info
+    offsets = entry = None
+    if targets == "offsets":
+        offsets, entry = offsets_for_level(m, b, table)
+        if offsets is None:
+            info["reason"] = f"no bond-class offsets for {m}/{b}"
+            if setting == "on":
+                raise ValueError(f"bond_offsets: true, but there are no bond-class offsets for {m}/{b} "
+                                 f"(levels with offsets: {', '.join(sorted(load_table())) or 'none'})")
+            return None, info
+        pairs, tgt, rows = bond_targets(elems, x_min_ang, offsets)
+        info["bonds"] = rows
+        info["uncovered_classes"] = sorted({r["class"] for r in rows if r["offset_ma"] is None})
+        info["pool"] = list(entry.get("pool", []))
+        if not pairs or all(r["offset_ma"] is None for r in rows):
+            info["reason"] = "no covalent bond of this molecule has a class with an offset"
+            return None, info
+    else:
+        if reference_backend is None:
+            raise ValueError(f"bond_targets: {targets} needs a reference backend")
+        ref_m, ref_b = TARGET_SOURCES[targets]
+        info["reference_level"] = f"{ref_m}(fc)/{ref_b}"
+        info["uncovered_classes"] = []
+        if not [p for p in _detect_bonds(np.asarray(x_min_ang, dtype=float), list(elems))]:
+            info["reason"] = "the molecule has no covalent bond to tilt"
+            return None, info
     # The refinement's steps keep the minimum's point group, as the fit's do
     # (symmetry "auto"). ``projection`` is a property (a 3N x 3N matrix).
     sym = None
@@ -451,10 +608,32 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
             # ~1.5 deg off, and projecting a misaligned molecule shortens its
             # bonds by O(phi^2 r), up to 0.3 mA (verifier, T-144).
             x_min_ang, hess_min_bohr = _symmetrised_minimum(s, x_min_ang, hess_min_bohr)
-            pairs, targets, rows = bond_targets(elems, x_min_ang, offsets)
-            info["bonds"] = rows
+            if targets == "offsets":
+                pairs, tgt, rows = bond_targets(elems, x_min_ang, offsets)
+                info["bonds"] = rows
+    if targets != "offsets":
+        if verbose:
+            print(f"[offsets] bond targets from the molecule's own {info['reference_level']} minimum: "
+                  f"optimising it from the {m}/{b} minimum (gradients only; one per step)", flush=True)
+        ref = reference_minimum(reference_backend, x_min_ang, hess_min_bohr, sym_projection=sym,
+                                verbose=verbose)
+        info["reference"] = {"level": info["reference_level"], "gradient_calls": ref["gradient_calls"],
+                             "max_gradient_ha_per_ang": ref["max_gradient_ha_per_ang"],
+                             "converged": ref["converged"], "seconds": ref["seconds"],
+                             "energy": ref["energy"],
+                             "coords_ang": np.asarray(ref["coords_ang"], dtype=float).tolist()}
+        if not ref["converged"]:
+            info["reason"] = (f"the {info['reference_level']} minimum did not converge in "
+                              f"{ref['gradient_calls']} gradients (largest force "
+                              f"{ref['max_gradient_ha_per_ang']:.1e} Ha/A); the fit runs untilted")
+            if verbose:
+                print(f"[offsets] WARNING: {info['reason']}.")
+            info["warned"] = bool(verbose)
+            return None, info
+        pairs, tgt, rows = targets_from_geometry(elems, x_min_ang, ref["coords_ang"])
+        info["bonds"] = rows
     t0 = time.time()
-    fit = fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, targets, sym_projection=sym)
+    fit = fit_tilt(backend, x_min_ang, hess_min_bohr, pairs, tgt, sym_projection=sym)
     info["setup"] = {"rounds": fit["rounds"], "gradient_calls": fit["gradient_calls"],
                      "max_miss_ma": 1e3 * fit["max_miss_ang"],
                      "max_gradient_ha_per_bohr": fit["max_gradient_ha_per_bohr"],
@@ -470,14 +649,23 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
         return None, info
     info["applied"] = True
     if verbose:
-        shift = [r for r in rows if r["offset_ma"] is not None]
-        classes = sorted({(r["class"], r["offset_ma"]) for r in shift})
-        print(f"[offsets] bond-class offsets for {m}/{b}: "
-              + ", ".join(f"{c} {o:+.1f} mA" for c, o in classes)
-              + (f"; no offset for {', '.join(info['uncovered_classes'])}" if info["uncovered_classes"] else ""))
-        print(f"[offsets] surface tilted so its minimum carries the corrected bond lengths "
+        if targets == "offsets":
+            shift = [r for r in rows if r["offset_ma"] is not None]
+            classes = sorted({(r["class"], r["offset_ma"]) for r in shift})
+            print(f"[offsets] bond-class offsets for {m}/{b}: "
+                  + ", ".join(f"{c} {o:+.1f} mA" for c, o in classes)
+                  + (f"; no offset for {', '.join(info['uncovered_classes'])}" if info["uncovered_classes"] else ""))
+        else:
+            ref = info["reference"]
+            print(f"[offsets] {info['reference_level']} minimum: {ref['gradient_calls']} gradients, "
+                  f"{ref['seconds']:.0f} s; theory - target per bond: "
+                  + ", ".join(f"{r['class']} {r['offset_ma']:+.1f}" for r in rows) + " mA")
+        print(f"[offsets] surface tilted so its minimum carries the "
+              f"{'corrected' if targets == 'offsets' else info['reference_level']} bond lengths "
               f"({len(pairs)} bonds; {fit['rounds']} rounds, {fit['gradient_calls']} gradients, "
               f"largest miss {1e3 * fit['max_miss_ang']:.3f} mA, {info['setup']['seconds']:.0f} s)")
     tilt = {"pairs": [list(p) for p in pairs], "tau_ha_per_bohr": info["tau_ha_per_bohr"],
-            "targets_ang": [float(t) for t in targets], "level": info["level"]}
+            "targets_ang": [float(t) for t in tgt], "level": info["level"]}
+    if targets != "offsets":
+        tilt["targets"] = targets
     return tilt, info

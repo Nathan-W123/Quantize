@@ -2138,3 +2138,10 @@
 - Alternatives considered: adopt silently as the new default (refused: trades efficiency, D-282's rule); stop at the measurement (loses a clear gain that an opt-in key can offer without a trade).
 - Source: recommended (outcome of D-282's measure-only task); page item 26 awaits the user.
 - Revisit if: a larger or flexible held-out set changes the picture, or a basis with tight d for sulfur becomes available.
+
+### D-284 · Q-238 (1): build page item 26 option B, opt-in MP2 bond targets (2026-12-18)
+- Decision: add bond_targets: mp2 to quantize run (and the uncertainty path that shares the tilt): the tilt's targets come from the molecule's own MP2(fc)/cc-pVTZ minimum, as measured in T-148; the calibrated class offsets stay the default. Through the fit's backend class at the reference level (pyscf_hf); other backends refused with a clear message.
+- Why: T-148 (D-283) measured a held-out gain at both levels with no change to widths; an opt-in key gives it without slowing default runs, so no accuracy/efficiency trade is made for the user.
+- Alternatives considered: A make it the default (efficiency trade, left as the user's call on page item 26); C leave; 2 speed (parallel Hessians); 3 larger or flexible test molecules.
+- Source: auto-picked, no answer in 15 min (Q-238, 02:28 UTC).
+- Revisit if: the user picks A or another option.

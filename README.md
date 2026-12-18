@@ -12,7 +12,7 @@ Quantize optimizes molecular structures (bond lengths and angles) for spectrosco
 - Minimize one **joint objective**, the spectral $\tfrac12\chi^2$ plus $\alpha_q$ times the electronic energy, with damped Newton steps $`(J^TJ + \alpha_q H + \lambda I)\,\Delta p = J^T r - \alpha_q g`$. No direction is handed wholesale to either source: each carries weight in proportion to how well it determines that direction, so theory holds the structure where the data are silent and yields where they are informative.
 - Set $\alpha_q$ through `quantum_prior_sigma_ang`, the displacement over which the quantum surface is trusted (roughly the method's geometry error; `MolecularOptimizer` defaults to 0.020 Å). $\alpha_q$ is chosen so the prior's RMS bond-stretch width equals it, from each molecule's own Hessian (D-170); `optimizer.match_prior_bond_widths: false` restores $\alpha_q = 1/(\tfrac12\bar\lambda\sigma_x^2)$, whose bond widths came out 0.65–0.77 $\sigma_x$ on the nine benchmark molecules.
 
-- At HF/6-31G and B3LYP/6-31G(d), `quantize run` corrects the level's known bond-length bias before fitting: the quantum surface is tilted so its minimum carries bond-class offset-corrected bond lengths (`bond_offsets`, on by default at those two levels; see [Bond-class offsets](#bond-class-offsets-the-default-at-hf6-31g-and-b3lyp6-31gd)).
+- At HF/6-31G and B3LYP/6-31G(d), `quantize run` corrects the level's known bond-length bias before fitting: the quantum surface is tilted so its minimum carries bond-class offset-corrected bond lengths (`bond_offsets`, on by default at those two levels; see [Bond-class offsets](#bond-class-offsets-the-default-at-hf6-31g-and-b3lyp6-31gd)). With `bond_targets: mp2` (opt-in, any level) the targets come instead from the molecule's own MP2/cc-pVTZ minimum, with no calibration: held-out mean bond error 3.20 → 2.21 mÅ at HF/6-31G for one extra MP2 optimisation per run ([MP2 bond targets](#mp2-bond-targets-opt-in-bond_targets-mp2)).
 
 An SVD-based `split` objective is also available; see [How data and theory share authority](#how-data-and-theory-share-authority).
 
@@ -654,6 +654,45 @@ B3LYP/6-31G(d): thiophene 3.47 → 1.96 mÅ (2.98 with no offsets), thiazole
 0.97 → 1.79; the three 3.27 → 2.65 (prototype 3.26 → 2.68), and the eight
 measured at this level 2.07 → 1.84 (2.86 with no offsets). Largest |z| on the
 three falls (1.63 → 0.93 on thiophene) and median widths are unchanged.
+
+#### MP2 bond targets (opt-in: `bond_targets: mp2`)
+
+The class offsets are calibrated: each is an average over other molecules, and
+a bond class with no pool member gets none (SO₂'s O–S). `bond_targets: mp2`
+(page item 26, D-284) takes the tilt's targets from the molecule's own
+MP2/cc-pVTZ minimum (frozen core) instead, so no calibration pool is needed
+and every bond gets a target, at any level. Before the fit, the molecule is
+optimised at MP2/cc-pVTZ from the fit level's minimum: gradients only, a
+quasi-Newton search that keeps the point group, seeded with the fit level's
+Hessian (4–7 MP2 gradients for each held-out molecule). Each bond's target is
+its length there, and the tilt (step 3 above) does the rest. The force field,
+the vibrational corrections and the prior width stay as they are. It needs the
+same held corrections as the offsets, runs through `pyscf_hf` (ORCA and Psi4
+are refused at config time), and cannot be combined with `bond_offsets: false`.
+The run summary lists each bond's shift (theory − target) and the MP2 search's
+cost.
+
+Measured held out through `quantize run`'s default against the class offsets
+(T-148, D-283): HF/6-31G, the thirteen molecules, mean bond error 3.20 → 2.21 mÅ
+(10 better, 3 worse), angles 0.310° → 0.274°, largest |z| 1.73 → 0.83;
+B3LYP/6-31G(d), five molecules, 1.29 → 0.95 mÅ (3 better, 2 worse), angles
+0.194° → 0.081°. Median widths are unchanged (7.20 → 7.22 mÅ at HF). The
+largest gains are thiophene (9.95 → 5.06) and maleic anhydride (5.55 → 1.63);
+without those two, 2.37 → 2.00 on the other eleven. It loses on the C=O
+molecules (formaldehyde, ketene, formic acid): MP2/cc-pVTZ puts C=O 5–7 mÅ
+long, which the calibrated C–O offset corrects better. Sulfur would want tight
+d functions (cc-pV(T+d)Z, not in pyscf): MP2/cc-pVTZ alone is 29 mÅ off for
+SO₂, though the fit still lands at 0.40 mÅ.
+
+It is not the default because it costs one MP2 optimisation per run: 15 s for
+formaldehyde, about an hour on one thread for benzene or pyridine, growing
+roughly as size⁵. On a six-membered ring that is about one extra HF run; at
+B3LYP it is a small share. The fit's own quantum calls are unchanged.
+
+| `bond_targets` | Effect |
+|---|---|
+| `offsets` (default) | The class offsets above (`bond_offsets` decides whether they apply). |
+| `mp2` | Targets from the molecule's own MP2(fc)/cc-pVTZ minimum; one MP2 optimisation before the fit. |
 
 | Control | Effect |
 |---------|--------|

@@ -2136,7 +2136,15 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # table (HF/6-31G and B3LYP/6-31G(d)) and changes nothing elsewhere;
     # true insists (and refuses a level without a table), false turns it off.
     from backend.spectral.bond_offset_tilt import resolve_setting as _resolve_offsets
+    from backend.spectral.bond_offset_tilt import resolve_targets as _resolve_targets
     bond_offsets = _resolve_offsets(cfg.get("bond_offsets"))
+    # Where the tilt's targets come from (page item 26, D-284): "offsets", the
+    # default, is the class table above; "mp2" (opt-in) is the molecule's own
+    # MP2(fc)/cc-pVTZ minimum, at any level, for one MP2 optimisation per run.
+    bond_targets = _resolve_targets(cfg.get("bond_targets"))
+    if bond_targets != "offsets" and bond_offsets == "off":
+        raise ValueError(f"bond_targets: {bond_targets} tilts the quantum surface, so it cannot run "
+                         "with bond_offsets: false")
     # null reads as absent (it became 'none', which the constructor refused).
     coordinate_mode = str(cfg.get("coordinate_mode") or "internal").strip().lower()
     internal_cfg = cfg.get("internal_coordinates", {}) or {}
@@ -2387,7 +2395,7 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     _off_why_not = None
     if spectral_only:
         _off_why_not = "spectral-only fit (no quantum surface to tilt)"
-    elif not _off_table:
+    elif not _off_table and bond_targets == "offsets":
         _off_why_not = f"no bond-class offsets for {_off_level[0]}/{_off_level[1]}"
     elif not harmonic_from_hessian:
         _off_why_not = ("they start from the held corrections' theory minimum: set "
@@ -2398,11 +2406,20 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         _off_why_not = "rovibrational_corrections.corrections_at_theory_minimum is false"
     if bond_offsets == "on" and _off_why_not:
         raise ValueError(f"bond_offsets: true, but they cannot apply: {_off_why_not}")
+    if bond_targets != "offsets":
+        if _off_why_not:
+            raise ValueError(f"bond_targets: {bond_targets}, but the tilt cannot apply: {_off_why_not}")
+        if str(backend).strip().lower() in ("orca", "psi4"):
+            raise ValueError(f"bond_targets: {bond_targets} optimises the molecule at MP2/cc-pVTZ through "
+                             f"the fit's backend; the '{backend}' backend is not wired for that (pyscf_hf is)")
     if verbose:
         if bond_offsets == "off":
             print(f"[{name}] bond offsets : off")
         elif _off_why_not:
             print(f"[{name}] bond offsets : auto, not applied: {_off_why_not}")
+        elif bond_targets != "offsets":
+            print(f"[{name}] bond offsets : targets from the molecule's own MP2(fc)/cc-pVTZ minimum "
+                  "(bond_targets: mp2; one MP2 optimisation before the fit)")
         else:
             print(f"[{name}] bond offsets : {bond_offsets}, {_off_level[0]}/{_off_level[1]} table")
 
@@ -2430,6 +2447,7 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         "use_conformer_mixture": use_conformer_mixture,
         "optimizer_kwargs": optimizer_kwargs,
         "bond_offsets": bond_offsets,
+        "bond_targets": bond_targets,
     }
 
 
@@ -2441,6 +2459,18 @@ def _offsets_summary(info):
     out = {k: info.get(k) for k in ("setting", "level", "applied", "reason", "uncovered_classes", "setup")
            if info.get(k) is not None}
     rows = info.get("bonds") or []
+    if info.get("targets", "offsets") != "offsets":
+        # Per-bond targets (bond_targets: mp2): no class offsets to list; each
+        # bond carries its own theory - target shift, and the reference
+        # optimisation's cost and geometry are kept.
+        out["targets"] = info["targets"]
+        if info.get("reference") is not None:
+            out["reference"] = info["reference"]
+        out["bonds"] = [{"pair": r["pair"], "class": r["class"],
+                         "theory_ang": round(float(r["theory_ang"]), 6),
+                         "target_ang": round(float(r["target_ang"]), 6),
+                         "shift_ma": round(float(r["offset_ma"]), 3)} for r in rows]
+        return out
     out["classes_ma"] = {r["class"]: round(float(r["offset_ma"]), 2) for r in rows
                          if r.get("offset_ma") is not None}
     out["bonds"] = [{"pair": r["pair"], "class": r["class"],
@@ -2505,6 +2535,7 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         job_name=name,
         refresh_hessian=refresh_hessian,
         bond_offsets=_inputs["bond_offsets"],
+        bond_targets=_inputs["bond_targets"],
     )
     for r in results:
         labeled = _compute_metrics(r["coords"], bonds, elems)

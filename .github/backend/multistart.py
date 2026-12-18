@@ -197,19 +197,23 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     return {**kwargs, "corrections_at_theory_minimum": False}
 
 
-def _shared_bond_offset_tilt(elems, kwargs, setting, capture):
+def _shared_bond_offset_tilt(elems, kwargs, setting, capture, targets="offsets"):
     """Build the bond-class offset tilt once per run and hand it to every start
     (page item 20, D-273; backend.spectral.bond_offset_tilt).
 
     ``setting`` is "auto", "on" or "off" (``bond_offsets`` in the config).
+    ``targets`` is "offsets" (the level's class table) or "mp2" (the
+    molecule's own MP2(fc)/cc-pVTZ minimum, ``bond_targets: mp2``, page item
+    26, D-284; needs no table, so it applies at any level).
     ``capture`` is what ``_shared_held_corrections`` recorded: the real
     fit-level backend, its minimum and the Hessian there. Returns
     ``(kwargs, info)``; ``kwargs`` gains ``quantum_tilt`` when the tilt is made,
     and ``info`` says what was done or why not, for the run report.
     """
-    from backend.spectral.bond_offset_tilt import setup_tilt
+    from backend.spectral import bond_offset_tilt as _bot
     from backend.spectral.prior_widths import level_for_backend
-    info = {"setting": setting, "applied": False}
+    targets = _bot.resolve_targets(targets)
+    info = {"setting": setting, "applied": False, "targets": targets}
     if kwargs.get("quantum_tilt") is not None:
         # Built by the caller (quantize uncertainty builds it beside its own
         # held corrections, then seeds from a multistart).
@@ -217,6 +221,8 @@ def _shared_bond_offset_tilt(elems, kwargs, setting, capture):
                     level=kwargs["quantum_tilt"].get("level"))
         return kwargs, info
     if setting == "off":
+        if targets != "offsets":
+            raise ValueError(f"bond_targets: {targets} needs the tilt, but bond_offsets is false")
         info["reason"] = "bond_offsets: false"
         return kwargs, info
     method, basis = level_for_backend(kwargs.get("quantum_backend", "Psi4"), kwargs.get("orca_method"),
@@ -231,15 +237,18 @@ def _shared_bond_offset_tilt(elems, kwargs, setting, capture):
     elif not capture.get("corr_at_fit_level"):
         why = "the corrections are at a separate level, so the fit level's minimum was not computed"
     if why is not None:
-        from backend.spectral.bond_offset_tilt import offsets_for_level
-        if setting == "on" and offsets_for_level(method, basis)[0] is None:
+        if (setting == "on" and targets == "offsets"
+                and _bot.offsets_for_level(method, basis)[0] is None):
             raise ValueError(f"bond_offsets: true, but there are no bond-class offsets for {method}/{basis}")
         info["reason"] = why
-        if setting == "on":
-            print(f"[offsets] WARNING: bond_offsets: true, but not applied: {why}.")
+        if setting == "on" or targets != "offsets":
+            asked = "bond_offsets: true" if targets == "offsets" else f"bond_targets: {targets}"
+            print(f"[offsets] WARNING: {asked}, but not applied: {why}.")
         return kwargs, info
-    tilt, info = setup_tilt(capture["backend"], list(elems), capture["min_coords"],
-                            capture["min_hessian_bohr"], method, basis, setting=setting)
+    reference = (_bot.make_reference_backend(kwargs, elems) if targets != "offsets" else None)
+    tilt, info = _bot.setup_tilt(capture["backend"], list(elems), capture["min_coords"],
+                                 capture["min_hessian_bohr"], method, basis, setting=setting,
+                                 targets=targets, reference_backend=reference)
     if tilt is None:
         if info.get("reason") and not info.get("warned"):
             print(f"[offsets] not applied: {info['reason']}.")
@@ -395,7 +404,7 @@ def _shared_dihedral_choice(starts, elems, isotopologues, kwargs):
 
 
 def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1, job_name="job",
-                   refresh_hessian=False, bond_offsets="off"):
+                   refresh_hessian=False, bond_offsets="off", bond_targets="offsets"):
     """
     ``refresh_hessian``: after each start's fit, compute the quantum Hessian at
     its answer and re-converge on it (MolecularOptimizer
@@ -406,7 +415,9 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     passes its config's setting, "auto" unless stated). When it applies, the
     quantum surface every start fits on is tilted so its minimum carries the
     bond-class offset-corrected bond lengths (_shared_bond_offset_tilt); each
-    result carries what was done under "bond_offsets".
+    result carries what was done under "bond_offsets". ``bond_targets``:
+    "offsets" (the class table) or "mp2" (the molecule's own MP2(fc)/cc-pVTZ
+    minimum; page item 26, D-284).
 
     Parallel workers run independent ORCA/Psi4 jobs. Many ORCA installations (especially
     academic licenses) allow only **one** ORCA process at a time; parallel runs then exit
@@ -446,7 +457,8 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held)
     # The coordinate set is decided over the starts actually fitted.
     start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
-    start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held)
+    start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held,
+                                                          targets=bond_targets)
     payloads = [
         {
             "idx": i + 1,
