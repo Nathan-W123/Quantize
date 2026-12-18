@@ -31,6 +31,7 @@ Request: (Q-248 auto-pick, D-301) opt-in correlated_floor "spread" (independent 
 - The verifier caught a defect every engine-level test missed: the tests built SpectralEngine directly, and the optimizer's placeholder RovibCorrection exists only on the optimizer path. A new option needs one test through the path it ships on (L-04, L-P15). Stopping the lanes at once saved ~1.5 h of runs that would have measured "total" twice.
 
 ## Pending question
+- Q-249 · what's next after T-158 · options: 1 (Recommended) B3LYP ring check: pyrimidine, thiophene, thiazole under measurement/spread/total, rule committed first, measure only; 2 stall guard and Hessian schedule on the weighted residual (B1b); 3 make "spread" the default despite the rule miss (user's call, never auto-picked); 4 done for now · recommended: 1 · deadline 20:22 UTC · wake-up trig_016U5t2C6BnMeEvr2wEjYJee
 
 ## Handoff
 
