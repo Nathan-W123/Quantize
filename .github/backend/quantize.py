@@ -606,6 +606,7 @@ class MolecularOptimizer:
         ic_prior_adaptive=None,
         corrections_at_theory_minimum=True,
         held_correction_table=None,
+        held_assignment_coords=None,
         quantum_tilt=None,
     ):
         self.coords = np.asarray(coords, dtype=float).copy()
@@ -658,6 +659,15 @@ class MolecularOptimizer:
         self._corr_backend = None
         self._corr_table = None     # (geometry, raw table, info), built once
         self._held_moved = None     # its assignment in force (N85), set at each Hessian
+        # Where its FIRST assignment is made (default: this fit's start). quantize
+        # run passes its first start to every start: a nudged start's 0.03 A
+        # nudge is a search device, not an estimate of the molecule, and close
+        # axes cross under it -- aziridine's ND (A - B 0.5%) and 15N (4%) took
+        # each other's corrections for a whole pass at HF/6-31G (T-153), which
+        # moved where the refresh's Hessian landed and the answer by 0.27 mA.
+        # Later assignments (each refresh) are made at the fit's own geometry.
+        self._held_assign_first = (None if held_assignment_coords is None
+                                   else np.asarray(held_assignment_coords, dtype=float).copy())
         if self._correction_level is not None:
             if not self._harmonic_from_hessian:
                 raise ValueError(
@@ -2037,8 +2047,13 @@ class MolecularOptimizer:
             from backend.spectral.harmonic_alpha import (  # pylint: disable=import-outside-toplevel
                 assign_table_to_geometry, describe_moved)
             _partial: list = []
+            _at = self.coords
+            _first, self._held_assign_first = self._held_assign_first, None
+            if _first is not None and _first.shape == self.coords.shape \
+                    and np.all(np.isfinite(_first)):
+                _at = _first
             ctbl_raw, _moved = assign_table_to_geometry(
-                ctbl_raw, self._corr_table[0], self.coords, self._raw_isotopologues,
+                ctbl_raw, self._corr_table[0], _at, self._raw_isotopologues,
                 notes=_partial)
             # What is in force, for refresh_hessian_at_answer and the report:
             # the assignment is made here, at each Hessian, not at every step.

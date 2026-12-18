@@ -459,6 +459,11 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
     start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held,
                                                           targets=bond_targets)
+    if start_kwargs.get("held_correction_table") is not None and starts:
+        # Every start's first assignment of the held table at the first
+        # start, not at its own nudge (MolecularOptimizer held_assignment_coords).
+        start_kwargs = {**start_kwargs,
+                        "held_assignment_coords": np.asarray(starts[0], dtype=float).copy()}
     payloads = [
         {
             "idx": i + 1,

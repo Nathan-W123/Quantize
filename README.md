@@ -444,7 +444,10 @@ $-6.7/-1.2$ and $-6.4/-1.5$ MHz, against about $-4$ for the other 14 species,
 and now by $-3.9/-4.0$ and $-3.9/-4.1$. A symmetric top's degenerate pair is
 left alone. The final Hessian refresh runs another pass if the answer crossed
 such a reordering after its last Hessian, and the report warns when it was not
-refreshed.
+refreshed. A nudged start takes its first assignment at the first start, not at
+its own nudge: the 0.03 Å nudge is a search device, and close axes cross under
+it (aziridine's ND, whose A and B differ by 0.5%, swapped its corrections for a
+whole pass and moved the answer by 0.27 mÅ).
 
 **The cubic term is sampled along the normal modes** (`cubic_scheme: normal_mode`),
 as every benchmark does; `cartesian`, the older route, carries each correction

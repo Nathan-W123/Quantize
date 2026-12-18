@@ -305,3 +305,80 @@ def test_the_refresh_does_not_call_a_crossed_assignment_settled():
     with contextlib.redirect_stdout(io.StringIO()):
         again = opt.refresh_hessian_at_answer(max_passes=2)
     assert again["passes"] == 2 and again["settled"] is False
+
+
+def _start_kwargs():
+    from runner.run_generic import build_run_inputs
+    with contextlib.redirect_stdout(io.StringIO()):
+        inputs = build_run_inputs(load_config(CONFIG), verbose=False)
+    return inputs
+
+
+def test_a_nudged_start_takes_its_first_assignment_where_it_is_told(monkeypatch):
+    """quantize run nudges its later starts by N(0, 0.03 A) per coordinate,
+    and close axes cross under the nudge: aziridine's ND (A - B 0.5%) and 15N
+    (4%) were fitted for a whole pass with their A and B corrections swapped
+    at HF/6-31G, which moved where the refresh's Hessian landed and the answer
+    by 0.27 mA (T-153). The first assignment is made at
+    held_assignment_coords; the next ones (each refresh) at the fit's own
+    geometry."""
+    import backend.spectral.harmonic_alpha as ha
+    from backend.quantize import MolecularOptimizer
+    fit = _water_fit()
+    geom, _raw, info = fit._corr_table
+    names = [str(i["name"]) for i in fit._raw_isotopologues]
+    x70 = _bent(geom, 70.0)
+    table = {n: {"A": _entry(100.0), "B": _entry(40.0), "C": _entry(20.0)} for n in names}
+    inputs = _start_kwargs()
+    kw = {k: v for k, v in inputs["optimizer_kwargs"].items() if k not in ("base_workdir", "job_name")}
+    kw.update(held_correction_table=(x70, table, info), held_assignment_coords=x70)
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = MolecularOptimizer(coords=fit.coords.copy(), elems=inputs["elems"],
+                                 isotopologues=inputs["isotopologues"], **kw)
+    assert opt._corr_table is not None and opt._corr_table[0] is x70
+    calls = []
+    real = ha.assign_table_to_geometry
+    monkeypatch.setattr(ha, "assign_table_to_geometry",
+                        lambda *a, **k: calls.append(np.array(a[2], dtype=float)) or real(*a, **k))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        opt.run()
+    # First: at the given geometry, where the table's order holds, so the
+    # fit's first Hessian keeps every correction on its label.
+    assert np.array_equal(calls[0], x70)
+    assert "ordered differently" not in buf.getvalue().split("[harmonic-alpha]")[0]
+    # The fit's own geometry orders them the other way: the next assignment
+    # (as at a refresh) is made there, and only that once.
+    n = len(calls)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        opt._apply_harmonic_alpha_corrections()
+    applied = calls[n]
+    assert np.array_equal(applied, opt.coords) and not np.array_equal(applied, x70)
+    assert opt._held_moved == {n_: {"A": "B", "B": "A"} for n_ in names}
+    assert "ordered differently" in buf.getvalue()
+    assert opt.held_assignment_stale() is False
+
+
+def test_quantize_run_gives_every_start_its_first_start_to_assign_at(monkeypatch, tmp_path):
+    """run_multistart hands each start the first start's geometry for the held
+    table's first assignment, not its own nudge."""
+    import backend.multistart as MS
+    inputs = _start_kwargs()
+    assert len(inputs["starts"]) >= 2
+    seen = []
+    monkeypatch.setattr(MS, "_run_one_start", lambda p: seen.append(p) or None)
+    kw = {**inputs["optimizer_kwargs"], "base_workdir": str(tmp_path)}
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            MS.run_multistart(inputs["starts"], inputs["elems"], inputs["isotopologues"], kw,
+                              max_workers=1)
+        except Exception:  # pylint: disable=broad-except
+            pass  # the patched worker returns no result; only its inputs matter here
+    assert len(seen) == len(inputs["starts"])
+    first = np.asarray(seen[0]["coords"], dtype=float)
+    assert not np.allclose(np.asarray(seen[1]["coords"], dtype=float), first)
+    for p in seen:
+        okw = p["optimizer_kwargs"]
+        assert okw.get("held_correction_table") is not None
+        assert np.array_equal(np.asarray(okw["held_assignment_coords"], dtype=float), first)
