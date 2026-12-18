@@ -2166,3 +2166,10 @@
 - Alternatives considered: better targets for sulfur rings (N81: their MP2 errors sit on C-C / C-N, not on S bonds, so a tight-d basis on S is not the likely fix); narrower prior (would trust the wrong targets more); scale the HF corrections (their ~6% shortfall moves bonds < 2 mA).
 - Source: recommended (outcome of D-286's measure-only task).
 - Revisit if: the shared fraction measured on the benchmark pool is far below 0.9, or the gain does not hold on the held-out thirteen.
+
+### D-288 · Q-240 (1): measure the shared correction-error model (N84) (2026-12-18)
+- Decision: T-151 measures, through quantize run at HF, a data covariance in which each component's correction error is shared across isotopologues (fraction rho) instead of independent; rho is set on the benchmark pool only, then the held-out thirteen are scored (bond RMS, angles, widths, max|z|). Harness patch only; no engine change in this task.
+- Why: T-150 (D-287) found the data under-weighted: 72-90% of a wrong tilt target reaches the answer; a linear check gives data-only bond SE 2-6 mA at rho 0.99 against 23-61 today. No extra quantum cost, so no accuracy/efficiency trade.
+- Alternatives considered: 2 consolidate the records; 3 page item 26 A (efficiency trade, the user's call).
+- Source: auto-picked, no answer in 15 min (Q-240, 05:02 UTC).
+- Revisit if: the user picks another option.
