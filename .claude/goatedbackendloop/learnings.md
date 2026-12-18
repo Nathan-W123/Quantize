@@ -84,7 +84,7 @@ Sessions: 0 · Last consolidated: 2026-12-18
 
 ### L-19 · Measure the noise floor before setting a tolerance
 - Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with.
-- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional
+- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional · Outcomes: +2026-12-18 (T-155: the weighted-plateau tolerance checked on a real trace; 1%, 0.3%, 0.1% all stop within 0.3% of final)
 
 ### L-20 · Work out what a suspected artefact does in the reported coordinates before measuring it
 - Adjustment: write down what the term contributes in the output's coordinates and what it cancels; measure only what that leaves open.
@@ -92,11 +92,15 @@ Sessions: 0 · Last consolidated: 2026-12-18
 
 ### L-21 · Ask the verifier to mutation-test the new tests
 - Adjustment: in every verify brief for new code, ask for a mutation pass (one mutation per new branch, wiring call and constant) and close each survivor with a test before calling the task done.
-- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +2026-12-18 (T-152: 6 of 26 survived; one pointed at a real symmetric-top defect), +2026-12-18 (T-153: 9 of 40 survived; 6 recreated survivors killed)
+- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +2026-12-18 (T-152: 6 of 26 survived; one pointed at a real symmetric-top defect), +2026-12-18 (T-153: 9 of 40 survived; 6 recreated survivors killed), +2026-12-18 (T-155: 9 of 27 survived and a real crash found; all closed with tests)
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
 - Adjustment: when a harness claims to reproduce a function's model, compare its matrix with that function's output on one case before the batch, name each arm by what it computes, and retire or guard the harness once the arm lands in the engine (else it applies twice).
-- Evidence: 2026-12-18 · T-151's "engine model" weights were a tighter model (widths 2.4-4.1x narrower); T-153's harness rerun at HEAD whitened already-whitened rows. · Status: provisional · Outcomes: +2026-12-18 (T-153: molecule-by-molecule equivalence exposed the nudge defect)
+- Evidence: 2026-12-18 · T-151's "engine model" weights were a tighter model (widths 2.4-4.1x narrower); T-153's harness rerun at HEAD whitened already-whitened rows. · Status: provisional · Outcomes: +2026-12-18 (T-153: molecule-by-molecule equivalence exposed the nudge defect), +2026-12-18 (T-155: engine = harness on four molecules before trusting the round)
+
+### L-24 · Write the decision rule down before the held-out results arrive
+- Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md with a timestamp before the first result lands, then apply it as written.
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. · Status: provisional
 
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
@@ -107,3 +111,4 @@ Sessions: 0 · Last consolidated: 2026-12-18
 - 2026-11-22 .. 2026-11-28: L-13 .. L-18 added; stated preferences added (act on my leans; the loop ends only when the user says so).
 - 2026-12-17 .. 2026-12-18: L-19 .. L-23 added.
 - 2026-12-18: consolidated 205 -> ~120 lines (T-154): outcome lists compressed to dates and task ids; L-23 merged into L-04; validated L-04, L-06, L-10, L-14, L-17 (helped on two or more dates); L-11's misfiled outcomes moved to L-10; the AskUserQuestion preference marked superseded by the skill's in-message questions; project lessons renumbered L-Pnn so the two files' ids no longer collide.
+- 2026-12-18: L-24 added (T-155); outcomes added to L-19, L-21, L-22.

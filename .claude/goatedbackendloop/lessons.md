@@ -25,8 +25,8 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Kabsch-align onto the reference frame before differences, lines or frame-dependent terms; report the aligned distance. Ev: 2026-12-04 T-136 (65.7 vs 0.16 mA water). · provisional
 ### L-P53 · Split an error with oracle arms, one input at a time
 - Run base / oracle-per-input / all-oracle arms through the shipped path (diagnosis only); a perfect-input arm that changes nothing means check that input's weight before its value. Ev: 2026-12-18 T-150 thiophene 5.06 / 5.15 / 0.93 / 0.82 mA. · provisional
-### L-P54 · A rule that reads the fit's own estimate can have two self-consistent answers
-- For an estimate-dependent switch, log which side each run ended on and say so with the result. Ev: 2026-12-18 T-152 arm 1 stayed on the HF side (11.70 mA, no reassignment). · provisional
+### L-P55 · A stop rule must watch the objective the weights define; log why a fit stopped before reading its failure as physics
+- When weights change what the step minimises, move every convergence test to that objective (relative tolerance, checked for sensitivity on a real trace); record each run's termination reason and last-window trend with the result. Ev: 2026-12-18 T-152 read pyrimidine's arm-1 answer as a second self-consistent solution; T-155's termination log showed a plateau stop on the MHz RMS with the weighted RMS still falling 3%/10 iterations (11.98 -> 1.03 mA run on). (Replaces L-P54.) · provisional
 
 ## Tests
 ### L-P02 · Cross-check on the CI interpreter before pushing a numerics fix
@@ -77,6 +77,7 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Symlink its output/ to main's when creating it, or merge caches back before `git worktree remove`. Ev: 2026-12-17 T-145 lost validation minima. · validated · +T-146, +T-147, +T-148
 
 ## Retired
+- L-P54 (an estimate-dependent rule can have two self-consistent answers): its evidence was an early stop (T-155); replaced by L-P55.
 - Merged 2026-12-18: L-27 -> L-P32; L-28 -> L-P04; L-29 -> L-P16; L-30, L-33, L-44 -> L-P15; L-11, L-31, L-36, L-42 -> L-P25; L-39, L-46 -> L-P38; L-41 -> L-P34; L-48 -> L-P22; L-52 -> L-P03.
 - L-18 (name the row and file behind each number in results prose): covered by the workflow reference's L-13; its yardstick rule (config, leg, reference beside every figure) kept there.
 - L-08 merged into L-07 (2026-11-20).

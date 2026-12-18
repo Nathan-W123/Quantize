@@ -29,6 +29,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-152 · held corrections follow their principal axes (N85 fixed); arm 1 found bistable (N86) · 2026-12-18 · done
 - T-153 · correlated data weighting made the default (13 held out 3.19 -> 2.92 mA); nudged starts assigned at the first start · 2026-12-18 · done
 - T-154 · records consolidated (learnings, lessons, graph, backlog, current.md) · 2026-12-18 · done
+- T-155 · tighter weighting made safe: plateau stop on the weighted residual, floor on the total by default (13 held out 2.93 -> 1.25 mA) · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -84,9 +85,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-152 --decided--> D-290, D-291 · 2026-12-18
 - T-152 --fixed--> C:correction-tables · 2026-12-18 (assign_table_to_geometry; N85)
 - T-152 --touched--> C:joint-optimizer, C:readme · 2026-12-18 (held branch, refresh loop, held_corrections_note)
-- T-152 --taught--> L-P54 · 2026-12-18
 - D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18 (amended by D-293)
-- L-P54 --applies-to--> C:correction-tables · 2026-12-18
 - T-153 --decided--> D-292, D-293 · 2026-12-18
 - T-153 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:cli-config, C:readme · 2026-12-18 (stacked whitening, weighting_covariance, _systematic_covariance_whitened, Birge rescale, model_error.correlated_weighting)
 - T-153 --fixed--> C:multistart · 2026-12-18 (held_assignment_coords; a T-152 defect)
@@ -95,3 +94,10 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - D-293 --governs--> C:multistart · 2026-12-18
 - D-293 --supersedes--> D-291 · 2026-12-18 (amends: first assignment at the first start)
 - T-154 --decided--> D-294 · 2026-12-18
+- T-155 --decided--> D-296, D-297 · 2026-12-18
+- T-155 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:cli-config, C:readme · 2026-12-18 (_plateau_flat, conv_wrms_rel, constant_error_parts floor placement, scale_sigma widening, model_error.correlated_floor)
+- T-155 --fixed--> C:joint-optimizer · 2026-12-18 (plateau stop judged the unweighted MHz RMS under whitening)
+- T-155 --taught--> L-P55, L-24 · 2026-12-18
+- D-297 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
+- L-P55 --applies-to--> C:joint-optimizer · 2026-12-18
+- T-155 --supersedes--> T-152 · 2026-12-18 (T-152's "arm 1 bistable" reading: an early stop)

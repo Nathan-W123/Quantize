@@ -1,6 +1,6 @@
 # Current task
 Task: T-155
-Status: building (measuring)
+Status: done (wrap-up)
 Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe; measure first
 
 ## Brief
@@ -14,10 +14,10 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - N3 · build · (R1) under whitening the plateau stop judges the weighted RMS (0.1% relative over its window); (R2) model_error.correlated_floor: "total" (arm 1) opt-in, rescale scales the whole covariance · after: N2 · done (85cf191) · handoff: 12 new tests; stall guard and Hessian schedule still watch the MHz RMS (not seen to misfire)
 - N4 · verify · independent subagent, mutation pass on the new tests · after: N3 · done · handoff: 218/218 bit-identity scenarios hold, f^2 widening exact; found a singular-covariance crash (rho = 1, sig_meas = 0), stated measurement sigma lost on inconsistent upstream rows, option acting on robust fits' widths, 9 uncaught mutations -> fixed (N4b)
 - N4b · build · fixes: independent part never below the stated measurement sigma; option only where the weights can be correlated; conv_wrms_rel checked; 11 tests; 6 re-mutations all caught · after: N4 · done (suite running)
-- N5 · measure · engine at 85cf191 (N4b changes nothing on pipeline rows: their stated measurement part is ~0) (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · queued (lanes start as CPU frees)
-- N6 · build · if total wins with honest widths: make it the default, README · after: N4, N5 · pending
+- N5 · measure · engine at 85cf191 (N4b changes nothing on pipeline rows: their stated measurement part is ~0) (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · done · handoff: total 1.253 vs measurement 2.926 mA mean (same round), pooled z 0.66, quantum calls +3%
+- N6 · build · if total wins with honest widths: make it the default, README · after: N4, N5 · done (rule held; D-297)
   Decision rule, fixed before the results (12:58 UTC): "total" becomes the default if, against "measurement" in the same round, (1) the 13-molecule mean bond RMS is lower, (2) pooled z rms <= 1 and no |z| > 3, (3) quantum work (gradients + Hessians, seconds) rises by no more than ~10% in total -- more than that is flagged to the user, not shipped. No parameter is chosen from these results.
-- N7 · records, wrap-up, Q-245 · pending
+- N7 · records, wrap-up, Q-245 · running
 
 ## Progress
 - N1 (t155/vc.py, vc13.jsonl; no quantum work): at the shipped answers every molecule's REML estimate of the independent part hits its lower bound; projected contrast chi^2 at today's 0.1% is 0.001-1.4 over 5-62 dof. But the reference shows the corrections' real isotopologue-to-isotopologue errors are large where the data cannot see them: formaldehyde A 120 MHz, ketene A 96, thioformaldehyde A 309 (vs rings 0.1-0.6). Those errors are geometry-shaped (H/D shifts in A mimic a structure change), so they vanish into the fitted geometry and no residual-based estimate can find them. The planned per-molecule estimate is refuted: it would pick arm-1 tightness everywhere, including the three molecules arm 1 made worse.
@@ -36,9 +36,15 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - N5 (engine 85cf191, out3, sum3.py), "total" on 12 of 13 so far (maleic anhydride pending), against shipped (t151 arm 2 _eng): bond RMS 2.72 -> 0.96 mA mean, 9 better / 3 worse (aziridine 0.71->0.89, ketene 1.23->1.26, formaldehyde 0.42->0.66), angle 0.26 -> 0.15 deg, median width 6.4 -> 2.0 mA, pooled z rms 0.65 over 81 bonds, none |z| > 2; quantum calls +21 gradients, +1 Hessian, seconds +2% so far.
   Engine = harness where both ran: pyrimidine 1.049 vs 1.032 (same counts), thiophene 1.871 = 1.871, benzene 0.178 = 0.178, pyridine 0.921 vs 0.922. The new plateau fired at 345/336 on pyrimidine, where the trace analysis put it.
 
+- N5 complete (out3, sum3.py; 13 held out, HF/6-31G, same round): "total" 1.253 mA mean (10 better, 3 worse vs "measurement"), angle 0.163 deg, median width 2.40 mA, pooled z rms 0.66 over 90 bonds, none |z| > 2; "measurement" + new stop 2.926 mA (shipped 2.934: the weighted stop alone moves pyrimidine 5.17 -> 5.05, aziridine 0.71 -> 0.74, nothing else), z rms 0.51. Quantum calls 782 -> 806 (+23 gradients, +1 Hessian); seconds 16016 -> 17228 (+7.6%, the "total" half ran under heavier contention) or 17124 -> 17228 against the shipped round (+0.6%).
+- N6: the rule held on all three counts; correlated_floor defaults to "total" (MolecularOptimizer and SpectralEngine); README paragraph; D-297.
+
 ## Observations
 - The planned estimator was refuted offline in minutes (L-20, L-17): what the data cannot see, the data cannot estimate.
-- T-152 read a stop-rule artefact as physics (bistability); instrumenting the termination reason (N2) found it in one run. A stop rule must watch the objective the weights define.
+- T-152 read a stop-rule artefact as physics (bistability); instrumenting the termination reason (N2) found it in one run. A stop rule must watch the objective the weights define (L-P55).
+- Holding 9 of 12 harness jobs once the engine build was near saved ~3 CPU-hours; the 3 that ran served as the engine-equivalence check (L-22).
+- The verifier found a real crash (singular covariance) and 9 surviving mutants; all closed (L-21).
+- The decision rule was written before results arrived (L-24).
 
 ## Pending question
 
