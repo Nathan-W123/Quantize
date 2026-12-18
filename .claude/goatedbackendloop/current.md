@@ -1,6 +1,6 @@
 # Current task
 Task: T-155
-Status: done (wrap-up)
+Status: done
 Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe; measure first
 
 ## Brief
@@ -17,7 +17,7 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - N5 · measure · engine at 85cf191 (N4b changes nothing on pipeline rows: their stated measurement part is ~0) (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · done · handoff: total 1.253 vs measurement 2.926 mA mean (same round), pooled z 0.66, quantum calls +3%
 - N6 · build · if total wins with honest widths: make it the default, README · after: N4, N5 · done (rule held; D-297)
   Decision rule, fixed before the results (12:58 UTC): "total" becomes the default if, against "measurement" in the same round, (1) the 13-molecule mean bond RMS is lower, (2) pooled z rms <= 1 and no |z| > 3, (3) quantum work (gradients + Hessians, seconds) rises by no more than ~10% in total -- more than that is flagged to the user, not shipped. No parameter is chosen from these results.
-- N7 · records, wrap-up, Q-245 · running
+- N7 · records, wrap-up, Q-245 · done (suite 2274 passed at 73d6b26)
 
 ## Progress
 - N1 (t155/vc.py, vc13.jsonl; no quantum work): at the shipped answers every molecule's REML estimate of the independent part hits its lower bound; projected contrast chi^2 at today's 0.1% is 0.001-1.4 over 5-62 dof. But the reference shows the corrections' real isotopologue-to-isotopologue errors are large where the data cannot see them: formaldehyde A 120 MHz, ketene A 96, thioformaldehyde A 309 (vs rings 0.1-0.6). Those errors are geometry-shaped (H/D shifts in A mimic a structure change), so they vanish into the fitted geometry and no residual-based estimate can find them. The planned per-molecule estimate is refuted: it would pick arm-1 tightness everywhere, including the three molecules arm 1 made worse.
@@ -47,6 +47,7 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - The decision rule was written before results arrived (L-24).
 
 ## Pending question
+- Q-245 (asked 15:51 UTC, deadline 16:07 UTC, wake-up trig_01Y8KGodYHcczN9dMJWv7vvS): what's next after T-155? 1 (Recommended) B1(a) out-of-sample check of D-297 at B3LYP (cached minima first) and second-tier molecules, measure only; 2 B1(b) put the stall guard and Hessian schedule on the weighted residual too (small, consistency); 3 B3(d) cache the MP2 minimum so MP2 tilt targets stop recomputing it each run; 4 done for now.
 
 ## Handoff
 
