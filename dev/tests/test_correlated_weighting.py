@@ -293,3 +293,196 @@ def test_the_apply_step_marks_only_vibrationally_corrected_rows():
     new = apply_corrections_to_isotopologues(isos, targets)[0]
     # A stated sigma marks the row; a correction of unstated quality does not.
     assert new["vibrational_correction_rows"] == [True, False, False]
+
+
+# ── Verify follow-ups (T-153) ────────────────────────────────────────────────
+
+QC = np.array([[1.0, 0.5, 0.2], [0.5, 1.0, 0.4], [0.2, 0.4, 1.0]])
+
+
+def test_the_component_correlation_couples_constant_types():
+    """Q[comp_a, comp_b] scales every pair; within an isotopologue fully, across
+    isotopologues times rho."""
+    eng = _engine(_isos())
+    eng.correlated_weighting = (RHO, QC)
+    Sig, _parts = eng.weighting_covariance()
+    s = np.tile(CORR, 3)
+    # Row 0 is H2-16O's A, row 1 its B, row 4 D2-16O's B.
+    assert Sig[0, 1] == pytest.approx(0.5 * s[0] * s[1])
+    assert Sig[0, 4] == pytest.approx(0.5 * RHO * s[0] * s[1])
+    assert Sig[1, 5] == pytest.approx(0.4 * RHO * s[1] * s[2])
+    L = np.linalg.cholesky(Sig)
+    x = _coords(0.96, 104.0)
+    _J, r = eng.stacked(x)
+    _Ju, ru = eng.stacked_unweighted(x)
+    np.testing.assert_allclose(r, solve_triangular(L, ru, lower=True), rtol=1e-10)
+
+
+def test_the_optimizer_hands_its_correlations_to_the_weights():
+    opt = _fit(_isos(), systematic_isotopologue_correlation=0.5,
+               systematic_component_correlation=QC.tolist())
+    rho, Q = opt.spectral.correlated_weighting
+    assert rho == 0.5
+    np.testing.assert_array_equal(np.asarray(Q, dtype=float), QC)
+    Sig, _p = opt.spectral.weighting_covariance()
+    assert Sig[0, 3] == pytest.approx(0.5 * 30.0 * 30.0)          # A, across species
+    assert Sig[0, 1] == pytest.approx(0.5 * 30.0 * 20.0)          # A-B, one species
+
+
+def test_a_user_table_turns_it_on_at_construction():
+    """A correction table given to the optimizer is applied before the engine
+    is built: the mark has to pass the sanitizer and the engine's own copy."""
+    isos = [{"name": n, "masses": MASSES[n], "obs_constants": list(B0[n]),
+             "component_indices": [0, 1, 2], "sigma_constants": [0.2] * 3} for n in MASSES]
+    table = {n: {"A": {"alpha_sum_mhz": 2000.0, "sigma_mhz": 300.0},
+                 "B": {"alpha_sum_mhz": 900.0, "sigma_mhz": 150.0},
+                 "C": {"alpha_sum_mhz": 600.0}} for n in MASSES}
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = MolecularOptimizer(elems=["O", "H", "H"], coords=_coords(), isotopologues=isos,
+                                 quantum_backend="analytic_water", use_autoconfig=False,
+                                 max_iter=3, quantum_prior_sigma_ang=0.02,
+                                 correction_table=table, correction_mode="user_only",
+                                 correction_sigma_vib_fraction=0.0)
+    for iso in opt.spectral.isotopologues:
+        assert list(iso["vibrational_correction_rows"]) == [True, True, False]
+    parts = opt.spectral.constant_error_parts()
+    np.testing.assert_allclose(parts["s_corr"], np.tile([300.0, 150.0, 0.0], 3))
+    assert opt.spectral.whitening_active()
+
+
+def test_an_uncorrected_row_keeps_the_gap_its_sigma_includes():
+    """A species whose stated sigma includes the model error keeps all of it on
+    its diagonal (sigma_eff), not its measurement part alone."""
+    isos = _isos(corrected=("H2-16O",))
+    for d in isos[1:]:
+        d["sigma_measurement_constants"] = [0.2, 0.2, 0.2]
+        d["sigma_constants"] = [5000.0, 3000.0, 2000.0]
+    eng = _engine(isos, sigma_floor_rel=0.0)
+    Sig, parts = eng.weighting_covariance()
+    unc = parts["iso"] != 0
+    assert np.all(parts["sig_eff"][unc] > 100.0 * parts["sig_meas"][unc])
+    np.testing.assert_array_equal(np.diag(Sig)[unc], parts["sig_eff"][unc] ** 2)
+
+
+def _marked(meas=0.2, sys_sig=(30.0, 20.0, 10.0)):
+    out = []
+    for n in MASSES:
+        d = {"name": n, "masses": MASSES[n], "obs_constants": list(B0[n]),
+             "component_indices": [0, 1, 2],
+             "sigma_measurement_constants": [meas] * 3,
+             "sigma_systematic_constants": list(sys_sig),
+             "sigma_constants": list(np.hypot(meas, sys_sig)),
+             "vibrational_correction_rows": [True, True, True]}
+        out.append(d)
+    return out
+
+
+@pytest.mark.parametrize("source", ["marked", "stated", "rovib"])
+def test_a_widening_rescale_scales_the_whole_weighting_covariance(source):
+    """Under correlated weighting the chi-square rescale widens a corrected
+    row's measurement part and its correction's sigma together (a Birge
+    scale of Sigma_w); widening the measurement part alone left the shared
+    part fixed, and the differences between isotopologues -- most of the
+    chi-square -- widened by (f^2 - rho)/(1 - rho): chi2/nu 7.1 -> 0.06."""
+    from backend.spectral.correction_models import RovibCorrection
+    if source == "marked":
+        isos = _marked()
+    else:
+        isos = _isos()
+        if source == "rovib":
+            for d in isos:
+                d.pop("sigma_correction_constants")
+                d["rovib_correction"] = RovibCorrection(
+                    isotopologue=d["name"], sigma_delta_A=30.0, sigma_delta_B=20.0,
+                    sigma_delta_C=10.0)
+    eng = _engine(isos, sigma_floor_rel=0.0)
+    before, _p = eng.weighting_covariance()
+    eng.scale_sigma(2.5)
+    after, _p = eng.weighting_covariance()
+    np.testing.assert_allclose(after, 6.25 * before, rtol=1e-12)
+    parts = eng.constant_error_parts()
+    np.testing.assert_allclose(parts["s_corr"], 2.5 * np.tile(CORR, 3), rtol=1e-12)
+    if source == "marked":
+        for iso in eng.isotopologues:
+            np.testing.assert_allclose(iso["sigma_constants"], np.hypot(
+                iso["sigma_measurement_constants"], iso["sigma_systematic_constants"]), rtol=1e-12)
+
+
+def test_a_tightening_rescale_never_lowers_a_correction_s_sigma():
+    eng = _engine(_marked(meas=5.0), sigma_floor_rel=0.0)
+    s0 = eng.constant_error_parts()["s_corr"].copy()
+    eng.scale_sigma(0.5)
+    parts = eng.constant_error_parts()
+    np.testing.assert_array_equal(parts["s_corr"], s0)
+    np.testing.assert_allclose(parts["sig_meas"], 2.5, rtol=1e-12)
+    for iso in eng.isotopologues:
+        np.testing.assert_allclose(iso["sigma_constants"], np.hypot(2.5, CORR), rtol=1e-12)
+
+
+def test_off_the_rescale_is_the_old_rule():
+    """Without whitening a widening goes to the measurement part, as before."""
+    eng = SpectralEngine(copy.deepcopy(_marked()), sigma_floor_rel=0.0)
+    eng.scale_sigma(2.0)
+    for iso in eng.isotopologues:
+        np.testing.assert_allclose(iso["sigma_systematic_constants"], CORR)
+        np.testing.assert_allclose(
+            iso["sigma_measurement_constants"],
+            np.sqrt(4.0 * (0.2 ** 2 + np.square(CORR)) - np.square(CORR)), rtol=1e-12)
+
+
+def test_the_rescaled_fit_lands_in_the_band():
+    """The verifier's case: three species, corrections with stated sigmas
+    (15000/7500/5000 MHz), measurement 0.2 MHz, one rescale pass."""
+    names = tuple(MASSES)
+    isos = [{"name": n, "masses": MASSES[n], "obs_constants": list(B0[n]),
+             "component_indices": [0, 1, 2], "sigma_constants": [0.2] * 3} for n in names]
+    table = {n: {"A": {"alpha_sum_mhz": 2000.0, "sigma_mhz": 15000.0},
+                 "B": {"alpha_sum_mhz": 900.0, "sigma_mhz": 7500.0},
+                 "C": {"alpha_sum_mhz": 600.0, "sigma_mhz": 5000.0}} for n in names}
+    kw = dict(correction_table=table, correction_mode="user_only",
+              correction_sigma_vib_fraction=0.0, sigma_floor_rel=0.0,
+              chi2_rescale_max_passes=1, max_iter=30)
+    base = _fit(copy.deepcopy(isos), **kw)
+    first = base.reduced_chi_square()
+    assert base.spectral.whitening_active() and first > 4.0
+    opt = _fit(copy.deepcopy(isos), chi2_rescale=True, **kw)
+    (check,) = opt.chi2_rescale_checks
+    assert check["outcome"] == "refit"
+    assert 0.5 < opt.reduced_chi_square() < 2.0
+
+
+def test_a_mark_carried_in_with_the_input_is_dropped():
+    """vibrational_correction_rows records what this fit applied; one fed back
+    in with a previous fit's isotopologues does not turn the weighting on."""
+    isos = _marked()
+    opt = _fit(isos)
+    assert not opt.spectral.whitening_active()
+    assert all("vibrational_correction_rows" not in iso for iso in opt.spectral.isotopologues)
+
+
+def test_each_start_records_its_own_weighted_jacobian(tmp_path, monkeypatch):
+    """For the report's identifiability table: the fit's weighting at its
+    answer, which an engine rebuilt from the snapshot does not have."""
+    import backend.multistart as MS
+    from runner.run_generic import build_run_inputs
+    from runner.usability import load_config
+    cfg = load_config(_ROOT / "dev" / "configs" / "water_analytic_endtoend.yaml")
+    with contextlib.redirect_stdout(io.StringIO()):
+        inputs = build_run_inputs(cfg, verbose=False)
+    seen = []
+
+    class Spy(MolecularOptimizer):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            seen.append(self)
+    monkeypatch.setattr(MS, "MolecularOptimizer", Spy)
+    payload = {"idx": 1, "coords": inputs["starts"][0], "elems": inputs["elems"],
+               "isotopologues": inputs["isotopologues"],
+               "optimizer_kwargs": {**inputs["optimizer_kwargs"], "base_workdir": str(tmp_path)},
+               "refresh_hessian": False}
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = MS._run_one_start(payload)
+    (opt,) = seen
+    assert opt.spectral.whitening_active()
+    J, _r = opt.spectral.stacked(res["coords"])
+    np.testing.assert_array_equal(res["spectral_jacobian_at_answer"], J)

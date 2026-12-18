@@ -124,6 +124,15 @@ def _run_one_start(payload):
         posterior = opt.internal_coordinate_posterior()
     except Exception as exc:  # a reporting failure must not lose the fit
         posterior = {"error": f"{type(exc).__name__}: {exc}"}
+    # The fit's own weighted spectral Jacobian at its answer, for the
+    # report's identifiability table: an engine rebuilt from the snapshot has
+    # none of the fit's weighting (correlated rows, floors, robust and
+    # component weights).
+    try:
+        _j_answer = np.asarray(opt.spectral.stacked(np.asarray(final_coords, dtype=float))[0],
+                               dtype=float)
+    except Exception:  # a reporting aid must not lose the fit
+        _j_answer = None
 
     return {
         "idx": idx,
@@ -136,6 +145,7 @@ def _run_one_start(payload):
         "history": opt.history,
         "workdir": start_dir,
         "spectral_isotopologues_snapshot": _spectral_isotopologue_snapshot(opt),
+        "spectral_jacobian_at_answer": _j_answer,
         "conformer_diagnostics": opt.spectral.conformer_diagnostics(),
         "conformer_summary": opt.conformer_summary,
         "n_iterations": n_iters,

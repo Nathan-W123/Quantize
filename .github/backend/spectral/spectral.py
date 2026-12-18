@@ -1,3 +1,4 @@
+import dataclasses
 import numpy as np
 from scipy import constants
 from backend.conformers.conformer_mixture import ConformerMixture
@@ -1323,13 +1324,33 @@ class SpectralEngine:
 
         The measurement part follows the scaled total: chi-square sees the
         scatter that is not shared, so the rescaling is attributed to it.
+
+        Under correlated weighting (whitening_active), on the rows a
+        correction was applied to, the factor goes to the measurement part
+        itself (sigma_meas -> f sigma_meas), and a widening also widens the
+        correction's sigma: a Birge scale of the weighting covariance. Moving
+        the whole row's change into the measurement part, as above, leaves
+        the shared correction error where it was, and the differences between
+        isotopologues -- most of that chi-square -- change by about
+        (f^2 - rho)/(1 - rho) instead of f^2: chi2/nu 7.1 went to 0.06 in one
+        pass, widths x6.5-7.2 (T-153 verify); a tightening collapsed the
+        measurement part to nothing wherever the correction dominates. A
+        tightening never lowers a correction's sigma.
         """
         f = float(factor)
         if not np.isfinite(f) or f <= 0.0:
             raise ValueError(f"sigma scale factor must be positive and finite, got {factor!r}")
+        parts = self.constant_error_parts() if self.whitening_active() else None
+        row = 0
         for iso in self.isotopologues:
             sig = np.abs(np.asarray(iso["sigma_constants"], dtype=float))
             scaled = sig * f
+            corrected = np.zeros(scaled.size, dtype=bool)
+            if parts is not None:
+                k = int(np.asarray(iso["component_indices"]).size)
+                if k == scaled.size:
+                    corrected = parts["s_corr"][row:row + k] > 0.0
+                row += k
             meas = iso.get("sigma_measurement_constants")
             if meas is not None and np.asarray(meas).size == scaled.size:
                 meas = np.abs(np.asarray(meas, dtype=float).ravel())
@@ -1338,9 +1359,39 @@ class SpectralEngine:
                 inside = np.sqrt(np.maximum((sig - meas) * (sig + meas), 0.0))
                 if f < 1.0:
                     scaled = np.maximum(scaled, inside)
-                iso["sigma_measurement_constants"] = np.sqrt(
-                    np.maximum((scaled - inside) * (scaled + inside), 0.0))
+                iso["sigma_measurement_constants"] = np.where(
+                    corrected, meas * f,
+                    np.sqrt(np.maximum((scaled - inside) * (scaled + inside), 0.0)))
+                scaled = np.where(corrected, np.hypot(meas * f, inside * max(f, 1.0)), scaled)
+            if corrected.any() and f > 1.0:
+                self._widen_correction_sigma(iso, corrected, f)
             iso["sigma_constants"] = scaled
+
+    def _widen_correction_sigma(self, iso, rows, f):
+        """Multiply the correction sigma on ``rows`` by ``f``, from wherever
+        constant_error_parts reads it: the RovibCorrection's, else
+        sigma_correction_constants, else (a marked row) sigma_systematic_constants."""
+        n = rows.size
+        corr = np.asarray(self._correction_sigma(iso, n), dtype=float)
+        idx = np.asarray(iso.get("component_indices", list(range(n))), dtype=int)
+        rc = iso.get("rovib_correction")
+        if isinstance(rc, RovibCorrection):
+            sd = rc.sigma_delta_vector()
+            upd = {}
+            for k in np.flatnonzero(rows & (corr > 0.0)):
+                c = int(idx[k])
+                upd[f"sigma_delta_{'ABC'[c]}"] = float(sd[c]) * f
+            if upd:
+                iso["rovib_correction"] = dataclasses.replace(rc, **upd)
+        elif np.any(rows & (corr > 0.0)):
+            sc = np.asarray(iso["sigma_correction_constants"], dtype=float).ravel().copy()
+            sc[rows & (corr > 0.0)] *= f
+            iso["sigma_correction_constants"] = sc
+        marked = rows & (corr <= 0.0)
+        if np.any(marked):
+            sys_sig = np.asarray(iso["sigma_systematic_constants"], dtype=float).ravel().copy()
+            sys_sig[marked] *= f
+            iso["sigma_systematic_constants"] = sys_sig
 
     def _robust_weight(self, scaled_residual):
         """

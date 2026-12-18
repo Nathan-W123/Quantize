@@ -515,3 +515,23 @@ def test_write_outputs_exports_conformer_history(tmp_path):
     artifacts = write_outputs(result)
     assert artifacts["conformer_weights_history_csv"].is_file()
     assert artifacts["conformer_summary_json"].is_file()
+
+
+def test_the_identifiability_table_reads_the_fit_s_own_jacobian(tmp_path, monkeypatch):
+    """The multistart worker records the fit's weighted spectral Jacobian at
+    its answer (spectral_jacobian_at_answer); an engine rebuilt from the
+    isotopologue snapshot has none of the fit's weighting (T-153: correlated
+    rows). A result without it falls back to that engine, as before."""
+    import backend.internal.internal_fit as IF
+    result = _fitted_water_result(tmp_path, ic_prior_weight=1.0)
+    seen = []
+    real = IF.spectral_jacobian_q
+    monkeypatch.setattr(IF, "spectral_jacobian_q",
+                        lambda J, B: seen.append(np.array(J, dtype=float)) or real(J, B))
+    J_fit = np.full((3, 9), 3.0)
+    result["best"]["spectral_jacobian_at_answer"] = J_fit
+    write_outputs(result)
+    assert seen and np.array_equal(seen[-1], J_fit)
+    del result["best"]["spectral_jacobian_at_answer"]
+    write_outputs(result)
+    assert not np.array_equal(seen[-1], J_fit)

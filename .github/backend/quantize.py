@@ -809,6 +809,12 @@ class MolecularOptimizer:
         # default; the fill of an absent sigma_constants changed the second
         # build's widths the same way (O-H 3.40 against 3.20 mA; T-81 review).
         isotopologues = [dict(_iso) for _iso in isotopologues]
+        # The mark of a correction applied to a row is this fit's own record
+        # (apply_corrections_to_isotopologues writes it below); one carried in
+        # with a previous fit's isotopologues would turn correlated weighting
+        # on for rows this fit corrects with nothing (T-153 verify).
+        for _iso in isotopologues:
+            _iso.pop("vibrational_correction_rows", None)
         _filled = []
         _sys_filled = []
         _both_from_model = set()

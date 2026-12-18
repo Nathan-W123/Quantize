@@ -2671,7 +2671,12 @@ def write_outputs(result: dict[str, Any]) -> dict[str, Path | list[Path]]:
         if B_active.shape[0] > 0 and _set_names == names[:len(_set_names)]:
             damping = max(float(ic_cfg.get("damping", 1e-6)), 1e-14)
             Bplus = InternalCoordinateSet.damped_pseudoinverse(B_active, damping)
-            J_spectral, _rw = SpectralEngine(iso_snapshot).stacked(coords_best)
+            # The fit's own weighting where the start recorded it (multistart).
+            J_spectral = result["best"].get("spectral_jacobian_at_answer")
+            if J_spectral is None or np.ndim(J_spectral) != 2 \
+                    or np.shape(J_spectral)[1] != coords_best.size:
+                J_spectral, _rw = SpectralEngine(iso_snapshot).stacked(coords_best)
+            J_spectral = np.asarray(J_spectral, dtype=float)
             Jq = spectral_jacobian_q(J_spectral, Bplus)
             ic_sigma = posterior.get("internal_prior_sigma")
             id_rows, sv, rank = identifiability_table(
