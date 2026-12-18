@@ -2129,3 +2129,12 @@
 - Alternatives considered: 2 add larger or flexible held-out molecules; 3 speed (parallel cubic-field Hessians; skip displacements that cannot move B); earlier: item 23 (C-C by order), parent-only measurement, N77, records consolidation.
 - Source: auto-picked, no answer in 15 min (Q-237 revised, 22:15 UTC).
 - Revisit if: the user picks another option.
+
+### D-283 · T-148 outcome: calibration-free MP2 targets beat the calibrated class offsets; proposed, not adopted (2026-12-18)
+- Decision: propose MP2(fc)/cc-pVTZ tilt targets as page item 26: A make them the default (trades run time for accuracy: the user's call), B an opt-in config key with the class offsets kept as default (lean), C leave. Nothing in the engine changes in T-148.
+- Why: measured through quantize run's default, held out, against the calibrated offsets: HF thirteen 3.196 -> 2.206 mA bond RMS (10 better, 3 worse), max|z| 1.73 -> 0.83; B3LYP five 1.287 -> 0.947 (3 better, 2 worse), angles 0.194 -> 0.081 deg. Widths unchanged (median 7.195 -> 7.223 mA at HF). Independent check passed all four criteria (t148/verify): MP2 gradients recomputed, frozen core right, control patch bit-identical to auto, the tilt reaches its targets, no reference read before scoring, gain holds against alternative references (nine 4.13 -> 2.98), Wilcoxon p = 0.021, sign test p = 0.146. Thiophene and maleic anhydride give ~70% of the gain (the other ten 2.561 -> 2.173). It also covers bonds with no calibrated class (SO2 now tilted).
+- Cost: one MP2/cc-pVTZ optimisation per molecule (4-7 gradients; single thread 0.3-60 min, scaling ~N^5): roughly doubles an HF run on the rings, a small share of a B3LYP run. That is an efficiency trade, so a default switch is the user's call.
+- Limits: C=O comes out 5-7 mA long at MP2/cc-pVTZ, so formaldehyde, ketene and formic acid lose against the calibrated C-O offset; sulfur needs tight d functions (cc-pV(T+d)Z, not in pyscf), SO2's MP2 alone is 29 mA off; the prior width sigma_x is still the per-level calibrated one; MP2 minima were found in the symmetric subspace only (benzene's MP2/cc-pVTZ minimum is known to pucker from intramolecular BSSE).
+- Alternatives considered: adopt silently as the new default (refused: trades efficiency, D-282's rule); stop at the measurement (loses a clear gain that an opt-in key can offer without a trade).
+- Source: recommended (outcome of D-282's measure-only task); page item 26 awaits the user.
+- Revisit if: a larger or flexible held-out set changes the picture, or a basis with tight d for sulfur becomes available.

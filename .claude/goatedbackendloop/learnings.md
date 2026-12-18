@@ -112,7 +112,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Observation: three backlog refinements turned out not to need code once their exposure was measured. N47's alpha step is never reached: since D-182 the theory minima of linear molecules sit within 7.3e-5 A of the axis. N46's projector drift moved no answer, and the fix slowed fits 2.6x. N51 found the widths honest.
 - Evidence: 2026-11-28 · Quantize T-94, T-97, T-98 (scratchpad t94/, t97/, t98/). Each took one script and minutes, against a build-plus-verify cycle.
 - Adjustment: for a backlog item that refines a rare path, first measure how often the shipped default reaches it and what it moves. Build only when the measurement shows a reachable effect bigger than noise; otherwise close the item with the numbers.
-- Scope: workflow · Status: provisional · Outcomes: + 2026-12-02 (T-115: measuring on the shipped path reversed the prior screen's verdict before anything was built); + 2026-12-17 (T-147: measured before building a curvature-preserving tilt; the measurement showed none is needed)
+- Scope: workflow · Status: provisional · Outcomes: + 2026-12-02 (T-115: measuring on the shipped path reversed the prior screen's verdict before anything was built); + 2026-12-17 (T-147: measured before building a curvature-preserving tilt; the measurement showed none is needed); + 2026-12-18 (T-148: measured MP2 targets through the shipped default before proposing any key)
 
 ### L-18 · A search summary is a lead, not a fact; read the source before using it
 - Observation: a web search summary named arXiv 1607.03799 as giving HNCO's r_e^SE with uncertainties. The extracted PDF is about HNCS. An earlier summary also conflated formaldehyde (H2C18O) constants with water's.

@@ -289,7 +289,7 @@ once by a container swap).
 - Adjustment: queue quantum runs so no more than nproc run at once (fewer for B3LYP, whose integrals thread); compare cost by gradient/Hessian counts or by paired runs started together, never by wall time across lanes.
 - Scope: project
 - Status: provisional
-- Outcomes: +2026-12-17 (T-147: four lanes, never over four runs; nothing compared by wall time)
+- Outcomes: +2026-12-17 (T-147: four lanes, never over four runs; nothing compared by wall time); +2026-12-18 (T-148: scheduler capped at four; cost compared by gradient/Hessian counts)
 
 ### L-51 · Copy a measurement worktree's caches back before removing it
 - Observation: T-145's cleanup ran `git worktree remove` on t144/frozen and t145/frozen; it removes gitignored files without asking, so the theory minima those worktrees had computed (HF pyrimidine, thiophene, thiazole, pyridine; every B3LYP validation molecule) were lost, and T-146 had to recompute them.
@@ -297,5 +297,12 @@ once by a container swap).
 - Adjustment: point a measurement worktree's cache directory (output/) at the main tree's (symlink) when creating it, or merge its caches back into main before `git worktree remove`.
 - Scope: project
 - Status: provisional
-- Outcomes: +2026-12-17 (T-146: t146/frozen, before, fixed, fixed2 symlinked output/ caches; no recompute needed after the first); +2026-12-17 (T-147: t147/frozen symlinked, no recompute)
+- Outcomes: +2026-12-17 (T-146: t146/frozen, before, fixed, fixed2 symlinked output/ caches; no recompute needed after the first); +2026-12-17 (T-147: t147/frozen symlinked, no recompute); +2026-12-18 (T-148: t148/frozen symlinked, unlinked before removal)
 
+### L-52 · Make long run queues restartable from their outputs
+- Observation: two container restarts in T-148 (about 00:00 and 01:10 UTC) killed the scheduler and every running quantum job, including HF benzene 50 minutes in. Background processes do not survive a restart.
+- Evidence: 2026-12-18 · t148/lanes.log; sched.py rewritten to skip any spec whose output file exists, then relaunched; benzene rerun on 4 threads.
+- Adjustment: write each job's result to its own file only when it finishes, and have the queue skip jobs whose file exists, so a restart costs only the jobs in flight. Check the log after any long gap before assuming runs are still going.
+- Scope: project
+- Status: provisional
+- Outcomes:
