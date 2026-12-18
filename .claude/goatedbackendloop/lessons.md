@@ -68,7 +68,7 @@ Format: adjustment, then one line of evidence · status · outcomes.
 
 ## Running the quantum jobs
 ### L-P03 · Bank the expensive part to disk; make queues restartable from their outputs
-- Cache Hessians and minima durably; write each job's result only when it finishes and skip jobs whose file exists; check the log after any long gap. Ev: 2026-11-10 MP2 benchmark died 4 times; T-148 two restarts cost only jobs in flight. (Merged L-52.) · validated
+- Cache Hessians and minima durably; write each job's result only when it finishes and skip jobs whose file exists; check the log after any long gap. Before launching runs over ~1 h, check the harness banks each quantum call (t155/qeng7.py: per-run cache keyed by exact coordinates, plus the chained SCF density; verify a killed-and-resumed run against a finished output). Ev: 2026-11-10 MP2 benchmark died 4 times; T-148 two restarts cost only jobs in flight. (Merged L-52.) -2026-12-18 T-159: not applied at launch; a restart killed four B3LYP ring runs 2 h 45 min in with nothing banked. · validated
 ### L-P50 · Run at most nproc quantum runs at once; never read cost from contended runs
 - Queue to <= nproc (fewer for B3LYP); compare cost by gradient/Hessian counts or paired runs. Ev: 2026-12-17 T-144/T-145 (734 vs 1110 s for the same work). · validated · +T-147, +T-148
 ### L-P51 · Copy a measurement worktree's caches back before removing it

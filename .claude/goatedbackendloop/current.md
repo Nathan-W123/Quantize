@@ -16,7 +16,7 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 ## Graph
 - N1 · build · B3LYP minima x3 (t159/minimum.py, 3 processes) and merge into the cache · after: none · done 20:32 (pyrimidine 541 s, thiophene 311 s, thiazole 314 s; merged by t159/merge.py, backup t159/cache_backup.json)
 - N2 · build · commit this rule · after: none · done (05cfd18, 20:24:53)
-- N3 · measure · qeng6.py x 9 at wt158 (4 lanes of t155/lane6.sh, jobs t159/jobs.txt: meas and spread first, total last) · after: N1, N2 · running since 20:33 · outputs t155/out6/b3lyp_<ring>_e6_<mode>.json
+- N3 · measure · 9 runs at wt158, jobs t159/jobs.txt (meas and spread first, total last) · after: N1, N2 · running: started 20:33 with qeng6.py, killed by a container restart ~23:15 (no output); relaunched 23:21 with t155/qeng7.py + lane7.sh (exact per-run quantum cache, t159/qcache) · outputs t155/out6/b3lyp_<ring>_e6_<mode>.json · after another restart run t159/resume.sh
 - N4 · verify · t159/sum.py against R1/R2; the 9 earlier B3LYP baselines untouched · after: N3 · pending
 - N5 · records, wrap-up, Q-250 · after: N4 · pending
 
@@ -27,6 +27,7 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 - Rule commit: 05cfd18, 20:24:53 UTC (before any ring run).
 
 ## Observations
+- A container restart at ~23:15 killed all four ring runs 2 h 45 min in; qeng6.py saves only at the end, so nothing survived. qeng7.py adds a per-run disk cache of gradients and Hessians keyed by exact coordinates (plus the chained SCF density), so a rerun replays finished calls. Checked against out6 before relaunch: HF formaldehyde and water fresh and fully replayed, and HF ketene killed at 35 s and resumed (15 Hessians replayed), all identical to out6 in every field.
 
 ## Pending question
 
