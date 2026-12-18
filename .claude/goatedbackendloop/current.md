@@ -29,5 +29,6 @@ Request: (Q-243 auto-pick, D-294) consolidate the loop's records: learnings, les
 - The two lesson files had used overlapping ids since 2026-11-20 (L-07 .. L-23 in both); a graph edge to L-23 was ambiguous. Renumbered project lessons to L-Pnn.
 
 ## Pending question
+- Q-244 (asked 11:18 UTC, deadline 11:34 UTC, wake-up trig_015xcpCoUpMszd48kekhdstr): what's next after T-154? 1 (Recommended) B1/N86 make the tighter weighting safe (measure-first: each molecule's independent correction-error part from its own contrasts); 2 B3LYP check of correlated weighting; 3 B2(c) stacked per-call overhead (N89); 4 done for now.
 
 ## Handoff
