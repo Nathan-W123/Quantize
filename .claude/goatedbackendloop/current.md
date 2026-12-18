@@ -1,22 +1,28 @@
 # Current task
-Task: T-154
-Status: done
-Request: (Q-243 auto-pick, D-294) consolidate the loop's records: learnings, lessons, graph, backlog, current.md
+Task: T-155
+Status: building (measuring)
+Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe; measure first
 
 ## Brief
-- Bring every record under the skill's limits without losing anything git cannot restore: learnings ~120 lines, lessons ~80, graph ~150, backlog ten open rows, current.md the active task plus the standing context below. The pre-consolidation texts (current.md held every task section from T-76 to T-153, 230 KB) are in the commit before T-154.
-- Success: (1) each file under its limit; (2) every id graph.md names exists in its record; (3) no lesson's adjustment lost (merged lessons name their sources under Retired); (4) old backlog ids still resolve (in brackets); (5) committed and pushed.
+- Arm 1 weights corrected rows with Sigma = diag(sigma_eff^2) + rho s s off-diagonal (same component), so only ~(1-rho) s^2 stays independent and isotopologue contrasts are trusted ~7x more than today (D-292 keeps the 0.1% relative floor as independent noise). It measured 13-molecule bond RMS 2.07 mA against 2.92 today, but pyrimidine fails (11.70 mA, max|z| 6.6).
+- Success: a version of arm 1 that (1) fixes pyrimidine without a reference, (2) keeps the gain on the other 12, (3) keeps widths honest (pooled z rms <= ~1, no |z| > 3), (4) costs no extra quantum work (else flagged), (5) nothing tuned on the held-out set.
 
 ## Graph
-- N1 · build · rewrite learnings.md, lessons.md (L-nn -> L-Pnn), graph.md, backlog.md, current.md; D-294, D-295 · after: none · done
-- N2 · verify · script: line counts; every D-/L-/T-/C: id in graph.md resolves · after: N1 · done
+- N1 · explore · offline: can each molecule's own residuals estimate the independent part (REML)? · after: none · done
+- N2 · explore · instrumented arm-1 pyrimidine: default stop vs no plateau stop (t155/queue1.sh) · after: N1 · running
+- N3 · build · whichever fix N2 supports, in the engine (opt-in first) · after: N2 · pending
+- N4 · verify (independent, mutation pass) · N5 · measure on 13 · N6 · records · pending
 
 ## Progress
-- learnings.md 205 -> ~110 lines: outcome lists compressed to dates and task ids; L-23 merged into L-04 (production path); validated L-04, L-06, L-10, L-14, L-17; the AskUserQuestion preference marked superseded by the skill's in-message questions.
-- lessons.md 325 -> ~80 lines, grouped by theme; ids renumbered L-Pnn (the old L-07 .. L-54 collided with learnings' L-01 .. L-23); 15 lessons merged into 8 (listed under Retired); project L-18 folded into the workflow L-13.
-- graph.md 472 -> ~110 lines: T-01 .. T-143 folded into the components' history; undefined components (decision, distortion, optimizer, symmetry, tests) folded into defined ones; edges kept: dependencies, governing decisions in force, lessons' scope, tasks from T-144.
-- backlog.md 72 -> ~25 lines: ten open rows B1 .. B10 with old ids in brackets; closed rows one line each.
-- decisions.md: D-294 (this task), D-295 (standing project preferences, as stated).
+- N1 (t155/vc.py, vc13.jsonl; no quantum work): at the shipped answers every molecule's REML estimate of the independent part hits its lower bound; projected contrast chi^2 at today's 0.1% is 0.001-1.4 over 5-62 dof. But the reference shows the corrections' real isotopologue-to-isotopologue errors are large where the data cannot see them: formaldehyde A 120 MHz, ketene A 96, thioformaldehyde A 309 (vs rings 0.1-0.6). Those errors are geometry-shaped (H/D shifts in A mimic a structure change), so they vanish into the fitted geometry and no residual-based estimate can find them. The planned per-molecule estimate is refuted: it would pick arm-1 tightness everywhere, including the three molecules arm 1 made worse.
+- N1 finding on pyrimidine: arm 1's answer (t151 n85) has a weighted data chi^2 of ~1.0e5 under its own model (contrast RMS 35 MHz, parent A-B 95 vs 210 observed), not a plausible minimum. Every start stopped on the plateau rule ("rank-16 spectral floor", freq RMS 40-45 MHz flat within conv_freq 1 MHz, steps < 1e-3 A), which watches the unweighted MHz RMS, not the weighted objective. Hypothesis: arm 1's pyrimidine failure is an early stop, not bistability (T-152's reading). N2 tests it.
+
+## Observations
+- The planned estimator was refuted offline in minutes (L-20, L-17): what the data cannot see, the data cannot estimate.
+
+## Pending question
+
+## Handoff
 
 ## Standing context
 - Previous task: T-153 done (D-293): correlated data weighting is the default; 13 held out at HF/6-31G 3.19 -> 2.92 mA bond RMS, widths 7.19 -> 6.69 mA, pooled z rms 0.51.

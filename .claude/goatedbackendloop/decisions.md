@@ -2223,3 +2223,10 @@
 - Alternatives considered: none (recording only).
 - Source: stated by user (dates in current.md's git history; (2) quoted in D-17 (2026-11-13), (3) cited in D-246, (4) 2026-12-01).
 - Revisit if: the user restates any of them differently.
+
+### D-296 · Q-244 (1): make the tighter weighting safe (backlog B1, was N86), measure first (2026-12-18)
+- Decision: T-155 measures before building: (a) whether each molecule's own isotopologue residuals can estimate the independent part of the constants' error (no reference), (b) why arm 1's pyrimidine fit fails. Engine changes only if a measured fix holds on the 13 held out without widths going dishonest.
+- Why: arm 1 is the largest accuracy lead measured (13-molecule mean 2.07 vs 2.92 mA today) and blocked only by pyrimidine.
+- Alternatives considered: 2 B3LYP check of correlated weighting; 3 the per-call overhead (B2c).
+- Source: auto-picked, no answer in 15 min (Q-244, 11:34 UTC).
+- Revisit if: the user picks another option.
