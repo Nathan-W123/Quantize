@@ -1,474 +1,97 @@
 # goatedbackendloop context graph
-Started 2026-11-20. Earlier tasks are folded in from current.md history and
-the decisions record; tasks before T-01 live in git history only.
+Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
 
 ## Components
-- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/SVD.py (SubspaceOptimizer)
-- C:quantum-prior · calibrated alpha_q = 1/(0.5 lam_bar sigma_x^2) on the rigid-projected Hessian, prior target · quantize.py (_project_quantum_terms, _projected_reference_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q)
-- C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part · quantize.py run(), SpectralEngine.scale_sigma
-- C:bond-offsets · leave-one-out bond-class offsets and prior widths · .github/backend/spectral/bond_offsets.py, prior_widths.py
-- C:correction-tables · rovibrational corrections (YAML and CSV), harmonic alpha and its tracking · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py
-- C:references · benchmark molecules, constants, r_e / r_e^SE references · dev/monofluoro_references.py
-- C:benchmark · accuracy-upgrades benchmark and archived rows · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/, scripts/archive_benchmark_results.py
-- C:cli-config · CLI, config validation and builder · .github/runner/
-- C:readme · results tables and claims · README.md
-- C:validation · held-out validation set (r_e^SE, never pooled): ten molecules · dev/validation_references.py, dev/validation_molecules/
-- C:uncertainty · Laplace posterior, Gauss-Newton check and exact-curvature correction, bootstrap and gate · quantize.py (laplace_approximation, gauss_newton_*, _exact_curvature_correction, distance_to_mode), .github/backend/uncertainty_v2/
-- C:multistart · starts, shared dihedral choice, per-start Hessian refresh, selection · .github/backend/multistart.py, runner/run_generic.py
-- C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals, ic_reach_warnings), .github/backend/internal/
+- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop)
+- C:quantum-prior · calibrated alpha_q on the rigid-projected Hessian, prior target, bond-width match · quantize.py (_project_quantum_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q) · history: T-06, T-82, T-85, T-86, T-98, T-100, T-101, T-104, T-106, T-107
+- C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part; Birge on correlated rows · quantize.py run(), SpectralEngine.scale_sigma · history: T-03
+- C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123
+- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112
+- C:references · benchmark molecules, constants, r_e / r_e^SE references, calibration-only pool members · dev/monofluoro_references.py · history: T-02, T-07, T-09, T-10, T-75, T-77, T-88, T-90, T-92, T-94..T-96
+- C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136
+- C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105
+- C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114
+- C:validation · held-out validation set (r_e^SE, never pooled): thirteen molecules; validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133
+- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89
+- C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141
+- C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
-- T-01 · N13: regenerate the benchmark results tables (best-of and base) · 2026-11-19 · done
-- T-02 · vinyl fluoride: r_e^SE reference and Hayashi & Inagusa constants · 2026-11-19 · done
-- T-03 · chi2 rescale stops when the model-error floor makes it a no-op · 2026-11-19 · done
-- T-04 · bloat audit and cleanup (dead code, five modules, ten scripts archived) · 2026-11-19 · done
-- T-05 · CSV correction tables reach the engine · 2026-11-19 · done
-- T-06 · per-bond prior prototype (diagnostic): rejected, CH2ClF +, HNCO - · 2026-11-20 · done
-- T-07 · calibration molecules for uncovered bond classes: CH3Cl, HCN, H2O2 as calibration-only, default pool, offsets rows rerun · 2026-11-20 · done
-- T-08 · why CH2ClF is worse at B3LYP: C-Cl and C-F offset misses along a direction two isotopologues cannot see · 2026-11-20 · done
-- T-09 · CH2ClF's other isotopologues: only 13C published (paywalled), no D; a synthetic 13C barely helps under independent weights · 2026-11-20 · done
-- T-10 · second C-Cl calibration reference: CH2Cl2 / CHF2Cl measured on all nine, neither improves both levels, none added · 2026-11-20 · done
-- T-11 · robust fallback width for uncalibrated classes: dropped; HF HNCO row sits near the chi2-rescale switch · 2026-11-20 · done
-- T-12 · chi2-rescale fragility count: 1 of 36 base / offsets rows (HF HNCO offsets); tightening side inert at the floor · 2026-11-20 · done
-- T-13 · chi2-threshold count on the other configurations: of 234 rows run, only HF HNCO's offsets-family fit (6 rows) flips, at 3.0; best-of 5.34 -> 5.93 · 2026-11-20 · done
-- T-14 · fluoroacetylene's tracked fits: Watson-term absolute I_a cut vs the module's linearity test; fixed, 3 RHF rows 19.16 -> 13.64 / 4.96 -> 4.36 / 19.17 -> 13.64 · 2026-11-20 · done
-
-- (T-15 to T-70 are not folded in; see decisions D-51 to D-144 and git history)
-- T-71 · exact curvature where Gauss-Newton is flagged, in step and report · 2026-11-23 · done
-- T-72 · Hessian refresh in quantize run; dihedrals auto default; multistart dihedrals; option removed; review fixes · 2026-11-23 · done
-- T-73 · ratio test on the corrected model (scratch): inert · 2026-11-23 · done
-- T-74 · profile the curvature check (scratch): 0.3-4% of a fit · 2026-11-23 · done
-- T-75 · find more validation molecules · 2026-11-26 · running
-- T-76 · Cartesian internal prior angle units (focus item 1) · 2026-11-26 · done
-- T-77 · molecules the data cannot pin down: sparse sets + width coverage (focus item 3) · 2026-11-26 · done
-- T-78 · offsets prior broke ring symmetry; fixed, spread recorded per row · 2026-11-26 · done
-- T-79 · mixed-estimation baseline kept symmetry-averaged predicates only; now symmetric · 2026-11-26 · done
-- T-81 · page items 3, 5, 7 made defaults; two exposed defects fixed · 2026-11-26 · done
-- T-85 · page items 13 + 14 built (D-170, D-171), N38 built, N39 + N43 measured and proposed (page 15, 16) · 2026-11-27 · done
-- T-86 · report says what the prior's weight was matched on (N46) · 2026-11-27 · done
-- T-87 · N44 measured (rank starts by model energy) and N39 re-measured at HEAD · 2026-11-27 · done
-- T-88 · acetaldehyde example constants traced (N45): match no source; corrected set fits at 1.1 MHz · 2026-11-27 · done
-- T-89 · page items 15, 16, 17 built (D-177..D-179); verify found 1 regression + 1 gap, fixed · 2026-11-28 · done
-- T-90 · acetaldehyde torsion parameters from the 1996 Table I (LAM example, test, suite, baseline) · 2026-11-28 · done
-- T-91 · N37: Hessian-built corrections built once at the fit level's own minimum and held (D-182) · 2026-11-28 · done (verify: 1 defect + 5 small, fixed)
-- T-92 · N48: the worked water example's H2-18O constants from JPL 20003; sigma_x comment; N49 evidence · 2026-11-28 · done
-- T-93 · N49 measured: quantize run cartesian vs normal_mode cubic scheme on six cases; page item 18 · 2026-11-28 · done (proposal open)
-- T-94 · N51: correction sigmas scored against equilibrium references (z), both cubic schemes, 8 molecules · 2026-11-28 · done (no change)
-- T-95 · N50: H2-18O copies traced to NIST SRD 117 and cited; JPL 20003 named as the alternative; theory isotope shift computed · 2026-11-28 · done
-- T-96 · N3 re-searched: no open r_e^SE references for the five r_s benchmark rows · 2026-11-28 · done (nothing found)
-- T-97 · N47 measured: theory minima of linear molecules sit far inside the linearity threshold; no smoothing built · 2026-11-28 · done
-- T-98 · N46 remainder measured: projecting at the Hessian's geometry changes nothing measurable and slows the fit; left as is · 2026-11-28 · done
-- T-99 · page item 18 built: quantize run defaults to the normal_mode cubic scheme (D-191) · 2026-11-28 · done
-- T-100 · quantize run against the published benchmark rows, nine HF molecules: the gap is the prior target (page item 19) · 2026-11-28 · done (proposal open)
-- T-114 · validation set grown 6 -> 10 (thiazole, formic acid, aziridine, acrolein); offsets tested out of sample (page item 20) · 2026-12-02 · done
+- T-01 .. T-143 · folded into the components above (2026-12-18) · done
 - T-144 · page item 20 built: bond-class offsets (surface tilt) in quantize run, default at HF/6-31G and B3LYP/6-31G(d) · 2026-12-17 · done
-- T-145 · page item 21 built: six C-S calibration references in the offsets pool (C-S class at both levels) · 2026-12-17 · done
+- T-145 · page item 21 built: six C-S calibration references in the offsets pool · 2026-12-17 · done
 - T-146 · page item 25 built: start 1's point group on every start once the probe shows start 1 leads to a minimum in it · 2026-12-17 · done
-- T-147 · N75 measured: the bond-offset tilt's curvature is the real surface's stationary curvature at the corrected geometry; removing it moves reported widths <= 2.7%; no change · 2026-12-17 · done
-- T-148 · calibration-free tilt targets (MP2/cc-pVTZ minimum) measured: HF 3.20 -> 2.21 mA, B3LYP 1.29 -> 0.95 against the class offsets; proposed as page item 26 · 2026-12-18 · done
-- T-149 · page item 26 B built: opt-in bond_targets: mp2 (tilt targets from the molecule's own MP2(fc)/cc-pVTZ minimum), falls back to the class offsets on failure · 2026-12-18 · done
-- T-150 · thiophene/thiazole split (oracle arms): MP2 targets, not corrections, set their error; data under-weighted by the independent correction sigma; proposal N84 · 2026-12-18 · done
-- T-151 · shared correction error in the fit's weights measured (13 held out, HF): engine model 3.20 -> 2.93 mA; tighter model 3.03 -> 1.27 on twelve; axis-swap defect found (N85) · 2026-12-18 · done
-- T-152 · held vibrational corrections follow their principal axes (N85 fixed): symmetric-top guard, reassignment in the refresh loop; pyrimidine's swapped corrections corrected; arm 1 found bistable (N86) · 2026-12-18 · done
-- T-153 · correlated data weighting made the default (T-151 arm 2 in the engine; = harness to 1e-8 A); verify follow-ups (whitened chi2 rescale, input mark, report Jacobian); T-152 defect fixed (nudged starts assigned at the first start) · 2026-12-18 · done
+- T-147 · N75 measured: the tilt's curvature is the real surface's; widths move <= 2.7%; no change · 2026-12-17 · done
+- T-148 · calibration-free tilt targets (MP2/cc-pVTZ minimum) measured: HF 3.20 -> 2.21 mA, B3LYP 1.29 -> 0.95; page item 26 · 2026-12-18 · done
+- T-149 · page item 26 B built: opt-in bond_targets: mp2, falls back to the class offsets · 2026-12-18 · done
+- T-150 · thiophene/thiazole split by oracle arms: MP2 targets set their error; data under-weighted by the independent correction sigma · 2026-12-18 · done
+- T-151 · shared correction error in the fit's weights measured (13 held out, HF): engine model 3.20 -> 2.93 mA; axis-swap defect found (N85) · 2026-12-18 · done
+- T-152 · held corrections follow their principal axes (N85 fixed); arm 1 found bistable (N86) · 2026-12-18 · done
+- T-153 · correlated data weighting made the default (13 held out 3.19 -> 2.92 mA); nudged starts assigned at the first start · 2026-12-18 · done
+- T-154 · records consolidated (learnings, lessons, graph, backlog, current.md) · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
 - C:bond-offsets --depends-on--> C:references · 2026-11-20
-- C:benchmark --depends-on--> C:bond-offsets · 2026-11-20
-- C:benchmark --depends-on--> C:correction-tables · 2026-11-20
+- C:benchmark --depends-on--> C:bond-offsets, C:correction-tables · 2026-11-20
 - C:cli-config --depends-on--> C:correction-tables · 2026-11-20
-- T-01 --touched--> C:benchmark · 2026-11-19
-- T-01 --touched--> C:readme · 2026-11-19
-- T-01 --decided--> D-29 · 2026-11-17
-- D-29 --governs--> C:benchmark · 2026-11-17
-- T-02 --touched--> C:references · 2026-11-19
-- T-02 --decided--> D-32 · 2026-11-19
-- D-32 --supersedes--> D-31 · 2026-11-19
-- D-32 --governs--> C:references · 2026-11-19
-- T-02 --taught--> L-16 · 2026-11-19
-- T-03 --touched--> C:chi2-rescale · 2026-11-19
-- T-03 --taught--> L-15 · 2026-11-19
-- T-04 --touched--> C:joint-optimizer · 2026-11-19
-- T-04 --taught--> L-07 · 2026-11-19
-- T-05 --fixed--> C:correction-tables · 2026-11-19
-- T-05 --touched--> C:cli-config · 2026-11-19
-- T-06 --touched--> C:quantum-prior · 2026-11-20
-- T-06 --touched--> C:bond-offsets · 2026-11-20
-- T-06 --taught--> L-06 · 2026-11-20
-- T-06 --taught--> L-P04 · 2026-11-20
-- T-06 --decided--> D-33 · 2026-11-20
-- D-33 --governs--> C:quantum-prior · 2026-11-20
-- D-33 --governs--> C:bond-offsets · 2026-11-20
-- T-06 --taught--> L-17 · 2026-11-20
-- T-07 --decided--> D-34 · 2026-11-20
-- T-07 --touched--> C:bond-offsets · 2026-11-20
-- T-07 --touched--> C:references · 2026-11-20
-- T-07 --decided--> D-35 · 2026-11-20
-- D-35 --governs--> C:bond-offsets · 2026-11-20
-- D-35 --governs--> C:references · 2026-11-20
-- T-07 --decided--> D-36 · 2026-11-20
-- D-36 --governs--> C:benchmark · 2026-11-20
-- T-07 --touched--> C:benchmark · 2026-11-20
-- T-07 --decided--> D-37 · 2026-11-20
-- D-37 --governs--> C:benchmark · 2026-11-20
-- T-07 --decided--> D-38 · 2026-11-20
-- D-38 --governs--> C:benchmark · 2026-11-20
-- D-38 --governs--> C:bond-offsets · 2026-11-20
-- T-07 --touched--> C:readme · 2026-11-20
-- T-07 --taught--> L-17 · 2026-11-20
-- T-07 --taught--> L-18 · 2026-11-20
-- T-08 --decided--> D-39 · 2026-11-20
-- T-08 --touched--> C:bond-offsets · 2026-11-20
-- T-08 --touched--> C:readme · 2026-11-20
-- T-08 --taught--> L-18 · 2026-11-20
-- T-09 --decided--> D-40 · 2026-11-20
-- T-09 --touched--> C:references · 2026-11-20
-- T-09 --taught--> L-19 · 2026-11-20
-- T-10 --decided--> D-41 · 2026-11-20
-- T-10 --decided--> D-42 · 2026-11-20
-- T-10 --decided--> D-43 · 2026-11-20
-- D-43 --governs--> C:bond-offsets · 2026-11-20
-- T-10 --touched--> C:references · 2026-11-20
-- T-10 --taught--> L-P04 · 2026-11-20
-- T-11 --decided--> D-44 · 2026-11-20
-- T-11 --decided--> D-45 · 2026-11-20
-- D-45 --governs--> C:bond-offsets · 2026-11-20
-- T-11 --touched--> C:benchmark · 2026-11-20
-- T-11 --taught--> L-10 · 2026-11-20
-- T-12 --decided--> D-46 · 2026-11-20
-- T-12 --touched--> C:benchmark · 2026-11-20
-- T-12 --taught--> L-10 · 2026-11-20
-- T-13 --decided--> D-47 · 2026-11-20
-- T-13 --decided--> D-48 · 2026-11-20
-- T-13 --touched--> C:benchmark · 2026-11-20
-- T-13 --taught--> L-20 · 2026-11-20
-- T-13 --taught--> L-10 · 2026-11-20
-- T-14 --decided--> D-49 · 2026-11-20
-- T-14 --decided--> D-50 · 2026-11-20
-- D-50 --governs--> C:correction-tables · 2026-11-20
-- T-14 --touched--> C:correction-tables · 2026-11-20
-- T-14 --touched--> C:benchmark · 2026-11-20
-- T-14 --touched--> C:readme · 2026-11-20
-- T-14 --taught--> L-P04 · 2026-11-20
-- T-14 --taught--> L-06 · 2026-11-20
-- T-14 --taught--> L-10 · 2026-11-20
-- T-71 --touched--> C:uncertainty · 2026-11-23
-- T-71 --touched--> C:joint-optimizer · 2026-11-23
-- T-71 --decided--> D-145 · 2026-11-23
-- D-145 --governs--> C:uncertainty · 2026-11-23
-- T-71 --taught--> L-25 · 2026-11-23
-- T-72 --decided--> D-146 · 2026-11-23
-- T-72 --decided--> D-147 · 2026-11-23
-- T-72 --decided--> D-148 · 2026-11-23
-- T-72 --decided--> D-149 · 2026-11-23
-- D-146 --governs--> C:multistart · 2026-11-23
-- D-147 --governs--> C:internal-coords · 2026-11-23
-- D-148 --governs--> C:multistart · 2026-11-23
-- T-72 --touched--> C:cli-config · 2026-11-23
-- T-73 --decided--> D-150 · 2026-11-23
-- T-74 --decided--> D-151 · 2026-11-23
-- T-74 --taught--> L-27 · 2026-11-23
-- T-75 --decided--> D-152 · 2026-11-26
-- T-75 --touched--> C:references · 2026-11-26
-- T-76 --decided--> D-159 · 2026-11-26
-- T-76 --touched--> C:internal-coords · 2026-11-26
-- T-77 --touched--> C:uncertainty · 2026-11-26
-- T-77 --touched--> C:references · 2026-11-26
-- T-77 --found--> T-78 · 2026-11-26
-- T-78 --decided--> D-160 · 2026-11-26
-- T-78 --touched--> C:bond-offsets · 2026-11-26
-- T-78 --touched--> C:benchmark · 2026-11-26
-- T-78 --taught--> L-29 · 2026-11-26
-- T-75 --taught--> L-30 · 2026-11-26
-- D-160 --governs--> C:bond-offsets · 2026-11-26
-- T-79 --decided--> D-161 · 2026-11-26
-- T-79 --decided--> D-162 · 2026-11-26
-- T-79 --touched--> C:benchmark · 2026-11-26
-- T-79 --touched--> C:readme · 2026-11-26
-- T-81 --decided--> D-163 · 2026-11-26
-- T-81 --decided--> D-164 · 2026-11-26
-- T-81 --decided--> D-165 · 2026-11-26
-- T-81 --touched--> C:internal-coords · 2026-11-26
-- T-81 --touched--> C:uncertainty · 2026-11-26
-- T-81 --touched--> C:cli-config · 2026-11-26
-- D-163 --governs--> C:internal-coords · 2026-11-26
-- D-165 --governs--> C:uncertainty · 2026-11-26
-- T-82 --decided--> D-166 · 2026-11-26
-- T-82 --decided--> D-167 · 2026-11-26
-- T-82 --touched--> C:quantum-prior · 2026-11-26 (measured only: prior bond widths 0.77 sigma_x HF, 0.65 B3LYP)
-- T-82 --touched--> C:bond-offsets · 2026-11-26 (measured only: class splits, no rule wins at both levels)
-- T-82 --produced--> L-32 · 2026-11-26
-- T-82 --produced--> L-15 (learnings) · 2026-11-26
-- T-82 --proposed--> page item 13 (N42), page item 14 (N41) · 2026-11-26 (user's call)
-- T-82 --measured--> page item 13 (N42) · 2026-11-26 (B3LYP held-out six complete: option A better on 12 of 12)
-- T-75 --touched--> C:readme · 2026-11-26 (N11 done: validation table, both levels, six molecules)
-- T-83 --decided--> D-168 · 2026-11-26
-- T-83 --touched--> C:uncertainty · 2026-11-26 (posterior labels 'fixed by symmetry', 'undefined at this geometry')
-- T-83 --touched--> C:internal-coords · 2026-11-26 (structural prior rows at the current geometry)
-- T-83 --closed-part--> N40 · 2026-11-26
-- T-83 --found--> N43 · 2026-11-26
-- T-84 --decided--> D-169 · 2026-11-26
-- T-84 --touched--> C:uncertainty · 2026-11-26 (posterior bend rows; identifiability export guard)
-- T-84 --touched--> C:cli-config · 2026-11-26 (multistart between-start comparison skips bend rows)
-- T-84 --closed-part--> N40 · 2026-11-26
-- T-84 --extended--> N43 · 2026-11-26
-- T-85 --decided--> D-170 · 2026-11-27
-- T-85 --decided--> D-171 · 2026-11-27
-- T-85 --decided--> D-172 · 2026-11-27
-- T-85 --touched--> C:quantum-prior · 2026-11-27 (alpha_q matched to bond widths; bonds at the Hessian's geometry)
-- T-85 --touched--> C:bond-offsets · 2026-11-27 (borrowed-offset diagnostic, no number changes)
-- T-85 --touched--> C:cli-config · 2026-11-27 (match_prior_bond_widths, exact_curvature_where_flagged keys; --no-exact-curvature)
-- T-85 --touched--> C:readme · 2026-11-27 (D-170/D-171 notes; stale refresh paragraph)
-- T-85 --proposed--> page item 15 (N39), page item 16 (N43) · 2026-11-27 (user's call)
-- T-86 --decided--> D-173 · 2026-11-27
-- T-86 --touched--> C:quantum-prior · 2026-11-27 (match record)
-- T-86 --touched--> C:cli-config · 2026-11-27 (report line)
-- T-87 --decided--> D-174 · 2026-11-27
-- T-87 --touched--> C:multistart · 2026-11-27 (measured only: ranking keys, near ties)
-- T-87 --proposed--> page item 17 (N44); page item 15 re-measured · 2026-11-27 (user's call)
-- T-87 --produced--> L-34 · 2026-11-27
-- T-88 --decided--> D-175 · 2026-11-27
-- T-88 --touched--> C:references · 2026-11-27 (example data checked against JPL 44003; fix proposed)
-- T-89 --decided--> D-177, D-178, D-179 · 2026-11-28
-- T-89 --touched--> C:multistart · 2026-11-28 (ranking key; seeding refresh)
-- T-89 --touched--> C:cli-config · 2026-11-28 (uncertainty seeding refresh)
-- T-89 --touched--> C:uncertainty · 2026-11-28 (rigid count, linear bends)
-- T-89 --produced--> L-35 · 2026-11-28
-- T-90 --decided--> D-180 · 2026-11-28
-- T-90 --touched--> C:references · 2026-11-28 (LAM example data and baseline)
-
-- T-91 --decided--> D-181, D-182 · 2026-11-28
-- T-91 --touched--> C:correction-tables · 2026-11-28 (held table at the level's minimum; saddle fallback; far note)
-- T-91 --touched--> C:multistart · 2026-11-28 (one table shared across starts)
-- T-91 --touched--> C:cli-config · 2026-11-28 (corrections_at_theory_minimum key; uncertainty builder shares the table)
-- T-91 --touched--> C:readme · 2026-11-28 (B0 -> Be corrections paragraph)
-- T-91 --produced--> L-36 · 2026-11-28
-- T-92 --decided--> D-183 · 2026-11-28
-- T-92 --touched--> C:references · 2026-11-28 (example constants vs JPL 18003/20001/20003)
-- T-92 --touched--> C:readme · 2026-11-28 (the worked example the README points at)
-- T-93 --decided--> D-184 · 2026-11-28
-- T-93 --touched--> C:correction-tables · 2026-11-28 (measured only: cubic scheme, correction sigmas)
-- T-93 --touched--> C:cli-config · 2026-11-28 (measured only: runner default)
-- T-93 --proposed--> page item 18 (N49) · 2026-11-28 (user's call)
-- T-94 --decided--> D-185 · 2026-11-28
-- T-94 --touched--> C:correction-tables · 2026-11-28 (measured only: sigma honesty per scheme)
-- T-94 --touched--> C:references · 2026-11-28 (B_e(ref) - B0 as the true correction)
-- T-95 --decided--> D-186 · 2026-11-28
-- T-95 --touched--> C:references · 2026-11-28 (H2-18O provenance: NIST vs JPL)
-- T-95 --touched--> C:cli-config · 2026-11-28 (configs/Water.yaml comment)
-- T-96 --decided--> D-187 · 2026-11-28
-- T-96 --touched--> C:references · 2026-11-28 (search only)
-- T-97 --decided--> D-188 · 2026-11-28
-- T-97 --touched--> C:correction-tables · 2026-11-28 (measured only: where the held table sits for linear molecules)
-- T-98 --decided--> D-189 · 2026-11-28
-- T-98 --touched--> C:quantum-prior · 2026-11-28 (measured only: projector geometry)
-- T-99 --decided--> D-191 · 2026-11-28
-- T-99 --touched--> C:cli-config · 2026-11-28 (runner default)
-- T-99 --touched--> C:correction-tables · 2026-11-28 (scheme default; fixture pin)
-- T-99 --touched--> C:readme · 2026-11-28 (cubic scheme note)
-- T-100 --decided--> D-192 · 2026-11-28
-- T-100 --touched--> C:benchmark · 2026-11-28 (measured only: harness vs shipped path)
-- T-100 --touched--> C:quantum-prior · 2026-11-28 (measured only: harmonic target vs real surface)
-- T-100 --proposed--> page item 19 (N53) · 2026-11-28 (user's call)
-- T-101 --decided--> D-194 · 2026-11-28
-- T-101 --touched--> C:benchmark · 2026-11-28 (measured only, B3LYP)
-- T-101 --touched--> C:quantum-prior · 2026-11-28 (measured only, B3LYP)
-- T-101 --informs--> page item 19 (N53) · 2026-11-28 (lean added; user's call)
-- T-102 --decided--> D-195 · 2026-11-28
-- T-102 --touched--> C:correction-tables · 2026-11-28 (cubic reference = lightest isotopologue; no cubic without masses)
-- T-102 --closed--> N52 · 2026-11-28
-- T-102 --proposed--> N54 · 2026-11-28
-- T-102 --strengthened--> L-10 · 2026-11-28
-- T-103 --decided--> D-196 · 2026-11-28
-- T-103 --touched--> C:readme · 2026-11-28 (what the published rows measure)
-- T-103 --informs--> page item 19 (N53) · 2026-11-28
-- T-104 --decided--> D-197 · 2026-11-28
-- T-104 --touched--> C:quantum-prior · 2026-11-28 (measured only: real surface vs bowl on HNCO)
-- T-104 --informs--> page item 19 (N53) · 2026-11-28 (strengthens A)
-- T-104 --proposed--> N55 · 2026-11-28
-- N55 --about--> C:cli-config
-- T-105 --decided--> D-198 · 2026-11-28
-- T-105 --touched--> C:cli-config · 2026-11-28 (run summary wording; prior line)
-- T-105 --closed--> N55 · 2026-11-28
-- T-105 --proposed--> N56 · 2026-11-28 (user's call)
-- T-106 --decided--> D-199 · 2026-11-29
-- T-106 --touched--> C:quantum-prior · 2026-11-29 (measured only: CH2ClF data vs prior)
-- T-106 --explained--> N16 · 2026-11-29
-- T-106 --proposed--> N57 · 2026-11-29 (offsets in quantize run; user's call)
-- N57 --about--> C:bond-offsets
-- T-107 --decided--> D-201 · 2026-11-29
-- T-107 --touched--> C:bond-offsets · 2026-11-29 (prototype only, scratch)
-- T-107 --touched--> C:quantum-prior · 2026-11-29 (tilted surface, scratch)
-- T-107 --proposed--> page item 20 (N57) · 2026-11-29 (user's call)
-- T-108 --decided--> D-203 · 2026-11-29
-- T-108 --informs--> page item 20 (N57) · 2026-11-29 (lean B)
-- T-109 --decided--> D-205 · 2026-11-29
-- T-109 --touched--> C:correction-tables · 2026-11-29 (measured only: x3 width)
-- T-109 --informs--> page item 19 (N53) · 2026-11-29
-- T-110 --decided--> D-207 · 2026-11-29
-- T-110 --touched--> C:correction-tables · 2026-11-29 (measured only: distortion constants)
-- T-110 --proposed--> N58 · 2026-11-29
-- T-111 --decided--> D-208 · 2026-11-29
-- T-111 --touched--> C:correction-tables · 2026-11-29 (centrifugal_distortion: Watson tau')
-- T-111 --closed--> N58 · 2026-11-29
-- T-112 --decided--> D-210 · 2026-11-29
-- T-112 --touched--> C:readme · 2026-11-29 (distortion limits)
-- T-112 --touched--> C:correction-tables · 2026-11-29 (spectral: unknown cd keys named)
-- T-112 --proposed--> N59 · 2026-11-29
-- T-112 --closed--> N60 · 2026-11-29
-- T-114 --touched--> C:validation · 2026-12-02 (four molecules, tests)
-- T-114 --touched--> C:readme · 2026-12-02 (four-molecule note)
-- T-114 --decided--> D-214 · 2026-12-02
-- T-114 --produced--> L-37 · 2026-12-02
-- T-114 --proposed--> N61 · 2026-12-02 (offsets on sulfur rings at B3LYP)
-- T-114 --reopened--> N41 · 2026-12-02 (aziridine's single C-N at HF)
 - C:validation --depends-on--> C:references · 2026-12-02
 - C:bond-offsets --never-pools--> C:validation · 2026-12-02 (D-154/D-155)
-- T-115 --decided--> D-216 · 2026-12-02 (no change)
-- T-115 --touched--> C:bond-offsets · 2026-12-02 (measured only: skip rule)
-- T-115 --closed--> N41 · 2026-12-02
-- T-115 --produced--> L-38 · 2026-12-02
-- T-115 --informs--> page item 20 (N57) · 2026-12-02 (offsets as shipped already help the C-N cases)
-- T-116 --decided--> D-218 · 2026-12-02 (proposal, gated: page item 21)
-- T-116 --touched--> C:bond-offsets · 2026-12-02 (measured only: C-S calibration references)
-- T-116 --measured--> N61 · 2026-12-02
-- T-116 --opened--> N62 · 2026-12-02
-- T-116 --informs--> page item 20 (N57) · 2026-12-02 (the sulfur rings' B3LYP loss has a measured fix)
-- T-116 --revised--> L-37 · 2026-12-02 (quoted uncertainty levels are conventions too)
-- T-117 --found--> N63 · 2026-12-02 (offset_corrected_geometry puckers aromatic rings)
-- N63 --affects--> C:bond-offsets, benchmark offsets rows (pyrimidine, thiophene, thiazole), page item 20 (ring bond targets <= 1.07 mA)
-- T-117 --decided--> D-220 · 2026-12-02 (no change)
-- T-117 --touched--> C:bond-offsets · 2026-12-02 (measured only: angle-pinned tilt, planar x_c)
-- T-117 --produced--> L-39 · 2026-12-02
-- T-117 --informs--> page item 20 (N57) · 2026-12-02 (bond-only tilt kept; ring puckering moves its results <= 0.26 mA)
-- T-118 --decided--> D-222 · 2026-12-02 (proposal, gated: page item 22)
-- T-118 --touched--> C:bond-offsets, benchmark offsets configuration · 2026-12-02 (measured only)
-- T-118 --measured--> N63 · 2026-12-02
-- T-118 --opened--> N64 · 2026-12-02 (score blind to shape)
-- T-118 --revised--> L-29 · 2026-12-02 (check the whole shape)
-- T-119 --decided--> D-224 · 2026-12-02 (built)
-- T-119 --touched--> C:benchmark rows (scripts/accuracy_upgrades_benchmark.py), C:symmetry (group_order) · 2026-12-02
-- T-119 --closed--> N64 · 2026-12-02
-- T-120 --decided--> D-226 · 2026-12-03 (twelve held out)
-- T-120 --touched--> C:validation set (dev/validation_references.py, dev/validation_molecules/pyridine.py, maleic_anhydride.py), C:tests (shift line 0.075) · 2026-12-03
-- T-120 --opened--> N65 · 2026-12-03 (second-tier candidates)
-- T-120 --informs--> page item 20 (N57) · 2026-12-03 (lean holds at twelve), page item 22 / N63 (a fourth puckered ring), N41 / N62 (bond-order mixing out of sample)
-- T-121 --decided--> D-228 · 2026-12-03 (no change)
-- T-121 --touched--> C:bond-offsets · 2026-12-03 (measured only: bond-order classes)
-- T-121 --measured--> N41 · 2026-12-03 ; --opened--> N66
-- T-121 --informs--> page item 20 (N57) · 2026-12-03 (element-pair classes kept)
-- T-122 --decided--> D-230 · 2026-12-03 (stopped at the source check)
-- T-122 --measured--> N66 · 2026-12-03
-- T-123 --decided--> D-232 · 2026-12-03 (proposed, page item 23)
-- T-123 --measured--> N66 · 2026-12-03 ; --opened--> N67, N68
-- T-123 --touched--> C:bond-offsets · 2026-12-03 (measured only: five C-C calibration references, order rule)
-- T-123 --informs--> page item 20 (N57), page item 21 (combination not measured) · 2026-12-03
-- T-123 --produced--> L-40 · 2026-12-03 ; --revised--> L-38 (outcome)
-- T-124 --decided--> D-233, D-234 · 2026-12-03 (prototype passes)
-- T-124 --measured--> N67 · 2026-12-03
-- T-124 --informs--> page item 23 · 2026-12-03 (v47, v48)
-- T-125 --decided--> D-235, D-236 · 2026-12-03 (21 + 23 together)
-- T-125 --informs--> page item 21 (N61), page item 23 (N66, N67) · 2026-12-03 (v49)
-- T-125 --produced--> L-41 · 2026-12-03
-- T-126 --decided--> D-237, D-238 · 2026-12-03 (item 22 scoped to the benchmark)
-- T-126 --informs--> page item 22 (N63) · 2026-12-03 (v50) ; --opened--> N69
-- T-126 --produced--> L-42 · 2026-12-03
-- T-127 --decided--> D-239, D-240 · 2026-12-03 (not proposed)
-- T-127 --measured--> N68 · 2026-12-03 ; --informs--> page item 23 (v51)
-- T-128 --decided--> D-241, D-242 · 2026-12-03 (item 22 unchanged)
-- T-128 --closed--> N69 · 2026-12-03 ; --informs--> page item 22 (v52)
-- T-129 --decided--> D-243, D-244 · 2026-12-03 (no proposal)
-- T-129 --measured--> N68 · 2026-12-03 ; --opened--> N70 ; --informs--> page item 23 (v53), page item 20 (aromatic C-N at HF)
-- T-130 --decided--> D-245, D-246 · 2026-12-03 (A2 offered, lean A)
-- T-130 --measured--> N70 ; --opened--> N71 ; --produced--> L-43 · 2026-12-03
-- T-130 --informs--> page item 23 (v54, v55) · 2026-12-03
-- T-131 --decided--> D-247, D-248 · 2026-12-03 (nothing to add) ; --measured--> N71
-- T-132 --decided--> D-249, D-250 · 2026-12-04 (A2 fails out of sample; item 23 no lean)
-- T-132 --informs--> page item 20 (out-of-sample support), page item 23 (v56, v58) ; --revised--> L-43 (outcome)
-
-
-- T-133 --decided--> D-251, D-252 · 2026-12-04 (benzene held out)
-- T-133 --touched--> C:validation set (dev/validation_molecules/benzene.py, dev/validation_references.py), C:tests · 2026-12-04
-- T-133 --produced--> L-44 · 2026-12-04
-- T-134 --decided--> D-253, D-254 · 2026-12-04 (base benchmark rows, newest three)
-- T-134 --touched--> C:benchmark (scripts/accuracy_upgrades_benchmark.py, scratch), C:README · 2026-12-04
-- T-134 --applied--> L-43 (held-out observation not used to tune) · 2026-12-04
-- T-113 --decided--> D-255, D-256 · 2026-12-04 (distortion derivative: right, not adopted)
-- T-113 --touched--> C:distortion rows (spectral.py _cd_jacobian, prototype only), C:README · 2026-12-04
-- T-113 --produced--> L-45; closes N59; opens N72 · 2026-12-04
-- T-135 --decided--> D-257, D-258 · 2026-12-04 (distortion ratios: no geometry information)
-- T-135 --touched--> C:distortion rows (diagnostic only), C:README · 2026-12-04
-- T-135 --applied--> L-45 (strengthened); closes N72 · 2026-12-04
-- T-136 --decided--> D-259, D-260 · 2026-12-04 (ME vs hybrid: prior shape, no defect)
-- T-136 --touched--> C:benchmark (scratch), C:optimizer plateau stop (diagnostic only), C:README · 2026-12-04
-- T-136 --produced--> L-46; opens N73; applied L-43 (held out only to confirm) · 2026-12-04
-- T-137 --decided--> D-261, D-262 · 2026-12-04 (plateau stop: 1/18 small)
-- T-137 --touched--> C:optimizer plateau stop (diagnostic only), C:README · 2026-12-04
-- T-137 --produced--> L-47; corrects T-136's line claim; N73 updated · 2026-12-04
-- T-138 --decided--> D-263 · touched C:quantize.py correction table (progress line), C:tests · closes N54 · 2026-12-04
-- T-139 --decided--> D-264, D-265 · 2026-12-04 (polish to own optimum; page item 24)
-- T-139 --touched--> C:optimizer stop (prototype only), C:decision page v59 · produced L-48 · 2026-12-04
-- T-140 --decided--> D-266, D-267 · 2026-12-04 (item 24 via quantize run: lean B)
-- T-140 --touched--> C:multistart selection (diagnostic), C:decision page v61 · opens N74 · applied L-42 (outcome recorded) · 2026-12-04
-- T-141 --decided--> D-268, D-269 · 2026-12-04 (per-start symmetry; page item 25)
-- T-141 --touched--> C:multistart starts + symmetry auto (diagnostic), C:decision page v62 · 2026-12-04
-- T-142 --decided--> D-270 · touched C:internal prior (Cartesian, spectral-only; diagnostic) · closes N40(b) · 2026-12-04
-- T-143 --decided--> D-271, D-272 · touched C:multistart starts + symmetry (prototype only), C:decision page v63 · 2026-12-04
-- T-144 --decided--> D-273, D-274 · 2026-12-17
-- T-144 --touched--> C:bond-offsets, C:multistart, C:joint-optimizer, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (new module .github/backend/spectral/bond_offset_tilt.py, table data/bond_offsets_by_level.json)
-- T-144 --taught--> L-49 · 2026-12-17
-- D-274 --governs--> C:bond-offsets, C:multistart, C:cli-config · 2026-12-17
 - C:multistart --depends-on--> C:bond-offsets · 2026-12-17 (the tilt is set up once per run, after the held corrections)
+- C:multistart --depends-on--> C:correction-tables · 2026-12-18 (held_assignment_coords)
+- D-29, D-36, D-37, D-38 --governs--> C:benchmark · 2026-11-20
+- D-32, D-35 --governs--> C:references · 2026-11-20
+- D-33 --governs--> C:quantum-prior, C:bond-offsets · 2026-11-20
+- D-35, D-38, D-43, D-45, D-160 --governs--> C:bond-offsets · 2026-11-26
+- D-50 --governs--> C:correction-tables · 2026-11-20
+- D-145, D-165 --governs--> C:uncertainty · 2026-11-26
+- D-146, D-148 --governs--> C:multistart · 2026-11-23
+- D-147, D-163 --governs--> C:internal-coords · 2026-11-26
+- T-144 --decided--> D-273, D-274 · 2026-12-17
+- T-144 --touched--> C:bond-offsets, C:multistart, C:joint-optimizer, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (bond_offset_tilt.py, data/bond_offsets_by_level.json)
+- T-144 --taught--> L-P49 · 2026-12-17
+- D-274 --governs--> C:bond-offsets, C:multistart, C:cli-config · 2026-12-17
 - T-145 --decided--> D-275, D-276 · 2026-12-17
-- T-145 --touched--> C:references, C:bond-offsets, C:benchmark, C:readme · 2026-12-17 (dev/monofluoro_references.py CALIBRATION_CS; data/bond_offsets_by_level.json C-S rows; benchmark pool docstrings)
-- T-145 --taught--> L-50 · 2026-12-17
-- T-146 --decided--> D-277, D-278, D-279 · 2026-12-17
-- T-146 --touched--> C:multistart, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (multistart._shared_start_symmetry, run_generic summary, run_from_config, quantize._correction_level_table saddle record)
-- T-146 --taught--> L-51 · 2026-12-17
-- D-279 --governs--> C:multistart · 2026-12-17
-- L-51 --applies-to--> C:benchmark · 2026-12-17
+- T-145 --touched--> C:references, C:bond-offsets, C:benchmark, C:readme · 2026-12-17 (CALIBRATION_CS; C-S rows)
+- T-145 --taught--> L-P50 · 2026-12-17
 - D-276 --governs--> C:bond-offsets, C:references · 2026-12-17
-- L-50 --applies-to--> C:benchmark · 2026-12-17
+- T-146 --decided--> D-277, D-278, D-279 · 2026-12-17
+- T-146 --touched--> C:multistart, C:cli-config, C:uncertainty, C:readme · 2026-12-17 (_shared_start_symmetry, saddle record)
+- T-146 --taught--> L-P51 · 2026-12-17
+- D-279 --governs--> C:multistart · 2026-12-17
+- L-P50, L-P51 --applies-to--> C:benchmark · 2026-12-17
 - T-147 --decided--> D-280, D-281 · 2026-12-17
-- T-147 --touched--> C:bond-offsets, C:uncertainty · 2026-12-17 (measured only: the tilt's Hessian term in the posterior widths)
+- T-147 --touched--> C:bond-offsets, C:uncertainty · 2026-12-17 (measured only)
 - T-147 --taught--> L-20 · 2026-12-17
 - D-281 --governs--> C:bond-offsets, C:uncertainty · 2026-12-17
 - T-148 --decided--> D-282, D-283 · 2026-12-18
-- T-148 --touched--> C:bond-offsets · 2026-12-18 (measured only: MP2 targets in place of the class offsets)
-- D-283 --governs--> C:bond-offsets · 2026-12-18
-- T-148 --taught--> L-52 · 2026-12-18
+- T-148 --touched--> C:bond-offsets · 2026-12-18 (measured only: MP2 targets)
+- T-148 --taught--> L-P03 · 2026-12-18 (restartable queues, merged into L-P03)
+- D-283, D-285 --governs--> C:bond-offsets · 2026-12-18
 - T-149 --decided--> D-284, D-285 · 2026-12-18
-- T-149 --touched--> C:bond-offsets · 2026-12-18 (bond_targets key, reference_minimum, fallback)
-- D-285 --governs--> C:bond-offsets · 2026-12-18
+- T-149 --touched--> C:bond-offsets, C:cli-config · 2026-12-18 (bond_targets key, reference_minimum, fallback)
 - T-149 --taught--> L-21 · 2026-12-18
 - T-150 --decided--> D-286, D-287 · 2026-12-18
-- T-150 --touched--> C:correction-tables · 2026-12-18 (measured only: correction error and its sigma model)
-- T-150 --touched--> C:bond-offsets · 2026-12-18 (measured only: MP2 targets pass-through)
+- T-150 --touched--> C:correction-tables, C:bond-offsets · 2026-12-18 (measured only)
+- T-150 --taught--> L-P53 · 2026-12-18
 - D-287 --governs--> C:correction-tables · 2026-12-18
-- T-150 --taught--> L-53 · 2026-12-18
-- L-53 --applies-to--> C:joint-optimizer · 2026-12-18
+- L-P53 --applies-to--> C:joint-optimizer · 2026-12-18
 - T-151 --decided--> D-288, D-289 · 2026-12-18
-- T-151 --touched--> C:joint-optimizer · 2026-12-18 (measured only: data weighting)
-- T-151 --touched--> C:uncertainty · 2026-12-18 (measured only: systematic covariance consistent with the weights)
+- T-151 --touched--> C:joint-optimizer, C:uncertainty · 2026-12-18 (measured only: data weighting, systematic covariance)
 - T-151 --broke--> C:correction-tables · 2026-12-18 (found, not caused: A/B mapping by moment order, N85)
-- D-289 --governs--> C:joint-optimizer · 2026-12-18
 - T-151 --taught--> L-22 · 2026-12-18
+- D-289 --governs--> C:joint-optimizer · 2026-12-18
 - T-152 --decided--> D-290, D-291 · 2026-12-18
-- T-152 --fixed--> C:correction-tables · 2026-12-18 (harmonic_alpha.assign_table_to_geometry; N85)
-- T-152 --touched--> C:joint-optimizer · 2026-12-18 (quantize held branch, refresh_hessian_at_answer, held_assignment_stale, held_corrections_note)
-- T-152 --touched--> C:readme · 2026-12-18
-- D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18
-- T-152 --taught--> L-54 · 2026-12-18
-- L-54 --applies-to--> C:correction-tables · 2026-12-18
+- T-152 --fixed--> C:correction-tables · 2026-12-18 (assign_table_to_geometry; N85)
+- T-152 --touched--> C:joint-optimizer, C:readme · 2026-12-18 (held branch, refresh loop, held_corrections_note)
+- T-152 --taught--> L-P54 · 2026-12-18
+- D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18 (amended by D-293)
+- L-P54 --applies-to--> C:correction-tables · 2026-12-18
 - T-153 --decided--> D-292, D-293 · 2026-12-18
-- T-153 --touched--> C:joint-optimizer · 2026-12-18 (SpectralEngine.stacked whitening, weighting_covariance, constant_error_parts, scale_sigma)
-- T-153 --touched--> C:uncertainty · 2026-12-18 (_systematic_covariance_whitened, legacy bootstrap target)
-- T-153 --touched--> C:chi2-rescale · 2026-12-18 (Birge on corrected rows under whitening)
-- T-153 --touched--> C:cli-config · 2026-12-18 (model_error.correlated_weighting)
-- T-153 --fixed--> C:multistart · 2026-12-18 (held_assignment_coords: nudged starts assigned at the first start; a T-152 defect)
-- T-153 --touched--> C:readme · 2026-12-18
-- T-153 --taught--> L-23 · 2026-12-18
-- D-293 --governs--> C:joint-optimizer, C:multistart · 2026-12-18
-- D-293 --supersedes--> D-291 (amends: first assignment at the first start) · 2026-12-18
-- D-292 --governs--> C:joint-optimizer · 2026-12-18
+- T-153 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:cli-config, C:readme · 2026-12-18 (stacked whitening, weighting_covariance, _systematic_covariance_whitened, Birge rescale, model_error.correlated_weighting)
+- T-153 --fixed--> C:multistart · 2026-12-18 (held_assignment_coords; a T-152 defect)
+- T-153 --taught--> L-04 · 2026-12-18 (its new lesson was merged into L-04)
+- D-292, D-293 --governs--> C:joint-optimizer · 2026-12-18
+- D-293 --governs--> C:multistart · 2026-12-18
+- D-293 --supersedes--> D-291 · 2026-12-18 (amends: first assignment at the first start)
+- T-154 --decided--> D-294 · 2026-12-18

@@ -2209,3 +2209,17 @@
 - Alternatives considered: keep the nudge-start assignment and rely on the refresh to restore labels (it does, but pass 1 decides where the refresh Hessian lands: aziridine 0.709 -> 0.782 mA).
 - Source: recommended (outcome of D-292's task); every verifier defect confirmed before fixing.
 - Revisit if: B3LYP disagrees; a nudged start's own first assignment ever matters (e.g. user-supplied starts far from the theory minimum).
+
+### D-294 · Q-243 (1): consolidate the loop's records (2026-12-18)
+- Decision: T-154 consolidates the records per the skill's limits: learnings 205 -> ~110 lines, lessons 325 -> ~80 (project ids renumbered L-nn -> L-Pnn, which collided with the workflow reference's L-nn), graph 472 -> ~110 (tasks before T-144 folded into their components), backlog to ten open rows (old ids kept in brackets), current.md 230 KB -> the current task plus standing context. Nothing deleted that git cannot restore; full pre-consolidation texts are in the commit before T-154.
+- Why: every record was past its consolidation threshold; the collided lesson ids made graph edges ambiguous (T-153 --taught--> L-23 could mean either file).
+- Alternatives considered: 2 make arm 1 safe (N86, now B1); 3 B3LYP check of correlated weighting.
+- Source: auto-picked, no answer in 15 min (Q-243, 11:12 UTC).
+- Revisit if: the user wants the old record layout back (git history).
+
+### D-295 · Standing project preferences, as the user stated them (recorded 2026-12-18)
+- Decision: carry these as constraints on every Quantize task: (1) "this cannot become a ME engine, the whole research purpose is to combine QM with vib spectra in a joint function to create an optimized geometry"; (2) "the main solving method is hybrid joint method not svd" (split/SVD is legacy); (3) no tuning on the validation set (held-out results chosen by reading held-out errors are development results, L-P43); (4) chase general accuracy, ranked by the average over the held-out set.
+- Why: stated by the user across the session; until now they lived only in current.md history and in individual decisions (e.g. D-246), so a consolidated record keeps them findable.
+- Alternatives considered: none (recording only).
+- Source: stated by user (dates in current.md's git history; (2) quoted in D-17 (2026-11-13), (3) cited in D-246, (4) 2026-12-01).
+- Revisit if: the user restates any of them differently.
