@@ -552,10 +552,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > sets how much of it isotopologues share. It changes the widths, not the
 > fit: raw $B_0$ fitted as $B_e$ on analytic water gives an O–H width of
 > 1.76 mÅ (angle 0.32°) with the estimate, 0.20 mÅ (0.03°) without, at a
-> bit-identical structure, and so do the nine benchmark molecules and water
-> with a correction table. The one difference measured is a fit with no
+> bit-identical structure, and so do the nine benchmark molecules. The one
+> difference measured is a fit with no
 > quoted sigma whose χ² rescale would tighten it: the estimate is a floor the
-> rescale cannot lower, and the structure differs by 1.5×10⁻⁵ Å. A species
+> rescale cannot lower, and the structure differs by 1.5×10⁻⁵ Å.
+> A species
 > whose `sigma_mhz` already includes the model error
 > (`sigma_includes_systematic`) must say how much (`sigma_systematic_mhz`)
 > or ask for the estimate explicitly (`model_error: {auto: true}`). `model_error: {auto: false}` (`auto_systematic_sigma=False`) asks
@@ -564,6 +565,22 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > B₀ → B_e correction with its own sigma takes the estimate's place on its
 > rows without a warning; a stated `sigma_systematic_mhz` it replaces is
 > still named.
+>
+> **A correction's error is in the fit's weights too** (`model_error.correlated_weighting`,
+> on by default since D-292). On rows a $B_0 \to B_e$ correction with a stated
+> sigma was applied to, the residuals are weighted with the covariance the
+> widths propagate -- the measurement part on the diagonal plus the
+> correction's sigma, shared across isotopologues at the correlation above --
+> instead of each row on its own. A correction error common to every
+> isotopologue then costs once rather than once per isotopologue, and the
+> differences between isotopologues, which carry the geometry, keep the
+> measurement's weight; the reported covariance needs no separate model-error
+> term on those rows. Through `quantize run` at HF/6-31G on the thirteen
+> held-out molecules: bond RMS 3.22 → 2.92 mÅ (10 better, 3 worse:
+> formaldehyde, ketene, SO₂), median bond width 7.2 → 6.7 mÅ, pooled z rms
+> 0.51, at no extra quantum cost (T-151, T-153). The flat estimate stays out of
+> the weights, as above. `correlated_weighting: false` weights each row on its
+> own, as before.
 
 ## How data and theory share authority
 
