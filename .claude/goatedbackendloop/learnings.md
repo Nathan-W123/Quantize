@@ -24,7 +24,7 @@ Sessions: 0 · Last consolidated: 2026-12-18
 ### L-04 · Exercise a change through the path production takes
 - Adjustment: for every fix, run before/after through the user's entry point (config -> runner -> engine) as well as the API, in every mode the reproduction covers. For a new mode, write at least one test that builds its input the way the runner does, make the run's output say whether the mode was active, and check that flag on the first real run before measuring. When scanning where a rule fires, scan every geometry production applies it at (each start, each refresh) with real inputs.
 - Evidence: 2026-11-16 · API 200/200 vs CLI 14/40 usable refits; 2026-12-18 · T-153's weighting passed 15 unit tests and was off in the first real fit (the pipeline folds the sigma into another field; the run's "correlated False" showed it); T-152's crossing scan missed aziridine's nudged starts. (Merged L-23, 2026-12-18.)
-- Status: validated · Outcomes: +2026-11-17, +2026-11-21 (T-22), +2026-12-18 (T-153)
+- Status: validated · Outcomes: +2026-11-17, +2026-11-21 (T-22), +2026-12-18 (T-153), -2026-12-18 (T-158: not applied at first; every "spread" test built the engine directly, and on the optimizer path a placeholder correction made it "total" -- the verifier caught it before any result)
 
 ### L-05 · Before fixing to a reference, change one thing at a time
 - Adjustment: rerun a "not converged" or "wrong" check changing one thing at a time (same object, start, model) before changing code.
@@ -92,7 +92,7 @@ Sessions: 0 · Last consolidated: 2026-12-18
 
 ### L-21 · Ask the verifier to mutation-test the new tests
 - Adjustment: in every verify brief for new code, ask for a mutation pass (one mutation per new branch, wiring call and constant) and close each survivor with a test before calling the task done.
-- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +2026-12-18 (T-152: 6 of 26 survived; one pointed at a real symmetric-top defect), +2026-12-18 (T-153: 9 of 40 survived; 6 recreated survivors killed), +2026-12-18 (T-155: 9 of 27 survived and a real crash found; all closed with tests)
+- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +2026-12-18 (T-152: 6 of 26 survived; one pointed at a real symmetric-top defect), +2026-12-18 (T-153: 9 of 40 survived; 6 recreated survivors killed), +2026-12-18 (T-155: 9 of 27 survived and a real crash found; all closed with tests), +2026-12-18 (T-158: found a defect that made the option a no-op on its shipping path; 12 of 34 survived, all non-equivalent ones closed)
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
 - Adjustment: when a harness claims to reproduce a function's model, compare its matrix with that function's output on one case before the batch, name each arm by what it computes, and retire or guard the harness once the arm lands in the engine (else it applies twice).
@@ -100,7 +100,7 @@ Sessions: 0 · Last consolidated: 2026-12-18
 
 ### L-24 · Write the decision rule down before the held-out results arrive
 - Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md and commit it before the first result lands (the commit time is the timestamp; don't write a clock time from memory), then apply it as written.
-- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. +2026-12-18 T-156: the out-of-sample rule (commit 16:08:58, first output 16:10:43) failed at both levels and the revert followed from it; a guessed "16:20" in the note was caught by the commit time. · Status: provisional
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. +2026-12-18 T-156: the out-of-sample rule (commit 16:08:58, first output 16:10:43) failed at both levels and the revert followed from it; a guessed "16:20" in the note was caught by the commit time. +2026-12-18 T-158: the rule (commit 18:07:44) failed narrowly at both levels (HF max|z| 3.01; B3LYP mean +8% from water alone) despite -29% at HF; the option stayed opt-in as written. · Status: validated (helped in T-155, T-156, T-158)
 
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
@@ -113,3 +113,4 @@ Sessions: 0 · Last consolidated: 2026-12-18
 - 2026-12-18: consolidated 205 -> ~120 lines (T-154): outcome lists compressed to dates and task ids; L-23 merged into L-04; validated L-04, L-06, L-10, L-14, L-17 (helped on two or more dates); L-11's misfiled outcomes moved to L-10; the AskUserQuestion preference marked superseded by the skill's in-message questions; project lessons renumbered L-Pnn so the two files' ids no longer collide.
 - 2026-12-18: L-24 added (T-155); outcomes added to L-19, L-21, L-22.
 - 2026-12-18: L-24 adjustment tightened (commit the rule; the commit time is the timestamp) after T-156.
+- 2026-12-18: L-24 validated (T-155, T-156, T-158); outcomes added to L-04 (-), L-21 (+).

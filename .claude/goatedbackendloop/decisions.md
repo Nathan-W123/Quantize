@@ -2267,3 +2267,10 @@
 - Alternatives considered: 2 the rings at B3LYP (uncached minima, hours each); 3 the stall guard and Hessian schedule on the weighted residual.
 - Source: auto-picked, no answer in 15 min (Q-248, 18:03 UTC).
 - Revisit if: the user picks another option.
+
+### D-302 · "spread" stays opt-in: it failed its rule narrowly at both levels (2026-12-18)
+- Decision: correlated_floor "spread" ships as an option (T-158); the default stays "measurement" (D-299).
+- Why: the rule committed before the runs (18:07:44) required, at each level, a lower mean than "measurement", pooled z rms <= 1, no |z| > 3 and calls <= +10%. HF (17): -29% (2.62 -> 1.88 mA, 14 better), z rms 0.62, calls +0.8%, but ozone max|z| 3.01. B3LYP (9): +8% (0.87 -> 0.94), all from water (0.07 -> 1.03; without it -4%), z rms 0.49. Over all 26 runs it is -23%, but the rule is per level.
+- Alternatives considered: making it the default anyway (overrides a pre-registered rule; the user's call, not taken); a different factor or a small-n correction for two-isotopologue molecules (tuning on these molecules).
+- Source: decision rule written before the results (D-301).
+- Revisit if: molecules outside these 26 (backlog B5) or the rings at B3LYP are measured; the user wants it as default despite the rule.

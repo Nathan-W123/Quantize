@@ -605,7 +605,13 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > with that independent part at least the spread across isotopologues of the
 > corrections applied to each constant type, which tracks the realised
 > non-shared error (log-log correlation 0.90 over 78 molecule × level ×
-> component groups; T-157).
+> component groups; T-157). Against `measurement` (T-158): HF/6-31G, 17
+> molecules, bond RMS 2.62 → 1.88 mÅ (14 better; the rings most, thiophene
+> 9.64 → 5.23), pooled z rms 0.61 → 0.62, but ozone ends at |z| 3.01;
+> B3LYP/6-31G(d), nine molecules, 0.87 → 0.94 mÅ, all of it water (two
+> isotopologues, where the spread of two corrections discards most of what
+> the second one says: 0.07 → 1.03 mÅ). It failed its pre-set rule at both
+> levels, so it stays opt-in (D-302).
 
 ## How data and theory share authority
 
