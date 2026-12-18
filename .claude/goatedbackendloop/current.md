@@ -14,9 +14,9 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 - Cost: B3LYP ring runs take hours each (sized from one timed Hessian, below); 4 at once at most.
 
 ## Graph
-- N1 · build · B3LYP minima x3 (t159/minimum.py, 3 processes) and merge into the cache · after: none · running
-- N2 · build · commit this rule · after: none · done when this file is committed
-- N3 · measure · qeng6.py x 9 at wt158 (lanes: meas and spread first, total last) · after: N1, N2 · pending
+- N1 · build · B3LYP minima x3 (t159/minimum.py, 3 processes) and merge into the cache · after: none · done 20:32 (pyrimidine 541 s, thiophene 311 s, thiazole 314 s; merged by t159/merge.py, backup t159/cache_backup.json)
+- N2 · build · commit this rule · after: none · done (05cfd18, 20:24:53)
+- N3 · measure · qeng6.py x 9 at wt158 (4 lanes of t155/lane6.sh, jobs t159/jobs.txt: meas and spread first, total last) · after: N1, N2 · running since 20:33 · outputs t155/out6/b3lyp_<ring>_e6_<mode>.json
 - N4 · verify · t159/sum.py against R1/R2; the 9 earlier B3LYP baselines untouched · after: N3 · pending
 - N5 · records, wrap-up, Q-250 · after: N4 · pending
 
