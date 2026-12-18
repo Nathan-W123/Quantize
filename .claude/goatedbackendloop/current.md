@@ -23,6 +23,8 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 ## Progress
 - 20:25 UTC: minima started (pyrimidine, thiophene, thiazole); one B3LYP gradient + Hessian of thiazole being timed on the fourth CPU (t159/hesstime.py).
 - Full suite at c3f123d: 2302 passed, 14 skipped.
+- Sizing: thiazole B3LYP/6-31G(d) at the start geometry, one core with 3 others busy: gradient 15 s, Hessian 164 s. With HF thiazole's 43 Hessians, ~2 h a run; pyrimidine ~4 h. Nine runs on 4 lanes: ~8-10 h.
+- Rule commit: 05cfd18, 20:24:53 UTC (before any ring run).
 
 ## Observations
 
