@@ -2253,3 +2253,10 @@
 - Alternatives considered: 2 keep "total" and first look for a guard for non-shared correction error (no runtime signal found yet: the ratio needs the reference); 3 keep "total" as is.
 - Source: auto-picked, no answer in 15 min (Q-246, 17:22 UTC).
 - Revisit if: the user picks another option, or a guard for non-shared correction error passes out of sample at both levels.
+
+### D-300 · Q-247 (1): measure why "total" helps at HF and hurts elsewhere; estimate the non-shared error without a reference (2026-12-18)
+- Decision: T-157, measure only, from the 26 existing run pairs. Result: not compensation for the HF prior (corr 0.00); the gain is on the rings, where "measurement" counts ~20x too much independent error; B3LYP had no rings. The isotopologue spread of the applied corrections estimates the non-shared error at runtime (log-log corr 0.90 over 78 groups); at c = 1 no group is more than 1.6x overconfident ("total": 4.8x, 9 groups > 1.5).
+- Why: Q-247's recommended option; it decides whether a tighter weighting can be made to hold out of sample.
+- Alternatives considered: 2 B3LYP baseline on the rest of the 13 (rings uncached); 3 the stall guard and Hessian schedule on the weighted residual.
+- Source: auto-picked, no answer in 15 min (Q-247, 17:44 UTC).
+- Revisit if: the user picks another option.

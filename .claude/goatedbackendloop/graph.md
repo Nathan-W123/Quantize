@@ -31,6 +31,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-154 · records consolidated (learnings, lessons, graph, backlog, current.md) · 2026-12-18 · done
 - T-155 · tighter weighting made safe: plateau stop on the weighted residual, floor on the total by default (13 held out 2.93 -> 1.25 mA) · 2026-12-18 · done
 - T-156 · out-of-sample check of the floor on the total: failed at HF and B3LYP; default back to "measurement" · 2026-12-18 · done
+- T-157 · measured: the "total" gain is on rings, not the HF prior; the corrections' isotopologue spread estimates the non-shared error · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -107,3 +108,6 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-156 --taught--> L-P43, L-24 · 2026-12-18
 - D-299 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
 - D-299 --supersedes--> D-297 · 2026-12-18 (the "total" default only; the weighted plateau stop stands)
+- T-157 --decided--> D-300 · 2026-12-18
+- T-157 --taught--> L-P56 · 2026-12-18
+- L-P56 --applies-to--> C:benchmark · 2026-12-18

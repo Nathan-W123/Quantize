@@ -1,39 +1,33 @@
 # Current task
-Task: T-156
+Task: T-157
 Status: done
-Request: (Q-245 auto-pick, D-298) out-of-sample check of D-297 (floor on the total); measure only
+Request: (Q-247 auto-pick, D-300) measure only: why "total" helps at HF on the 13 but hurts at B3LYP and out of sample; can the non-shared correction error be estimated without a reference
 
 ## Brief
-- D-297 chose the floor placement on the 13 held-out molecules at HF/6-31G. Check it where it was not chosen: other molecules, and another theory level.
-- Set: HF/6-31G on the four benchmark-pool molecules with r_e references and isotopologue data (vinyl fluoride, chlorofluoromethane, water, ozone: bond-offset calibration members, so in-sample for the offsets but not for the weighting choice); B3LYP/6-31G(d) on those four plus the five held-out molecules with cached B3LYP minima (formaldehyde, formic acid, ketene, SO2, thioformaldehyde). The rings need uncached B3LYP minima (hours each): later, if wanted. The calibration-only molecules have no isotopologue data; the five r_s-reference pool rows are too coarse to judge mA differences.
-- Rule, fixed before any run (committed 16:08:58 UTC in 7c17a12; first output 16:10:43): raise D-297 with the user if, at either level separately, "total" has a mean bond RMS more than 10% above "measurement", or a pooled z rms above 1, or any |z| > 3. Otherwise D-297 stands and the numbers are reported. The set is small (4 + 9 molecules); a pass is weak evidence, a fail is a strong signal.
+- No engine change. Reuse the 26 T-155/T-156 run pairs (logs and results in scratchpad t155); scripts in scratchpad t157 (prior.py, spread.py, calib.py).
 
 ## Graph
-- N1 · plan · inventory and rule · done
-- N2 · measure · t155/qeng4.py (qeng3 at a chosen level) via lane4.sh, worktree wt156 at c9df022: HF x4 molecules x2 placements, then B3LYP x9 x2 · after: N1 · done · handoff: rule fails at both levels; out4, sum4.py
-- N3 · gate · Q-246: what to do with the D-297 default · after: N2 · done · handoff: auto-picked option 1 at 17:22 UTC (D-299)
-- N4 · build · default back to "measurement" (quantize.py, spectral.py, run_generic comment, README, the default test), D-299 · after: N3 · done · handoff: water and ozone HF with the key unset reproduce the "measurement" runs bit for bit (t155/qeng5.py); suite 2274 passed, 14 skipped (commit 18c0366)
-- N5 · records, wrap-up, what's next · after: N4 · done · handoff: D-299, B1 rewritten, L-P43 validated, L-24 tightened; Q-247 asked
+- N1 · measure · prior-target vs fit errors per run (prior.py) · done · handoff: compensation refuted
+- N2 · measure · runtime proxies for the non-shared correction error (spread.py, calib.py) · after: N1 · done · handoff: isotopologue spread of the applied corrections tracks it
+- N3 · records, wrap-up, Q-248 · after: N2 · done
 
 ## Progress
-- HF/6-31G done 16:12 (bond RMS mA, meas -> total): CH2ClF 1.962 -> 1.844; ozone 2.831 (|z| 2.67) -> 4.367 (|z| 4.57); vinyl fluoride 1.255 -> 0.559; water 0.516 -> 0.714. Mean 1.641 -> 1.871 (+14%). RULE FAILS at HF (mean > +10% and ozone |z| > 3), so D-297 goes to the user (Q-246) once B3LYP is in.
-- Ozone diagnosis (t155/oz.py, applied minus reference-implied vib correction, MHz): common offset A +182, B +60, C +59; spread across isotopologues A 31.6, B 5.65, C 3.60, against the total-floor independent part (~0.1% floor: B 12.6, C 11.2 vs sigma_eff 33.7, 27.3). The isotopologue-to-isotopologue part of the correction error is not shared at rho = 0.99, and "total" leaves it almost no independent variance. This is the N1 risk of D-292 showing up out of sample. Water: A spread 2326 MHz on 2 isotopologues (s 9118). Vinyl fluoride, CH2ClF: small spreads.
-- Mechanism check, all 17 HF molecules (t155/oz2.py): ratio of the isotopologue spread of the correction error to the modelled non-shared part sqrt(1-rho)*s. Mostly < 1 (the model is conservative). Above 1: ozone B 1.68 C 1.32, water A 2.55 B 1.46 (both lost under "total"), ketene A 1.25 (lost slightly), thioformaldehyde A 2.17 (gained). Supports the mechanism but does not separate winners from losers cleanly; the ratio needs the reference, so it is not a runtime guard.
-- B3LYP/6-31G(d) x9 x2 done 17:06 (t155/sum4.py b3lyp; bond RMS mA, meas -> total): CH2ClF 3.080 -> 2.973; formaldehyde 0.364 -> 0.856; formic acid 0.958 -> 1.202; ketene 1.247 -> 1.115; ozone 0.177 -> 2.069 (|z| 3.24); SO2 0.720 -> 0.651; thioformaldehyde 0.552 -> 1.135; vinyl fluoride 0.659 -> 0.638; water 0.072 -> 0.317. Mean 0.870 -> 1.217 (+40%); angle 0.184 -> 0.135 deg; pooled z rms 0.46 -> 1.31; |z| > 3: 0 -> 2. RULE FAILS at B3LYP on all three conditions. Quantum calls and seconds unchanged.
-- Out of sample (everything except the HF 13 that D-297 was chosen on, 13 runs): meas 1.107 vs total 1.418 mA mean. Including the HF 13: total 1.335 vs meas 2.017. The D-297 gain does not carry outside the set it was chosen on.
+- Compensation for the HF prior: refuted. Prior-target bond RMS (minimum + offsets) 29 mA mean at HF, 16 at B3LYP; every fit lands at 0.1-10 mA whatever the prior; corr(prior RMS, gain of "total") 0.00 at HF (17 runs). What predicts the gain is how badly "measurement" fits (corr +0.88): the rings (thiazole 8.08 -> 2.07, thiophene 9.84 -> 1.93, pyrimidine 4.49 -> 1.08, pyridine 2.69 -> 0.96, acrolein 1.81 -> 0.54).
+- The HF-vs-B3LYP contrast was a molecule-set contrast: B3LYP had no rings. On the nine small molecules run at both levels, "total" also loses at HF (1.24 -> 1.32 mA) and at B3LYP (0.87 -> 1.22).
+- Non-shared correction error, 78 groups (molecule x level x component, from the rovib tables and the references): err_sd = sd across isotopologues of (applied minus reference-implied correction). Runtime proxy, sd across isotopologues of the applied corrections: log-log corr 0.90 (the current sqrt(1-rho) s: 0.87); err_sd / proxy median 0.19, 95% 1.15, max 3.85 (HF ozone A, HF SO2 A).
+- Modelled vs realised non-shared sd (ratio, 1 = honest; calib.py): "measurement" median 0.07 (rings 0.05: its floor, counted as independent noise, is ~20x the realised difference error there, so the ring fits waste the isotopologue differences); "total" median 0.42, but 9 small-molecule groups > 1.5, max 4.8 (ozone, water, SO2 A); proxy at c = 1 (fixed a priori: the harmonic isotope dependence uncertain by its own size), independent part = c * that spread: median 0.17, max 1.57, 2 groups > 1.5 (B3LYP ozone A, B). The proxy is looser than "total" on rings (median 0.14 vs 0.39), so it would give back part of the ring gain.
 
 ## Observations
-- The pre-registered rule made the decision mechanical: it failed at HF on all three conditions and at B3LYP on all three; no molecule-by-molecule reading was needed (L-24).
-- The rule's timestamp in this file had been guessed ("16:20"); the commit time (16:08:58) is what proves it came first. L-24 tightened.
-- The level matters: at B3LYP the "measurement" placement is already good (0.87 mA over nine) and "total" hurts bonds; at HF on the 13, "total" helped a lot. A weighting gain measured at one level can be compensating for that level's prior (backlog B1a).
+- The level comparison hid a molecule-set confound: B3LYP was run only where minima were cached (small molecules). Check that two arms differ only in the factor being compared before reading the difference as that factor (L-P56).
+- Everything here came from existing logs: no quantum calls, ~10 min.
 
 ## Pending question
-- Q-247 (asked 17:28 UTC, deadline 17:44 UTC, wake-up trig_01EtQzk5LcGNKrVH2TCXH3dm): what next? 1 (Recommended) B1a measure only: why "total" helps at HF on the 13 and hurts at B3LYP / out of sample (compensating for the HF prior?) and whether the non-shared correction error can be estimated without a reference; 2 B3LYP baseline of the shipped default on the rest of the 13 (ring minima uncached, hours each); 3 B1b stall guard and Hessian schedule on the weighted residual; 4 Done for now. Recommended: 1.
+- Q-248 (asked 17:47 UTC, deadline 18:03 UTC, wake-up trig_01GprmvsV3MexNNoCvA7r8yn): what next? 1 (Recommended) build an opt-in placement with the independent part = isotopologue spread of the applied corrections (c = 1 fixed a priori), test against "measurement" on the 26 runs with a rule committed first, no default change; 2 rings at B3LYP (uncached minima, hours each) to see whether the ring gain carries; 3 stall guard and Hessian schedule on the weighted residual; 4 Done for now. Recommended: 1.
 
 ## Handoff
 
 ## Standing context
-- Previous task: T-155 done (D-297): plateau stop on the weighted residual; floor on the total by default; 13 held out at HF/6-31G 2.93 -> 1.25 mA, widths 6.7 -> 2.4 mA, pooled z rms 0.66. Harness and results: scratchpad t155 (qeng3.py, out3, sum3.py).
+- Previous task: T-156 done (D-299): the floor on the total failed out of sample at HF and B3LYP; default back to "measurement", "total" opt-in; weighted plateau stop kept. Harness and results: scratchpad t155 (qeng3/4/5.py, out3, out4, sum3/4.py, oz2.py).
 - User's standing preferences: learnings.md "Stated preferences" (workflow) and D-295 (project: joint QM + spectra method, not an ME engine; no tuning on the validation set; general accuracy).
 - Decision page: https://claude.ai/artifact/144eMMauzGEeS3WLmW51Db at v68; its open items are on the page itself (backlog B6 lists them as of v68: 19, 22, 23, 24, 26 A).
 - Environment: venv /tmp/claude-0/s/640900173570/scratchpad/venv (pyscf, numpy 2.5.x; no xdist). Suite: `PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 python -m pytest -q -p no:cacheprovider -m "not network and not orca and not slow"` (2251 passed, 14 skipped at 8010796). At most 4 quantum runs at once (L-P50). output/ caches are untracked: symlink them into measurement worktrees (L-P51).
