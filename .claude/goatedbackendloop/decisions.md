@@ -2238,3 +2238,10 @@
 - Alternatives considered: each molecule estimates its own independent part from its residuals (refuted offline, N1: the correction errors that matter are geometry-shaped and invisible to residuals); conv_freq 1e-6 (switches the plateau off and leans on the stall guard); warm-starting arm 1 from the D-292 answer (an extra fit stage per start).
 - Source: assumption under D-296 (auto-picked: build only if a measured fix holds on the 13 with honest widths), decision rule written before the results.
 - Revisit if: out-of-sample molecules or B3LYP show widths going dishonest (pooled z rms > 1, |z| > 3) or a mean loss; formaldehyde / aziridine / ketene losses grow.
+
+### D-298 · Q-245 (1): out-of-sample check of D-297, measure only (2026-12-18)
+- Decision: T-156 runs both floor placements at HF on four benchmark-pool molecules not used for D-297, and at B3LYP/6-31G(d) on those plus five held-out molecules with cached minima; the pass/fail rule is in current.md, written before any run.
+- Why: D-297 picked between two error models on the held-out set (L-P43); the next step is confirmation where it was not picked.
+- Alternatives considered: 2 the stall guard and Hessian schedule on the weighted residual (B1b); 3 cache the MP2 minimum (B3d).
+- Source: auto-picked, no answer in 15 min (Q-245, 16:07 UTC).
+- Revisit if: the user picks another option.
