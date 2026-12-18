@@ -140,7 +140,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Adjustment: in every verify brief for new code, ask for a mutation pass over the new tests (one mutation per new branch, wiring call and constant), and close each survivor with a test before calling the task done.
 - Scope: workflow
 - Status: provisional
-- Outcomes: +2026-12-18 T-152: 6 of 26 mutants survived (0.5 factor, guard, map direction, call-site order, multi-species print); new tests killed 16/16; the guard survivor pointed at a real defect (symmetric tops).
+- Outcomes: +2026-12-18 T-152: 6 of 26 mutants survived (0.5 factor, guard, map direction, call-site order, multi-species print); new tests killed 16/16; the guard survivor pointed at a real defect (symmetric tops).; +2026-12-18 T-153: 9 of 40 survived (Q, rho, the sanitize and engine whitelists, an uncorrected row's gap); recreated 6/6 killed by new tests, new follow-up code 12/12.
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
 - Observation: T-151's harness said its weights were "the engine's own error model"; they were not (diagonal sigma_eff^2 against the engine's sigma_meas^2 + S R S), and the widths it reported described a different, tighter model.
@@ -148,7 +148,7 @@ Sessions: 0 · Last consolidated: 2026-11-20
 - Adjustment: when a harness claims to reproduce a function's model, compare its matrix numerically with that function's output on one case before running the batch, and name each arm by what it actually computes.
 - Scope: workflow
 - Status: provisional
-- Outcomes:
+- Outcomes: +2026-12-18 T-153: the engine was compared with the T-151 harness molecule by molecule before its numbers were claimed (1e-8 A on four), which exposed the T-152 nudge defect on aziridine.
 
 ### L-23 · Test a new mode through the path production takes, and make runs say whether it was on
 - Observation: T-153's correlated weighting passed 15 unit tests and then did nothing in the first real fit: the unit tests set the correction's sigma on a field the production pipeline never fills (it folds that sigma into another field), so the mode's trigger was never true. The run's own report ("correlated False") showed it at once.

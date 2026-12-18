@@ -70,6 +70,7 @@ the decisions record; tasks before T-01 live in git history only.
 - T-150 · thiophene/thiazole split (oracle arms): MP2 targets, not corrections, set their error; data under-weighted by the independent correction sigma; proposal N84 · 2026-12-18 · done
 - T-151 · shared correction error in the fit's weights measured (13 held out, HF): engine model 3.20 -> 2.93 mA; tighter model 3.03 -> 1.27 on twelve; axis-swap defect found (N85) · 2026-12-18 · done
 - T-152 · held vibrational corrections follow their principal axes (N85 fixed): symmetric-top guard, reassignment in the refresh loop; pyrimidine's swapped corrections corrected; arm 1 found bistable (N86) · 2026-12-18 · done
+- T-153 · correlated data weighting made the default (T-151 arm 2 in the engine; = harness to 1e-8 A); verify follow-ups (whitened chi2 rescale, input mark, report Jacobian); T-152 defect fixed (nudged starts assigned at the first start) · 2026-12-18 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -460,3 +461,12 @@ the decisions record; tasks before T-01 live in git history only.
 - D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18
 - T-152 --taught--> L-54 · 2026-12-18
 - L-54 --applies-to--> C:correction-tables · 2026-12-18
+- T-153 --decided--> D-292, D-293 · 2026-12-18
+- T-153 --touched--> C:joint-optimizer · 2026-12-18 (SpectralEngine.stacked whitening, weighting_covariance, constant_error_parts, scale_sigma)
+- T-153 --touched--> C:uncertainty · 2026-12-18 (_systematic_covariance_whitened, legacy bootstrap target)
+- T-153 --touched--> C:chi2-rescale · 2026-12-18 (Birge on corrected rows under whitening)
+- T-153 --touched--> C:cli-config · 2026-12-18 (model_error.correlated_weighting)
+- T-153 --fixed--> C:multistart · 2026-12-18 (held_assignment_coords: nudged starts assigned at the first start; a T-152 defect)
+- T-153 --touched--> C:readme · 2026-12-18
+- T-153 --taught--> L-23 · 2026-12-18
+- D-292 --governs--> C:joint-optimizer · 2026-12-18
