@@ -642,3 +642,93 @@ def test_rows_weighted_on_their_own_keep_the_mhz_plateau():
     falling = 47.6 * 0.97 ** np.arange(10)
     assert opt._plateau_flat(_hist(falling, 43.0 + 0.09 * np.arange(10)))
     assert not opt._plateau_flat(_hist(np.ones(10), 43.0 + 0.2 * np.arange(10)))
+
+
+# ── Gaps the T-155 mutation pass found ───────────────────────────────────────
+
+def test_with_the_floor_on_the_total_an_uncorrected_row_keeps_its_parts():
+    """A row without a correction carries its model error (here the 1%
+    systematic in its weight) as before: only corrected rows change."""
+    isos = _isos(corrected=("H2-16O",), systematic=True)
+    ref = _engine(isos, systematic_in_weighting=True).constant_error_parts()
+    got = _total(isos, systematic_in_weighting=True).constant_error_parts()
+    unc = ref["s_corr"] == 0.0
+    assert unc.any() and np.all(ref["sig_eff"][unc] > 2.0 * ref["sig_meas"][unc])
+    np.testing.assert_array_equal(got["sig_meas"][unc], ref["sig_meas"][unc])
+    assert np.all(got["sig_meas"][~unc] < ref["sig_meas"][~unc])
+
+
+def test_with_the_floor_on_the_total_a_row_keeps_its_stated_measurement_sigma():
+    """resolve_corrections can leave sigma_constants equal to the correction's
+    sigma on a measurement-only input, below hypot(measurement, s): what the
+    total leaves over s is then 0, and with rho = 1 the covariance was
+    singular. The stated measurement sigma is kept instead -- the
+    measurement placement's answer where no floor binds."""
+    isos = _marked()
+    for d in isos:
+        d["sigma_constants"] = list(CORR)                      # == s, below hypot(0.2, s)
+    m = _engine(isos, sigma_floor_rel=0.0)
+    t = _total(isos, sigma_floor_rel=0.0)
+    np.testing.assert_allclose(t.constant_error_parts()["sig_meas"], 0.2, rtol=1e-12)
+    np.testing.assert_allclose(t.weighting_covariance()[0], m.weighting_covariance()[0], rtol=1e-12)
+    for eng in (_total(isos, sigma_floor_rel=0.0), _total(_isos(), sigma_floor_rel=0.0,
+                                                          sigma_cap_mhz=15.0)):
+        eng.correlated_weighting = (1.0, None)
+        assert np.all(np.isfinite(eng._weighting_factor()))
+
+
+@pytest.mark.parametrize("why", ["robust", "component weight"])
+def test_where_the_weights_cannot_be_correlated_the_floor_placement_does_nothing(why):
+    kw = {"robust_loss": "huber"} if why == "robust" else {"component_weight_map": {0: 0.5}}
+    ref = _engine(_isos(), **kw).constant_error_parts()
+    got = _total(_isos(), **kw).constant_error_parts()
+    for k in ref:
+        np.testing.assert_array_equal(got[k], ref[k])
+
+
+def test_with_the_floor_on_the_total_a_tightening_goes_to_the_measurement_part():
+    """No floor binding: the measurement part tightens, s stays, as under
+    the measurement placement."""
+    eng = _total(_marked(meas=5.0), sigma_floor_rel=0.0)
+    eng.scale_sigma(0.5)
+    parts = eng.constant_error_parts()
+    np.testing.assert_allclose(parts["sig_meas"], 2.5, rtol=1e-12)
+    np.testing.assert_allclose(parts["s_corr"], np.tile(CORR, 3), rtol=1e-12)
+    for iso in eng.isotopologues:
+        np.testing.assert_allclose(iso["sigma_constants"], np.hypot(2.5, CORR), rtol=1e-12)
+
+
+def test_with_the_floor_on_the_total_a_widening_then_a_tightening_compose():
+    eng = _total(_marked())
+    S0, p0 = eng.weighting_covariance()
+    ind, s = p0["sig_meas"], p0["s_corr"]
+    eng.scale_sigma(2.5)
+    eng.scale_sigma(0.5)
+    S2, p2 = eng.weighting_covariance()
+    np.testing.assert_allclose(p2["s_corr"], 2.5 * s, rtol=1e-12)
+    np.testing.assert_allclose(np.diag(S2), (1.25 * ind) ** 2 + (2.5 * s) ** 2, rtol=1e-12)
+
+
+def test_the_measurement_placement_widening_is_unchanged():
+    """Measurement placement, floor binding: the floored measurement part
+    stays at the floor and s widens -- the D-292 rule, pinned."""
+    eng = _engine(_marked())
+    _S0, p0 = eng.weighting_covariance()
+    eng.scale_sigma(2.5)
+    S1, p1 = eng.weighting_covariance()
+    floor = 1e-3 * np.concatenate([np.abs(B0[n]) for n in MASSES])
+    np.testing.assert_allclose(p1["sig_meas"], floor, rtol=1e-12)
+    np.testing.assert_allclose(np.diag(S1), floor ** 2 + (2.5 * p0["s_corr"]) ** 2, rtol=1e-12)
+
+
+def test_a_robust_fit_keeps_the_mhz_plateau():
+    opt = _fit(_isos(), robust_loss="huber")
+    assert opt.spectral.correlated_weighting is not None and not opt.spectral.whitening_active()
+    falling = 47.6 * 0.97 ** np.arange(10)
+    assert opt._plateau_flat(_hist(falling, 43.0 + 0.09 * np.arange(10)))
+
+
+@pytest.mark.parametrize("bad", [-1e-3, float("nan"), float("inf")])
+def test_the_weighted_plateau_tolerance_is_checked(bad):
+    with pytest.raises(ValueError, match="conv_wrms_rel"):
+        _fit(_isos(), conv_wrms_rel=bad)

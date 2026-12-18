@@ -1443,7 +1443,9 @@ class SpectralEngine:
         ``sig_eff`` the weighting sigma (_effective_sigma); ``sig_meas`` its
         measurement part (no model-error channels, the floors kept; under
         correlated weighting with correlated_floor "total", on a corrected
-        row, what sig_eff leaves over s_corr);
+        row, what sig_eff leaves over s_corr, never below the stated
+        measurement sigma; only where the weights can be correlated --
+        robust or component weights keep the old parts);
         ``s_corr`` the sigma of the vibrational correction applied to the row
         (0 where none with a stated sigma was): the correction sigma not yet
         folded in (sigma_correction_constants, a RovibCorrection's), or, on a
@@ -1455,6 +1457,7 @@ class SpectralEngine:
         row's component and isotopologue index. None without constants.
         """
         sig_rows, meas_rows, corr_rows, model_rows, comp_rows, iso_rows = [], [], [], [], [], []
+        floor_on_total = (self.correlated_floor == "total" and self._correlated_weighting_applies())
         for i_iso, iso in enumerate(self.isotopologues):
             idx = np.asarray(iso["component_indices"], dtype=int)
             n = idx.size
@@ -1485,7 +1488,7 @@ class SpectralEngine:
             if vib_rows is not None and sys_sig is not None and len(vib_rows) == n:
                 s_corr = np.where(np.asarray(vib_rows, dtype=bool) & (s_corr == 0.0),
                                   np.abs(sys_sig), s_corr)
-            if self.correlated_weighting is not None and self.correlated_floor == "total":
+            if floor_on_total:
                 # THE FLOOR BOUNDS THE TOTAL, AS IT DOES ON EVERY OTHER ROW.
                 # sig_eff floors the whole sigma, correction included; the
                 # measurement part floored on its own and the correction's
@@ -1493,14 +1496,18 @@ class SpectralEngine:
                 # a second time, as noise independent per constant -- the
                 # quadrature sum _effective_sigma's floor exists to avoid.
                 # Here the independent part is what the total leaves over the
-                # correction's: sig_eff^2 - s^2, so the weights' diagonal is
+                # correction's, sig_eff^2 - s^2, so the weights' diagonal is
                 # sig_eff^2 and the isotopologue differences are weighed at
                 # sig_eff^2 - rho s^2 rather than sig_meas^2 + (1 - rho) s^2
-                # (pyrimidine A: 0.7 against 5.7 MHz).
-                sig_meas = np.where(
-                    s_corr > 0.0,
-                    np.sqrt(np.maximum((sig_eff - s_corr) * (sig_eff + s_corr), 0.0)),
-                    sig_meas)
+                # (pyrimidine A: 0.7 against 5.7 MHz). Never below the stated
+                # measurement sigma: a row whose sigma_constants came out
+                # below hypot(measurement, s) upstream, or a cap under s,
+                # would otherwise lose its measurement error altogether --
+                # and with rho = 1 or a singular Q the covariance with it.
+                left = np.sqrt(np.maximum((sig_eff - s_corr) * (sig_eff + s_corr), 0.0))
+                sig_meas = np.where(s_corr > 0.0,
+                                    np.maximum(left, np.maximum(np.abs(meas_raw), 1e-12)),
+                                    sig_meas)
             sig_rows.append(sig_eff)
             meas_rows.append(sig_meas)
             corr_rows.append(s_corr)
@@ -1521,6 +1528,14 @@ class SpectralEngine:
         comp = np.asarray(comp, dtype=int)
         iso = np.asarray(iso, dtype=int)
         return Q[np.ix_(comp, comp)] * np.where(iso[:, None] == iso[None, :], 1.0, float(rho))
+
+    def _correlated_weighting_applies(self):
+        """Whether correlated_weighting can set the weights: it is on, and no
+        robust loss or component weight asks for per-row factors (which are
+        not a covariance). weighting_covariance then needs a corrected row."""
+        if self.correlated_weighting is None or self.robust_loss != "none":
+            return False
+        return not any(np.any(self._component_weights(iso) != 1.0) for iso in self.isotopologues)
 
     def weighting_covariance(self):
         """The covariance the rotational rows are weighted with (MHz^2), and
@@ -1547,11 +1562,8 @@ class SpectralEngine:
         2.92 mA (10 better, 3 worse), median bond width 7.2 -> 6.7 mA,
         pooled z rms 0.51 (T-151, T-153).
         """
-        if self.correlated_weighting is None or self.robust_loss != "none":
+        if not self._correlated_weighting_applies():
             return None
-        for iso in self.isotopologues:
-            if np.any(self._component_weights(iso) != 1.0):
-                return None
         parts = self.constant_error_parts()
         if parts is None or not np.any(parts["s_corr"] > 0.0):
             return None

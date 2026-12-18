@@ -12,9 +12,11 @@ Request: (Q-244 auto-pick, D-296) make the tighter weighting (T-151 arm 1) safe;
 - N2 · explore · instrumented arm-1 pyrimidine (t155/qarm1.py: qgls.py + keyed cache + engine weighting off + histories): (a) default stop, (b) no plateau stop (conv_freq 1e-6), (c) started from the shipped answer · after: N1 · done · handoff: early stop, not bistability; full convergence 11.98 -> 1.03 mA
 - N2b · explore · arm 1 (harness) + conv_freq 1e-6 on benzene, pyridine, thiophene only, as a cross-check of the engine build (the other 9 held via claims/) · after: N2 · running (started 12:25 UTC)
 - N3 · build · (R1) under whitening the plateau stop judges the weighted RMS (0.1% relative over its window); (R2) model_error.correlated_floor: "total" (arm 1) opt-in, rescale scales the whole covariance · after: N2 · done (85cf191) · handoff: 12 new tests; stall guard and Hessian schedule still watch the MHz RMS (not seen to misfire)
-- N4 · verify · independent subagent, mutation pass on the new tests · after: N3 · running
-- N5 · measure · engine at 85cf191 (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · queued (lanes start as CPU frees)
+- N4 · verify · independent subagent, mutation pass on the new tests · after: N3 · done · handoff: 218/218 bit-identity scenarios hold, f^2 widening exact; found a singular-covariance crash (rho = 1, sig_meas = 0), stated measurement sigma lost on inconsistent upstream rows, option acting on robust fits' widths, 9 uncaught mutations -> fixed (N4b)
+- N4b · build · fixes: independent part never below the stated measurement sigma; option only where the weights can be correlated; conv_wrms_rel checked; 11 tests; 6 re-mutations all caught · after: N4 · done (suite running)
+- N5 · measure · engine at 85cf191 (N4b changes nothing on pipeline rows: their stated measurement part is ~0) (worktree wt155) on the 13: total first, then measurement (= shipped weighting + new stop) · t155/qeng3.py, lane3.sh, sched3.sh, out3/ · after: N3 · queued (lanes start as CPU frees)
 - N6 · build · if total wins with honest widths: make it the default, README · after: N4, N5 · pending
+  Decision rule, fixed before the results (12:58 UTC): "total" becomes the default if, against "measurement" in the same round, (1) the 13-molecule mean bond RMS is lower, (2) pooled z rms <= 1 and no |z| > 3, (3) quantum work (gradients + Hessians, seconds) rises by no more than ~10% in total -- more than that is flagged to the user, not shipped. No parameter is chosen from these results.
 - N7 · records, wrap-up, Q-245 · pending
 
 ## Progress

@@ -1238,6 +1238,8 @@ class MolecularOptimizer:
         self.conv_step = conv_step
         self.conv_freq = conv_freq
         self.conv_wrms_rel = float(conv_wrms_rel)
+        if not np.isfinite(self.conv_wrms_rel) or self.conv_wrms_rel < 0.0:
+            raise ValueError(f"conv_wrms_rel must be finite and non-negative, got {conv_wrms_rel!r}")
         self.conv_energy = float(conv_energy)
         self.spectral_accept_relax = self._base_spectral_accept_relax
         self.conv_step_range = float(conv_step_range)
