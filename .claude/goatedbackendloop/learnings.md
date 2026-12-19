@@ -1,5 +1,5 @@
 # goatedbackendloop learning reference
-Sessions: 0 · Last consolidated: 2026-12-18
+Sessions: 1 · Last consolidated: 2026-12-18
 
 ## Stated preferences
 - Keep the loop running until the user says stop. Never mark "Done for now" Recommended, and never let a deadline end the loop; when little is left, recommend the most useful real work or a measurement · scope: all projects · stated 2026-11-11, restated 2026-11-28 ("Why do you keep stopping the loop", after Q-185)

@@ -1,6 +1,6 @@
 # Current task
 Task: T-159
-Status: building
+Status: paused
 Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3LYP/6-31G(d)? Pyrimidine, thiophene, thiazole under "measurement", "spread", "total"; rule committed first; measure only
 
 ## Brief
@@ -32,6 +32,8 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 ## Pending question
 
 ## Handoff
+- Paused by the user 2026-12-19 ~01:00 UTC. The 9 B3LYP ring runs keep going in the background (relaunched 23:21; at 00:52 pyrimidine meas/spread 23 Hessians each, thiophene 31; thiazole and "total" queued; ~6-8 h left). No results yet.
+- On resume: check t155/out6/b3lyp_<ring>_e6_<mode>.json; if the container restarted, run t159/resume.sh (replays banked calls exactly). When all six meas/spread runs exist, run t159/sum.py and apply R1/R2 as committed (05cfd18); then N5 (records, wrap-up, Q-250).
 
 ## Standing context
 - Previous tasks: T-158 (D-301, D-302) opt-in "spread": HF -29% (17), B3LYP +8% (9, all water), failed its rule narrowly, stays opt-in; results t155/out6, sum6.py. T-156 (D-299) the floor on the total failed out of sample at HF and B3LYP, default back to "measurement"; T-157 (D-300) the "total" gain is on rings, and the corrections' isotopologue spread estimates the non-shared error. Harness and results: scratchpad t155 (qeng3/4/5.py, out3, out4, sum3/4.py, oz2.py), t157 (prior.py, spread.py, calib.py).
