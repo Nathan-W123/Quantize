@@ -25,9 +25,11 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 - Full suite at c3f123d: 2302 passed, 14 skipped.
 - Sizing: thiazole B3LYP/6-31G(d) at the start geometry, one core with 3 others busy: gradient 15 s, Hessian 164 s. With HF thiazole's 43 Hessians, ~2 h a run; pyrimidine ~4 h. Nine runs on 4 lanes: ~8-10 h.
 - Rule commit: 05cfd18, 20:24:53 UTC (before any ring run).
+- 23:13 (12-23): thiophene done (seconds are post-resume only): meas 1.966 mA (max|z| 0.96, width 3.91, angle 0.084), spread 1.506 mA (max|z| 0.89, width 2.91, angle 0.057); calls 62 each. Thiazole meas/spread started; pyrimidine ~39 Hessians.
 - 2026-12-19 ~01:01: the container was reclaimed after the pause; runs died with pyrimidine meas/spread at 26 Hessians banked, thiophene 35. 2026-12-23 22:07: resumed with t159/resume.sh (replays the banked calls).
 
 ## Observations
+- The run watch never fired: its glob was run_b3lyp_*_<molecule>.txt but lane logs are run_b3lyp_<molecule>_<mode>.txt, so thiophene finished unseen; caught only because the cache listing showed thiazole had started. A watch was trusted for silence without testing it against a file that matches.
 - A container restart at ~23:15 killed all four ring runs 2 h 45 min in; qeng6.py saves only at the end, so nothing survived. qeng7.py adds a per-run disk cache of gradients and Hessians keyed by exact coordinates (plus the chained SCF density), so a rerun replays finished calls. Checked against out6 before relaunch: HF formaldehyde and water fresh and fully replayed, and HF ketene killed at 35 s and resumed (15 Hessians replayed), all identical to out6 in every field.
 
 ## Pending question
