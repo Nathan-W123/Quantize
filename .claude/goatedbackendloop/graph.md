@@ -119,6 +119,5 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - D-302 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
 - T-159 --decided--> D-303, D-304 · 2026-12-24
 - T-159 --touched--> C:benchmark, C:readme · 2026-12-24 (measurement only; harness t155/qeng7.py banks quantum calls)
-- T-159 --taught--> L-P03, L-24, L-25 · 2026-12-24
+- T-159 --taught--> L-P03, L-24, L-14, L-08, L-22 · 2026-12-24
 - D-304 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24
-- L-25 --applies-to--> C:benchmark · 2026-12-24
