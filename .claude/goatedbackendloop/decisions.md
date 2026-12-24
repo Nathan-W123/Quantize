@@ -2399,3 +2399,8 @@
 - Source: assumption, unconfirmed (rule set by me before the runs)
 - Revisit if: it holds: then the question is whether rho = 1 should go with the level-difference mode, which is still not in the engine; the engine default (no level difference) has no other non-shared allowance, so rho = 1 there is a different change and is not tested here.
 
+### D-321 · T-166: rho = 1 with the level difference: much better bonds, error bars near 1, but ozone confidently wrong; rule not met (2026-12-24)
+- Decision: by D-320 rho = 1 does not hold: R1 holds (mean bond 1.049 -> 0.986 mA; held-out ten 1.081 -> 0.829, better on 10/10); R2 fails on its no-|z|>3 clause (ozone |z| 5.39, both O-O bonds; pooled z rms 0.54 -> 0.97); R3 holds (calls 875 -> 894). Nothing ships; the engine default stays 0.99.
+- Why / what it shows: better on 15/19 (all but ozone 1.037 -> 0.861 mA); worse on ozone 1.25 -> 3.25, formic acid 1.29 -> 1.57 (z rms 1.50), formaldehyde 0.45 -> 0.53, thioformaldehyde 0.52 -> 0.56. Without ozone the pooled z rms would be 0.67 (post hoc, not the verdict). Median width 2.14 -> 1.44 mA. For ozone the STO-3G estimate of the non-shared error (A 22.8 MHz) is below the (1-rho) allowance it replaced (0.1 x s_corr 327 = 32.7 MHz); STO-3G is known weak there (T-164). So the double-counted allowance was the margin for the estimate's misses: summing the two overcounts, dropping one leaves the hard case bare.
+- Source: rule pre-registered (D-320); outcome measured
+- Revisit if: the two are combined by max instead of sum (each row raised only by the estimate's excess over the allowance), or a better estimate (HF) is used with rho = 1.

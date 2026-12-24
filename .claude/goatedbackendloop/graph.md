@@ -40,6 +40,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-163 · out of sample (aziridine, acrolein, pyridine, new oxazole): -39% on 4/4, widths still loose (z rms 0.40), rule not met; oxazole added to the held-out set · 2026-12-24 · done
 - T-164 · HF/STO-3G as the cheap second level: serves (1.049 vs 1.047 mA over 19, ~5% of a B3LYP run; ozone worse); not shipped · 2026-12-24 · done
 - T-165 · width budget of the 19 (prior 51%); per-molecule prior width from the offset table: z rms 0.54 -> 0.66 but bonds +10%, worse on 10/10 held out; rule not met · 2026-12-24 · done
+- T-166 · rho 1 with the STO-3G level difference: held out 1.08 -> 0.83 mA, z rms 0.97, but ozone |z| 5.4; rule not met · 2026-12-24 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -152,3 +153,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-165 --touched--> C:uncertainty, C:readme · 2026-12-24 (harness measurement; engine unchanged)
 - T-165 --taught--> L-P58, L-24, L-P03 · 2026-12-24
 - D-318 --governs--> C:uncertainty · 2026-12-24
+- T-166 --decided--> D-319, D-320, D-321 · 2026-12-24
+- T-166 --touched--> C:uncertainty, C:readme · 2026-12-24 (harness measurement; engine unchanged)
+- T-166 --taught--> L-P59, L-24 · 2026-12-24
+- D-321 --governs--> C:uncertainty · 2026-12-24

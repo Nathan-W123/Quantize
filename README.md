@@ -681,6 +681,13 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > brings the widths closer to the errors (z rms 0.54 → 0.66) but makes the
 > bonds worse on all ten held-out molecules (1.08 → 1.29 mÅ), so it was not
 > adopted: the prior's width sets the answer as well as its error bar.
+> Dropping the correction model's per-isotopologue allowance where the level
+> difference already sizes that error (isotopologue correlation 0.99 → 1;
+> T-166, D-321) improved the bonds on all ten held-out molecules (1.08 →
+> 0.83 mÅ; mean over 19, 1.05 → 0.99) and brought the pooled z rms to 0.97,
+> but ozone went from 1.25 to 3.25 mÅ at |z| = 5.4, so the rule was not met:
+> for ozone the cheap STO-3G estimate undershoots and the allowance was its
+> margin.
 
 ## How data and theory share authority
 

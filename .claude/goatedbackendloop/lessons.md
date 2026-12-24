@@ -84,6 +84,14 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Status: provisional
 - Outcomes:
 
+### L-P59 · A double-counted allowance can be the margin for a cheap estimate's misses
+- Observation: dropping the (1-rho) allowance that overlaps the level-difference estimate improved 15 of 19 molecules but left ozone, where STO-3G undershoots, confidently wrong.
+- Evidence: 2026-12-24 · T-166, D-321: held out 1.081 -> 0.829 mA, z rms 0.97, ozone 1.25 -> 3.25 mA at |z| 5.4 (estimate 22.8 MHz below the allowance's 32.7).
+- Adjustment: when two error terms overlap, combine them by max before dropping one, and check the case where the cheaper term is known weak.
+- Scope: project
+- Status: provisional
+- Outcomes:
+
 ## Retired
 - 2026-12-18 (second pass): L-P35 merged into L-P43; L-P06 (library module with only a script consumer) retired, one 2026-11-10 instance and no later use.
 - L-P54 (an estimate-dependent rule can have two self-consistent answers): its evidence was an early stop (T-155); replaced by L-P55.
