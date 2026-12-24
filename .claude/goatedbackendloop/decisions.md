@@ -2372,3 +2372,10 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
 
+### D-317 · T-165: the prior is the widths' main term; test a per-molecule prior width from the offsets' own table (2026-12-24)
+- Decision: test, by the rule committed with this entry (current.md, t165/score.py), sigma_x per molecule = bond_offsets.prior_sigma_for_molecule's rule computed from the shipped offset table alone (t165/widths.py): each bond the table's pooled within-class residual (5.00 mA) if its class has an offset, else the uncorrected class bias (13.89 mA); RMS over the molecule's bonds, floor 2 mA. 17 of the 19 get 5.00 mA, triazole 6.79 (N-N), sulfur dioxide 13.89 (O-S) instead of the flat 7.00. On the T-164 configuration (B3LYP, "ldiff" with the STO-3G estimate); measurement only; no engine change.
+- Why: the width budget of the 19 (t165/agg.py): the quantum prior holds 51% of the pooled width variance (correction within-isotopologue 26%, the ldiff raise 17%); without it z rms would be 0.84. The 7 mA is the raw level's all-bond error (prior_widths.py), but the prior is centred on the offset-corrected geometry: on the 112 bonds whose class has an offset the centre is off by 3.21 mA rms, on the 3 without (O-S x2, N-N) 27.0 (t165/prior.py). bond_offsets.residual_sigma_after_offsets already calls correcting the bias without narrowing sigma_x "incoherent"; prior_widths.py kept the per-molecule rule out of production because a production run had no offset table, which it now has (bond_offset_tilt). Not fitted to these molecules: the table's pool holds 4 of the 19 (chlorofluoromethane, ozone, vinyl fluoride, water) and no held-out one.
+- Alternatives considered: remove the within-isotopologue (1-rho) part where the level difference already sizes the non-shared error (26%, also a double count; second candidate); a per-molecule evidence (type-II ML) scale for the prior (no calibration, but new machinery).
+- Source: recommended (auto-picked direction D-316); rule pre-registered
+- Revisit if: the rule fails, or the fix is taken to the engine (then also the default "measurement" configuration and HF).
+

@@ -8,16 +8,21 @@ Request: (Q-256 auto-pick, D-316) why the widths stay ~2x the errors: replay the
 - Approach: t165/qeng11.py = t164/qeng10.py + t161/qeng9.py's budget patch; replays of the 19 T-164 Stage B runs (QTAG _sto, exact cache hits; water checked identical, 3 s). Aggregate as t161/agg9.py did. Then propose a fix with its rule.
 
 ## Graph
-- N1 · verify · replay the 19 with the width budget · after: none · running
-- N2 · plan · read the budget; pick one principled fix (or report none) and commit its rule · after: N1 · pending
-- N3 · verify · runs for the fix, scored by the rule · after: N2 · pending
+- N1 · verify · replay the 19 with the width budget · after: none · done: prior 51% of pooled width variance, c_within 26%, raise 17%, stated 0.4%, other 0; z rms without the prior 0.84 (t165/agg.py)
+- N2 · plan · read the budget; pick one principled fix (or report none) and commit its rule · after: N1 · done: per-molecule prior width (D-317)
+- N3 · verify · 19 B3LYP "ldiff" (STO-3G estimate) runs with the per-molecule prior width (QPRIOR=1, QTAG _prior, caches seeded from _sto), scored by t165/score.py · after: N2 · pending
+
+RULE (t165/score.py; per-molecule width against the flat 7 mA, T-164's runs): R1 0.6 <= pooled z rms <= 1.2 and no molecule |z| > 3; R2 mean bond RMS <= 1.05 x the flat width's (1.049 mA); R3 calls <= 1.10 x. All hold -> "the per-molecule prior width holds" (taking it to the engine is a default change: the user's call). Any failure recorded as it stands.
 - N4 · records, wrap-up, next question · after: N3 · pending
 
 ## Progress
 - 21:29 Q-256 auto-picked option 1 (D-316).
 - Replay harness checked on water: bond 0.2631 mA identical to T-164, all 23 calls cache hits.
+- Budget (19 replays, all calls hits, answers identical): pooled 115 bonds, err rms 1.15, sd rms 2.62, z rms 0.54; shares prior 50.8%, c_within 26.0%, raise 17.3%, c_shared 5.5%, stated 0.4%. Widths-only alternatives with the weights kept (oracle non-shared, spread, lambda) all stay 0.38-0.59: the data part is no longer what holds the widths.
+- Prior centre (t165/prior.py, engine bond classes): raw theory 9.71 mA rms, offset centre 5.40; classes with an offset 112 bonds 3.21, without 3 bonds 27.0.
 
 ## Observations
+- I told the user "98 bonds with an offset, 3.0 mA; 17 without, 13 mA" from a class-naming shortcut (bond names); with the engine's bond_classes_of it is 112 / 3.21 and 3 / 27.0. And "8 of the 19 in the offsets' pool": it is 4. Corrected in the next message.
 
 ## Pending question
 - (none; Q-256 auto-picked option 1 at 21:29, D-316)
