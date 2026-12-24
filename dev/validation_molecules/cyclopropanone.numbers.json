@@ -1,0 +1,2107 @@
+{
+ "molecule": "cyclopropanone c-C3H4O (C2v, nonplanar)",
+ "downloaded": "2026-12-24",
+ "files": {
+  "PMC13067281.1.pdf": {
+   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13067281.1/PMC13067281.1.pdf",
+   "what": "publisher PDF (main paper, 14 pages)",
+   "sha256": "cf5ff908fdd250ebe0c09f7693de12b9f33c05dec43783316b3070ba6ce30c2a"
+  },
+  "ja5c23052_si_001.pdf": {
+   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13067281.1/ja5c23052_si_001.pdf",
+   "what": "Supporting Information PDF (41 pages): Tables S1, S2, S5",
+   "sha256": "b5d256da56cb2232c40341dde7a308f334fd7bf892e5be997c13dcb14be2e622"
+  },
+  "ja5c23052_si_002.zip": {
+   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13067281.1/ja5c23052_si_002.zip",
+   "what": "SI archive (135 members); used: SI_revised/cyclopropanone_reSE.out (xrefit r_e^SE fit), _reSE_alt_1/2/3.out (alternate Z-matrices for the dependent parameters), 'SI_revised/ISOMASS Fits/ISOMASS{1..10}_{A,S}_I.res' (SPFIT fits reformatted with PIFORM)",
+   "sha256": "7752a21807d6ce985824f9b3fbe18745ff5c10c75862054f763e0c001757f2fa",
+   "members_sha256": {
+    "SI_revised/cyclopropanone_reSE.out": "bf2cb6cd2a26cc09f88de67ae604ad2316807e213c15ddc236423894f62609b6",
+    "SI_revised/cyclopropanone_reSE_alt_1.out": "8663ec562338a5f00c8e087ed0e6524c7bcec79055f938740b97792278f6acb8",
+    "SI_revised/cyclopropanone_reSE_alt_3.out": "71b00f025ff76a3097c2a80fbb8e96542e25a673bd90264598eafd5aca8677af",
+    "SI_revised/ISOMASS Fits/ISOMASS1_S_I.res": "3633fe84d84df673aca588d494e8797d3a3c3bce394e16977af8791f27f2b775",
+    "SI_revised/ISOMASS Fits/ISOMASS1_A_I.res": "9245d09788a2e8572fec6fa4b15adfa5c3f27ee0cc107df9a56837eba9044186"
+   }
+  },
+  "epmc_fullTextXML": {
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13067281/fullTextXML",
+   "what": "Europe PMC JATS XML (Tables 1-4 as XML tables)",
+   "sha256": "34cb36abbbe942e67ca7be09be519064af99364c807b8531c1fc30e8f6594e9b"
+  },
+  "epmc_supplementaryFiles": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13067281/supplementaryFiles -> truncated, not a valid zip; not used",
+  "listing": "https://pmc-oa-opendata.s3.amazonaws.com/?list-type=2&prefix=PMC13067281 (bucket listing used to find the three files)"
+ },
+ "text_extraction": "pdftotext -layout (poppler 24.02.0) of both PDFs -> main.txt, si.txt; rows read by a parser (t160/cyclopropanone/tools/parse_all.py), each printed token kept below with its line; the JATS XML tables parsed separately and compared token by token; the SPFIT/PIFORM .res and xrefit .out files read as a third copy; Table 3, Fig. 7 and Table S2 pages rendered (pdftoppm) and read by eye; Table 3 fonts dumped (pdfplumber) to look for italics. The SI's own si1.txt was not used.",
+ "source": "Styers, Esselman, Wood, Changala, Jones, McCarthy, Stanton, Woods & McMahon, 'Cyclopropanone: Preparation, Rotational Spectroscopy, and Semi-Experimental Equilibrium (reSE) Structure', J. Am. Chem. Soc. 148, 14072-14085 (2026), doi 10.1021/jacs.5c23052, PMC13067281, CC-BY",
+ "atom_numbering": "Paper (Fig. 7, Table 3): C1 carbonyl carbon, C2 and C3 the CH2 carbons, O on C1. Module indices: 0 C1, 1 C2, 2 C3, 3 O, 4 H2a (C2, +z), 5 H2b (C2, -z), 6 H3a (C3, +z), 7 H3b (C3, -z); heavy atoms in the xy plane. cis vicinal pair = H2a/H3a, trans = H2a/H3b (Table 2 footnote: '“HCCH, cis” refers to vicinal hydrogen atoms on the same side of the heavy-atom plane. “HCCH, trans” refers to vicinal hydrogen atoms on opposite sides of the heavy-atom plane.')",
+ "sigma_levels": {
+  "structure": "2sigma statistical. Table 3 footnote a: 'Values in parentheses represent 2σ experimental uncertainties.' Fig. 7 caption: '2σ statistical uncertainties in parentheses.' Confirmed: Table 3's figures are 2x the xrefit 'Stat. Uncert.' of SI_revised/cyclopropanone_reSE.out for all six independent parameters, and for C2-C3 and C3-C2-H from the alternate Z-matrices (table_3_re_SE[...].xrefit).",
+  "constants": "not stated in Table S2 (footnotes: 'Value in brackets held fixed at the CCSD(T)/cc-pCVTZ value.', 'Calculated using PLANM from the B0 constants.', Pcc definition, 'Number of independent transitions.', 'Includes transitions reported by Pochan et al.'). Main-text Table 1 (A reduction) footnote a: 'Values in parentheses represent 2σ experimental uncertainties.' But every printed A0, B0, C0 uncertainty of Table 1 (60/60) and Table S2 (30/30) is, digit for digit, the SPFIT/PIFORM block 'PARAMETERS IN FIT WITH STANDARD ERRORS ON THOSE THAT ARE FITTED: (values rounded and degrees of freedom, Ndegf=Nlines-Nconst, statistics)' of the SI fit files, i.e. 1-sigma standard errors scaled by the weighted rms (the same files' unscaled 'Nlines statistics' errors are larger, e.g. parent A0 (45) vs (30); neither is a doubling). Unresolved; stored as printed."
+ },
+ "checks": {
+  "transcription": "Table 1 A0/B0/C0: PDF text = XML = PIFORM A-reduction .res, 60/60 numbers incl. uncertainties; Table S2 A0/B0/C0: SI text = PIFORM S-reduction .res, 30/30; Table S2 S-reduced constants -> B'' by SI Eqs. S4-S6 reproduce Table S5's printed B''(S) for all 30 (max |dev| 4.6e-6 MHz, within its last digit); Table S5 B''(Avg) = xrefit input for 28/30 to every digit, 2 ([18O] B'', C'') printed with extra digits there (7017.3949311 vs 7017.39493, 5590.34574333 vs 5590.34574); Table 3 current work, recommended and BTE: PDF text = XML, 33/33; Table 3 current work = xrefit final value rounded, uncertainty = 2 x xrefit 1-sigma rounded, for the 6 independent parameters, R C2-C3 (2 x alt_1 R3) and theta C3-C2-H (alt_3 A2)",
+  "pcc_from_constants": "Pcc = -(Ic - Ia - Ib)/2 with I = 505379.009/B from each species' transcribed A0, B0, C0 agrees with the printed Pcc within 0.65 (Table S2) and 0.52 (Table 1) of its last printed digit, all 10 species",
+  "geometry": "the 6 independent parameters rebuild exactly (|dev| < 1e-12); dependent, from the printed (rounded) independent values: C2-C3 -1.45e-06 A, C1-C2-C3 0, C2-C1-C3 < 1e-13, C3-C2-H 9.8e-06 deg, H-C2-H 5.6e-04 deg (115.48456 built vs 115.484 printed: propagated rounding of the printed inputs; from the xrefit's unrounded parameters the builder gives 115.48449, C2-C3 1.5710697, C3-C2-H 117.16124, as printed). Symmetry copies agree to 0; heavy atoms planar to 0.",
+  "xrefit_reproduction": "builder fed the xrefit's unrounded parameters and its own mass vectors (O18 17.9991603, D 2.0141018) reproduces its 'Values calculated from refined structure' for all 13 mass sets to <= 0.0026 MHz (atom map: xrefit H5 = H2b, H6 = H2a, H7 = H3a, H8 = H3b; its iso007 = D on two H 3.14362 A apart = trans, iso008 = 2.55790 A apart = cis); builder H-H distances: cis 2.55759, trans 3.14343, geminal 1.82753 A",
+  "rigid_rotor_offsets": "(obs - rigid)/rigid at GEOMETRY_RE with the module masses: A -1.23 to -0.99 %, B -0.33 to -0.26 %, C -0.61 to -0.59 %, all 10 species, max |offset| 1.23 % (< 1.5); smooth with D count",
+  "rigid_rotor_per_species": {
+   "Cyclopropanone": {
+    "rigid_mhz": [
+     20404.5209,
+     7486.4533,
+     5907.9772
+    ],
+    "offset_pct": [
+     -1.2309,
+     -0.2651,
+     -0.6109
+    ],
+    "inertial_defect_uA2": -6.694237
+   },
+   "[1-13C]": {
+    "rigid_mhz": [
+     20404.5209,
+     7476.6894,
+     5901.8948
+    ],
+    "offset_pct": [
+     -1.2349,
+     -0.2564,
+     -0.6033
+    ],
+    "inertial_defect_uA2": -6.695664
+   },
+   "[2-13C]": {
+    "rigid_mhz": [
+     19925.0828,
+     7390.1033,
+     5807.7598
+    ],
+    "offset_pct": [
+     -1.2189,
+     -0.2624,
+     -0.6091
+    ],
+    "inertial_defect_uA2": -6.691593
+   },
+   "[18O]": {
+    "rigid_mhz": [
+     20404.5209,
+     7035.5006,
+     5623.5262
+    ],
+    "offset_pct": [
+     -1.2311,
+     -0.2576,
+     -0.5904
+    ],
+    "inertial_defect_uA2": -6.692512
+   },
+   "[2-2H]": {
+    "rigid_mhz": [
+     18627.5048,
+     7236.6861,
+     5693.8449
+    ],
+    "offset_pct": [
+     -1.1523,
+     -0.2831,
+     -0.6065
+    ],
+    "inertial_defect_uA2": -8.180621
+   },
+   "[2,2-2H]": {
+    "rigid_mhz": [
+     17187.1331,
+     6982.2474,
+     5511.6873
+    ],
+    "offset_pct": [
+     -1.0887,
+     -0.3065,
+     -0.6095
+    ],
+    "inertial_defect_uA2": -10.076746
+   },
+   "trans-[2,3-2H]": {
+    "rigid_mhz": [
+     16993.4878,
+     7030.6713,
+     5488.2421
+    ],
+    "offset_pct": [
+     -1.0891,
+     -0.295,
+     -0.6035
+    ],
+    "inertial_defect_uA2": -9.518677
+   },
+   "cis-[2,3-2H]": {
+    "rigid_mhz": [
+     17071.4479,
+     7009.2866,
+     5500.1902
+    ],
+    "offset_pct": [
+     -1.0804,
+     -0.2996,
+     -0.6018
+    ],
+    "inertial_defect_uA2": -9.804882
+   },
+   "[2,2,3-2H]": {
+    "rigid_mhz": [
+     15738.0666,
+     6794.9313,
+     5323.9247
+    ],
+    "offset_pct": [
+     -1.0313,
+     -0.3168,
+     -0.6059
+    ],
+    "inertial_defect_uA2": -11.554107
+   },
+   "[2,2,3,3-2H]": {
+    "rigid_mhz": [
+     14559.5596,
+     6596.4199,
+     5163.6917
+    ],
+    "offset_pct": [
+     -0.9864,
+     -0.3323,
+     -0.6091
+    ],
+    "inertial_defect_uA2": -13.455053
+   }
+  },
+  "inertial_defects": "from the transcribed A0, B0, C0 (I = 505379.009/B): parent -6.694, [1-13C] -6.696, [2-13C] -6.692, [18O] -6.693, d1 -8.181, d2 (2,2) -10.077, trans-d2 -9.519, cis-d2 -9.805, d3 -11.554, d4 -13.455 u A^2; all < -1.0 (nonplanar)",
+  "heavy_atom_shift": {
+   "[1-13C]": {
+    "right_site": 0,
+    "right_site_error_pp": 0.009,
+    "wrong_sites_error_pp": {
+     "1": 2.3749,
+     "2": 2.3749
+    },
+    "line_pp": 0.075
+   },
+   "[2-13C]": {
+    "right_site": 1,
+    "right_site_error_pp": 0.0411,
+    "wrong_sites_error_pp": {
+     "0": 2.3378,
+     "2": "symmetry-equivalent"
+    },
+    "line_pp": 0.075
+   },
+   "[18O]": {
+    "right_site": 3,
+    "right_site_error_pp": 0.0493,
+    "wrong_sites_error_pp": {},
+    "line_pp": 0.075
+   }
+  },
+  "deuterium_placements": {
+   "[2-2H]": {
+    "assigned_atoms": [
+     4
+    ],
+    "assigned_offset_pct": [
+     -1.1523,
+     -0.2831,
+     -0.6065
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     0.009,
+     0.014,
+     -0.016
+    ],
+    "other_placements": []
+   },
+   "[2,2-2H]": {
+    "assigned_atoms": [
+     4,
+     5
+    ],
+    "assigned_offset_pct": [
+     -1.0887,
+     -0.3065,
+     -0.6095
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     -0.038,
+     -0.043,
+     -0.02
+    ],
+    "other_placements": [
+     {
+      "atoms": [
+       4,
+       6
+      ],
+      "offset_pct": [
+       -0.4185,
+       -0.6911,
+       -0.4017
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       115.647,
+       -27.083,
+       11.477
+      ]
+     },
+     {
+      "atoms": [
+       4,
+       7
+      ],
+      "offset_pct": [
+       0.0384,
+       -0.9932,
+       -0.1849
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       193.607,
+       -48.467,
+       23.425
+      ]
+     }
+    ]
+   },
+   "trans-[2,3-2H]": {
+    "assigned_atoms": [
+     4,
+     7
+    ],
+    "assigned_offset_pct": [
+     -1.0891,
+     -0.295,
+     -0.6035
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     -0.103,
+     0.021,
+     0.004
+    ],
+    "other_placements": [
+     {
+      "atoms": [
+       4,
+       5
+      ],
+      "offset_pct": [
+       -2.2035,
+       0.3965,
+       -1.0263
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       -193.748,
+       48.445,
+       -23.441
+      ]
+     },
+     {
+      "atoms": [
+       4,
+       6
+      ],
+      "offset_pct": [
+       -1.5408,
+       0.0092,
+       -0.8195
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       -78.063,
+       21.405,
+       -11.944
+      ]
+     }
+    ]
+   },
+   "cis-[2,3-2H]": {
+    "assigned_atoms": [
+     4,
+     6
+    ],
+    "assigned_offset_pct": [
+     -1.0804,
+     -0.2996,
+     -0.6018
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     -0.141,
+     -0.005,
+     0.023
+    ],
+    "other_placements": [
+     {
+      "atoms": [
+       4,
+       5
+      ],
+      "offset_pct": [
+       -1.7462,
+       0.0865,
+       -0.8091
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       -115.826,
+       27.035,
+       -11.474
+      ]
+     },
+     {
+      "atoms": [
+       4,
+       7
+      ],
+      "offset_pct": [
+       -0.6266,
+       -0.6028,
+       -0.3854
+      ],
+      "Be_SE_minus_rigid_mhz": [
+       77.819,
+       -21.389,
+       11.971
+      ]
+     }
+    ]
+   },
+   "[2,2,3-2H]": {
+    "assigned_atoms": [
+     4,
+     5,
+     6
+    ],
+    "assigned_offset_pct": [
+     -1.0313,
+     -0.3168,
+     -0.6059
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     -0.178,
+     -0.039,
+     0.011
+    ],
+    "other_placements": []
+   },
+   "[2,2,3,3-2H]": {
+    "assigned_atoms": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "assigned_offset_pct": [
+     -0.9864,
+     -0.3323,
+     -0.6091
+    ],
+    "assigned_Be_SE_minus_rigid_mhz": [
+     -0.2,
+     -0.072,
+     0.012
+    ],
+    "other_placements": []
+   }
+  },
+  "cis_minus_trans_mhz": {
+   "observed": [
+    78.586,
+    -21.6403,
+    11.9721
+   ],
+   "rigid_as_assigned": [
+    77.9601,
+    -21.3847,
+    11.9481
+   ],
+   "rigid_if_swapped": [
+    -77.9601,
+    21.3847,
+    -11.9481
+   ]
+  },
+  "repo_test_logic": "dev/tests/test_validation_references.py helpers (_offsets_pct, _heavy_atom_species, _shift_error_pp, the wrong-site loop with its symmetry skip) run on this ENTRY through dev.validation_references.reference_molecule: all pass; [1-13C] 0.0090 pp (wrong C2/C3 2.3749), [2-13C] 0.0411 pp (wrong C1 2.3378; C3 skipped as equivalent), [18O] 0.0493 pp (no other O)",
+  "repo_tests_simulated": "in a scratch copy of the repo with this entry registered (ENTRY_MODULES, ONE_SIGMA_UNCERTAINTY_MA 0.175, VALIDATION_SET, test PUBLISHED = the five independent bonds/angles): dev/tests/test_validation_references.py 99 passed, 1 skipped (benzene, no heavy-atom species); test_start_symmetry, test_bond_offset_tilt, test_offsets_class_diagnostic, test_calibration_references 186 passed, 2 skipped. The repo itself is not edited.",
+  "S_reduced_vs_determinable_kHz": {
+   "Cyclopropanone": [
+    2.38,
+    20.57,
+    22.37
+   ],
+   "[1-13C]": [
+    60.0,
+    21.15,
+    22.68
+   ],
+   "[2-13C]": [
+    -1.9,
+    19.77,
+    21.69
+   ],
+   "[18O]": [
+    -7.0,
+    18.57,
+    19.98
+   ],
+   "[2-2H]": [
+    -2.6,
+    18.75,
+    20.8
+   ],
+   "[2,2-2H]": [
+    1.8,
+    17.08,
+    18.69
+   ],
+   "trans-[2,3-2H]": [
+    -3.4,
+    18.3,
+    20.24
+   ],
+   "cis-[2,3-2H]": [
+    -2.5,
+    17.29,
+    19.16
+   ],
+   "[2,2,3-2H]": [
+    -2.7,
+    16.32,
+    18.12
+   ],
+   "[2,2,3,3-2H]": [
+    1.68,
+    15.25,
+    16.62
+   ]
+  },
+  "species_count": 10
+ },
+ "table_3_re_SE": {
+  "title_line": {
+   "line_no": 382,
+   "line": "Table 3. Semi-Experimental Equilibrium (reSE) and Computed (re) Structural Parameters for Cyclopropanonea,b,c"
+  },
+  "header_lines": [
+   {
+    "line_no": 383,
+    "line": "                            rs                   reSE              reSE                  CCSD(T) BTEe                     CCSD(T)/cc-pCV6Z"
+   },
+   {
+    "line_no": 384,
+    "line": "                                     8,d"
+   },
+   {
+    "line_no": 385,
+    "line": "                     Pochan et al.           current work     recommended             value          obs.−calc.          value               obs.−calc."
+   }
+  ],
+  "N_isotopologues_line": {
+   "line_no": 397,
+   "line": "    Nisotopologues         4                      10               10"
+  },
+  "footnote_lines": [
+   {
+    "line_no": 399,
+    "line": " Distances in Angstrom (Å), angles in degree (°). Values in parentheses represent 2σ experimental uncertainties. bValues in boldface facilitate"
+   },
+   {
+    "line_no": 400,
+    "line": "comparison of best available experimental and computational data. cValues in italics are dependent parameters determined in an alternate Z-matrix"
+   },
+   {
+    "line_no": 401,
+    "line": "or by mathematical relationships with propagated statistical uncertainty. dUncertainties reported in ref 8 are 1σ. eCCSD(T)/cc-pCV6Z optimized"
+   },
+   {
+    "line_no": 402,
+    "line": "structure with BTE corrections applied (see text)."
+   },
+   {
+    "line_no": 403,
+    "line": ""
+   }
+  ],
+  "column_used": "reSE current work (third printed column); 'recommended' kept as alt_geometry_re; BTE kept as computed_geometry_re_bte",
+  "rows": {
+   "RC1-O": {
+    "module_key": "C1-O",
+    "kind": "independent",
+    "line_no": 386,
+    "line": "    RC1−O               1.191 (20)           1.196 30 (35)      1.1963 (3)           1.196 26         0.000 04         1.195 65              0.000 65",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 1.1963,
+     "decimals": 5,
+     "sigma": 0.00035,
+     "printed": "1.196 30 (35)"
+    },
+    "recommended": {
+     "value": 1.1963,
+     "decimals": 4,
+     "sigma": 0.0003,
+     "printed": "1.1963 (3)"
+    },
+    "bte": {
+     "value": 1.19626,
+     "decimals": 5,
+     "printed": "1.196 26"
+    },
+    "bte_obs_minus_calc_printed": "0.000 04",
+    "built_from_independent": {
+     "current_work": 1.1963,
+     "recommended": 1.1963,
+     "bte": 1.19626
+    },
+    "xrefit": {
+     "xrefit": 1.1962984535,
+     "xrefit_1sigma": 0.000174656,
+     "x2": 0.000349312,
+     "printed": "1.196 30 (35)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "RC1-C2": {
+    "module_key": "C1-C2",
+    "kind": "independent",
+    "line_no": 387,
+    "line": "    RC1−C2              1.475 (17)           1.465 66 (27)      1.4657 (3)           1.465 91        −0.000 25         1.465 67             −0.000 01",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 1.46566,
+     "decimals": 5,
+     "sigma": 0.00027,
+     "printed": "1.465 66 (27)"
+    },
+    "recommended": {
+     "value": 1.4657,
+     "decimals": 4,
+     "sigma": 0.0003,
+     "printed": "1.4657 (3)"
+    },
+    "bte": {
+     "value": 1.46591,
+     "decimals": 5,
+     "printed": "1.465 91"
+    },
+    "bte_obs_minus_calc_printed": "-0.000 25",
+    "built_from_independent": {
+     "current_work": 1.46566,
+     "recommended": 1.4657,
+     "bte": 1.46591
+    },
+    "xrefit": {
+     "xrefit": 1.4656630205,
+     "xrefit_1sigma": 0.0001345694,
+     "x2": 0.0002691388,
+     "printed": "1.465 66 (27)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "RC2-H": {
+    "module_key": "C2-H",
+    "kind": "independent",
+    "line_no": 388,
+    "line": "    RC2−H               1.086 (25)           1.080 539 (41)     1.0805 (1)           1.080 81        −0.000 27         1.080 66             −0.000 12",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 1.080539,
+     "decimals": 6,
+     "sigma": 4.1e-05,
+     "printed": "1.080 539 (41)"
+    },
+    "recommended": {
+     "value": 1.0805,
+     "decimals": 4,
+     "sigma": 0.0001,
+     "printed": "1.0805 (1)"
+    },
+    "bte": {
+     "value": 1.08081,
+     "decimals": 5,
+     "printed": "1.080 81"
+    },
+    "bte_obs_minus_calc_printed": "-0.000 27",
+    "built_from_independent": {
+     "current_work": 1.080539,
+     "recommended": 1.0805,
+     "bte": 1.08081
+    },
+    "xrefit": {
+     "xrefit": 1.0805391452,
+     "xrefit_1sigma": 2.03437e-05,
+     "x2": 4.06874e-05,
+     "printed": "1.080 539 (41)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "RC2-C3": {
+    "module_key": "C2-C3",
+    "kind": "dependent",
+    "line_no": 389,
+    "line": "    RC2−C3              1.575 (12)           1.571070 (44)      1.5711 (1)           1.570 73         0.000 34         1.570 01              0.001 06",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 1.57107,
+     "decimals": 6,
+     "sigma": 4.4e-05,
+     "printed": "1.571070 (44)"
+    },
+    "recommended": {
+     "value": 1.5711,
+     "decimals": 4,
+     "sigma": 0.0001,
+     "printed": "1.5711 (1)"
+    },
+    "bte": {
+     "value": 1.57073,
+     "decimals": 5,
+     "printed": "1.570 73"
+    },
+    "bte_obs_minus_calc_printed": "0.000 34",
+    "built_from_independent": {
+     "current_work": 1.571068553,
+     "recommended": 1.571111429,
+     "bte": 1.570558857
+    },
+    "xrefit": {
+     "xrefit_alt1_R3x2": 1.5710696556,
+     "x2sigma": 4.44584e-05,
+     "printed": "1.571070 (44)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "θC2-C1-O": {
+    "module_key": "C2-C1-O",
+    "kind": "independent",
+    "line_no": 390,
+    "line": "    θC2−C1−O          147.7 (4)            147.5910 (68)      147.591 (7)          147.609           −0.018          147.616                −0.025",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 147.591,
+     "decimals": 4,
+     "sigma": 0.0068,
+     "printed": "147.5910 (68)"
+    },
+    "recommended": {
+     "value": 147.591,
+     "decimals": 3,
+     "sigma": 0.007,
+     "printed": "147.591 (7)"
+    },
+    "bte": {
+     "value": 147.609,
+     "decimals": 3,
+     "printed": "147.609"
+    },
+    "bte_obs_minus_calc_printed": "-0.018",
+    "built_from_independent": {
+     "current_work": 147.591,
+     "recommended": 147.591,
+     "bte": 147.609
+    },
+    "xrefit": {
+     "xrefit": 147.5910494231,
+     "xrefit_1sigma": 0.0033800631,
+     "x2": 0.0067601262,
+     "printed": "147.5910 (68)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "θC1-C2-H": {
+    "module_key": "C1-C2-H",
+    "kind": "independent",
+    "line_no": 391,
+    "line": "    θC1−C2−H                               118.5637 (59)      118.564 (6)          118.550            0.013          118.548                 0.015",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 118.5637,
+     "decimals": 4,
+     "sigma": 0.0059,
+     "printed": "118.5637 (59)"
+    },
+    "recommended": {
+     "value": 118.564,
+     "decimals": 3,
+     "sigma": 0.006,
+     "printed": "118.564 (6)"
+    },
+    "bte": {
+     "value": 118.55,
+     "decimals": 3,
+     "printed": "118.550"
+    },
+    "bte_obs_minus_calc_printed": "0.013",
+    "built_from_independent": {
+     "current_work": 118.5637,
+     "recommended": 118.564,
+     "bte": 118.55
+    },
+    "xrefit": {
+     "xrefit": 118.5637142242,
+     "xrefit_1sigma": 0.0029610797,
+     "x2": 0.0059221594,
+     "printed": "118.5637 (59)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "θH-C2-C1-O": {
+    "module_key": "H-C2-C1-O",
+    "kind": "independent",
+    "line_no": 392,
+    "line": "    θH−C2−C1−O                              74.3331 (85)       74.333 (8)           74.288            0.045           74.290                 0.043",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 74.3331,
+     "decimals": 4,
+     "sigma": 0.0085,
+     "printed": "74.3331 (85)"
+    },
+    "recommended": {
+     "value": 74.333,
+     "decimals": 3,
+     "sigma": 0.008,
+     "printed": "74.333 (8)"
+    },
+    "bte": {
+     "value": 74.288,
+     "decimals": 3,
+     "printed": "74.288"
+    },
+    "bte_obs_minus_calc_printed": "0.045",
+    "built_from_independent": {
+     "current_work": 74.3331,
+     "recommended": 74.333,
+     "bte": 74.288
+    },
+    "xrefit": {
+     "xrefit": 74.333051987,
+     "xrefit_1sigma": 0.0042447194,
+     "x2": 0.0084894388,
+     "printed": "74.3331 (85)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "θC1-C2-C3": {
+    "module_key": "C1-C2-C3",
+    "kind": "dependent",
+    "line_no": 393,
+    "line": "    θC1−C2−C3          57.7 (4)             57.5910 (68)       57.591 (7)           57.609           −0.018           57.616                −0.025",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 57.591,
+     "decimals": 4,
+     "sigma": 0.0068,
+     "printed": "57.5910 (68)"
+    },
+    "recommended": {
+     "value": 57.591,
+     "decimals": 3,
+     "sigma": 0.007,
+     "printed": "57.591 (7)"
+    },
+    "bte": {
+     "value": 57.609,
+     "decimals": 3,
+     "printed": "57.609"
+    },
+    "bte_obs_minus_calc_printed": "-0.018",
+    "built_from_independent": {
+     "current_work": 57.591,
+     "recommended": 57.591,
+     "bte": 57.609
+    }
+   },
+   "θC2-C1-C3": {
+    "module_key": "C2-C1-C3",
+    "kind": "dependent",
+    "line_no": 394,
+    "line": "    θC2−C1−C3          64.6 (8)             64.818 (14)        64.818 (14)          64.781            0.036           64.768                 0.050",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 64.818,
+     "decimals": 3,
+     "sigma": 0.014,
+     "printed": "64.818 (14)"
+    },
+    "recommended": {
+     "value": 64.818,
+     "decimals": 3,
+     "sigma": 0.014,
+     "printed": "64.818 (14)"
+    },
+    "bte": {
+     "value": 64.781,
+     "decimals": 3,
+     "printed": "64.781"
+    },
+    "bte_obs_minus_calc_printed": "0.036",
+    "built_from_independent": {
+     "current_work": 64.818,
+     "recommended": 64.818,
+     "bte": 64.782
+    }
+   },
+   "θC3-C2-H": {
+    "module_key": "C3-C2-H",
+    "kind": "dependent",
+    "line_no": 395,
+    "line": "    θC3−C2−H                               117.1612 (42)      117.161 (4)          117.183            0.022          117.182                 0.021",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 117.1612,
+     "decimals": 4,
+     "sigma": 0.0042,
+     "printed": "117.1612 (42)"
+    },
+    "recommended": {
+     "value": 117.161,
+     "decimals": 3,
+     "sigma": 0.004,
+     "printed": "117.161 (4)"
+    },
+    "bte": {
+     "value": 117.183,
+     "decimals": 3,
+     "printed": "117.183"
+    },
+    "bte_obs_minus_calc_printed": "0.022",
+    "built_from_independent": {
+     "current_work": 117.161209815,
+     "recommended": 117.161412023,
+     "bte": 117.186247089
+    },
+    "xrefit": {
+     "xrefit": 117.1612387632,
+     "xrefit_1sigma": 0.0021089102,
+     "x2": 0.0042178204,
+     "printed": "117.1612 (42)",
+     "value_rounds_to_print": true,
+     "2sigma_rounds_to_print": true
+    }
+   },
+   "θH-C2-H": {
+    "module_key": "H-C2-H",
+    "kind": "dependent",
+    "line_no": 396,
+    "line": "    θH−C2−H             114 (2)            115.484 (18)       115.484 (18)         115.468            0.017          115.462                 0.012",
+    "columns_on_line": "r_s Pochan (not kept) | reSE current work | reSE recommended | CCSD(T) BTE | obs.-calc. (BTE) | CCSD(T)/cc-pCV6Z (not kept) | obs.-calc. (6Z)",
+    "current_work": {
+     "value": 115.484,
+     "decimals": 3,
+     "sigma": 0.018,
+     "printed": "115.484 (18)"
+    },
+    "recommended": {
+     "value": 115.484,
+     "decimals": 3,
+     "sigma": 0.018,
+     "printed": "115.484 (18)"
+    },
+    "bte": {
+     "value": 115.468,
+     "decimals": 3,
+     "printed": "115.468"
+    },
+    "bte_obs_minus_calc_printed": "0.017",
+    "built_from_independent": {
+     "current_work": 115.484560108,
+     "recommended": 115.483953698,
+     "bte": 115.468046714
+    }
+   }
+  },
+  "dependent_set_from": "Fig. 7 (page 6) rendered at high resolution: italic 1.5711 (1) A, 64.818 (14), 57.591 (7), 115.484 (18) deg; upright 1.1963 (3), 1.4657 (3), 1.0805 (1), 147.591 (7), 118.564 (6), 74.333 (8). SI Table S1 lists BTE corrections for exactly RC1-O, RC1-C2, RC2-H, theta C2-C1-O, C1-C2-H, H-C2-C1-O. xrefit Z-matrix: O; C 1 R1; C 2 R2 1 A1; C 2 R2 1 A1 3 D180; H 3 R3 2 A2 1 D1; H 3 R3 2 A2 1 Dn1; H 4 R3 2 A2 1 D1; H 4 R3 2 A2 1 Dn1. Table 3 itself shows no italics (all current-work values ArnoPro-Regular; none in the XML).",
+  "bte_obs_minus_calc_note": "the printed obs.-calc. for theta C3-C2-H is 0.022 although 117.1612 - 117.183 = -0.022 (sign; not used); the other obs.-calc. values agree with the columns to rounding"
+ },
+ "table_S2_S_reduction": {
+  "title_line": {
+   "line_no": 228,
+   "line": "\fTable S2. Spectroscopic Constants of Cyclopropanone Isotopologues (S reduction, Ir representation) a"
+  },
+  "continuation_title_line": {
+   "line_no": 267,
+   "line": "\fTable S2 cont. Spectroscopic Constants of Cyclopropanone Isotopologues (S reduction, Ir representation) a"
+  },
+  "header_lines": [
+   {
+    "line_no": 231,
+    "line": "                                             [1-13C]             [2-13C]              [18O]"
+   },
+   {
+    "line_no": 270,
+    "line": "                    [2-2H]             [2,2-2H]         trans-[2,3-2H]       cis-[2,3-2H]         [2,2,3-2H]          [2,2,3,3-2H]"
+   }
+  ],
+  "footnote_lines": [
+   {
+    "line_no": 252,
+    "line": "a"
+   },
+   {
+    "line_no": 253,
+    "line": "  Value in brackets held fixed at the CCSD(T)/cc-pCVTZ value."
+   },
+   {
+    "line_no": 254,
+    "line": "b"
+   },
+   {
+    "line_no": 255,
+    "line": "  Calculated using PLANM from the B0 constants."
+   },
+   {
+    "line_no": 256,
+    "line": "c"
+   },
+   {
+    "line_no": 257,
+    "line": "  Pcc = − (Ic − Ia − Ib)/2 = −½ ∆i 0, calculated using PLANM"
+   },
+   {
+    "line_no": 258,
+    "line": "d"
+   },
+   {
+    "line_no": 259,
+    "line": "  Number of independent transitions."
+   },
+   {
+    "line_no": 260,
+    "line": "e"
+   },
+   {
+    "line_no": 261,
+    "line": "  Includes transitions reported by Pochan et al.19"
+   }
+  ],
+  "species": [
+   {
+    "label_as_printed": "normal isotopologue",
+    "A0": {
+     "value": 20153.3672,
+     "decimals": 4,
+     "sigma": 0.003,
+     "printed": "20153.3672(30)",
+     "line_no": 233,
+     "line": "    A0 (MHz)        20153.3672(30)      20152.55(19)        19682.2192(84)      20153.322(79)"
+    },
+    "B0": {
+     "value": 7466.60986,
+     "decimals": 5,
+     "sigma": 0.00014,
+     "printed": "7466.60986(14)",
+     "line_no": 234,
+     "line": "    B0 (MHz)         7466.60986(14)      7457.51865(83)      7370.71287(47)      7017.37636(32)"
+    },
+    "C0": {
+     "value": 5871.88315,
+     "decimals": 5,
+     "sigma": 0.00012,
+     "printed": "5871.88315(12)",
+     "line_no": 235,
+     "line": "    C0 (MHz)         5871.88315(12)      5866.2871(10)       5772.38481(39)      5590.32576(32)"
+    },
+    "Pcc0_printed": "3.347 119 (2)",
+    "label": "Cyclopropanone",
+    "subs": {}
+   },
+   {
+    "label_as_printed": "[1-13C]",
+    "A0": {
+     "value": 20152.55,
+     "decimals": 2,
+     "sigma": 0.19,
+     "printed": "20152.55(19)",
+     "line_no": 233,
+     "line": "    A0 (MHz)        20153.3672(30)      20152.55(19)        19682.2192(84)      20153.322(79)"
+    },
+    "B0": {
+     "value": 7457.51865,
+     "decimals": 5,
+     "sigma": 0.00083,
+     "printed": "7457.51865(83)",
+     "line_no": 234,
+     "line": "    B0 (MHz)         7466.60986(14)      7457.51865(83)      7370.71287(47)      7017.37636(32)"
+    },
+    "C0": {
+     "value": 5866.2871,
+     "decimals": 4,
+     "sigma": 0.001,
+     "printed": "5866.2871(10)",
+     "line_no": 235,
+     "line": "    C0 (MHz)         5871.88315(12)      5866.2871(10)       5772.38481(39)      5590.32576(32)"
+    },
+    "Pcc0_printed": "3.347 83 (12)",
+    "label": "[1-13C]",
+    "subs": {
+     "0": "M_C13"
+    }
+   },
+   {
+    "label_as_printed": "[2-13C]",
+    "A0": {
+     "value": 19682.2192,
+     "decimals": 4,
+     "sigma": 0.0084,
+     "printed": "19682.2192(84)",
+     "line_no": 233,
+     "line": "    A0 (MHz)        20153.3672(30)      20152.55(19)        19682.2192(84)      20153.322(79)"
+    },
+    "B0": {
+     "value": 7370.71287,
+     "decimals": 5,
+     "sigma": 0.00047,
+     "printed": "7370.71287(47)",
+     "line_no": 234,
+     "line": "    B0 (MHz)         7466.60986(14)      7457.51865(83)      7370.71287(47)      7017.37636(32)"
+    },
+    "C0": {
+     "value": 5772.38481,
+     "decimals": 5,
+     "sigma": 0.00039,
+     "printed": "5772.38481(39)",
+     "line_no": 235,
+     "line": "    C0 (MHz)         5871.88315(12)      5866.2871(10)       5772.38481(39)      5590.32576(32)"
+    },
+    "Pcc0_printed": "3.345 797 (7)",
+    "label": "[2-13C]",
+    "subs": {
+     "1": "M_C13"
+    }
+   },
+   {
+    "label_as_printed": "[18O]",
+    "A0": {
+     "value": 20153.322,
+     "decimals": 3,
+     "sigma": 0.079,
+     "printed": "20153.322(79)",
+     "line_no": 233,
+     "line": "    A0 (MHz)        20153.3672(30)      20152.55(19)        19682.2192(84)      20153.322(79)"
+    },
+    "B0": {
+     "value": 7017.37636,
+     "decimals": 5,
+     "sigma": 0.00032,
+     "printed": "7017.37636(32)",
+     "line_no": 234,
+     "line": "    B0 (MHz)         7466.60986(14)      7457.51865(83)      7370.71287(47)      7017.37636(32)"
+    },
+    "C0": {
+     "value": 5590.32576,
+     "decimals": 5,
+     "sigma": 0.00032,
+     "printed": "5590.32576(32)",
+     "line_no": 235,
+     "line": "    C0 (MHz)         5871.88315(12)      5866.2871(10)       5772.38481(39)      5590.32576(32)"
+    },
+    "Pcc0_printed": "3.346 26 (5)",
+    "label": "[18O]",
+    "subs": {
+     "3": "M_O18"
+    }
+   },
+   {
+    "label_as_printed": "[2-2H]",
+    "A0": {
+     "value": 18412.8593,
+     "decimals": 4,
+     "sigma": 0.0036,
+     "printed": "18412.8593(36)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 7216.19663,
+     "decimals": 5,
+     "sigma": 0.00024,
+     "printed": "7216.19663(24)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5659.31199,
+     "decimals": 5,
+     "sigma": 0.00021,
+     "printed": "5659.31199(21)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "4.090 311 (4)",
+    "label": "[2-2H]",
+    "subs": {
+     "4": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2-2H]",
+    "A0": {
+     "value": 17000.0102,
+     "decimals": 4,
+     "sigma": 0.0064,
+     "printed": "17000.0102(64)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 6960.84572,
+     "decimals": 5,
+     "sigma": 0.00032,
+     "printed": "6960.84572(32)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5478.09498,
+     "decimals": 5,
+     "sigma": 0.00027,
+     "printed": "5478.09498(27)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "5.038 373 (7)",
+    "label": "[2,2-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "trans-[2,3-2H]",
+    "A0": {
+     "value": 16808.4184,
+     "decimals": 4,
+     "sigma": 0.0041,
+     "printed": "16808.4184(41)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 7009.9287,
+     "decimals": 5,
+     "sigma": 0.00033,
+     "printed": "7009.92870(33)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5455.11859,
+     "decimals": 5,
+     "sigma": 0.00028,
+     "printed": "5455.11859(28)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "4.759 339 (5)",
+    "label": "trans-[2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "7": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "cis-[2,3-2H]",
+    "A0": {
+     "value": 16887.0044,
+     "decimals": 4,
+     "sigma": 0.004,
+     "printed": "16887.0044(40)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 6988.28844,
+     "decimals": 5,
+     "sigma": 0.00034,
+     "printed": "6988.28844(34)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5467.09068,
+     "decimals": 5,
+     "sigma": 0.00027,
+     "printed": "5467.09068(27)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "4.902 441 (5)",
+    "label": "cis-[2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "6": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2,3-2H]",
+    "A0": {
+     "value": 15575.758,
+     "decimals": 4,
+     "sigma": 0.0032,
+     "printed": "15575.7580(32)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 6773.40355,
+     "decimals": 5,
+     "sigma": 0.00029,
+     "printed": "6773.40355(29)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5291.66784,
+     "decimals": 5,
+     "sigma": 0.00043,
+     "printed": "5291.66784(43)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "5.777 054 (6)",
+    "label": "[2,2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D",
+     "6": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2,3,3-2H]",
+    "A0": {
+     "value": 14415.9449,
+     "decimals": 4,
+     "sigma": 0.0047,
+     "printed": "14415.9449(47)",
+     "line_no": 272,
+     "line": "A0 (MHz)       18412.8593(36)      17000.0102(64)      16808.4184(41)      16887.0044(40)      15575.7580(32)      14415.9449(47)"
+    },
+    "B0": {
+     "value": 6574.49867,
+     "decimals": 5,
+     "sigma": 0.00029,
+     "printed": "6574.49867(29)",
+     "line_no": 273,
+     "line": "B0 (MHz)        7216.19663(24)      6960.84572(32)      7009.92870(33)      6988.28844(34)      6773.40355(29)      6574.49867(29)"
+    },
+    "C0": {
+     "value": 5132.23726,
+     "decimals": 5,
+     "sigma": 0.00026,
+     "printed": "5132.23726(26)",
+     "line_no": 274,
+     "line": "C0 (MHz)        5659.31199(21)      5478.09498(27)      5455.11859(28)      5467.09068(27)      5291.66784(43)      5132.23726(26)"
+    },
+    "Pcc0_printed": "6.727 527 (7)",
+    "label": "[2,2,3,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D",
+     "6": "M_D",
+     "7": "M_D"
+    }
+   }
+  ]
+ },
+ "table_1_A_reduction": {
+  "title_line": {
+   "line_no": 252,
+   "line": "Table 1. Spectroscopic Constants of Cyclopropanone Isotopologues (A Reduction, Ir Representation)a"
+  },
+  "header_lines": [
+   {
+    "line_no": 253,
+    "line": "                                         normal isotopologue                                 [1-13C]                [2-13C]                      [18O]"
+   },
+   {
+    "line_no": 275,
+    "line": "                         [2-2H]               [2,2-2H]               trans-[2,3-2H]         cis-[2,3-2H]           [2,2,3-2H]                [2,2,3,3-2H]"
+   }
+  ],
+  "footnote_a": {
+   "line_no": 296,
+   "line": " Values in square brackets held fixed at the CCSD(T)/cc-pCVTZ predicted value in the least-squares fit. Values in parentheses represent 2σ",
+   "next_line": "experimental uncertainties. bB0 values and uncertainties reported by Pochan et al.8. cB0 values and distortion constants computed using CCSD(T)/"
+  },
+  "column_used": "Current Work (the Pochan et al. and CCSD(T) columns of the parent are not kept)",
+  "species": [
+   {
+    "label_as_printed": "normal isotopologue",
+    "A0": {
+     "value": 20153.3658,
+     "decimals": 4,
+     "sigma": 0.003,
+     "printed": "20153.365 8 (30)",
+     "line_no": 256,
+     "line": "    A0 (MHz)       20155.11 (39)         20073                 20153.365 8 (30)        20152.655 (76)         19682.209 5 (84)           20153.302 (79)"
+    },
+    "B0": {
+     "value": 7466.62873,
+     "decimals": 5,
+     "sigma": 0.00014,
+     "printed": "7466.628 73 (14)",
+     "line_no": 257,
+     "line": "    B0 (MHz)        7466.52 (4)           7419                  7466.628 73 (14)        7457.536 42 (71)       7370.731 17 (47)           7017.393 17 (32)"
+    },
+    "C0": {
+     "value": 5871.86529,
+     "decimals": 5,
+     "sigma": 0.00012,
+     "printed": "5871.865 29 (12)",
+     "line_no": 258,
+     "line": "    C0 (MHz)        5871.85 (4)           5836                  5871.865 29 (12)        5866.269 76 (65)       5772.367 49 (39)           5590.309 77 (32)"
+    },
+    "Pcc0_printed": "3.346 903 (2)",
+    "label": "Cyclopropanone",
+    "subs": {}
+   },
+   {
+    "label_as_printed": "[1-13C]",
+    "A0": {
+     "value": 20152.655,
+     "decimals": 3,
+     "sigma": 0.076,
+     "printed": "20152.655 (76)",
+     "line_no": 256,
+     "line": "    A0 (MHz)       20155.11 (39)         20073                 20153.365 8 (30)        20152.655 (76)         19682.209 5 (84)           20153.302 (79)"
+    },
+    "B0": {
+     "value": 7457.53642,
+     "decimals": 5,
+     "sigma": 0.00071,
+     "printed": "7457.536 42 (71)",
+     "line_no": 257,
+     "line": "    B0 (MHz)        7466.52 (4)           7419                  7466.628 73 (14)        7457.536 42 (71)       7370.731 17 (47)           7017.393 17 (32)"
+    },
+    "C0": {
+     "value": 5866.26976,
+     "decimals": 5,
+     "sigma": 0.00065,
+     "printed": "5866.269 76 (65)",
+     "line_no": 258,
+     "line": "    C0 (MHz)        5871.85 (4)           5836                  5871.865 29 (12)        5866.269 76 (65)       5772.367 49 (39)           5590.309 77 (32)"
+    },
+    "Pcc0_printed": "3.347 559 (48)",
+    "label": "[1-13C]",
+    "subs": {
+     "0": "M_C13"
+    }
+   },
+   {
+    "label_as_printed": "[2-13C]",
+    "A0": {
+     "value": 19682.2095,
+     "decimals": 4,
+     "sigma": 0.0084,
+     "printed": "19682.209 5 (84)",
+     "line_no": 256,
+     "line": "    A0 (MHz)       20155.11 (39)         20073                 20153.365 8 (30)        20152.655 (76)         19682.209 5 (84)           20153.302 (79)"
+    },
+    "B0": {
+     "value": 7370.73117,
+     "decimals": 5,
+     "sigma": 0.00047,
+     "printed": "7370.731 17 (47)",
+     "line_no": 257,
+     "line": "    B0 (MHz)        7466.52 (4)           7419                  7466.628 73 (14)        7457.536 42 (71)       7370.731 17 (47)           7017.393 17 (32)"
+    },
+    "C0": {
+     "value": 5772.36749,
+     "decimals": 5,
+     "sigma": 0.00039,
+     "printed": "5772.367 49 (39)",
+     "line_no": 258,
+     "line": "    C0 (MHz)        5871.85 (4)           5836                  5871.865 29 (12)        5866.269 76 (65)       5772.367 49 (39)           5590.309 77 (32)"
+    },
+    "Pcc0_printed": "3.345 586 (7)",
+    "label": "[2-13C]",
+    "subs": {
+     "1": "M_C13"
+    }
+   },
+   {
+    "label_as_printed": "[18O]",
+    "A0": {
+     "value": 20153.302,
+     "decimals": 3,
+     "sigma": 0.079,
+     "printed": "20153.302 (79)",
+     "line_no": 256,
+     "line": "    A0 (MHz)       20155.11 (39)         20073                 20153.365 8 (30)        20152.655 (76)         19682.209 5 (84)           20153.302 (79)"
+    },
+    "B0": {
+     "value": 7017.39317,
+     "decimals": 5,
+     "sigma": 0.00032,
+     "printed": "7017.393 17 (32)",
+     "line_no": 257,
+     "line": "    B0 (MHz)        7466.52 (4)           7419                  7466.628 73 (14)        7457.536 42 (71)       7370.731 17 (47)           7017.393 17 (32)"
+    },
+    "C0": {
+     "value": 5590.30977,
+     "decimals": 5,
+     "sigma": 0.00032,
+     "printed": "5590.309 77 (32)",
+     "line_no": 258,
+     "line": "    C0 (MHz)        5871.85 (4)           5836                  5871.865 29 (12)        5866.269 76 (65)       5772.367 49 (39)           5590.309 77 (32)"
+    },
+    "Pcc0_printed": "3.346 053 (49)",
+    "label": "[18O]",
+    "subs": {
+     "3": "M_O18"
+    }
+   },
+   {
+    "label_as_printed": "[2-2H]",
+    "A0": {
+     "value": 18412.8482,
+     "decimals": 4,
+     "sigma": 0.0037,
+     "printed": "18412.848 2 (37)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 7216.21181,
+     "decimals": 5,
+     "sigma": 0.00023,
+     "printed": "7216.211 81 (23)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5659.29739,
+     "decimals": 5,
+     "sigma": 0.00021,
+     "printed": "5659.297 39 (21)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "4.090 130 (4)",
+    "label": "[2-2H]",
+    "subs": {
+     "4": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2-2H]",
+    "A0": {
+     "value": 17000.0082,
+     "decimals": 4,
+     "sigma": 0.0064,
+     "printed": "17000.008 2 (64)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 6960.85695,
+     "decimals": 5,
+     "sigma": 0.00031,
+     "printed": "6960.856 95 (31)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5478.08446,
+     "decimals": 5,
+     "sigma": 0.00027,
+     "printed": "5478.084 46 (27)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "5.038 228 (7)",
+    "label": "[2,2-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "trans-[2,3-2H]",
+    "A0": {
+     "value": 16808.4056,
+     "decimals": 4,
+     "sigma": 0.0041,
+     "printed": "16808.405 6 (41)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 7009.94262,
+     "decimals": 5,
+     "sigma": 0.00033,
+     "printed": "7009.942 62 (33)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5455.10542,
+     "decimals": 5,
+     "sigma": 0.00028,
+     "printed": "5455.105 42 (28)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "4.759 166 (5)",
+    "label": "trans-[2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "7": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "cis-[2,3-2H]",
+    "A0": {
+     "value": 16886.9937,
+     "decimals": 4,
+     "sigma": 0.0041,
+     "printed": "16886.993 7 (41)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 6988.30108,
+     "decimals": 5,
+     "sigma": 0.00034,
+     "printed": "6988.301 08 (34)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5467.07871,
+     "decimals": 5,
+     "sigma": 0.00027,
+     "printed": "5467.078 71 (27)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "4.902 284 (5)",
+    "label": "cis-[2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "6": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2,3-2H]",
+    "A0": {
+     "value": 15575.7473,
+     "decimals": 4,
+     "sigma": 0.0032,
+     "printed": "15575.747 3 (32)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 6773.41365,
+     "decimals": 5,
+     "sigma": 0.00029,
+     "printed": "6773.413 65 (29)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5291.65857,
+     "decimals": 5,
+     "sigma": 0.00043,
+     "printed": "5291.658 57 (43)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "5.776 925 (6)",
+    "label": "[2,2,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D",
+     "6": "M_D"
+    }
+   },
+   {
+    "label_as_printed": "[2,2,3,3-2H]",
+    "A0": {
+     "value": 14415.9434,
+     "decimals": 4,
+     "sigma": 0.0047,
+     "printed": "14415.943 4 (47)",
+     "line_no": 276,
+     "line": "    A0 (MHz)       18412.848 2 (37)      17000.008 2 (64)        16808.405 6 (41)       16886.993 7 (41)      15575.747 3 (32)           14415.943 4 (47)"
+    },
+    "B0": {
+     "value": 6574.50683,
+     "decimals": 5,
+     "sigma": 0.00029,
+     "printed": "6574.506 83 (29)",
+     "line_no": 277,
+     "line": "    B0 (MHz)        7216.211 81 (23)      6960.856 95 (31)        7009.942 62 (33)       6988.301 08 (34)      6773.413 65 (29)           6574.506 83 (29)"
+    },
+    "C0": {
+     "value": 5132.22975,
+     "decimals": 5,
+     "sigma": 0.00026,
+     "printed": "5132.229 75 (26)",
+     "line_no": 278,
+     "line": "    C0 (MHz)        5659.297 39 (21)      5478.084 46 (27)        5455.105 42 (28)       5467.078 71 (27)      5291.658 57 (43)           5132.229 75 (26)"
+    },
+    "Pcc0_printed": "6.727 409 (7)",
+    "label": "[2,2,3,3-2H]",
+    "subs": {
+     "4": "M_D",
+     "5": "M_D",
+     "6": "M_D",
+     "7": "M_D"
+    }
+   }
+  ],
+  "use": "SPECIES_TABLE1_A, provenance only, not scored"
+ },
+ "table_S5_determinable_avg": {
+  "header_line": "                                    [1-13C]           [2-13C]          [1-18O]",
+  "species": {
+   "Cyclopropanone": {
+    "A''(Avg)": {
+     "value": 20153.369584,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "20153.369584",
+     "line_no": 510,
+     "line": "A′′(Avg) (MHz)   20153.369584    20152.61         19682.2173        20153.315"
+    },
+    "B''(Avg)": {
+     "value": 7466.630431,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "7466.630431",
+     "line_no": 511,
+     "line": "B′′(Avg) (MHz)    7466.630431     7457.53980       7370.73264        7017.3949311"
+    },
+    "C''(Avg)": {
+     "value": 5871.905515,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "5871.905515",
+     "line_no": 512,
+     "line": "C′′(Avg) (MHz)    5871.905515     5866.30978       5772.40650        5590.34574333"
+    },
+    "xrefit_input": [
+     20153.369584,
+     7466.630431,
+     5871.905515
+    ]
+   },
+   "[1-13C]": {
+    "A''(Avg)": {
+     "value": 20152.61,
+     "decimals": 2,
+     "sigma": null,
+     "printed": "20152.61",
+     "line_no": 510,
+     "line": "A′′(Avg) (MHz)   20153.369584    20152.61         19682.2173        20153.315"
+    },
+    "B''(Avg)": {
+     "value": 7457.5398,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "7457.53980",
+     "line_no": 511,
+     "line": "B′′(Avg) (MHz)    7466.630431     7457.53980       7370.73264        7017.3949311"
+    },
+    "C''(Avg)": {
+     "value": 5866.30978,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5866.30978",
+     "line_no": 512,
+     "line": "C′′(Avg) (MHz)    5871.905515     5866.30978       5772.40650        5590.34574333"
+    },
+    "xrefit_input": [
+     20152.61,
+     7457.5398,
+     5866.30978
+    ]
+   },
+   "[2-13C]": {
+    "A''(Avg)": {
+     "value": 19682.2173,
+     "decimals": 4,
+     "sigma": null,
+     "printed": "19682.2173",
+     "line_no": 510,
+     "line": "A′′(Avg) (MHz)   20153.369584    20152.61         19682.2173        20153.315"
+    },
+    "B''(Avg)": {
+     "value": 7370.73264,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "7370.73264",
+     "line_no": 511,
+     "line": "B′′(Avg) (MHz)    7466.630431     7457.53980       7370.73264        7017.3949311"
+    },
+    "C''(Avg)": {
+     "value": 5772.4065,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5772.40650",
+     "line_no": 512,
+     "line": "C′′(Avg) (MHz)    5871.905515     5866.30978       5772.40650        5590.34574333"
+    },
+    "xrefit_input": [
+     19682.2173,
+     7370.73264,
+     5772.4065
+    ]
+   },
+   "[18O]": {
+    "A''(Avg)": {
+     "value": 20153.315,
+     "decimals": 3,
+     "sigma": null,
+     "printed": "20153.315",
+     "line_no": 510,
+     "line": "A′′(Avg) (MHz)   20153.369584    20152.61         19682.2173        20153.315"
+    },
+    "B''(Avg)": {
+     "value": 7017.3949311,
+     "decimals": 7,
+     "sigma": null,
+     "printed": "7017.3949311",
+     "line_no": 511,
+     "line": "B′′(Avg) (MHz)    7466.630431     7457.53980       7370.73264        7017.3949311"
+    },
+    "C''(Avg)": {
+     "value": 5590.34574333,
+     "decimals": 8,
+     "sigma": null,
+     "printed": "5590.34574333",
+     "line_no": 512,
+     "line": "C′′(Avg) (MHz)    5871.905515     5866.30978       5772.40650        5590.34574333"
+    },
+    "xrefit_input": [
+     20153.315,
+     7017.39493,
+     5590.34574
+    ]
+   },
+   "[2-2H]": {
+    "A''(Avg)": {
+     "value": 18412.8567,
+     "decimals": 4,
+     "sigma": null,
+     "printed": "18412.8567",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 7216.21538,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "7216.21538",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5659.33279,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5659.33279",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     18412.8567,
+     7216.21538,
+     5659.33279
+    ]
+   },
+   "[2,2-2H]": {
+    "A''(Avg)": {
+     "value": 17000.012,
+     "decimals": 4,
+     "sigma": null,
+     "printed": "17000.0120",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 6960.862796,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "6960.862796",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5478.113666,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "5478.113666",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     17000.012,
+     6960.862796,
+     5478.113666
+    ]
+   },
+   "trans-[2,3-2H]": {
+    "A''(Avg)": {
+     "value": 16808.415,
+     "decimals": 3,
+     "sigma": null,
+     "printed": "16808.415",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 7009.947,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "7009.94700",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5455.13883,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5455.13883",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     16808.415,
+     7009.947,
+     5455.13883
+    ]
+   },
+   "cis-[2,3-2H]": {
+    "A''(Avg)": {
+     "value": 16887.0019,
+     "decimals": 4,
+     "sigma": null,
+     "printed": "16887.0019",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 6988.30573,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "6988.30573",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5467.10984,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5467.10984",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     16887.0019,
+     6988.30573,
+     5467.10984
+    ]
+   },
+   "[2,2,3-2H]": {
+    "A''(Avg)": {
+     "value": 15575.7553,
+     "decimals": 4,
+     "sigma": null,
+     "printed": "15575.7553",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 6773.41987,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "6773.41987",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5291.68596,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "5291.68596",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     15575.7553,
+     6773.41987,
+     5291.68596
+    ]
+   },
+   "[2,2,3,3-2H]": {
+    "A''(Avg)": {
+     "value": 14415.94658,
+     "decimals": 5,
+     "sigma": null,
+     "printed": "14415.94658",
+     "line_no": 525,
+     "line": "A′′(Avg) (MHz)   18412.8567       17000.0120       16808.415          16887.0019     15575.7553     14415.94658"
+    },
+    "B''(Avg)": {
+     "value": 6574.513924,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "6574.513924",
+     "line_no": 526,
+     "line": "B′′(Avg) (MHz)    7216.21538       6960.862796      7009.94700         6988.30573     6773.41987     6574.513924"
+    },
+    "C''(Avg)": {
+     "value": 5132.253876,
+     "decimals": 6,
+     "sigma": null,
+     "printed": "5132.253876",
+     "line_no": 527,
+     "line": "C′′(Avg) (MHz)    5659.33279       5478.113666      5455.13883         5467.10984     5291.68596     5132.253876"
+    },
+    "xrefit_input": [
+     14415.94658,
+     6574.513924,
+     5132.253876
+    ]
+   }
+  },
+  "use": "DETERMINABLE_AVG_TABLE_S5, provenance only; the r_e^SE fit's input"
+ },
+ "xrefit": {
+  "final_1sigma": {
+   "R1": [
+    1.1962984535,
+    0.000174656
+   ],
+   "R2": [
+    1.4656630205,
+    0.0001345694
+   ],
+   "A1": [
+    147.5910494231,
+    0.0033800631
+   ],
+   "R3": [
+    1.0805391452,
+    2.03437e-05
+   ],
+   "A2": [
+    118.5637142242,
+    0.0029610797
+   ],
+   "D1": [
+    74.333051987,
+    0.0042447194
+   ]
+  },
+  "alternate_zmatrices": {
+   "1": {
+    "R1": [
+     1.1962984535,
+     0.000174656
+    ],
+    "R2": [
+     1.2373775188,
+     0.0001595665
+    ],
+    "R3": [
+     0.7855348278,
+     1.11146e-05
+    ],
+    "R4": [
+     1.0805391452,
+     2.03437e-05
+    ],
+    "A1": [
+     118.5637142242,
+     0.0029610797
+    ],
+    "D1": [
+     74.333051987,
+     0.0042447194
+    ]
+   },
+   "2": {
+    "R1": [
+     1.1962984535,
+     0.000174656
+    ],
+    "R2": [
+     1.4656630205,
+     0.0001345694
+    ],
+    "A1": [
+     32.4089505769,
+     0.0033800631
+    ],
+    "R3": [
+     1.0805391452,
+     2.03437e-05
+    ],
+    "A2": [
+     118.5637142242,
+     0.0029610797
+    ],
+    "D1": [
+     74.333051987,
+     0.0042447194
+    ]
+   },
+   "3": {
+    "R1": [
+     1.1962984535,
+     0.000174656
+    ],
+    "R2": [
+     1.4656630205,
+     0.0001345694
+    ],
+    "A1": [
+     147.5910494231,
+     0.0033800631
+    ],
+    "R3": [
+     1.0805391452,
+     2.03437e-05
+    ],
+    "A2": [
+     117.1612387632,
+     0.0021089102
+    ],
+    "D1": [
+     108.1087842423,
+     0.0030935291
+    ]
+   }
+  },
+  "weights": "iso001-iso010 weight 1 (the ten species above, in Table S2 order); iso011-iso013 weight 0, placeholder constants",
+  "masses_used": "O18 17.9991603, D 2.0141018 (module: M_O18 17.9991610, M_D 2.01410177812)"
+ },
+ "doubts": [
+  "Constants' sigma level: see sigma_levels.constants; stored as printed, level recorded as unresolved.",
+  "Table 3 footnote c refers to italics that the table does not show; dependent set taken from Fig. 7, SI Table S1 and the xrefit Z-matrix (table_3_re_SE.dependent_set_from).",
+  "cis/trans: Table 2 definition + xrefit H-H distances + rigid cis-trans differences + reproduction of xrefit's refined constants; all agree.",
+  "[18O] from 5 lines (A0 +- 0.079) and [1-13C] from 30 (S-reduced A0 20152.55(19) vs A-reduced 20152.655(76)); both scored as the r_e^SE fit used them.",
+  "Table S5 header prints '[1-18O]' for the species Tables 1, 3, 4 and S2 call '[18O]'.",
+  "The structure was fitted to B''(Avg) (Table S5), not to the S-reduced A0, B0, C0 scored here (differences in checks.S_reduced_vs_determinable_kHz).",
+  "Module M_O18 17.9991610 (copied from dev/monofluoro_references.py) vs xrefit 17.9991603 vs NIST 17.99915961286.",
+  "BTE column's dependent values are not those of its own independent ones (C2-C3 1.57073 printed vs 1.570559 built; C3-C2-H 117.183 vs 117.1862; C2-C1-C3 64.781 vs 64.782); BTE is comparison only.",
+  "The paper: 'None of the BTE values for the two bond angles and the dihedral angle falls within the 2σ statistical uncertainty of the corresponding reSE parameter'; and 'the accuracy of any reSE bond distance measurement (involving H) is limited to the fourth decimal place (i.e., 0.0001 Å)'."
+ ]
+}

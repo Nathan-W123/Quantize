@@ -1,0 +1,2035 @@
+{
+ "molecule": "furan c-C4H4O (C2v, planar)",
+ "downloaded": "2026-12-24",
+ "files": {
+  "PMC13637081.1.pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13637081.1/PMC13637081.1.pdf (main paper, ACS, 18 pages, sha256 e7c0c2d5193a94e66955b9a6b0b730db065c8f02d65fe2bdf7972107ccd87cb6)",
+  "jp6c04036_si_001.pdf": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13637081.1/jp6c04036_si_001.pdf (SI, 83 pages, sha256 b0496ad7b213a4b5838c30324ade4fc244ac2049cf15f2cd68baede87ef5d4bc)",
+  "jp6c04036_si_002.zip": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13637081.1/jp6c04036_si_002.zip (SI zip: CFOUR xrefit outputs furan_reSE*.out, SPFIT files; cross-checks only; sha256 cb322d4daf0b63a22e04de8e914d0753b0c54227a31a5cd29240963bca0e0c69)",
+  "not_used": "first copies fetched (main.pdf, jp6c04036_si_001.pdf, jp6c04036_si_002.zip, about 21 kB each) are HTML pages, not the files; discarded"
+ },
+ "text_extraction": "pdftotext -layout (poppler 24.02.0) of each PDF; line_no is the 1-based line in that output ('main' = PMC13637081.1.pdf, 'si' = jp6c04036_si_001.pdf). Table S4 rows read by a parser (t160/furan/tools/parse_s4.py), cross-checked against pdftotext -raw and by eye on 300-dpi pdftoppm images; Table 4 also read on a 600-dpi image, italic/upright from pdftohtml -xml fonts.",
+ "source": "Mehalko, Esselman, Franke, Holdren, Wenzel, Stewart, Burke, McGuire, Woods & McMahon, J. Phys. Chem. A 130, 7783-7800 (2026), doi 10.1021/acs.jpca.6c04036, CC-BY 4.0, PMC13637081",
+ "atom_numbering": "Paper Fig. 1: O1, C2, C3, C4, C5 round the ring, H on C2-C5; module indices 0 O1, 1 C2, 2 C3, 3 C4, 4 C5, 5 H2, 6 H3, 7 H4, 8 H5. [18O] -> 0, [n-13C] -> n-1, [n-2H] -> n+3",
+ "sigma_levels": {
+  "structure": "2sigma statistical (Table 4 footnote c 'Uncertainties reported are 2σ values.'; Fig. 9 caption '2σ statistical uncertainties'; Fig. 10 caption 'Uncertainties shown are 2σ.')",
+  "constants": "not stated (parenthesised, units of the last digit; SI p. S3 calls them 'statistical uncertainties')"
+ },
+ "checks": {
+  "geometry": "GEOMETRY_RE (built from the 8 printed independent values) reproduces all 8 exactly; of the 4 dependent (italic) ones θC3-C2-H 133.412 and θC2-C3-C4 105.992 at print, θC4-C3-H 127.656 (printed 127.655, +0.001 deg, 0.1 of 2σ), R C3-C4 1.433239 (printed 1.4331, +0.139 mA, 0.47 of 2σ: the inputs' rounding; the unrounded xrefit fit gives 1.43313). Largest deviation: bonds 1.39e-04 A, angles 1.0e-03 deg. Planar; ring angles sum to 540. GEOMETRY_RE_XREFIT (unrounded Rfinal) meets all 12 printed values within rounding (max 4.55e-05 A, 4.78e-04 deg). Table 4 initial column built from its own independent values: dependent off by up to 0.0035 deg (see doubt); BTE column: 2.7e-5 A, 0.0005 deg.",
+  "xrefit_rfinal_vs_print": "furan_reSE_final.out Rfinal rounds to every printed independent value and 2 x Stat. Uncert. rounds to every printed 2σ: True",
+  "inertial_defects": "Δi = 505379.009 (1/C - 1/A - 1/B) from each species' S4 A0, B0, C0: 0.04560 to 0.04979 u Å² (all 44 in 0.01-0.2). Against Table S4's printed Δi: 42 within half a unit of the last printed digit; [3,4-2H, 3-13C] printed 0.049 34 (15) vs 0.049536 from its constants, [2,3,5-2H, 5-13C] printed 0.046 18 (39) vs 0.045987 (both read again on the 300-dpi page images, SI pp. S22, S24). Table S3 prints 0.049 55 (15) and 0.046 001 (30) for them (matching S3's constants); main Table 2 Δi0 (0.04947, 0.04592) equals Δi of the fit's determinable constants for all 44 within 4.9e-6. The two S4 Δi entries are slips; the constants are consistent.",
+  "B0_vs_rigid_Be": "(B0 - B_rigid at GEOMETRY_RE)/B_rigid: A -0.844 to -0.685 %, B -0.792 to -0.702 %, C -0.839 to -0.753 %, smooth across all 44; max |offset| 0.844 % (< 1.5 %).",
+  "heavy_atom_site_shift": "Isotope shift of the single heavy-atom species vs the parent (as dev/tests _shift_error_pp, max over A, B, C of |obs shift - rigid shift| / parent, percentage points; line 0.075): [18O] right 0.0380 (no other O site); [2-13C] right 0.0602, wrong C3/C4 1.4661; [3-13C] right 0.0205, wrong C2/C5 1.4864. 13C/18O inside the deuterated species, referenced to their D-only species: right <= 0.0424, every non-equivalent wrong site >= 0.0803.",
+  "placements_incl_D": "Every species' substitution pattern vs all distinct alternatives with the same isotope content: |rigid(GEOMETRY_RE) - authors' empirical Be| (furan_reSE_final.out) right <= 0.8817 MHz, wrong >= 7.7672 MHz (ratio >= 13.8). The offset-vs-parent metric (right <= 0.1587 pp, wrong >= 0.0984 pp) overlaps across species and is not used to decide.",
+  "xrefit_mapping": "Each species' label-derived subs matches exactly one isotopomer mass line in furan_reSE_final.out (z-matrix order O, C2, C5, C3, C4, H2, H5, H3, H4), and that line is also the nearest by constants; 44 lines used, all weights 1; max |S4 - fit determinable constant| 0.0135 MHz.",
+  "table_S5": "Mean rows of S5 equal the A-reduction rows for 10 species ([3-2H, 2/3/4/5-13C], [2,3-2H], [2,3,4-2H], [2,3,4-2H, 2/3/4/5-13C]); the fit uses the true A/S averages (max |avg - fit input| 4.9e-5 MHz). S-determinable from S4 via SI Eqs. S4-S6 vs S5: <= 14 Hz except [2,3-2H, 3-13C] (10.1 kHz), [2,3-2H, 4-13C] (10.9 kHz), [2,3,4-2H, 3-13C] (1.8 kHz); A-determinable from S3 vs S5: <= 0.1 Hz except [2,3-2H, 3-13C] (8.9 kHz). Worst S4-derived vs S5 ratio to half a last S4 digit: 1172.",
+  "table_S6": "Rigid constants of GEOMETRY_RE_XREFIT minus the authors' empirical Be reproduce SI Table S6's reSE(final) residuals for all 44 (rows matched by label) within 0.0020 MHz (residuals <= 0.345 MHz); GEOMETRY_RE's rigid constants are up to 0.882 MHz off those Be (t160/furan/tools/check_s6.py).",
+  "table_1_parent": "main Table 1 S-reduction experimental A0, B0, C0 = Table S4 parent: True",
+  "independent_reread": "Table S4 parsed from pdftotext -layout, cross-checked against pdftotext -raw (0 differences) and all 132 A0/B0/C0 numbers read by eye on 300-dpi crops of SI pp. S17-S25 (0 differences); Table 4 read on a 600-dpi render, italics confirmed with pdftohtml -xml fonts (ArnoPro-Italic for the 4 dependent values). Module vs parsed records: 0 mismatches.",
+  "counts": "SPECIES 44, ENTRY species 44, NOT_SCORED []",
+  "rotational_constants_function": "backend.spectral.centrifugal_distortion.rotational_constants_mhz could not be imported (scipy not installed); checks used a verbatim copy of its body with h/(8 pi^2 u 1e-20)*1e-6 = 505379.009141 (CODATA 2018 u)."
+ },
+ "quotes": {
+  "table4_2sigma": {
+   "file": "main",
+   "line_no": 585,
+   "line": "determined in an alternate Z-matrix or by mathematical relationships with propagated statistical uncertainty. cUncertainties reported are 2σ values."
+  },
+  "fig9_2sigma": {
+   "file": "main",
+   "line_no": 593,
+   "line": "angles are shown in green, along with 2σ statistical uncertainties for experimental parameters. Parameters in italics were calculated using an"
+  },
+  "fig10_2sigma": {
+   "file": "main",
+   "line_no": 616,
+   "line": "Figure 10. Graphical comparison of furan structural parameters with bond distances in Ångstrom (Å) and angles in deg (°). Uncertainties shown"
+  },
+  "fig10_2sigma_cont": {
+   "file": "main",
+   "line_no": 617,
+   "line": "are 2σ. Bond distances and angles are shown with consistent ranges of 0.005 Å and 0.25°, respectively. The B3LYP/6−311+G(2d,p) markers for"
+  },
+  "eight_parameters": {
+   "file": "main",
+   "line_no": 422,
+   "line": "rotational constants computed at the CCSD(T)/cc-pCVTZ                        overdetermination of the eight structural parameters of furan."
+  },
+  "none_excluded": {
+   "file": "main",
+   "line_no": 521,
+   "line": "highlighted in maroon for convenience. The center of mass for each                isotopologues. No rotational constants were excluded from the"
+  },
+  "none_excluded_cont": {
+   "file": "main",
+   "line_no": 522,
+   "line": "set of axes is shifted slightly (not displayed), but this shift does not          new structure determination because the new vibration−"
+  },
+  "largest_angle_uncertainty": {
+   "file": "main",
+   "line_no": 665,
+   "line": "uncertainty being 0.023° in the determination of the C3−                      final value within the 2σ estimated statistical uncertainty of"
+  },
+  "abstract_bounds": {
+   "file": "main",
+   "line_no": 31,
+   "line": "(≤0.0003 Å uncertainties in bond distances and ≤0.02° in bond angles). The current study additionally corrects for differences in"
+  },
+  "reductions_used": {
+   "file": "main",
+   "line_no": 274,
+   "line": "plot in Figure 3, the data set incorporates a wide range of                     this breakdown, only the A reduction, I representation and S"
+  },
+  "reductions_used_cont": {
+   "file": "main",
+   "line_no": 275,
+   "line": "quantum numbers, covering a J″ range of 0 to 92 and a Ka″                       reduction, III representation were utilized for the analyses"
+  },
+  "table_S4_title": {
+   "file": "si",
+   "line_no": 529,
+   "line": "Table S4. Spectroscopic constants of furan isotopologues (S-reduced Hamiltonian, IIIr representation). a"
+  },
+  "table_S4_footnote_a": {
+   "file": "si",
+   "line_no": 555,
+   "line": "  Left-handed outputs converted to right-handed for presentation."
+  },
+  "si_statistical_uncertainties": {
+   "file": "si",
+   "line_no": 103,
+   "line": "between the B0′′ values for most isotopologues are well within two times the statistical"
+  },
+  "si_statistical_uncertainties_cont": {
+   "file": "si",
+   "line_no": 104,
+   "line": "uncertainties of the respective B0(A) and B0(S) values, and all of them are comparable in magnitude."
+  }
+ },
+ "table_1_S_reduction_parent": {
+  "title": {
+   "file": "main",
+   "line_no": 234,
+   "line": "Table 1. Spectroscopic Constants for the Ground Vibrational State of Furan, Normal Isotopologue (A Reduction, Ir"
+  },
+  "A0": {
+   "file": "main",
+   "line_no": 238,
+   "line": "    A0 (MHz)        9447.120 653 (29)        9381           9403          A0 (MHz)        9447.122 669 (29)         9381                   9403"
+  },
+  "B0": {
+   "file": "main",
+   "line_no": 239,
+   "line": "    B0 (MHz)        9246.745 723 (28)        9171           9250          B0 (MHz)        9246.743 252 (28)         9171                   9250"
+  },
+  "C0": {
+   "file": "main",
+   "line_no": 240,
+   "line": "    C0 (MHz)        4670.824 577 (30)        4635           4661          C0 (MHz)        4670.824 931 (30)         4635                   4661"
+  },
+  "column_used": "S Reduction, IIIr Representation, experimental",
+  "equals_table_S4_parent": true,
+  "printed": {
+   "A0": "9447.122 669 (29)",
+   "B0": "9246.743 252 (28)",
+   "C0": "4670.824 931 (30)"
+  }
+ },
+ "table_S4_S_reduction": [
+  {
+   "label": "Furan",
+   "label_as_printed": "Furan",
+   "si_page": "S17",
+   "header_line_no": 531,
+   "header_line": "                 Furan b                [18O] b                [2-13C] b                [3-13C] b             [2-2H]",
+   "A0": {
+    "value": 9447.122669,
+    "decimals": 6,
+    "sigma": 2.9e-05,
+    "printed": "9447.122 669 (29)",
+    "line_no": 532,
+    "line": "  A0 (MHz)        9447.122 669 (29)        9447.828 0 (15)        9295.558 050 (81)       9403.890 21 (11)      9280.342 933 (77)"
+   },
+   "B0": {
+    "value": 9246.743252,
+    "decimals": 6,
+    "sigma": 2.8e-05,
+    "printed": "9246.743 252 (28)",
+    "line_no": 533,
+    "line": "  B0 (MHz)        9246.743 252 (28)        8841.875 9 (12)        9178.381 068 (81)       9043.826 653 (95)     8638.623 875 (62)"
+   },
+   "C0": {
+    "value": 4670.824931,
+    "decimals": 6,
+    "sigma": 3e-05,
+    "printed": "4670.824 931 (30)",
+    "line_no": 534,
+    "line": "  C0 (MHz)        4670.824 931 (30)        4565.352 69 (16)       4616.222 083 (70)       4608.097 529 (72)     4472.127 111 (52)"
+   },
+   "subs": {}
+  },
+  {
+   "label": "[18O]",
+   "label_as_printed": "[18O]",
+   "si_page": "S17",
+   "header_line_no": 531,
+   "header_line": "                 Furan b                [18O] b                [2-13C] b                [3-13C] b             [2-2H]",
+   "A0": {
+    "value": 9447.828,
+    "decimals": 4,
+    "sigma": 0.0015,
+    "printed": "9447.828 0 (15)",
+    "line_no": 532,
+    "line": "  A0 (MHz)        9447.122 669 (29)        9447.828 0 (15)        9295.558 050 (81)       9403.890 21 (11)      9280.342 933 (77)"
+   },
+   "B0": {
+    "value": 8841.8759,
+    "decimals": 4,
+    "sigma": 0.0012,
+    "printed": "8841.875 9 (12)",
+    "line_no": 533,
+    "line": "  B0 (MHz)        9246.743 252 (28)        8841.875 9 (12)        9178.381 068 (81)       9043.826 653 (95)     8638.623 875 (62)"
+   },
+   "C0": {
+    "value": 4565.35269,
+    "decimals": 5,
+    "sigma": 0.00016,
+    "printed": "4565.352 69 (16)",
+    "line_no": 534,
+    "line": "  C0 (MHz)        4670.824 931 (30)        4565.352 69 (16)       4616.222 083 (70)       4608.097 529 (72)     4472.127 111 (52)"
+   },
+   "subs": {
+    "0": "M_O18"
+   }
+  },
+  {
+   "label": "[2-13C]",
+   "label_as_printed": "[2-13C]",
+   "si_page": "S17",
+   "header_line_no": 531,
+   "header_line": "                 Furan b                [18O] b                [2-13C] b                [3-13C] b             [2-2H]",
+   "A0": {
+    "value": 9295.55805,
+    "decimals": 6,
+    "sigma": 8.1e-05,
+    "printed": "9295.558 050 (81)",
+    "line_no": 532,
+    "line": "  A0 (MHz)        9447.122 669 (29)        9447.828 0 (15)        9295.558 050 (81)       9403.890 21 (11)      9280.342 933 (77)"
+   },
+   "B0": {
+    "value": 9178.381068,
+    "decimals": 6,
+    "sigma": 8.1e-05,
+    "printed": "9178.381 068 (81)",
+    "line_no": 533,
+    "line": "  B0 (MHz)        9246.743 252 (28)        8841.875 9 (12)        9178.381 068 (81)       9043.826 653 (95)     8638.623 875 (62)"
+   },
+   "C0": {
+    "value": 4616.222083,
+    "decimals": 6,
+    "sigma": 7e-05,
+    "printed": "4616.222 083 (70)",
+    "line_no": 534,
+    "line": "  C0 (MHz)        4670.824 931 (30)        4565.352 69 (16)       4616.222 083 (70)       4608.097 529 (72)     4472.127 111 (52)"
+   },
+   "subs": {
+    "1": "M_C13"
+   }
+  },
+  {
+   "label": "[3-13C]",
+   "label_as_printed": "[3-13C]",
+   "si_page": "S17",
+   "header_line_no": 531,
+   "header_line": "                 Furan b                [18O] b                [2-13C] b                [3-13C] b             [2-2H]",
+   "A0": {
+    "value": 9403.89021,
+    "decimals": 5,
+    "sigma": 0.00011,
+    "printed": "9403.890 21 (11)",
+    "line_no": 532,
+    "line": "  A0 (MHz)        9447.122 669 (29)        9447.828 0 (15)        9295.558 050 (81)       9403.890 21 (11)      9280.342 933 (77)"
+   },
+   "B0": {
+    "value": 9043.826653,
+    "decimals": 6,
+    "sigma": 9.5e-05,
+    "printed": "9043.826 653 (95)",
+    "line_no": 533,
+    "line": "  B0 (MHz)        9246.743 252 (28)        8841.875 9 (12)        9178.381 068 (81)       9043.826 653 (95)     8638.623 875 (62)"
+   },
+   "C0": {
+    "value": 4608.097529,
+    "decimals": 6,
+    "sigma": 7.2e-05,
+    "printed": "4608.097 529 (72)",
+    "line_no": 534,
+    "line": "  C0 (MHz)        4670.824 931 (30)        4565.352 69 (16)       4616.222 083 (70)       4608.097 529 (72)     4472.127 111 (52)"
+   },
+   "subs": {
+    "2": "M_C13"
+   }
+  },
+  {
+   "label": "[2-2H]",
+   "label_as_printed": "[2-2H]",
+   "si_page": "S17",
+   "header_line_no": 531,
+   "header_line": "                 Furan b                [18O] b                [2-13C] b                [3-13C] b             [2-2H]",
+   "A0": {
+    "value": 9280.342933,
+    "decimals": 6,
+    "sigma": 7.7e-05,
+    "printed": "9280.342 933 (77)",
+    "line_no": 532,
+    "line": "  A0 (MHz)        9447.122 669 (29)        9447.828 0 (15)        9295.558 050 (81)       9403.890 21 (11)      9280.342 933 (77)"
+   },
+   "B0": {
+    "value": 8638.623875,
+    "decimals": 6,
+    "sigma": 6.2e-05,
+    "printed": "8638.623 875 (62)",
+    "line_no": 533,
+    "line": "  B0 (MHz)        9246.743 252 (28)        8841.875 9 (12)        9178.381 068 (81)       9043.826 653 (95)     8638.623 875 (62)"
+   },
+   "C0": {
+    "value": 4472.127111,
+    "decimals": 6,
+    "sigma": 5.2e-05,
+    "printed": "4472.127 111 (52)",
+    "line_no": 534,
+    "line": "  C0 (MHz)        4670.824 931 (30)        4565.352 69 (16)       4616.222 083 (70)       4608.097 529 (72)     4472.127 111 (52)"
+   },
+   "subs": {
+    "5": "M_D"
+   }
+  },
+  {
+   "label": "[2-2H, 2-13C]",
+   "label_as_printed": "[2-2H, 2-13C]",
+   "si_page": "S18",
+   "header_line_no": 568,
+   "header_line": "                 [2-2H, 2-13C]        [2-2H, 3-13C]         [2-2H, 4-13C]         [2-2H, 5-13C]         [3-2H]",
+   "A0": {
+    "value": 9274.729,
+    "decimals": 3,
+    "sigma": 0.019,
+    "printed": "9274.729 (19)",
+    "line_no": 569,
+    "line": "A0 (MHz)          9274.729 (19)          9044.370 (24)        9242.976 (98)         9194.689 (20)         9383.707 896 (69)"
+   },
+   "B0": {
+    "value": 8468.625,
+    "decimals": 3,
+    "sigma": 0.017,
+    "printed": "8468.625 (17)",
+    "line_no": 570,
+    "line": "B0 (MHz)          8468.625 (17)          8633.643 (24)        8448.151 (87)         8517.701 (19)         8490.523 008 (61)"
+   },
+   "C0": {
+    "value": 4424.8391,
+    "decimals": 5,
+    "sigma": 0.00042,
+    "printed": "4424.839 10 (42)",
+    "line_no": 571,
+    "line": "C0 (MHz)          4424.839 10 (42)       4415.284 45 (59)      4412.016 15 (60)     4419.788 22 (53)      4455.482 759 (57)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D"
+   }
+  },
+  {
+   "label": "[2-2H, 3-13C]",
+   "label_as_printed": "[2-2H, 3-13C]",
+   "si_page": "S18",
+   "header_line_no": 568,
+   "header_line": "                 [2-2H, 2-13C]        [2-2H, 3-13C]         [2-2H, 4-13C]         [2-2H, 5-13C]         [3-2H]",
+   "A0": {
+    "value": 9044.37,
+    "decimals": 3,
+    "sigma": 0.024,
+    "printed": "9044.370 (24)",
+    "line_no": 569,
+    "line": "A0 (MHz)          9274.729 (19)          9044.370 (24)        9242.976 (98)         9194.689 (20)         9383.707 896 (69)"
+   },
+   "B0": {
+    "value": 8633.643,
+    "decimals": 3,
+    "sigma": 0.024,
+    "printed": "8633.643 (24)",
+    "line_no": 570,
+    "line": "B0 (MHz)          8468.625 (17)          8633.643 (24)        8448.151 (87)         8517.701 (19)         8490.523 008 (61)"
+   },
+   "C0": {
+    "value": 4415.28445,
+    "decimals": 5,
+    "sigma": 0.00059,
+    "printed": "4415.284 45 (59)",
+    "line_no": 571,
+    "line": "C0 (MHz)          4424.839 10 (42)       4415.284 45 (59)      4412.016 15 (60)     4419.788 22 (53)      4455.482 759 (57)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D"
+   }
+  },
+  {
+   "label": "[2-2H, 4-13C]",
+   "label_as_printed": "[2-2H, 4-13C]",
+   "si_page": "S18",
+   "header_line_no": 568,
+   "header_line": "                 [2-2H, 2-13C]        [2-2H, 3-13C]         [2-2H, 4-13C]         [2-2H, 5-13C]         [3-2H]",
+   "A0": {
+    "value": 9242.976,
+    "decimals": 3,
+    "sigma": 0.098,
+    "printed": "9242.976 (98)",
+    "line_no": 569,
+    "line": "A0 (MHz)          9274.729 (19)          9044.370 (24)        9242.976 (98)         9194.689 (20)         9383.707 896 (69)"
+   },
+   "B0": {
+    "value": 8448.151,
+    "decimals": 3,
+    "sigma": 0.087,
+    "printed": "8448.151 (87)",
+    "line_no": 570,
+    "line": "B0 (MHz)          8468.625 (17)          8633.643 (24)        8448.151 (87)         8517.701 (19)         8490.523 008 (61)"
+   },
+   "C0": {
+    "value": 4412.01615,
+    "decimals": 5,
+    "sigma": 0.0006,
+    "printed": "4412.016 15 (60)",
+    "line_no": 571,
+    "line": "C0 (MHz)          4424.839 10 (42)       4415.284 45 (59)      4412.016 15 (60)     4419.788 22 (53)      4455.482 759 (57)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "5": "M_D"
+   }
+  },
+  {
+   "label": "[2-2H, 5-13C]",
+   "label_as_printed": "[2-2H, 5-13C]",
+   "si_page": "S18",
+   "header_line_no": 568,
+   "header_line": "                 [2-2H, 2-13C]        [2-2H, 3-13C]         [2-2H, 4-13C]         [2-2H, 5-13C]         [3-2H]",
+   "A0": {
+    "value": 9194.689,
+    "decimals": 3,
+    "sigma": 0.02,
+    "printed": "9194.689 (20)",
+    "line_no": 569,
+    "line": "A0 (MHz)          9274.729 (19)          9044.370 (24)        9242.976 (98)         9194.689 (20)         9383.707 896 (69)"
+   },
+   "B0": {
+    "value": 8517.701,
+    "decimals": 3,
+    "sigma": 0.019,
+    "printed": "8517.701 (19)",
+    "line_no": 570,
+    "line": "B0 (MHz)          8468.625 (17)          8633.643 (24)        8448.151 (87)         8517.701 (19)         8490.523 008 (61)"
+   },
+   "C0": {
+    "value": 4419.78822,
+    "decimals": 5,
+    "sigma": 0.00053,
+    "printed": "4419.788 22 (53)",
+    "line_no": 571,
+    "line": "C0 (MHz)          4424.839 10 (42)       4415.284 45 (59)      4412.016 15 (60)     4419.788 22 (53)      4455.482 759 (57)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "5": "M_D"
+   }
+  },
+  {
+   "label": "[3-2H]",
+   "label_as_printed": "[3-2H]",
+   "si_page": "S18",
+   "header_line_no": 568,
+   "header_line": "                 [2-2H, 2-13C]        [2-2H, 3-13C]         [2-2H, 4-13C]         [2-2H, 5-13C]         [3-2H]",
+   "A0": {
+    "value": 9383.707896,
+    "decimals": 6,
+    "sigma": 6.9e-05,
+    "printed": "9383.707 896 (69)",
+    "line_no": 569,
+    "line": "A0 (MHz)          9274.729 (19)          9044.370 (24)        9242.976 (98)         9194.689 (20)         9383.707 896 (69)"
+   },
+   "B0": {
+    "value": 8490.523008,
+    "decimals": 6,
+    "sigma": 6.1e-05,
+    "printed": "8490.523 008 (61)",
+    "line_no": 570,
+    "line": "B0 (MHz)          8468.625 (17)          8633.643 (24)        8448.151 (87)         8517.701 (19)         8490.523 008 (61)"
+   },
+   "C0": {
+    "value": 4455.482759,
+    "decimals": 6,
+    "sigma": 5.7e-05,
+    "printed": "4455.482 759 (57)",
+    "line_no": 571,
+    "line": "C0 (MHz)          4424.839 10 (42)       4415.284 45 (59)      4412.016 15 (60)     4419.788 22 (53)      4455.482 759 (57)"
+   },
+   "subs": {
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[3-2H, 2-13C]",
+   "label_as_printed": "[3-2H, 2-13C]",
+   "si_page": "S19",
+   "header_line_no": 593,
+   "header_line": "                 [3-2H, 2-13C]       [3-2H, 3-13C]          [3-2H, 4-13C]         [3-2H, 5-13C]         [2,3-2H]",
+   "A0": {
+    "value": 9183.742,
+    "decimals": 3,
+    "sigma": 0.023,
+    "printed": "9183.742 (23)",
+    "line_no": 594,
+    "line": "A0 (MHz)         9183.742 (23)          9382.620 (27)         9177.901 (17)         9294.813 (29)          8686.966 352 (64)"
+   },
+   "B0": {
+    "value": 8478.914,
+    "decimals": 3,
+    "sigma": 0.02,
+    "printed": "8478.914 (20)",
+    "line_no": 595,
+    "line": "B0 (MHz)         8478.914 (20)          8297.390 (21)         8456.104 (15)         8374.314 (22)          8426.329 933 (61)"
+   },
+   "C0": {
+    "value": 4406.73968,
+    "decimals": 5,
+    "sigma": 0.00046,
+    "printed": "4406.739 68 (46)",
+    "line_no": 596,
+    "line": "C0 (MHz)         4406.739 68 (46)       4401.465 10 (58)      4399.236 21 (45)      4403.407 93 (91)       4275.616 585 (55)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[3-2H, 3-13C]",
+   "label_as_printed": "[3-2H, 3-13C]",
+   "si_page": "S19",
+   "header_line_no": 593,
+   "header_line": "                 [3-2H, 2-13C]       [3-2H, 3-13C]          [3-2H, 4-13C]         [3-2H, 5-13C]         [2,3-2H]",
+   "A0": {
+    "value": 9382.62,
+    "decimals": 3,
+    "sigma": 0.027,
+    "printed": "9382.620 (27)",
+    "line_no": 594,
+    "line": "A0 (MHz)         9183.742 (23)          9382.620 (27)         9177.901 (17)         9294.813 (29)          8686.966 352 (64)"
+   },
+   "B0": {
+    "value": 8297.39,
+    "decimals": 3,
+    "sigma": 0.021,
+    "printed": "8297.390 (21)",
+    "line_no": 595,
+    "line": "B0 (MHz)         8478.914 (20)          8297.390 (21)         8456.104 (15)         8374.314 (22)          8426.329 933 (61)"
+   },
+   "C0": {
+    "value": 4401.4651,
+    "decimals": 5,
+    "sigma": 0.00058,
+    "printed": "4401.465 10 (58)",
+    "line_no": 596,
+    "line": "C0 (MHz)         4406.739 68 (46)       4401.465 10 (58)      4399.236 21 (45)      4403.407 93 (91)       4275.616 585 (55)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[3-2H, 4-13C]",
+   "label_as_printed": "[3-2H, 4-13C]",
+   "si_page": "S19",
+   "header_line_no": 593,
+   "header_line": "                 [3-2H, 2-13C]       [3-2H, 3-13C]          [3-2H, 4-13C]         [3-2H, 5-13C]         [2,3-2H]",
+   "A0": {
+    "value": 9177.901,
+    "decimals": 3,
+    "sigma": 0.017,
+    "printed": "9177.901 (17)",
+    "line_no": 594,
+    "line": "A0 (MHz)         9183.742 (23)          9382.620 (27)         9177.901 (17)         9294.813 (29)          8686.966 352 (64)"
+   },
+   "B0": {
+    "value": 8456.104,
+    "decimals": 3,
+    "sigma": 0.015,
+    "printed": "8456.104 (15)",
+    "line_no": 595,
+    "line": "B0 (MHz)         8478.914 (20)          8297.390 (21)         8456.104 (15)         8374.314 (22)          8426.329 933 (61)"
+   },
+   "C0": {
+    "value": 4399.23621,
+    "decimals": 5,
+    "sigma": 0.00045,
+    "printed": "4399.236 21 (45)",
+    "line_no": 596,
+    "line": "C0 (MHz)         4406.739 68 (46)       4401.465 10 (58)      4399.236 21 (45)      4403.407 93 (91)       4275.616 585 (55)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[3-2H, 5-13C]",
+   "label_as_printed": "[3-2H, 5-13C]",
+   "si_page": "S19",
+   "header_line_no": 593,
+   "header_line": "                 [3-2H, 2-13C]       [3-2H, 3-13C]          [3-2H, 4-13C]         [3-2H, 5-13C]         [2,3-2H]",
+   "A0": {
+    "value": 9294.813,
+    "decimals": 3,
+    "sigma": 0.029,
+    "printed": "9294.813 (29)",
+    "line_no": 594,
+    "line": "A0 (MHz)         9183.742 (23)          9382.620 (27)         9177.901 (17)         9294.813 (29)          8686.966 352 (64)"
+   },
+   "B0": {
+    "value": 8374.314,
+    "decimals": 3,
+    "sigma": 0.022,
+    "printed": "8374.314 (22)",
+    "line_no": 595,
+    "line": "B0 (MHz)         8478.914 (20)          8297.390 (21)         8456.104 (15)         8374.314 (22)          8426.329 933 (61)"
+   },
+   "C0": {
+    "value": 4403.40793,
+    "decimals": 5,
+    "sigma": 0.00091,
+    "printed": "4403.407 93 (91)",
+    "line_no": 596,
+    "line": "C0 (MHz)         4406.739 68 (46)       4401.465 10 (58)      4399.236 21 (45)      4403.407 93 (91)       4275.616 585 (55)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,3-2H]",
+   "label_as_printed": "[2,3-2H]",
+   "si_page": "S19",
+   "header_line_no": 593,
+   "header_line": "                 [3-2H, 2-13C]       [3-2H, 3-13C]          [3-2H, 4-13C]         [3-2H, 5-13C]         [2,3-2H]",
+   "A0": {
+    "value": 8686.966352,
+    "decimals": 6,
+    "sigma": 6.4e-05,
+    "printed": "8686.966 352 (64)",
+    "line_no": 594,
+    "line": "A0 (MHz)         9183.742 (23)          9382.620 (27)         9177.901 (17)         9294.813 (29)          8686.966 352 (64)"
+   },
+   "B0": {
+    "value": 8426.329933,
+    "decimals": 6,
+    "sigma": 6.1e-05,
+    "printed": "8426.329 933 (61)",
+    "line_no": 595,
+    "line": "B0 (MHz)         8478.914 (20)          8297.390 (21)         8456.104 (15)         8374.314 (22)          8426.329 933 (61)"
+   },
+   "C0": {
+    "value": 4275.616585,
+    "decimals": 6,
+    "sigma": 5.5e-05,
+    "printed": "4275.616 585 (55)",
+    "line_no": 596,
+    "line": "C0 (MHz)         4406.739 68 (46)       4401.465 10 (58)      4399.236 21 (45)      4403.407 93 (91)       4275.616 585 (55)"
+   },
+   "subs": {
+    "5": "M_D",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,3-2H, 2-13C]",
+   "label_as_printed": "[2,3-2H, 2-13C]",
+   "si_page": "S20",
+   "header_line_no": 618,
+   "header_line": "                 [2,3-2H, 2-13C]       [2,3-2H, 3-13C]         [2,3-2H, 4-13C]        [2,3-2H, 5-13C]       [2,4-2H]",
+   "A0": {
+    "value": 8611.035,
+    "decimals": 3,
+    "sigma": 0.015,
+    "printed": "8611.035 (15)",
+    "line_no": 619,
+    "line": "A0 (MHz)           8611.035 (15)          8669.449 (10)          8475.893 (16)         8677.605 8 (65)       9204.502 358 (65)"
+   },
+   "B0": {
+    "value": 8333.1,
+    "decimals": 3,
+    "sigma": 0.014,
+    "printed": "8333.100 (14)",
+    "line_no": 620,
+    "line": "B0 (MHz)           8333.100 (14)          8253.205 0 (96)        8416.846 (17)         8242.794 1 (62)       7970.079 081 (52)"
+   },
+   "C0": {
+    "value": 4233.19843,
+    "decimals": 5,
+    "sigma": 0.00035,
+    "printed": "4233.198 43 (35)",
+    "line_no": 621,
+    "line": "C0 (MHz)           4233.198 43 (35)       4226.414 80 (30)       4221.439 87 (35)      4225.614 97 (30)      4269.766 563 (46)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,3-2H, 3-13C]",
+   "label_as_printed": "[2,3-2H, 3-13C]",
+   "si_page": "S20",
+   "header_line_no": 618,
+   "header_line": "                 [2,3-2H, 2-13C]       [2,3-2H, 3-13C]         [2,3-2H, 4-13C]        [2,3-2H, 5-13C]       [2,4-2H]",
+   "A0": {
+    "value": 8669.449,
+    "decimals": 3,
+    "sigma": 0.01,
+    "printed": "8669.449 (10)",
+    "line_no": 619,
+    "line": "A0 (MHz)           8611.035 (15)          8669.449 (10)          8475.893 (16)         8677.605 8 (65)       9204.502 358 (65)"
+   },
+   "B0": {
+    "value": 8253.205,
+    "decimals": 4,
+    "sigma": 0.0096,
+    "printed": "8253.205 0 (96)",
+    "line_no": 620,
+    "line": "B0 (MHz)           8333.100 (14)          8253.205 0 (96)        8416.846 (17)         8242.794 1 (62)       7970.079 081 (52)"
+   },
+   "C0": {
+    "value": 4226.4148,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4226.414 80 (30)",
+    "line_no": 621,
+    "line": "C0 (MHz)           4233.198 43 (35)       4226.414 80 (30)       4221.439 87 (35)      4225.614 97 (30)      4269.766 563 (46)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,3-2H, 4-13C]",
+   "label_as_printed": "[2,3-2H, 4-13C]",
+   "si_page": "S20",
+   "header_line_no": 618,
+   "header_line": "                 [2,3-2H, 2-13C]       [2,3-2H, 3-13C]         [2,3-2H, 4-13C]        [2,3-2H, 5-13C]       [2,4-2H]",
+   "A0": {
+    "value": 8475.893,
+    "decimals": 3,
+    "sigma": 0.016,
+    "printed": "8475.893 (16)",
+    "line_no": 619,
+    "line": "A0 (MHz)           8611.035 (15)          8669.449 (10)          8475.893 (16)         8677.605 8 (65)       9204.502 358 (65)"
+   },
+   "B0": {
+    "value": 8416.846,
+    "decimals": 3,
+    "sigma": 0.017,
+    "printed": "8416.846 (17)",
+    "line_no": 620,
+    "line": "B0 (MHz)           8333.100 (14)          8253.205 0 (96)        8416.846 (17)         8242.794 1 (62)       7970.079 081 (52)"
+   },
+   "C0": {
+    "value": 4221.43987,
+    "decimals": 5,
+    "sigma": 0.00035,
+    "printed": "4221.439 87 (35)",
+    "line_no": 621,
+    "line": "C0 (MHz)           4233.198 43 (35)       4226.414 80 (30)       4221.439 87 (35)      4225.614 97 (30)      4269.766 563 (46)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "5": "M_D",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,3-2H, 5-13C]",
+   "label_as_printed": "[2,3-2H, 5-13C]",
+   "si_page": "S20",
+   "header_line_no": 618,
+   "header_line": "                 [2,3-2H, 2-13C]       [2,3-2H, 3-13C]         [2,3-2H, 4-13C]        [2,3-2H, 5-13C]       [2,4-2H]",
+   "A0": {
+    "value": 8677.6058,
+    "decimals": 4,
+    "sigma": 0.0065,
+    "printed": "8677.605 8 (65)",
+    "line_no": 619,
+    "line": "A0 (MHz)           8611.035 (15)          8669.449 (10)          8475.893 (16)         8677.605 8 (65)       9204.502 358 (65)"
+   },
+   "B0": {
+    "value": 8242.7941,
+    "decimals": 4,
+    "sigma": 0.0062,
+    "printed": "8242.794 1 (62)",
+    "line_no": 620,
+    "line": "B0 (MHz)           8333.100 (14)          8253.205 0 (96)        8416.846 (17)         8242.794 1 (62)       7970.079 081 (52)"
+   },
+   "C0": {
+    "value": 4225.61497,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4225.614 97 (30)",
+    "line_no": 621,
+    "line": "C0 (MHz)           4233.198 43 (35)       4226.414 80 (30)       4221.439 87 (35)      4225.614 97 (30)      4269.766 563 (46)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "5": "M_D",
+    "6": "M_D"
+   }
+  },
+  {
+   "label": "[2,4-2H]",
+   "label_as_printed": "[2,4-2H]",
+   "si_page": "S20",
+   "header_line_no": 618,
+   "header_line": "                 [2,3-2H, 2-13C]       [2,3-2H, 3-13C]         [2,3-2H, 4-13C]        [2,3-2H, 5-13C]       [2,4-2H]",
+   "A0": {
+    "value": 9204.502358,
+    "decimals": 6,
+    "sigma": 6.5e-05,
+    "printed": "9204.502 358 (65)",
+    "line_no": 619,
+    "line": "A0 (MHz)           8611.035 (15)          8669.449 (10)          8475.893 (16)         8677.605 8 (65)       9204.502 358 (65)"
+   },
+   "B0": {
+    "value": 7970.079081,
+    "decimals": 6,
+    "sigma": 5.2e-05,
+    "printed": "7970.079 081 (52)",
+    "line_no": 620,
+    "line": "B0 (MHz)           8333.100 (14)          8253.205 0 (96)        8416.846 (17)         8242.794 1 (62)       7970.079 081 (52)"
+   },
+   "C0": {
+    "value": 4269.766563,
+    "decimals": 6,
+    "sigma": 4.6e-05,
+    "printed": "4269.766 563 (46)",
+    "line_no": 621,
+    "line": "C0 (MHz)           4233.198 43 (35)       4226.414 80 (30)       4221.439 87 (35)      4225.614 97 (30)      4269.766 563 (46)"
+   },
+   "subs": {
+    "5": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,4-2H, 2-13C]",
+   "label_as_printed": "[2,4-2H, 2-13C]",
+   "si_page": "S21",
+   "header_line_no": 643,
+   "header_line": "                 [2,4-2H, 2-13C]     [2,4-2H, 3-13C]        [2,4-2H, 4-13C]       [2,4-2H, 5-13C]       [2,5-2H]",
+   "A0": {
+    "value": 9171.5523,
+    "decimals": 4,
+    "sigma": 0.0032,
+    "printed": "9171.552 3 (32)",
+    "line_no": 644,
+    "line": "A0 (MHz)           9171.552 3 (32)      8973.224 (18)         9196.876 (18)         9053.386 (17)        9033.601 096 (82)"
+   },
+   "B0": {
+    "value": 7837.8238,
+    "decimals": 4,
+    "sigma": 0.0029,
+    "printed": "7837.823 8 (29)",
+    "line_no": 645,
+    "line": "B0 (MHz)           7837.823 8 (29)      7968.146 (15)         7796.560 (14)         7920.876 (14)        8160.780 014 (71)"
+   },
+   "C0": {
+    "value": 4224.52329,
+    "decimals": 5,
+    "sigma": 0.00034,
+    "printed": "4224.523 29 (34)",
+    "line_no": 646,
+    "line": "C0 (MHz)           4224.523 29 (34)     4218.758 20 (38)      4217.837 34 (40)      4222.999 45 (40)     4285.860 219 (74)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,4-2H, 3-13C]",
+   "label_as_printed": "[2,4-2H, 3-13C]",
+   "si_page": "S21",
+   "header_line_no": 643,
+   "header_line": "                 [2,4-2H, 2-13C]     [2,4-2H, 3-13C]        [2,4-2H, 4-13C]       [2,4-2H, 5-13C]       [2,5-2H]",
+   "A0": {
+    "value": 8973.224,
+    "decimals": 3,
+    "sigma": 0.018,
+    "printed": "8973.224 (18)",
+    "line_no": 644,
+    "line": "A0 (MHz)           9171.552 3 (32)      8973.224 (18)         9196.876 (18)         9053.386 (17)        9033.601 096 (82)"
+   },
+   "B0": {
+    "value": 7968.146,
+    "decimals": 3,
+    "sigma": 0.015,
+    "printed": "7968.146 (15)",
+    "line_no": 645,
+    "line": "B0 (MHz)           7837.823 8 (29)      7968.146 (15)         7796.560 (14)         7920.876 (14)        8160.780 014 (71)"
+   },
+   "C0": {
+    "value": 4218.7582,
+    "decimals": 5,
+    "sigma": 0.00038,
+    "printed": "4218.758 20 (38)",
+    "line_no": 646,
+    "line": "C0 (MHz)           4224.523 29 (34)     4218.758 20 (38)      4217.837 34 (40)      4222.999 45 (40)     4285.860 219 (74)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,4-2H, 4-13C]",
+   "label_as_printed": "[2,4-2H, 4-13C]",
+   "si_page": "S21",
+   "header_line_no": 643,
+   "header_line": "                 [2,4-2H, 2-13C]     [2,4-2H, 3-13C]        [2,4-2H, 4-13C]       [2,4-2H, 5-13C]       [2,5-2H]",
+   "A0": {
+    "value": 9196.876,
+    "decimals": 3,
+    "sigma": 0.018,
+    "printed": "9196.876 (18)",
+    "line_no": 644,
+    "line": "A0 (MHz)           9171.552 3 (32)      8973.224 (18)         9196.876 (18)         9053.386 (17)        9033.601 096 (82)"
+   },
+   "B0": {
+    "value": 7796.56,
+    "decimals": 3,
+    "sigma": 0.014,
+    "printed": "7796.560 (14)",
+    "line_no": 645,
+    "line": "B0 (MHz)           7837.823 8 (29)      7968.146 (15)         7796.560 (14)         7920.876 (14)        8160.780 014 (71)"
+   },
+   "C0": {
+    "value": 4217.83734,
+    "decimals": 5,
+    "sigma": 0.0004,
+    "printed": "4217.837 34 (40)",
+    "line_no": 646,
+    "line": "C0 (MHz)           4224.523 29 (34)     4218.758 20 (38)      4217.837 34 (40)      4222.999 45 (40)     4285.860 219 (74)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "5": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,4-2H, 5-13C]",
+   "label_as_printed": "[2,4-2H, 5-13C]",
+   "si_page": "S21",
+   "header_line_no": 643,
+   "header_line": "                 [2,4-2H, 2-13C]     [2,4-2H, 3-13C]        [2,4-2H, 4-13C]       [2,4-2H, 5-13C]       [2,5-2H]",
+   "A0": {
+    "value": 9053.386,
+    "decimals": 3,
+    "sigma": 0.017,
+    "printed": "9053.386 (17)",
+    "line_no": 644,
+    "line": "A0 (MHz)           9171.552 3 (32)      8973.224 (18)         9196.876 (18)         9053.386 (17)        9033.601 096 (82)"
+   },
+   "B0": {
+    "value": 7920.876,
+    "decimals": 3,
+    "sigma": 0.014,
+    "printed": "7920.876 (14)",
+    "line_no": 645,
+    "line": "B0 (MHz)           7837.823 8 (29)      7968.146 (15)         7796.560 (14)         7920.876 (14)        8160.780 014 (71)"
+   },
+   "C0": {
+    "value": 4222.99945,
+    "decimals": 5,
+    "sigma": 0.0004,
+    "printed": "4222.999 45 (40)",
+    "line_no": 646,
+    "line": "C0 (MHz)           4224.523 29 (34)     4218.758 20 (38)      4217.837 34 (40)      4222.999 45 (40)     4285.860 219 (74)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "5": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,5-2H]",
+   "label_as_printed": "[2,5-2H]",
+   "si_page": "S21",
+   "header_line_no": 643,
+   "header_line": "                 [2,4-2H, 2-13C]     [2,4-2H, 3-13C]        [2,4-2H, 4-13C]       [2,4-2H, 5-13C]       [2,5-2H]",
+   "A0": {
+    "value": 9033.601096,
+    "decimals": 6,
+    "sigma": 8.2e-05,
+    "printed": "9033.601 096 (82)",
+    "line_no": 644,
+    "line": "A0 (MHz)           9171.552 3 (32)      8973.224 (18)         9196.876 (18)         9053.386 (17)        9033.601 096 (82)"
+   },
+   "B0": {
+    "value": 8160.780014,
+    "decimals": 6,
+    "sigma": 7.1e-05,
+    "printed": "8160.780 014 (71)",
+    "line_no": 645,
+    "line": "B0 (MHz)           7837.823 8 (29)      7968.146 (15)         7796.560 (14)         7920.876 (14)        8160.780 014 (71)"
+   },
+   "C0": {
+    "value": 4285.860219,
+    "decimals": 6,
+    "sigma": 7.4e-05,
+    "printed": "4285.860 219 (74)",
+    "line_no": 646,
+    "line": "C0 (MHz)           4224.523 29 (34)     4218.758 20 (38)      4217.837 34 (40)      4222.999 45 (40)     4285.860 219 (74)"
+   },
+   "subs": {
+    "5": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,5-2H, 2-13C]",
+   "label_as_printed": "[2,5-2H, 2-13C]",
+   "si_page": "S22",
+   "header_line_no": 668,
+   "header_line": "                 [2,5-2H, 2-13C]       [2,5-2H, 3-13C]         [3,4-2H] b               [3,4-2H, 2-13C]        [3,4-2H, 3-13C]",
+   "A0": {
+    "value": 9022.5239,
+    "decimals": 4,
+    "sigma": 0.0032,
+    "printed": "9022.523 9 (32)",
+    "line_no": 669,
+    "line": "A0 (MHz)          9022.523 9 (32)         8887.943 0 (16)        8819.597 010 (75)        8649.280 7 (37)        8757.176 (15)"
+   },
+   "B0": {
+    "value": 8006.2013,
+    "decimals": 4,
+    "sigma": 0.0031,
+    "printed": "8006.201 3 (31)",
+    "line_no": 670,
+    "line": "B0 (MHz)          8006.201 3 (31)         8082.195 3 (17)        8248.869 616 (69)        8223.699 1 (33)        8121.277 (14)"
+   },
+   "C0": {
+    "value": 4240.37756,
+    "decimals": 5,
+    "sigma": 0.00032,
+    "printed": "4240.377 56 (32)",
+    "line_no": 671,
+    "line": "C0 (MHz)          4240.377 56 (32)        4231.333 26 (30)       4260.585 542 (58)        4213.823 72 (29)       4211.884 31 (33)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,5-2H, 3-13C]",
+   "label_as_printed": "[2,5-2H, 3-13C]",
+   "si_page": "S22",
+   "header_line_no": 668,
+   "header_line": "                 [2,5-2H, 2-13C]       [2,5-2H, 3-13C]         [3,4-2H] b               [3,4-2H, 2-13C]        [3,4-2H, 3-13C]",
+   "A0": {
+    "value": 8887.943,
+    "decimals": 4,
+    "sigma": 0.0016,
+    "printed": "8887.943 0 (16)",
+    "line_no": 669,
+    "line": "A0 (MHz)          9022.523 9 (32)         8887.943 0 (16)        8819.597 010 (75)        8649.280 7 (37)        8757.176 (15)"
+   },
+   "B0": {
+    "value": 8082.1953,
+    "decimals": 4,
+    "sigma": 0.0017,
+    "printed": "8082.195 3 (17)",
+    "line_no": 670,
+    "line": "B0 (MHz)          8006.201 3 (31)         8082.195 3 (17)        8248.869 616 (69)        8223.699 1 (33)        8121.277 (14)"
+   },
+   "C0": {
+    "value": 4231.33326,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4231.333 26 (30)",
+    "line_no": 671,
+    "line": "C0 (MHz)          4240.377 56 (32)        4231.333 26 (30)       4260.585 542 (58)        4213.823 72 (29)       4211.884 31 (33)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[3,4-2H]",
+   "label_as_printed": "[3,4-2H]",
+   "si_page": "S22",
+   "header_line_no": 668,
+   "header_line": "                 [2,5-2H, 2-13C]       [2,5-2H, 3-13C]         [3,4-2H] b               [3,4-2H, 2-13C]        [3,4-2H, 3-13C]",
+   "A0": {
+    "value": 8819.59701,
+    "decimals": 6,
+    "sigma": 7.5e-05,
+    "printed": "8819.597 010 (75)",
+    "line_no": 669,
+    "line": "A0 (MHz)          9022.523 9 (32)         8887.943 0 (16)        8819.597 010 (75)        8649.280 7 (37)        8757.176 (15)"
+   },
+   "B0": {
+    "value": 8248.869616,
+    "decimals": 6,
+    "sigma": 6.9e-05,
+    "printed": "8248.869 616 (69)",
+    "line_no": 670,
+    "line": "B0 (MHz)          8006.201 3 (31)         8082.195 3 (17)        8248.869 616 (69)        8223.699 1 (33)        8121.277 (14)"
+   },
+   "C0": {
+    "value": 4260.585542,
+    "decimals": 6,
+    "sigma": 5.8e-05,
+    "printed": "4260.585 542 (58)",
+    "line_no": 671,
+    "line": "C0 (MHz)          4240.377 56 (32)        4231.333 26 (30)       4260.585 542 (58)        4213.823 72 (29)       4211.884 31 (33)"
+   },
+   "subs": {
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[3,4-2H, 2-13C]",
+   "label_as_printed": "[3,4-2H, 2-13C]",
+   "si_page": "S22",
+   "header_line_no": 668,
+   "header_line": "                 [2,5-2H, 2-13C]       [2,5-2H, 3-13C]         [3,4-2H] b               [3,4-2H, 2-13C]        [3,4-2H, 3-13C]",
+   "A0": {
+    "value": 8649.2807,
+    "decimals": 4,
+    "sigma": 0.0037,
+    "printed": "8649.280 7 (37)",
+    "line_no": 669,
+    "line": "A0 (MHz)          9022.523 9 (32)         8887.943 0 (16)        8819.597 010 (75)        8649.280 7 (37)        8757.176 (15)"
+   },
+   "B0": {
+    "value": 8223.6991,
+    "decimals": 4,
+    "sigma": 0.0033,
+    "printed": "8223.699 1 (33)",
+    "line_no": 670,
+    "line": "B0 (MHz)          8006.201 3 (31)         8082.195 3 (17)        8248.869 616 (69)        8223.699 1 (33)        8121.277 (14)"
+   },
+   "C0": {
+    "value": 4213.82372,
+    "decimals": 5,
+    "sigma": 0.00029,
+    "printed": "4213.823 72 (29)",
+    "line_no": 671,
+    "line": "C0 (MHz)          4240.377 56 (32)        4231.333 26 (30)       4260.585 542 (58)        4213.823 72 (29)       4211.884 31 (33)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[3,4-2H, 3-13C]",
+   "label_as_printed": "[3,4-2H, 3-13C]",
+   "si_page": "S22",
+   "header_line_no": 668,
+   "header_line": "                 [2,5-2H, 2-13C]       [2,5-2H, 3-13C]         [3,4-2H] b               [3,4-2H, 2-13C]        [3,4-2H, 3-13C]",
+   "A0": {
+    "value": 8757.176,
+    "decimals": 3,
+    "sigma": 0.015,
+    "printed": "8757.176 (15)",
+    "line_no": 669,
+    "line": "A0 (MHz)          9022.523 9 (32)         8887.943 0 (16)        8819.597 010 (75)        8649.280 7 (37)        8757.176 (15)"
+   },
+   "B0": {
+    "value": 8121.277,
+    "decimals": 3,
+    "sigma": 0.014,
+    "printed": "8121.277 (14)",
+    "line_no": 670,
+    "line": "B0 (MHz)          8006.201 3 (31)         8082.195 3 (17)        8248.869 616 (69)        8223.699 1 (33)        8121.277 (14)"
+   },
+   "C0": {
+    "value": 4211.88431,
+    "decimals": 5,
+    "sigma": 0.00033,
+    "printed": "4211.884 31 (33)",
+    "line_no": 671,
+    "line": "C0 (MHz)          4240.377 56 (32)        4231.333 26 (30)       4260.585 542 (58)        4213.823 72 (29)       4211.884 31 (33)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4-2H]",
+   "label_as_printed": "[2,3,4-2H]",
+   "si_page": "S23",
+   "header_line_no": 693,
+   "header_line": "                 [2,3,4-2H]             [2,3,4-2H, 2-13C]       [2,3,4-2H, 3-13C]     [2,3,4-2H, 4-13C]     [2,3,4-2H, 5-13C]",
+   "A0": {
+    "value": 8429.257827,
+    "decimals": 6,
+    "sigma": 4.6e-05,
+    "printed": "8429.257 827 (46)",
+    "line_no": 694,
+    "line": "A0 (MHz)         8429.257 827 (46)         8393.786 3 (65)        8257.879 3 (94)       8429.345 (13)         8280.610 (12)"
+   },
+   "B0": {
+    "value": 7957.232157,
+    "decimals": 6,
+    "sigma": 4.1e-05,
+    "printed": "7957.232 157 (41)",
+    "line_no": 695,
+    "line": "B0 (MHz)         7957.232 157 (41)         7835.020 5 (58)        7943.539 0 (92)       7781.203 (12)         7920.486 (12)"
+   },
+   "C0": {
+    "value": 4091.654018,
+    "decimals": 6,
+    "sigma": 4.1e-05,
+    "printed": "4091.654 018 (41)",
+    "line_no": 696,
+    "line": "C0 (MHz)         4091.654 018 (41)         4050.843 01 (22)       4047.278 28 (22)      4044.612 22 (27)      4046.724 85 (22)"
+   },
+   "subs": {
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4-2H, 2-13C]",
+   "label_as_printed": "[2,3,4-2H, 2-13C]",
+   "si_page": "S23",
+   "header_line_no": 693,
+   "header_line": "                 [2,3,4-2H]             [2,3,4-2H, 2-13C]       [2,3,4-2H, 3-13C]     [2,3,4-2H, 4-13C]     [2,3,4-2H, 5-13C]",
+   "A0": {
+    "value": 8393.7863,
+    "decimals": 4,
+    "sigma": 0.0065,
+    "printed": "8393.786 3 (65)",
+    "line_no": 694,
+    "line": "A0 (MHz)         8429.257 827 (46)         8393.786 3 (65)        8257.879 3 (94)       8429.345 (13)         8280.610 (12)"
+   },
+   "B0": {
+    "value": 7835.0205,
+    "decimals": 4,
+    "sigma": 0.0058,
+    "printed": "7835.020 5 (58)",
+    "line_no": 695,
+    "line": "B0 (MHz)         7957.232 157 (41)         7835.020 5 (58)        7943.539 0 (92)       7781.203 (12)         7920.486 (12)"
+   },
+   "C0": {
+    "value": 4050.84301,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4050.843 01 (22)",
+    "line_no": 696,
+    "line": "C0 (MHz)         4091.654 018 (41)         4050.843 01 (22)       4047.278 28 (22)      4044.612 22 (27)      4046.724 85 (22)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4-2H, 3-13C]",
+   "label_as_printed": "[2,3,4-2H, 3-13C]",
+   "si_page": "S23",
+   "header_line_no": 693,
+   "header_line": "                 [2,3,4-2H]             [2,3,4-2H, 2-13C]       [2,3,4-2H, 3-13C]     [2,3,4-2H, 4-13C]     [2,3,4-2H, 5-13C]",
+   "A0": {
+    "value": 8257.8793,
+    "decimals": 4,
+    "sigma": 0.0094,
+    "printed": "8257.879 3 (94)",
+    "line_no": 694,
+    "line": "A0 (MHz)         8429.257 827 (46)         8393.786 3 (65)        8257.879 3 (94)       8429.345 (13)         8280.610 (12)"
+   },
+   "B0": {
+    "value": 7943.539,
+    "decimals": 4,
+    "sigma": 0.0092,
+    "printed": "7943.539 0 (92)",
+    "line_no": 695,
+    "line": "B0 (MHz)         7957.232 157 (41)         7835.020 5 (58)        7943.539 0 (92)       7781.203 (12)         7920.486 (12)"
+   },
+   "C0": {
+    "value": 4047.27828,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4047.278 28 (22)",
+    "line_no": 696,
+    "line": "C0 (MHz)         4091.654 018 (41)         4050.843 01 (22)       4047.278 28 (22)      4044.612 22 (27)      4046.724 85 (22)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4-2H, 4-13C]",
+   "label_as_printed": "[2,3,4-2H, 4-13C]",
+   "si_page": "S23",
+   "header_line_no": 693,
+   "header_line": "                 [2,3,4-2H]             [2,3,4-2H, 2-13C]       [2,3,4-2H, 3-13C]     [2,3,4-2H, 4-13C]     [2,3,4-2H, 5-13C]",
+   "A0": {
+    "value": 8429.345,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "8429.345 (13)",
+    "line_no": 694,
+    "line": "A0 (MHz)         8429.257 827 (46)         8393.786 3 (65)        8257.879 3 (94)       8429.345 (13)         8280.610 (12)"
+   },
+   "B0": {
+    "value": 7781.203,
+    "decimals": 3,
+    "sigma": 0.012,
+    "printed": "7781.203 (12)",
+    "line_no": 695,
+    "line": "B0 (MHz)         7957.232 157 (41)         7835.020 5 (58)        7943.539 0 (92)       7781.203 (12)         7920.486 (12)"
+   },
+   "C0": {
+    "value": 4044.61222,
+    "decimals": 5,
+    "sigma": 0.00027,
+    "printed": "4044.612 22 (27)",
+    "line_no": 696,
+    "line": "C0 (MHz)         4091.654 018 (41)         4050.843 01 (22)       4047.278 28 (22)      4044.612 22 (27)      4046.724 85 (22)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4-2H, 5-13C]",
+   "label_as_printed": "[2,3,4-2H, 5-13C]",
+   "si_page": "S23",
+   "header_line_no": 693,
+   "header_line": "                 [2,3,4-2H]             [2,3,4-2H, 2-13C]       [2,3,4-2H, 3-13C]     [2,3,4-2H, 4-13C]     [2,3,4-2H, 5-13C]",
+   "A0": {
+    "value": 8280.61,
+    "decimals": 3,
+    "sigma": 0.012,
+    "printed": "8280.610 (12)",
+    "line_no": 694,
+    "line": "A0 (MHz)         8429.257 827 (46)         8393.786 3 (65)        8257.879 3 (94)       8429.345 (13)         8280.610 (12)"
+   },
+   "B0": {
+    "value": 7920.486,
+    "decimals": 3,
+    "sigma": 0.012,
+    "printed": "7920.486 (12)",
+    "line_no": 695,
+    "line": "B0 (MHz)         7957.232 157 (41)         7835.020 5 (58)        7943.539 0 (92)       7781.203 (12)         7920.486 (12)"
+   },
+   "C0": {
+    "value": 4046.72485,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4046.724 85 (22)",
+    "line_no": 696,
+    "line": "C0 (MHz)         4091.654 018 (41)         4050.843 01 (22)       4047.278 28 (22)      4044.612 22 (27)      4046.724 85 (22)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,5-2H]",
+   "label_as_printed": "[2,3,5-2H]",
+   "si_page": "S24",
+   "header_line_no": 718,
+   "header_line": "                 [2,3,5-2H]              [2,3,5-2H, 2-13C]      [2,3,5-2H, 3-13C]     [2,3,5-2H, 4-13C]      [2,3,5-2H, 5-13C]",
+   "A0": {
+    "value": 8679.375824,
+    "decimals": 6,
+    "sigma": 4.7e-05,
+    "printed": "8679.375 824 (47)",
+    "line_no": 719,
+    "line": "A0 (MHz)          8679.375 824 (47)        8608.269 8 (49)        8633.561 (12)         8474.081 1 (48)        8676.306 9 (28)"
+   },
+   "B0": {
+    "value": 7779.606811,
+    "decimals": 6,
+    "sigma": 3.9e-05,
+    "printed": "7779.606 811 (39)",
+    "line_no": 720,
+    "line": "B0 (MHz)          7779.606 811 (39)        7689.884 2 (44)        7646.631 (11)         7769.500 0 (40)        7626.676 4 (26)"
+   },
+   "C0": {
+    "value": 4100.930682,
+    "decimals": 6,
+    "sigma": 4e-05,
+    "printed": "4100.930 682 (40)",
+    "line_no": 721,
+    "line": "C0 (MHz)          4100.930 682 (40)        4060.101 03 (26)       4053.593 64 (22)      4051.753 44 (21)       4057.352 79 (24)"
+   },
+   "subs": {
+    "5": "M_D",
+    "6": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,5-2H, 2-13C]",
+   "label_as_printed": "[2,3,5-2H, 2-13C]",
+   "si_page": "S24",
+   "header_line_no": 718,
+   "header_line": "                 [2,3,5-2H]              [2,3,5-2H, 2-13C]      [2,3,5-2H, 3-13C]     [2,3,5-2H, 4-13C]      [2,3,5-2H, 5-13C]",
+   "A0": {
+    "value": 8608.2698,
+    "decimals": 4,
+    "sigma": 0.0049,
+    "printed": "8608.269 8 (49)",
+    "line_no": 719,
+    "line": "A0 (MHz)          8679.375 824 (47)        8608.269 8 (49)        8633.561 (12)         8474.081 1 (48)        8676.306 9 (28)"
+   },
+   "B0": {
+    "value": 7689.8842,
+    "decimals": 4,
+    "sigma": 0.0044,
+    "printed": "7689.884 2 (44)",
+    "line_no": 720,
+    "line": "B0 (MHz)          7779.606 811 (39)        7689.884 2 (44)        7646.631 (11)         7769.500 0 (40)        7626.676 4 (26)"
+   },
+   "C0": {
+    "value": 4060.10103,
+    "decimals": 5,
+    "sigma": 0.00026,
+    "printed": "4060.101 03 (26)",
+    "line_no": 721,
+    "line": "C0 (MHz)          4100.930 682 (40)        4060.101 03 (26)       4053.593 64 (22)      4051.753 44 (21)       4057.352 79 (24)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,5-2H, 3-13C]",
+   "label_as_printed": "[2,3,5-2H, 3-13C]",
+   "si_page": "S24",
+   "header_line_no": 718,
+   "header_line": "                 [2,3,5-2H]              [2,3,5-2H, 2-13C]      [2,3,5-2H, 3-13C]     [2,3,5-2H, 4-13C]      [2,3,5-2H, 5-13C]",
+   "A0": {
+    "value": 8633.561,
+    "decimals": 3,
+    "sigma": 0.012,
+    "printed": "8633.561 (12)",
+    "line_no": 719,
+    "line": "A0 (MHz)          8679.375 824 (47)        8608.269 8 (49)        8633.561 (12)         8474.081 1 (48)        8676.306 9 (28)"
+   },
+   "B0": {
+    "value": 7646.631,
+    "decimals": 3,
+    "sigma": 0.011,
+    "printed": "7646.631 (11)",
+    "line_no": 720,
+    "line": "B0 (MHz)          7779.606 811 (39)        7689.884 2 (44)        7646.631 (11)         7769.500 0 (40)        7626.676 4 (26)"
+   },
+   "C0": {
+    "value": 4053.59364,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4053.593 64 (22)",
+    "line_no": 721,
+    "line": "C0 (MHz)          4100.930 682 (40)        4060.101 03 (26)       4053.593 64 (22)      4051.753 44 (21)       4057.352 79 (24)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,5-2H, 4-13C]",
+   "label_as_printed": "[2,3,5-2H, 4-13C]",
+   "si_page": "S24",
+   "header_line_no": 718,
+   "header_line": "                 [2,3,5-2H]              [2,3,5-2H, 2-13C]      [2,3,5-2H, 3-13C]     [2,3,5-2H, 4-13C]      [2,3,5-2H, 5-13C]",
+   "A0": {
+    "value": 8474.0811,
+    "decimals": 4,
+    "sigma": 0.0048,
+    "printed": "8474.081 1 (48)",
+    "line_no": 719,
+    "line": "A0 (MHz)          8679.375 824 (47)        8608.269 8 (49)        8633.561 (12)         8474.081 1 (48)        8676.306 9 (28)"
+   },
+   "B0": {
+    "value": 7769.5,
+    "decimals": 4,
+    "sigma": 0.004,
+    "printed": "7769.500 0 (40)",
+    "line_no": 720,
+    "line": "B0 (MHz)          7779.606 811 (39)        7689.884 2 (44)        7646.631 (11)         7769.500 0 (40)        7626.676 4 (26)"
+   },
+   "C0": {
+    "value": 4051.75344,
+    "decimals": 5,
+    "sigma": 0.00021,
+    "printed": "4051.753 44 (21)",
+    "line_no": 721,
+    "line": "C0 (MHz)          4100.930 682 (40)        4060.101 03 (26)       4053.593 64 (22)      4051.753 44 (21)       4057.352 79 (24)"
+   },
+   "subs": {
+    "3": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,5-2H, 5-13C]",
+   "label_as_printed": "[2,3,5-2H, 5-13C]",
+   "si_page": "S24",
+   "header_line_no": 718,
+   "header_line": "                 [2,3,5-2H]              [2,3,5-2H, 2-13C]      [2,3,5-2H, 3-13C]     [2,3,5-2H, 4-13C]      [2,3,5-2H, 5-13C]",
+   "A0": {
+    "value": 8676.3069,
+    "decimals": 4,
+    "sigma": 0.0028,
+    "printed": "8676.306 9 (28)",
+    "line_no": 719,
+    "line": "A0 (MHz)          8679.375 824 (47)        8608.269 8 (49)        8633.561 (12)         8474.081 1 (48)        8676.306 9 (28)"
+   },
+   "B0": {
+    "value": 7626.6764,
+    "decimals": 4,
+    "sigma": 0.0026,
+    "printed": "7626.676 4 (26)",
+    "line_no": 720,
+    "line": "B0 (MHz)          7779.606 811 (39)        7689.884 2 (44)        7646.631 (11)         7769.500 0 (40)        7626.676 4 (26)"
+   },
+   "C0": {
+    "value": 4057.35279,
+    "decimals": 5,
+    "sigma": 0.00024,
+    "printed": "4057.352 79 (24)",
+    "line_no": 721,
+    "line": "C0 (MHz)          4100.930 682 (40)        4060.101 03 (26)       4053.593 64 (22)      4051.753 44 (21)       4057.352 79 (24)"
+   },
+   "subs": {
+    "4": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4,5-2H]",
+   "label_as_printed": "[2,3,4,5-2H]",
+   "si_page": "S25",
+   "header_line_no": 743,
+   "header_line": "                 [2,3,4,5-2H]           [2,3,4,5-2H, 18O]     [2,3,4,5-2H, 2-13C]    [2,3,4,5-2H, 3-13C]",
+   "A0": {
+    "value": 8056.504961,
+    "decimals": 6,
+    "sigma": 2.8e-05,
+    "printed": "8056.504 961 (28)",
+    "line_no": 744,
+    "line": "A0 (MHz)          8056.504 961 (28)        7731.764 6 (13)      8046.052 67 (12)       7962.541 15 (13)"
+   },
+   "B0": {
+    "value": 7688.057555,
+    "decimals": 6,
+    "sigma": 2.6e-05,
+    "printed": "7688.057 555 (26)",
+    "line_no": 745,
+    "line": "B0 (MHz)          7688.057 555 (26)        7688.611 3 (17)      7548.377 56 (12)       7609.734 17 (13)"
+   },
+   "C0": {
+    "value": 3932.587224,
+    "decimals": 6,
+    "sigma": 2.9e-05,
+    "printed": "3932.587 224 (29)",
+    "line_no": 746,
+    "line": "C0 (MHz)          3932.587 224 (29)        3853.694 60 (20)     3893.257 013 (94)      3889.689 563 (92)"
+   },
+   "subs": {
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4,5-2H, 18O]",
+   "label_as_printed": "[2,3,4,5-2H, 18O]",
+   "si_page": "S25",
+   "header_line_no": 743,
+   "header_line": "                 [2,3,4,5-2H]           [2,3,4,5-2H, 18O]     [2,3,4,5-2H, 2-13C]    [2,3,4,5-2H, 3-13C]",
+   "A0": {
+    "value": 7731.7646,
+    "decimals": 4,
+    "sigma": 0.0013,
+    "printed": "7731.764 6 (13)",
+    "line_no": 744,
+    "line": "A0 (MHz)          8056.504 961 (28)        7731.764 6 (13)      8046.052 67 (12)       7962.541 15 (13)"
+   },
+   "B0": {
+    "value": 7688.6113,
+    "decimals": 4,
+    "sigma": 0.0017,
+    "printed": "7688.611 3 (17)",
+    "line_no": 745,
+    "line": "B0 (MHz)          7688.057 555 (26)        7688.611 3 (17)      7548.377 56 (12)       7609.734 17 (13)"
+   },
+   "C0": {
+    "value": 3853.6946,
+    "decimals": 5,
+    "sigma": 0.0002,
+    "printed": "3853.694 60 (20)",
+    "line_no": 746,
+    "line": "C0 (MHz)          3932.587 224 (29)        3853.694 60 (20)     3893.257 013 (94)      3889.689 563 (92)"
+   },
+   "subs": {
+    "0": "M_O18",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4,5-2H, 2-13C]",
+   "label_as_printed": "[2,3,4,5-2H, 2-13C]",
+   "si_page": "S25",
+   "header_line_no": 743,
+   "header_line": "                 [2,3,4,5-2H]           [2,3,4,5-2H, 18O]     [2,3,4,5-2H, 2-13C]    [2,3,4,5-2H, 3-13C]",
+   "A0": {
+    "value": 8046.05267,
+    "decimals": 5,
+    "sigma": 0.00012,
+    "printed": "8046.052 67 (12)",
+    "line_no": 744,
+    "line": "A0 (MHz)          8056.504 961 (28)        7731.764 6 (13)      8046.052 67 (12)       7962.541 15 (13)"
+   },
+   "B0": {
+    "value": 7548.37756,
+    "decimals": 5,
+    "sigma": 0.00012,
+    "printed": "7548.377 56 (12)",
+    "line_no": 745,
+    "line": "B0 (MHz)          7688.057 555 (26)        7688.611 3 (17)      7548.377 56 (12)       7609.734 17 (13)"
+   },
+   "C0": {
+    "value": 3893.257013,
+    "decimals": 6,
+    "sigma": 9.4e-05,
+    "printed": "3893.257 013 (94)",
+    "line_no": 746,
+    "line": "C0 (MHz)          3932.587 224 (29)        3853.694 60 (20)     3893.257 013 (94)      3889.689 563 (92)"
+   },
+   "subs": {
+    "1": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D",
+    "8": "M_D"
+   }
+  },
+  {
+   "label": "[2,3,4,5-2H, 3-13C]",
+   "label_as_printed": "[2,3,4,5-2H, 3-13C]",
+   "si_page": "S25",
+   "header_line_no": 743,
+   "header_line": "                 [2,3,4,5-2H]           [2,3,4,5-2H, 18O]     [2,3,4,5-2H, 2-13C]    [2,3,4,5-2H, 3-13C]",
+   "A0": {
+    "value": 7962.54115,
+    "decimals": 5,
+    "sigma": 0.00013,
+    "printed": "7962.541 15 (13)",
+    "line_no": 744,
+    "line": "A0 (MHz)          8056.504 961 (28)        7731.764 6 (13)      8046.052 67 (12)       7962.541 15 (13)"
+   },
+   "B0": {
+    "value": 7609.73417,
+    "decimals": 5,
+    "sigma": 0.00013,
+    "printed": "7609.734 17 (13)",
+    "line_no": 745,
+    "line": "B0 (MHz)          7688.057 555 (26)        7688.611 3 (17)      7548.377 56 (12)       7609.734 17 (13)"
+   },
+   "C0": {
+    "value": 3889.689563,
+    "decimals": 6,
+    "sigma": 9.2e-05,
+    "printed": "3889.689 563 (92)",
+    "line_no": 746,
+    "line": "C0 (MHz)          3932.587 224 (29)        3853.694 60 (20)     3893.257 013 (94)      3889.689 563 (92)"
+   },
+   "subs": {
+    "2": "M_C13",
+    "5": "M_D",
+    "6": "M_D",
+    "7": "M_D",
+    "8": "M_D"
+   }
+  }
+ ],
+ "table_4_re_SE": {
+  "head": {
+   "title": {
+    "file": "main",
+    "line_no": 567,
+    "line": "Table 4. Experimental and Computational Structural Parameters of Furana,b"
+   },
+   "header": {
+    "file": "main",
+    "line_no": 568,
+    "line": "                         reSE Ö zer et al.12     reSE(initial)c      reSE(final)c(Recommended)         CCSD(T) BTEd              CCSD(T)/cc-pCV5Z"
+   },
+   "n_iso": {
+    "file": "main",
+    "line_no": 569,
+    "line": "    Niso                    8                     44                          44"
+   },
+   "n_moments": {
+    "file": "main",
+    "line_no": 570,
+    "line": "    NIe                    16                     84                          88"
+   },
+   "footnote_a_b": {
+    "file": "main",
+    "line_no": 584,
+    "line": " Values in boldface facilitate comparison of best available experimental and computational data. bValues in italics are a dependent parameter"
+   },
+   "footnote_b_c": {
+    "file": "main",
+    "line_no": 585,
+    "line": "determined in an alternate Z-matrix or by mathematical relationships with propagated statistical uncertainty. cUncertainties reported are 2σ values."
+   },
+   "footnote_d_e": {
+    "file": "main",
+    "line_no": 587,
+    "line": " Evaluated using the cc-pCV5Z basis set with additional corrections. eNumber of independent moments of inertia."
+   }
+  },
+  "rows": {
+   "O-C2": {
+    "cols": [
+     "1.3594 (14)",
+     "1.3594 (2)",
+     "1.3595 (2)",
+     "1.3600",
+     "1.3586"
+    ],
+    "line_no": 571,
+    "line": "    RO−C2 (Å)               1.3594 (14)            1.3594 (2)                  1.3595 (2)                    1.3600                        1.3586",
+    "column_used": "1.3595 (2)",
+    "role": "independent (upright)",
+    "initial_column": "1.3594 (2)",
+    "bte_column": "1.3600"
+   },
+   "C2-C3": {
+    "cols": [
+     "1.3552 (16)",
+     "1.3546 (2)",
+     "1.3547 (2)",
+     "1.3548",
+     "1.3546"
+    ],
+    "line_no": 572,
+    "line": "    RC2−C3 (Å)              1.3552 (16)            1.3546 (2)                  1.3547 (2)                    1.3548                        1.3546",
+    "column_used": "1.3547 (2)",
+    "role": "independent (upright)",
+    "initial_column": "1.3546 (2)",
+    "bte_column": "1.3548"
+   },
+   "C2-H": {
+    "cols": [
+     "1.0735 (14)",
+     "1.0736 (1)",
+     "1.0736 (1)",
+     "1.0738",
+     "1.0737"
+    ],
+    "line_no": 573,
+    "line": "    RC2−H (Å)               1.0735 (14)            1.0736 (1)                  1.0736 (1)                    1.0738                        1.0737",
+    "column_used": "1.0736 (1)",
+    "role": "independent (upright)",
+    "initial_column": "1.0736 (1)",
+    "bte_column": "1.0738"
+   },
+   "C3-H": {
+    "cols": [
+     "1.0753 (12)",
+     "1.0750 (1)",
+     "1.0749 (1)",
+     "1.0750",
+     "1.0749"
+    ],
+    "line_no": 574,
+    "line": "    RC3−H (Å)               1.0753 (12)            1.0750 (1)                  1.0749 (1)                    1.0750                        1.0749",
+    "column_used": "1.0749 (1)",
+    "role": "independent (upright)",
+    "initial_column": "1.0750 (1)",
+    "bte_column": "1.0750"
+   },
+   "C3-C4": {
+    "cols": [
+     "1.432 (4)",
+     "1.4331 (5)",
+     "1.4331 (3)",
+     "1.4333",
+     "1.4333"
+    ],
+    "line_no": 575,
+    "line": "    RC3−C4 (Å)              1.432 (4)              1.4331 (5)                  1.4331 (3)                    1.4333                        1.4333",
+    "column_used": "1.4331 (3)",
+    "role": "dependent (italic, footnote b)",
+    "initial_column": "1.4331 (5)",
+    "bte_column": "1.4333"
+   },
+   "O-C2-C3": {
+    "cols": [
+     "110.66 (18)",
+     "110.720 (14)",
+     "110.720 (14)",
+     "110.723",
+     "110.720"
+    ],
+    "line_no": 576,
+    "line": "    θO−C2−C3 (°)          110.66 (18)            110.720 (14)                110.720 (14)                  110.723                       110.720",
+    "column_used": "110.720 (14)",
+    "role": "independent (upright)",
+    "initial_column": "110.720 (14)",
+    "bte_column": "110.723"
+   },
+   "O-C2-H": {
+    "cols": [
+     "115.88 (12)",
+     "115.861 (19)",
+     "115.868 (19)",
+     "115.862",
+     "115.912"
+    ],
+    "line_no": 577,
+    "line": "    θO−C2−H (°)           115.88 (12)            115.861 (19)                115.868 (19)                  115.862                       115.912",
+    "column_used": "115.868 (19)",
+    "role": "independent (upright)",
+    "initial_column": "115.861 (19)",
+    "bte_column": "115.862"
+   },
+   "C2-C3-H": {
+    "cols": [
+     "126.31 (17)",
+     "126.349 (18)",
+     "126.352 (18)",
+     "126.340",
+     "126.364"
+    ],
+    "line_no": 578,
+    "line": "    θC2−C3−H (°)          126.31 (17)            126.349 (18)                126.352 (18)                  126.340                       126.364",
+    "column_used": "126.352 (18)",
+    "role": "independent (upright)",
+    "initial_column": "126.349 (18)",
+    "bte_column": "126.340"
+   },
+   "C2-O-C5": {
+    "cols": [
+     "106.63 (12)",
+     "106.573 (20)",
+     "106.576 (20)",
+     "106.553",
+     "106.613"
+    ],
+    "line_no": 579,
+    "line": "    θC2−O−C5 (°)          106.63 (12)            106.573 (20)                106.576 (20)                  106.553                       106.613",
+    "column_used": "106.576 (20)",
+    "role": "independent (upright)",
+    "initial_column": "106.573 (20)",
+    "bte_column": "106.553"
+   },
+   "C3-C2-H": {
+    "cols": [
+     "133.46 (22)",
+     "133.418 (23)",
+     "133.412 (23)",
+     "133.415",
+     "133.367"
+    ],
+    "line_no": 580,
+    "line": "    θC3−C2−H (°)          133.46 (22)            133.418 (23)                133.412 (23)                  133.415                       133.367",
+    "column_used": "133.412 (23)",
+    "role": "dependent (italic, footnote b)",
+    "initial_column": "133.418 (23)",
+    "bte_column": "133.415"
+   },
+   "C4-C3-H": {
+    "cols": [
+     "127.66 (10)",
+     "127.660 (17)",
+     "127.655 (10)",
+     "127.660",
+     "127.663"
+    ],
+    "line_no": 581,
+    "line": "    θC4−C3−H (°)          127.66 (10)            127.660 (17)                127.655 (10)                  127.660                       127.663",
+    "column_used": "127.655 (10)",
+    "role": "dependent (italic, footnote b)",
+    "initial_column": "127.660 (17)",
+    "bte_column": "127.660"
+   },
+   "C2-C3-C4": {
+    "cols": [
+     "106.03 (14)",
+     "105.990 (25)",
+     "105.992 (21)",
+     "106.000",
+     "105.973"
+    ],
+    "line_no": 582,
+    "line": "    θC2−C3−C4 (°)         106.03 (14)            105.990 (25)                105.992 (21)                  106.000                       105.973",
+    "column_used": "105.992 (21)",
+    "role": "dependent (italic, footnote b)",
+    "initial_column": "105.990 (25)",
+    "bte_column": "106.000"
+   }
+  },
+  "column_used": "reSE(final)c(Recommended), third numeric column"
+ },
+ "xrefit_unrounded": {
+  "O-C2": {
+   "rfinal": 1.3594548922,
+   "rounded": 1.3595,
+   "printed": 1.3595,
+   "two_stat_uncert": 0.0001870692,
+   "rounded_2sig": 0.0002,
+   "printed_2sig": 0.0002,
+   "ok": true
+  },
+  "C2-C3": {
+   "rfinal": 1.3547342035,
+   "rounded": 1.3547,
+   "printed": 1.3547,
+   "two_stat_uncert": 0.0002133104,
+   "rounded_2sig": 0.0002,
+   "printed_2sig": 0.0002,
+   "ok": true
+  },
+  "C2-H": {
+   "rfinal": 1.0735953581,
+   "rounded": 1.0736,
+   "printed": 1.0736,
+   "two_stat_uncert": 0.000124905,
+   "rounded_2sig": 0.0001,
+   "printed_2sig": 0.0001,
+   "ok": true
+  },
+  "C3-H": {
+   "rfinal": 1.0749454642,
+   "rounded": 1.0749,
+   "printed": 1.0749,
+   "two_stat_uncert": 0.0001128014,
+   "rounded_2sig": 0.0001,
+   "printed_2sig": 0.0001,
+   "ok": true
+  },
+  "C2-O-C5": {
+   "rfinal": 106.575927024,
+   "rounded": 106.576,
+   "printed": 106.576,
+   "two_stat_uncert": 0.0202215484,
+   "rounded_2sig": 0.02,
+   "printed_2sig": 0.02,
+   "ok": true
+  },
+  "O-C2-C3": {
+   "rfinal": 110.7196139928,
+   "rounded": 110.72,
+   "printed": 110.72,
+   "two_stat_uncert": 0.014114284,
+   "rounded_2sig": 0.014,
+   "printed_2sig": 0.014,
+   "ok": true
+  },
+  "O-C2-H": {
+   "rfinal": 115.8679079603,
+   "rounded": 115.868,
+   "printed": 115.868,
+   "two_stat_uncert": 0.0185729322,
+   "rounded_2sig": 0.019,
+   "printed_2sig": 0.019,
+   "ok": true
+  },
+  "C2-C3-H": {
+   "rfinal": 126.3523248758,
+   "rounded": 126.352,
+   "printed": 126.352,
+   "two_stat_uncert": 0.0178724344,
+   "rounded_2sig": 0.018,
+   "printed_2sig": 0.018,
+   "ok": true
+  }
+ },
+ "not_scored": {
+  "species": [],
+  "reason": "main text (right column): 'No rotational constants were excluded from the new structure determination'; every weight in furan_reSE_final.out is 1",
+  "lines": [
+   {
+    "file": "main",
+    "line_no": 521,
+    "line": "highlighted in maroon for convenience. The center of mass for each                isotopologues. No rotational constants were excluded from the"
+   },
+   {
+    "file": "main",
+    "line_no": 522,
+    "line": "set of axes is shifted slightly (not displayed), but this shift does not          new structure determination because the new vibration−"
+   }
+  ]
+ },
+ "doubts": {
+  "C3_C4_from_rounded_inputs": "R C3-C4 built from the printed independent values is 1.43324, printed 1.4331(3): +0.14 mA (0.47 of 2σ), input rounding (r O-C2 +0.072 mA, r C2-C3 +0.019, θO-C2-C3 +0.018 contributions vs the unrounded fit's 1.43313). Kept: builder uses the printed independent values, as the other entries do.",
+  "table_S4_inertial_defects": "Δi = 505379.009 (1/C - 1/A - 1/B) from each species' S4 A0, B0, C0: 0.04560 to 0.04979 u Å² (all 44 in 0.01-0.2). Against Table S4's printed Δi: 42 within half a unit of the last printed digit; [3,4-2H, 3-13C] printed 0.049 34 (15) vs 0.049536 from its constants, [2,3,5-2H, 5-13C] printed 0.046 18 (39) vs 0.045987 (both read again on the 300-dpi page images, SI pp. S22, S24). Table S3 prints 0.049 55 (15) and 0.046 001 (30) for them (matching S3's constants); main Table 2 Δi0 (0.04947, 0.04592) equals Δi of the fit's determinable constants for all 44 within 4.9e-6. The two S4 Δi entries are slips; the constants are consistent.",
+  "table_S5_determinable_slips": "Mean rows of S5 equal the A-reduction rows for 10 species ([3-2H, 2/3/4/5-13C], [2,3-2H], [2,3,4-2H], [2,3,4-2H, 2/3/4/5-13C]); the fit uses the true A/S averages (max |avg - fit input| 4.9e-5 MHz). S-determinable from S4 via SI Eqs. S4-S6 vs S5: <= 14 Hz except [2,3-2H, 3-13C] (10.1 kHz), [2,3-2H, 4-13C] (10.9 kHz), [2,3,4-2H, 3-13C] (1.8 kHz); A-determinable from S3 vs S5: <= 0.1 Hz except [2,3-2H, 3-13C] (8.9 kHz). Worst S4-derived vs S5 ratio to half a last S4 digit: 1172.",
+  "initial_column_dependent": "Table 4 reSE(initial) dependent θC2-C3-C4 105.990(25) and θC4-C3-H 127.660(17) are not those of that column's independent values (105.993, 127.657); furan_reSE_alt.out / _alt2.out fit all 44 species with weight 1 (88 moments), not the initial fit's 84. Comparison column only.",
+  "abstract_vs_table": "Abstract '<=0.02 deg' vs Table 4 0.023 on θC3-C2-H (dependent; text says 0.023). Stored as printed.",
+  "constants_sigma_level": "Not stated; stored as printed in measured_sigma_mhz.",
+  "four_species_initial_fit": "[2-13C], [2,3-2H, 4-13C], [2,4-2H], [2,4-2H, 4-13C]: A and B weight 0 in the initial fit (furan_reSE.out), weight 1 in the recommended final fit; not left out here.",
+  "heading_typography": "Table S4 (p. S21) heading [2,4-2H, 4-13C]: the mass number of 2H is set on the line, not superscripted (13 is); typography only (300-dpi image)."
+ }
+}

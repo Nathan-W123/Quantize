@@ -32,6 +32,9 @@ of several isotopologues with their stated uncertainties.
     pyridine          C5H5N  r_e^SE, Zdanovskaia et al. 2025         27 of 32 species
     benzene           C6H6   r_e^SE, Esselman et al. 2023          7 species
                              (constants: its Table 3 refit)
+    furan             C4H4O  r_e^SE, Mehalko et al. 2026            44 species
+    cyclopropanone    C3H4O  r_e^SE, Styers et al. 2026             10 species
+    triazole_124      C2H3N3 r_e^SE, Bunn et al. 2022           25 of 26 species
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -90,6 +93,20 @@ Conventions decided here, not in the sources
   left out. The mass parent is therefore C6H5D, not C6H6, and every species
   is a deuterium substitution, so the heavy-atom shift tests do not apply;
   the D placements are settled by observed/rigid ratios instead.
+* Furan, cyclopropanone and 1H-1,2,4-triazole (D-305, T-160) were added to
+  test the "spread" correlated-floor placement on molecules it had never
+  been run on. All three are CCSD(T)/cc-pCVTZ-corrected with 2-sigma
+  printed uncertainties. Furan (44 species, all used by its fit) adds the
+  ring C-O of an aromatic five-ring; its dependent R C3-C4 rebuilds 0.14 mA
+  above its print from the rounded inputs (the unrounded fit reproduces it).
+  Cyclopropanone (10 species) adds a strained three-ring and a C=O on it;
+  it is nonplanar (the CH2 groups straddle the ring plane), and its cis and
+  trans [2,3-2H] are told apart by the sign of their A-constant differences.
+  1H-1,2,4-triazole (26 species) adds N-N and N-H in a ring; [1,3-2H] is
+  not scored (the authors left it out of their fit), and the paper's 3/5
+  labels on deuterium are swapped against its own structure and its own
+  computed constants (its 13C and 15N labels are not): [3-2H] carries D on
+  C5's hydrogen, which the entry's docstring sets out.
 """
 
 from __future__ import annotations
@@ -101,8 +118,10 @@ from dev.validation_molecules import (
     acrolein,
     aziridine,
     benzene,
+    cyclopropanone,
     formaldehyde,
     formic_acid,
+    furan,
     ketene,
     maleic_anhydride,
     pyridine,
@@ -111,12 +130,13 @@ from dev.validation_molecules import (
     thiazole,
     thioformaldehyde,
     thiophene,
+    triazole_124,
 )
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
                  thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
-                 pyridine, benzene)
+                 pyridine, benzene, furan, cyclopropanone, triazole_124)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -149,6 +169,15 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # Esselman et al. 2023 Table 2, r_e^SE this work, R(C-H) 1.08093(10) A
     # (C-C 1.39134(2)), 2-sigma (footnote b).
     "benzene": 0.05,
+    # Mehalko et al. 2026 Table 4, R C3-C4 1.4331(3) A (dependent; the
+    # largest independent bond figure is (2)), 2-sigma (footnote c).
+    "furan": 0.15,
+    # Styers et al. 2026 Table 3, r(C1-O) 1.19630(35) A, 2-sigma (footnote a,
+    # Fig. 7 caption).
+    "cyclopropanone": 0.175,
+    # Bunn et al. 2022 Table 6, r(C3-N2) 1.3208(9) A, 2-sigma (Fig. 6
+    # caption, text p. 8205, abstract).
+    "triazole_124": 0.45,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -158,6 +187,8 @@ SCORED_SPECIES = {
                        if s["label"] not in aziridine.NOT_SCORED),
     "pyridine": tuple(s["label"] for s in pyridine.SPECIES
                       if s["label"] not in pyridine.NOT_SCORED),
+    "triazole_124": tuple(s["label"] for s in triazole_124.SPECIES
+                          if s["label"] not in triazole_124.NOT_SCORED),
 }
 
 
@@ -216,8 +247,11 @@ ACROLEIN = reference_molecule(acrolein.ENTRY)
 MALEIC_ANHYDRIDE = reference_molecule(maleic_anhydride.ENTRY)
 PYRIDINE = reference_molecule(pyridine.ENTRY)
 BENZENE = reference_molecule(benzene.ENTRY)
+FURAN = reference_molecule(furan.ENTRY)
+CYCLOPROPANONE = reference_molecule(cyclopropanone.ENTRY)
+TRIAZOLE_124 = reference_molecule(triazole_124.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
                   THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
-                  PYRIDINE, BENZENE]
+                  PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124]

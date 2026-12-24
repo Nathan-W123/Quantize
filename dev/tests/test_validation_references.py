@@ -88,6 +88,23 @@ PUBLISHED = {
     # Esselman et al. 2023, Table 2, reSE this work (11 isotopologues); D6h,
     # so every angle is 120 by symmetry, not a printed parameter.
     "benzene": {"C-C": 1.39134, "C-H": 1.08093, "C-C-C": 120.0, "C-C-H": 120.0},
+    # Mehalko et al. 2026, Table 4, reSE(final) (44 isotopologues), the eight
+    # independent parameters; R C3-C4 and three angles are dependent
+    # (checked below).
+    "furan": {"O-C2": 1.3595, "C2-C3": 1.3547, "C2-H": 1.0736, "C3-H": 1.0749,
+              "O-C2-C3": 110.720, "O-C2-H": 115.868, "C2-C3-H": 126.352,
+              "C2-O-C5": 106.576},
+    # Styers et al. 2026, Table 3, reSE current work (10 isotopologues), the
+    # independent bonds and angles; the dihedral H-C2-C1-O 74.3331 and the
+    # dependent C2-C3, H-C2-H are checked below.
+    "cyclopropanone": {"C1-O": 1.19630, "C1-C2": 1.46566, "C2-H": 1.080539,
+                       "C2-C1-O": 147.5910, "C1-C2-H": 118.5637},
+    # Bunn et al. 2022, Table 6, r_e^SE CCSD(T)/cc-pCVTZ (25 isotopologues),
+    # the thirteen independent parameters; R N4-C5 is not printed.
+    "triazole_124": {"C3-H": 1.0752, "C5-H": 1.0753, "N1-H": 1.0031, "C3-N2": 1.3208,
+                     "N1-C5": 1.3430, "N4-C3": 1.3605, "N1-N2": 1.3513,
+                     "N2-C3-H": 121.431, "N4-C5-H": 126.566, "N2-N1-H": 120.099,
+                     "N1-N2-C3": 101.727, "N2-N1-C5": 110.406, "N2-C3-N4": 115.333},
 }
 
 
@@ -365,6 +382,13 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     # Benzene's (10) on C-H is 2-sigma (Table 2 footnote b).
     assert VAL.ENTRIES["benzene"]["geometry_re_uncertainty_ma"] == 0.1
     assert VAL.BENZENE.geometry_re_uncertainty_ma == pytest.approx(0.05)
+    # T-160's three, all 2-sigma as printed.
+    assert VAL.ENTRIES["furan"]["geometry_re_uncertainty_ma"] == 0.3
+    assert VAL.FURAN.geometry_re_uncertainty_ma == pytest.approx(0.15)
+    assert VAL.ENTRIES["cyclopropanone"]["geometry_re_uncertainty_ma"] == 0.35
+    assert VAL.CYCLOPROPANONE.geometry_re_uncertainty_ma == pytest.approx(0.175)
+    assert VAL.ENTRIES["triazole_124"]["geometry_re_uncertainty_ma"] == 0.9
+    assert VAL.TRIAZOLE_124.geometry_re_uncertainty_ma == pytest.approx(0.45)
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
@@ -772,3 +796,70 @@ def test_benzene_deuterium_placements_and_parent():
                 continue                     # a symmetry-equivalent placement
             assert alt_spread > 2e-3, (sp.label, alt, alt_spread)
 
+
+
+def test_furan_dependent_parameters():
+    """Table 4's four italic (dependent) parameters from the eight printed
+    independent ones: the angles within the print's rounding, R C3-C4 within
+    0.15 mA of its 1.4331 (the rounded inputs put it 0.14 mA high; the
+    authors' unrounded fit gives the printed value)."""
+    mol = VAL.FURAN
+    ic = mol.internal_coordinates(mol.geometry)
+    assert ic["C3-C4"] == pytest.approx(1.4331, abs=0.00015)
+    x = np.asarray(mol.geometry, dtype=float)
+
+    def angle(i, j, k):
+        u, v = x[i] - x[j], x[k] - x[j]
+        return float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
+    assert angle(2, 1, 5) == pytest.approx(133.412, abs=0.0015)   # C3-C2-H
+    assert angle(3, 2, 6) == pytest.approx(127.655, abs=0.0015)   # C4-C3-H
+    assert angle(1, 2, 3) == pytest.approx(105.992, abs=0.0015)   # C2-C3-C4
+    assert len(mol.species) == 44
+
+
+def test_cyclopropanone_dependent_parameters_and_cis_trans():
+    """The dihedral and the dependent C2-C3 and H-C2-H come out as printed,
+    and cis-[2,3-2H] (both D on one side of the ring plane) has the larger A,
+    as observed: swapping the two labels reverses every A, B, C difference."""
+    mol = VAL.CYCLOPROPANONE
+    x = np.asarray(mol.geometry, dtype=float)
+    ic = mol.internal_coordinates(x)
+    assert ic["C2-C3"] == pytest.approx(1.571070, abs=5e-6)
+    assert ic["H-C2-H"] == pytest.approx(115.484, abs=0.001)
+    by_label = {sp.label: sp for sp in mol.species}
+    cis, trans = by_label["cis-[2,3-2H]"], by_label["trans-[2,3-2H]"]
+    i, j = sorted(cis.subs)
+    # cis: the two D sit on the same side of the C1=O / ring plane.
+    normal = np.cross(x[1] - x[0], x[2] - x[0])
+    assert np.sign((x[i] - x[0]) @ normal) == np.sign((x[j] - x[0]) @ normal)
+    i, j = sorted(trans.subs)
+    assert np.sign((x[i] - x[0]) @ normal) != np.sign((x[j] - x[0]) @ normal)
+    obs = np.asarray(cis.abc_mhz, float) - np.asarray(trans.abc_mhz, float)
+    masses = np.asarray(mol.masses, dtype=float)
+    rigid = (np.asarray(rotational_constants_mhz(x, cis.masses(masses)), float)
+             - np.asarray(rotational_constants_mhz(x, trans.masses(masses)), float))
+    assert np.all(np.sign(obs) == np.sign(rigid)), (obs, rigid)
+    assert np.all(np.abs(obs - rigid) < 0.05 * np.abs(rigid) + 0.5), (obs, rigid)
+
+
+def test_triazole_deuterium_on_the_carbons_follows_the_structure():
+    """The paper labels [3-2H] and [5-2H] the other way round from its own
+    structure (T-160): with D on the H of the carbon the label names, these
+    four species miss their rigid constants by 2.4-5.8 %; with D on the other
+    carbon's H they sit with the rest, -0.77 to -0.91 %. The entry keeps
+    the printed labels and places D by the numbers; [1,3-2H] is not scored."""
+    import dev.validation_molecules.triazole_124 as TR
+    mol = VAL.TRIAZOLE_124
+    assert mol.elems[6] == "H" and mol.elems[7] == "H"
+    swap = {6: 7, 7: 6}
+    for label in ("[3-2H]", "[5-2H]", "[1,5-2H]", "[1,3-2H]"):
+        sp = next(s for s in TR.SPECIES if s["label"] == label)
+        iso = VAL._isotopologue(sp)
+        right = _offsets_pct(mol, iso)
+        literal = _offsets_pct(mol, iso, {swap.get(i, i): m for i, m in iso.subs.items()})
+        assert np.all(np.abs(right) < 1.0), (label, right)
+        assert np.max(np.abs(literal)) > 2.0, (label, literal)
+    by_label = {s["label"]: s for s in TR.SPECIES}
+    assert set(by_label["[3-2H]"]["subs"]) == {7} and set(by_label["[5-2H]"]["subs"]) == {6}
+    labels = [sp.label for sp in mol.species]
+    assert len(labels) == 25 and len(TR.SPECIES) == 26 and "[1,3-2H]" not in labels

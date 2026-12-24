@@ -9,19 +9,25 @@ Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-o
 - Bar (D-226): r_e^SE <= 0.5 mA at 1 sigma on every bond, isotopologue A0/B0/C0 with sigmas, semirigid, <= 11 atoms, sources open or downloadable here; not among the 26, the calibration-only references (methyl chloride, HCN, H2O2, thiirane, thioketene, three thiadiazoles, HNCS), the pool (acetyl fluoride, fluoroethane, formyl fluoride, fluoroacetylene, HNCO) or A2's pyridazine/benzene.
 - Transcription as before (dev/validation_molecules/<name>.py + <name>.numbers.json provenance; downloads each in their own directory, python -I), then an independent re-read.
 - Rule: written and committed after the molecules are fixed and before any run.
+- RULE (committed before any "measurement" or "spread" run on these three; engine = the commit that adds them, identical to 36e78d2 apart from README, records and the held-out entries; scored by scratchpad t160/sum.py, written with the rule):
+  - C(level), for HF/6-31G and for B3LYP/6-31G(d) separately, on furan, cyclopropanone and 1H-1,2,4-triazole: "spread" mean bond RMS at least 10% below "measurement"'s, "spread" better on at least 2 of 3, no |z| > 3 under "spread", pooled z rms (all bonds of the three) <= 1 under "spread", and quantum calls (gradients + Hessians, the three summed) within +10%.
+  - Both levels hold: "confirmed out of sample"; Q-250's option 2 (make "spread" the default) goes back to the user as a gate with this evidence, never auto-picked. One level: not confirmed; "spread" stays opt-in and the miss is reported; no default proposal from this test. Neither: stays opt-in; B1(a) records it.
+  - Every run counts as it comes out: no engine or setting change between runs; a crash is rerun unchanged; a molecule that cannot finish at a level fails that level. If the re-read (N3) changes a number, the affected molecule is fixed before its first run and the rule is unchanged.
+  - Reported, deciding nothing: angle RMS, median width, "measurement"'s z, wall time.
 
 ## Graph
 - N1 · explore · literature search for candidates passing the bar (subagent) · after: none · done: four pass (furan 2026 JPCA, 44 iso, <= 0.15 mA 1s; cyclopropanone 2026 JACS, 10 iso, <= 0.18; 1H-1,2,4-triazole 2022 JPCA, 26 iso, <= 0.45; oxazole 2026 JPCA, 30 iso, initial/final differ 0.6 mA, kept in reserve), all CCSD(T)/cc-pCVTZ-corrected; downloads in scratchpad dl/ (PMC S3 open-data bucket, Europe PMC XML, NSF PAR); ruled out 2H-1,2,3-triazole (1 mA), cyclopropenone (1 mA), cyclobutenone, propynal, HN3 (constants in an AIP SI)
-- N2 · build · transcribe furan, cyclopropanone, triazole_124 (one subagent each, own new files only; registration, tests and README by me after) · after: N1 · running since ~02:20
-- N3 · verify · independent re-read of every number (subagent) · after: N2 · pending
-- N4 · build · commit the rule · after: N3 · pending
-- N5 · measure · minima, then meas/spread at HF and B3LYP (qeng7.py, 4 lanes) · after: N4 · pending
+- N2 · build · transcribe furan, cyclopropanone, triazole_124 (one subagent each, own new files only; registration, tests and README by me after) · after: N1 · done: 44 / 10 / 26 species (triazole [1,3-2H] not scored, as the authors); every builder rebuilds its printed parameters (furan's dependent C3-C4 0.14 mA high from rounding); registered in dev/validation_references.py with tests; 7 of 7 mutations caught (triazole literal 3/5 D, cis/trans swap, digit typo, wrong 13C site, NOT_SCORED dropped, halving forgotten, O-C2 typo); 112 + 241 tests pass
+- N3 · verify · independent re-read of every number, one subagent per molecule on its own download; triazole's 3/5 D swap tested adversarially · after: N2 · running
+- N4 · build · commit the rule · after: N2 · done with this commit (minima started before it on the free CPU; they decide nothing)
+- N5 · measure · minima (t160/min, HF then B3LYP, one CPU) then meas/spread at HF and B3LYP (qeng7.py, worktree at this commit) · after: N3, N4 · minima running
 - N6 · records, wrap-up, next question · after: N5 · pending
 
 ## Progress
 - T-159's three "total" reference runs still running (t155/out6, b3lyp_<ring>_e6_total.json); add them to T-159's record when done.
 
 ## Observations
+- 12-24: the triazole paper's 3/5 D labels contradict its own structure (2.4-5.8 % off with them, -0.77 to -0.91 % swapped); the transcriber found it through the rigid-offset check, I reproduced it, and a test now pins it. The generic checks (rigid offsets, shift sites) earn their keep again.
 
 ## Pending question
 
