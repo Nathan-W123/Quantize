@@ -5,7 +5,7 @@ Request: (Q-254 auto-pick, D-312) out-of-sample test of the level-difference pro
 
 ## Brief
 - Outcome: whether T-162's B3LYP result holds on molecules the estimator never saw.
-- Set O: aziridine, acrolein, pyridine (validation entries; HF "measurement" runs and correction tables in t155 out3/logs3; no B3LYP run so far) and oxazole (to be transcribed from Ahmed/... 2026 JPCA, downloads in dl/oxazole, re-read independently; joins O only if the re-read finds nothing wrong). Not benzene or maleic anhydride (cost).
+- Set O: aziridine, acrolein, pyridine (validation entries; HF "measurement" runs and correction tables in t155 out3/logs3; no B3LYP run so far) and oxazole (to be transcribed from the 2026 J. Phys. Chem. A oxazole paper (30 isotopologues; downloads in scratchpad dl/oxazole: epmc_full.xml, s3_si_001.pdf, si1.txt), re-read independently; joins O only if the re-read finds nothing wrong). Not benzene or maleic anhydride (cost).
 - Per molecule: (1) B3LYP "measurement" run (t163/qeng10.py meas, engine wt160; oxazole: a new worktree with its entry, HF "measurement" too); (2) its non-shared HF-minus-B3LYP correction difference per constant type (t161/levels.py logic) into t163/ldiff.json; (3) B3LYP "ldiff" run, its quantum cache seeded from (1)'s (same coordinates give the same results; calls are counted before the cache, so R3 is unaffected).
 - Cost: 3-4 molecules x 2 B3LYP runs; pyridine the longest (several hours each).
 
@@ -22,6 +22,8 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 
 ## Progress
 - 13:42 Q-254 auto-picked option 1 (D-312).
+- ~13:55 B3LYP "measurement" runs launched: pyridine, acrolein, aziridine (t163/run.sh, wt160). Oxazole transcription subagent started (new files only).
+- t163/levels2.py (the level difference, last correction table of each log) reproduces t161/ldiff.json exactly for all 15 (L-P04); HF tables for aziridine (21 rows), acrolein (27), pyridine (81) parse from t155/logs3.
 
 ## Observations
 
