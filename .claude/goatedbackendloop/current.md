@@ -10,8 +10,8 @@ Request: (Q-255 auto-pick, D-314) test HF/STO-3G as a cheap second level for the
 
 ## Graph
 - N1 · plan · rules and Stage A script committed before any run · after: none · done
-- N2 · verify · Stage A: 18 STO-3G runs (water done), then stageA.py · after: N1 · pending
-- N3 · verify · Stage B, only if A passes: 19 B3LYP "ldiff" runs with the STO-3G estimate · after: N2 · pending
+- N2 · verify · Stage A: 18 STO-3G runs (water done), then stageA.py · after: N1 · done: passes narrowly (STO-3G median realised/estimate 0.67, log-log r 0.8538 >= 0.85, within x2 42%; HF on the same 57 groups: 1.05, 0.936, 56%) -> Stage B
+- N3 · verify · Stage B: 19 B3LYP "ldiff" runs with the STO-3G estimate (t164/ldiff.json from make_ldiff.py; scored by t164/scoreB.py, committed before launch) · after: N2 · running
 - N4 · records, wrap-up, next question · after: N2/N3 · pending
 
 RULE A (t164/stageA.py): go to Stage B iff, over all molecule-constant groups with >= 2 isotopologues, the STO-3G estimate's median realised/estimate ratio is in [0.5, 2] and its log-log r >= 0.85 (HF's, on the same groups, reported beside it). Else stop: the cheap level does not track the error.
@@ -19,6 +19,7 @@ RULE B (19 molecules, B3LYP; "ldiff" with the STO-3G estimate against "ldiff" wi
 
 ## Progress
 - 20:06 Q-255 auto-picked option 1 (D-314).
+- Stage A runs: 19 STO-3G "measurement" runs, 4205 s CPU in all; pyridine 987 s (62 Hessians) against its B3LYP 19616 s (5%; HF 15%), so the cheap level saves about two thirds of the second level's cost, not 90%.
 
 ## Observations
 
