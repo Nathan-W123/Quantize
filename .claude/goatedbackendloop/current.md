@@ -30,6 +30,8 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 
 - Results so far (t163/score.py): aziridine meas 1.282 -> ldiff 0.789 mA (width 3.96 -> 3.39, max|z| 0.38; cache seeded: 43 of 52 calls hit, 215 s); acrolein 1.913 -> 1.134 (width 5.11 -> 3.14; level difference A 7.0, B 0.13, C 0.13 MHz); oxazole 2.007 -> 0.880 (5.18 -> 3.09; calls 57 -> 62; 54 of 81 rows raised). Three of four: mean 1.734 -> 0.934 mA, z rms 0.38 -> 0.31 (below R1's 0.6), calls +3%. Pyridine's B3LYP baseline 2.5 h in at 16:30 (26 calls cached).
 
+- 16:48 pyridine's B3LYP baseline at ~5 min per Hessian (32 calls cached): ~2.5 h to go, then its ldiff run. On the three idle CPUs, report-only (not part of the rule): HF "ldiff" for aziridine, acrolein, oxazole against their HF baselines (t155 e3 for the first two, t163 for oxazole), since HF is where T-161 failed.
+
 ## Observations
 - Skipped T-161's smoke test (a fast molecule first) when copying the harness to t163; a hard-coded path crashed the first ldiff run 4 min in. Cost: minutes, not hours, because the cache kept its calls (L-P04 applies to copies too).
 
