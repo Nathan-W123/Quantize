@@ -27,7 +27,7 @@ RULE B (19 molecules, B3LYP; "ldiff" with the STO-3G estimate against "ldiff" wi
 - Stage A's per-group agreement is loose (within x2 only 42% vs HF's 56%), yet the fits land the same: the estimate only raises rows whose measurement sigma is smaller, so the fit is insensitive to factor-of-2 changes in it. The gate passed by 0.004 in r; Stage B carried the decision.
 
 ## Pending question
-- Q-256 (asked ~21:2x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) the widths, still ~2x the errors (pooled z rms 0.54): replay the 19 to split each width into prior and data parts and test one principled fix, rule first; measurement only. 2 build the STO-3G level-difference mode into the engine as an opt-in setting (~5% more time on B3LYP runs when on, ~25% lower bond error in tests; no default change) - a trade, the user's call, never auto-picked. 3 ozone, the one molecule the STO-3G estimate made worse (0.28 -> 1.25 mA). 4 Done for now.
+- Q-256 (asked 21:13 UTC, deadline 21:29, wake-up trig_012xqqCXFb1UMP3LASbQcBDV): what next? 1 (Recommended) the widths, still ~2x the errors (pooled z rms 0.54): replay the 19 to split each width into prior and data parts and test one principled fix, rule first; measurement only. 2 build the STO-3G level-difference mode into the engine as an opt-in setting (~5% more time on B3LYP runs when on, ~25% lower bond error in tests; no default change) - a trade, the user's call, never auto-picked. 3 ozone, the one molecule the STO-3G estimate made worse (0.28 -> 1.25 mA). 4 Done for now.
 
 ## Handoff
 
