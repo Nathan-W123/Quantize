@@ -13,7 +13,10 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 - N1 · build · width-budget harness (t161/qeng8.py, run8.sh, agg.py) · after: none · done
 - N2 · verify · replay 23 cached runs (HF and B3LYP, meas/spread/total) and pool them · after: N1 · done (t161/out8, out9, agg9.py; 23 runs exact from the cache)
 - N3 · plan · name the inflating terms, stated vs realised; candidate principled fixes · after: N2 · done: the independent term and, through underweighted data, the prior; candidate: level-difference non-shared term (t161/levels.py)
-- N4 · gate · next step to the user (Q-252) · after: N3 · asked
+- N4 · gate · next step to the user (Q-252) · after: N3 · done: auto-picked option 1 (D-308)
+- N5 · build · prototype mode "ldiff" in the harness (t161/qeng10.py, ldiff.json, sum10.py) · after: N4 · done
+- N6 · verify · RULE committed before any run, then 15 HF runs · after: N5 · running
+  RULE (HF/6-31G, the 15 with corrections at both levels; "ldiff" against "measurement" = t155 out3/out4/out6 baselines as T-158 used, "spread" reported): R1 honest: pooled z rms over all bonds in [0.6, 1.2] and no molecule with |z| > 3; R2 accuracy: mean bond RMS <= "measurement"'s and better on >= 8 of 15; R3 calls <= +10%. All three hold -> "holds in development": B3LYP and new molecules next, a separate decision put to the user. R1 low -> still loose; R1 high -> too narrow ("total"'s failure); R2 fails -> it costs accuracy; any failure -> recorded, nothing ships.
 
 ## Progress
 - 06:48 Q-251 auto-picked option 1 (D-307).
@@ -33,7 +36,7 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 - Replaying from the per-run cache makes a diagnosis of a 2 h B3LYP run cost seconds (L-P03).
 
 ## Pending question
-- Q-252 (asked 07:12 UTC, deadline 07:27, wake-up trig_016YeTVJa4c99AM7e6URaJrA): next step after the diagnosis? 1 (Recommended) prototype at HF, harness only: corrected rows' independent error = the HF-minus-B3LYP correction difference (sd over isotopologues per constant type, never below the stated measurement), shared part unchanged; 15 molecules with corrections at both levels; rule committed first; bond RMS and z against "measurement" and "spread"; ~1 h on 4 CPUs; no default change. 2 keep the widths as they are (honest, loose), record the diagnosis, move to fewer Hessians per run. 3 Done for now.
+- (none; Q-252 auto-picked option 1 at 07:27, D-308)
 
 ## Handoff
 

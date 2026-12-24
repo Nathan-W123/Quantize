@@ -2310,3 +2310,10 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
 
+### D-308 · Q-252: prototype the level-difference error model at HF (2026-12-24)
+- Decision: T-161 continues with a harness-only prototype, mode "ldiff" (t161/qeng10.py): the "total" placement, with each corrected row's independent part at least the non-shared part of the HF-minus-B3LYP correction difference for its constant type (sd over isotopologues; t161/ldiff.json from t161/levels.py); shared part (s, rho 0.99) unchanged. HF/6-31G on the 15 molecules with corrections at both levels, against "measurement" and "spread". Rule committed before the runs (current.md); scored by t161/sum10.py, written with it. No default change.
+- Why: the diagnosis (T-161 N2-N3) found the widths loose because the data are underweighted, and the level difference the best runtime estimate of the non-shared error found so far (median ratio 1.06/1.31, partial r 0.80 against 0.55-0.66 for the spread). A development test; these molecules informed the estimate, so a pass is not an out-of-sample result (L-P43).
+- Alternatives considered: keep the widths (option 2); stop (option 3).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
