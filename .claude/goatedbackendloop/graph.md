@@ -38,6 +38,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-161 · why widths are 2-4x the errors: data underweighted, prior holds the width; level-difference prototype HF -52%, ozone |z| 3.33, not shipped · 2026-12-24 · done
 - T-162 · level-difference prototype at B3LYP: holds its rule (-20% mean, rings; width -39%, z rms 0.63); not shipped · 2026-12-24 · done
 - T-163 · out of sample (aziridine, acrolein, pyridine, new oxazole): -39% on 4/4, widths still loose (z rms 0.40), rule not met; oxazole added to the held-out set · 2026-12-24 · done
+- T-164 · HF/STO-3G as the cheap second level: serves (1.049 vs 1.047 mA over 19, ~5% of a B3LYP run; ozone worse); not shipped · 2026-12-24 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -142,3 +143,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-163 --touched--> C:validation, C:uncertainty, C:readme · 2026-12-24 (oxazole entry + test; harness measurement; engine unchanged)
 - T-163 --taught--> L-P03, L-P04, L-24, L-21 · 2026-12-24
 - D-313 --governs--> C:uncertainty · 2026-12-24
+- T-164 --decided--> D-314, D-315 · 2026-12-24
+- T-164 --touched--> C:uncertainty, C:readme · 2026-12-24 (harness measurement; engine unchanged)
+- T-164 --taught--> L-P03, L-P04, L-24 · 2026-12-24
+- D-315 --governs--> C:uncertainty · 2026-12-24

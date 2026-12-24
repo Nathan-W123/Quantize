@@ -667,7 +667,13 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > bond RMS 1.65 → 1.00 mÅ, better on all four (oxazole 2.01 → 0.88), median
 > width 4.5 → 3.1 mÅ, no |z| above 0.85, calls +5%; but the pooled z rms stayed
 > 0.40 (0.39 before), under the 0.6 its pre-set rule asked, so the widths are
-> still about 2.5× the errors and the rule was not met.
+> still about 2.5× the errors and the rule was not met. A much cheaper second
+> level does as well (T-164, D-315): with HF/STO-3G corrections in place of
+> HF/6-31G, over all 19 molecules the mean bond RMS is 1.049 mÅ against 1.047
+> (1.39 without the estimate; better on 14 of 19), pooled z rms 0.54 against
+> 0.57, the same calls, and a whole STO-3G run costs a median 4.6% of the B3LYP
+> run (5% in total), about a third of HF's. Ozone is the exception (0.28 mÅ
+> with the HF estimate, 1.25 with STO-3G's). Still not in the engine.
 
 ## How data and theory share authority
 

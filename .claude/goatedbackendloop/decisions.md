@@ -2359,3 +2359,8 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
 
+### D-315 · T-164: HF/STO-3G serves as the second level for the level-difference estimate (2026-12-24)
+- Decision: by the rules committed in ae841c2 (A) and d5684a0 (B), STO-3G serves: Stage A passed narrowly (median realised/estimate 0.67, log-log r 0.854 >= 0.85; HF 1.05, 0.936 on the same 57 groups); Stage B holds on all three (19 molecules, B3LYP "ldiff": mean bond 1.049 vs 1.047 mA with the HF estimate, pooled z rms 0.54 vs 0.57, max|z| 1.89, calls 875 vs 875). Nothing ships; the engine is unchanged; an engine mode stays the user's call.
+- Why / what it shows: against "measurement" the STO-3G estimate gives 1.394 -> 1.049 mA over the 19 (-25%, better on 14), 1.645 -> 0.967 on T-163's four (-41%, 4/4). Per molecule it tracks the HF estimate within ~0.12 mA except formaldehyde (0.80 -> 0.45), thioformaldehyde (1.06 -> 0.52), water (0.34 -> 0.26) better, and ozone worse (0.28 -> 1.25; 0.18 with "measurement"). Cost: a whole STO-3G "measurement" run is a median 4.6% of the B3LYP run (5.2% in total, max 17.6% thiophene), against 8.5-16% for HF on T-163's four; the correction alone costs less. The widths stay loose (z rms 0.54 < 0.6).
+- Source: rules pre-registered (auto-picked through D-314); outcome measured
+- Revisit if: an engine mode is built (then re-check ozone), or the widths are fixed.

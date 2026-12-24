@@ -1,6 +1,6 @@
 # Current task
 Task: T-164
-Status: building
+Status: done
 Request: (Q-255 auto-pick, D-314) test HF/STO-3G as a cheap second level for the level-difference estimate on the 19 molecules; measurement only; rule first; no engine change
 
 ## Brief
@@ -11,8 +11,8 @@ Request: (Q-255 auto-pick, D-314) test HF/STO-3G as a cheap second level for the
 ## Graph
 - N1 · plan · rules and Stage A script committed before any run · after: none · done
 - N2 · verify · Stage A: 18 STO-3G runs (water done), then stageA.py · after: N1 · done: passes narrowly (STO-3G median realised/estimate 0.67, log-log r 0.8538 >= 0.85, within x2 42%; HF on the same 57 groups: 1.05, 0.936, 56%) -> Stage B
-- N3 · verify · Stage B: 19 B3LYP "ldiff" runs with the STO-3G estimate (t164/ldiff.json from make_ldiff.py; scored by t164/scoreB.py, committed before launch) · after: N2 · running
-- N4 · records, wrap-up, next question · after: N2/N3 · pending
+- N3 · verify · Stage B: 19 B3LYP "ldiff" runs with the STO-3G estimate (t164/ldiff.json from make_ldiff.py; scored by t164/scoreB.py, committed before launch) · after: N2 · done: RULE B holds on all three (1.049 vs 1.047 mA, z rms 0.54 vs 0.57, calls 875 = 875) -> STO-3G serves (D-315)
+- N4 · records, wrap-up, next question · after: N2/N3 · done
 
 RULE A (t164/stageA.py): go to Stage B iff, over all molecule-constant groups with >= 2 isotopologues, the STO-3G estimate's median realised/estimate ratio is in [0.5, 2] and its log-log r >= 0.85 (HF's, on the same groups, reported beside it). Else stop: the cheap level does not track the error.
 RULE B (19 molecules, B3LYP; "ldiff" with the STO-3G estimate against "ldiff" with the HF estimate): B1 mean bond RMS <= 1.05 x the HF estimate's; B2 no molecule |z| > 3 and pooled z rms within 0.15 of the HF estimate's; B3 calls <= 1.10 x. All hold -> "STO-3G serves as the second level" (an engine mode stays the user's call: any extra cost is a trade). Any failure recorded as it stands.
@@ -21,10 +21,13 @@ RULE B (19 molecules, B3LYP; "ldiff" with the STO-3G estimate against "ldiff" wi
 - 20:06 Q-255 auto-picked option 1 (D-314).
 - Stage A runs: 19 STO-3G "measurement" runs, 4205 s CPU in all; pyridine 987 s (62 Hessians) against its B3LYP 19616 s (5%; HF 15%), so the cheap level saves about two thirds of the second level's cost, not 90%.
 
+- Stage B FINAL (t164/scoreB.py, 19/19): HF-est 1.047 / STO-est 1.049 mA; z rms 0.57 / 0.54; max|z| 1.80 / 1.89; median width 2.32 / 2.14; calls 875 / 875. Against "measurement": 1.394 -> 1.049 (-25%, 14/19); T-163's four 1.645 -> 0.967 (4/4). Ozone 0.276 -> 1.251 (the one clear loss). Cost: STO-3G run / B3LYP run median 4.6%, total 5.2%, max thiophene 17.6%.
+
 ## Observations
+- Stage A's per-group agreement is loose (within x2 only 42% vs HF's 56%), yet the fits land the same: the estimate only raises rows whose measurement sigma is smaller, so the fit is insensitive to factor-of-2 changes in it. The gate passed by 0.004 in r; Stage B carried the decision.
 
 ## Pending question
-- (none; Q-255 auto-picked option 1 at 20:06, D-314)
+- Q-256 (asked ~21:2x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) the widths, still ~2x the errors (pooled z rms 0.54): replay the 19 to split each width into prior and data parts and test one principled fix, rule first; measurement only. 2 build the STO-3G level-difference mode into the engine as an opt-in setting (~5% more time on B3LYP runs when on, ~25% lower bond error in tests; no default change) - a trade, the user's call, never auto-picked. 3 ozone, the one molecule the STO-3G estimate made worse (0.28 -> 1.25 mA). 4 Done for now.
 
 ## Handoff
 
