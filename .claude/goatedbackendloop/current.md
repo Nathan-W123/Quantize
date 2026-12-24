@@ -36,6 +36,8 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 
 - FINAL (t163/score.py, n=4): meas mean bond 1.645 / ldiff 0.996 mA; better on 4/4 (pyridine 1.380 -> 1.182, 81 of 81 rows raised); median width 4.53 / 3.11; pooled z rms 0.39 / 0.40; max|z| 0.72 / 0.85; calls 238 / 249. RULE: R1 False (0.40 < 0.6), R2 True, R3 True -> does not hold.
 
+- Full suite after adding oxazole: 2336 passed, 21 skipped, exit 0 (t163/suite.txt; 7 min).
+
 ## Observations
 - Skipped T-161's smoke test (a fast molecule first) when copying the harness to t163; a hard-coded path crashed the first ldiff run 4 min in. Cost: minutes, not hours, because the cache kept its calls (L-P04 applies to copies too).
 
