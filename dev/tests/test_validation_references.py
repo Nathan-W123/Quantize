@@ -105,6 +105,13 @@ PUBLISHED = {
                      "N1-C5": 1.3430, "N4-C3": 1.3605, "N1-N2": 1.3513,
                      "N2-C3-H": 121.431, "N4-C5-H": 126.566, "N2-N1-H": 120.099,
                      "N1-N2-C3": 101.727, "N2-N1-C5": 110.406, "N2-C3-N4": 115.333},
+    # Esselman et al. 2026, Table 5, reSE(final) CCSD(T)/cc-pCVTZ (recommended,
+    # 30 isotopologues), the thirteen independent parameters; the dependent
+    # N-C4, C2-N-C4 and N-C4-C5 are checked below.
+    "oxazole": {"O-C2": 1.3512, "O-C5": 1.3667, "C2-N": 1.2885, "C4-C5": 1.3491,
+                "C2-H": 1.0746, "C4-H": 1.0740, "C5-H": 1.0724, "C5-O-C2": 103.955,
+                "N-C2-O": 115.067, "C4-C5-O": 108.088, "O-C2-H": 116.758,
+                "O-C5-H": 116.864, "C5-C4-H": 129.045},
 }
 
 
@@ -872,3 +879,23 @@ def test_triazole_deuterium_on_the_carbons_follows_the_structure():
     assert angle(0, 4, 3) == pytest.approx(110.04, abs=0.005)    # N1-C5-N4
     labels = [sp.label for sp in mol.species]
     assert len(labels) == 25 and len(TR.SPECIES) == 26 and "[1,3-2H]" not in labels
+
+
+def test_oxazole_dependent_parameters_and_scored_species():
+    """Table 5's three dependent parameters come out of the thirteen printed
+    independent ones to the print's rounding, and the three species whose A
+    and B the authors' fit left out are not scored."""
+    import dev.validation_molecules.oxazole as OX
+    mol = VAL.OXAZOLE
+    x = np.asarray(mol.geometry, dtype=float)
+
+    def angle(i, j, k):
+        u, v = x[i] - x[j], x[k] - x[j]
+        return float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
+    assert mol.internal_coordinates(x)["N-C4"] == pytest.approx(1.3924, abs=0.00005)
+    assert angle(1, 2, 3) == pytest.approx(103.865, abs=0.0005)   # C2-N-C4
+    assert angle(2, 3, 4) == pytest.approx(109.025, abs=0.0005)   # N-C4-C5
+    assert len(OX.SPECIES) == 30 and len(mol.species) == 27
+    scored = {sp.label for sp in mol.species}
+    assert not scored & set(OX.NOT_SCORED)
+    assert set(OX.NOT_SCORED) == {"[5-2H, 3-15N]", "[2,5-2H, 1-18O]", "[4,5-2H]"}

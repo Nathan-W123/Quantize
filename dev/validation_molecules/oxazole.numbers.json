@@ -1,0 +1,4832 @@
+{
+ "molecule": "oxazole (1,3-oxazole, c-C3H3NO), Cs, planar, 8 atoms",
+ "downloaded": "epmc_full.xml, s3_si_001.pdf and si1.txt were provided already downloaded by the caller (the download URLs were not passed on); jp6c01535_si_002.zip was downloaded 2026-12-24 from https://pmc-oa-opendata.s3.amazonaws.com/PMC13158917.1/jp6c01535_si_002.zip (TLS verified) and only its 'Supporting Information/oxazole_*' members were extracted. The main paper's PDF was NOT obtained: the main-text tables and text are read from the JATS XML.",
+ "files": {
+  "epmc_full.xml": {
+   "what": "Europe PMC / PMC JATS full text of the paper (PMC13158917)",
+   "sha256": "febce01ff6f9f1099c83749466b49360d3dae6c45b245352d4ccb41b8291ba64",
+   "bytes": 270596
+  },
+  "s3_si_001.pdf": {
+   "what": "SI PDF, = jp6c01535_si_001.pdf (97 pages; its size, 10908380 bytes, is the one the XML's supplementary-material entry gives)",
+   "sha256": "52781f2027afb421230bd524c022f049a59cb57aba572487d952c41342e6e1be",
+   "bytes": 10908380
+  },
+  "si1.txt": {
+   "what": "pdftotext -layout of s3_si_001.pdf (identical to a fresh pdftotext -layout, poppler 24.02.0)",
+   "sha256": "b5e86f098fb96961613f6dd33ea21208c44b76ab5632949da47de3d5e178a713"
+  },
+  "jp6c01535_si_002.zip": {
+   "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13158917.1/jp6c01535_si_002.zip",
+   "sha256": "5ded1ee1ef698514155ff32a2849c162901756867c560de05c3691b22b783c6a",
+   "bytes": 15011301,
+   "note": "15011301 bytes = the XML's supplementary-material size; 188 members",
+   "members_used": {
+    "oxazole_pac_r0_pac.out": "41fbffbc7483a4d5d554b9131413075bac743ae6af4a87d97204663ff77d55a6",
+    "oxazole_pac_reSE_pac.out": "667992fc3e5f4c6f1c610debdb722ada8dc7a1f63304f21578ed87d153137221",
+    "oxazole_pac_re_pac.out": "b468d27e5a0ddbfa43ecea00cbeaa5f07a6fa03c0445ebdaf016320da96f0be2",
+    "oxazole_r0.out": "d3b56f7ab24c88922e51f29652bcdd8134b2d6595531ea11e59024609a2dedc8",
+    "oxazole_reSE.out": "95b0883e56a9e3071c5138528f2301d3a8f5ff5469a0394c21dd618f6c95cb23",
+    "oxazole_reSE_alt.out": "2662e5b5a4d7a8be089038b006ea6568b27601bed9b51ba3be0ddf9bc8bceaa8",
+    "oxazole_reSE_noE.out": "23cb0ece790d8784d6461eddcb1e6831ff762feaedc339b195ea5f587debe182",
+    "oxazole_reSE_redone.out": "9538d367bc29f76f2a9c5c1a2400fc9132d2670883a450f8f4d209a7e643edc5",
+    "oxazole_reSE_redone_2.out": "0cc90f23da19c7ba7639cfbd6d6280c91525909d15b80e8df7dee782600f2237",
+    "oxazole_reSE_redone_alt.out": "13c82ec7320fa90954f0426cdac672bcb6935cfddbb3d55d1730baede6479048"
+   }
+  },
+  "not_used": [
+   "the main paper PDF (not downloaded)",
+   "the zip's other members (other molecules, SPFIT files, xrefiteration sheet)"
+  ]
+ },
+ "text_extraction": {
+  "main.txt": "one line per paragraph / caption / table row, written by a 70-line script (xml2txt.py) from epmc_full.xml: italic and bold kept as <i>/<b>, sub/superscripts as _{} / ^{}, cross-references as [xref:...], other tags dropped, table cells joined by ' | ', zero-width and no-break spaces kept; sha256 72aa0e392c524cd0fec2b823c1be5b405518a78e4c2772b93683b85e9c1f7876. Main-text quotes below give line_no in this file and an exact excerpt of that line.",
+  "si1.txt": "pdftotext -layout (poppler 24.02.0); SI quotes give the full line and line_no (1-based, form feeds counted as part of the next line).",
+  "cross_check": "pdftotext -raw of the SI parsed independently: 90 of 90 A0/B0/C0 values identical to the -layout parse"
+ },
+ "source": {
+  "authors": "B. J. Esselman, M. A. Zdanovskaia, M. G. Atwood, T. K. Adkins, M. Kobayashi, S. Tsunekawa, K. Kobayashi, N. P. Sahoo, J. F. Stanton, R. C. Woods, R. J. McMahon (XML <contrib> names)",
+  "authors_as_in_epmc": "Esselman BJ, Zdanovskaia MA, Atwood MG, Adkins TK, Kobayashi M, Tsunekawa S, Kobayashi K, Sahoo NP, Stanton JF, Woods RC, McMahon RJ",
+  "title": "Improved Accuracy in Semi-Experimental Structure Determination by Resolving Problems Associated with Rotation of Principal Inertial Axes of Isotopologues: Structures of 1,3-Oxazole (c-C3H3NO)",
+  "journal": "J. Phys. Chem. A",
+  "volume": "130",
+  "issue": "18",
+  "first_page": "3623",
+  "pages_from_europepmc_search": "3623-3641",
+  "year": 2026,
+  "doi": "10.1021/acs.jpca.6c01535",
+  "pmcid": "PMC13158917",
+  "pmid": "42031557",
+  "license": "CC-BY 4.0 (XML <license>)",
+  "note": "volume, issue, fpage from the XML <article-meta>; the XML has no <lpage>, the last page 3641 is Europe PMC's pageInfo from an earlier search result (not re-fetched)"
+ },
+ "atom_numbering": {
+  "order": [
+   "O1",
+   "C2",
+   "N3",
+   "C4",
+   "C5",
+   "H2",
+   "H4",
+   "H5"
+  ],
+  "elems": [
+   "O",
+   "C",
+   "N",
+   "C",
+   "C",
+   "H",
+   "H",
+   "H"
+  ],
+  "basis": "the paper's ring numbering (Fig. 1 caption: 'with principal inertial axes and atom numbering'; the figure image itself is not in the XML): O1, C2, N3, C4, C5 is what every label implies ([1-18O], [3-15N], [2-/4-/5-13C], [n-2H] = D on Cn) and what the authors' fit uses (z-matrix O; C2 on O; C5 on O; N on C2; C4 on C5; H on C2, C5, C4)",
+  "label_to_index": {
+   "[1-18O]": 0,
+   "[2-13C]": 1,
+   "[3-15N]": 2,
+   "[4-13C]": 3,
+   "[5-13C]": 4,
+   "[2-2H]": 5,
+   "[4-2H]": 6,
+   "[5-2H]": 7
+  },
+  "xrefit_z_order_to_index": {
+   "z1 O": 0,
+   "z2 C2": 1,
+   "z3 C5": 4,
+   "z4 N": 2,
+   "z5 C4": 3,
+   "z6 H(C2)": 5,
+   "z7 H(C5)": 7,
+   "z8 H(C4)": 6
+  },
+  "label_conflicts": "none found: all 30 placements equal the authors' ISOTOPOMER mass lines",
+  "parent_label": "'C3H3NO', as SI Table S31's column header and main Table 3 print it (SI Table S1's title says 'the normal isotopologue of oxazole')"
+ },
+ "sigma_levels": {
+  "structure": {
+   "level": "2sigma",
+   "quotes": [
+    {
+     "file": "main.txt",
+     "line_no": 264,
+     "excerpt": "Uncertainties shown are 2σ and all corrections are calculated at the"
+    },
+    {
+     "file": "main.txt",
+     "line_no": 270,
+     "excerpt": "Graphical comparison of oxazole structural parameters with bond distances in Ångstrom (Å) and angles in deg (°). Uncertainties shown are 2σ."
+    },
+    {
+     "file": "main.txt",
+     "line_no": 261,
+     "excerpt": "All of the bond distances are determined with 2σ uncertainties of 0.0001 Å or 0.0002 Å"
+    },
+    {
+     "file": "main.txt",
+     "line_no": 261,
+     "excerpt": "The bond angles are also well determined, with the largest 2σ uncertainties equal to 0.032°"
+    },
+    {
+     "file": "main.txt",
+     "line_no": 233,
+     "excerpt": "the largest bond-distance uncertainty in oxazole is 0.0002 Å"
+    }
+   ],
+   "check": "2 x 'Stat. Uncert.' of the authors' fits rounds to every printed uncertainty of the initial and final columns (13 + 3 each)",
+   "note": "Table 5 itself states no level (its footnotes a-c are about N_I and dependence)"
+  },
+  "constants": {
+   "level": "not stated",
+   "quotes": [
+    {
+     "file": "si1.txt",
+     "line_no": 479,
+     "line": "it should be noted: Values in square brackets have been held constant at the computed value [CCSD(T)/cc-pCVTZ] in the least-squares"
+    },
+    {
+     "file": "si1.txt",
+     "line_no": 480,
+     "line": "fit, and IIIr values were converted from the IIIl representation output by SPFIT."
+    },
+    {
+     "file": "si1.txt",
+     "line_no": 623,
+     "line": "  Values in brackets are held constant at the computed values. b Evaluated using the cc-pCVTZ basis set. c Number of independent"
+    }
+   ]
+  }
+ },
+ "table_5_re_SE": {
+  "xml_table": "table-wrap id=tbl5",
+  "title": {
+   "file": "main.txt",
+   "line_no": 236,
+   "line": "<caption> Experimental and Computational Structural Parameters of Oxazole"
+  },
+  "header": {
+   "file": "main.txt",
+   "line_no": 237,
+   "line": "<tr>   |  <i>r</i> _{ <i>e</i> } ^{SE}(initial) CCSD(T)/cc-pCVTZ |  <i>r</i> _{ <i>e</i> } ^{SE}(final) CCSD(T)/cc-pCVTZ (recommended) | CCSD(T) BTE | CCSD(T)/cc-pCV5Z"
+  },
+  "n_iso": {
+   "file": "main.txt",
+   "line_no": 238,
+   "line": "<tr>  <i>N</i> _{isotopologues}  | 30​ | 30​ |   |  "
+  },
+  "n_I": {
+   "file": "main.txt",
+   "line_no": 239,
+   "line": "<tr>  <i>N</i> _{ <i>I</i> } ^{}  | 57​ | 57​ |   |  "
+  },
+  "footnotes": [
+   {
+    "file": "main.txt",
+    "line_no": 257,
+    "line": "<fn> aNumber of independent moments of inertia."
+   },
+   {
+    "file": "main.txt",
+    "line_no": 258,
+    "line": "<fn> bValues in italics are dependent parameters determined in an alternate <i>Z</i>-matrix."
+   },
+   {
+    "file": "main.txt",
+    "line_no": 259,
+    "line": "<fn> cValues are determined from other parameters using mathematical relationships."
+   }
+  ],
+  "rows": {
+   "O-C2": {
+    "cols": [
+     "1.3512 (3)",
+     "1.3512 (2)",
+     "1.3518",
+     "1.3502"
+    ],
+    "line_no": 240,
+    "line": "<tr>  <i>R</i> _{O–C2} (Å) | 1.​3512 (3) | 1.​3512 (2) | 1.​3518 | 1.​3502",
+    "column_used": "1.3512 (2)",
+    "role": "independent",
+    "initial_column": "1.3512 (3)",
+    "bte_column": "1.3518",
+    "pcv5z_column": "1.3502"
+   },
+   "O-C5": {
+    "cols": [
+     "1.3668 (2)",
+     "1.3667 (2)",
+     "1.3672",
+     "1.3661"
+    ],
+    "line_no": 241,
+    "line": "<tr>  <i>R</i> _{O–C5} (Å) | 1.​3668 (2) | 1.​3667 (2) | 1.​3672 | 1.​3661",
+    "column_used": "1.3667 (2)",
+    "role": "independent",
+    "initial_column": "1.3668 (2)",
+    "bte_column": "1.3672",
+    "pcv5z_column": "1.3661"
+   },
+   "C2-N": {
+    "cols": [
+     "1.2879 (3)",
+     "1.2885 (2)",
+     "1.2887",
+     "1.2884"
+    ],
+    "line_no": 242,
+    "line": "<tr>  <i>R</i> _{C2–N} (Å) | 1.​2879 (3) | 1.​2885 (2) | 1.​2887 | 1.​2884",
+    "column_used": "1.2885 (2)",
+    "role": "independent",
+    "initial_column": "1.2879 (3)",
+    "bte_column": "1.2887",
+    "pcv5z_column": "1.2884"
+   },
+   "C4-C5": {
+    "cols": [
+     "1.3491 (3)",
+     "1.3491 (2)",
+     "1.3493",
+     "1.3491"
+    ],
+    "line_no": 243,
+    "line": "<tr>  <i>R</i> _{C4–C5} (Å) | 1.​3491 (3) | 1.​3491 (2) | 1.​3493 | 1.​3491",
+    "column_used": "1.3491 (2)",
+    "role": "independent",
+    "initial_column": "1.3491 (3)",
+    "bte_column": "1.3493",
+    "pcv5z_column": "1.3491"
+   },
+   "N-C4": {
+    "cols": [
+     "1.3925 (3)",
+     "1.3924 (2)",
+     "1.3926",
+     "1.3921"
+    ],
+    "line_no": 244,
+    "line": "<tr>  <i>R</i> _{N–C4} (Å) | 1.​3925 (3)^{}  | 1.​3924 (2)^{}  | 1.​3926^{}  | 1.​3921^{} ",
+    "column_used": "1.3924 (2)",
+    "role": "dependent (footnote marker; alternate z-matrix variable)",
+    "initial_column": "1.3925 (3)",
+    "bte_column": "1.3926",
+    "pcv5z_column": "1.3921"
+   },
+   "C2-H": {
+    "cols": [
+     "1.0750 (2)",
+     "1.0746 (1)",
+     "1.0748",
+     "1.0748"
+    ],
+    "line_no": 245,
+    "line": "<tr>  <i>R</i> _{C2–H} (Å) | 1.​0750 (2) | 1.​0746 (1) | 1.​0748 | 1.​0748",
+    "column_used": "1.0746 (1)",
+    "role": "independent",
+    "initial_column": "1.0750 (2)",
+    "bte_column": "1.0748",
+    "pcv5z_column": "1.0748"
+   },
+   "C4-H": {
+    "cols": [
+     "1.0740 (2)",
+     "1.0740 (1)",
+     "1.0741",
+     "1.0740"
+    ],
+    "line_no": 246,
+    "line": "<tr>  <i>R</i> _{C4–H} (Å) | 1.​0740 (2) | 1.​0740 (1) | 1.​0741 | 1.​0740",
+    "column_used": "1.0740 (1)",
+    "role": "independent",
+    "initial_column": "1.0740 (2)",
+    "bte_column": "1.0741",
+    "pcv5z_column": "1.0740"
+   },
+   "C5-H": {
+    "cols": [
+     "1.0721 (2)",
+     "1.0724 (2)",
+     "1.0726",
+     "1.0725"
+    ],
+    "line_no": 247,
+    "line": "<tr>  <i>R</i> _{C5–H} (Å) | 1.​0721 (2) | 1.​0724 (2) | 1.​0726 | 1.​0725",
+    "column_used": "1.0724 (2)",
+    "role": "independent",
+    "initial_column": "1.0721 (2)",
+    "bte_column": "1.0726",
+    "pcv5z_column": "1.0725"
+   },
+   "C5-O-C2": {
+    "cols": [
+     "103.946 (17)",
+     "103.955 (13)",
+     "103.935",
+     "103.998"
+    ],
+    "line_no": 249,
+    "line": "<tr> θ_{C5–O–C2} (deg) | 103.​946 (17) | 103.​955 (13) | 103.​935 | 103.​998",
+    "column_used": "103.955 (13)",
+    "role": "independent",
+    "initial_column": "103.946 (17)",
+    "bte_column": "103.935",
+    "pcv5z_column": "103.998"
+   },
+   "N-C2-O": {
+    "cols": [
+     "115.085 (20)",
+     "115.067 (15)",
+     "115.065",
+     "115.062"
+    ],
+    "line_no": 250,
+    "line": "<tr> θ_{N–C2–O} (deg) | 115.​085 (20) | 115.​067 (15) | 115.​065 | 115.​062",
+    "column_used": "115.067 (15)",
+    "role": "independent",
+    "initial_column": "115.085 (20)",
+    "bte_column": "115.065",
+    "pcv5z_column": "115.062"
+   },
+   "C4-C5-O": {
+    "cols": [
+     "108.076 (18)",
+     "108.088 (14)",
+     "108.097",
+     "108.065"
+    ],
+    "line_no": 251,
+    "line": "<tr> θ_{C4–C5–O} (deg) | 108.​076 (18) | 108.​088 (14) | 108.​097 | 108.​065",
+    "column_used": "108.088 (14)",
+    "role": "independent",
+    "initial_column": "108.076 (18)",
+    "bte_column": "108.097",
+    "pcv5z_column": "108.065"
+   },
+   "C2-N-C4": {
+    "cols": [
+     "103.868 (21)",
+     "103.865 (16)",
+     "103.873",
+     "103.858"
+    ],
+    "line_no": 252,
+    "line": "<tr> θ_{C2–N–C4} (deg) | 103.​868 (21)^{}  | 103.​865 (16)^{}  | 103.​873^{}  | 103.​858^{} ",
+    "column_used": "103.865 (16)",
+    "role": "dependent (footnote marker; alternate z-matrix variable)",
+    "initial_column": "103.868 (21)",
+    "bte_column": "103.873",
+    "pcv5z_column": "103.858"
+   },
+   "N-C4-C5": {
+    "cols": [
+     "109.024 (19)",
+     "109.025 (15)",
+     "109.031",
+     "109.017"
+    ],
+    "line_no": 253,
+    "line": "<tr> θ_{N–C4–C5} (deg) | 109.​024 (19)^{}  | 109.​025 (15)^{}  | 109.​031^{}  | 109.​017^{} ",
+    "column_used": "109.025 (15)",
+    "role": "dependent (footnote marker; alternate z-matrix variable)",
+    "initial_column": "109.024 (19)",
+    "bte_column": "109.031",
+    "pcv5z_column": "109.017"
+   },
+   "O-C2-H": {
+    "cols": [
+     "116.654 (30)",
+     "116.758 (23)",
+     "116.752",
+     "116.786"
+    ],
+    "line_no": 254,
+    "line": "<tr> θ_{O–C2–H} (deg) | 116.​654 (30) | 116.​758 (23) | 116.​752 | 116.​786",
+    "column_used": "116.758 (23)",
+    "role": "independent",
+    "initial_column": "116.654 (30)",
+    "bte_column": "116.752",
+    "pcv5z_column": "116.786"
+   },
+   "O-C5-H": {
+    "cols": [
+     "116.933 (32)",
+     "116.864 (25)",
+     "116.850",
+     "116.902"
+    ],
+    "line_no": 255,
+    "line": "<tr> θ_{O–C5–H} (deg) | 116.​933 (32) | 116.​864 (25) | 116.​850 | 116.​902",
+    "column_used": "116.864 (25)",
+    "role": "independent",
+    "initial_column": "116.933 (32)",
+    "bte_column": "116.850",
+    "pcv5z_column": "116.902"
+   },
+   "C5-C4-H": {
+    "cols": [
+     "129.105 (32)",
+     "129.045 (25)",
+     "129.086",
+     "129.020"
+    ],
+    "line_no": 256,
+    "line": "<tr> θ_{C5–C4–H} (deg) | 129.​105 (32) | 129.​045 (25) | 129.​086 | 129.​020",
+    "column_used": "129.045 (25)",
+    "role": "independent",
+    "initial_column": "129.105 (32)",
+    "bte_column": "129.086",
+    "pcv5z_column": "129.020"
+   }
+  },
+  "column_used": "r_e^SE(final) CCSD(T)/cc-pCVTZ (recommended)",
+  "why": "the column the paper labels '(recommended)' (Tables 5, 6, S38); its corrections are re-evaluated at the r_e^SE(initial) geometry, the paper's fix for the isotopologue axis-rotation problem",
+  "dependent_marker_note": "the XML gives the three dependent rows an EMPTY <sup/> marker in every column and drops italics, so footnote b (italic, alternate Z-matrix) cannot be told from c (mathematical relationships) in the source used; for the r_e^SE columns the three values are exactly the variables of the authors' alternate-z-matrix fits (oxazole_reSE_alt.out, oxazole_reSE_redone_alt.out), i.e. footnote b; c presumably marks the computed columns",
+  "si_table_S38": {
+   "title": {
+    "file": "si1.txt",
+    "line_no": 2054,
+    "line": "Table S38. Experimental and computational structural parameters of oxazole."
+   },
+   "note": "prints the 13 independent parameters of the initial, final (recommended), 2nd iteration, BTE and cc-pCV5Z columns: equal to Table 5 for every one (text parse, and read on a 300-dpi render of p. S83)"
+  }
+ },
+ "table_6_bte_N_C4": {
+  "line": {
+   "file": "main.txt",
+   "line_no": 285,
+   "line": "<tr>  <i>R</i> _{N–C4} (Å) | 1.​3921 | 1.​3925 (11) | 1.​3922 | 1.​3923 (4) | 1.​3924 (2)^{}  | 1.​3931^{} "
+  },
+  "note": "Table 6 prints the BTE R N-C4 as 1.3931; Table 5 prints 1.3926 (see doubts)"
+ },
+ "xrefit_unrounded": {
+  "z_matrix": "O; C 1 R1; C 1 R2 2 A1; N 2 R3 1 A2 3 D0; C 3 R4 1 A3 2 D0; H 2 R5 1 A4 3 D180; H 3 R6 1 A5 2 D180; H 5 R7 3 A6 1 D180 (oxazole_reSE_redone.out lines 9-16): R1 O-C2, R2 O-C5, A1 C5-O-C2, R3 C2-N, A2 N-C2-O, R4 C4-C5, A3 C4-C5-O, R5 C2-H, A4 O-C2-H, R6 C5-H, A5 O-C5-H, R7 C4-H, A6 C5-C4-H",
+  "alt_z_matrix": "alternate fits: R2 = N-C4, A1 = C2-N-C4, A3 = N-C4-C5 (the dependent rows)",
+  "final": {
+   "file": "oxazole_reSE_redone.out",
+   "header_line_no": 1009,
+   "values": {
+    "R1": {
+     "rfinal": 1.3512433545,
+     "stat_uncert": 0.0001081983
+    },
+    "R2": {
+     "rfinal": 1.3666718753,
+     "stat_uncert": 9.49929e-05
+    },
+    "A1": {
+     "rfinal": 103.9545001721,
+     "stat_uncert": 0.0064352465
+    },
+    "R3": {
+     "rfinal": 1.2884788897,
+     "stat_uncert": 0.000120209
+    },
+    "A2": {
+     "rfinal": 115.0669793345,
+     "stat_uncert": 0.0076419706
+    },
+    "R4": {
+     "rfinal": 1.3490977166,
+     "stat_uncert": 0.0001215065
+    },
+    "A3": {
+     "rfinal": 108.0882837273,
+     "stat_uncert": 0.0069297667
+    },
+    "R5": {
+     "rfinal": 1.0746347688,
+     "stat_uncert": 7.04782e-05
+    },
+    "A4": {
+     "rfinal": 116.7581536215,
+     "stat_uncert": 0.0114545345
+    },
+    "R6": {
+     "rfinal": 1.0724228713,
+     "stat_uncert": 7.62224e-05
+    },
+    "A5": {
+     "rfinal": 116.8638855145,
+     "stat_uncert": 0.0124824398
+    },
+    "R7": {
+     "rfinal": 1.073967307,
+     "stat_uncert": 7.25905e-05
+    },
+    "A6": {
+     "rfinal": 129.0453283643,
+     "stat_uncert": 0.0124218837
+    }
+   }
+  },
+  "initial": {
+   "file": "oxazole_reSE.out",
+   "header_line_no": 1008,
+   "values": {
+    "R1": {
+     "rfinal": 1.3512490531,
+     "stat_uncert": 0.0001398745
+    },
+    "R2": {
+     "rfinal": 1.3667831034,
+     "stat_uncert": 0.0001227808
+    },
+    "A1": {
+     "rfinal": 103.9463132538,
+     "stat_uncert": 0.0083186237
+    },
+    "R3": {
+     "rfinal": 1.2879370429,
+     "stat_uncert": 0.0001554311
+    },
+    "A2": {
+     "rfinal": 115.0854702097,
+     "stat_uncert": 0.0098837242
+    },
+    "R4": {
+     "rfinal": 1.3491303292,
+     "stat_uncert": 0.0001570507
+    },
+    "A3": {
+     "rfinal": 108.0761098927,
+     "stat_uncert": 0.0089560998
+    },
+    "R5": {
+     "rfinal": 1.074979053,
+     "stat_uncert": 9.11462e-05
+    },
+    "A4": {
+     "rfinal": 116.653634817,
+     "stat_uncert": 0.0148006566
+    },
+    "R6": {
+     "rfinal": 1.072133671,
+     "stat_uncert": 9.8451e-05
+    },
+    "A5": {
+     "rfinal": 116.9329268119,
+     "stat_uncert": 0.0161397679
+    },
+    "R7": {
+     "rfinal": 1.0739834683,
+     "stat_uncert": 9.3862e-05
+    },
+    "A6": {
+     "rfinal": 129.1054939085,
+     "stat_uncert": 0.0160565838
+    }
+   }
+  },
+  "final_alt": {
+   "file": "oxazole_reSE_redone_alt.out",
+   "header_line_no": 1006,
+   "values": {
+    "R1": {
+     "rfinal": 1.2884788806,
+     "stat_uncert": 0.0001202078
+    },
+    "R2": {
+     "rfinal": 1.3924133622,
+     "stat_uncert": 0.0001072167
+    },
+    "A1": {
+     "rfinal": 103.864738813,
+     "stat_uncert": 0.0080872794
+    },
+    "R3": {
+     "rfinal": 1.3512433532,
+     "stat_uncert": 0.000108198
+    },
+    "A2": {
+     "rfinal": 115.0669814895,
+     "stat_uncert": 0.0076417476
+    },
+    "R4": {
+     "rfinal": 1.3490976786,
+     "stat_uncert": 0.0001215071
+    },
+    "A3": {
+     "rfinal": 109.0254969033,
+     "stat_uncert": 0.0072569442
+    },
+    "R5": {
+     "rfinal": 1.0746347828,
+     "stat_uncert": 7.04762e-05
+    },
+    "A4": {
+     "rfinal": 128.1748659424,
+     "stat_uncert": 0.0124903757
+    },
+    "R6": {
+     "rfinal": 1.0739673164,
+     "stat_uncert": 7.25904e-05
+    },
+    "A5": {
+     "rfinal": 121.929174123,
+     "stat_uncert": 0.0124058389
+    },
+    "R7": {
+     "rfinal": 1.0724228852,
+     "stat_uncert": 7.62237e-05
+    },
+    "A6": {
+     "rfinal": 135.0478320024,
+     "stat_uncert": 0.0125235247
+    }
+   }
+  },
+  "initial_alt": {
+   "file": "oxazole_reSE_alt.out",
+   "header_line_no": 1006,
+   "values": {
+    "R1": {
+     "rfinal": 1.2879370171,
+     "stat_uncert": 0.0001554296
+    },
+    "R2": {
+     "rfinal": 1.3924583337,
+     "stat_uncert": 0.0001385975
+    },
+    "A1": {
+     "rfinal": 103.8676509415,
+     "stat_uncert": 0.0104569488
+    },
+    "R3": {
+     "rfinal": 1.3512490574,
+     "stat_uncert": 0.0001398741
+    },
+    "A2": {
+     "rfinal": 115.0854764173,
+     "stat_uncert": 0.0098834367
+    },
+    "R4": {
+     "rfinal": 1.349130204,
+     "stat_uncert": 0.0001570514
+    },
+    "A3": {
+     "rfinal": 109.0244528584,
+     "stat_uncert": 0.009380658
+    },
+    "R5": {
+     "rfinal": 1.0749790922,
+     "stat_uncert": 9.11437e-05
+    },
+    "A4": {
+     "rfinal": 128.260892142,
+     "stat_uncert": 0.01614765
+    },
+    "R6": {
+     "rfinal": 1.0739835013,
+     "stat_uncert": 9.38619e-05
+    },
+    "A5": {
+     "rfinal": 121.8700512682,
+     "stat_uncert": 0.0160341067
+    },
+    "R7": {
+     "rfinal": 1.0721337174,
+     "stat_uncert": 9.84527e-05
+    },
+    "A6": {
+     "rfinal": 134.9909673545,
+     "stat_uncert": 0.0161906282
+    }
+   }
+  },
+  "second_iteration": {
+   "file": "oxazole_reSE_redone_2.out",
+   "header_line_no": 1009,
+   "values": {
+    "R1": {
+     "rfinal": 1.3511878168,
+     "stat_uncert": 0.0001352975
+    },
+    "R2": {
+     "rfinal": 1.3666201088,
+     "stat_uncert": 0.0001192324
+    },
+    "A1": {
+     "rfinal": 103.9571452889,
+     "stat_uncert": 0.0078236463
+    },
+    "R3": {
+     "rfinal": 1.2885358325,
+     "stat_uncert": 0.0001493097
+    },
+    "A2": {
+     "rfinal": 115.0671670858,
+     "stat_uncert": 0.0096064491
+    },
+    "R4": {
+     "rfinal": 1.349084106,
+     "stat_uncert": 0.000151971
+    },
+    "A3": {
+     "rfinal": 108.0907502785,
+     "stat_uncert": 0.0088701202
+    },
+    "R5": {
+     "rfinal": 1.0746815865,
+     "stat_uncert": 8.90056e-05
+    },
+    "A4": {
+     "rfinal": 116.7643558617,
+     "stat_uncert": 0.0137962832
+    },
+    "R6": {
+     "rfinal": 1.0724820876,
+     "stat_uncert": 9.38026e-05
+    },
+    "A5": {
+     "rfinal": 116.8450312958,
+     "stat_uncert": 0.0152299516
+    },
+    "R7": {
+     "rfinal": 1.0738929585,
+     "stat_uncert": 9.25875e-05
+    },
+    "A6": {
+     "rfinal": 129.0348701096,
+     "stat_uncert": 0.0159199633
+    }
+   }
+  },
+  "si_file_list": [
+   {
+    "file": "si1.txt",
+    "line_no": 291,
+    "line": "Initial reSE structure output (oxazole_reSE.out)                                          Separate file"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 292,
+    "line": "Final reSE structure output (oxazole_reSE_redone.out)                                     Separate file"
+   }
+  ]
+ },
+ "tables_S1_S30_S_reduction": [
+  {
+   "label": "C3H3NO",
+   "label_as_printed": "Table S1. Experimental and computed spectroscopic constants for the normal isotopologue of oxazole",
+   "table": "SI Table S1",
+   "si_page": "S11",
+   "title_line_no": 482,
+   "column": "S Reduction, IIIr representation, Experimental (Hyperfine Excluded)",
+   "A0": {
+    "value": 10050.993839,
+    "decimals": 6,
+    "sigma": 6e-05,
+    "printed": "10050.993 839 (60)",
+    "line_no": 487,
+    "line": "A0(S) (MHz)          10050.994 628 (60)       10050.996 587 (47)        10024           10050.993 839 (60)       10050.995 804 (47)         10024"
+   },
+   "B0": {
+    "value": 9645.730777,
+    "decimals": 6,
+    "sigma": 5.2e-05,
+    "printed": "9645.730 777 (52)",
+    "line_no": 488,
+    "line": "B0(S) (MHz)           9645.729 398 (52)         9645.729 140 (45)        9579            9645.730 777 (52)         9645.730 520 (45)         9579"
+   },
+   "C0": {
+    "value": 4919.403024,
+    "decimals": 6,
+    "sigma": 4.8e-05,
+    "printed": "4919.403 024 (48)",
+    "line_no": 489,
+    "line": "C0(S) (MHz)           4919.404 307 (48)         4919.404 517 (53)        4895            4919.403 024 (48)         4919.403 233 (53)         4895"
+   },
+   "subs": {},
+   "subs_index": {},
+   "xrefit_isotopomer": "iso001",
+   "xrefit_mass_line": "16 12 12 14 12 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-13C]",
+   "label_as_printed": "Table S2. Experimental and computed spectroscopic constants for [2-13C]-oxazole a",
+   "table": "SI Table S2",
+   "si_page": "S15",
+   "title_line_no": 602,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9835.05779,
+    "decimals": 5,
+    "sigma": 0.00027,
+    "printed": "9835.057 79 (27)",
+    "line_no": 605,
+    "line": "    A0 (MHz)     9835.057 79 (27)              9807             A0 (MHz)          9835.055 10 (28)           9807"
+   },
+   "B0": {
+    "value": 9636.71474,
+    "decimals": 5,
+    "sigma": 0.00023,
+    "printed": "9636.714 74 (23)",
+    "line_no": 606,
+    "line": "    B0 (MHz)     9636.714 74 (23)              9572             B0 (MHz)          9636.717 45 (22)           9572"
+   },
+   "C0": {
+    "value": 4864.781108,
+    "decimals": 6,
+    "sigma": 9.4e-05,
+    "printed": "4864.781 108 (94)",
+    "line_no": 607,
+    "line": "    C0 (MHz)     4864.781 108 (94)             4841             C0 (MHz)          4864.781 026 (94)          4841"
+   },
+   "subs": {
+    "C2": 13.00335483507
+   },
+   "subs_index": {
+    "1": 13.00335483507
+   },
+   "xrefit_isotopomer": "iso002",
+   "xrefit_mass_line": "16 13 12 14 12 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[4-13C]",
+   "label_as_printed": "Table S3. Experimental and computed spectroscopic constants for [4-13C]-oxazole a",
+   "table": "SI Table S3",
+   "si_page": "S17",
+   "title_line_no": 638,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9899.11564,
+    "decimals": 5,
+    "sigma": 0.00023,
+    "printed": "9899.115 64 (23)",
+    "line_no": 641,
+    "line": "    A0 (MHz)     9899.115 64 (23)              9869             A0 (MHz)          9899.113 44 (24)           9869"
+   },
+   "B0": {
+    "value": 9539.31617,
+    "decimals": 5,
+    "sigma": 0.00019,
+    "printed": "9539.316 17 (19)",
+    "line_no": 642,
+    "line": "    B0 (MHz)     9539.316 17 (19)              9477             B0 (MHz)          9539.318 94 (18)           9477"
+   },
+   "C0": {
+    "value": 4855.289258,
+    "decimals": 6,
+    "sigma": 9.1e-05,
+    "printed": "4855.289 258 (91)",
+    "line_no": 643,
+    "line": "    C0 (MHz)     4855.289 258 (91)             4831             C0 (MHz)          4855.288 772 (91)          4831"
+   },
+   "subs": {
+    "C4": 13.00335483507
+   },
+   "subs_index": {
+    "3": 13.00335483507
+   },
+   "xrefit_isotopomer": "iso003",
+   "xrefit_mass_line": "16 12 12 14 13 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-13C]",
+   "label_as_printed": "Table S4. Experimental and computed spectroscopic constants for [5-13C]-oxazole a",
+   "table": "SI Table S4",
+   "si_page": "S19",
+   "title_line_no": 674,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9938.11997,
+    "decimals": 5,
+    "sigma": 0.00028,
+    "printed": "9938.119 97 (28)",
+    "line_no": 677,
+    "line": "    A0 (MHz)     9938.119 97 (28)              9907             A0 (MHz)          9938.117 36 (29)           9907"
+   },
+   "B0": {
+    "value": 9512.56217,
+    "decimals": 5,
+    "sigma": 0.00023,
+    "printed": "9512.562 17 (23)",
+    "line_no": 678,
+    "line": "    B0 (MHz)     9512.562 17 (23)              9451             B0 (MHz)          9512.564 83 (22)           9451"
+   },
+   "C0": {
+    "value": 4857.691245,
+    "decimals": 6,
+    "sigma": 9.7e-05,
+    "printed": "4857.691 245 (97)",
+    "line_no": 679,
+    "line": "    C0 (MHz)     4857.691 245 (97)             4834             C0 (MHz)          4857.691 154 (97)          4834"
+   },
+   "subs": {
+    "C5": 13.00335483507
+   },
+   "subs_index": {
+    "4": 13.00335483507
+   },
+   "xrefit_isotopomer": "iso004",
+   "xrefit_mass_line": "16 12 13 14 12 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[3-15N]",
+   "label_as_printed": "Table S5. Experimental and computed spectroscopic constants for [3-15N]-oxazole a",
+   "table": "SI Table S5",
+   "si_page": "S21",
+   "title_line_no": 710,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 10042.27302,
+    "decimals": 5,
+    "sigma": 0.0004,
+    "printed": "10042.273 02 (40)",
+    "line_no": 713,
+    "line": "    A0 (MHz)     10042.273 02 (40)            10014              A0 (MHz)          10042.270 51 (48)          10014"
+   },
+   "B0": {
+    "value": 9395.35811,
+    "decimals": 5,
+    "sigma": 0.00025,
+    "printed": "9395.358 11 (25)",
+    "line_no": 714,
+    "line": "    B0 (MHz)      9395.358 11 (25)              9331             B0 (MHz)           9395.361 08 (27)           9331"
+   },
+   "C0": {
+    "value": 4851.37716,
+    "decimals": 5,
+    "sigma": 0.00021,
+    "printed": "4851.377 16 (21)",
+    "line_no": 715,
+    "line": "    C0 (MHz)      4851.377 16 (21)              4827             C0 (MHz)           4851.376 56 (11)           4827"
+   },
+   "subs": {
+    "N3": 15.00010889888
+   },
+   "subs_index": {
+    "2": 15.00010889888
+   },
+   "xrefit_isotopomer": "iso005",
+   "xrefit_mass_line": "16 12 12 15 12 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[1-18O]",
+   "label_as_printed": "Table S6. Experimental and computed spectroscopic constants for [1-18O]-oxazole a",
+   "table": "SI Table S6",
+   "si_page": "S23",
+   "title_line_no": 746,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 10014.3494,
+    "decimals": 5,
+    "sigma": 0.00058,
+    "printed": "10014.349 40 (58)",
+    "line_no": 749,
+    "line": "    A0 (MHz)     10014.349 40 (58)              9986              A0 (MHz)          10014.347 22 (58)           9986"
+   },
+   "B0": {
+    "value": 9232.04662,
+    "decimals": 5,
+    "sigma": 0.00047,
+    "printed": "9232.046 62 (47)",
+    "line_no": 750,
+    "line": "    B0 (MHz)      9232.046 62 (47)              9169              B0 (MHz)           9232.049 53 (47)           9169"
+   },
+   "C0": {
+    "value": 4801.03125,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4801.031 25 (22)",
+    "line_no": 751,
+    "line": "    C0 (MHz)      4801.031 25 (22)              4777              C0 (MHz)           4801.030 58 (22)           4777"
+   },
+   "subs": {
+    "O1": 17.999161
+   },
+   "subs_index": {
+    "0": 17.999161
+   },
+   "xrefit_isotopomer": "iso006",
+   "xrefit_mass_line": "18 12 12 14 12 1 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H]",
+   "label_as_printed": "Table S7. Experimental and computed spectroscopic constants for [2-2H]-oxazole a",
+   "table": "SI Table S7",
+   "si_page": "S25",
+   "title_line_no": 782,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9649.6595,
+    "decimals": 6,
+    "sigma": 8.7e-05,
+    "printed": "9649.659 500 (87)",
+    "line_no": 785,
+    "line": "    A0 (MHz)     9649.659 500 (87)             9584             A0 (MHz)          9649.657 485 (89)          9584"
+   },
+   "B0": {
+    "value": 9207.276481,
+    "decimals": 6,
+    "sigma": 7.6e-05,
+    "printed": "9207.276 481 (76)",
+    "line_no": 786,
+    "line": "    B0 (MHz)     9207.276 481 (76)             9183             B0 (MHz)          9207.279 049 (74)          9183"
+   },
+   "C0": {
+    "value": 4709.223406,
+    "decimals": 6,
+    "sigma": 8.9e-05,
+    "printed": "4709.223 406 (89)",
+    "line_no": 787,
+    "line": "    C0 (MHz)     4709.223 406 (89)             4687             C0 (MHz)          4709.222 927 (88)          4687"
+   },
+   "subs": {
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso007",
+   "xrefit_mass_line": "16 12 12 14 12 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[4-2H]",
+   "label_as_printed": "Table S8. Experimental and computed spectroscopic constants for [4-2H]-oxazole a",
+   "table": "SI Table S8",
+   "si_page": "S27",
+   "title_line_no": 818,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9801.5172,
+    "decimals": 4,
+    "sigma": 0.001,
+    "printed": "9801.517 2 (10)",
+    "line_no": 821,
+    "line": "    A0 (MHz)     9801.517 2 (10)               9756             A0 (MHz)          9801.514 7 (10)            9756"
+   },
+   "B0": {
+    "value": 9005.69163,
+    "decimals": 5,
+    "sigma": 0.00094,
+    "printed": "9005.691 63 (94)",
+    "line_no": 822,
+    "line": "    B0 (MHz)     9005.691 63 (94)              8962             B0 (MHz)          9005.694 26 (94)           8962"
+   },
+   "C0": {
+    "value": 4690.93716,
+    "decimals": 5,
+    "sigma": 0.00014,
+    "printed": "4690.937 16 (14)",
+    "line_no": 823,
+    "line": "    C0 (MHz)     4690.937 16 (14)              4668             C0 (MHz)          4690.936 92 (14)           4668"
+   },
+   "subs": {
+    "H4": 2.01410177812
+   },
+   "subs_index": {
+    "6": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso008",
+   "xrefit_mass_line": "16 12 12 14 12 1 1 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-2H]",
+   "label_as_printed": "Table S9. Experimental and computed spectroscopic constants for [5-2H]-oxazole a",
+   "table": "SI Table S9",
+   "si_page": "S29",
+   "title_line_no": 854,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9884.52381,
+    "decimals": 5,
+    "sigma": 0.00012,
+    "printed": "9884.523 81 (12)",
+    "line_no": 857,
+    "line": "    A0 (MHz)     9884.523 81 (12)              9843             A0 (MHz)          9884.521 28 (13)           9843"
+   },
+   "B0": {
+    "value": 8959.632117,
+    "decimals": 6,
+    "sigma": 9.7e-05,
+    "printed": "8959.632 117 (97)",
+    "line_no": 858,
+    "line": "    B0 (MHz)     8959.632 117 (97)             8912             B0 (MHz)          8959.634 771 (97)          8912"
+   },
+   "C0": {
+    "value": 4697.28537,
+    "decimals": 5,
+    "sigma": 0.0001,
+    "printed": "4697.285 37 (10)",
+    "line_no": 859,
+    "line": "    C0 (MHz)     4697.285 37 (10)              4674             C0 (MHz)          4697.285 15 (10)           4674"
+   },
+   "subs": {
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso009",
+   "xrefit_mass_line": "16 12 12 14 12 1 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H, 2-13C]",
+   "label_as_printed": "Table S10. Experimental and computed spectroscopic constants for [2-2H, 2-13C]-oxazole a",
+   "table": "SI Table S10",
+   "si_page": "S31",
+   "title_line_no": 890,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9650.27751,
+    "decimals": 5,
+    "sigma": 0.00062,
+    "printed": "9650.277 51 (62)",
+    "line_no": 893,
+    "line": "    A0 (MHz)     9650.277 51 (62)              9584             A0 (MHz)          9650.275 41 (62)           9584"
+   },
+   "B0": {
+    "value": 9027.93294,
+    "decimals": 5,
+    "sigma": 0.00071,
+    "printed": "9027.932 94 (71)",
+    "line_no": 894,
+    "line": "    B0 (MHz)     9027.932 94 (71)              9004             B0 (MHz)          9027.935 04 (84)           9004"
+   },
+   "C0": {
+    "value": 4661.98574,
+    "decimals": 5,
+    "sigma": 0.00026,
+    "printed": "4661.985 74 (26)",
+    "line_no": 895,
+    "line": "    C0 (MHz)     4661.985 74 (26)              4640             C0 (MHz)          4661.984 60 (11)           4640"
+   },
+   "subs": {
+    "C2": 13.00335483507,
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "1": 13.00335483507,
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso010",
+   "xrefit_mass_line": "16 13 12 14 12 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H, 4-13C]",
+   "label_as_printed": "Table S11. Experimental and computed spectroscopic constants for [2-2H, 4-13C]-oxazole a",
+   "table": "SI Table S11",
+   "si_page": "S33",
+   "title_line_no": 926,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9580.0909,
+    "decimals": 4,
+    "sigma": 0.0015,
+    "printed": "9580.090 9 (15)",
+    "line_no": 929,
+    "line": "    A0 (MHz)     9580.090 9 (15)               9515              A0 (MHz)          9580.089 3 (15)            9515"
+   },
+   "B0": {
+    "value": 9036.8561,
+    "decimals": 4,
+    "sigma": 0.0013,
+    "printed": "9036.856 1 (13)",
+    "line_no": 930,
+    "line": "    B0 (MHz)     9036.856 1 (13)               9012              B0 (MHz)          9036.857 7 (13)            9012"
+   },
+   "C0": {
+    "value": 4647.8958,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4647.895 80 (30)",
+    "line_no": 931,
+    "line": "    C0 (MHz)     4647.895 80 (30)              4626              C0 (MHz)          4647.894 89 (11)           4626"
+   },
+   "subs": {
+    "C4": 13.00335483507,
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "3": 13.00335483507,
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso011",
+   "xrefit_mass_line": "16 12 12 14 13 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H, 5-13C]",
+   "label_as_printed": "Table S12. Experimental and computed spectroscopic constants for [2-2H, 5-13C]-oxazole a",
+   "table": "SI Table S12",
+   "si_page": "S35",
+   "title_line_no": 962,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9602.77928,
+    "decimals": 5,
+    "sigma": 0.0007,
+    "printed": "9602.779 28 (70)",
+    "line_no": 965,
+    "line": "    A0 (MHz)     9602.779 28 (70)              9540             A0 (MHz)          9602.777 43 (72)           9540"
+   },
+   "B0": {
+    "value": 9025.21636,
+    "decimals": 5,
+    "sigma": 0.00065,
+    "printed": "9025.216 36 (65)",
+    "line_no": 966,
+    "line": "    B0 (MHz)     9025.216 36 (65)              8999             B0 (MHz)          9025.219 27 (76)           8999"
+   },
+   "C0": {
+    "value": 4650.14524,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4650.145 24 (30)",
+    "line_no": 967,
+    "line": "    C0 (MHz)     4650.145 24 (30)              4628             C0 (MHz)          4650.145 36 (12)           4628"
+   },
+   "subs": {
+    "C5": 13.00335483507,
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "4": 13.00335483507,
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso012",
+   "xrefit_mass_line": "16 12 13 14 12 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H, 3-15N]",
+   "label_as_printed": "Table S13. Experimental and computed spectroscopic constants for [2-2H, 3-15N]-oxazole a",
+   "table": "SI Table S13",
+   "si_page": "S37",
+   "title_line_no": 998,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9444.531,
+    "decimals": 3,
+    "sigma": 0.023,
+    "printed": "9444.531 (23)",
+    "line_no": 1001,
+    "line": "    A0 (MHz)     9444.531 (23)                 9385             A0 (MHz)          9444.545 (23)              9385"
+   },
+   "B0": {
+    "value": 9160.262,
+    "decimals": 3,
+    "sigma": 0.023,
+    "printed": "9160.262 (23)",
+    "line_no": 1002,
+    "line": "    B0 (MHz)     9160.262 (23)                 9130             B0 (MHz)          9160.249 (23)              9130"
+   },
+   "C0": {
+    "value": 4647.73176,
+    "decimals": 5,
+    "sigma": 0.00041,
+    "printed": "4647.731 76 (41)",
+    "line_no": 1003,
+    "line": "    C0 (MHz)     4647.731 76 (41)              4625             C0 (MHz)          4647.731 57 (40)           4625"
+   },
+   "subs": {
+    "N3": 15.00010889888,
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "2": 15.00010889888,
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso013",
+   "xrefit_mass_line": "16 12 12 15 12 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2-2H, 1-18O]",
+   "label_as_printed": "Table S14. Experimental and computed spectroscopic constants for [2-2H, 1-18O]-oxazole a",
+   "table": "SI Table S14",
+   "si_page": "S39",
+   "title_line_no": 1034,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9315.305,
+    "decimals": 3,
+    "sigma": 0.023,
+    "printed": "9315.305 (23)",
+    "line_no": 1037,
+    "line": "    A0 (MHz)     9315.305 (23)                 9264             A0 (MHz)          9315.321 (23)              9264"
+   },
+   "B0": {
+    "value": 9106.207,
+    "decimals": 3,
+    "sigma": 0.023,
+    "printed": "9106.207 (23)",
+    "line_no": 1038,
+    "line": "    B0 (MHz)     9106.207 (23)                 9069             B0 (MHz)          9106.192 (23)              9069"
+   },
+   "C0": {
+    "value": 4602.43339,
+    "decimals": 5,
+    "sigma": 0.00072,
+    "printed": "4602.433 39 (72)",
+    "line_no": 1039,
+    "line": "    C0 (MHz)     4602.433 39 (72)              4580             C0 (MHz)          4602.433 59 (71)           4580"
+   },
+   "subs": {
+    "O1": 17.999161,
+    "H2": 2.01410177812
+   },
+   "subs_index": {
+    "0": 17.999161,
+    "5": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso014",
+   "xrefit_mass_line": "18 12 12 14 12 2 1 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H]",
+   "label_as_printed": "Table S15. Experimental and computed spectroscopic constants for [2,5-2H]-oxazole a",
+   "table": "SI Table S15",
+   "si_page": "S41",
+   "title_line_no": 1070,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9530.681737,
+    "decimals": 6,
+    "sigma": 4.8e-05,
+    "printed": "9530.681 737 (48)",
+    "line_no": 1073,
+    "line": "    A0 (MHz)     9530.681 737 (48)             9476             A0 (MHz)          9530.679 712 (48)          9476"
+   },
+   "B0": {
+    "value": 8536.920327,
+    "decimals": 6,
+    "sigma": 4.6e-05,
+    "printed": "8536.920 327 (46)",
+    "line_no": 1074,
+    "line": "    B0 (MHz)     8536.920 327 (46)             8506             B0 (MHz)          8536.922 824 (46)          8506"
+   },
+   "C0": {
+    "value": 4501.080919,
+    "decimals": 6,
+    "sigma": 5.8e-05,
+    "printed": "4501.080 919 (58)",
+    "line_no": 1075,
+    "line": "    C0 (MHz)     4501.080 919 (58)             4480             C0 (MHz)          4501.080 442 (58)          4480"
+   },
+   "subs": {
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso015",
+   "xrefit_mass_line": "16 12 12 14 12 2 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H, 2-13C]",
+   "label_as_printed": "Table S16. Experimental and computed spectroscopic constants for [2,5-2H, 2-13C]-oxazole a",
+   "table": "SI Table S16",
+   "si_page": "S43",
+   "title_line_no": 1106,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9504.02161,
+    "decimals": 5,
+    "sigma": 0.0004,
+    "printed": "9504.021 61 (40)",
+    "line_no": 1109,
+    "line": "    A0 (MHz)     9504.021 61 (40)              9448             A0 (MHz)          9504.020 20 (44)           9448"
+   },
+   "B0": {
+    "value": 8396.06762,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "8396.067 62 (30)",
+    "line_no": 1110,
+    "line": "    B0 (MHz)     8396.067 62 (30)              8367             B0 (MHz)          8396.069 82 (25)           8367"
+   },
+   "C0": {
+    "value": 4455.75199,
+    "decimals": 5,
+    "sigma": 0.00017,
+    "printed": "4455.751 99 (17)",
+    "line_no": 1111,
+    "line": "    C0 (MHz)     4455.751 99 (17)              4435             C0 (MHz)          4455.751 679 (81)          4435"
+   },
+   "subs": {
+    "C2": 13.00335483507,
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "1": 13.00335483507,
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso016",
+   "xrefit_mass_line": "16 13 12 14 12 2 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H, 4-13C]",
+   "label_as_printed": "Table S17. Experimental and computed spectroscopic constants for [2,5-2H, 4-13C]-oxazole a",
+   "table": "SI Table S17",
+   "si_page": "S45",
+   "title_line_no": 1144,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9338.62763,
+    "decimals": 5,
+    "sigma": 0.00027,
+    "printed": "9338.627 63 (27)",
+    "line_no": 1147,
+    "line": "    A0 (MHz)     9338.627 63 (27)              9282              A0 (MHz)          9338.625 18 (30)           9282"
+   },
+   "B0": {
+    "value": 8492.94478,
+    "decimals": 5,
+    "sigma": 0.00021,
+    "printed": "8492.944 78 (21)",
+    "line_no": 1148,
+    "line": "    B0 (MHz)     8492.944 78 (21)              8464              B0 (MHz)          8492.947 37 (19)           8464"
+   },
+   "C0": {
+    "value": 4445.73996,
+    "decimals": 5,
+    "sigma": 0.00014,
+    "printed": "4445.739 96 (14)",
+    "line_no": 1149,
+    "line": "    C0 (MHz)     4445.739 96 (14)              4425              C0 (MHz)          4445.739 593 (85)          4425"
+   },
+   "subs": {
+    "C4": 13.00335483507,
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "3": 13.00335483507,
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso017",
+   "xrefit_mass_line": "16 12 12 14 13 2 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H, 5-13C]",
+   "label_as_printed": "Table S18. Experimental and computed spectroscopic constants for [2,5-2H, 5-13C]-oxazole a",
+   "table": "SI Table S18",
+   "si_page": "S47",
+   "title_line_no": 1180,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9529.02818,
+    "decimals": 5,
+    "sigma": 0.00031,
+    "printed": "9529.028 18 (31)",
+    "line_no": 1183,
+    "line": "    A0 (MHz)     9529.028 18 (31)              9475             A0 (MHz)          9529.025 87 (34)           9475"
+   },
+   "B0": {
+    "value": 8356.21236,
+    "decimals": 5,
+    "sigma": 0.00024,
+    "printed": "8356.212 36 (24)",
+    "line_no": 1184,
+    "line": "    B0 (MHz)     8356.212 36 (24)              8325             B0 (MHz)          8356.214 95 (20)           8325"
+   },
+   "C0": {
+    "value": 4449.96286,
+    "decimals": 5,
+    "sigma": 0.00015,
+    "printed": "4449.962 86 (15)",
+    "line_no": 1185,
+    "line": "    C0 (MHz)     4449.962 86 (15)              4429             C0 (MHz)          4449.962 512 (74)          4429"
+   },
+   "subs": {
+    "C5": 13.00335483507,
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "4": 13.00335483507,
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso018",
+   "xrefit_mass_line": "16 12 13 14 12 2 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H, 3-15N]",
+   "label_as_printed": "Table S19. Experimental and computed spectroscopic constants for [2,5-2H, 3-15N]-oxazole a",
+   "table": "SI Table S19",
+   "si_page": "S49",
+   "title_line_no": 1216,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9416.101,
+    "decimals": 4,
+    "sigma": 0.0015,
+    "printed": "9416.101 0 (15)",
+    "line_no": 1219,
+    "line": "    A0 (MHz)     9416.101 0 (15)               9366              A0 (MHz)          9416.096 6 (24)            9366"
+   },
+   "B0": {
+    "value": 8417.8646,
+    "decimals": 4,
+    "sigma": 0.0011,
+    "printed": "8417.864 6 (11)",
+    "line_no": 1220,
+    "line": "    B0 (MHz)     8417.864 6 (11)               8383              B0 (MHz)          8417.865 8 (17)            8383"
+   },
+   "C0": {
+    "value": 4442.40044,
+    "decimals": 5,
+    "sigma": 0.00023,
+    "printed": "4442.400 44 (23)",
+    "line_no": 1221,
+    "line": "    C0 (MHz)     4442.400 44 (23)              4421              C0 (MHz)          4442.400 26 (13)           4421"
+   },
+   "subs": {
+    "N3": 15.00010889888,
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "2": 15.00010889888,
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso019",
+   "xrefit_mass_line": "16 12 12 15 12 2 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,5-2H, 1-18O]",
+   "label_as_printed": "Table S20. Experimental and computed spectroscopic constants for [2,5-2H, 1-18O]-oxazole a",
+   "table": "SI Table S20",
+   "si_page": "S51",
+   "title_line_no": 1252,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9128.162,
+    "decimals": 3,
+    "sigma": 0.025,
+    "printed": "9128.162 (25)",
+    "line_no": 1255,
+    "line": "    A0 (MHz)     9128.162 (25)                 9079              A0 (MHz)          9128.116 (12)              9079"
+   },
+   "B0": {
+    "value": 8522.499,
+    "decimals": 3,
+    "sigma": 0.024,
+    "printed": "8522.499 (24)",
+    "line_no": 1256,
+    "line": "    B0 (MHz)     8522.499 (24)                 8488              B0 (MHz)          8522.542 (11)              8488"
+   },
+   "C0": {
+    "value": 4405.36483,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "4405.364 83 (22)",
+    "line_no": 1257,
+    "line": "    C0 (MHz)     4405.364 83 (22)              4384              C0 (MHz)          4405.364 83 (25)           4384"
+   },
+   "subs": {
+    "O1": 17.999161,
+    "H2": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "0": 17.999161,
+    "5": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso020",
+   "xrefit_mass_line": "18 12 12 14 12 2 2 1",
+   "xrefit_weights_A_B_C": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scored": false
+  },
+  {
+   "label": "[2,4-2H]",
+   "label_as_printed": "Table S21. Experimental and computed spectroscopic constants for [2,4-2H]-oxazole a",
+   "table": "SI Table S21",
+   "si_page": "S53",
+   "title_line_no": 1288,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9510.52565,
+    "decimals": 5,
+    "sigma": 0.00037,
+    "printed": "9510.525 65 (37)",
+    "line_no": 1291,
+    "line": "    A0 (MHz)     9510.525 65 (37)              9452              A0 (MHz)          9510.523 32 (41)           9452"
+   },
+   "B0": {
+    "value": 8531.25278,
+    "decimals": 5,
+    "sigma": 0.00041,
+    "printed": "8531.252 78 (41)",
+    "line_no": 1292,
+    "line": "    B0 (MHz)     8531.252 78 (41)              8503              B0 (MHz)          8531.255 77 (35)           8503"
+   },
+   "C0": {
+    "value": 4494.9652,
+    "decimals": 5,
+    "sigma": 0.0002,
+    "printed": "4494.965 20 (20)",
+    "line_no": 1293,
+    "line": "    C0 (MHz)     4494.965 20 (20)              4474              C0 (MHz)          4494.964 98 (19)           4474"
+   },
+   "subs": {
+    "H2": 2.01410177812,
+    "H4": 2.01410177812
+   },
+   "subs_index": {
+    "5": 2.01410177812,
+    "6": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso021",
+   "xrefit_mass_line": "16 12 12 14 12 2 1 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[4,5-2H]",
+   "label_as_printed": "Table S22. Experimental and computed spectroscopic constants for [4,5-2H]-oxazole a",
+   "table": "SI Table S22",
+   "si_page": "S55",
+   "title_line_no": 1324,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9007.90614,
+    "decimals": 5,
+    "sigma": 0.00055,
+    "printed": "9007.906 14 (55)",
+    "line_no": 1327,
+    "line": "    A0 (MHz)     9007.906 14 (55)              8975             A0 (MHz)          9007.903 90 (56)           8975"
+   },
+   "B0": {
+    "value": 8959.73562,
+    "decimals": 5,
+    "sigma": 0.00058,
+    "printed": "8959.735 62 (58)",
+    "line_no": 1328,
+    "line": "    B0 (MHz)     8959.735 62 (58)              8908             B0 (MHz)          8959.737 74 (58)           8908"
+   },
+   "C0": {
+    "value": 4489.67779,
+    "decimals": 5,
+    "sigma": 0.00016,
+    "printed": "4489.677 79 (16)",
+    "line_no": 1329,
+    "line": "    C0 (MHz)     4489.677 79 (16)              4468             C0 (MHz)          4489.678 003 (100)         4468"
+   },
+   "subs": {
+    "H4": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "6": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso022",
+   "xrefit_mass_line": "16 12 12 14 12 1 2 2",
+   "xrefit_weights_A_B_C": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scored": false
+  },
+  {
+   "label": "[2,4,5-2H]",
+   "label_as_printed": "Table S23. Experimental and computed spectroscopic constants for [2,4,5-2H]-oxazole a",
+   "table": "SI Table S23",
+   "si_page": "S57",
+   "title_line_no": 1360,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 8978.04539,
+    "decimals": 5,
+    "sigma": 0.00011,
+    "printed": "8978.045 39 (11)",
+    "line_no": 1363,
+    "line": "    A0 (MHz)     8978.045 39 (11)              8919              A0 (MHz)          8978.043 506 (99)          8919"
+   },
+   "B0": {
+    "value": 8282.223547,
+    "decimals": 6,
+    "sigma": 9e-05,
+    "printed": "8282.223 547 (90)",
+    "line_no": 1364,
+    "line": "    B0 (MHz)     8282.223 547 (90)             8260              B0 (MHz)          8282.225 820 (77)          8260"
+   },
+   "C0": {
+    "value": 4306.085048,
+    "decimals": 6,
+    "sigma": 9.2e-05,
+    "printed": "4306.085 048 (92)",
+    "line_no": 1365,
+    "line": "    C0 (MHz)     4306.085 048 (92)             4286              C0 (MHz)          4306.084 653 (91)          4286"
+   },
+   "subs": {
+    "H2": 2.01410177812,
+    "H4": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "5": 2.01410177812,
+    "6": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso023",
+   "xrefit_mass_line": "16 12 12 14 12 2 2 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-2H, 2-13C]",
+   "label_as_printed": "Table S24. Experimental and computed spectroscopic constants for [5-2H, 2-13C]-oxazole a",
+   "table": "SI Table S24",
+   "si_page": "S59",
+   "title_line_no": 1396,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9774.0008,
+    "decimals": 4,
+    "sigma": 0.0083,
+    "printed": "9774.000 8 (83)",
+    "line_no": 1399,
+    "line": "    A0 (MHz)     9774.000 8 (83)               9729             A0 (MHz)          9774.019 1 (84)            9729"
+   },
+   "B0": {
+    "value": 8860.4866,
+    "decimals": 4,
+    "sigma": 0.0093,
+    "printed": "8860.486 6 (93)",
+    "line_no": 1400,
+    "line": "    B0 (MHz)     8860.486 6 (93)               8817             B0 (MHz)          8860.470 6 (92)            8817"
+   },
+   "C0": {
+    "value": 4645.06199,
+    "decimals": 5,
+    "sigma": 0.00056,
+    "printed": "4645.061 99 (56)",
+    "line_no": 1401,
+    "line": "    C0 (MHz)     4645.061 99 (56)              4623             C0 (MHz)          4645.061 87 (57)           4623"
+   },
+   "subs": {
+    "C2": 13.00335483507,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "1": 13.00335483507,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso024",
+   "xrefit_mass_line": "16 13 12 14 12 1 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-2H, 4-13C]",
+   "label_as_printed": "Table S25. Experimental and computed spectroscopic constants for [5-2H, 4-13C]-oxazole a",
+   "table": "SI Table S25",
+   "si_page": "S61",
+   "title_line_no": 1432,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9631.611,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "9631.611 (13)",
+    "line_no": 1435,
+    "line": "    A0 (MHz)     9631.611 (13)                 9592             A0 (MHz)          9631.634 (14)              9592"
+   },
+   "B0": {
+    "value": 8960.106,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "8960.106 (13)",
+    "line_no": 1436,
+    "line": "    B0 (MHz)     8960.106 (13)                 8912             B0 (MHz)          8960.085 (13)              8912"
+   },
+   "C0": {
+    "value": 4639.49177,
+    "decimals": 5,
+    "sigma": 0.00052,
+    "printed": "4639.491 77 (52)",
+    "line_no": 1437,
+    "line": "    C0 (MHz)     4639.491 77 (52)              4617             C0 (MHz)          4639.491 87 (53)           4617"
+   },
+   "subs": {
+    "C4": 13.00335483507,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "3": 13.00335483507,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso025",
+   "xrefit_mass_line": "16 12 12 14 13 1 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-2H, 5-13C]",
+   "label_as_printed": "Table S26. Experimental and computed spectroscopic constants for [5-2H, 5-13C]-oxazole a",
+   "table": "SI Table S26",
+   "si_page": "S63",
+   "title_line_no": 1468,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9868.535,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "9868.535 (13)",
+    "line_no": 1471,
+    "line": "    A0 (MHz)     9868.535 (13)                 9825             A0 (MHz)          9868.551 (13)              9825"
+   },
+   "B0": {
+    "value": 8780.665,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "8780.665 (13)",
+    "line_no": 1472,
+    "line": "    B0 (MHz)     8780.665 (13)                 8736             B0 (MHz)          8780.652 (13)              8736"
+   },
+   "C0": {
+    "value": 4644.07581,
+    "decimals": 5,
+    "sigma": 0.00062,
+    "printed": "4644.075 81 (62)",
+    "line_no": 1473,
+    "line": "    C0 (MHz)     4644.075 81 (62)              4622             C0 (MHz)          4644.075 64 (60)           4622"
+   },
+   "subs": {
+    "C5": 13.00335483507,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "4": 13.00335483507,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso026",
+   "xrefit_mass_line": "16 12 13 14 12 1 2 1",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[5-2H, 3-15N]",
+   "label_as_printed": "Table S27. Experimental and computed spectroscopic constants for [5-2H, 3-15N]-oxazole a",
+   "table": "SI Table S27",
+   "si_page": "S65",
+   "title_line_no": 1504,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 9859.43,
+    "decimals": 2,
+    "sigma": 0.98,
+    "printed": "9859.43 (98)",
+    "line_no": 1507,
+    "line": "    A0 (MHz)     9859.43 (98)                  9821              A0 (MHz)          9859.38 (98)               9821"
+   },
+   "B0": {
+    "value": 8746.45,
+    "decimals": 2,
+    "sigma": 0.79,
+    "printed": "8746.45 (79)",
+    "line_no": 1508,
+    "line": "    B0 (MHz)     8746.45 (79)                  8697              B0 (MHz)          8746.49 (79)               8697"
+   },
+   "C0": {
+    "value": 4632.4466,
+    "decimals": 4,
+    "sigma": 0.0028,
+    "printed": "4632.446 6 (28)",
+    "line_no": 1509,
+    "line": "    C0 (MHz)     4632.446 6 (28)               4610              C0 (MHz)          4632.446 4 (28)            4610"
+   },
+   "subs": {
+    "N3": 15.00010889888,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "2": 15.00010889888,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso027",
+   "xrefit_mass_line": "16 12 12 15 12 1 2 1",
+   "xrefit_weights_A_B_C": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scored": false
+  },
+  {
+   "label": "[2,4,5-2H, 2-13C]",
+   "label_as_printed": "Table S28. Experimental and computed spectroscopic constants for [2,4,5-2H, 2-13C]-oxazole a",
+   "table": "SI Table S28",
+   "si_page": "S67",
+   "title_line_no": 1540,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 8978.2917,
+    "decimals": 4,
+    "sigma": 0.0022,
+    "printed": "8978.291 7 (22)",
+    "line_no": 1543,
+    "line": "    A0 (MHz)     8978.291 7 (22)              8919                A0 (MHz)          8978.292 1 (25)            8919"
+   },
+   "B0": {
+    "value": 8123.2288,
+    "decimals": 4,
+    "sigma": 0.0038,
+    "printed": "8123.228 8 (38)",
+    "line_no": 1544,
+    "line": "    B0 (MHz)     8123.228 8 (38)              8101                B0 (MHz)          8123.229 9 (40)            8101"
+   },
+   "C0": {
+    "value": 4262.75663,
+    "decimals": 5,
+    "sigma": 0.00031,
+    "printed": "4262.756 63 (31)",
+    "line_no": 1545,
+    "line": "    C0 (MHz)     4262.756 63 (31)             4243                C0 (MHz)          4262.756 18 (31)           4243"
+   },
+   "subs": {
+    "C2": 13.00335483507,
+    "H2": 2.01410177812,
+    "H4": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "1": 13.00335483507,
+    "5": 2.01410177812,
+    "6": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso029",
+   "xrefit_mass_line": "16 13 12 14 12 2 2 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,4,5-2H, 4-13C]",
+   "label_as_printed": "Table S29. Experimental and computed spectroscopic constants for [2,4,5-2H, 4-13C]-oxazole a",
+   "table": "SI Table S29",
+   "si_page": "S69",
+   "title_line_no": 1576,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 8911.8256,
+    "decimals": 4,
+    "sigma": 0.0019,
+    "printed": "8911.825 6 (19)",
+    "line_no": 1579,
+    "line": "    A0 (MHz)     8911.825 6 (19)             8853               A0 (MHz)          8911.823 6 (19)            8853"
+   },
+   "B0": {
+    "value": 8161.2677,
+    "decimals": 4,
+    "sigma": 0.0036,
+    "printed": "8161.267 7 (36)",
+    "line_no": 1580,
+    "line": "    B0 (MHz)     8161.267 7 (36)             8139               B0 (MHz)          8161.270 2 (36)            8139"
+   },
+   "C0": {
+    "value": 4258.08109,
+    "decimals": 5,
+    "sigma": 0.0003,
+    "printed": "4258.081 09 (30)",
+    "line_no": 1581,
+    "line": "    C0 (MHz)     4258.081 09 (30)            4238               C0 (MHz)          4258.080 71 (30)           4238"
+   },
+   "subs": {
+    "C4": 13.00335483507,
+    "H2": 2.01410177812,
+    "H4": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "3": 13.00335483507,
+    "5": 2.01410177812,
+    "6": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso030",
+   "xrefit_mass_line": "16 12 12 14 13 2 2 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  },
+  {
+   "label": "[2,4,5-2H, 5-13C]",
+   "label_as_printed": "Table S30. Experimental and computed spectroscopic constants for [2,4,5-2H, 5-13C]-oxazole a",
+   "table": "SI Table S30",
+   "si_page": "S71",
+   "title_line_no": 1612,
+   "column": "S Reduction, IIIr representation, Experimental",
+   "A0": {
+    "value": 8924.645,
+    "decimals": 3,
+    "sigma": 0.014,
+    "printed": "8924.645 (14)",
+    "line_no": 1615,
+    "line": "    A0 (MHz)     8924.645 (14)                 8867              A0 (MHz)          8924.666 (14)              8867"
+   },
+   "B0": {
+    "value": 8157.699,
+    "decimals": 3,
+    "sigma": 0.013,
+    "printed": "8157.699 (13)",
+    "line_no": 1616,
+    "line": "    B0 (MHz)     8157.699 (13)                 8134              B0 (MHz)          8157.682 (13)              8134"
+   },
+   "C0": {
+    "value": 4260.03514,
+    "decimals": 5,
+    "sigma": 0.00028,
+    "printed": "4260.035 14 (28)",
+    "line_no": 1617,
+    "line": "    C0 (MHz)     4260.035 14 (28)              4240              C0 (MHz)          4260.034 82 (28)           4240"
+   },
+   "subs": {
+    "C5": 13.00335483507,
+    "H2": 2.01410177812,
+    "H4": 2.01410177812,
+    "H5": 2.01410177812
+   },
+   "subs_index": {
+    "4": 13.00335483507,
+    "5": 2.01410177812,
+    "6": 2.01410177812,
+    "7": 2.01410177812
+   },
+   "xrefit_isotopomer": "iso031",
+   "xrefit_mass_line": "16 12 13 14 12 2 2 2",
+   "xrefit_weights_A_B_C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "scored": true
+  }
+ ],
+ "table_1_parent": {
+  "xml_table": "table-wrap id=tbl1",
+  "printed_S_IIIr": [
+   "10050.995 804 (47)",
+   "9645.730 520 (45)",
+   "4919.403 233 (53)"
+  ],
+  "equals": "SI Table S1, S reduction III^r, 'Experimental (Hyperfine Included)' column",
+  "not_used_because": "the structure fit used the hyperfine-EXCLUDED fit: SI Table S31's parent A0''(S) 10051.0015439 = 10050.993839 + 2 DJ + 6 d2 with that column's constants (and C0''(S) likewise), and the A-reduction determinable constants come from the hyperfine-excluded A-reduction column",
+  "difference_incl_minus_excl_kHz": [
+   1.965,
+   -0.257,
+   0.209
+  ],
+  "xml_printed_S_IIIr": [
+   "10050.995 804 (47)",
+   "9645.730 520 (45)",
+   "4919.403 233 (53)"
+  ],
+  "equal_to_S1_hyperfine_included": true
+ },
+ "table_2_vs_S2_S9": {
+  "xml_table": "table-wrap id=tbl2",
+  "species": [
+   "[2-13C]",
+   "[4-13C]",
+   "[5-13C]",
+   "[3-15N]",
+   "[1-18O]",
+   "[2-2H]",
+   "[4-2H]",
+   "[5-2H]"
+  ],
+  "values_compared": 24,
+  "mismatches": []
+ },
+ "not_scored": {
+  "species": [
+   "[5-2H, 3-15N]",
+   "[2,5-2H, 1-18O]",
+   "[4,5-2H]"
+  ],
+  "reason": "the recommended structure used only C0'' of these three (A and B weights 0 0 1 in oxazole_reSE_redone.out iso020, iso022, iso027; main text: excluded A0'' and B0'' for these three; Table 3 footnote d). They stay in SPECIES, out of ENTRY['species'].",
+  "lines": [
+   {
+    "file": "main.txt",
+    "line_no": 183,
+    "excerpt": "we determined a semi-experimental structure excluding"
+   },
+   {
+    "file": "main.txt",
+    "line_no": 233,
+    "excerpt": "The isotopologues of concern that contribute only"
+   },
+   {
+    "file": "main.txt",
+    "line_no": 94,
+    "excerpt": "Rotational constants from all 30 of the isotopologues were used in the subsequent"
+   },
+   {
+    "file": "main.txt",
+    "line_no": 172,
+    "line": "<fn> dIsotopologue with <i>A</i> _{0} ^{″} and <i>B</i> _{0} ^{″} constants excluded from <i>r</i> _{ <i>e</i> } ^{SE} structure determination, also highlighted in bold font."
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 2083,
+    "line": "poor determination of the A0″ and B0″ constants ([2,5-2H, 1-18O]-, [5-2H,3-15N]-, and [4,5-2H]-oxazole)."
+   }
+  ],
+  "unobserved_slots": {
+   "xrefit iso028, iso032, iso033": "weights 0 0 0, carry the parent's constants; SI p. S10: 'ISOMASS 028, 032, and 033 were predicted and searched for in the spectra, but not identified.'",
+   "line": {
+    "file": "si1.txt",
+    "line_no": 471,
+    "line": "    ISOMASS 028, 032, and 033 were predicted and searched for in the spectra, but not identified."
+   }
+  },
+  "docstring": "NOT_SCORED: [5-2H, 3-15N], [2,5-2H, 1-18O] and [4,5-2H]: transcribed and kept in SPECIES, but left out of ENTRY[\"species\"], because the recommended structure used only their C0'' (A and B weights 0 in oxazole_reSE_redone.out; main text: \"we determined a semi-experimental structure excluding A0'' and B0'' for these three isotopologues\"; Table 3 footnote d). The authors' concerns: [4,5-2H] (near-oblate, A0 - B0 = 48 MHz) shows the principal-axis-rotation problem (initial residuals -2.25 / +2.18 MHz in A / B); [2,5-2H, 1-18O] and [5-2H, 3-15N] have A''(A) - A''(S) of -0.049 and -0.053 MHz, and [5-2H, 3-15N] an inertial defect outside 2σ of the mean."
+ },
+ "other_quotes": {
+  "recommended_header": {
+   "file": "main.txt",
+   "line_no": 237,
+   "line": "<tr>   |  <i>r</i> _{ <i>e</i> } ^{SE}(initial) CCSD(T)/cc-pCVTZ |  <i>r</i> _{ <i>e</i> } ^{SE}(final) CCSD(T)/cc-pCVTZ (recommended) | CCSD(T) BTE | CCSD(T)/cc-pCV5Z"
+  },
+  "thirteen_from_57": {
+   "file": "main.txt",
+   "line_no": 261,
+   "excerpt": "the 13 independent structural parameters are determined from 57 independent moments of inertia"
+  },
+  "abstract_bounds": {
+   "file": "main.txt",
+   "line_no": 8,
+   "excerpt": "(0.0001 or 0.0002 Å in bond distances and 0.013 to 0.025° in bond angles)"
+  },
+  "initial_final_change": {
+   "file": "main.txt",
+   "line_no": 261,
+   "excerpt": "others change by more than the original 2σ uncertainty"
+  },
+  "largest_change_C2": {
+   "file": "main.txt",
+   "line_no": 261,
+   "excerpt": "The parameters with the largest relative change between the initial and final structures involve C2."
+  },
+  "five_bte_outside": {
+   "file": "main.txt",
+   "line_no": 233,
+   "excerpt": "five of the 13 parameters of oxazole still fall slightly outside the 2σ limit"
+  },
+  "held_at_computed": {
+   "file": "main.txt",
+   "line_no": 94,
+   "excerpt": "could not be satisfactorily determined by least-squares fitting, it was held constant at its"
+  },
+  "hyperfine_two_fits": {
+   "file": "main.txt",
+   "line_no": 50,
+   "excerpt": "the least-squares fit was initially completed without quadrupole coupling by excluding transitions exhibiting splitting"
+  },
+  "fig1_numbering": {
+   "file": "main.txt",
+   "line_no": 16,
+   "excerpt": "with principal inertial axes and atom numbering."
+  },
+  "table3_fn_c_final_corrections": {
+   "file": "main.txt",
+   "line_no": 171,
+   "line": "<fn> cVibration–rotation interaction corrections calculated at the <i>r</i> _{ <i>e</i> } ^{SE}(initial) geometry; electron-mass corrections computed at the CCSD­(T)/cc-pCVTZ geometry."
+  },
+  "delta_ie_outlier": {
+   "file": "main.txt",
+   "line_no": 127,
+   "excerpt": "falls outside two standard deviations (2σ) from the mean"
+  },
+  "si_S1_header": [
+   {
+    "file": "si1.txt",
+    "line_no": 482,
+    "line": "Table S1. Experimental and computed spectroscopic constants for the normal isotopologue of oxazole"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 483,
+    "line": "                                       S Reduction, Ir representation                                    S Reduction, IIIr representation a"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 484,
+    "line": "                         Experimental              Experimental          CCSD(T)   b"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 485,
+    "line": "                                                                                            Experimental               Experimental           CCSD(T) b"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 486,
+    "line": "                     (Hyperfine Excluded)      (Hyperfine Included)                      (Hyperfine Excluded)     (Hyperfine Included)"
+   },
+   {
+    "file": "si1.txt",
+    "line_no": 487,
+    "line": "A0(S) (MHz)          10050.994 628 (60)       10050.996 587 (47)        10024           10050.993 839 (60)       10050.995 804 (47)         10024"
+   }
+  ],
+  "si_S1_footnote_a": {
+   "file": "si1.txt",
+   "line_no": 512,
+   "line": " Converted from the IIIl representation output of SPFIT. b Evaluated using the cc-pCVTZ basis set. c Value was allowed to fit,"
+  },
+  "si_S31_title": {
+   "file": "si1.txt",
+   "line_no": 1648,
+   "line": "Table S31. Determinable constants calculated from A- and S-reduction rotational constants and agreement between them for"
+  },
+  "si_S31_footnote": {
+   "file": "si1.txt",
+   "line_no": 1664,
+   "line": "    Values were calculated from unrounded values; values in table are rounded for ease of reading."
+  }
+ },
+ "checks": {
+  "geometry": {
+   "independent_reproduced_max_abs": 2.220446049250313e-16,
+   "dependent_final_from_printed_independent": {
+    "N-C4": {
+     "built": 1.392409,
+     "printed": 1.3924,
+     "printed_2sigma": 0.0002,
+     "diff": 9e-06,
+     "diff_over_2sigma": 0.043,
+     "rounds_to_print": true
+    },
+    "C2-N-C4": {
+     "built": 103.865457,
+     "printed": 103.865,
+     "printed_2sigma": 0.016,
+     "diff": 0.000457,
+     "diff_over_2sigma": 0.029,
+     "rounds_to_print": true
+    },
+    "N-C4-C5": {
+     "built": 109.024543,
+     "printed": 109.025,
+     "printed_2sigma": 0.015,
+     "diff": -0.000457,
+     "diff_over_2sigma": -0.03,
+     "rounds_to_print": true
+    }
+   },
+   "ring_angle_sum_deg": 540.0,
+   "exterior_angles_final_deg": {
+    "N-C2-H": 128.175,
+    "N-C4-H": 121.93,
+    "C4-C5-H": 135.048
+   },
+   "xrefit_geometry_rounds_to_all_16_printed": true,
+   "dependent_initial_from_printed_independent": {
+    "N-C4": {
+     "built": 1.392428,
+     "printed": 1.3925,
+     "diff": -7.2e-05,
+     "diff_over_2sigma": -0.239,
+     "rounds_to_print": false
+    },
+    "C2-N-C4": {
+     "built": 103.870331,
+     "printed": 103.868,
+     "diff": 0.002331,
+     "diff_over_2sigma": 0.111,
+     "rounds_to_print": false
+    },
+    "N-C4-C5": {
+     "built": 109.022669,
+     "printed": 109.024,
+     "diff": -0.001331,
+     "diff_over_2sigma": -0.07,
+     "rounds_to_print": false
+    }
+   },
+   "dependent_initial_from_unrounded_initial_fit": {
+    "N-C4": 1.3924583,
+    "C2-N-C4": 103.86766,
+    "N-C4-C5": 109.02445,
+    "printed": [
+     1.3925,
+     103.868,
+     109.024
+    ]
+   },
+   "S32_reSE_coordinates_vs_GEOMETRY_RE_INITIAL_max_abs_distance_diff_A": 0.000106,
+   "S32_lines": [
+    {
+     "line_no": 1816,
+     "line": "  O1      15.994914630    −0.729021    −0.878242       10.24085    12.33702         8.500843   −0.724709   −0.876506     10.16016       12.2883     8.400579"
+    },
+    {
+     "line_no": 1817,
+     "line": "  C2      12.000000000     0.625224    −0.878242       −6.58918     9.255708        4.690861    0.62654    −0.876506     −6.58999       9.219153    4.710628"
+    },
+    {
+     "line_no": 1818,
+     "line": "  C5      12.000000000    −1.055598     0.452109       −5.72694     2.452831       13.37145    −1.054121    0.449987     −5.69209       2.42986    13.33405"
+    },
+    {
+     "line_no": 1819,
+     "line": "  N3      14.003074002     1.177926     0.289605        4.776914    1.174453       19.4294      1.172587    0.289948       4.760895     1.177236   19.25367"
+    },
+    {
+     "line_no": 1820,
+     "line": "  C4      12.000000000     0.09219      1.167324        1.291387   16.35174         0.101988    0.089727    1.165365       1.254776     16.29691    0.096611"
+    },
+    {
+     "line_no": 1821,
+     "line": "  H2       1.007825035     1.107699    −1.839738       −2.05382     3.411121        1.236598    1.108771   −1.837252     −2.05303       3.401908    1.238993"
+    },
+    {
+     "line_no": 1822,
+     "line": "  H5       1.007825035    −2.101496     0.694611       −1.47114     0.48626         4.450843   −2.098832    0.690921     −1.46147       0.481107    4.439566"
+    },
+    {
+     "line_no": 1823,
+     "line": "  H4       1.007825035     0.224072     2.234373        0.504578    5.031489        0.050601    0.222158    2.231152       0.499547     5.016993    0.04974"
+    }
+   ],
+   "bte_dependent_built_vs_printed": {
+    "N-C4": {
+     "built": 1.39258,
+     "table5": 1.3926,
+     "table6": 1.3931
+    },
+    "C2-N-C4": {
+     "built": 103.87677,
+     "table5": 103.873
+    },
+    "N-C4-C5": {
+     "built": 109.02623,
+     "table5": 109.031
+    }
+   },
+   "xrefit_distance_matrix": {
+    "max_abs_diff_A": 0.0001658,
+    "note": "every pair within 6e-6 A except those of H4 (on C4), up to 1.7e-4 A (H4...H5), in all five xrefit outputs alike; xrefit's own 'Values calculated from refined structure' equal the rigid constants of GEOMETRY_RE_XREFIT (xrefit masses) to 0.0014 MHz (and miss by 0.15 MHz if A6 is moved the 0.011 deg the matrix implies), so the Rfinal parameters are the fitted geometry and the matrix printout is a quirk of the program"
+   },
+   "xrefit_final_HH_A": {
+    "H2-H5": 4.08435,
+    "H2-H4": 4.16395,
+    "H5-H4": 2.78546,
+    "N-C4": 1.39241
+   },
+   "GEOMETRY_RE_HH_A": {
+    "H2-H5": 4.08429,
+    "H2-H4": 4.1639,
+    "H5-H4": 2.78563
+   }
+  },
+  "xrefit_rfinal_vs_print": {
+   "final_all_ok": true,
+   "initial_all_ok": true,
+   "final_alt_all_ok": true,
+   "initial_alt_all_ok": true,
+   "final": {
+    "O-C2": {
+     "xrefit": "R1",
+     "rfinal": 1.3512433545,
+     "stat_uncert": 0.0001081983,
+     "rounded": 1.3512,
+     "two_su_rounded": 0.0002,
+     "printed": 1.3512,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "O-C5": {
+     "xrefit": "R2",
+     "rfinal": 1.3666718753,
+     "stat_uncert": 9.49929e-05,
+     "rounded": 1.3667,
+     "two_su_rounded": 0.0002,
+     "printed": 1.3667,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "C5-O-C2": {
+     "xrefit": "A1",
+     "rfinal": 103.9545001721,
+     "stat_uncert": 0.0064352465,
+     "rounded": 103.955,
+     "two_su_rounded": 0.013,
+     "printed": 103.955,
+     "printed_2sigma": 0.013,
+     "ok": true
+    },
+    "C2-N": {
+     "xrefit": "R3",
+     "rfinal": 1.2884788897,
+     "stat_uncert": 0.000120209,
+     "rounded": 1.2885,
+     "two_su_rounded": 0.0002,
+     "printed": 1.2885,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "N-C2-O": {
+     "xrefit": "A2",
+     "rfinal": 115.0669793345,
+     "stat_uncert": 0.0076419706,
+     "rounded": 115.067,
+     "two_su_rounded": 0.015,
+     "printed": 115.067,
+     "printed_2sigma": 0.015,
+     "ok": true
+    },
+    "C4-C5": {
+     "xrefit": "R4",
+     "rfinal": 1.3490977166,
+     "stat_uncert": 0.0001215065,
+     "rounded": 1.3491,
+     "two_su_rounded": 0.0002,
+     "printed": 1.3491,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "C4-C5-O": {
+     "xrefit": "A3",
+     "rfinal": 108.0882837273,
+     "stat_uncert": 0.0069297667,
+     "rounded": 108.088,
+     "two_su_rounded": 0.014,
+     "printed": 108.088,
+     "printed_2sigma": 0.014,
+     "ok": true
+    },
+    "C2-H": {
+     "xrefit": "R5",
+     "rfinal": 1.0746347688,
+     "stat_uncert": 7.04782e-05,
+     "rounded": 1.0746,
+     "two_su_rounded": 0.0001,
+     "printed": 1.0746,
+     "printed_2sigma": 0.0001,
+     "ok": true
+    },
+    "O-C2-H": {
+     "xrefit": "A4",
+     "rfinal": 116.7581536215,
+     "stat_uncert": 0.0114545345,
+     "rounded": 116.758,
+     "two_su_rounded": 0.023,
+     "printed": 116.758,
+     "printed_2sigma": 0.023,
+     "ok": true
+    },
+    "C5-H": {
+     "xrefit": "R6",
+     "rfinal": 1.0724228713,
+     "stat_uncert": 7.62224e-05,
+     "rounded": 1.0724,
+     "two_su_rounded": 0.0002,
+     "printed": 1.0724,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "O-C5-H": {
+     "xrefit": "A5",
+     "rfinal": 116.8638855145,
+     "stat_uncert": 0.0124824398,
+     "rounded": 116.864,
+     "two_su_rounded": 0.025,
+     "printed": 116.864,
+     "printed_2sigma": 0.025,
+     "ok": true
+    },
+    "C4-H": {
+     "xrefit": "R7",
+     "rfinal": 1.073967307,
+     "stat_uncert": 7.25905e-05,
+     "rounded": 1.074,
+     "two_su_rounded": 0.0001,
+     "printed": 1.074,
+     "printed_2sigma": 0.0001,
+     "ok": true
+    },
+    "C5-C4-H": {
+     "xrefit": "A6",
+     "rfinal": 129.0453283643,
+     "stat_uncert": 0.0124218837,
+     "rounded": 129.045,
+     "two_su_rounded": 0.025,
+     "printed": 129.045,
+     "printed_2sigma": 0.025,
+     "ok": true
+    }
+   },
+   "final_alt": {
+    "N-C4": {
+     "xrefit": "R2",
+     "rfinal": 1.3924133622,
+     "stat_uncert": 0.0001072167,
+     "rounded": 1.3924,
+     "two_su_rounded": 0.0002,
+     "printed": 1.3924,
+     "printed_2sigma": 0.0002,
+     "ok": true
+    },
+    "C2-N-C4": {
+     "xrefit": "A1",
+     "rfinal": 103.864738813,
+     "stat_uncert": 0.0080872794,
+     "rounded": 103.865,
+     "two_su_rounded": 0.016,
+     "printed": 103.865,
+     "printed_2sigma": 0.016,
+     "ok": true
+    },
+    "N-C4-C5": {
+     "xrefit": "A3",
+     "rfinal": 109.0254969033,
+     "stat_uncert": 0.0072569442,
+     "rounded": 109.025,
+     "two_su_rounded": 0.015,
+     "printed": 109.025,
+     "printed_2sigma": 0.015,
+     "ok": true
+    }
+   },
+   "largest_unrounded_1sigma_bond_mA": {
+    "independent": [
+     0.1215065,
+     "C4-C5"
+    ],
+    "N-C4 (alt)": 0.10721670000000001
+   }
+  },
+  "rigid_offsets_and_inertial_defects": {
+   "geometry": "GEOMETRY_RE, module masses, backend rotational_constants_mhz",
+   "offset_definition": "(A0 - A_rigid) / A_rigid x 100, per axis",
+   "range_pct": {
+    "A": [
+     -0.8641,
+     -0.7137
+    ],
+    "B": [
+     -0.838,
+     -0.7262
+    ],
+    "C": [
+     -0.8633,
+     -0.793
+    ]
+   },
+   "max_abs_pct": 0.8641,
+   "median_pct": [
+    -0.7591,
+    -0.7929,
+    -0.8335
+   ],
+   "robust_sd_pct": [
+    0.0411,
+    0.0187,
+    0.0267
+   ],
+   "inertial_defect_range_uA2": [
+    0.05365,
+    0.05737
+   ],
+   "defect_vs_table3_delta_i0": {
+    "matched": 30,
+    "max_abs_diff": 0.00011999999999999511,
+    "note": "all within 2e-5 except [1-18O]: 0.05737 from its S-reduced constants (Table 2 prints 0.057 375 (6)) vs Table 3's 0.05725, which follows the fit input C0'' 4801.03780 (see doubts)"
+   },
+   "rows": [
+    {
+     "label": "C3H3NO",
+     "offset_pct": [
+      -0.8497,
+      -0.77,
+      -0.8633
+     ],
+     "defect_uA2": 0.05622,
+     "table3_delta_i0": 0.05622,
+     "scored": true,
+     "robust_z": [
+      -2.2,
+      1.22,
+      -1.12
+     ]
+    },
+    {
+     "label": "[2-13C]",
+     "offset_pct": [
+      -0.8295,
+      -0.7798,
+      -0.8586
+     ],
+     "defect_uA2": 0.05671,
+     "table3_delta_i0": 0.05671,
+     "scored": true,
+     "robust_z": [
+      -1.71,
+      0.7,
+      -0.94
+     ]
+    },
+    {
+     "label": "[4-13C]",
+     "offset_pct": [
+      -0.8641,
+      -0.7441,
+      -0.8572
+     ],
+     "defect_uA2": 0.05686,
+     "table3_delta_i0": 0.05686,
+     "scored": true,
+     "robust_z": [
+      -2.55,
+      2.61,
+      -0.89
+     ]
+    },
+    {
+     "label": "[5-13C]",
+     "offset_pct": [
+      -0.8099,
+      -0.799,
+      -0.8584
+     ],
+     "defect_uA2": 0.05676,
+     "table3_delta_i0": 0.05677,
+     "scored": true,
+     "robust_z": [
+      -1.23,
+      -0.33,
+      -0.93
+     ]
+    },
+    {
+     "label": "[3-15N]",
+     "offset_pct": [
+      -0.8363,
+      -0.7724,
+      -0.8574
+     ],
+     "defect_uA2": 0.05683,
+     "table3_delta_i0": 0.05683,
+     "scored": true,
+     "robust_z": [
+      -1.88,
+      1.09,
+      -0.9
+     ]
+    },
+    {
+     "label": "[1-18O]",
+     "offset_pct": [
+      -0.8582,
+      -0.749,
+      -0.8554
+     ],
+     "defect_uA2": 0.05737,
+     "table3_delta_i0": 0.05725,
+     "scored": true,
+     "robust_z": [
+      -2.41,
+      2.35,
+      -0.82
+     ]
+    },
+    {
+     "label": "[2-2H]",
+     "offset_pct": [
+      -0.7561,
+      -0.8269,
+      -0.8432
+     ],
+     "defect_uA2": 0.05503,
+     "table3_delta_i0": 0.05503,
+     "scored": true,
+     "robust_z": [
+      0.07,
+      -1.82,
+      -0.37
+     ]
+    },
+    {
+     "label": "[4-2H]",
+     "offset_pct": [
+      -0.8531,
+      -0.7262,
+      -0.8387
+     ],
+     "defect_uA2": 0.05615,
+     "table3_delta_i0": 0.05615,
+     "scored": true,
+     "robust_z": [
+      -2.28,
+      3.57,
+      -0.2
+     ]
+    },
+    {
+     "label": "[5-2H]",
+     "offset_pct": [
+      -0.7784,
+      -0.796,
+      -0.8384
+     ],
+     "defect_uA2": 0.05506,
+     "table3_delta_i0": 0.05506,
+     "scored": true,
+     "robust_z": [
+      -0.47,
+      -0.17,
+      -0.19
+     ]
+    },
+    {
+     "label": "[2-2H, 2-13C]",
+     "offset_pct": [
+      -0.7486,
+      -0.8231,
+      -0.8378
+     ],
+     "defect_uA2": 0.05538,
+     "table3_delta_i0": 0.05538,
+     "scored": true,
+     "robust_z": [
+      0.26,
+      -1.62,
+      -0.16
+     ]
+    },
+    {
+     "label": "[2-2H, 4-13C]",
+     "offset_pct": [
+      -0.7715,
+      -0.8008,
+      -0.8373
+     ],
+     "defect_uA2": 0.05561,
+     "table3_delta_i0": 0.05561,
+     "scored": true,
+     "robust_z": [
+      -0.3,
+      -0.43,
+      -0.14
+     ]
+    },
+    {
+     "label": "[2-2H, 5-13C]",
+     "offset_pct": [
+      -0.7395,
+      -0.8334,
+      -0.8386
+     ],
+     "defect_uA2": 0.05552,
+     "table3_delta_i0": 0.05552,
+     "scored": true,
+     "robust_z": [
+      0.48,
+      -2.17,
+      -0.19
+     ]
+    },
+    {
+     "label": "[2-2H, 3-15N]",
+     "offset_pct": [
+      -0.7344,
+      -0.838,
+      -0.8378
+     ],
+     "defect_uA2": 0.05567,
+     "table3_delta_i0": 0.05567,
+     "scored": true,
+     "robust_z": [
+      0.6,
+      -2.42,
+      -0.16
+     ]
+    },
+    {
+     "label": "[2-2H, 1-18O]",
+     "offset_pct": [
+      -0.8121,
+      -0.7589,
+      -0.8359
+     ],
+     "defect_uA2": 0.05607,
+     "table3_delta_i0": 0.05608,
+     "scored": true,
+     "robust_z": [
+      -1.29,
+      1.82,
+      -0.09
+     ]
+    },
+    {
+     "label": "[2,5-2H]",
+     "offset_pct": [
+      -0.7363,
+      -0.8043,
+      -0.8197
+     ],
+     "defect_uA2": 0.05373,
+     "table3_delta_i0": 0.05373,
+     "scored": true,
+     "robust_z": [
+      0.55,
+      -0.61,
+      0.52
+     ]
+    },
+    {
+     "label": "[2,5-2H, 2-13C]",
+     "offset_pct": [
+      -0.7283,
+      -0.8018,
+      -0.8146
+     ],
+     "defect_uA2": 0.05408,
+     "table3_delta_i0": 0.05408,
+     "scored": true,
+     "robust_z": [
+      0.75,
+      -0.48,
+      0.71
+     ]
+    },
+    {
+     "label": "[2,5-2H, 4-13C]",
+     "offset_pct": [
+      -0.729,
+      -0.8015,
+      -0.8144
+     ],
+     "defect_uA2": 0.05434,
+     "table3_delta_i0": 0.05434,
+     "scored": true,
+     "robust_z": [
+      0.73,
+      -0.46,
+      0.71
+     ]
+    },
+    {
+     "label": "[2,5-2H, 5-13C]",
+     "offset_pct": [
+      -0.7316,
+      -0.7984,
+      -0.8144
+     ],
+     "defect_uA2": 0.05409,
+     "table3_delta_i0": 0.05409,
+     "scored": true,
+     "robust_z": [
+      0.67,
+      -0.3,
+      0.71
+     ]
+    },
+    {
+     "label": "[2,5-2H, 3-15N]",
+     "offset_pct": [
+      -0.7355,
+      -0.7953,
+      -0.8145
+     ],
+     "defect_uA2": 0.05432,
+     "table3_delta_i0": 0.05432,
+     "scored": true,
+     "robust_z": [
+      0.57,
+      -0.13,
+      0.71
+     ]
+    },
+    {
+     "label": "[2,5-2H, 1-18O]",
+     "offset_pct": [
+      -0.7342,
+      -0.795,
+      -0.813
+     ],
+     "defect_uA2": 0.05478,
+     "table3_delta_i0": 0.05478,
+     "scored": false,
+     "robust_z": [
+      0.61,
+      -0.12,
+      0.77
+     ]
+    },
+    {
+     "label": "[2,4-2H]",
+     "offset_pct": [
+      -0.8014,
+      -0.7445,
+      -0.8198
+     ],
+     "defect_uA2": 0.05478,
+     "table3_delta_i0": 0.05478,
+     "scored": true,
+     "robust_z": [
+      -1.03,
+      2.59,
+      0.51
+     ]
+    },
+    {
+     "label": "[4,5-2H]",
+     "offset_pct": [
+      -0.7456,
+      -0.7897,
+      -0.8163
+     ],
+     "defect_uA2": 0.05514,
+     "table3_delta_i0": 0.05515,
+     "scored": false,
+     "robust_z": [
+      0.33,
+      0.17,
+      0.64
+     ]
+    },
+    {
+     "label": "[2,4,5-2H]",
+     "offset_pct": [
+      -0.7268,
+      -0.7779,
+      -0.7987
+     ],
+     "defect_uA2": 0.05365,
+     "table3_delta_i0": 0.05365,
+     "scored": true,
+     "robust_z": [
+      0.79,
+      0.8,
+      1.3
+     ]
+    },
+    {
+     "label": "[5-2H, 2-13C]",
+     "offset_pct": [
+      -0.7621,
+      -0.8029,
+      -0.834
+     ],
+     "defect_uA2": 0.05535,
+     "table3_delta_i0": 0.05535,
+     "scored": true,
+     "robust_z": [
+      -0.07,
+      -0.54,
+      -0.02
+     ]
+    },
+    {
+     "label": "[5-2H, 4-13C]",
+     "offset_pct": [
+      -0.7729,
+      -0.7907,
+      -0.8329
+     ],
+     "defect_uA2": 0.05571,
+     "table3_delta_i0": 0.05572,
+     "scored": true,
+     "robust_z": [
+      -0.34,
+      0.12,
+      0.02
+     ]
+    },
+    {
+     "label": "[5-2H, 5-13C]",
+     "offset_pct": [
+      -0.7682,
+      -0.795,
+      -0.8328
+     ],
+     "defect_uA2": 0.05526,
+     "table3_delta_i0": 0.05526,
+     "scored": true,
+     "robust_z": [
+      -0.22,
+      -0.12,
+      0.02
+     ]
+    },
+    {
+     "label": "[5-2H, 3-15N]",
+     "offset_pct": [
+      -0.7784,
+      -0.7849,
+      -0.8327
+     ],
+     "defect_uA2": 0.056,
+     "table3_delta_i0": 0.056,
+     "scored": false,
+     "robust_z": [
+      -0.47,
+      0.43,
+      0.03
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 2-13C]",
+     "offset_pct": [
+      -0.7199,
+      -0.7751,
+      -0.7939
+     ],
+     "defect_uA2": 0.0538,
+     "table3_delta_i0": 0.0538,
+     "scored": true,
+     "robust_z": [
+      0.95,
+      0.95,
+      1.48
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 4-13C]",
+     "offset_pct": [
+      -0.7311,
+      -0.7629,
+      -0.793
+     ],
+     "defect_uA2": 0.05414,
+     "table3_delta_i0": 0.05414,
+     "scored": true,
+     "robust_z": [
+      0.68,
+      1.6,
+      1.52
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 5-13C]",
+     "offset_pct": [
+      -0.7137,
+      -0.7807,
+      -0.794
+     ],
+     "defect_uA2": 0.05407,
+     "table3_delta_i0": 0.05407,
+     "scored": true,
+     "robust_z": [
+      1.1,
+      0.65,
+      1.48
+     ]
+    }
+   ],
+   "outliers": "none beyond the smooth pattern: |robust z| <= 3.6 per axis, the largest [4-2H] B (-0.726 % vs median -0.793 %), a D-on-C4 vibrational effect shared by [2,4-2H]; the three NOT_SCORED species sit inside the pattern",
+   "test_bounds": "|offset| < 1.5 % and 0.01 < defect < 0.2 for all 30: pass",
+   "parent_rigid_final_minus_initial_MHz": [
+    -0.8975,
+    -1.6428,
+    -0.6432
+   ],
+   "parent_rigid_bte_minus_final_MHz": [
+    -4.4226,
+    -5.266,
+    -2.4321
+   ]
+  },
+  "heavy_atom_site_shift": {
+   "line_pp": 0.075,
+   "rows": [
+    {
+     "label": "[2-13C]",
+     "base": "C3H3NO",
+     "site": "C2",
+     "right_pp": 0.0385,
+     "wrong_pp": {
+      "C4": 1.0443,
+      "C5": 1.2689
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[4-13C]",
+     "base": "C3H3NO",
+     "site": "C4",
+     "right_pp": 0.0346,
+     "wrong_pp": {
+      "C2": 1.019,
+      "C5": 0.3384
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[5-13C]",
+     "base": "C3H3NO",
+     "site": "C5",
+     "right_pp": 0.0496,
+     "wrong_pp": {
+      "C2": 1.2964,
+      "C4": 0.3866
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[3-15N]",
+     "base": "C3H3NO",
+     "site": "N3",
+     "right_pp": 0.018,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[1-18O]",
+     "base": "C3H3NO",
+     "site": "O1",
+     "right_pp": 0.0537,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2-2H, 2-13C]",
+     "base": "[2-2H]",
+     "site": "C2",
+     "right_pp": 0.0201,
+     "wrong_pp": {
+      "C4": 0.7173,
+      "C5": 0.5126
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2-2H, 4-13C]",
+     "base": "[2-2H]",
+     "site": "C4",
+     "right_pp": 0.0415,
+     "wrong_pp": {
+      "C2": 0.7198,
+      "C5": 0.2147
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2-2H, 5-13C]",
+     "base": "[2-2H]",
+     "site": "C5",
+     "right_pp": 0.0204,
+     "wrong_pp": {
+      "C2": 0.4847,
+      "C4": 0.225
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2-2H, 3-15N]",
+     "base": "[2-2H]",
+     "site": "N3",
+     "right_pp": 0.0378,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2-2H, 1-18O]",
+     "base": "[2-2H]",
+     "site": "O1",
+     "right_pp": 0.0775,
+     "wrong_pp": {},
+     "pass": false,
+     "scored": true
+    },
+    {
+     "label": "[2,5-2H, 2-13C]",
+     "base": "[2,5-2H]",
+     "site": "C2",
+     "right_pp": 0.0159,
+     "wrong_pp": {
+      "C4": 1.7576,
+      "C5": 0.4899
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,5-2H, 4-13C]",
+     "base": "[2,5-2H]",
+     "site": "C4",
+     "right_pp": 0.0222,
+     "wrong_pp": {
+      "C2": 1.7252,
+      "C5": 1.9928
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,5-2H, 5-13C]",
+     "base": "[2,5-2H]",
+     "site": "C5",
+     "right_pp": 0.0231,
+     "wrong_pp": {
+      "C2": 0.451,
+      "C4": 2.02
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,5-2H, 3-15N]",
+     "base": "[2,5-2H]",
+     "site": "N3",
+     "right_pp": 0.0203,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,5-2H, 1-18O]",
+     "base": "[2,5-2H]",
+     "site": "O1",
+     "right_pp": 0.0334,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": false
+    },
+    {
+     "label": "[5-2H, 2-13C]",
+     "base": "[5-2H]",
+     "site": "C2",
+     "right_pp": 0.0252,
+     "wrong_pp": {
+      "C4": 1.4661,
+      "C5": 0.9448
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[5-2H, 4-13C]",
+     "base": "[5-2H]",
+     "site": "C4",
+     "right_pp": 0.0255,
+     "wrong_pp": {
+      "C2": 1.4154,
+      "C5": 2.3853
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[5-2H, 5-13C]",
+     "base": "[5-2H]",
+     "site": "C5",
+     "right_pp": 0.017,
+     "wrong_pp": {
+      "C2": 0.9816,
+      "C4": 2.4224
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[5-2H, 3-15N]",
+     "base": "[5-2H]",
+     "site": "N3",
+     "right_pp": 0.0301,
+     "wrong_pp": {},
+     "pass": true,
+     "scored": false
+    },
+    {
+     "label": "[2,4,5-2H, 2-13C]",
+     "base": "[2,4,5-2H]",
+     "site": "C2",
+     "right_pp": 0.0178,
+     "wrong_pp": {
+      "C4": 0.7414,
+      "C5": 0.615
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,4,5-2H, 4-13C]",
+     "base": "[2,4,5-2H]",
+     "site": "C4",
+     "right_pp": 0.0264,
+     "wrong_pp": {
+      "C2": 0.7334,
+      "C5": 0.1253
+     },
+     "pass": true,
+     "scored": true
+    },
+    {
+     "label": "[2,4,5-2H, 5-13C]",
+     "base": "[2,4,5-2H]",
+     "site": "C5",
+     "right_pp": 0.0175,
+     "wrong_pp": {
+      "C2": 0.5906,
+      "C4": 0.1438
+     },
+     "pass": true,
+     "scored": true
+    }
+   ],
+   "all_pass": false,
+   "max_right_pp": 0.0775,
+   "min_wrong_pp": 0.1253,
+   "repo_test_subset": "the five D-free species against the parent (what test_heavy_atom_isotope_shifts_match_their_sites scores): all pass, right <= 0.0537 ([1-18O]), wrong >= 0.3384 ([4-13C] on C5)",
+   "all_pass_note": "all_pass is false only because of the extended check's [2-2H, 1-18O] against [2-2H], 0.0775 (one O site, no placement question; A0, B0 +- 23 kHz)"
+  },
+  "placements_incl_D": {
+   "method": "each species matched to its xrefit isotopomer by its determinable constants; authors' empirical Be minus rigid constants of GEOMETRY_RE_XREFIT with the transcribed subs, against every other placement of the same isotopes on same-element sites",
+   "max_abs_right_MHz": 0.4578,
+   "min_abs_nearest_other_MHz": 11.389,
+   "right_residuals_note": "<= 0.19 MHz for the 27 scored species ([2-2H, 3-15N] A); the NOT_SCORED [2,5-2H, 1-18O] 0.20, [4,5-2H] 0.42 / -0.28 and [5-2H, 3-15N] 0.46 / -0.16 MHz in A / B. These equal minus the final 'Differences' block of oxazole_reSE_redone.out to 0.0019 MHz (masses differ slightly)"
+  },
+  "xrefit_mapping": {
+   "rows": [
+    {
+     "label": "C3H3NO",
+     "xrefit_iso": "001",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 133.169,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1084,
+      0.0317,
+      -0.0291
+     ],
+     "nearest_other_placement_max_abs_MHz": null,
+     "nearest_other_placement": null
+    },
+    {
+     "label": "[2-13C]",
+     "xrefit_iso": "002",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 97.399,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 13 12 14 12 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1667,
+      -0.0139,
+      -0.0248
+     ],
+     "nearest_other_placement_max_abs_MHz": 101.364,
+     "nearest_other_placement": {
+      "C4": 13.0034
+     }
+    },
+    {
+     "label": "[4-13C]",
+     "xrefit_iso": "003",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 39.004,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 13 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.122,
+      0.0645,
+      -0.0174
+     ],
+     "nearest_other_placement_max_abs_MHz": 34.047,
+     "nearest_other_placement": {
+      "C5": 13.0034
+     }
+    },
+    {
+     "label": "[5-13C]",
+     "xrefit_iso": "004",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 39.004,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 13 14 12 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1519,
+      0.0285,
+      -0.0178
+     ],
+     "nearest_other_placement_max_abs_MHz": 34.321,
+     "nearest_other_placement": {
+      "C4": 13.0034
+     }
+    },
+    {
+     "label": "[3-15N]",
+     "xrefit_iso": "005",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 117.204,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 15 12 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1139,
+      0.0725,
+      -0.0161
+     ],
+     "nearest_other_placement_max_abs_MHz": null,
+     "nearest_other_placement": null
+    },
+    {
+     "label": "[1-18O]",
+     "xrefit_iso": "006",
+     "match_max_abs_MHz": 0.0056,
+     "next_best_MHz": 163.311,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "18 12 12 14 12 1 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1246,
+      0.0842,
+      -0.0058
+     ],
+     "nearest_other_placement_max_abs_MHz": null,
+     "nearest_other_placement": null
+    },
+    {
+     "label": "[2-2H]",
+     "xrefit_iso": "007",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 170.42,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0968,
+      0.0275,
+      -0.0261
+     ],
+     "nearest_other_placement_max_abs_MHz": 212.331,
+     "nearest_other_placement": {
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[4-2H]",
+     "xrefit_iso": "008",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 83.006,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 1 1 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0854,
+      0.0601,
+      -0.0229
+     ],
+     "nearest_other_placement_max_abs_MHz": 76.656,
+     "nearest_other_placement": {
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[5-2H]",
+     "xrefit_iso": "009",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 83.006,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 1 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.075,
+      0.0503,
+      -0.0269
+     ],
+     "nearest_other_placement_max_abs_MHz": 76.816,
+     "nearest_other_placement": {
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2-2H, 2-13C]",
+     "xrefit_iso": "010",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 47.498,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 13 12 14 12 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1157,
+      0.029,
+      -0.02
+     ],
+     "nearest_other_placement_max_abs_MHz": 48.758,
+     "nearest_other_placement": {
+      "C5": 13.0034,
+      "H2": 2.0141
+     }
+    },
+    {
+     "label": "[2-2H, 4-13C]",
+     "xrefit_iso": "011",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 22.689,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 13 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1038,
+      0.0594,
+      -0.0133
+     ],
+     "nearest_other_placement_max_abs_MHz": 19.852,
+     "nearest_other_placement": {
+      "C5": 13.0034,
+      "H2": 2.0141
+     }
+    },
+    {
+     "label": "[2-2H, 5-13C]",
+     "xrefit_iso": "012",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 22.689,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 13 14 12 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1043,
+      0.0577,
+      -0.0156
+     ],
+     "nearest_other_placement_max_abs_MHz": 20.06,
+     "nearest_other_placement": {
+      "C4": 13.0034,
+      "H2": 2.0141
+     }
+    },
+    {
+     "label": "[2-2H, 3-15N]",
+     "xrefit_iso": "013",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 129.226,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 15 12 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1859,
+      -0.0097,
+      -0.0147
+     ],
+     "nearest_other_placement_max_abs_MHz": 240.899,
+     "nearest_other_placement": {
+      "N3": 15.0001,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2-2H, 1-18O]",
+     "xrefit_iso": "014",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 129.226,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "18 12 12 14 12 2 1 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.1469,
+      0.0232,
+      -0.0085
+     ],
+     "nearest_other_placement_max_abs_MHz": 298.798,
+     "nearest_other_placement": {
+      "O1": 17.9992,
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H]",
+     "xrefit_iso": "015",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 20.156,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0646,
+      0.0515,
+      -0.023
+     ],
+     "nearest_other_placement_max_abs_MHz": 14.501,
+     "nearest_other_placement": {
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H, 2-13C]",
+     "xrefit_iso": "016",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 39.855,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 13 12 14 12 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0713,
+      0.0645,
+      -0.017
+     ],
+     "nearest_other_placement_max_abs_MHz": 26.422,
+     "nearest_other_placement": {
+      "C2": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H, 4-13C]",
+     "xrefit_iso": "017",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 77.473,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 13 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0569,
+      0.0938,
+      -0.0123
+     ],
+     "nearest_other_placement_max_abs_MHz": 20.118,
+     "nearest_other_placement": {
+      "C5": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H, 5-13C]",
+     "xrefit_iso": "018",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 39.855,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 13 14 12 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0933,
+      0.0631,
+      -0.0126
+     ],
+     "nearest_other_placement_max_abs_MHz": 18.418,
+     "nearest_other_placement": {
+      "C4": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H, 3-15N]",
+     "xrefit_iso": "019",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 77.473,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 15 12 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0942,
+      0.0662,
+      -0.0122
+     ],
+     "nearest_other_placement_max_abs_MHz": 140.037,
+     "nearest_other_placement": {
+      "N3": 15.0001,
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,5-2H, 1-18O]",
+     "xrefit_iso": "020",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 210.466,
+     "weights": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "18 12 12 14 12 2 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.2032,
+      -0.0265,
+      -0.0082
+     ],
+     "nearest_other_placement_max_abs_MHz": 147.989,
+     "nearest_other_placement": {
+      "O1": 17.9992,
+      "H4": 2.0141,
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[2,4-2H]",
+     "xrefit_iso": "021",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 20.156,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 2 1 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0744,
+      0.0536,
+      -0.0191
+     ],
+     "nearest_other_placement_max_abs_MHz": 14.362,
+     "nearest_other_placement": {
+      "H2": 2.0141,
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[4,5-2H]",
+     "xrefit_iso": "022",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 307.399,
+     "weights": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 1 2 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.4216,
+      -0.2845,
+      -0.0207
+     ],
+     "nearest_other_placement_max_abs_MHz": 510.814,
+     "nearest_other_placement": {
+      "H2": 2.0141,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,4,5-2H]",
+     "xrefit_iso": "023",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 120.956,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 12 2 2 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0675,
+      0.0592,
+      -0.0165
+     ],
+     "nearest_other_placement_max_abs_MHz": null,
+     "nearest_other_placement": null
+    },
+    {
+     "label": "[5-2H, 2-13C]",
+     "xrefit_iso": "024",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 94.534,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 13 12 14 12 1 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0641,
+      0.056,
+      -0.0201
+     ],
+     "nearest_other_placement_max_abs_MHz": 54.504,
+     "nearest_other_placement": {
+      "C4": 13.0034,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[5-2H, 4-13C]",
+     "xrefit_iso": "025",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 65.11,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 13 1 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0746,
+      0.0921,
+      -0.0153
+     ],
+     "nearest_other_placement_max_abs_MHz": 47.976,
+     "nearest_other_placement": {
+      "C2": 13.0034,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[5-2H, 5-13C]",
+     "xrefit_iso": "026",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 34.215,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 13 14 12 1 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0264,
+      0.1055,
+      -0.0133
+     ],
+     "nearest_other_placement_max_abs_MHz": 70.994,
+     "nearest_other_placement": {
+      "C4": 13.0034,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[5-2H, 3-15N]",
+     "xrefit_iso": "027",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 34.215,
+     "weights": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 15 12 1 2 1",
+     "be_minus_rigid_xrefit_MHz": [
+      0.4578,
+      -0.1615,
+      -0.0176
+     ],
+     "nearest_other_placement_max_abs_MHz": 231.289,
+     "nearest_other_placement": {
+      "N3": 15.0001,
+      "H4": 2.0141
+     }
+    },
+    {
+     "label": "[2,4,5-2H, 2-13C]",
+     "xrefit_iso": "029",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 53.646,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 13 12 14 12 2 2 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0914,
+      0.0361,
+      -0.0095
+     ],
+     "nearest_other_placement_max_abs_MHz": 54.632,
+     "nearest_other_placement": {
+      "C5": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141,
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[2,4,5-2H, 4-13C]",
+     "xrefit_iso": "030",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 12.82,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 12 14 13 2 2 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0665,
+      0.0943,
+      -0.0061
+     ],
+     "nearest_other_placement_max_abs_MHz": 11.389,
+     "nearest_other_placement": {
+      "C5": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141,
+      "H5": 2.0141
+     }
+    },
+    {
+     "label": "[2,4,5-2H, 5-13C]",
+     "xrefit_iso": "031",
+     "match_max_abs_MHz": 0.0,
+     "next_best_MHz": 12.82,
+     "weights": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "subs_equal_isotopomer_line": true,
+     "isotopomer_line": "16 12 13 14 12 2 2 2",
+     "be_minus_rigid_xrefit_MHz": [
+      0.0888,
+      0.0802,
+      -0.0065
+     ],
+     "nearest_other_placement_max_abs_MHz": 11.545,
+     "nearest_other_placement": {
+      "C4": 13.0034,
+      "H2": 2.0141,
+      "H4": 2.0141,
+      "H5": 2.0141
+     }
+    }
+   ],
+   "all_subs_match": true,
+   "max_right_resid_MHz": 0.4578,
+   "min_other_placement_MHz": 11.389,
+   "unused_slots": {
+    "028": {
+     "weights": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "line": "18 12 12 14 12 1 2 1"
+    },
+    "032": {
+     "weights": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "line": "16 12 12 15 12 2 2 2"
+    },
+    "033": {
+     "weights": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "line": "18 12 12 14 12 2 2 2"
+    }
+   },
+   "zero_weight_AB": [
+    "[2,5-2H, 1-18O]",
+    "[4,5-2H]",
+    "[5-2H, 3-15N]"
+   ],
+   "xrefit_input_minus_S31_mean_max_abs_MHz": 0.0056
+  },
+  "determinable_constants": {
+   "S31_S_rows": "SI Table S31's S-reduction rows equal Eqs. S4-S6 (written for I^r: A + 2DJ + 6d2, ...) applied to the III^r constants of Tables S1-S30 to <= 0.001 kHz for 29 species; [2,4-2H] 9.7 kHz (B, C). Its A-reduction rows equal Eqs. S1-S3 on the A-reduced constants to <= 0.2 kHz. Every transcribed A0, B0, C0 digit is thereby confirmed by a second printed table.",
+   "S31_mean_rows": "the 'Mean' rows are NOT the averages of the A and S rows above them (differences -13 to +23 kHz in A0'', -22 to +11 kHz in B0'', -3.9 to -2.6 kHz in C0''; not reproduced); the fit inputs (EXPERIMENTAL CONSTANTS in oxazole_reSE_redone.out) equal the Mean rows as printed, except [1-18O] C0'' 4801.03780 vs 4801.0322 (5.6 kHz)",
+   "transcribed_minus_fit_input_max_abs_MHz": 0.00655,
+   "rows": [
+    {
+     "label": "C3H3NO",
+     "table": "S1",
+     "mean_minus_xrefit_input_MHz": [
+      0.00085,
+      0.00089,
+      0.00387
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00599,
+      -8e-05,
+      -0.0059
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00386,
+      -0.00085,
+      -0.00088
+     ]
+    },
+    {
+     "label": "[2-13C]",
+     "table": "S2",
+     "mean_minus_xrefit_input_MHz": [
+      0.00068,
+      0.00082,
+      0.00363
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00588,
+      1e-05,
+      -0.00583
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00371,
+      -0.00082,
+      -0.00079
+     ]
+    },
+    {
+     "label": "[4-13C]",
+     "table": "S3",
+     "mean_minus_xrefit_input_MHz": [
+      0.00078,
+      0.00097,
+      0.00385
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00602,
+      -0.00028,
+      -0.00572
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00386,
+      -0.00082,
+      -0.00094
+     ]
+    },
+    {
+     "label": "[5-13C]",
+     "table": "S4",
+     "mean_minus_xrefit_input_MHz": [
+      0.00071,
+      0.00075,
+      0.00359
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.0057,
+      -1e-05,
+      -0.00569
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00363,
+      -0.00074,
+      -0.00076
+     ]
+    },
+    {
+     "label": "[3-15N]",
+     "table": "S5",
+     "mean_minus_xrefit_input_MHz": [
+      0.00072,
+      0.00093,
+      0.0036
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00594,
+      -0.00035,
+      -0.00543
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00368,
+      -0.00076,
+      -0.00084
+     ]
+    },
+    {
+     "label": "[1-18O]",
+     "table": "S6",
+     "mean_minus_xrefit_input_MHz": [
+      0.00081,
+      0.00098,
+      -0.00184
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00593,
+      -0.00041,
+      -0.0055
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0037,
+      -0.00077,
+      -0.00655
+     ]
+    },
+    {
+     "label": "[2-2H]",
+     "table": "S7",
+     "mean_minus_xrefit_input_MHz": [
+      0.00064,
+      0.00095,
+      0.00347
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00556,
+      -0.00059,
+      -0.00498
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0035,
+      -0.00065,
+      -0.00089
+     ]
+    },
+    {
+     "label": "[4-2H]",
+     "table": "S8",
+     "mean_minus_xrefit_input_MHz": [
+      0.0004,
+      0.00087,
+      0.00325
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00574,
+      -0.00096,
+      -0.00474
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0033,
+      -0.00047,
+      -0.00094
+     ]
+    },
+    {
+     "label": "[5-2H]",
+     "table": "S9",
+     "mean_minus_xrefit_input_MHz": [
+      0.00053,
+      0.00078,
+      0.00318
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00544,
+      -0.00055,
+      -0.00488
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00319,
+      -0.0005,
+      -0.00083
+     ]
+    },
+    {
+     "label": "[2-2H, 2-13C]",
+     "table": "S10",
+     "mean_minus_xrefit_input_MHz": [
+      0.00057,
+      0.0007,
+      0.00301
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00558,
+      -0.00018,
+      -0.0042
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00339,
+      -0.0006,
+      -0.00096
+     ]
+    },
+    {
+     "label": "[2-2H, 4-13C]",
+     "table": "S11",
+     "mean_minus_xrefit_input_MHz": [
+      0.00083,
+      0.00047,
+      0.00302
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00497,
+      0.00015,
+      -0.00419
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0033,
+      -0.00054,
+      -0.0009
+     ]
+    },
+    {
+     "label": "[2-2H, 5-13C]",
+     "table": "S12",
+     "mean_minus_xrefit_input_MHz": [
+      0.00069,
+      0.00107,
+      0.0037
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00527,
+      -0.00083,
+      -0.00556
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00342,
+      -0.00066,
+      -0.00086
+     ]
+    },
+    {
+     "label": "[2-2H, 3-15N]",
+     "table": "S13",
+     "mean_minus_xrefit_input_MHz": [
+      0.00907,
+      -0.00716,
+      0.00328
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.01073,
+      0.01518,
+      -0.00506
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      -0.001,
+      -0.00084
+     ]
+    },
+    {
+     "label": "[2-2H, 1-18O]",
+     "table": "S14",
+     "mean_minus_xrefit_input_MHz": [
+      0.00982,
+      -0.0083,
+      0.00317
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.0131,
+      0.01672,
+      -0.00476
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      -0.001,
+      -0.00071
+     ]
+    },
+    {
+     "label": "[2,5-2H]",
+     "table": "S15",
+     "mean_minus_xrefit_input_MHz": [
+      0.00052,
+      0.00082,
+      0.00302
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.005,
+      -0.00067,
+      -0.00434
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00296,
+      -0.00048,
+      -0.00078
+     ]
+    },
+    {
+     "label": "[2,5-2H, 2-13C]",
+     "table": "S16",
+     "mean_minus_xrefit_input_MHz": [
+      0.0007,
+      0.00068,
+      0.00309
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00441,
+      -0.00043,
+      -0.00446
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00299,
+      -0.00047,
+      -0.00081
+     ]
+    },
+    {
+     "label": "[2,5-2H, 4-13C]",
+     "table": "S17",
+     "mean_minus_xrefit_input_MHz": [
+      0.00023,
+      0.00091,
+      0.00298
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00545,
+      -0.00081,
+      -0.00439
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00297,
+      -0.00051,
+      -0.00084
+     ]
+    },
+    {
+     "label": "[2,5-2H, 5-13C]",
+     "table": "S18",
+     "mean_minus_xrefit_input_MHz": [
+      0.00028,
+      0.00085,
+      0.00296
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00521,
+      -0.00081,
+      -0.00435
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00292,
+      -0.00044,
+      -0.00084
+     ]
+    },
+    {
+     "label": "[2,5-2H, 3-15N]",
+     "table": "S19",
+     "mean_minus_xrefit_input_MHz": [
+      -0.00083,
+      0.00022,
+      0.003
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.0072,
+      0.00062,
+      -0.00446
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      -0.0004,
+      -0.00076
+     ]
+    },
+    {
+     "label": "[2,5-2H, 1-18O]",
+     "table": "S20",
+     "mean_minus_xrefit_input_MHz": [
+      -0.02164,
+      0.02151,
+      0.0026
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.04875,
+      -0.04149,
+      -0.0036
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      0.0,
+      -0.00087
+     ]
+    },
+    {
+     "label": "[2,4-2H]",
+     "table": "S21",
+     "mean_minus_xrefit_input_MHz": [
+      0.00024,
+      0.00115,
+      0.00297
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00535,
+      -0.00171,
+      -0.00415
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00295,
+      -0.00032,
+      -0.0009
+     ]
+    },
+    {
+     "label": "[4,5-2H]",
+     "table": "S22",
+     "mean_minus_xrefit_input_MHz": [
+      0.00061,
+      0.00055,
+      0.00302
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00463,
+      0.00012,
+      -0.00489
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00296,
+      -0.00068,
+      -0.00051
+     ]
+    },
+    {
+     "label": "[2,4,5-2H]",
+     "table": "S23",
+     "mean_minus_xrefit_input_MHz": [
+      0.00041,
+      0.00082,
+      0.00274
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00471,
+      -0.00076,
+      -0.00392
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.00271,
+      -0.00044,
+      -0.00075
+     ]
+    },
+    {
+     "label": "[5-2H, 2-13C]",
+     "table": "S24",
+     "mean_minus_xrefit_input_MHz": [
+      0.0108,
+      -0.00839,
+      0.00317
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.01534,
+      0.018,
+      -0.00482
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0032,
+      -0.0004,
+      -0.00081
+     ]
+    },
+    {
+     "label": "[5-2H, 4-13C]",
+     "table": "S25",
+     "mean_minus_xrefit_input_MHz": [
+      0.01336,
+      -0.01146,
+      0.00315
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.02017,
+      0.02298,
+      -0.00486
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      -0.001,
+      -0.00073
+     ]
+    },
+    {
+     "label": "[5-2H, 5-13C]",
+     "table": "S26",
+     "mean_minus_xrefit_input_MHz": [
+      0.0098,
+      -0.00656,
+      0.00314
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.01309,
+      0.01494,
+      -0.00467
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      0.0,
+      -0.00079
+     ]
+    },
+    {
+     "label": "[5-2H, 3-15N]",
+     "table": "S27",
+     "mean_minus_xrefit_input_MHz": [
+      -0.0232,
+      0.01995,
+      0.00313
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.05294,
+      -0.03805,
+      -0.00469
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      0.0,
+      -0.0008
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 2-13C]",
+     "table": "S28",
+     "mean_minus_xrefit_input_MHz": [
+      0.00145,
+      0.00023,
+      0.00264
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00237,
+      0.00035,
+      -0.00374
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0027,
+      -0.0004,
+      -0.00077
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 4-13C]",
+     "table": "S29",
+     "mean_minus_xrefit_input_MHz": [
+      0.00026,
+      0.00095,
+      0.00262
+     ],
+     "S_minus_A_determinable_MHz": [
+      0.00478,
+      -0.00106,
+      -0.00381
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.0027,
+      -0.0004,
+      -0.00081
+     ]
+    },
+    {
+     "label": "[2,4,5-2H, 5-13C]",
+     "table": "S30",
+     "mean_minus_xrefit_input_MHz": [
+      0.01148,
+      -0.00835,
+      0.00268
+     ],
+     "S_minus_A_determinable_MHz": [
+      -0.01818,
+      0.01853,
+      -0.00389
+     ],
+     "abc_minus_xrefit_input_MHz": [
+      -0.003,
+      0.0,
+      -0.00076
+     ]
+    }
+   ]
+  },
+  "table_2_vs_S2_S9": {
+   "values_compared": 24,
+   "mismatches": 0
+  },
+  "independent_reread": {
+   "method": "all 30 tables' A0/B0/C0 rows rendered at 300 dpi (pdftoppm -r 300, SI PDF pages 11, 15, 17, ..., 71; page label Sn = PDF page n) and read by eye against SPECIES: 90 of 90 values, uncertainties and digit groups agree; the parent's row read in the 'S Reduction, IIIr representation / Experimental (Hyperfine Excluded)' column. SI Table S38 (p. S83) also read on a 300-dpi render: its 13 independent parameters x initial/final/BTE equal Table 5",
+   "second_text_extraction": "pdftotext -raw: 90 of 90 identical"
+  },
+  "counts": {
+   "species_transcribed": 30,
+   "species_in_entry": 27,
+   "not_scored": 3,
+   "heavy_atom_only_species": 5,
+   "independent_parameters": 13,
+   "dependent_parameters": 3
+  },
+  "rotational_constants_function": "backend.spectral.centrifugal_distortion.rotational_constants_mhz (repo .github/backend), run with scipy 1.18.1 / numpy 2.5.5 in a scratch venv"
+ },
+ "doubts": {
+  "initial_vs_final": "INITIAL vs FINAL. The recommended (final) column differs from the initial one most in R C2-N: 1.2879(3) -> 1.2885(2), +0.6 mA, more than the initial 2σ (the text: \"others change by more than the original 2σ uncertainty (R C2-N)\"; \"The parameters with the largest relative change between the initial and final structures involve C2\"). Also R C2-H -0.4, R C5-H +0.3, R O-C5 and R N-C4 -0.1 mA, θO-C2-H +0.104, θO-C5-H -0.069, θC5-C4-H -0.060, θN-C2-O -0.018 deg; the parent's rigid constants move by -0.90, -1.64, -0.64 MHz. The final column is primary (the paper's recommendation); the initial one is alt_geometry_re.",
+  "dependent_rows_not_from_typography": "Which rows are dependent was NOT read from typography: the XML gives the three rows an EMPTY footnote marker in every column and drops italics, so footnote b (italic, alternate Z-matrix) cannot be told from c (\"determined from other parameters using mathematical relationships\"). For the r_e^SE columns the three values are exactly the variables of the authors' alternate-z-matrix fits (_alt.out, _redone_alt.out: 1.3924584 / 103.86765 / 109.02445 initial, 1.3924134 / 103.86474 / 109.02550 final), i.e. dependent either way.",
+  "dependent_rows_from_rounded_inputs": "The final column's dependent rows come out of the printed independent values to rounding (R N-C4 1.39241, θC2-N-C4 103.8655, θN-C4-C5 109.0245 against 1.3924(2), 103.865(16), 109.025(15)). The INITIAL column's do not quite: 1.39243, 103.870, 109.023 against 1.3925(3), 103.868(21), 109.024(19) (-0.07 mA, 0.24 of 2σ): input rounding (the unrounded initial fit gives 1.39246, 103.868, 109.024). Comparison column only.",
+  "bte_table6_vs_table5": "BTE: Table 6 prints R N-C4 (BTE) 1.3931, Table 5 1.3926; the BTE independent parameters give 1.39258, i.e. Table 5's (Table 6's is likely a slip). The BTE dependent angles built from the rounded independent ones are 103.877 and 109.026 deg against printed 103.873 and 109.031. Computed column, not a reference. The paper notes that five of the thirteen BTE parameters \"still fall slightly outside the 2σ limit\" of the final r_e^SE ones.",
+  "parent_hyperfine_column": "Parent: main Table 1 prints the HYPERFINE-INCLUDED S III^r constants (10050.995 804 (47), 9645.730 520 (45), 4919.403 233 (53)); SPECIES takes Table S1's hyperfine-EXCLUDED column, the one the structure fit used (Table S31's parent A0''(S) 10051.0015439 = 10050.993839 + 2 DJ + 6 d2 from it). They differ by +1.97, -0.26, +0.21 kHz.",
+  "table_S31_determinable_slips": "SI Table S31's S-reduction rows apply Eqs. S4-S6 as written for I^r (A + 2DJ + 6d2, ...) to the III^r constants (to <= 0.001 kHz for 29 species, [2,4-2H] 9.7 kHz); the III^r form would agree with the A reduction to <= 0.9 kHz for 20 species (2-48 kHz for ten few-line ones), so S31's systematic A''(A) - A''(S) = -0.006 and C''(A) - C''(S) = +0.006 MHz are this. Its \"Mean\" rows are not the averages of the two rows above them (-13 to +23 kHz in A'', -22 to +11 in B'', -3.9 to -2.6 in C''; not reproduced); the fit's inputs equal the Mean rows, except [1-18O] C0'' 4801.03780 vs 4801.0322 (5.6 kHz), which is why Table 3's Δi0 for [1-18O] (0.05725) differs from the 0.05737 of its S-reduced constants (Table 2: 0.057 375 (6)). All far below the engine's model error; A0, B0, C0 kept as printed (S31's A and S rows confirm every transcribed digit).",
+  "few_line_species": "Eleven species are fitted from 22-381 lines with d1 and/or d2 held at computed CCSD(T)/cc-pCVTZ values (square brackets): [2-2H, 3-15N], [2-2H, 1-18O] (A0, B0 ± 23 kHz), [5-2H, 2-/4-/5-13C] (± 8-13 kHz), [2,4,5-2H, 2-/4-/5-13C] (± 2-14 kHz), [2,5-2H, 3-15N], [2,5-2H, 1-18O] (± 25 kHz) and [5-2H, 3-15N] (22 lines, A0, B0 ± 0.98, 0.79 MHz). The other 19 are at most 1.5 kHz.",
+  "extended_shift_check": "Beyond the repo's shift test (D-free species against the parent: all five pass, at most 0.054 percentage points, [1-18O]; nearest wrong site 0.338, [4-13C] on C5), the heavy-atom shifts of the deuterated 13C/15N/18O species against their D-only partners pass for 16 of 17 (wrong 13C sites >= 0.125); [2-2H, 1-18O] against [2-2H] is 0.0775, just over the 0.075 line (O has one site, so no placement question; its A0, B0 carry ± 23 kHz).",
+  "xrefit_distance_matrix": "The authors' xrefit outputs print an interatomic distance matrix whose H4 (on C4) entries are up to 0.00017 Å off the geometry of their own \"Rfinal\" (all five outputs alike); the program's calculated rotational constants follow Rfinal (to 0.0014 MHz with GEOMETRY_RE_XREFIT), so the matrix printout is a quirk and Rfinal is used.",
+  "abstract_vs_text": "Abstract: \"0.013 to 0.025° in bond angles\"; text: \"the largest 2σ uncertainties equal to 0.032°\" (the initial column's θO-C5-H; the final column's largest is 0.025). Stored as printed.",
+  "typography": "Typography only (A0, B0, C0 unaffected): Table S21 prints ASCII hyphens for its minus signs; Tables S13 and S26 print fixed d1 as \"−[0.038 764 1]\" / \"−[0.170]\" (sign outside the bracket; Table S31 confirms the negative reading) and S26 h1 as \"−[−0.000 107]\" against a computed 0.000 107.",
+  "masses": "Masses: M_O18 is the benchmark module's (D-156); the authors' fit used 17.9991603 for 18O and 15.0001090 for 15N (M_N15 here 15.00010889888, NIST); immaterial.",
+  "not_verified": "not available to check: the main paper PDF (italics of the dependent rows, Fig. 1's atom numbering image); the page range's last page (3641) comes from a Europe PMC search record, not from the XML; the original download URLs of epmc_full.xml and s3_si_001.pdf; the confidence level of the rotational-constant uncertainties (never stated)"
+ }
+}

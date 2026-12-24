@@ -12,9 +12,9 @@ Request: (Q-254 auto-pick, D-312) out-of-sample test of the level-difference pro
 ## Graph
 - N1 · plan · rule and scoring committed before any run · after: none · done
 - N2 · verify · B3LYP "measurement" runs: aziridine, acrolein, pyridine · after: N1 · running
-- N3 · build · transcribe oxazole (subagent, new files only) · after: N1 · running
-- N4 · verify · independent re-read of oxazole (subagent) · after: N3 · pending
-- N5 · build · register oxazole + tests; worktree wt163; its HF and B3LYP "measurement" runs · after: N4 · pending
+- N3 · build · transcribe oxazole (subagent, new files only) · after: N1 · done: Esselman et al. 2026 JPCA 130, 3623, PMC13158917; Table 5 reSE(final) recommended, 13 independent + 3 dependent, 2-sigma (Fig. 9/10 captions, text); 30 species, 27 scored (3 had only C0'' in the authors' fit); its checks: builder reproduces all 16 to print, rigid offsets -0.71..-0.86% smooth, shift test passes, 90/90 values re-read on renders; initial->final moves C2-N +0.6 mA
+- N4 · verify · independent re-read of oxazole (subagent) · after: N3 · running
+- N5 · build · register oxazole + tests; worktree wt163; its HF and B3LYP "measurement" runs · after: N4 · registration and test written (118 passed, 1 skipped; mutants: two structure values, NOT_SCORED, a wrong 13C site each fail it; a no-op control passes), committed pending the re-read; runs wait for it
 - N6 · verify · level differences, then B3LYP "ldiff" runs · after: N2 (N5 for oxazole) · pending
 - N7 · score, records, wrap-up, next question · after: N6 · pending
 

@@ -35,6 +35,7 @@ of several isotopologues with their stated uncertainties.
     furan             C4H4O  r_e^SE, Mehalko et al. 2026            44 species
     cyclopropanone    C3H4O  r_e^SE, Styers et al. 2026             10 species
     triazole_124      C2H3N3 r_e^SE, Bunn et al. 2022           25 of 26 species
+    oxazole           C3H3NO r_e^SE, Esselman et al. 2026         27 of 30 species
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -107,6 +108,12 @@ Conventions decided here, not in the sources
   labels on deuterium are swapped against its own structure and its own
   computed constants (its 13C and 15N labels are not): [3-2H] carries D on
   C5's hydrogen, which the entry's docstring sets out.
+* 1,3-Oxazole (D-312, T-163) was added to test the level-difference error
+  model on a molecule that played no part in choosing it. Its recommended
+  r_e^SE (30 isotopologues, CCSD(T)/cc-pCVTZ corrections at the initial
+  r_e^SE geometry, 2-sigma) moves R C2-N 0.6 mA from the paper's initial
+  column. Three species whose A and B the authors' fit left out are not
+  scored (27 of 30).
 """
 
 from __future__ import annotations
@@ -131,12 +138,13 @@ from dev.validation_molecules import (
     thioformaldehyde,
     thiophene,
     triazole_124,
+    oxazole,
 )
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
                  thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
-                 pyridine, benzene, furan, cyclopropanone, triazole_124)
+                 pyridine, benzene, furan, cyclopropanone, triazole_124, oxazole)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -178,6 +186,10 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # Bunn et al. 2022 Table 6, r(C3-N2) 1.3208(9) A, 2-sigma (Fig. 6
     # caption, text p. 8205, abstract).
     "triazole_124": 0.45,
+    # Esselman et al. 2026 Table 5, reSE(final) (recommended), bonds (2) or
+    # (1), 2-sigma (Fig. 9 and 10 captions, text: "2σ uncertainties of
+    # 0.0001 Å or 0.0002 Å").
+    "oxazole": 0.1,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -250,8 +262,9 @@ BENZENE = reference_molecule(benzene.ENTRY)
 FURAN = reference_molecule(furan.ENTRY)
 CYCLOPROPANONE = reference_molecule(cyclopropanone.ENTRY)
 TRIAZOLE_124 = reference_molecule(triazole_124.ENTRY)
+OXAZOLE = reference_molecule(oxazole.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
                   THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
-                  PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124]
+                  PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124, OXAZOLE]
