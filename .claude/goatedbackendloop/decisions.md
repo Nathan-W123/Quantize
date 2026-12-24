@@ -2384,3 +2384,18 @@
 - Why / what it shows: worse on all ten held-out molecules (1.081 -> 1.285 mA; thiazole 1.60 -> 2.17, oxazole 0.85 -> 1.16, thiophene 0.81 -> 1.08) and on the four in the offsets' pool (1.294 -> 1.340); better on four of the five others (formaldehyde 0.45 -> 0.40, formic acid 1.29 -> 1.22, thioformaldehyde 0.52 -> 0.40, sulfur dioxide 0.65 -> 0.44 with its prior widened to 13.9 mA; ketene worse 1.04 -> 1.17). Median width 2.14 -> 1.80. So a prior about twice as wide as its centre's error, by the per-bond measure, still gives better answers than one sized to it: the prior's errors are not the independent per-bond errors its width describes (class offsets are shared within a molecule), so pulling harder toward the centre moves the answer toward a shared bias the data had corrected. The width of the prior is not a free calibration knob for the error bars: it sets the answer too.
 - Source: rule pre-registered (D-317); outcome measured
 - Revisit if: a widths-only change is considered (the reported covariance with the prior's width matched to its centre, the fit unchanged), or the prior is given a shared (class-correlated) error.
+
+### D-319 · Q-257 auto-picked: test the within-isotopologue (1-rho) allowance next (2026-12-24)
+- Decision: T-166 measures the correction model's non-shared (1-rho) allowance with the level-difference estimate on: isotopologue_correlation 0.99 -> 1, so the non-shared part of a corrected row comes from the measurement and the level-difference estimate alone (T-164 configuration, 19 molecules); measurement only, no engine change.
+- Why: it holds 26% of the reported width (T-165) and counts the non-shared error twice where the level difference already sizes it; it is the largest term left after the prior, which D-318 showed is not a free knob.
+- Alternatives considered: build the STO-3G mode (a trade, the user's call); a widths-only prior fix (the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-320 · T-166 rule, set before the runs (2026-12-24)
+- Decision: rho = 1 holds over the 19 B3LYP "ldiff" (STO-3G estimate) runs against the same with rho 0.99 (t164/out _sto) if R1 accuracy: mean bond <= 1.05 x 1.049 mA and held-out ten mean <= 1.05 x their baseline; R2 calibration: 0.6 <= pooled z rms <= 1.2 and no |z| > 3; R3 cost: quantum calls <= 1.10 x 875. Scored by scratchpad t165/score_rho.py. Accuracy comes first: a pass on R2 alone does not hold.
+- Why: D-318 showed a width gain can hide an accuracy loss, so accuracy now leads the rule and covers the held-out ten separately.
+- Alternatives considered: a cap at the estimate (min) instead of removing the allowance: it keeps the double count wherever the allowance is smaller, and rho is already a user setting (model_error.isotopologue_correlation in [0, 1]), so rho = 1 needs no new code.
+- Source: assumption, unconfirmed (rule set by me before the runs)
+- Revisit if: it holds: then the question is whether rho = 1 should go with the level-difference mode, which is still not in the engine; the engine default (no level difference) has no other non-shared allowance, so rho = 1 there is a different change and is not tested here.
+
