@@ -2302,3 +2302,11 @@
 - Alternatives considered: reading the B3LYP -8% with 3/3 better as "close enough" (would bend a pre-set rule: refused, L-24).
 - Source: rule pre-registered (recommended and approved through D-305); outcome measured
 - Revisit if: the user picks the default anyway, or a principled change to the floor is proposed and tested on new molecules.
+
+### D-307 · Q-251: next task is diagnosing why reported widths are 2-4x the errors (2026-12-24)
+- Decision: T-161 measures, per bond, which term of the reported width (measurement floor, shared and non-shared correction error, quantum prior, other priors, systematic remainder) makes the widths 2-4x the realised errors (z rms 0.28 HF / 0.44 B3LYP on T-160's three; 0.5-0.6 before), on existing runs replayed from the per-run cache (no new quantum jobs). Any fix must be principled, not a scale fitted to held-out errors, and is confirmed on new molecules by a rule committed before the runs; no default changes in this task without the user.
+- Why: the widths are honest but loose; a principled tightening raises the information each answer carries and the weights the fit uses.
+- Alternatives considered: fewer Hessians per run (option 2); "spread" as default (option 3, the user's call).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
