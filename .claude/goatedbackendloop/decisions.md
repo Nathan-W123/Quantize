@@ -2364,3 +2364,11 @@
 - Why / what it shows: against "measurement" the STO-3G estimate gives 1.394 -> 1.049 mA over the 19 (-25%, better on 14), 1.645 -> 0.967 on T-163's four (-41%, 4/4). Per molecule it tracks the HF estimate within ~0.12 mA except formaldehyde (0.80 -> 0.45), thioformaldehyde (1.06 -> 0.52), water (0.34 -> 0.26) better, and ozone worse (0.28 -> 1.25; 0.18 with "measurement"). Cost: a whole STO-3G "measurement" run is a median 4.6% of the B3LYP run (5.2% in total, max 17.6% thiophene), against 8.5-16% for HF on T-163's four; the correction alone costs less. The widths stay loose (z rms 0.54 < 0.6).
 - Source: rules pre-registered (auto-picked through D-314); outcome measured
 - Revisit if: an engine mode is built (then re-check ozone), or the widths are fixed.
+
+### D-316 · Q-256: diagnose the remaining looseness of the widths, then test one principled fix (2026-12-24)
+- Decision: T-165 replays the 19 T-164 runs (B3LYP, "ldiff" with the STO-3G estimate) from their caches with the T-161 per-bond width budget, to find which term now holds the widths (~2x the errors, pooled z rms 0.54). A fix, if one is principled (no factor fitted to the validation errors), is tested by a rule committed before its runs. Measurement only; no engine change.
+- Why: accuracy is now ~25% better with the estimate, but the widths stay loose on every molecule set; uncertainty is a stated goal of the loop.
+- Alternatives considered: build the STO-3G mode (a trade, the user's call); ozone first.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
