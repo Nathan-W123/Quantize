@@ -24,6 +24,7 @@ Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-o
 - N6 · records, wrap-up, next question · after: N5 · pending
 
 ## Progress
+- HF done (03:45): furan meas 0.721 / spread 1.157 (+60%), cyclopropanone 1.714 / 1.114 (-35%), triazole 4.998 / 3.342 (-33%); mean 2.478 -> 1.871 (-24%), 2/3 better, spread z rms 0.28 (meas 0.28), max|z| 0.64, calls 194 -> 197 (+1.5%): C(hf) holds. Both modes' widths are ~3x the errors here (z rms 0.28): honest but loose.
 - T-159's three "total" reference runs (decide nothing) paused at 02:45 to free CPUs for T-160, about half done (cache t159/qcache/*_total keeps every quantum call; claims and logs moved to t155/stale6/paused_0245). Resume after T-160 with lane7.sh b3lyp:total:<ring> (the cache replays), then add them to T-159's record.
 
 ## Observations
