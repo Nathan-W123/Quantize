@@ -2288,3 +2288,10 @@
 - Alternatives considered: making it the default automatically (the rule forbids it); dropping it (it wins on 21 of 29 runs and on the mean at both levels).
 - Source: decision rule written before the results (D-303)
 - Revisit if: the user answers Q-250; molecules outside these 26 are measured (B5).
+
+### D-305 · Q-250 (1): "spread" stays opt-in; confirm it on new held-out molecules first (2026-12-24)
+- Decision: search for, transcribe and re-read 2-3 new held-out molecules, then measure "measurement" vs "spread" at HF and B3LYP with a rule committed before the runs (T-160). Option 2 (make it the default) was not auto-pickable and stays open.
+- Why: the 26 molecules so far informed the proxy and picked the rings; L-P43 asks for other molecules before a default.
+- Alternatives considered: default now (user's call); weighted-residual stall guard (B1b).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks option 2 or another task.
