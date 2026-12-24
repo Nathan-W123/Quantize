@@ -2324,3 +2324,11 @@
 - Alternatives considered: reading ozone's 3.33 as "close to 3" (refused, L-24).
 - Source: rule pre-registered (auto-picked through D-308); outcome measured
 - Revisit if: the user asks to take it further (B3LYP measurement, the shared-level misses, the cost).
+
+### D-310 · Q-253: measure the level-difference prototype at B3LYP (2026-12-24)
+- Decision: T-162 runs mode "ldiff" (t161/qeng10.py, same ldiff.json: the HF-minus-B3LYP difference is the same number at either level) at B3LYP/6-31G(d) on the same 15 molecules, against "measurement" (t155/out4 for the nine small ones, out6 for the six rings and T-160's three) and "spread" (out6), with the HF rule's three criteria committed before the runs; scored by t161/sum11.py, written with it. Development evidence; no default change.
+- Why: at B3LYP the second level is the cheaper one (HF), so this is the configuration that could be deployed; HF passed accuracy (-52%) and failed honesty only on ozone.
+- Alternatives considered: the shared-level error term first (option 2); park it (option 3).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
