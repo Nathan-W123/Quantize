@@ -21,7 +21,7 @@
   "B0_vs_rigid_Be": "(B0 - B_rigid at GEOMETRY_RE)/B_rigid: A -0.844 to -0.685 %, B -0.792 to -0.702 %, C -0.839 to -0.753 %, smooth across all 44; max |offset| 0.844 % (< 1.5 %).",
   "heavy_atom_site_shift": "Isotope shift of the single heavy-atom species vs the parent (as dev/tests _shift_error_pp, max over A, B, C of |obs shift - rigid shift| / parent, percentage points; line 0.075): [18O] right 0.0380 (no other O site); [2-13C] right 0.0602, wrong C3/C4 1.4661; [3-13C] right 0.0205, wrong C2/C5 1.4864. 13C/18O inside the deuterated species, referenced to their D-only species: right <= 0.0424, every non-equivalent wrong site >= 0.0803.",
   "placements_incl_D": "Every species' substitution pattern vs all distinct alternatives with the same isotope content: |rigid(GEOMETRY_RE) - authors' empirical Be| (furan_reSE_final.out) right <= 0.8817 MHz, wrong >= 7.7672 MHz (ratio >= 13.8). The offset-vs-parent metric (right <= 0.1587 pp, wrong >= 0.0984 pp) overlaps across species and is not used to decide.",
-  "xrefit_mapping": "Each species' label-derived subs matches exactly one isotopomer mass line in furan_reSE_final.out (z-matrix order O, C2, C5, C3, C4, H2, H5, H3, H4), and that line is also the nearest by constants; 44 lines used, all weights 1; max |S4 - fit determinable constant| 0.0135 MHz.",
+  "xrefit_mapping": "Each species' label-derived subs matches exactly one isotopomer mass line in furan_reSE_final.out (z-matrix order O, C2, C5, C3, C4, H2, H5, H3, H4), and that line is also the nearest by constants; 44 lines used, each weight 1 (the file's 10 other, weight-0 slots are unobserved placeholders); max |S4 - fit determinable constant| 0.0135 MHz.",
   "table_S5": "Mean rows of S5 equal the A-reduction rows for 10 species ([3-2H, 2/3/4/5-13C], [2,3-2H], [2,3,4-2H], [2,3,4-2H, 2/3/4/5-13C]); the fit uses the true A/S averages (max |avg - fit input| 4.9e-5 MHz). S-determinable from S4 via SI Eqs. S4-S6 vs S5: <= 14 Hz except [2,3-2H, 3-13C] (10.1 kHz), [2,3-2H, 4-13C] (10.9 kHz), [2,3,4-2H, 3-13C] (1.8 kHz); A-determinable from S3 vs S5: <= 0.1 Hz except [2,3-2H, 3-13C] (8.9 kHz). Worst S4-derived vs S5 ratio to half a last S4 digit: 1172.",
   "table_S6": "Rigid constants of GEOMETRY_RE_XREFIT minus the authors' empirical Be reproduce SI Table S6's reSE(final) residuals for all 44 (rows matched by label) within 0.0020 MHz (residuals <= 0.345 MHz); GEOMETRY_RE's rigid constants are up to 0.882 MHz off those Be (t160/furan/tools/check_s6.py).",
   "table_1_parent": "main Table 1 S-reduction experimental A0, B0, C0 = Table S4 parent: True",
@@ -2008,7 +2008,7 @@
  },
  "not_scored": {
   "species": [],
-  "reason": "main text (right column): 'No rotational constants were excluded from the new structure determination'; every weight in furan_reSE_final.out is 1",
+  "reason": "main text (right column): 'No rotational constants were excluded from the new structure determination'; all 44 observed isotopologues have weight 1 in furan_reSE_final.out; its 10 weight-0 slots are unobserved placeholders (deuterated 18O and 17O combinations carrying the parent's constants)",
   "lines": [
    {
     "file": "main",

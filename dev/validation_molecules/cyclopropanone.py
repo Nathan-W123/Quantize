@@ -66,17 +66,22 @@ Doubts (each settled from the numbers or the source files, not assumed)
       "PARAMETERS IN FIT WITH STANDARD ERRORS ... (values rounded and degrees of freedom,
       Ndegf=Nlines-Nconst, statistics)", i.e. the fits' standard errors, NOT doubled (whereas the
       structure's xrefit 1σ IS doubled into Table 3). So the "2σ" label of Table 1 is not borne
-      out by the authors' own fit files; the level is recorded as unresolved and the figures are
-      stored as printed.
+      out by the authors' own fit files. The independent re-read (T-160) showed, for all 60
+      Table 1 and Table S2 figures, printed = a-priori error x weighted rms x sqrt(N/(N-p)) to
+      the printed rounding (parent A0 0.0045 x 0.668 -> (30)), a 1-sigma standard error, and
+      SI p. S4 treats them as 1x ("well within two times the statistical uncertainties"). They
+      are read as 1-sigma, and stored as printed.
     * cis/trans: the labels follow Table 2's definition (same / opposite side of the heavy-atom
       plane), and the xrefit input agrees: its trans species (iso007, constants 16808.415 ...) puts
       D on two H that are 3.14362 A apart, its cis species (iso008, 16887.0019 ...) on two H
-      2.55790 A apart; vicinal H on the same side are the closer pair. The rigid constants at
+      2.55790 A apart (as the fit output prints them; its distance printouts disagree with each
+      other at 1e-4 A, and this geometry gives 3.14343 / 2.55759); vicinal H on the same side
+      are the closer pair. The rigid constants at
       GEOMETRY_RE say the same (cyclopropanone.numbers.json, checks): the observed cis - trans
       differences in A0, B0, C0 (+78.59, -21.64, +11.97 MHz) match the rigid ones for this
       mapping (+77.96, -21.39, +11.95 MHz), and the swapped mapping reverses every sign. Against
       the authors' semi-experimental Be (xrefit "Empirical rotational Constants (Be Values)") each
-      D species is within 0.2 MHz (every component) of the rigid constants of its assigned
+      D species is within about 0.2 MHz (every component; 0.202 at most) of the rigid constants of its assigned
       placement, and every other placement is off by 78-194 MHz in A (21-48 in B, 11-23 in C).
       The builder, fed the xrefit's unrounded parameters and mass vectors, reproduces its "Values
       calculated from refined structure" for all 13 mass sets to <= 0.0026 MHz, cis and trans
@@ -217,7 +222,8 @@ CONSTANTS_KIND = "A0, B0, C0, S reduction, I^r (SI Table S2 and Table S2 cont.)"
 SIGMA_LEVEL_CONSTANTS = (
     "not stated for Table S2; the main-text Table 1 (A reduction, same fits) says 'Values in "
     "parentheses represent 2σ experimental uncertainties', but the SI's PIFORM fit outputs print "
-    "these same figures as the fits' standard errors (not doubled): unresolved, stored as printed")
+    "these same figures as the fits' standard errors (not doubled), and the re-read (T-160) "
+    "reproduced all 60 as 1-sigma standard errors: read as 1-sigma, stored as printed")
 #: label, subs {atom index: mass}, (A0, B0, C0) MHz as printed, decimals as printed, the printed
 #: parenthesised uncertainty converted to MHz (level: SIGMA_LEVEL_CONSTANTS). The parent is first;
 #: then the order of Table S2. All ten are the isotopologues of the r_e^SE structure.

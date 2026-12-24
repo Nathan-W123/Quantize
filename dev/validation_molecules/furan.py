@@ -110,7 +110,8 @@ Doubts
     * Four species ([2-13C], [2,3-2H, 4-13C], [2,4-2H], [2,4-2H, 4-13C]) had large residuals or
       axis-rotation differences with the corrections at the CCSD(T) geometry; the recommended
       fit uses all three of their constants ("No rotational constants were excluded from the
-      new structure determination"; every weight in furan_reSE_final.out is 1), so none is
+      new structure determination"; all 44 observed isotopologues have weight 1 in
+      furan_reSE_final.out, whose 10 weight-0 slots are unobserved placeholders), so none is
       left out here.
     * [18O]'s A0 is 0.705 MHz above the parent's, although O1 lies on the a axis (rigid A
       unchanged): a vibrational difference, 0.0075 % of A; the isotope-shift check passes
@@ -423,7 +424,8 @@ SPECIES = [
 ]
 #: Species kept as printed but not scored: none. The recommended structure used all three
 #: constants of all 44 species (main text: "No rotational constants were excluded from the
-#: new structure determination"; every weight in furan_reSE_final.out is 1).
+#: new structure determination"; all 44 observed isotopologues have weight 1 in
+#: furan_reSE_final.out, whose 10 weight-0 slots are unobserved placeholders).
 NOT_SCORED = ()
 
 # ── Entry, in the shape of dev/monofluoro_references.py ──────────────────────
