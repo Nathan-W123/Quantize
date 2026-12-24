@@ -2332,3 +2332,9 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
 
+### D-311 · T-162: the level-difference prototype holds its rule at B3LYP; the gain is in the rings (2026-12-24)
+- Decision: by the rule committed in 4658bb8 the prototype "holds in development at B3LYP" (R1 pooled z rms 0.63, max|z| 1.80; R2 mean bond 1.327 -> 1.061 mA (-20%), better on 10 of 15; R3 calls +1.5%). Combined with T-161: holds at B3LYP, fails at HF on ozone (|z| 3.33). Nothing ships; the engine is unchanged; the next step (out of sample, or an engine mode with its second-level cost) goes to the user.
+- Why / what it shows: median width 3.22 -> 1.96 mA (-39%) with z rms rising 0.49 -> 0.63 toward 1 (more honest, still conservative). The mean gain is in the rings with large errors (thiazole 4.13 -> 1.48, thiophene 1.97 -> 0.85, furan 1.56 -> 0.80, triazole 1.24 -> 0.77); the typical molecule is unchanged (median ratio 0.97, geometric mean 1.01): small molecules get worse (formaldehyde 0.36 -> 0.80, thioformaldehyde 0.55 -> 1.06, water 0.07 -> 0.34, formic acid 0.96 -> 1.25, ozone 0.18 -> 0.28), where the HF-B3LYP difference misses error both levels share (T-161's 3-8x misses). Patch active in every run (logs10/*.ldiff: rows raised).
+- Caveats: development evidence (the estimator was chosen on these molecules; it has no fitted factor); in production it needs the HF correction as well (about 45 more HF Hessians, +20-30% for a B3LYP run).
+- Source: rule pre-registered (auto-picked through D-310); outcome measured
+- Revisit if: out-of-sample results, or a shared-level error term.

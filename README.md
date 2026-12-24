@@ -648,7 +648,13 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > prototype at HF/6-31G on the 15 molecules with both: mean bond RMS 2.73 →
 > 1.31 mÅ (better on 11), median width 6.3 → 2.2 mÅ, pooled z rms 0.66 → 0.84,
 > but ozone at |z| 3.33 failed its pre-set bar, and the estimate needs a second
-> level's correction. Not in the engine.
+> level's correction. At B3LYP/6-31G(d) (T-162, D-311), with HF as the second
+> level, it passed the same bar: mean bond RMS 1.33 → 1.06 mÅ (better on 10 of
+> 15), median width 3.2 → 2.0 mÅ, pooled z rms 0.49 → 0.63, max |z| 1.8, calls
+> +1.5%. The gain is in the rings (thiazole 4.13 → 1.48 mÅ); five small
+> molecules got worse (formaldehyde 0.36 → 0.80), and the typical molecule is
+> unchanged (median ratio 0.97). Development evidence on the molecules that
+> chose the estimate; not in the engine.
 
 ## How data and theory share authority
 

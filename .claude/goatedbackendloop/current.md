@@ -1,6 +1,6 @@
 # Current task
 Task: T-162
-Status: building
+Status: done
 Request: (Q-253 auto-pick, D-310) measure the level-difference prototype "ldiff" at B3LYP/6-31G(d) on T-161's 15 molecules, HF corrections as the second level; rule committed first; development evidence, no default change
 
 ## Brief
@@ -11,8 +11,8 @@ Request: (Q-253 auto-pick, D-310) measure the level-difference prototype "ldiff"
 
 ## Graph
 - N1 · plan · rule and scoring script committed before any run · after: none · done
-- N2 · verify · 15 B3LYP runs · after: N1 · running
-- N3 · records, wrap-up, next question (deployment cost and new molecules are the user's call) · after: N2 · pending
+- N2 · verify · 15 B3LYP runs · after: N1 · done: R1, R2, R3 hold (D-311)
+- N3 · records, wrap-up, next question (deployment cost and new molecules are the user's call) · after: N2 · done
 
 RULE (B3LYP/6-31G(d), the 15; "ldiff" against "measurement", "spread" reported; t161/sum11.py): R1 honest: pooled z rms over all bonds in [0.6, 1.2] and no molecule with |z| > 3; R2 accuracy: mean bond RMS <= "measurement"'s and better on >= 8 of 15; R3 calls <= +10%. All hold -> "holds in development at B3LYP"; with HF's R1 failure (ozone) the combined record is "holds at B3LYP, fails on ozone at HF". Any failure is recorded as such. Nothing ships from this task; the next step (new molecules, the cost of a second-level correction) goes to the user.
 
@@ -21,10 +21,13 @@ RULE (B3LYP/6-31G(d), the 15; "ldiff" against "measurement", "spread" reported; 
 
 - 08:50 T-159's last reference run done: B3LYP pyrimidine "total" 1.266 mA (meas 1.423, spread 1.453); the three rings under "total" 1.144 mA mean (thiophene 0.782, thiazole 1.384, pyrimidine 1.266) against meas 2.506 and spread 1.874; reference only ("total" failed out of sample on small molecules, D-299).
 
+- B3LYP (t161/sum11.py): mean bond meas 1.327 / spread 1.216 / ldiff 1.061 mA; better than meas on 10/15; median width 3.22 / 2.85 / 1.96; pooled z rms 0.49 / 0.48 / 0.63; max|z| 1.37 / 1.34 / 1.80 (thioformaldehyde); calls 617 / 621 / 626; |z|<1 on 95 / 96 / 91% of 81 bonds. RULE holds. Rings gain (thiazole 4.13 -> 1.48, thiophene 1.97 -> 0.85, furan 1.56 -> 0.80, triazole 1.24 -> 0.77, pyrimidine 1.42 -> 1.29); small molecules lose (formaldehyde 0.36 -> 0.80, thioformaldehyde 0.55 -> 1.06, water 0.07 -> 0.34, formic acid 0.96 -> 1.25, ozone 0.18 -> 0.28); median ratio 0.97, geometric mean 1.01. Patch active in all 15 (logs10/*.ldiff).
+
 ## Observations
+- Quoted thiophene's baselines from memory mid-run (1.41/0.88; file 1.97/1.51); corrected after scoring (L-13).
 
 ## Pending question
-- (none; Q-253 auto-picked option 1 at 08:38, D-310)
+- Q-254 (asked ~14:3x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) out-of-sample test at B3LYP on new held-out molecules (oxazole in reserve, others from B5), HF corrections as the second level, rule committed first, harness only. 2 build it as an opt-in engine mode that computes the HF correction itself (no default change; the extra Hessians are the cost). 3 a term for the error both levels share (the five small molecules that got worse), on replays first. 4 Done for now.
 
 ## Handoff
 
