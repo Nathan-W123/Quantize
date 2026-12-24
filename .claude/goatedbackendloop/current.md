@@ -10,8 +10,8 @@ Request: (Q-258 auto-pick, D-322) combine the (1-rho) allowance and the level-di
 - Success: D-323 holds.
 
 ## Graph
-- N1 · build · QCOMB switch + scorer; water smoke test · after: none · pending
-- N2 · verify · the 19 runs, scored by t165/score_max.py · after: N1 · pending
+- N1 · build · QCOMB switch + scorer; water smoke test · after: none · done: water 0.263 (sum) -> 0.204 mA (max; rho 1 gave 0.042), 4 of 6 rows raised; first try read a wrong attribute (rc=1), fixed to correlated_weighting[0]
+- N2 · verify · the 19 runs, scored by t165/score_max.py · after: N1 · running (launched ~23:50 UTC, 4 lanes)
 - N3 · plan · records, wrap-up, next question · after: N2 · pending
 
 ## Progress
