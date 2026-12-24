@@ -2404,3 +2404,17 @@
 - Why / what it shows: better on 15/19 (all but ozone 1.037 -> 0.861 mA); worse on ozone 1.25 -> 3.25, formic acid 1.29 -> 1.57 (z rms 1.50), formaldehyde 0.45 -> 0.53, thioformaldehyde 0.52 -> 0.56. Without ozone the pooled z rms would be 0.67 (post hoc, not the verdict). Median width 2.14 -> 1.44 mA. For ozone the STO-3G estimate of the non-shared error (A 22.8 MHz) is below the (1-rho) allowance it replaced (0.1 x s_corr 327 = 32.7 MHz); STO-3G is known weak there (T-164). So the double-counted allowance was the margin for the estimate's misses: summing the two overcounts, dropping one leaves the hard case bare.
 - Source: rule pre-registered (D-320); outcome measured
 - Revisit if: the two are combined by max instead of sum (each row raised only by the estimate's excess over the allowance), or a better estimate (HF) is used with rho = 1.
+
+### D-322 · Q-258 auto-picked: combine the allowance and the estimate by max (2026-12-24)
+- Decision: T-167 tests the (1-rho) allowance and the level-difference estimate combined by max instead of sum: each corrected row's independent part is raised only by the estimate's excess over the allowance, so its non-shared variance is max(sig_meas^2 + (1-rho) s^2, estimate^2). rho stays 0.99; T-164 configuration, 19 molecules; measurement only, no engine change.
+- Why: D-321 showed the sum double counts (rho 1 helped 15 of 19) and dropping the allowance leaves ozone bare (|z| 5.4, estimate 22.8 below its 32.7 MHz allowance); max keeps whichever is larger.
+- Alternatives considered: rho 1 with the HF estimate (measurement, but HF costs 8.5-16% of a run against ~5%); build the STO-3G mode (a trade, the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-323 · T-167 rule, set before the runs (2026-12-24)
+- Decision: the max combination holds over the 19 against the sum (t164/out _sto, rho 0.99) by D-320's bars unchanged: R1 mean bond <= 1.05 x 1.049 mA and held-out ten <= 1.05 x 1.081; R2 0.6 <= pooled z rms <= 1.2 and no |z| > 3; R3 calls <= 1.10 x 875. Scored by scratchpad t165/score_max.py.
+- Why: same bars as T-166 so the two are comparable; the change was chosen from T-166's diagnosis (ozone), and ozone is in the scored set, so a pass on ozone is not independent evidence: that is said in the result.
+- Source: assumption, unconfirmed (rule set by me before the runs)
+- Revisit if: it holds: then the question is whether the level-difference mode with the max combination goes into the engine as an opt-in, a trade the user decides.
+
