@@ -861,5 +861,14 @@ def test_triazole_deuterium_on_the_carbons_follows_the_structure():
         assert np.max(np.abs(literal)) > 2.0, (label, literal)
     by_label = {s["label"]: s for s in TR.SPECIES}
     assert set(by_label["[3-2H]"]["subs"]) == {7} and set(by_label["[5-2H]"]["subs"]) == {6}
+    # Fig. 6's dependent ring values, from the thirteen independent ones.
+    x = np.asarray(mol.geometry, dtype=float)
+
+    def angle(i, j, k):
+        u, v = x[i] - x[j], x[k] - x[j]
+        return float(np.degrees(np.arccos(u @ v / np.linalg.norm(u) / np.linalg.norm(v))))
+    assert mol.internal_coordinates(x)["N4-C5"] == pytest.approx(1.3171, abs=0.00005)
+    assert angle(2, 3, 4) == pytest.approx(102.49, abs=0.005)    # C3-N4-C5
+    assert angle(0, 4, 3) == pytest.approx(110.04, abs=0.005)    # N1-C5-N4
     labels = [sp.label for sp in mol.species]
     assert len(labels) == 25 and len(TR.SPECIES) == 26 and "[1,3-2H]" not in labels

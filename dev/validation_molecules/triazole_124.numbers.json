@@ -14,7 +14,7 @@
   "constants": "not stated (parenthesised, units of the last digit; Tables 2-4 footnotes define only the square brackets, Nlines, κ and Δi)"
  },
  "checks": {
-  "geometry": "GEOMETRY_RE rebuilds all 13 printed Table 6 parameters to <= 2.2e-16 A and 2.8e-14 deg (all 13 are independent; no dependent value is printed). Derived: R(N4-C5) 1.317077 A, C3-N4-C5 102.4947, N1-C5-N4 110.0393, N4-C3-H 123.236, N1-C5-H 123.3947, C5-N1-H 129.495 deg; ring sum 540, each H-bearing atom's angles sum to 360, planar (z = 0), H exterior. Moving every input within half its last printed digit moves R(N4-C5) by at most 0.104 mA (2000 random draws). BTE column builds R(N4-C5) 1.317145.",
+  "geometry": "GEOMETRY_RE rebuilds all 13 printed Table 6 parameters to <= 2.2e-16 A and 2.8e-14 deg (all 13 are independent; Table 6 prints no dependent value, but Fig. 6, p. 8205, prints R(N4-C5) 1.3171 (4) A, C3-N4-C5 102.49 (5) and N1-C5-N4 110.04 (5) deg, 2-sigma, which the builder's values round to; found by the T-160 re-read and read off the figure). Derived: R(N4-C5) 1.317077 A, C3-N4-C5 102.4947, N1-C5-N4 110.0393, N4-C3-H 123.236, N1-C5-H 123.3947, C5-N1-H 129.495 deg; ring sum 540, each H-bearing atom's angles sum to 360, planar (z = 0), H exterior. Moving every input within half its last printed digit moves R(N4-C5) by at most 0.104 mA (2000 random draws). BTE column builds R(N4-C5) 1.317145.",
   "rigid_offsets": "(obs - rigid at GEOMETRY_RE)/rigid, the 25 scored species: A -0.886 to -0.806 %, B -0.876 to -0.767 %, C -0.910 to -0.822 %, largest |.| 0.910 % (parent -0.875, -0.864, -0.910); [1,3-2H] (not scored) -0.816, -0.814, -0.847. All < 1.5 %.",
   "inertial_defects": "Ic - Ia - Ib with I = 505379.009/B from the printed S-reduced A0, B0, C0: 0.03501-0.04154 u A^2 over the 26 (small, positive). Agrees with each table's printed S-reduction Δi to <= 0.25 of its printed uncertainty for all 26 (24 of them to <= 0.1). Table 5's Δi0 column differs by up to 1.1e-4 among the 25 ([3,5-2H, 2-15N]) and 1.9e-4 for [1,3-2H] (its source constants are not stated; presumably the A/S-averaged determinable ones); Table 5's average/std rows (0.03820/0.00265, -0.00816/0.00031, 0.00103/0.00031) are those of all 26 rows, [1,3-2H] included (the text quotes 0.00102 ± 0.00031).",
   "kappa": "κ = (2B-A-C)/(A-C) from the transcribed constants reproduces every printed κ (Tables 2-4) to its last digit except [5-2H] (0.808284 vs printed 0.808283).",
@@ -1127,5 +1127,19 @@
   "e CCSD(T)/cc-pCVTZ                CCSD(T) BTE                CCSD(T)/cc-pCV5Z               CCSD(T)/cc-pCVQZ"
  ],
  "doubt_N4_C3": "the authors' own: R(N4-C3) 1.3605(8) exceeds 2σ from the BTE 1.3616 by 0.0003 Å (text p. 8205); conclusions: 'the discrepancy in the N4−C3 distance is an indicator that the inclusion of as many as 25 isotopologues may not be sufficient to determine all 13 structural parameters to the expected accuracy and precision or that some of the constants used are not adequately determined due to the low number of observed transitions'",
- "doubt_table_3_scope": "text p. 8199 says Table 3 gives the S-reduced constants 'for all singly substituted isotopologues' and p. 8200 that 'the A- and S-reduced fits for all other isotopologues are presented in the Supporting Information'; Table 3 prints all 24 non-parent species of the structure, singly and multiply substituted"
+ "doubt_table_3_scope": "text p. 8199 says Table 3 gives the S-reduced constants 'for all singly substituted isotopologues' and p. 8200 that 'the A- and S-reduced fits for all other isotopologues are presented in the Supporting Information'; Table 3 prints all 24 non-parent species of the structure, singly and multiply substituted",
+ "fig_6_dependent": {
+  "page": 8205,
+  "source": "Figure 6 labels (image), caption: 'Semi-experimental equilibrium structure (reSE) of 1H-1,2,4-triazole with 2σ statistical uncertainties from least-squares fitting 25 isotopologue moments of inertia.'",
+  "values": {
+   "N4-C5": "1.3171 (4) Å",
+   "C3-N4-C5": "102.49 (5)°",
+   "N1-C5-N4": "110.04 (5)°"
+  },
+  "builder": {
+   "N4-C5": 1.317077,
+   "C3-N4-C5": 102.4947,
+   "N1-C5-N4": 110.0393
+  }
+ }
 }

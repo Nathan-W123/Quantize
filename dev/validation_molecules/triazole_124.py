@@ -86,7 +86,7 @@ Doubts
       >= 0.25). Of 16 readings of Table 6's three H parameters (which angle value, measured from
       which ring neighbour) times the two D mappings, the as-printed Table 6 with the swapped
       mapping fits the D species best (0.098 pp from the parent's offsets; next 0.32); every
-      literal-mapping reading (>= 5.0 pp) is worse than every swapped one (<= 2.4). So the
+      literal-mapping reading (>= 5.0 pp with [1,3-2H], >= 2.8 over the 19 scored D species) is worse than every swapped one (<= 2.4). So the
       constants printed as [3-2H] are those of D on the H bonded to C5 (the carbon bonded to N1
       and N4), and [5-2H] of D on C3's H. The subs below follow that; the labels stay as
       printed. No reading of Table 6's H labels fits the literal D labels, so the structure is
@@ -99,7 +99,9 @@ Doubts
       precision or that some of the constants used are not adequately determined due to the low
       number of observed transitions"). Kept as printed; an engine error of ~1 mA on N4-C3 may
       partly be the reference's.
-    * The dependent bond R(N4-C5) is not printed, so it has no printed uncertainty; the builder
+    * The dependent bond R(N4-C5) is not in Table 6, but Fig. 6 prints it, 1.3171(4) A, with
+      C3-N4-C5 102.49(5) and N1-C5-N4 110.04(5) deg, 2σ (TRIAZOLE_124_RE_SE_DEPENDENT; found by
+      the T-160 re-read, read off the figure); the builder
       gives 1.31708 A from the printed (rounded) parameters (the BTE parameters give 1.31715).
       Derived angles (deg): C3-N4-C5 102.495, N1-C5-N4 110.039, N4-C3-H 123.236, N1-C5-H
       123.395, C5-N1-H 129.495 (the last three are 360 minus the two printed angles at that
@@ -153,6 +155,12 @@ TRIAZOLE_124_RE_SE = {
     "N1-N2-C3": (101.727, 0.050),     # θN1−N2−C3 (deg)  101.727 (50)
     "N2-N1-C5": (110.406, 0.059),     # θN2−N1−C5 (deg)  110.406 (59)
     "N2-C3-N4": (115.333, 0.052),     # θN2−C3−N4 (deg)  115.333 (52)
+}
+#: Dependent, not in Table 6: printed on Fig. 6 (p. 8205), 2σ as its caption states.
+TRIAZOLE_124_RE_SE_DEPENDENT = {
+    "N4-C5": (1.3171, 0.0004),        # Fig. 6: 1.3171 (4) Å
+    "C3-N4-C5": (102.49, 0.05),       # Fig. 6: 102.49 (5)°
+    "N1-C5-N4": (110.04, 0.05),       # Fig. 6: 110.04 (5)°
 }
 TRIAZOLE_124_RE_SE_SIGMA_LEVEL = "2sigma"   # Fig. 6 caption, text and abstract, as the source states
 #: The same, halved to 1σ (arithmetic on the printed 2σ, nothing else).
@@ -358,7 +366,7 @@ ENTRY = {
     "geometry_re_source": TRIAZOLE_124_RE_SE_SOURCE,
     # Largest bond uncertainty as the source prints it (2σ): 0.9 mA on R(C3-N2) (an independent
     # parameter; the text: "≤0.0009 Å"). Halved to 1σ: 0.45 mA, inside
-    # RE_REFERENCE_MAX_UNCERTAINTY_MA = 0.5. The dependent R(N4-C5) has no printed uncertainty.
+    # RE_REFERENCE_MAX_UNCERTAINTY_MA = 0.5. The dependent R(N4-C5) is (4) on Fig. 6.
     "geometry_re_uncertainty_ma": 0.9,
     "constants_source": ("Bunn et al., J. Phys. Chem. A 126, 8196 (2022), Table 2 (S reduction), "
                          "Table 3 and Table 4 (S reduction): A0, B0, C0, S reduction, III^r, 26 "
@@ -368,7 +376,7 @@ ENTRY = {
         "N1-N2": [(0, 1)],
         "C3-N2": [(1, 2)],
         "N4-C3": [(2, 3)],
-        "N4-C5": [(3, 4)],      # dependent, not printed in Table 6 (closes the ring)
+        "N4-C5": [(3, 4)],      # dependent (closes the ring); not in Table 6, Fig. 6 1.3171(4)
         "N1-C5": [(0, 4)],
         "N1-H": [(0, 5)],
         "C3-H": [(2, 6)],
