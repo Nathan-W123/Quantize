@@ -27,7 +27,7 @@ RULE (B3LYP/6-31G(d), the 15; "ldiff" against "measurement", "spread" reported; 
 - Quoted thiophene's baselines from memory mid-run (1.41/0.88; file 1.97/1.51); corrected after scoring (L-13).
 
 ## Pending question
-- Q-254 (asked ~14:3x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) out-of-sample test at B3LYP on new held-out molecules (oxazole in reserve, others from B5), HF corrections as the second level, rule committed first, harness only. 2 build it as an opt-in engine mode that computes the HF correction itself (no default change; the extra Hessians are the cost). 3 a term for the error both levels share (the five small molecules that got worse), on replays first. 4 Done for now.
+- Q-254 (asked 13:26 UTC, deadline 13:42, wake-up trig_01611AiMygQ8emC8aYggnR8n; oxazole data not yet in the repo): what next? 1 (Recommended) out-of-sample test at B3LYP on new held-out molecules (oxazole in reserve, others from B5), HF corrections as the second level, rule committed first, harness only. 2 build it as an opt-in engine mode that computes the HF correction itself (no default change; the extra Hessians are the cost). 3 a term for the error both levels share (the five small molecules that got worse), on replays first. 4 Done for now.
 
 ## Handoff
 
