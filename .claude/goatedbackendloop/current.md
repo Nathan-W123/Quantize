@@ -19,6 +19,8 @@ RULE (B3LYP/6-31G(d), the 15; "ldiff" against "measurement", "spread" reported; 
 ## Progress
 - 08:38 Q-253 auto-picked option 1 (D-310).
 
+- 08:50 T-159's last reference run done: B3LYP pyrimidine "total" 1.266 mA (meas 1.423, spread 1.453); the three rings under "total" 1.144 mA mean (thiophene 0.782, thiazole 1.384, pyrimidine 1.266) against meas 2.506 and spread 1.874; reference only ("total" failed out of sample on small molecules, D-299).
+
 ## Observations
 
 ## Pending question
