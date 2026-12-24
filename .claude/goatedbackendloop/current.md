@@ -26,6 +26,7 @@ Request: (Q-249 auto-pick, D-303) does the HF ring gain of "spread" carry to B3L
 - Sizing: thiazole B3LYP/6-31G(d) at the start geometry, one core with 3 others busy: gradient 15 s, Hessian 164 s. With HF thiazole's 43 Hessians, ~2 h a run; pyrimidine ~4 h. Nine runs on 4 lanes: ~8-10 h.
 - Rule commit: 05cfd18, 20:24:53 UTC (before any ring run).
 - 23:13 (12-23): thiophene done (seconds are post-resume only): meas 1.966 mA (max|z| 0.96, width 3.91, angle 0.084), spread 1.506 mA (max|z| 0.89, width 2.91, angle 0.057); calls 62 each. Thiazole meas/spread started; pyrimidine ~39 Hessians.
+- 00:3x (12-24): pyrimidine done: meas 1.423 mA (max|z| 0.86, width 3.54, angle 0.106), spread 1.453 mA (max|z| 0.82, width 3.26, angle 0.100); calls 62 / 63. "total" runs for pyrimidine and thiophene start in the freed lanes.
 - 2026-12-19 ~01:01: the container was reclaimed after the pause; runs died with pyrimidine meas/spread at 26 Hessians banked, thiophene 35. 2026-12-23 22:07: resumed with t159/resume.sh (replays the banked calls).
 
 ## Observations
