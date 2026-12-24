@@ -11,9 +11,9 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 
 ## Graph
 - N1 · build · width-budget harness (t161/qeng8.py, run8.sh, agg.py) · after: none · done
-- N2 · verify · replay 23 cached runs (HF and B3LYP, meas/spread/total) and pool them · after: N1 · done for HF (t161/out8, out9, agg9.py); B3LYP pass 2 finishing
+- N2 · verify · replay 23 cached runs (HF and B3LYP, meas/spread/total) and pool them · after: N1 · done (t161/out8, out9, agg9.py; 23 runs exact from the cache)
 - N3 · plan · name the inflating terms, stated vs realised; candidate principled fixes · after: N2 · done: the independent term and, through underweighted data, the prior; candidate: level-difference non-shared term (t161/levels.py)
-- N4 · gate · fix and test rule to the user (anything that moves answers or widths by default) · after: N3 · pending
+- N4 · gate · next step to the user (Q-252) · after: N3 · asked
 
 ## Progress
 - 06:48 Q-251 auto-picked option 1 (D-307).
@@ -23,14 +23,17 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 - The molecule's own residuals are 50-600x smaller than the error model predicts (rr/expected 0.002-0.034), but they cannot size the correction's error: an error that varies smoothly with mass is absorbed by the geometry (the r_0/r_e effect), so a residual-based scale is not used.
 - Widths-only alternatives (weights and answers unchanged), even an oracle independent part, move z rms only 0.12-0.44 -> 0.18-0.60: the prior then holds the width, because the weights underweight the data. The fix has to change the weights, so answers move.
 - Realised non-shared correction error / spread: median 0.21 here (T-157's 78 groups: 0.19, max 3.85 ozone). One factor cannot be honest for rings and safe for ozone, SO2 and two-isotopologue molecules.
-- The HF minus B3LYP correction, isotopologue by isotopologue (t161/levels.py, 15 molecules at both levels, 45 groups, no new quantum jobs): realised non-shared / level-difference non-shared, median 1.06 (HF corrections) and 1.31 (B3LYP), 5-95% 0.25-3.9, log-log corr 0.94; the spread gives median 0.19-0.23, corr 0.88-0.91. Ozone 1.03 and SO2 1.05 where the spread gave 3.9 and 3.7. Parameter-free: a candidate principled non-shared term. For the shared part the stated s stays (realised/s median 0.31-0.33, 95% 0.7-1.75); the level difference of the mean misses where both levels share an error.
+- The HF minus B3LYP correction, isotopologue by isotopologue (t161/levels.py, 15 molecules at both levels, 45 groups, no new quantum jobs): realised non-shared / level-difference non-shared, median 1.06 (HF corrections) and 1.31 (B3LYP), 5-95% 0.25-3.9, log-log corr 0.94; the spread gives median 0.19-0.23, corr 0.88-0.91. With HF corrections ozone A 1.03 and SO2 A 1.05 where the spread gives 4.3 and 4.6 (with B3LYP corrections ozone A 1.76 against 2.43, SO2 A 0.05 against 0.05). Independent re-check (t161/verify/, own parser): numbers reproduced exactly; the level difference misses error both levels share (3-8x under on thioformaldehyde A, furan C, formic acid C, thiazole A; within-group corr(e_HF, e_B3) median 0.87), only 56-60% of groups within x2; much of the log-log r is scale (r 0.84 against median |delta| alone), partial r 0.80 against 0.55/0.66 for the spread; 90% bootstrap of the medians 0.96-1.50 (HF) and 0.98-1.62 (B3LYP). Taking the last correction table in a log matters (HF furan, pyrimidine, triazole print a first table with A/B swapped by the axis order). Parameter-free: a candidate principled non-shared term. For the shared part the stated s stays (realised/s median 0.31-0.33, 95% 0.7-1.75); the level difference of the mean misses where both levels share an error.
+
+- B3LYP (14 runs): widths 2.1-5.6 mA rms against errors 0.8-4.1, z rms 0.23-0.75; the prior holds 35-86% of the width variance, the independent part 0.5-35%; without the prior's part z rms reaches 0.5-2.9, so at B3LYP the prior's part is needed and the inflation is the underweighted data. All 23 replays reproduce their answers exactly with every quantum call from the cache.
 
 ## Observations
 - A widths-only check before any reweighting showed early that the fix must move answers (saved designing a widths-only fix).
+- The independent re-check reproduced the level-difference numbers and corrected one overstated sentence (the ozone/SO2 spread ratios came from T-157's sample sd and held only for HF corrections) (L-21).
 - Replaying from the per-run cache makes a diagnosis of a 2 h B3LYP run cost seconds (L-P03).
 
 ## Pending question
-- (none; Q-251 auto-picked option 1 at 06:48, D-307)
+- Q-252 (asked 07:12 UTC, deadline 07:27, wake-up trig_016YeTVJa4c99AM7e6URaJrA): next step after the diagnosis? 1 (Recommended) prototype at HF, harness only: corrected rows' independent error = the HF-minus-B3LYP correction difference (sd over isotopologues per constant type, never below the stated measurement), shared part unchanged; 15 molecules with corrections at both levels; rule committed first; bond RMS and z against "measurement" and "spread"; ~1 h on 4 CPUs; no default change. 2 keep the widths as they are (honest, loose), record the diagnosis, move to fewer Hessians per run. 3 Done for now.
 
 ## Handoff
 
