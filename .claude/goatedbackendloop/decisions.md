@@ -2346,3 +2346,8 @@
 - Source: auto-picked, no answer in 15 min (the molecule list is my reading of option 1)
 - Revisit if: the user names other molecules.
 
+### D-313 · T-163: out of sample the level-difference prototype gains 39% on all four, but its widths stay loose; rule not met (2026-12-24)
+- Decision: by the rule committed in 45f4346 the prototype does not hold out of sample (R1: pooled z rms 0.40 < 0.6); R2 (mean bond 1.645 -> 0.996 mA, -39%, better on 4 of 4) and R3 (calls 238 -> 249, +4.6%) hold. Nothing ships; the engine is unchanged.
+- Why / what it shows: B3LYP/6-31G(d), HF corrections as the second level, on aziridine 1.282 -> 0.789, acrolein 1.913 -> 1.134, pyridine 1.380 -> 1.182, oxazole 2.007 -> 0.880 mA (oxazole new to the repo, re-read 0 wrong; the other three validation entries never used by T-161/T-162). Median width 4.53 -> 3.11 mA, max|z| 0.72 -> 0.85, z rms 0.39 -> 0.40: errors and widths shrink together, so the widths stay ~2.5x the errors (the safe side; the prior still holds them, T-161). The out-of-sample gain is larger than in development (-20%) and includes the two small molecules. HF, report-only: 1.792 -> 1.021 mA mean (aziridine worse, 0.736 -> 0.965). Cost in production: the HF correction, ~45 HF Hessians, +20-30% on a B3LYP run (a trade of efficiency for accuracy: the user's call).
+- Source: rule pre-registered (auto-picked through D-312); outcome measured
+- Revisit if: a cheaper second level, or a principled width fix, is tested.

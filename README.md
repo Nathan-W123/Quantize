@@ -324,6 +324,14 @@ numbers. Through `quantize run` (correlated weighting, the default floor) their
 bond RMS against r_e^SE is 0.72, 1.71 and 5.00 mÅ at HF/6-31G and 1.56, 1.76
 and 1.24 at B3LYP/6-31G(d).
 
+**1,3-Oxazole (2026-12-24, decision D-312).** Esselman et al. 2026's
+recommended r_e^SE (30 isotopologues, CCSD(T)/cc-pCVTZ corrections, 2σ, 0.1 mÅ
+at 1σ) joins the held-out set with 27 scored isotopologues (the authors fitted
+only C0 of three); transcribed and independently re-read before any run (0
+wrong in 90 constants, 30 sites and 16 structure values). Its bond RMS against
+r_e^SE is 2.83 mÅ at HF/6-31G and 2.01 at B3LYP/6-31G(d) (harness runs,
+correlated weighting, the default floor).
+
 **Base benchmark rows for the newest three (2026-12-04, decision D-254).**
 `scripts/accuracy_upgrades_benchmark.py configs=base scored=validation`, run in
 a scratch root so the committed tables are unchanged, gives a hybrid bond RMS
@@ -654,7 +662,12 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > +1.5%. The gain is in the rings (thiazole 4.13 → 1.48 mÅ); five small
 > molecules got worse (formaldehyde 0.36 → 0.80), and the typical molecule is
 > unchanged (median ratio 0.97). Development evidence on the molecules that
-> chose the estimate; not in the engine.
+> chose the estimate; not in the engine. Out of sample (T-163, D-313), on four
+> molecules it never saw (aziridine, acrolein, pyridine, oxazole) at B3LYP: mean
+> bond RMS 1.65 → 1.00 mÅ, better on all four (oxazole 2.01 → 0.88), median
+> width 4.5 → 3.1 mÅ, no |z| above 0.85, calls +5%; but the pooled z rms stayed
+> 0.40 (0.39 before), under the 0.6 its pre-set rule asked, so the widths are
+> still about 2.5× the errors and the rule was not met.
 
 ## How data and theory share authority
 

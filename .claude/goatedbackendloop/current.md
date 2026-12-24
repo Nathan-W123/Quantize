@@ -1,6 +1,6 @@
 # Current task
 Task: T-163
-Status: building
+Status: done
 Request: (Q-254 auto-pick, D-312) out-of-sample test of the level-difference prototype "ldiff" at B3LYP/6-31G(d), HF corrections as the second level, on molecules that did not choose it; harness only; rule first; no default change
 
 ## Brief
@@ -11,12 +11,12 @@ Request: (Q-254 auto-pick, D-312) out-of-sample test of the level-difference pro
 
 ## Graph
 - N1 · plan · rule and scoring committed before any run · after: none · done
-- N2 · verify · B3LYP "measurement" runs: aziridine, acrolein, pyridine · after: N1 · running
+- N2 · verify · B3LYP "measurement" runs: aziridine, acrolein, pyridine · after: N1 · done
 - N3 · build · transcribe oxazole (subagent, new files only) · after: N1 · done: Esselman et al. 2026 JPCA 130, 3623, PMC13158917; Table 5 reSE(final) recommended, 13 independent + 3 dependent, 2-sigma (Fig. 9/10 captions, text); 30 species, 27 scored (3 had only C0'' in the authors' fit); its checks: builder reproduces all 16 to print, rigid offsets -0.71..-0.86% smooth, shift test passes, 90/90 values re-read on renders; initial->final moves C2-N +0.6 mA
 - N4 · verify · independent re-read of oxazole (subagent) · after: N3 · done: 0 wrong (90/90 constants on its own extraction, renders and the authors' SPFIT outputs; 30/30 sites against the fit's mass lines and by shift tests; all 16 structure values and the builder; the 3 unscored species supported by text, Table 3 note d and zero weights). Cosmetic only: parent label style, the constants' level could note they are SPFIT 1-sigma standard errors, the dependent-angle test sits 0.000457 deg inside its 0.0005 rounding bound
 - N5 · build · register oxazole + tests; worktree wt163; its HF and B3LYP "measurement" runs · after: N4 · registration and test written (118 passed, 1 skipped; mutants: two structure values, NOT_SCORED, a wrong 13C site each fail it; a no-op control passes), committed pending the re-read; the re-read passed: oxazole joins O; worktree wt163 at 3ddb351 (engine identical to wt160: no diff under .github/, dev/pyscf_backend.py, scripts/); B3LYP "measurement" for oxazole launched ~14:25 on the fourth CPU; its HF run follows when a CPU frees
-- N6 · verify · level differences, then B3LYP "ldiff" runs · after: N2 (N5 for oxazole) · pending
-- N7 · score, records, wrap-up, next question · after: N6 · pending
+- N6 · verify · level differences, then B3LYP "ldiff" runs · after: N2 (N5 for oxazole) · done: R2, R3 hold; R1 fails low (z rms 0.40): not met (D-313)
+- N7 · score, records, wrap-up, next question · after: N6 · done
 
 RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both from this task's runs; t163/score.py): R1 honest: pooled z rms over all bonds of O in [0.6, 1.2] and no molecule with |z| > 3; R2 accuracy: mean bond RMS <= "measurement"'s and better on at least half of O; R3 calls <= +10%. All hold -> "holds out of sample on these n" (an engine mode and its second-level cost stay the user's call); any failure is recorded as it stands; nothing ships from this task.
 
@@ -34,11 +34,13 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 
 - HF report-only (vs HF baselines): aziridine 0.736 -> 0.965 mA (worse), acrolein 1.809 -> 0.542, oxazole 2.832 -> 1.558; max|z| 0.53 / 0.30 / 0.78.
 
+- FINAL (t163/score.py, n=4): meas mean bond 1.645 / ldiff 0.996 mA; better on 4/4 (pyridine 1.380 -> 1.182, 81 of 81 rows raised); median width 4.53 / 3.11; pooled z rms 0.39 / 0.40; max|z| 0.72 / 0.85; calls 238 / 249. RULE: R1 False (0.40 < 0.6), R2 True, R3 True -> does not hold.
+
 ## Observations
 - Skipped T-161's smoke test (a fast molecule first) when copying the harness to t163; a hard-coded path crashed the first ldiff run 4 min in. Cost: minutes, not hours, because the cache kept its calls (L-P04 applies to copies too).
 
 ## Pending question
-- (none; Q-254 auto-picked option 1 at 13:42, D-312)
+- Q-255 (asked ~19:5x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) test a cheap second level for the level difference (e.g. HF/STO-3G or semi-empirical corrections against the HF-B3LYP estimate on the 19 molecules, corrections only, no fits), measurement only, to see whether the accuracy gain can come without the +20-30% cost. 2 build the HF-second-level mode into the engine as an opt-in setting (+20-30% time when on; no default change). 3 work on why the widths stay ~2.5x the errors (the prior's share). 4 Done for now.
 
 ## Handoff
 

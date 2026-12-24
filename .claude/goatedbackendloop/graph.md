@@ -11,7 +11,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114
-- C:validation · held-out validation set (r_e^SE, never pooled): sixteen molecules; validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160
+- C:validation · held-out validation set (r_e^SE, never pooled): seventeen molecules (oxazole, T-163); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
@@ -37,6 +37,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-160 · three new held-out molecules (furan, cyclopropanone, 1H-1,2,4-triazole); "spread" out of sample HF -24%, B3LYP -8%: not confirmed, stays opt-in · 2026-12-24 · done
 - T-161 · why widths are 2-4x the errors: data underweighted, prior holds the width; level-difference prototype HF -52%, ozone |z| 3.33, not shipped · 2026-12-24 · done
 - T-162 · level-difference prototype at B3LYP: holds its rule (-20% mean, rings; width -39%, z rms 0.63); not shipped · 2026-12-24 · done
+- T-163 · out of sample (aziridine, acrolein, pyridine, new oxazole): -39% on 4/4, widths still loose (z rms 0.40), rule not met; oxazole added to the held-out set · 2026-12-24 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -137,3 +138,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-162 --touched--> C:uncertainty, C:joint-optimizer, C:readme · 2026-12-24 (harness measurement; engine unchanged)
 - T-162 --taught--> L-13, L-24, L-P57 · 2026-12-24
 - D-311 --governs--> C:uncertainty · 2026-12-24
+- T-163 --decided--> D-312, D-313 · 2026-12-24
+- T-163 --touched--> C:validation, C:uncertainty, C:readme · 2026-12-24 (oxazole entry + test; harness measurement; engine unchanged)
+- T-163 --taught--> L-P03, L-P04, L-24, L-21 · 2026-12-24
+- D-313 --governs--> C:uncertainty · 2026-12-24
