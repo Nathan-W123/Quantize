@@ -39,7 +39,7 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 - Replaying from the per-run cache makes a diagnosis of a 2 h B3LYP run cost seconds (L-P03).
 
 ## Pending question
-- Q-253 (asked after 08:45 UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) measure "ldiff" at B3LYP/6-31G(d) on the same 15 with the HF corrections as the second level (the cheap production direction), rule committed first, ~4 h on 4 CPUs, development evidence, no default change. 2 find a principled term for the error both levels share (furan C, water) on replays first, then rerun HF. 3 record "ldiff" as a lead and move to fewer Hessians per run. 4 Done for now.
+- Q-253 (asked 08:22 UTC, deadline 08:38, wake-up trig_01GuafiopvhooJvFVsye4qHo): what next? 1 (Recommended) measure "ldiff" at B3LYP/6-31G(d) on the same 15 with the HF corrections as the second level (the cheap production direction), rule committed first, ~4 h on 4 CPUs, development evidence, no default change. 2 find a principled term for the error both levels share (furan C, water) on replays first, then rerun HF. 3 record "ldiff" as a lead and move to fewer Hessians per run. 4 Done for now.
 
 ## Handoff
 
