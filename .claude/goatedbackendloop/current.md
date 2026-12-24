@@ -11,8 +11,8 @@ Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-o
 - Rule: written and committed after the molecules are fixed and before any run.
 
 ## Graph
-- N1 · explore · literature search for candidates passing the bar (subagent) · after: none · running
-- N2 · build · transcribe the chosen molecules; tests as for earlier additions · after: N1 · pending
+- N1 · explore · literature search for candidates passing the bar (subagent) · after: none · done: four pass (furan 2026 JPCA, 44 iso, <= 0.15 mA 1s; cyclopropanone 2026 JACS, 10 iso, <= 0.18; 1H-1,2,4-triazole 2022 JPCA, 26 iso, <= 0.45; oxazole 2026 JPCA, 30 iso, initial/final differ 0.6 mA, kept in reserve), all CCSD(T)/cc-pCVTZ-corrected; downloads in scratchpad dl/ (PMC S3 open-data bucket, Europe PMC XML, NSF PAR); ruled out 2H-1,2,3-triazole (1 mA), cyclopropenone (1 mA), cyclobutenone, propynal, HN3 (constants in an AIP SI)
+- N2 · build · transcribe furan, cyclopropanone, triazole_124 (one subagent each, own new files only; registration, tests and README by me after) · after: N1 · running since ~02:20
 - N3 · verify · independent re-read of every number (subagent) · after: N2 · pending
 - N4 · build · commit the rule · after: N3 · pending
 - N5 · measure · minima, then meas/spread at HF and B3LYP (qeng7.py, 4 lanes) · after: N4 · pending
