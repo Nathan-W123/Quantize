@@ -2379,3 +2379,8 @@
 - Source: recommended (auto-picked direction D-316); rule pre-registered
 - Revisit if: the rule fails, or the fix is taken to the engine (then also the default "measurement" configuration and HF).
 
+### D-318 · T-165: the per-molecule prior width brings the widths toward the errors but costs accuracy; rule not met (2026-12-24)
+- Decision: by the rule committed in 4c082e2 the per-molecule prior width does not hold: R2 fails (mean bond 1.049 -> 1.150 mA, +10% > 5%); R1 holds (pooled z rms 0.54 -> 0.66, max|z| 2.07 ozone); R3 holds (calls 875 = 875). Nothing ships; the engine is unchanged.
+- Why / what it shows: worse on all ten held-out molecules (1.081 -> 1.285 mA; thiazole 1.60 -> 2.17, oxazole 0.85 -> 1.16, thiophene 0.81 -> 1.08) and on the four in the offsets' pool (1.294 -> 1.340); better on four of the five others (formaldehyde 0.45 -> 0.40, formic acid 1.29 -> 1.22, thioformaldehyde 0.52 -> 0.40, sulfur dioxide 0.65 -> 0.44 with its prior widened to 13.9 mA; ketene worse 1.04 -> 1.17). Median width 2.14 -> 1.80. So a prior about twice as wide as its centre's error, by the per-bond measure, still gives better answers than one sized to it: the prior's errors are not the independent per-bond errors its width describes (class offsets are shared within a molecule), so pulling harder toward the centre moves the answer toward a shared bias the data had corrected. The width of the prior is not a free calibration knob for the error bars: it sets the answer too.
+- Source: rule pre-registered (D-317); outcome measured
+- Revisit if: a widths-only change is considered (the reported covariance with the prior's width matched to its centre, the fit unchanged), or the prior is given a shared (class-correlated) error.

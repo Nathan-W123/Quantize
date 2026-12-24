@@ -673,7 +673,14 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > (1.39 without the estimate; better on 14 of 19), pooled z rms 0.54 against
 > 0.57, the same calls, and a whole STO-3G run costs a median 4.6% of the B3LYP
 > run (5% in total), about a third of HF's. Ozone is the exception (0.28 mÅ
-> with the HF estimate, 1.25 with STO-3G's). Still not in the engine.
+> with the HF estimate, 1.25 with STO-3G's). Still not in the engine. What
+> keeps the widths loose is now mostly the quantum prior (T-165, D-318): it
+> holds half the width, and its 7 mÅ is the raw level's error although its
+> centre, after the bond-class offsets, is off by only 3.2 mÅ. Narrowing it to
+> the offset table's own residual (5 mÅ; 13.9 where a class has no offset)
+> brings the widths closer to the errors (z rms 0.54 → 0.66) but makes the
+> bonds worse on all ten held-out molecules (1.08 → 1.29 mÅ), so it was not
+> adopted: the prior's width sets the answer as well as its error bar.
 
 ## How data and theory share authority
 

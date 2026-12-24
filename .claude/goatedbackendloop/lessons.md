@@ -70,11 +70,19 @@ Format: adjustment, then one line of evidence · status · outcomes.
 
 ## Running the quantum jobs
 ### L-P03 · Bank the expensive part to disk; make queues restartable from their outputs
-- Cache Hessians and minima durably; write each job's result only when it finishes and skip jobs whose file exists; check the log after any long gap. Before launching runs over ~1 h, check the harness banks each quantum call (t155/qeng7.py: per-run cache keyed by exact coordinates, plus the chained SCF density; verify a killed-and-resumed run against a finished output). Ev: 2026-11-10 MP2 benchmark died 4 times; T-148 two restarts cost only jobs in flight. (Merged L-52.) -2026-12-18 T-159: not applied at launch; a restart killed four B3LYP ring runs 2 h 45 min in with nothing banked. +12-24 T-160: the cache let three half-done reference runs pause for the decision runs and resume with nothing lost; T-161: 23 runs replayed exactly in seconds each to read their width budgets; T-163: seeding a variant's cache from its baseline's (same start, same coordinates) made 43-61 of each run's calls hits, 4-27 min instead of 40 min-5.5 h; T-164: the same for 19 variant runs. · validated
+- Cache Hessians and minima durably; write each job's result only when it finishes and skip jobs whose file exists; check the log after any long gap. Before launching runs over ~1 h, check the harness banks each quantum call (t155/qeng7.py: per-run cache keyed by exact coordinates, plus the chained SCF density; verify a killed-and-resumed run against a finished output). Ev: 2026-11-10 MP2 benchmark died 4 times; T-148 two restarts cost only jobs in flight. (Merged L-52.) -2026-12-18 T-159: not applied at launch; a restart killed four B3LYP ring runs 2 h 45 min in with nothing banked. +12-24 T-160: the cache let three half-done reference runs pause for the decision runs and resume with nothing lost; T-161: 23 runs replayed exactly in seconds each to read their width budgets; T-163: seeding a variant's cache from its baseline's (same start, same coordinates) made 43-61 of each run's calls hits, 4-27 min instead of 40 min-5.5 h; T-164, T-165: the same for 19 variant runs each. · validated
 ### L-P50 · Run at most nproc quantum runs at once; never read cost from contended runs
 - Queue to <= nproc (fewer for B3LYP); compare cost by gradient/Hessian counts or paired runs. Ev: 2026-12-17 T-144/T-145 (734 vs 1110 s for the same work). · validated · +T-147, +T-148. Launch one-job lanes from a dispatcher that keeps <= nproc running: lanes holding partial job lists end early and leave CPUs idle (T-160, ~20 min). Run lane scripts with bash (lane7.sh is not executable).
 ### L-P51 · Copy a measurement worktree's caches back before removing it
 - Symlink its output/ to main's when creating it, or merge caches back before `git worktree remove`. Ev: 2026-12-17 T-145 lost validation minima. · validated · +T-146, +T-147, +T-148
+
+### L-P58 · The quantum prior's width is not an error-bar knob
+- Observation: the prior holds half the reported width and claims about twice its centre's measured error, yet narrowing it to that error made the bonds worse on all ten held-out molecules.
+- Evidence: 2026-12-24 · T-165, D-318: sigma_x 7 -> 5 mA, z rms 0.54 -> 0.66, mean bond 1.049 -> 1.150 mA, held out 1.08 -> 1.29.
+- Adjustment: test any change to the prior's width as an accuracy change first, with an accuracy bar in its rule; to fix the error bars alone, look at widths-only changes or the data side, not the prior's strength.
+- Scope: project
+- Status: provisional
+- Outcomes:
 
 ## Retired
 - 2026-12-18 (second pass): L-P35 merged into L-P43; L-P06 (library module with only a script consumer) retired, one 2026-11-10 instance and no later use.

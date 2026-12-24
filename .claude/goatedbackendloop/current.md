@@ -1,6 +1,6 @@
 # Current task
 Task: T-165
-Status: building
+Status: done
 Request: (Q-256 auto-pick, D-316) why the widths stay ~2x the errors: replay the 19 to split each width, then test one principled fix, rule first; measurement only
 
 ## Brief
@@ -10,10 +10,10 @@ Request: (Q-256 auto-pick, D-316) why the widths stay ~2x the errors: replay the
 ## Graph
 - N1 · verify · replay the 19 with the width budget · after: none · done: prior 51% of pooled width variance, c_within 26%, raise 17%, stated 0.4%, other 0; z rms without the prior 0.84 (t165/agg.py)
 - N2 · plan · read the budget; pick one principled fix (or report none) and commit its rule · after: N1 · done: per-molecule prior width (D-317)
-- N3 · verify · 19 B3LYP "ldiff" (STO-3G estimate) runs with the per-molecule prior width (QPRIOR=1, QTAG _prior, caches seeded from _sto), scored by t165/score.py · after: N2 · pending
+- N3 · verify · 19 B3LYP "ldiff" (STO-3G estimate) runs with the per-molecule prior width (QPRIOR=1, QTAG _prior, caches seeded from _sto), scored by t165/score.py · after: N2 · done: R1 holds (z rms 0.66), R2 fails (1.049 -> 1.150 mA), R3 holds -> not met (D-318)
 
 RULE (t165/score.py; per-molecule width against the flat 7 mA, T-164's runs): R1 0.6 <= pooled z rms <= 1.2 and no molecule |z| > 3; R2 mean bond RMS <= 1.05 x the flat width's (1.049 mA); R3 calls <= 1.10 x. All hold -> "the per-molecule prior width holds" (taking it to the engine is a default change: the user's call). Any failure recorded as it stands.
-- N4 · records, wrap-up, next question · after: N3 · pending
+- N4 · records, wrap-up, next question · after: N3 · done
 
 ## Progress
 - 21:29 Q-256 auto-picked option 1 (D-316).
@@ -21,11 +21,14 @@ RULE (t165/score.py; per-molecule width against the flat 7 mA, T-164's runs): R1
 - Budget (19 replays, all calls hits, answers identical): pooled 115 bonds, err rms 1.15, sd rms 2.62, z rms 0.54; shares prior 50.8%, c_within 26.0%, raise 17.3%, c_shared 5.5%, stated 0.4%. Widths-only alternatives with the weights kept (oracle non-shared, spread, lambda) all stay 0.38-0.59: the data part is no longer what holds the widths.
 - Prior centre (t165/prior.py, engine bond classes): raw theory 9.71 mA rms, offset centre 5.40; classes with an offset 112 bonds 3.21, without 3 bonds 27.0.
 
+- FINAL (t165/score.py, 19/19): flat 7 mA 1.049 mA / per-molecule 1.150; z rms 0.54 / 0.66; max|z| 1.89 / 2.07 (ozone); median width 2.14 / 1.80; better on 4/19; calls 875 / 875. Held out (10) 1.081 -> 1.285, 0/10 better; offset pool (4) 1.294 -> 1.340, 0/4; others (5) 0.788 -> 0.727, 4/5.
+
 ## Observations
+- The diagnosis pointed at the right term (the prior), but the fix it suggested traded accuracy for calibration; the pre-set accuracy bar caught it. The user also asked mid-task for a token audit (answered from the transcripts and the app's cost tracker; scripts in scratchpad/tokens).
 - I told the user "98 bonds with an offset, 3.0 mA; 17 without, 13 mA" from a class-naming shortcut (bond names); with the engine's bond_classes_of it is 112 / 3.21 and 3 / 27.0. And "8 of the 19 in the offsets' pool": it is 4. Corrected in the next message.
 
 ## Pending question
-- (none; Q-256 auto-picked option 1 at 21:29, D-316)
+- Q-257 (asked ~22:4x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) the within-isotopologue (1-rho) part of the correction model, 26% of the width and a double count where the level difference already sizes the non-shared error: cap the non-shared total at the level-difference estimate, on the T-164 configuration, rule first with an accuracy bar; measurement only. 2 build the STO-3G level-difference mode into the engine as opt-in (~5% more time when on, ~25% lower bond error in tests) - a trade, the user's call, never auto-picked. 3 a widths-only prior fix (report the covariance with the prior sized to its centre's error, the fit unchanged) - the reported width would no longer come from the model that made the answer, so the user's call. 4 Done for now.
 
 ## Handoff
 
