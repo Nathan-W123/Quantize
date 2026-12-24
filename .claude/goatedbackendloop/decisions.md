@@ -2338,3 +2338,11 @@
 - Caveats: development evidence (the estimator was chosen on these molecules; it has no fitted factor); in production it needs the HF correction as well (about 45 more HF Hessians, +20-30% for a B3LYP run).
 - Source: rule pre-registered (auto-picked through D-310); outcome measured
 - Revisit if: out-of-sample results, or a shared-level error term.
+
+### D-312 · Q-254: test the level-difference prototype out of sample at B3LYP (2026-12-24)
+- Decision: T-163 tests mode "ldiff" at B3LYP/6-31G(d) (HF corrections as the second level) on molecules that played no part in choosing it: aziridine, acrolein and pyridine (validation entries with HF corrections from T-155 but no B3LYP run, so outside T-161's 15), and oxazole (Q-254's named candidate; transcribed and re-read first, added only if the re-read finds nothing wrong). Benzene and maleic anhydride are left out for cost (B3LYP benzene took 10 h in T-144). Per molecule: a B3LYP "measurement" run (the baseline and the B3LYP corrections), the level difference from it and the HF table, then the "ldiff" run. Harness only; rule committed first; no default change.
+- Why: the auto-picked option names new held-out molecules; three untouched ones were already in the set and cover the small molecules where T-162 lost, which a ring-only test (oxazole) would not.
+- Alternatives considered: oxazole alone (one molecule, a ring, where the prototype is expected to gain).
+- Source: auto-picked, no answer in 15 min (the molecule list is my reading of option 1)
+- Revisit if: the user names other molecules.
+
