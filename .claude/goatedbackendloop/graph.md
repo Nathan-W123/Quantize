@@ -33,6 +33,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-156 · out-of-sample check of the floor on the total: failed at HF and B3LYP; default back to "measurement" · 2026-12-18 · done
 - T-157 · measured: the "total" gain is on rings, not the HF prior; the corrections' isotopologue spread estimates the non-shared error · 2026-12-18 · done
 - T-158 · opt-in correlated_floor "spread": HF -29%, B3LYP +8% (water); rule failed narrowly, stays opt-in · 2026-12-18 · done
+- T-159 · B3LYP rings: "spread" -25% (2/3 better); B3LYP 12 -8%; default put to the user (Q-250) · 2026-12-24 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -116,3 +117,8 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-158 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:correction-tables, C:cli-config, C:readme · 2026-12-18 (correlated_floor "spread", vibrational_correction_mhz, correction_spread_scale)
 - T-158 --taught--> L-04, L-21, L-24 · 2026-12-18
 - D-302 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
+- T-159 --decided--> D-303, D-304 · 2026-12-24
+- T-159 --touched--> C:benchmark, C:readme · 2026-12-24 (measurement only; harness t155/qeng7.py banks quantum calls)
+- T-159 --taught--> L-P03, L-24, L-25 · 2026-12-24
+- D-304 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24
+- L-25 --applies-to--> C:benchmark · 2026-12-24

@@ -611,7 +611,12 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > B3LYP/6-31G(d), nine molecules, 0.87 → 0.94 mÅ, all of it water (two
 > isotopologues, where the spread of two corrections discards most of what
 > the second one says: 0.07 → 1.03 mÅ). It failed its pre-set rule at both
-> levels, so it stays opt-in (D-302).
+> levels, so it stays opt-in (D-302). At B3LYP on the three rings where it
+> gained most at HF (T-159): 2.51 → 1.87 mÅ (thiophene 1.97 → 1.51, thiazole
+> 4.13 → 2.66, pyrimidine 1.42 → 1.45), no |z| above 1.1; over all twelve
+> B3LYP molecules 1.28 → 1.17 mÅ. Making it the default is open (D-304): the
+> rings were picked by their HF result, and the rule was designed on these
+> molecules, so a new-molecule check comes first.
 
 ## How data and theory share authority
 

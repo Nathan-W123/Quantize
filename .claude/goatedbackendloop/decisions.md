@@ -2273,7 +2273,7 @@
 - Why: the rule committed before the runs (18:07:44) required, at each level, a lower mean than "measurement", pooled z rms <= 1, no |z| > 3 and calls <= +10%. HF (17): -29% (2.62 -> 1.88 mA, 14 better), z rms 0.62, calls +0.8%, but ozone max|z| 3.01. B3LYP (9): +8% (0.87 -> 0.94), all from water (0.07 -> 1.03; without it -4%), z rms 0.49. Over all 26 runs it is -23%, but the rule is per level.
 - Alternatives considered: making it the default anyway (overrides a pre-registered rule; the user's call, not taken); a different factor or a small-n correction for two-isotopologue molecules (tuning on these molecules).
 - Source: decision rule written before the results (D-301).
-- Revisit if: molecules outside these 26 (backlog B5) or the rings at B3LYP are measured; the user wants it as default despite the rule.
+- Revisit if: molecules outside these 26 (backlog B5) or the rings at B3LYP are measured; the user wants it as default despite the rule. (Rings at B3LYP measured in T-159: see D-304.)
 
 ### D-303 · Q-249 (1): B3LYP check on the three HF-winning rings, measure only (2026-12-18)
 - Decision: run pyrimidine, thiophene and thiazole at B3LYP/6-31G(d) under "measurement", "spread" and "total", with the rule in current.md (T-159) committed before any run.
@@ -2281,3 +2281,10 @@
 - Alternatives considered: weighted-residual stall guard and Hessian schedule (B1b); making "spread" the default despite the rule miss (user's call).
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
+
+### D-304 · T-159: the ring gain carries to B3LYP; the default question goes to the user (2026-12-24)
+- Decision: R1 and R2 (committed in 05cfd18 before the runs) both held, so "make spread the default" is put to the user as Q-250; it is never auto-picked. Until answered, "spread" stays opt-in (D-302 stands).
+- Why: B3LYP rings 2.51 -> 1.87 mA (-25%, 2/3 better, max|z| 1.06); B3LYP 12 1.28 -> 1.17 (-8%, 7/12 better), calls +0.4%. Against it: HF ozone |z| 3.01 (D-301's rule), B3LYP water 0.07 -> 1.03, the rings were picked by their HF result, and the proxy was chosen after looking at these molecules (development evidence; L-P43 asks for other molecules before a default).
+- Alternatives considered: making it the default automatically (the rule forbids it); dropping it (it wins on 21 of 29 runs and on the mean at both levels).
+- Source: decision rule written before the results (D-303)
+- Revisit if: the user answers Q-250; molecules outside these 26 are measured (B5).

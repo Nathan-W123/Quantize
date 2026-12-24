@@ -100,7 +100,11 @@ Sessions: 1 · Last consolidated: 2026-12-18
 
 ### L-24 · Write the decision rule down before the held-out results arrive
 - Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md and commit it before the first result lands (the commit time is the timestamp; don't write a clock time from memory), then apply it as written.
-- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. +2026-12-18 T-156: the out-of-sample rule (commit 16:08:58, first output 16:10:43) failed at both levels and the revert followed from it; a guessed "16:20" in the note was caught by the commit time. +2026-12-18 T-158: the rule (commit 18:07:44) failed narrowly at both levels (HF max|z| 3.01; B3LYP mean +8% from water alone) despite -29% at HF; the option stayed opt-in as written. · Status: validated (helped in T-155, T-156, T-158)
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results 14:41-15:45; the choice between two error models on the held-out set was made by the rule, not by reading which molecules moved. +2026-12-18 T-156: the out-of-sample rule (commit 16:08:58, first output 16:10:43) failed at both levels and the revert followed from it; a guessed "16:20" in the note was caught by the commit time. +2026-12-18 T-158: the rule (commit 18:07:44) failed narrowly at both levels (HF max|z| 3.01; B3LYP mean +8% from water alone) despite -29% at HF; the option stayed opt-in as written. +2026-12-24 T-159: rule (05cfd18) passed; the default went to the user as written, not taken. · Status: validated (helped in T-155, T-156, T-158, T-159)
+
+### L-25 · Test a watch on a known match before trusting its silence
+- Adjustment: when a background watch reports finished jobs, check once that its pattern matches an existing file of the same kind (print the count of matches at start) before reading its silence as "still running".
+- Evidence: 2026-12-24 · T-159: the run watch globbed run_b3lyp_*_<molecule>.txt while the logs were run_b3lyp_<molecule>_<mode>.txt; thiophene finished unseen for a while, caught from the cache listing. · Status: provisional · Outcomes: none yet
 
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
@@ -114,3 +118,4 @@ Sessions: 1 · Last consolidated: 2026-12-18
 - 2026-12-18: L-24 added (T-155); outcomes added to L-19, L-21, L-22.
 - 2026-12-18: L-24 adjustment tightened (commit the rule; the commit time is the timestamp) after T-156.
 - 2026-12-18: L-24 validated (T-155, T-156, T-158); outcomes added to L-04 (-), L-21 (+).
+- 2026-12-24: L-25 added (T-159); L-24 outcome +T-159.
