@@ -40,7 +40,7 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 - Skipped T-161's smoke test (a fast molecule first) when copying the harness to t163; a hard-coded path crashed the first ldiff run 4 min in. Cost: minutes, not hours, because the cache kept its calls (L-P04 applies to copies too).
 
 ## Pending question
-- Q-255 (asked ~19:5x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) test a cheap second level for the level difference (e.g. HF/STO-3G or semi-empirical corrections against the HF-B3LYP estimate on the 19 molecules, corrections only, no fits), measurement only, to see whether the accuracy gain can come without the +20-30% cost. 2 build the HF-second-level mode into the engine as an opt-in setting (+20-30% time when on; no default change). 3 work on why the widths stay ~2.5x the errors (the prior's share). 4 Done for now.
+- Q-255 (asked ~20:0x UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) test a much cheaper second level (HF/STO-3G corrections against B3LYP) as the level-difference estimate on the 19 molecules, measurement only, rule first: if it matches HF's, the gain costs ~1-2% instead of up to ~16%. 2 build the HF-second-level mode into the engine as an opt-in setting (up to ~16% more time on B3LYP runs when on; no default change) - a trade, the user's call, never auto-picked. 3 why the widths stay ~2.5x the errors (the prior's share), replays first. 4 Done for now.
 
 ## Handoff
 
