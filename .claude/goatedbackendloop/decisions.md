@@ -2351,3 +2351,11 @@
 - Why / what it shows: B3LYP/6-31G(d), HF corrections as the second level, on aziridine 1.282 -> 0.789, acrolein 1.913 -> 1.134, pyridine 1.380 -> 1.182, oxazole 2.007 -> 0.880 mA (oxazole new to the repo, re-read 0 wrong; the other three validation entries never used by T-161/T-162). Median width 4.53 -> 3.11 mA, max|z| 0.72 -> 0.85, z rms 0.39 -> 0.40: errors and widths shrink together, so the widths stay ~2.5x the errors (the safe side; the prior still holds them, T-161). The out-of-sample gain is larger than in development (-20%) and includes the two small molecules. HF, report-only: 1.792 -> 1.021 mA mean (aziridine worse, 0.736 -> 0.965). Cost in production: the HF correction. Measured here, a whole HF "measurement" run takes 8.5-16% of the B3LYP run's time (aziridine 314/2378 s, acrolein 488/5752, pyridine 2947/19616, oxazole 932/5861), so the correction alone costs less than that; the +20-30% estimated in D-309/D-311 was high. Still a trade of efficiency for accuracy: the user's call.
 - Source: rule pre-registered (auto-picked through D-312); outcome measured
 - Revisit if: a cheaper second level, or a principled width fix, is tested.
+
+### D-314 · Q-255: test HF/STO-3G as a cheap second level for the level difference (2026-12-24)
+- Decision: T-164 measures whether the HF/STO-3G-minus-B3LYP correction difference can stand in for the HF-minus-B3LYP one. Stage A, corrections only (cheap STO-3G "measurement" runs on the 19 molecules of T-162/T-163), scored against the realised non-shared B3LYP correction error; Stage B, only if A passes: B3LYP "ldiff" runs with the STO-3G estimate on the 19, against the HF-estimate runs. Rules committed before any run (current.md). Measurement only; no engine change.
+- Why: with HF the second level costs up to 8.5-16% of a B3LYP run (D-313); STO-3G Hessians cost a small fraction of that, which would remove most of the efficiency trade the user must otherwise weigh.
+- Alternatives considered: build the HF-second-level mode (a trade: not auto-pickable); the widths' looseness first.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
