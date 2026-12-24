@@ -1,6 +1,6 @@
 # Current task
 Task: T-161
-Status: building
+Status: done
 Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? Per-bond width budget on existing runs, then a principled fix tested out of sample with a rule committed first; measure first, no default change without the user
 
 ## Brief
@@ -15,7 +15,7 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 - N3 · plan · name the inflating terms, stated vs realised; candidate principled fixes · after: N2 · done: the independent term and, through underweighted data, the prior; candidate: level-difference non-shared term (t161/levels.py)
 - N4 · gate · next step to the user (Q-252) · after: N3 · done: auto-picked option 1 (D-308)
 - N5 · build · prototype mode "ldiff" in the harness (t161/qeng10.py, ldiff.json, sum10.py) · after: N4 · done
-- N6 · verify · RULE committed before any run, then 15 HF runs · after: N5 · running
+- N6 · verify · RULE committed before any run, then 15 HF runs · after: N5 · done: R2, R3 hold, R1 fails (ozone |z| 3.33): not shipped (D-309)
   RULE (HF/6-31G, the 15 with corrections at both levels; "ldiff" against "measurement" = t155 out3/out4/out6 baselines as T-158 used, "spread" reported): R1 honest: pooled z rms over all bonds in [0.6, 1.2] and no molecule with |z| > 3; R2 accuracy: mean bond RMS <= "measurement"'s and better on >= 8 of 15; R3 calls <= +10%. All three hold -> "holds in development": B3LYP and new molecules next, a separate decision put to the user. R1 low -> still loose; R1 high -> too narrow ("total"'s failure); R2 fails -> it costs accuracy; any failure -> recorded, nothing ships.
 
 ## Progress
@@ -30,13 +30,16 @@ Request: (Q-251 auto-pick, D-307) why are the reported widths 2-4x the errors? P
 
 - B3LYP (14 runs): widths 2.1-5.6 mA rms against errors 0.8-4.1, z rms 0.23-0.75; the prior holds 35-86% of the width variance, the independent part 0.5-35%; without the prior's part z rms reaches 0.5-2.9, so at B3LYP the prior's part is needed and the inflation is the underweighted data. All 23 replays reproduce their answers exactly with every quantum call from the cache.
 
+- Prototype "ldiff" (HF/6-31G, 15; t161/sum10.py): mean bond RMS meas 2.734 / spread 1.880 / ldiff 1.307 mA; better than meas on 11/15 (worse: furan 0.72 -> 1.59, water 0.52 -> 0.89, formaldehyde 0.42 -> 0.59, ozone 2.83 -> 3.37); median width 6.34 / 3.87 / 2.18; pooled z rms 0.66 / 0.66 / 0.84; max|z| 2.67 / 3.01 / 3.33 (ozone); calls 807 / 815 / 833. RULE: R1 false (ozone), R2 true, R3 true -> does not hold.
+- N7 · records, wrap-up, Q-253 · done
+
 ## Observations
 - A widths-only check before any reweighting showed early that the fix must move answers (saved designing a widths-only fix).
 - The independent re-check reproduced the level-difference numbers and corrected one overstated sentence (the ozone/SO2 spread ratios came from T-157's sample sd and held only for HF corrections) (L-21).
 - Replaying from the per-run cache makes a diagnosis of a 2 h B3LYP run cost seconds (L-P03).
 
 ## Pending question
-- (none; Q-252 auto-picked option 1 at 07:27, D-308)
+- Q-253 (asked after 08:45 UTC; deadline and wake-up id below once scheduled): what next? 1 (Recommended) measure "ldiff" at B3LYP/6-31G(d) on the same 15 with the HF corrections as the second level (the cheap production direction), rule committed first, ~4 h on 4 CPUs, development evidence, no default change. 2 find a principled term for the error both levels share (furan C, water) on replays first, then rerun HF. 3 record "ldiff" as a lead and move to fewer Hessians per run. 4 Done for now.
 
 ## Handoff
 

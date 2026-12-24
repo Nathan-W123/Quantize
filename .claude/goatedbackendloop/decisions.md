@@ -2308,7 +2308,7 @@
 - Why: the widths are honest but loose; a principled tightening raises the information each answer carries and the weights the fit uses.
 - Alternatives considered: fewer Hessians per run (option 2); "spread" as default (option 3, the user's call).
 - Source: auto-picked, no answer in 15 min
-- Revisit if: the user picks another option.
+- Revisit if: the user picks another option. Outcome: the width budget (current.md T-161) and D-308.
 
 ### D-308 · Q-252: prototype the level-difference error model at HF (2026-12-24)
 - Decision: T-161 continues with a harness-only prototype, mode "ldiff" (t161/qeng10.py): the "total" placement, with each corrected row's independent part at least the non-shared part of the HF-minus-B3LYP correction difference for its constant type (sd over isotopologues; t161/ldiff.json from t161/levels.py); shared part (s, rho 0.99) unchanged. HF/6-31G on the 15 molecules with corrections at both levels, against "measurement" and "spread". Rule committed before the runs (current.md); scored by t161/sum10.py, written with it. No default change.
@@ -2317,3 +2317,10 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
 
+### D-309 · T-161: the level-difference prototype gains 52% at HF but fails its honesty bar on ozone; not shipped (2026-12-24)
+- Decision: by the rule committed in 5723e77, "ldiff" does not hold (R1: ozone |z| 3.33 > 3); nothing ships, the engine is unchanged. Recorded as the strongest lead for accuracy and honest widths so far.
+- Why: HF/6-31G, the 15 molecules with corrections at both levels: mean bond RMS 2.73 ("measurement") / 1.88 ("spread") -> 1.31 mA (-52% / -30%), better than "measurement" on 11 of 15 (worse: furan 0.72 -> 1.59, water 0.52 -> 0.89, formaldehyde 0.42 -> 0.59, ozone 2.83 -> 3.37); median width 6.34 -> 2.18 mA; pooled z rms 0.66 -> 0.84; calls +3%. Ozone is near 3 in every mode (2.67, 3.01, 3.33), its width ~1.0 mA in all three. The diagnosis behind it: widths are loose because the data are underweighted (the independent part 5x the realised non-shared error at the median), so the prior holds 35-86% of each width; widths-only fixes cannot help.
+- Caveats: development evidence (these 15 informed the estimator); in production the level difference needs the correction at a second level (about 45 more Hessians: +20-30% for a B3LYP run with HF as the second level, several times an HF run with B3LYP), an efficiency cost that is the user's call.
+- Alternatives considered: reading ozone's 3.33 as "close to 3" (refused, L-24).
+- Source: rule pre-registered (auto-picked through D-308); outcome measured
+- Revisit if: the user asks to take it further (B3LYP measurement, the shared-level misses, the cost).

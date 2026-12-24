@@ -635,6 +635,20 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > 1.87 mÅ (−24%, 2 of 3 better; furan 0.72 → 1.16 worse); B3LYP/6-31G(d) 1.52 →
 > 1.40 mÅ (−8%, all 3 better), short of the 10% the rule asked; z rms 0.28 and
 > 0.44, no |z| above 0.92, calls +1–2%. Not confirmed, so it stays opt-in.
+>
+> Why the widths are 2–4× the errors (T-161, D-309): replayed from the per-run
+> quantum cache, each bond's width splits into its sources. The data are
+> weighted as if each corrected constant carried an independent error of 0.1%
+> (or the corrections' spread); the realised non-shared error is about 5× less
+> at the median, so the quantum prior, itself about honest, holds 35–86% of
+> each width. A fit's own residuals cannot size the correction's error (its
+> smooth mass dependence is absorbed by the geometry); the difference between
+> the HF and B3LYP corrections, isotopologue by isotopologue, can (median
+> realised/estimate about 1). Used as the independent part in a harness
+> prototype at HF/6-31G on the 15 molecules with both: mean bond RMS 2.73 →
+> 1.31 mÅ (better on 11), median width 6.3 → 2.2 mÅ, pooled z rms 0.66 → 0.84,
+> but ozone at |z| 3.33 failed its pre-set bar, and the estimate needs a second
+> level's correction. Not in the engine.
 
 ## How data and theory share authority
 
