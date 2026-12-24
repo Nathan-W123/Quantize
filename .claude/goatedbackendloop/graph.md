@@ -11,7 +11,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114
-- C:validation · held-out validation set (r_e^SE, never pooled): thirteen molecules; validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133
+- C:validation · held-out validation set (r_e^SE, never pooled): sixteen molecules; validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
@@ -34,6 +34,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-157 · measured: the "total" gain is on rings, not the HF prior; the corrections' isotopologue spread estimates the non-shared error · 2026-12-18 · done
 - T-158 · opt-in correlated_floor "spread": HF -29%, B3LYP +8% (water); rule failed narrowly, stays opt-in · 2026-12-18 · done
 - T-159 · B3LYP rings: "spread" -25% (2/3 better); B3LYP 12 -8%; default put to the user (Q-250) · 2026-12-24 · done
+- T-160 · three new held-out molecules (furan, cyclopropanone, 1H-1,2,4-triazole); "spread" out of sample HF -24%, B3LYP -8%: not confirmed, stays opt-in · 2026-12-24 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -121,3 +122,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-159 --touched--> C:benchmark, C:readme · 2026-12-24 (measurement only; harness t155/qeng7.py banks quantum calls)
 - T-159 --taught--> L-P03, L-24, L-14, L-08, L-22 · 2026-12-24
 - D-304 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24
+- T-160 --decided--> D-305, D-306 · 2026-12-24
+- T-160 --touched--> C:validation, C:references, C:readme · 2026-12-24 (furan, cyclopropanone, triazole_124 entries and tests; measurement otherwise)
+- T-160 --taught--> L-P03, L-P43, L-P50, L-14, L-18, L-21, L-24 · 2026-12-24
+- D-306 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24

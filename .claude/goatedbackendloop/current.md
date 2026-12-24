@@ -1,6 +1,6 @@
 # Current task
 Task: T-160
-Status: building
+Status: done
 Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-out molecules (published r_e^SE + isotopologue constants), transcribed and re-read, then "measurement" vs "spread" at HF and B3LYP with a rule committed first; measure only, no default change
 
 ## Brief
@@ -20,12 +20,13 @@ Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-o
 - N2 · build · transcribe furan, cyclopropanone, triazole_124 (one subagent each, own new files only; registration, tests and README by me after) · after: N1 · done: 44 / 10 / 26 species (triazole [1,3-2H] not scored, as the authors); every builder rebuilds its printed parameters (furan's dependent C3-C4 0.14 mA high from rounding); registered in dev/validation_references.py with tests; 7 of 7 mutations caught (triazole literal 3/5 D, cis/trans swap, digit typo, wrong 13C site, NOT_SCORED dropped, halving forgotten, O-C2 typo); 112 + 241 tests pass
 - N3 · verify · independent re-read of every number, one subagent per molecule on its own download; triazole's 3/5 D swap tested adversarially · after: N2 · furan done (664 checks, 0 wrong; one wording fix: 44 observed species weight 1, 10 placeholder slots weight 0), cyclopropanone done (601 checks, 0 wrong; constants' (n) shown to be 1-sigma standard errors, recorded), triazole done (273 checks, 0 wrong; the 3/5 D swap confirmed four ways: rigid offsets, the authors' own CCSD(T) ratios, kappa of the near-oblate [1,3-2H], and Kraitchman coordinates from the constants alone put each C-D deuterium 1.078 A from the other carbon; Fig. 6's dependent R(N4-C5) 1.3171(4) and two angles, read off the figure by me, added with a test). No reference number changed: the runs' worktree (feadfc4) holds the same geometry and constants
 - N4 · build · commit the rule · after: N2 · done with this commit (minima started before it on the free CPU; they decide nothing)
-- N5 · measure · minima (t160/min, HF then B3LYP, one CPU) then meas/spread at HF and B3LYP (qeng7.py, worktree at this commit) · after: N3, N4 · running since 02:45: HF minima merged; B3LYP furan and cyclopropanone done, triazole running; 3 lanes (t155/lane8.sh, wt160 at feadfc4, jobs t160/jobs.txt), a 4th starts when the minima are merged (t160/after_min.sh); score with t160/sum.py
-- N6 · records, wrap-up, next question · after: N5 · pending
+- N5 · measure · minima then meas/spread at HF and B3LYP (qeng7.py, wt160 at feadfc4) · after: N3, N4 · done 06:25: t160/sum.py -> C(hf) true, C(b3lyp) false (-8% vs the 10% bar): not confirmed (D-306)
+- N6 · records, wrap-up, next question · after: N5 · done (D-306, README, backlog B1/B5, graph, lessons, learnings); full suite running in background (t160/suite.txt)
 
 ## Progress
 - HF done (03:45): furan meas 0.721 / spread 1.157 (+60%), cyclopropanone 1.714 / 1.114 (-35%), triazole 4.998 / 3.342 (-33%); mean 2.478 -> 1.871 (-24%), 2/3 better, spread z rms 0.28 (meas 0.28), max|z| 0.64, calls 194 -> 197 (+1.5%): C(hf) holds. Both modes' widths are ~3x the errors here (z rms 0.28): honest but loose.
-- B3LYP so far (05:30): furan meas 1.562 / spread 1.325 (-15%), cyclopropanone 1.755 / 1.712 (-2%, angle 0.251 -> 0.071); triazole meas and spread running (started 04:57).
+- B3LYP done (06:25): triazole meas 1.239 / spread 1.149 (-7%); mean 1.519 -> 1.395 (-8%), 3/3 better, z rms 0.44, max|z| 0.92, calls 171 -> 173: C(b3lyp) misses >= 10%. Thiazole "total" (reference) 1.384.
+- B3LYP partial (05:30): furan meas 1.562 / spread 1.325 (-15%), cyclopropanone 1.755 / 1.712 (-2%, angle 0.251 -> 0.071); triazole meas and spread running (started 04:57).
 - T-159's three "total" reference runs (decide nothing) paused at 02:45 to free CPUs for T-160, about half done (cache t159/qcache/*_total keeps every quantum call; claims and logs moved to t155/stale6/paused_0245). Resumed at 05:32 on the CPUs T-160 no longer needed (t160/dispatch_total.sh, one-job lanes, at most 4 runs); add them to T-159's record when done.
 
 ## Observations
@@ -33,6 +34,7 @@ Request: (Q-250 auto-pick, D-305) confirm "spread" out of sample: 2-3 new held-o
 - 12-24: the triazole paper's 3/5 D labels contradict its own structure (2.4-5.8 % off with them, -0.77 to -0.91 % swapped); the transcriber found it through the rigid-offset check, I reproduced it, and a test now pins it. The generic checks (rigid offsets, shift sites) earn their keep again.
 
 ## Pending question
+- Q-251 (asked 06:33 UTC, deadline 06:48, wake-up trig_01QVEp93DohMYuK2WxkZ9VBB): what next? 1 (Recommended) diagnose why reported widths are 2-4x the errors on held-out molecules (z rms 0.28 HF / 0.44 B3LYP here, 0.5-0.6 before): per-term width budget on existing HF runs, then a principled fix with a pre-set rule on new molecules; measure first. 2 fewer Hessians per run with unchanged answers (B3LYP runs ~43-50 Hessians, 1.5-2 h on 8-9 atoms), any accuracy trade flagged. 3 make "spread" the default anyway (the user's call; never auto-picked). 4 Done for now.
 
 ## Handoff
 

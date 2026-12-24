@@ -64,7 +64,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-14 · In a cloud session, keep tracked work alive while untracked jobs run
 - Adjustment: when untracked long jobs run and the turn ends, keep a waiter or Monitor on their exact output files and re-arm it before its limit; at start, have it print how many existing files of the same kind its pattern matches, so a wrong pattern shows before its silence is read as "still running"; if a waiter cannot be re-armed, run the job as a tracked task resuming from its on-disk cache. A pause or an idle session lets the container be reclaimed: bank each job's work to disk so it survives.
-- Evidence: 2026-11-26 · T-79 and T-84: containers reclaimed with nothing tracked, killing 2 h and 15 h runs. · Status: validated · Outcomes: +11-26 (T-82), +12-17 (T-144/T-145), -12-03 (T-129: a glob matched old logs), -12-24 (T-159: a watch's glob matched nothing and thiophene finished unseen; the runs survived a restart and a reclaim only once their calls were banked). (Merged L-25, 2026-12-24.)
+- Evidence: 2026-11-26 · T-79 and T-84: containers reclaimed with nothing tracked, killing 2 h and 15 h runs. · Status: validated · Outcomes: +11-26 (T-82), +12-17 (T-144/T-145), -12-03 (T-129: a glob matched old logs), -12-24 (T-159: a watch's glob matched nothing and thiophene finished unseen; the runs survived a restart and a reclaim only once their calls were banked). (Merged L-25, 2026-12-24.), -12-24 (T-160: a liveness test matched the wrong process name and ended a watch at once; print the liveness count at start too)
 
 ### L-15 · Before running variants in parallel, check what they compute in common
 - Adjustment: list which inputs each variant changes; point the rest at one shared cache, and set OMP_NUM_THREADS so threads x runs <= cores.
@@ -80,7 +80,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-18 · A search summary is a lead, not a fact
 - Adjustment: read a number in its source before it enters a record, config or message; extract a PDF the fetch tool cannot read locally, in its own directory.
-- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: provisional
+- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: validated (two sessions) · Outcomes: +12-24 (T-160: reading Fig. 6 myself before adding its three values)
 
 ### L-19 · Measure the noise floor before setting a tolerance
 - Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with.
@@ -92,7 +92,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-21 · Ask the verifier to mutation-test the new tests
 - Adjustment: in every verify brief for new code, ask for a mutation pass (one mutation per new branch, wiring call and constant) and close each survivor with a test before calling the task done.
-- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +T-152 (a real symmetric-top defect), +T-153, +T-155 (a real crash), +T-158 (the option was a no-op on its shipping path); survivors 6-12 of 26-40 each time, all non-equivalent ones closed
+- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +T-152 (a real symmetric-top defect), +T-153, +T-155 (a real crash), +T-158 (the option was a no-op on its shipping path); survivors 6-12 of 26-40 each time, all non-equivalent ones closed, +T-160 (7 of 7 mutations of the new entries caught)
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
 - Adjustment: when a harness claims to reproduce a function's model, compare its matrix with that function's output on one case before the batch, name each arm by what it computes, and retire or guard the harness once the arm lands in the engine (else it applies twice).
@@ -100,7 +100,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-24 · Write the decision rule down before the held-out results arrive
 - Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md and commit it before the first result lands (the commit time is the timestamp; don't write a clock time from memory), then apply it as written.
-- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results from 14:41; the choice between two error models was made by the rule, not by reading which molecules moved. A guessed "16:20" in T-156's note was caught by the commit time. · Status: validated · Outcomes: +T-155, +T-156 (failed, revert followed), +T-158 (failed narrowly despite -29% at HF; stayed opt-in), +T-159 (passed; the default went to the user as written)
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results from 14:41; the choice between two error models was made by the rule, not by reading which molecules moved. A guessed "16:20" in T-156's note was caught by the commit time. · Status: validated · Outcomes: +T-155, +T-156 (failed, revert followed), +T-158 (failed narrowly despite -29% at HF; stayed opt-in), +T-159 (passed; the default went to the user as written), +T-160 (B3LYP -8% with 3/3 better was close to the bar; the rule said no, and it was applied as written)
 
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.

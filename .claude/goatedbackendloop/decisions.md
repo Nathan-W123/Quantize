@@ -2294,4 +2294,11 @@
 - Why: the 26 molecules so far informed the proxy and picked the rings; L-P43 asks for other molecules before a default.
 - Alternatives considered: default now (user's call); weighted-residual stall guard (B1b).
 - Source: auto-picked, no answer in 15 min
-- Revisit if: the user picks option 2 or another task.
+- Revisit if: the user picks option 2 or another task. Outcome: D-306.
+
+### D-306 · T-160: "spread" holds out of sample at HF, misses the bar at B3LYP; stays opt-in (2026-12-24)
+- Decision: the rule committed in feadfc4 before any run was not met at both levels, so "spread" is not confirmed out of sample; it stays opt-in (D-302 stands) and this test proposes no default. Q-250's option 2 (make it the default) remains the user's call.
+- Why: three new held-out molecules (furan, cyclopropanone, 1H-1,2,4-triazole; transcribed, re-read 0 wrong). HF/6-31G: 2.478 -> 1.871 mA (-24%), 2/3 better (furan 0.721 -> 1.157 worse), z rms 0.28, max|z| 0.64, calls +1.5%: C(hf) holds. B3LYP/6-31G(d): 1.519 -> 1.395 (-8%, hand-checked 4.556/3 vs 4.186/3), 3/3 better, z rms 0.44, max|z| 0.92, calls +1.2%: misses ">= 10% lower". Across T-158/T-159/T-160 "spread" is -24 to -29% at HF and -8% at B3LYP (twelve and these three), never dishonest here, calls within +2%. Both modes' widths are 2-4x the errors on these three (z rms 0.28 / 0.44).
+- Alternatives considered: reading the B3LYP -8% with 3/3 better as "close enough" (would bend a pre-set rule: refused, L-24).
+- Source: rule pre-registered (recommended and approved through D-305); outcome measured
+- Revisit if: the user picks the default anyway, or a principled change to the floor is proposed and tested on new molecules.

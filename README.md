@@ -311,6 +311,19 @@ harness) its bond RMS against r_e^SE is 3.45 mÅ at RHF and 2.97 at B3LYP, and
 0.32 and 0.27 with the bond-class offsets at today's width: benzene was never
 used to set or test them.
 
+**Furan, cyclopropanone and 1H-1,2,4-triazole (2026-12-24, decisions D-305,
+D-306).** Three more r_e^SE structures (CCSD(T)/cc-pCVTZ-corrected, 2σ, ≤ 0.45
+mÅ at 1σ) join the held-out set with 44, 10 and 25 isotopologues (Mehalko et
+al. 2026, Styers et al. 2026, Bunn et al. 2022), transcribed and independently
+re-read before any run (0 wrong numbers in about 1,500 checks). They add a ring
+C–O in an aromatic five-ring, a strained three-ring with its C=O, and ring N–N
+and N–H. The triazole paper's 3/5 labels on deuterium are swapped against its
+own structure (rigid offsets, its own CCSD(T) constants and Kraitchman
+coordinates all agree); the entry keeps the printed labels and places D by the
+numbers. Through `quantize run` (correlated weighting, the default floor) their
+bond RMS against r_e^SE is 0.72, 1.71 and 5.00 mÅ at HF/6-31G and 1.56, 1.76
+and 1.24 at B3LYP/6-31G(d).
+
 **Base benchmark rows for the newest three (2026-12-04, decision D-254).**
 `scripts/accuracy_upgrades_benchmark.py configs=base scored=validation`, run in
 a scratch root so the committed tables are unchanged, gives a hybrid bond RMS
@@ -616,7 +629,12 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > 4.13 → 2.66, pyrimidine 1.42 → 1.45), no |z| above 1.1; over all twelve
 > B3LYP molecules 1.28 → 1.17 mÅ. Making it the default is open (D-304): the
 > rings were picked by their HF result, and the rule was designed on these
-> molecules, so a new-molecule check comes first.
+> molecules, so a new-molecule check comes first. That check (T-160, D-306):
+> three molecules added to the held-out set for it (furan, cyclopropanone,
+> 1H-1,2,4-triazole), with the rule committed before any run. HF/6-31G 2.48 →
+> 1.87 mÅ (−24%, 2 of 3 better; furan 0.72 → 1.16 worse); B3LYP/6-31G(d) 1.52 →
+> 1.40 mÅ (−8%, all 3 better), short of the 10% the rule asked; z rms 0.28 and
+> 0.44, no |z| above 0.92, calls +1–2%. Not confirmed, so it stays opt-in.
 
 ## How data and theory share authority
 
