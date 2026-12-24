@@ -28,6 +28,8 @@ RULE (B3LYP/6-31G(d), set O as finally run; "ldiff" against "measurement", both 
 - 14:26 dispatcher t163/dispatch.sh (chains HF oxazole, then per molecule levels2.py -> seeded cache -> B3LYP ldiff). Baselines: B3LYP aziridine 1.282 mA; HF oxazole 2.832 mA. Aziridine level difference A 12.8, B 11.5, C 1.09 MHz.
 - 14:43 aziridine's ldiff run crashed at its first weighting call: the copied harness still wrote its check file to logs10/ (absent in t163). Fixed to $QLOG; relaunched; check file shows 21 of 21 rows raised. The crashed run's cached calls are exact and kept.
 
+- Results so far (t163/score.py): aziridine meas 1.282 -> ldiff 0.789 mA (width 3.96 -> 3.39, max|z| 0.38; cache seeded: 43 of 52 calls hit, 215 s); acrolein 1.913 -> 1.134 (width 5.11 -> 3.14; level difference A 7.0, B 0.13, C 0.13 MHz); oxazole 2.007 -> 0.880 (5.18 -> 3.09; calls 57 -> 62; 54 of 81 rows raised). Three of four: mean 1.734 -> 0.934 mA, z rms 0.38 -> 0.31 (below R1's 0.6), calls +3%. Pyridine's B3LYP baseline 2.5 h in at 16:30 (26 calls cached).
+
 ## Observations
 - Skipped T-161's smoke test (a fast molecule first) when copying the harness to t163; a hard-coded path crashed the first ldiff run 4 min in. Cost: minutes, not hours, because the cache kept its calls (L-P04 applies to copies too).
 
