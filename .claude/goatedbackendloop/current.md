@@ -12,12 +12,13 @@ Request: (Q-271 auto-pick, D-365) out-of-sample check of the current best setup 
 ## Graph
 - N1 · plan · rule D-366 · after: none · done
 - N2 · build · B3LYP default runs, benzene and maleic anhydride · after: N1 · running
-- N3 · explore · pyridazine data (agent, citations only) + independent re-read · after: N1 · pending
-- N4 · build · HF estimate, g tensors, best fits · after: N2 · pending
+- N3 · explore · pyridazine data · after: N1 · dropped · handoff: D-226 (before this test) found its recommended r_e^SE fails the bar all 19 pass; two molecules decide
+- N4 · build · HF estimate, g tensors, best fits (t178/chain.sh, waits on N2) · after: N2 · running
 - N5 · verify · score by D-366 · after: N4 · pending
 - N6 · plan · records, wrap-up, next question · after: N5 · pending
 
 ## Progress
+- 14:24 UTC default runs started (2 threads each; pyridine's took 5.5 h single-thread); chains queued; scorer t178/score.py written.
 
 ## Observations
 
