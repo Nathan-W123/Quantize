@@ -2655,3 +2655,18 @@
 - Source: assumption, unconfirmed (reading of code and reference metadata)
 - Revisit if: the reference audit (Q-268 option 1) reads the papers.
 
+### D-356 · Q-268 auto-picked: audit the 19 references for the electronic correction (2026-12-25)
+- Decision: classify each reference structure by how it treats the electronic (g-tensor, a.k.a. electron-mass) correction, from the papers' own text, then re-score T-174's fits by class. No engine change, no new fits.
+- Why: ozone and water, the two references from potentials fitted to spectra, are the two worse with any g (D-355).
+- Alternatives considered: computed g opt-in/default (user's call); the three |z| > 3 bonds; done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-357 · T-175 rule, set before any paper is read (2026-12-25)
+- Classes: I, the structure includes the electronic / electron-mass correction; O, an r_e^SE or experimental r_e that omits it; A, an r_e from an effective potential fitted to spectra (absorbs it); U, the paper is unread or unclear. Classification only from a paper's own text, quoted with its location. The repo's own transcriptions count where they quote the paper (12 molecules are I that way: acrolein, aziridine, formic acid via Piccardo 2015's dagger footnote; cyclopropanone, furan, ketene, oxazole, pyridine, pyrimidine, thiazole, thiophene "electron-mass"; thioformaldehyde "electronic", Table 6). The seven others are read by agents given only the citation and the question, not the fit results.
+- Score: per class, the mean change in bond rms (T-174 _hfrho1gb minus T-168 _hfrho1), all molecules and the large-g subset (parent max|g| >= 0.3: acrolein, formaldehyde, ketene, ozone, SO2, thioformaldehyde, water).
+- H (reference type explains the sign): in the large-g subset, the I mean < 0 and the A+O mean > 0, each with >= 2 molecules. Otherwise not supported.
+- Disclosure: the per-molecule changes are already known (D-354), so this test is post hoc and can only be suggestive. Nothing ships on it. If H holds, scoring like with like (term on only against references that include it) is a benchmark-method change, for the user.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a paper cannot be read (it stays U, not guessed).
+
