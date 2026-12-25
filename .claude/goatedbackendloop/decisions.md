@@ -2574,3 +2574,19 @@
 - Source: measured; adoption not decided
 - Revisit if: the user picks a level.
 
+### D-346 · Q-265 auto-picked: measure the computed g on the 19 at HF/aug-cc-pVTZ, as an experiment (2026-12-25)
+- Decision: an experiment only, with nothing shipped and the default left off. The level was chosen after seeing it pass the g validation (D-345), and it is recorded that way. The verifier (N4) finishes, and anything it confirms is fixed, before any fit runs.
+- Why: it is the only level at which the in-repo g meets D-341's bars, and the 19-molecule fit is a test on different data (geometries, not g values).
+- Alternatives considered: B3LYP London-orbital terms first (validate at D-341's first-choice level); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-347 · T-173 N5 rule, set before any g on the 19 is computed (2026-12-25)
+- Inputs: one g per isotopologue from the in-repo code at HF/aug-cc-pVTZ, at the B3LYP/6-31G(d) minimum (the prior's level; optimised through the pyscf_hf backend as scripts/archive/g_tensor_validation.py does). They are injected through the harness's QGT switch (D-338) into T-168's setup (QRHO=1.0, QLDIFF=ldiff_hf.json), with tag _hfrho1gc. The engine's 10% sigma on the electronic term is unchanged.
+- Baseline T-168 (_hfrho1) over the 19: mean bond rms 0.796 mA, held-out ten 0.692, pooled bond z rms 1.125, 7 bonds with |z| > 3 (max 4.5).
+- E1 accuracy: the held-out-ten mean bond rms is < 0.692 and the all-19 mean is <= 0.796. E2 widths: the pooled z rms is in [0.6, 1.2], and no more than 7 bonds have |z| > 3. Verdict: helps (E1 and E2); accuracy only (E1); does not help (E1 fails).
+- Also reported: for the five molecules with measured g, computed vs measured g and this fit vs T-172's measured-g fit; and the g cost per molecule.
+- Disclosed: the level was chosen after it passed (D-345). The four offset-pool molecules were fitted without the term, so they are not held out. Ozone's HF g_aa is about 2x the measured value, so ozone is expected to worsen; it stays in.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails (report it, never drop the molecule).
+
