@@ -2506,3 +2506,19 @@
 - Checks: tilt confound ruled out (corrections are built at each level's own untilted minimum; t144 pair differs by 0.00); D2CO's measured g confirms g scaling with B (-1.456 predicted, -1.445 measured). Costs: 651 / 923 / 2416 s at the larger basis.
 - Source: rules pre-registered (D-334, D-335); outcome measured
 - Revisit if: the electronic correction is applied in fits (measured g where available, or computed once pyscf.prop is available).
+
+### D-337 · Q-263 auto-picked: the measured electronic correction in real fits, five molecules, no install (2026-12-25)
+- Decision: T-172 reruns T-168's setup (rho 1, HF level-difference estimate) on the five of the 19 with measured g tensors (formaldehyde, thioformaldehyde, ozone, SO2, water) with the measured electronic correction applied; measurement only, no engine change, nothing installed.
+- Why: D-336 found the omitted electronic term explains 85% / 36% of two molecules' geometry-like error; this checks whether applying it improves the fitted bonds and their |z|.
+- Alternatives considered: install pyscf-properties to compute g for all 19 (a new dependency reversing the user-stated D-29, the user's call); widths from a fuller model (the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-338 · T-172 rule (2026-12-25)
+- Inputs: per-isotopologue g = measured g x B0(iso)/B0(measured species), per axis (scratchpad t172/make_g.py -> g.json; D2CO check -1.456/-0.1875/-0.0773 vs measured -1.445/-0.1917/-0.0788). Ozone: Pochan's set (first listed, all negative per the authors; the other source's positive A is flagged as a likely misprint in dev/g_tensor_references.py). Water: D2O (G_gg = g, high confidence). Engine sign checked: electronic_delta_b adds -(m_e/m_p) g B0, the sign D-335 used. Injected by wrapping backend.quantize.resolve_corrections in the harness (the config accepts only one molecule-wide g); verified on water: corrected constants moved by -(m_e/m_p) g B0 to 0.01%, vibrational part unchanged. Engine default 10% sigma on the electronic term.
+- Compared with T-168 (t165/out ..._ldiff_hfrho1) on the same five: bond rms 0.903, 1.233, 0.476, 0.517, 0.207 mA (mean 0.667); max |z| 3.10, 3.04, 0.70, 1.13, 0.15.
+- E1 accuracy: mean bond rms over the five <= 0.667, and formaldehyde and thioformaldehyde each below their T-168 value. E2 widths: no bond |z| > 3 among the five, and pooled z rms over their bonds in [0.6, 1.2]. Verdict: helps (E1 and E2); accuracy only (E1 alone); does not help (E1 fails).
+- Disclosed: the water smoke test's result was seen before this rule was written (bond 0.221 mA against T-168's 0.207, max |z| 0.16). Ozone and water are in the offset pool, whose bond-class offsets were fitted without the electronic term, so their results are not held out.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails: report it rather than drop the molecule.
+
