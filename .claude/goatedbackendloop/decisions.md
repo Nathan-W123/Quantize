@@ -2769,3 +2769,12 @@
 - Nothing ships; no default changes.
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails.
+
+### D-370 · T-179: the best setup holds its pooled out-of-sample rule with hydrazoic acid added (2026-12-25)
+- Search (D-369 bar, one agent, ~35 molecules checked): one passes, hydrazoic acid (Owen et al. 2022, CCSD(T)/cc-pCV5Z vibration-rotation and electron-mass corrections, 0.28 mA at 1-sigma, 14 species; constants: the fit's determinable constants from Owen's thesis Table 2.6 with Amberger's 2015 thesis S-fit sigmas). Near misses: 1H-1,2,3-triazole (12 of 13 species open), MgCCH/CaCCH (linear, B0 only). Entry 6c8fc3e; independent re-read 0 wrong values (20cee4f).
+- Result (B3LYP/6-31G(d), engine of wt163 + the entry): hydrazoic acid 3.684 -> 1.960 mA (N1-N2 -4.21 -> -2.13, N2-N3 +4.77 -> +2.64, H-N1 +0.49 -> -0.00), angles 0.142 -> 0.114 deg, max|z| 1.17 -> 0.90. Pooled P (benzene, maleic anhydride, hydrazoic acid): mean 1.720 -> 1.102 mA, better 2/3, z rms 0.50 -> 1.27, max|z| 1.82. Every O2 clause holds: O2 HOLDS.
+- Read with care: the pattern across the three is that the best setup helps where B3LYP is poor (hydrazoic acid's azide bonds, maleic anhydride) and hurts where the default is already good (benzene). The N-N bonds still sit 2-3 mA off, within their widths. A's harmonic vibration correction is very uncertain for this 611 GHz rotor (HF -5212, B3LYP -1201 MHz against the source's CCSD(T) -1987), so the fit leans on B and C (A's width ~4800 MHz; the HF level estimate adds 3281).
+- Cost: 6 min default, 1 min best (seeded cache); HF baseline 1 min.
+- Nothing ships; no default changes. Out-of-sample evidence: 3 molecules, 2 better.
+- Source: rule pre-registered (D-369); outcome measured
+- Revisit if: more held-out molecules become available (B5), or benzene's regression is traced.

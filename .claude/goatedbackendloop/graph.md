@@ -12,7 +12,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114, T-144, T-145, T-146, T-152, T-153, T-155, T-156, T-158, T-159, T-160, T-161, T-162, T-163, T-164, T-165
 - C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173
-- C:validation · held-out validation set (r_e^SE, never pooled): seventeen molecules (oxazole, T-163); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-160, T-163
+- C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
@@ -32,6 +32,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-176 · the three tight C-H bonds: a planarity-sized proportional error model fails its rule (r 0.62, slope 3.2; wrong sign in furan, oxazole) · 2026-12-25 · done
 - T-177 · MP2 bond targets on the current best setup: held-out 0.688 -> 0.783, does not help; MP2's own C-N/C=O/C-O errors · 2026-12-25 · done
 - T-178 · out-of-sample check of the best setup on benzene and maleic anhydride: mean 0.737 -> 0.673, O holds narrowly (benzene worse) · 2026-12-25 · done
+- T-179 · hydrazoic acid added to the held-out set (one of ~35 candidates passes); pooled out-of-sample 1.720 -> 1.102, 2/3 better, O2 holds · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -127,4 +128,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-177 --touched--> C:bond-offsets · 2026-12-25 (measurement only)
 - T-178 --decided--> D-365, D-366, D-367 · 2026-12-25
 - T-178 --touched--> C:uncertainty · 2026-12-25 (measurement only)
+- T-179 --decided--> D-368, D-369, D-370 · 2026-12-25
+- T-179 --touched--> C:validation · 2026-12-25 (hydrazoic acid entry)
+- T-179 --touched--> C:uncertainty · 2026-12-25 (measurement only)
 - D-364 --governs--> C:bond-offsets · 2026-12-25

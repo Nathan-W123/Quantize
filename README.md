@@ -744,7 +744,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > On two molecules not used for any of these choices (T-178, D-367), the
 > best setup (rho 1, the HF level estimate, B3LYP g) against the default:
 > maleic anhydride 1.107 → 0.713 mÅ, benzene 0.367 → 0.633 mÅ, mean −9%.
-> It passes its pre-set rule, but narrowly; still off by default.
+> It passes its pre-set rule, but narrowly; still off by default. Hydrazoic
+> acid (HN3; Owen et al. 2022, 14 isotopologues), the one further molecule an
+> open-literature search found with a CCSD(T)-level r_e^SE, was added to the
+> held-out set (T-179, D-370): 3.68 → 1.96 mÅ (its N–N bonds, B3LYP's weak
+> spot). Over the three: 1.72 → 1.10 mÅ, better on two of three.
 
 ## How data and theory share authority
 
