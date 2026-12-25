@@ -2522,3 +2522,10 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails: report it rather than drop the molecule.
 
+### D-339 · T-172: the measured electronic correction helps accuracy; widths still a little tight (2026-12-25)
+- Decision: by D-338 the verdict is "accuracy only"; nothing ships (measured g exists for only five of the 19).
+- Result (bond rms, T-168 -> with the electronic term): formaldehyde 0.903 -> 0.724, thioformaldehyde 1.233 -> 0.723, SO2 0.517 -> 0.484, ozone 0.476 -> 0.653, water 0.207 -> 0.221 mA; mean 0.667 -> 0.561 (-16%). E1 passes. No bond |z| > 3 now (max 2.47, was 3.10), but pooled z rms 1.34 > 1.2, so E2 fails. The worst bonds are still C-H: formaldehyde -1.02 mA (sd 0.41), thioformaldehyde -0.85 (sd 0.56). Against the T-164 baseline (rho 0.99) formaldehyde (0.45) and thioformaldehyde (0.52) remain better there.
+- Reading (inference): ozone worsens as in the older benchmark (D-29), and ozone and water sit in the offset pool, whose bond-class offsets were fitted without the electronic term, so the offsets may already absorb part of it there.
+- Costs: 49-151 s per run (cached); the term itself is free given g.
+- Source: rule pre-registered (D-338); outcome measured
+- Revisit if: g can be computed for every molecule (pyscf.prop, or an in-repo CPHF g); then rerun the 19 and refit the offsets with the term on.

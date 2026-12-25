@@ -706,7 +706,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > the gap (T-171, D-336), but part of it is a term our runs leave out: the
 > references include the electronic (g-tensor) correction, and adding the
 > measured one removes 85% of thioformaldehyde's error and 36% of
-> formaldehyde's.
+> formaldehyde's. Applied in the fits of the five molecules with measured g
+> (T-172, D-339), it cut their mean bond error 16% (thioformaldehyde 41%) and
+> left no bond beyond |z| 3, though the error bars are still a little tight
+> and ozone got worse.
 
 ## How data and theory share authority
 
