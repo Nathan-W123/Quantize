@@ -112,6 +112,10 @@ PUBLISHED = {
                 "C2-H": 1.0746, "C4-H": 1.0740, "C5-H": 1.0724, "C5-O-C2": 103.955,
                 "N-C2-O": 115.067, "C4-C5-O": 108.088, "O-C2-H": 116.758,
                 "O-C5-H": 116.864, "C5-C4-H": 129.045},
+    # Owen et al. 2022, Table III, r_e^SE cc-pCV5Z (14 isotopologues), the five
+    # independent parameters (trans; checked below).
+    "hydrazoic_acid": {"H-N1": 1.01584, "N1-N2": 1.24178, "N2-N3": 1.13068,
+                       "H-N1-N2": 109.118, "N1-N2-N3": 171.497},
 }
 
 
@@ -396,6 +400,9 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     assert VAL.CYCLOPROPANONE.geometry_re_uncertainty_ma == pytest.approx(0.175)
     assert VAL.ENTRIES["triazole_124"]["geometry_re_uncertainty_ma"] == 0.9
     assert VAL.TRIAZOLE_124.geometry_re_uncertainty_ma == pytest.approx(0.45)
+    # Hydrazoic acid's 2-sigma 0.56 mA (R N2-N3) would fail the bar; halved it passes.
+    assert VAL.ENTRIES["hydrazoic_acid"]["geometry_re_uncertainty_ma"] == 0.56
+    assert VAL.HYDRAZOIC_ACID.geometry_re_uncertainty_ma == pytest.approx(0.28)
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 
@@ -899,3 +906,108 @@ def test_oxazole_dependent_parameters_and_scored_species():
     scored = {sp.label for sp in mol.species}
     assert not scored & set(OX.NOT_SCORED)
     assert set(OX.NOT_SCORED) == {"[5-2H, 3-15N]", "[2,5-2H, 1-18O]", "[4,5-2H]"}
+
+
+def test_hydrazoic_acid_is_trans_and_its_labels_sit_where_they_say():
+    """The structure built from Table III's five parameters is planar and
+    trans (H and N3 on opposite sides of N1-N2), with H on N1 and N3
+    terminal, and Fig. 2's rounded labels are its values. Every label puts
+    its 15N and D where it says: the heavy-atom shifts (from the parent, or
+    from [2H] for the D species) leave less than SHIFT_LINE_PP at the right
+    sites and more at every other placement, and the Eq. 2.S1 equilibrium
+    constants (B0x + 1/2 sum alpha - eta g B, the source's cc-pCV5Z rows)
+    match the rigid B and C within 40 ppm at the right placement only. The
+    source's printed B_e rows add eta g B instead; Table II's defect follows
+    Eq. 2.S1. The scored constants are Owen's determinable ones: within
+    2.5 kHz of Amberger's S-derived A0'', B0'', C0'' (Eqs. 4.4-4.6 of his
+    S constants, rebuilt here), 0.4-0.85 MHz above his S-reduced B0, C0."""
+    import itertools
+    import dev.validation_molecules.hydrazoic_acid as HN
+    mol = VAL.HYDRAZOIC_ACID
+    x = np.asarray(mol.geometry, dtype=float)
+    assert list(mol.elems) == ["N", "N", "N", "H"]
+    assert np.ptp(x[:, 2]) < 1e-12
+    side = lambda p: np.sign(np.cross(x[1] - x[0], p - x[0])[2])  # noqa: E731
+    assert side(x[3]) == -side(x[2]) != 0                           # trans
+    dist = lambda i, j: float(np.linalg.norm(x[i] - x[j]))          # noqa: E731
+    assert min(range(3), key=lambda i: dist(i, 3)) == 0              # H on N1
+    assert min(dist(0, 2), dist(3, 2)) > 2.3                         # N3 bonded to N2 only
+    ic = mol.internal_coordinates(x)
+    for name, label, nd in (("H-N1", 1.0158, 4), ("N1-N2", 1.2418, 4), ("N2-N3", 1.1307, 4),
+                            ("H-N1-N2", 109.12, 2), ("N1-N2-N3", 171.50, 2)):
+        assert round(ic[name], nd) == label, name
+    for geo, col in ((HN.GEOMETRY_RE_CBS, HN.HN3_RE_SE_CBS),
+                     (HN.GEOMETRY_RE_CCPCVTZ, HN.HN3_RE_SE_CCPCVTZ)):
+        got = mol.internal_coordinates(geo)
+        assert all(got[k] == pytest.approx(v, abs=1e-9) for k, (v, _) in col.items())
+    assert VAL.ENTRIES["hydrazoic_acid"]["alt_geometry_re"] is HN.GEOMETRY_RE_CBS
+
+    masses = np.asarray(mol.masses, dtype=float)
+
+    def rigid(subs):
+        m = masses.copy()
+        for i, v in subs.items():
+            m[int(i)] = v
+        return np.asarray(rotational_constants_mhz(x, m), dtype=float)
+
+    by_label = {sp.label: sp for sp in mol.species}
+    assert list(by_label) == [s["label"] for s in HN.SPECIES] and len(by_label) == 14
+    index = {"N1": 0, "N2": 1, "N3": 2, "H": 3}
+    for s in HN.SPECIES:
+        expect = {}
+        if s["label"] != "HN3":
+            for part in s["label"].strip("[]").split(", "):
+                if part == "2H":
+                    expect[3] = REF.M_D
+                else:
+                    pos, iso = part.split("-")
+                    assert iso == "15N", s["label"]
+                    expect.update({int(n) - 1: HN.M_N15 for n in pos.split(",")})
+        assert by_label[s["label"]].subs == expect, s["label"]
+        assert {index[a]: (REF.M_D if v == "2H" else HN.M_N15)
+                for a, v in s["sites"].items()} == expect, s["label"]
+
+    for sp in mol.species:
+        d = {3: REF.M_D} if 3 in sp.subs else {}
+        ref = by_label["[2H]" if d else "HN3"]
+        n15 = tuple(sorted(i for i, m in sp.subs.items() if m == HN.M_N15))
+        be = np.asarray(HN.BE_EQ_2S1_CC_PCV5Z[sp.label], dtype=float)
+        for alt in itertools.combinations(range(3), len(n15)):
+            subs = {**d, **{i: HN.M_N15 for i in alt}}
+            be_ppm = float(np.max(np.abs(be[1:] / rigid(subs)[1:] - 1.0))) * 1e6
+            if n15:
+                dobs = np.asarray(sp.abc_mhz, float) - np.asarray(ref.abc_mhz, float)
+                dcal = rigid(subs) - rigid(ref.subs)
+                shift = float(np.max(np.abs(dobs - dcal) / np.asarray(ref.abc_mhz, float))) * 100
+            if alt == n15:
+                assert be_ppm < 40.0, (sp.label, be_ppm)
+                assert not n15 or shift < SHIFT_LINE_PP, (sp.label, shift)
+            else:
+                assert be_ppm > 1000.0, (sp.label, alt, be_ppm)
+                assert shift > SHIFT_LINE_PP, (sp.label, alt, shift)
+
+    def defect(b):
+        inertia = 505379.009 / np.asarray(b, dtype=float)
+        return float(inertia[2] - inertia[0] - inertia[1])
+    corr = HN.CORRECTIONS_CC_PCV5Z["HN3"]
+    b0 = np.asarray(mol.species[0].abc_mhz, dtype=float)
+    vib = b0 + np.asarray(corr["half_sum_alpha"])
+    assert np.allclose(corr["Bex_as_printed"], vib + np.asarray(corr["eta_g_B"]), atol=1.5e-3)
+    assert np.allclose(HN.BE_EQ_2S1_CC_PCV5Z["HN3"], vib - np.asarray(corr["eta_g_B"]), atol=1e-9)
+    table_ii = HN.TABLE_II_NORMAL_CC_PCV5Z_DEFECTS
+    assert round(defect(vib), 5) == table_ii["a"]
+    assert round(defect(HN.BE_EQ_2S1_CC_PCV5Z["HN3"]), 5) == table_ii["b"]
+    assert abs(defect(corr["Bex_as_printed"]) - table_ii["b"]) > 1e-4
+
+    for s in HN.SPECIES:
+        a = HN.AMBERGER_S[s["label"]]
+        assert a["name"] == s["amberger_label"]
+        dj, djk, d1, d2 = (v * 1e-3 for v in a["dj_djk_d1_d2_khz"])
+        big_a, big_b, big_c = a["abc_s"]
+        rebuilt = np.array([big_a + 2 * dj + 6 * d2, big_b + 2 * dj + djk + 2 * d1 + 4 * d2,
+                            big_c + 2 * dj + djk - 2 * d1 + 4 * d2])
+        assert np.all(np.abs(rebuilt - a["determinable"]) <= [6e-4, 1e-5, 1e-5]), s["label"]
+        owen = np.asarray(by_label[s["label"]].abc_mhz, dtype=float)   # the scored values
+        assert np.all(np.abs(owen - a["determinable"]) <= [2.5e-3, 1e-3, 1e-3]), s["label"]
+        above = owen[1:] - np.asarray(a["abc_s"][1:])
+        assert np.all((above > 0.4) & (above < 0.85)), (s["label"], above)

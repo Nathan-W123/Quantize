@@ -36,6 +36,8 @@ of several isotopologues with their stated uncertainties.
     cyclopropanone    C3H4O  r_e^SE, Styers et al. 2026             10 species
     triazole_124      C2H3N3 r_e^SE, Bunn et al. 2022           25 of 26 species
     oxazole           C3H3NO r_e^SE, Esselman et al. 2026         27 of 30 species
+    hydrazoic_acid    HN3    r_e^SE, Owen et al. 2022 (constants:     14 species
+                             Owen 2022 thesis, Amberger 2015 thesis)
 
 The numbers live in dev/validation_molecules/<name>.py, transcribed from
 downloaded sources, with <name>.numbers.json beside each giving the table, row,
@@ -114,6 +116,17 @@ Conventions decided here, not in the sources
   r_e^SE geometry, 2-sigma) moves R C2-N 0.6 mA from the paper's initial
   column. Three species whose A and B the authors' fit left out are not
   scored (27 of 30).
+* Hydrazoic acid (pending its independent re-read) adds the set's first
+  N=N and N#N bonds (the N-N class, which triazole's ring N-N also has),
+  on a four-atom molecule with a very large A (611 GHz). Its r_e^SE (14
+  isotopologues, CCSD(T)/cc-pCV5Z vibration-rotation AND electron-mass
+  corrections, 2-sigma, 0.28 mA at 1-sigma) is scored on the constants its
+  fit used: determinable constants averaged over the A and S reductions
+  (Owen's thesis Table 2.6), with the S-reduced fits' sigmas (Amberger's
+  thesis). They sit 0.43-0.81 MHz above the S-reduced B0, C0: the DJK
+  terms of the determinable-constant formulas. The source's printed B_e
+  rows add the electron-mass term that its equation and its structure
+  subtract; the entry's docstring sets out the evidence.
 """
 
 from __future__ import annotations
@@ -139,12 +152,14 @@ from dev.validation_molecules import (
     thiophene,
     triazole_124,
     oxazole,
+    hydrazoic_acid,
 )
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
                  thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
-                 pyridine, benzene, furan, cyclopropanone, triazole_124, oxazole)
+                 pyridine, benzene, furan, cyclopropanone, triazole_124, oxazole,
+                 hydrazoic_acid)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -190,6 +205,10 @@ ONE_SIGMA_UNCERTAINTY_MA = {
     # (1), 2-sigma (Fig. 9 and 10 captions, text: "2σ uncertainties of
     # 0.0001 Å or 0.0002 Å").
     "oxazole": 0.1,
+    # Owen et al. 2022 Table III, cc-pCV5Z, R(N2-N3) 1.130 68(56) A, 2-sigma
+    # (Fig. 2 caption: "with 2σ statistical uncertainties"; abstract and
+    # conclusions: "statistical uncertainties (2σ)").
+    "hydrazoic_acid": 0.28,
 }
 
 #: Species scored, by label, where not every transcribed species is (D-155).
@@ -263,8 +282,10 @@ FURAN = reference_molecule(furan.ENTRY)
 CYCLOPROPANONE = reference_molecule(cyclopropanone.ENTRY)
 TRIAZOLE_124 = reference_molecule(triazole_124.ENTRY)
 OXAZOLE = reference_molecule(oxazole.ENTRY)
+HYDRAZOIC_ACID = reference_molecule(hydrazoic_acid.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
                   THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
-                  PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124, OXAZOLE]
+                  PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124, OXAZOLE,
+                  HYDRAZOIC_ACID]
