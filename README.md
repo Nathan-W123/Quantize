@@ -702,7 +702,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > rows at |z| 6–12 that both levels get wrong alike. A diagnosis (T-170,
 > D-332) found that error looks almost entirely like a small change of
 > geometry, so the fit cannot see it; the HF difference has that shape but is
-> 2–5 times too small in those molecules.
+> 2–5 times too small in those molecules. A larger basis set does not close
+> the gap (T-171, D-336), but part of it is a term our runs leave out: the
+> references include the electronic (g-tensor) correction, and adding the
+> measured one removes 85% of thioformaldehyde's error and 36% of
+> formaldehyde's.
 
 ## How data and theory share authority
 

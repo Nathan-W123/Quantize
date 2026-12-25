@@ -45,6 +45,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-168 · rho 1 with the HF estimate: 0.796 mA over 19 (held out 0.692), z rms 1.13, ozone fixed, four C-H |z| > 3; rule not met · 2026-12-25 · done
 - T-169 · per-row level-difference estimate, Stage A on existing logs: z rms 2.43 -> 2.13 (bar 2), heavy tails both levels share; Stage B not run · 2026-12-25 · done
 - T-170 · diagnosis of the tail: C rows of planar molecules; the missed error is >= 99% geometry-like; the HF difference is 2-5x too small there · 2026-12-25 · done
+- T-171 · third level B3LYP/6-311+G(d,p) on 3 small tail molecules: not the basis; the omitted electronic correction explains 85% / 36% of two · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -177,3 +178,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-170 --touched--> C:uncertainty, C:readme · 2026-12-25 (diagnosis on existing logs; engine unchanged)
 - T-170 --taught--> L-P16, L-P57 · 2026-12-25
 - D-332 --governs--> C:uncertainty · 2026-12-25
+- T-171 --decided--> D-333, D-334, D-335, D-336 · 2026-12-25
+- T-171 --touched--> C:uncertainty, C:readme · 2026-12-25 (measurement; harness level b3lyp_l in the scratchpad; engine unchanged)
+- T-171 --taught--> L-P57, L-P04 · 2026-12-25
+- D-336 --governs--> C:uncertainty · 2026-12-25

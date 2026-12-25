@@ -2500,3 +2500,9 @@
 - Source: assumption, unconfirmed (rule set by me; a free check on existing data, added after D-334's reading)
 - Revisit if: the reading is positive: then check the sign convention against the engine's own electronic_delta_b before acting on it.
 
+### D-336 · T-171: not the basis; part of the shared miss is the electronic correction our runs leave out (2026-12-25)
+- Decision: measurement only, nothing ships. By D-334 the small basis is not the cause: B3LYP/6-311+G(d,p) changes the corrections by 0.19-0.47 (units of each row's estimate) against realised 1.67-2.71, and in formaldehyde and thioformaldehyde slightly away from the reference (f -0.10, -0.12; formic acid +0.13): 0 of 3 move. By D-335 the measured electronic (g-tensor) correction, which the references include and our runs do not, reads mixed: it removes 85% of thioformaldehyde's geometry-like error (r -0.99) and 36% of formaldehyde's (r -0.49).
+- Why it matters: some of what "both levels miss" is not a vibrational error at all but a term missing from the data side; no vibrational level difference can size it. The engine has the term (electronic_g.py, correction_models.electronic_delta_b) but it needs pyscf.prop, which is not installed; D-29 (user-stated "Leave them out", 2026-11-17) left it out when the install was blocked and an older benchmark saw ozone worsen with it (2.32 -> 3.23 mA, computed g).
+- Checks: tilt confound ruled out (corrections are built at each level's own untilted minimum; t144 pair differs by 0.00); D2CO's measured g confirms g scaling with B (-1.456 predicted, -1.445 measured). Costs: 651 / 923 / 2416 s at the larger basis.
+- Source: rules pre-registered (D-334, D-335); outcome measured
+- Revisit if: the electronic correction is applied in fits (measured g where available, or computed once pyscf.prop is available).
