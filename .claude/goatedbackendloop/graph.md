@@ -42,6 +42,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-165 · width budget of the 19 (prior 51%); per-molecule prior width from the offset table: z rms 0.54 -> 0.66 but bonds +10%, worse on 10/10 held out; rule not met · 2026-12-24 · done
 - T-166 · rho 1 with the STO-3G level difference: held out 1.08 -> 0.83 mA, z rms 0.97, but ozone |z| 5.4; rule not met · 2026-12-24 · done
 - T-167 · allowance and estimate combined by max: held out 1.08 -> 1.00 mA, ozone |z| 3.2; rule not met · 2026-12-25 · done
+- T-168 · rho 1 with the HF estimate: 0.796 mA over 19 (held out 0.692), z rms 1.13, ozone fixed, four C-H |z| > 3; rule not met · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -162,3 +163,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-167 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness measurement; engine unchanged)
 - T-167 --taught--> L-P59, L-24 · 2026-12-25
 - D-324 --governs--> C:uncertainty · 2026-12-25
+- T-168 --decided--> D-325, D-326, D-327 · 2026-12-25
+- T-168 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness measurement; engine unchanged)
+- T-168 --taught--> L-P57, L-P59, L-P16, L-24 · 2026-12-25
+- D-327 --governs--> C:uncertainty · 2026-12-25

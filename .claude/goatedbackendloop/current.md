@@ -1,6 +1,6 @@
 # Current task
 Task: T-168
-Status: building
+Status: done
 Request: (Q-259 auto-pick, D-325) rho 1 with the HF level-difference estimate instead of STO-3G's; measurement only
 
 ## Brief
@@ -10,14 +10,16 @@ Request: (Q-259 auto-pick, D-325) rho 1 with the HF level-difference estimate in
 - Success: D-326 holds.
 
 ## Graph
-- N1 · build · QLDIFF switch + scorer; water smoke test · after: none · pending
-- N2 · verify · the 19 runs, scored by t165/score_hfrho1.py · after: N1 · pending
-- N3 · plan · records, wrap-up, next question · after: N2 · pending
+- N1 · build · QLDIFF switch + scorer; water smoke test · after: none · done: water 0.263 -> 0.207 mA, 6 of 6 rows raised
+- N2 · verify · the 19 runs, scored by t165/score_hfrho1.py · after: N1 · done: R1 holds (0.796; held out 0.692), R2 fails (four C-H |z| 3.0-4.5; z rms 1.13), R3 holds (871) -> not met (D-327)
+- N3 · plan · records, wrap-up, next question · after: N2 · done
 
 ## Progress
 
 ## Observations
+- Reading the worst bond's width budget before choosing the next fix (the step T-167 skipped) found the cause in one pass: all four failures are C-H bonds fixed by deuterated rows that the pooled per-type estimate dilutes.
 
 ## Pending question
+- Q-260 (asked 01:23 UTC, deadline 01:39, wake-up trig_01T6jHorzPKXqFz4fAVCm88C): what next? 1 (Recommended) a per-row level-difference estimate (each row's own HF-minus-B3LYP difference less the shared part), checked first against realised values on existing data, then the 19 with rho 1 under D-326's bars; measurement only. 2 keep the rho 1 HF weights (0.80 mA) but report the widths from the fuller error model (a sandwich covariance) - the widths would come from a different model than the weights, the user's call. 3 Done for now.
 
 ## Handoff

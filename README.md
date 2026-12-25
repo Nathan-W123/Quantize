@@ -690,7 +690,13 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > margin. Taking the larger of the two instead of their sum (T-167, D-324)
 > kept only part of the gain (held out 1.08 → 1.00 mÅ) and still left ozone
 > at |z| = 3.2: ozone needs more than either term, so the fault is the
-> estimate's undershoot, not how the terms are combined.
+> estimate's undershoot, not how the terms are combined. With the HF
+> estimate instead (T-168, D-327) the bonds improved to 0.80 mÅ over the 19
+> (from 1.05; held out 1.08 → 0.69, better on 16 of 19) with a pooled z rms
+> of 1.13, and ozone was fixed (1.25 → 0.48 mÅ), but four C–H bonds came out
+> too sure (|z| 3.0–4.5): the estimate is one spread per constant type over
+> all isotopologues, which dilutes the larger correction errors of the
+> deuterated ones that fix those bonds. Not yet in the engine.
 
 ## How data and theory share authority
 

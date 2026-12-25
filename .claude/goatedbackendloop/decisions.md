@@ -2437,3 +2437,8 @@
 - Source: assumption, unconfirmed (rule set by me before the runs)
 - Revisit if: it holds: the HF second level is then a cost the user weighs.
 
+### D-327 · T-168: rho 1 with the HF estimate: bonds -24%, z rms 1.13, ozone fixed, but four C-H bonds too sure; rule not met (2026-12-25)
+- Decision: by D-326 it does not hold: R1 holds (mean bond 1.049 -> 0.796 mA; held-out ten 1.081 -> 0.692); R2 fails on its no-|z|>3 clause (furan 4.50, formaldehyde 3.10, oxazole 3.08, thioformaldehyde 3.04; pooled z rms 1.13 is in range); R3 holds (875 -> 871). Nothing ships.
+- Why / what it shows: better on 16/19 (worse: formaldehyde 0.45 -> 0.90, thioformaldehyde 0.52 -> 1.23, aziridine 0.74 -> 0.77); ozone 1.25 -> 0.48 at |z| 0.70, so fixing the estimate fixed ozone (L-P59). Against the HF estimate at rho 0.99 (1.047) the gain is the same. All four failures are C-H bonds whose error is almost all the correction's (furan -0.70 of -0.71 mA) and whose width is mostly the stated measurement (furan 91%): the estimate is one sd per constant type over all isotopologues (44 for furan, mostly heavy-atom substitutions), which dilutes the larger non-shared error of the deuterated rows that fix C-H bonds; with the oracle non-shared errors furan's width would be 0.61 mA, not 0.16. Formaldehyde and thioformaldehyde (6 and 8 isotopologues) also miss error both levels share (T-162).
+- Source: rule pre-registered (D-326); outcome measured
+- Revisit if: the estimate is made per row (each row's own level difference less the shared part), or the widths are reported from the fuller model while keeping these weights.
