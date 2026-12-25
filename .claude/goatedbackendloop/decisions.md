@@ -2753,3 +2753,19 @@
 - Nothing ships; no default changes. Evidence for a default decision is: 19 in-sample (0.767 vs 1.394) plus this thin out-of-sample pass.
 - Source: rule pre-registered (D-366); outcome measured
 - Revisit if: more held-out molecules (B5) are run; benzene's C-C/C-H shift is traced (HF level estimate or rho 1).
+
+### D-368 · Q-272 auto-picked: more out-of-sample molecules for the best setup (T-179) (2026-12-25)
+- Decision: find two or three more molecules outside the 21 transcribed entries and the offset pool, transcribe them from open sources (a separate re-read must find 0 wrong values), and score best against default by a rule committed before any fit. Measurement only.
+- Why: T-178 (D-367) passed on two molecules, one better and one worse; any default decision needs more than that.
+- Alternatives considered: trace benzene's regression (diagnosis only); make the best setup the default (user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-369 · T-179 rule, set before any search result or run (2026-12-25)
+- Molecules: those meeting D-226's bar (r_e^SE with CCSD(T)-level or two-level-agreeing corrections, <= 0.5 mA at 1-sigma on every bond (a 2-sigma figure halved, an unstated level read as printed), isotopologue ground-state constants with sigmas, semirigid, <= 12 atoms, openly readable), outside the 21 entries and the offset pool, not already failed by D-226/D-239 (glycolaldehyde, pyridazine, closed 1,2,3-triazole supplement). At most three, fewest atoms first (runtime). Each transcribed and re-read with 0 wrong values before any fit.
+- Runs: as D-366 (default = meas; best = _hfrho1gb settings), plus an HF meas log per molecule for the level estimate.
+- O2, on the pooled out-of-sample set P = benzene, maleic anhydride and the new molecules: best's mean bond rms over P below default's, AND best better on a strict majority of P (L-24: this clause can fail at n >= 3), AND best has no |z| > 3 on the new molecules, with pooled z rms over P in [0.5, 1.5]. The new molecules alone are reported beside it.
+- If no molecule meets the bar: nothing runs, and the report says the out-of-sample evidence stays at two molecules.
+- Nothing ships; no default changes.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails.
