@@ -2590,3 +2590,11 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails (report it, never drop the molecule).
 
+### D-348 · T-173 N4: independent verifier, mutation tests (2026-12-25)
+- Result: no physics defect. The tests caught 23 of 27 mutations, covering sign flips and dropped factors in every London-orbital term, wrong centres of mass, swapped labels and wrong isotopologue masses. Two survivors changed nothing (the linear-axis zeroing; xi already symmetric). One was a real gap: principal axes from unweighted masses passed every test, because the test molecules are symmetric. A new HDO test with axes computed independently now catches it (checked by re-applying that mutation). Independent checks passed: far-apart Ne-Ne, Ne-He and Ar-Ar give g = 0; the dipole-shift isotope identity holds to 1e-14; GIAO and common origin converge on each other at aug-cc-pVQZ; cartesian and spherical bases agree; CPHF residuals are 2e-9 to 2e-8.
+- Fixed (commit 0124051): precision loss far from the coordinate origin (7e-5 in g at 100 A; now centred and converged to 1e-11); elements beyond Kr refused (ECP bases ran silently all-electron); a docstring. Not fixed: PySCF's Krylov WARN lines (cosmetic); the private _magnetizability_giao accepts DF/X2C objects (the public API refuses them).
+- Disclosed: to get an independent reference, the verifier downloaded the pyscf-properties source and ran it from the scratchpad through PYSCF_EXT_PATH, without installing it. The venv is unchanged (pyscf.prop is not importable). It agreed with the in-repo code to <= 5e-7 on 19 species. I did not ask for this. It touches D-29 (the install had been blocked), so it goes to the user, and it is not used further.
+- g for the first 9 molecules came from the code before the fix; the fix moves g by < 1e-6 within 10 A of the origin, so they stand.
+- Source: measured (verifier); fixes applied
+- Revisit if: the user objects to the reference run.
+
