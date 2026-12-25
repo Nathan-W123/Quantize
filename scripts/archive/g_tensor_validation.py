@@ -128,7 +128,7 @@ def _is_linear(coords):
     return float(np.linalg.svd(c, compute_uv=False)[1]) < 1e-3
 
 
-def compare(case, geom_method, geom_basis, bases):
+def compare(case, geom_method, geom_basis, bases, method="hf"):
     key, refname, elems, start, masses = case
     masses = np.asarray(masses, dtype=float)
     backend = get_backend("pyscf_hf")(elems=list(elems), method=geom_method,
@@ -142,7 +142,7 @@ def compare(case, geom_method, geom_basis, bases):
     for basis in bases:
         with contextlib.redirect_stdout(io.StringIO()):
             g = rotational_g_tensor(list(elems), coords, masses,
-                                    method="hf", basis=basis)
+                                    method=method, basis=basis)
         for comp, ref in refs.items():
             if comp == "perp":
                 # A linear molecule has no g along the axis; a symmetric top's
@@ -167,7 +167,10 @@ def main() -> None:
     geom = "b3lyp/6-31g(d)"
     bases = ["6-31g", "6-31g(d)", "cc-pvdz"]
     only: list[str] = []
+    method = "hf"
     for tok in sys.argv[1:]:
+        if tok.startswith("method="):
+            method = tok.split("=", 1)[1]
         if tok.startswith("geom="):
             geom = tok.split("=", 1)[1]
         elif tok.startswith("bases="):
@@ -176,7 +179,7 @@ def main() -> None:
             only = tok.split("=", 1)[1].split(",")
     geom_method, geom_basis = geom.split("/", 1)
 
-    print(f"  geometry: {geom};  g at HF/{{{', '.join(bases)}}}")
+    print(f"  geometry: {geom};  g at {method}/{{{', '.join(bases)}}}")
     print(f"  {len(CASES)} species against dev/g_tensor_references.py\n")
 
     out, rows = [], []
@@ -185,7 +188,7 @@ def main() -> None:
             continue
         t0 = time.time()
         try:
-            got, coords = compare(case, geom_method, geom_basis, bases)
+            got, coords = compare(case, geom_method, geom_basis, bases, method)
         except Exception as exc:                        # noqa: BLE001
             print(f"  {case[0]:8s} FAILED: {type(exc).__name__}: {exc}",
                   flush=True)

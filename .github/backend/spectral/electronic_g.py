@@ -94,7 +94,8 @@ def rotational_g_tensor(elems, coords_ang, masses_amu, method="hf",
 
     ``implementation``: "auto" uses pyscf-properties when it is installed and
     the in-repo London-orbital code otherwise; "giao" or "pyscf-properties"
-    forces one. The in-repo code is closed-shell HF only.
+    forces one. The in-repo code is closed-shell, HF or an LDA/GGA functional
+    (pure or global hybrid).
 
     Costs one extra SCF plus a CPHF solve -- cheap next to the Hessians the
     correction table already needs.
@@ -127,9 +128,7 @@ def _property_code(implementation, method, multiplicity):
             _patch_cphf_vind()
             return rotational_gtensor
     if str(method).lower() not in ("hf", "rhf", "scf"):
-        raise NotImplementedError(
-            "rotational g-tensor: the in-repo London-orbital code supports "
-            f"method='hf' only, not {method!r}")
+        _ks_hybrid_fraction(str(method))                 # refuses what is not implemented
     if int(multiplicity) != 1:
         raise NotImplementedError("rotational g-tensor: closed-shell molecules only")
     return None
@@ -224,16 +223,100 @@ def _g_from_parts(inertia, nuclear, electronic):
 
 
 def _exact_exchange_fraction(mf):
-    """The exact-exchange fraction, 1 for HF. KS functionals are refused: the
-    London-orbital terms of the XC functional itself are not implemented, and
-    computing without them would be silently wrong. The exchange terms carry
-    this factor so that a KS version needs only those terms added."""
+    """The exact-exchange fraction: 1 for HF, the global hybrid fraction for a
+    KS functional (0.2 for B3LYP). Meta-GGA, range-separated and non-local
+    (VV10) functionals are refused: their London-orbital terms are not
+    implemented, and computing without them would be silently wrong."""
     if not hasattr(mf, "xc"):
         return 1.0
-    raise NotImplementedError(
-        "rotational g-tensor: the in-repo London-orbital code supports HF only "
-        "(the XC functional's London-orbital terms are not implemented); "
-        "use method='hf' or install pyscf-properties")
+    return _ks_hybrid_fraction(mf.xc, getattr(mf, "nlc", ""))
+
+
+def _ks_hybrid_fraction(xc, nlc=""):
+    from pyscf.dft import numint
+    ni = numint.NumInt()
+    xctype = ni._xc_type(xc)
+    omega, _alpha, hyb = ni.rsh_and_hybrid_coeff(xc, spin=0)
+    if xctype not in ("LDA", "GGA") or abs(omega) > 0.0 or (nlc and str(nlc).strip()):
+        raise NotImplementedError(
+            f"rotational g-tensor: {xc!r} is not supported in-repo (LDA and GGA "
+            "functionals, pure or global hybrid, only)")
+    return float(hyb)
+
+
+def _xc_london_terms(mf, dm):
+    """London-orbital terms of a KS functional's XC energy (LDA or GGA).
+
+    The first-order density of an imaginary perturbation vanishes, and so does
+    its gradient, so the XC kernel drops out. What remains are the derivatives
+    of the London phases exp(i B.G_mn(r)) inside the XC matrix elements:
+
+      V^a_mn  = i Int[v_rho G_a,mn phi_m phi_n + 2 v_sigma grad(rho).grad(G_a,mn phi_m phi_n)]
+      X^ab    = -Int[v_rho rho_GG + 2 v_sigma grad(rho).grad(rho_GG)],
+      rho_GG  = sum_mn D_nm G_a,mn G_b,mn phi_m phi_n,
+
+    the counterparts of the nuclear-attraction terms (ignuc, ggnuc) with the
+    XC potential in place of the nuclear one. Returns the real antisymmetric
+    parts of V^a (3, n, n) and X (3, 3), on the SCF's own grid.
+    """
+    mol = mf.mol
+    ni = mf._numint
+    xctype = ni._xc_type(mf.xc)
+    gga = xctype == "GGA"
+    n = mol.nao
+    centre = np.zeros((n, 3))
+    for ia, (_, _, p0, p1) in enumerate(mol.aoslice_by_atom()):
+        centre[p0:p1] = mol.atom_coord(ia)
+    eye = np.eye(3)
+    du = [np.cross(eye[a], centre) for a in range(3)]   # grad of u^a_m(r) = (R_m x r)_a: e_a x R_m
+    if mf.grids.coords is None:
+        mf.grids.build(with_non0tab=True)
+    v1m = np.zeros((3, n, n))
+    x2 = np.zeros((3, 3))
+    for ao, mask, weight, coords in ni.block_loop(mol, mf.grids, n, deriv=1):
+        phi, dphi = ao[0], ao[1:4]
+        rho = ni.eval_rho(mol, ao if gga else ao[0], dm, mask, xctype=xctype, hermi=1)
+        vxc = ni.eval_xc(mf.xc, rho, spin=0, deriv=1)[1]
+        vr = np.asarray(vxc[0]).ravel()
+        if gga:
+            vs = np.asarray(vxc[1]).ravel()
+            grho = rho[1:4]
+            wvs2 = 2.0 * weight * vs
+        u = np.cross(centre[None, :, :], coords[:, None, :])        # (ng, n, 3): (R_m x r)
+        psi = [u[:, :, a] * phi for a in range(3)]
+        dpsi = [du[a].T[:, None, :] * phi[None] + u[None, :, :, a] * dphi for a in range(3)]
+        wa = (weight * vr)[:, None] * phi
+        if gga:
+            wa = wa + wvs2[:, None] * np.einsum("cg,cgn->gn", grho, dphi)
+        for a in range(3):
+            m = psi[a].T @ wa
+            if gga:
+                m += (wvs2[:, None] * np.einsum("cg,cgm->gm", grho, dpsi[a])).T @ phi
+            v1m[a] += m
+        phid = phi @ dm
+        dphid = dphi @ dm
+        psid = [x @ dm for x in psi]
+        for a in range(3):
+            for b in range(a, 3):
+                uab = u[:, :, a] * u[:, :, b]
+                chi = uab * phi
+                t1 = np.einsum("gm,gm->g", chi, phid)
+                t2 = np.einsum("gm,gm->g", psi[a], psid[b])
+                rgg = 0.5 * (t1 - t2)
+                val = np.dot(weight * vr, rgg)
+                if gga:
+                    dchi = (du[a].T[:, None, :] * u[None, :, :, b]
+                            + u[None, :, :, a] * du[b].T[:, None, :]) * phi[None] + uab[None] * dphi
+                    dt1 = np.einsum("cgm,gm->cg", dchi, phid) + np.einsum("gm,cgm->cg", chi, dphid)
+                    dt2 = (np.einsum("cgm,gm->cg", dpsi[a], psid[b])
+                           + np.einsum("gm,cgm->cg", psid[a], dpsi[b]))
+                    drgg = 0.5 * (dt1 - dt2)
+                    val += np.dot(wvs2, np.einsum("cg,cg->g", grho, drgg))
+                x2[a, b] -= val
+                if b != a:
+                    x2[b, a] -= val
+    v1 = 0.5 * (v1m - v1m.transpose(0, 2, 1))
+    return v1, x2
 
 
 def _magnetizability_giao(mf):
@@ -279,6 +362,10 @@ def _magnetizability_giao(mf):
     k1 = -np.asarray(vk1)
     k1 = k1 - k1.transpose(0, 2, 1)
     f0 = h1 + j1 - 0.5 * hyb * k1                      # integral part of F^a
+    x2_xc = np.zeros((3, 3))
+    if hasattr(mf, "xc"):
+        v1_xc, x2_xc = _xc_london_terms(mf, dm)
+        f0 = f0 + v1_xc
 
     def exchange(d):                                   # K[d], d real antisymmetric
         return np.asarray(mf.get_k(mol, d, hermi=2))
@@ -321,7 +408,8 @@ def _magnetizability_giao(mf):
           + np.einsum("abmn,nm->ab", vj2, dm)
           - 0.5 * hyb * np.einsum("abmn,nm->ab", vk2, dm)
           - 0.25 * hyb * np.einsum("abmn,nm->ab", vk12 + vk12.transpose(1, 0, 2, 3), dm)
-          - np.einsum("abmn,nm->ab", s2, w_dm))
+          - np.einsum("abmn,nm->ab", s2, w_dm)
+          + x2_xc)
     for b in range(3):
         w1 = 0.5 * (d1[b] @ fock @ dm + dm @ f1[b] @ dm + dm @ fock @ d1[b])
         e2[:, b] += np.einsum("mn,amn->a", d1[b], f0) - np.einsum("mn,amn->a", w1, s1)

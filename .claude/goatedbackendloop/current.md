@@ -10,9 +10,9 @@ Request: (Q-266 auto-pick, D-350) B3LYP London-orbital terms for the in-repo g; 
 - Success: K1-K4, then V, then N, as D-351.
 
 ## Graph
-- N1 · build · XC London terms + KS support (common origin too) · after: none · pending
-- N2 · verify · K1-K4 · after: N1 · pending
-- N3 · verify · V at B3LYP/6-31G(d) (then aug-cc-pVTZ if it fails) · after: N2 · pending
+- N1 · build · XC London terms + KS support (common origin too) · after: none · done · handoff: _xc_london_terms (grid, LDA/GGA), hybrid fraction from the functional; meta-GGA, range-separated, NLC refused; constant-potential pin = overlap integrals to 8e-11
+- N2 · verify · K1-K4 · after: N1 · done · handoff: K1 drift <= 1e-7 (svwn, pbe, b3lyp; 0.17 without the GGA term); K2 D2O aug-cc-pVQZ inside the common origin's step on all three; K3 5e-8; K4 26 fast tests pass (the b3lyp refusal case replaced by tpss/cam-b3lyp/wb97x)
+- N3 · verify · V at B3LYP/6-31G(d) (then aug-cc-pVTZ if it fails) · after: N2 · running
 - N4 · verify · independent verifier, mutation tests · after: N2 · pending
 - N5 · verify · the 19 (D-351 N; caches seeded in the launcher) · after: N3, N4 · pending
 - N6 · plan · records, wrap-up, next question · after: N5 · pending
@@ -20,6 +20,8 @@ Request: (Q-266 auto-pick, D-350) B3LYP London-orbital terms for the in-repo g; 
 ## Progress
 
 ## Observations
+- 2026-12-25 B3LYP D2O at aug-cc-pVQZ (London): 0.327/0.359/0.320 vs measured 0.325/0.360/0.325, against HF/6-31G's 15% bar.
+- 2026-12-25 The constant-potential pin needs a fine grid (level 6: 8e-11; default: 2e-7): quadrature error, not a defect.
 
 ## Pending question
 

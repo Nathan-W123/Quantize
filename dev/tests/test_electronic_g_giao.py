@@ -1,4 +1,5 @@
-"""The in-repo rotational g-tensor (London orbitals, core PySCF only; T-173).
+"""The in-repo rotational g-tensor (London orbitals, core PySCF only; T-173,
+with KS functionals from T-174).
 
 pyscf-properties' values are checked by test_electronic_g_isotopes.py and
 test_accuracy_upgrades.py, which now run with or without that package. These
@@ -92,7 +93,10 @@ def test_isotopologues_share_one_scf_and_match_single_calls():
 
 
 def test_unsupported_methods_are_refused_not_approximated():
-    for kw in ({"method": "b3lyp"}, {"multiplicity": 3}):
+    """Meta-GGA, range-separated and open-shell London-orbital terms are not
+    implemented; computing without them would be silently wrong (T-174)."""
+    for kw in ({"method": "tpss"}, {"method": "cam-b3lyp"}, {"method": "wb97x"},
+               {"multiplicity": 3}):
         with pytest.raises(NotImplementedError):
             EG.rotational_g_tensor(["O", "H", "H"], _water(), np.array([M_O, M_H, M_H]),
                                    basis="6-31g", implementation="giao", **kw)
@@ -130,4 +134,67 @@ def test_elements_beyond_krypton_are_refused():
         EG.rotational_g_tensor(["H", "I"], np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.61]]),
                                np.array([1.00782503, 126.904473]), basis="def2-svp",
                                implementation="giao")
+
+
+def _rks(elems, coords, basis, xc):
+    from pyscf import dft
+    mol = gto.M(atom=[(e, tuple(x)) for e, x in zip(elems, coords)], basis=basis,
+                unit="Angstrom", verbose=0)
+    mf = dft.RKS(mol)
+    mf.xc = xc
+    return mf.run(conv_tol=1e-12)
+
+
+@pytest.mark.parametrize("xc", ["svwn", "pbe", "b3lyp"])
+def test_ks_magnetizability_does_not_depend_on_where_the_molecule_sits(xc):
+    """The XC potential's own London terms (T-174, D-351 K1): without the
+    gradient term PBE's xi moves by 0.17 au under this translation."""
+    c = _water() + np.array([0.1, -0.2, 0.05])
+    a = EG._magnetizability_giao(_rks("OHH", c, "6-31g*", xc))
+    b = EG._magnetizability_giao(_rks("OHH", c + np.array([1.5, -2.0, 2.5]), "6-31g*", xc))
+    assert np.abs(a - b).max() < 1e-6
+    assert np.all(np.diag(a) < -2.5) and np.all(np.diag(a) > -3.3)
+
+
+def test_xc_london_terms_reduce_to_the_overlap_ones_for_a_constant_potential():
+    """With v_rho = 1 the XC first- and second-order London terms are the
+    overlap integrals' (-int1e_igovlp, Tr D int1e_ggovlp): pins their signs and
+    the factor in rho_GG against libcint, independently of any functional."""
+    from pyscf import dft
+    mol = gto.M(atom="O 0 0 0.1; H 0 .76 -.48; H 0 -.76 -.52", basis="6-31g*", verbose=0)
+    mf = dft.RKS(mol)
+    mf.xc = "svwn"
+    mf.grids.level = 6                    # quadrature exact to ~1e-10 (default grid: 2e-7)
+    mf.kernel()
+    dm = mf.make_rdm1()
+    real = mf._numint.eval_xc
+    mf._numint.eval_xc = lambda xc, rho, spin=0, deriv=1, **k: (
+        None, (np.ones(rho.shape[-1]), None), None, None)
+    try:
+        v1, x2 = EG._xc_london_terms(mf, dm)
+    finally:
+        mf._numint.eval_xc = real
+    n = mol.nao
+    assert np.abs(v1 + mol.intor("int1e_igovlp", comp=3)).max() < 1e-8
+    s2 = mol.intor("int1e_ggovlp", comp=9).reshape(3, 3, n, n)
+    assert np.abs(x2 - np.einsum("abmn,nm->ab", s2, dm)).max() < 1e-8
+
+
+def test_ks_far_apart_neutral_atoms_have_almost_no_g():
+    c = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 8.0]])
+    g = EG.rotational_g_tensor(["He", "He"], c, np.array([4.00260325] * 2),
+                               method="b3lyp", basis="cc-pvdz", implementation="giao")
+    assert abs(g["B"]) < 0.005
+
+
+def test_ks_large_basis_agrees_with_the_common_origin_formula():
+    """D-351 K2, the HF test's form at B3LYP: the XC London terms are what
+    make the London-orbital value land where the common origin is heading."""
+    m = np.array([M_O, M_D, M_D])
+    mf_tz = _rks("OHH", _water(), "aug-cc-pvtz", "b3lyp")
+    mf_qz = _rks("OHH", _water(), "aug-cc-pvqz", "b3lyp")
+    giao = np.diag(EG._rotational_g_giao(mf_qz, m))
+    co_tz = np.diag(EG._rotational_g_common_origin(mf_tz, m))
+    co_qz = np.diag(EG._rotational_g_common_origin(mf_qz, m))
+    assert np.all(np.abs(giao - co_qz) <= np.abs(co_qz - co_tz) + 5e-4)
 
