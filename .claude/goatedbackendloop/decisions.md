@@ -2560,3 +2560,11 @@
 - Source: assumption, unconfirmed (method change within the agreed outcome; rules unchanged from D-341)
 - Revisit if: V fails at HF/6-31G (report and ask; no other level picked from the comparison), or B3LYP is wanted (the XC London-orbital terms are the work).
 
+### D-344 · T-173: V fails at HF/6-31G; the in-repo g is correct but HF is not accurate enough (2026-12-25)
+- Result (scripts/archive/g_tensor_validation.py, 16 species, 31 measured components, geometry B3LYP/6-31G(d), g at HF/6-31G): median |relative error| 18.0% (bar 15%), 5 of 31 (16%) off by more than 50% (bar 10%), no sign error where |g| >= 0.05 (one where |g| = 0.024: H2CS g_cc). V fails on two of its three bars.
+- Where it fails: ozone g_aa -9.99 vs -2.97 and g_bb -0.51 vs -0.23; SO2 g_aa -1.38 vs -0.60 and g_bb -0.18 vs -0.12; H2CS g_cc +0.008 vs -0.024. The large components elsewhere are close (H2CO g_aa -4.0%, D2CO -4.4%, H2CS -12.5%, LiF -0.2%, water -7 to -11%); the diatomics are 12-31% out.
+- Reading (inference): ozone and SO2 are the cases where HF magnetic properties are known to fail (near-instability of the HF reference), and K shows the code reproduces pyscf-properties exactly, so this is the method, not the implementation; installing pyscf-properties would give the same numbers.
+- Per D-341 / D-343: not measured on the 19; report and ask. An information-only basis ladder (cc-pVDZ, aug-cc-pVTZ) is running and will not be used to pick a level.
+- Source: rule pre-registered (D-341, D-343); outcome measured
+- Revisit if: a B3LYP (XC London-orbital terms) g is built, or the user chooses to measure anyway.
+

@@ -12,9 +12,9 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 ## Graph
 - N1 · build · _rotational_g_cphf + fallback; tests run without pyscf.prop · after: none · done: common-origin CPHF; converges with basis
 - N2 · verify · K: recorded pyscf-properties values and existing tests · after: N1 · done: common origin failed (D-342); London orbitals pass K as first written (D-343)
-- N3 · verify · V: measured components at HF/6-31G (B3LYP not in-repo) · after: N2 · running
-- N4 · verify · independent verifier, mutation tests · after: N2 · pending
-- N5 · verify · computed g on the 19 through the harness (rule committed first) · after: N3, N4 · pending
+- N3 · verify · V: measured components at HF/6-31G (B3LYP not in-repo) · after: N2 · done: fails (median 18.0%, 16% >50%; ozone, SO2), D-344
+- N4 · verify · independent verifier, mutation tests · after: N2 · running
+- N5 · verify · computed g on the 19 through the harness (rule committed first) · after: N3, N4 · blocked: V failed; ask the user
 - N6 · plan · records, wrap-up, next question · after: N5 · pending
 
 ## Progress
