@@ -16,6 +16,7 @@ Request: (Q-262 auto-pick, D-333) third-level check: corrections at B3LYP/6-311+
 - N4 · plan · records, wrap-up, next question · after: N3 · pending
 
 ## Progress
+- 02:36 formaldehyde done at B3LYP/6-311+G(d,p) (651 s, rc=0; no bond-class offsets exist for that basis). Confound checked and ruled out: every level computes its corrections at its own untilted minimum before any offsets (log: 'corrections at ..., at its minimum ... kept for the whole fit'); t144's tilted and untilted 6-31G(d) runs give a geometry-like difference of 0.00.
 
 ## Observations
 - T-170's direction claim used an unweighted r while its sizes used weights; the weighted r tells a weaker story (2 of 17, not 9). Use one inner product for every number in a comparison.
