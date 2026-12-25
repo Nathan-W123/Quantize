@@ -2543,7 +2543,7 @@
 - Source: assumption, unconfirmed (rules set by me)
 - Revisit if: K fails: fix the implementation, never the tolerances.
 
-### D-342 · T-173: K fails as written; the in-repo g uses a common gauge origin, so rules amended (2026-12-25)
+### D-342 · T-173: K fails as written; the in-repo g uses a common gauge origin, so rules amended (2026-12-25) · superseded by D-343
 - What failed: K compared the in-repo code with pyscf-properties' recorded HF/6-31G values, but those use London (GIAO) orbitals (its default gauge_orig=None), while the in-repo CPHF uses a common gauge origin at the centre of mass. In a small basis a common origin underestimates the paramagnetic term (6-31G has no p functions on H to let the electrons follow the rotation): HF/6-31G water g_bb +0.812 vs +0.682 (+19%), D2O +0.406 vs +0.341. What held: the isotope ratio (2.00) and translation invariance.
 - Diagnosis (seen before this amendment, disclosed): D2O at HF across a basis ladder: 6-31G +0.385/+0.406/+0.391, cc-pVTZ +0.349/+0.364/+0.333, aug-cc-pVTZ +0.353/+0.368/+0.335, aug-cc-pVQZ +0.345/+0.368/+0.333 (measured +0.325/+0.360/+0.325). The two gauges share a complete-basis limit; the common origin needs a large basis to reach it.
 - Amended K (no tolerance loosened; different checks): K1 frame invariance (rotation, translation) and isotope scaling as in the existing tests; K2 separated neutral atoms: He2 at 8 A, HF/aug-cc-pVTZ, |g_perp| <= 0.05 x its nuclear term alone (electrons must follow their nuclei); K3 basis convergence on water, aug-cc-pVTZ -> aug-cc-pVQZ <= 3% per component (seen: 2.3 / 0.1 / 0.8%).
@@ -2551,4 +2551,12 @@
 - Code consequence: small-basis use of the in-repo path is wrong by design; the function's docstring must say so, and callers that pass 6-31G must not use it silently.
 - Source: assumption, unconfirmed (amendment set by me; disclosed as post hoc)
 - Revisit if: a London-orbital version is wanted (it would converge in smaller bases).
+
+### D-343 · T-173: London orbitals instead of a common origin; K passes as first written; V as D-341 (2026-12-25)
+- Decision: the in-repo g-tensor uses London orbitals (GIAO): g = M_p (N - Q - 4 xi) I^-1, xi the London-orbital HF magnetizability, Q the electrons' second moment about the centre of mass. The common-origin code is kept only as a large-basis cross-check. D-342's amended rules are void; K and V of D-341 apply as written. B3LYP is not available in-repo (the XC functional's London-orbital terms are not implemented), so V's level is HF/6-31G, the module default, as D-341 lists.
+- Why: the common origin cannot validate: OCS at HF +0.143 / +0.117 / +0.080 at cc-pVTZ / aug-cc-pVTZ / aug-cc-pVQZ against -0.0287 measured (heavy-atom cores off the centre of mass). Core pyscf has every London-orbital integral (libcint); each one's sign and scale was pinned against grid quadrature (t173/probe.py, probe2.py: igovlp, igkin, ignuc, ggovlp, ggkin, ggnuc, int2e_ig1, int2e_gg1 = minus the plain operator; giao_irjxp, grjxp, rr_origj = plus; residuals <= 5e-9).
+- Evidence so far: xi does not move when the molecule is translated (water, STO-3G and 6-31G, 5 decimals) and is symmetric to 1e-8; the direct (J/K-contraction) code equals a dense 4-index reference to 4e-11. K: all five recorded pyscf-properties values reproduced (D2O +0.2906 / +0.3368 / +0.2888, LiF +0.0735, LiH -0.5760, CO -0.3172, O3 g_aa -9.986, against +0.291 / +0.337 / +0.289, +0.0735, -0.576, -0.317, -9.98), and the existing tests (H2O 0.682, D2O 0.341, OCS -0.028 at cc-pVTZ, frame invariance) pass with pyscf-properties absent.
+- Disclosed: those runs printed 9 of the measured comparisons at HF/6-31G (water 3, ozone 3, CO, LiH, LiF: median |err| 11.2%) before this record; the other 50 are unseen.
+- Source: assumption, unconfirmed (method change within the agreed outcome; rules unchanged from D-341)
+- Revisit if: V fails at HF/6-31G (report and ask; no other level picked from the comparison), or B3LYP is wanted (the XC London-orbital terms are the work).
 
