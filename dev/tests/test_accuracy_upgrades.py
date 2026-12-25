@@ -228,10 +228,10 @@ def test_per_mode_alpha_sums_to_the_reported_total():
 
 # ── rotational g-tensor ────────────────────────────────────────────────────
 
-_HAS_GTENSOR = __import__("importlib").util.find_spec("pyscf.prop") is not None
+_HAS_GTENSOR = __import__("importlib").util.find_spec("pyscf") is not None  # pyscf-properties optional
 
 
-@pytest.mark.skipif(not _HAS_GTENSOR, reason="pyscf-properties not installed")
+@pytest.mark.skipif(not _HAS_GTENSOR, reason="pyscf not installed")
 def test_ocs_g_bb_matches_the_experimental_value():
     """The one number in this repository with an independent experimental
     reference: correction_models cites g_bb ~ -0.028 for OCS.
@@ -251,7 +251,7 @@ def test_ocs_g_bb_matches_the_experimental_value():
     assert g["C"] == pytest.approx(g["B"], abs=1e-6)
 
 
-@pytest.mark.skipif(not _HAS_GTENSOR, reason="pyscf-properties not installed")
+@pytest.mark.skipif(not _HAS_GTENSOR, reason="pyscf not installed")
 def test_g_tensor_labels_follow_the_moments_not_the_input_frame():
     """Feed the same molecule in a rotated frame; the A/B/C values must not move.
 

@@ -33,13 +33,12 @@ try:
         g_tensors_for_isotopologues,
         rotational_g_tensor,
     )
-    import pyscf.prop.rotational_gtensor  # noqa: F401
+    import pyscf  # noqa: F401  (pyscf-properties is optional: the in-repo code runs without it)
     _HAS_GTENSOR = True
 except Exception:                                      # noqa: BLE001
     _HAS_GTENSOR = False
 
-pytestmark = pytest.mark.skipif(not _HAS_GTENSOR,
-                                reason="pyscf-properties not installed")
+pytestmark = pytest.mark.skipif(not _HAS_GTENSOR, reason="pyscf not installed")
 
 M_O, M_H, M_D = 15.99491462, 1.00782503, 2.01410178
 
