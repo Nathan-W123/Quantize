@@ -1,33 +1,26 @@
 # Project lessons (Quantize)
-Last consolidated: 2026-12-18 (twice: 325 -> ~95, then 85 -> ~79 lines; ids L-nn renamed L-Pnn, so older records' "L-38" is L-P38). Earlier: 2026-11-20, 2026-11-17.
+Last consolidated: 2026-12-25 (100 -> ~80 lines: L-P56 -> L-P12, L-P23 -> L-P16, L-P53 -> L-P32, L-P55 -> L-P22; L-P57-59 compressed into a new section). Earlier: 2026-12-18 (twice; ids L-nn renamed L-Pnn, so older records' "L-38" is L-P38), 2026-11-20, 2026-11-17.
 Format: adjustment, then one line of evidence · status · outcomes.
 
 ## Measuring and comparing
 ### L-P04 · Check a computed quantity, or a prototype patch, against a known answer first
 - Compute a new derived quantity (or hand-built stand-in) for a case whose answer is in the repo, comparing value, shape and multiplicity; check how a library array encodes "missing" (inf, 0, NaN) before argmin/argmax; route any rigid/linear treatment through rigid_mode_count. For a prototype patch, compare its step with the intended formula at a few iterations and say where it enters relative to floors, damping and caps. Ev: 2026-11-10 Costain floor 852 vs 4.1 mA; T-10, T-14, T-15; T-65 (a patch entered before the Hessian floor, inflating gains). (Merged L-28.) · validated · -T-163 (a harness copied without its fast smoke test crashed 4 min into its first run on a hard-coded path) · +T-164 (new level smoke-tested on water, 2 s, before the rule and the 37 runs)
-### L-P12 · Check what a "far from the truth" verdict is measured against
-- Ask what the reference procedure does from the judged point; if it does not move, the point is valid and the comparator wrong. Ev: 2026-11-16 split termini; T-20 inertial defect vs a planar comparator. · provisional
-### L-P16 · Break an aggregate down by row, pair and shape before naming its cause
-- Print a failed check per species and component and look for a shared property; wherever a score averages equivalent members, record their spread, and check the whole shape (answer's point group, aligned RMSD to the reference). Ev: 2026-11-19 five bad A rows; T-77/T-78 rings 96-217 mA asymmetric unseen by averaged rows; T-118 pucker unseen by pair spread. (Merged L-29.) · provisional
+### L-P12 · Check what a verdict is measured against, and that both arms ran the same molecules
+- Ask what the reference procedure does from the judged point; if it does not move, the point is valid and the comparator wrong. Before reading a difference as a level (or any factor) effect, recompute on the molecules both arms share. Ev: 2026-11-16 split termini; T-20 inertial defect vs a planar comparator; T-157 ("total" looked HF-good / B3LYP-bad; B3LYP had no rings; on the shared nine it lost at both). (Merged L-P56.) · provisional
+### L-P16 · Break an aggregate down by row, pair, shape and motion before naming its cause
+- Print a failed check per species and component and look for a shared property; wherever a score averages equivalent members, record their spread, and check the whole shape (answer's point group, aligned RMSD to the reference); split a step pathology into rigid and internal motion (project refused steps onto rigid directions, check rigid invariance). Ev: 2026-11-19 five bad A rows; T-77/T-78 rings 96-217 mA asymmetric unseen by averaged rows; T-118 pucker unseen by pair spread; T-35 (steps >= 0.9998 rigid), T-38. (Merged L-29, L-P23.) · provisional
 ### L-P19 · A negative result through the engine is conditional on its configuration
 - Name the settings a "no effect" depends on (weighting, prior, width) and whether another could change it. Ev: 2026-11-20 T-09 (13C 6.00 -> 5.97 as configured, 6.63 -> 6.15 correlated). · provisional
 ### L-P20 · Screen against the whole decision rule
 - Write the test's full rule (both bounds, every pass, every parameter compared) before narrowing a run list by its statistic. Ev: 2026-11-20 T-13 missed the 1/T bound (8 rows). · provisional
 ### L-P21 · Compare two runs only under the same cache state
 - Before blaming code for a difference, rerun one side under the other's cache state; record cache state beside the code vintage. Ev: 2026-11-21 T-15: 57/117 rows differed from cache reads alone. · provisional
-### L-P23 · Split a step pathology into rigid and internal motion before naming its cause
-- Project a refused or crawling step onto rigid-body directions and check every row's rigid invariance. Ev: 2026-11-22 T-35 (steps >= 0.9998 rigid), T-38. · provisional
-### L-P32 · Name a cause only after sizing it
-- A diagnostic or message states what it measured; before naming a mechanism or a timing as the cause, compute its share ("a candidate" until then). Ev: 2026-11-23 T-53 (coupling explained 1 of 11); T-71 (a +3-5% gap that profiling put at 0.3-2.2%); T-82 (alpha mapping explained x1.3-1.5 of an effect past x3). (Merged L-27.) · provisional
+### L-P32 · Name a cause only after sizing it; split an error with oracle arms
+- A diagnostic or message states what it measured; before naming a mechanism or a timing as the cause, compute its share ("a candidate" until then). To split an error, run base / oracle-per-input / all-oracle arms through the shipped path, one input at a time; a perfect-input arm that changes nothing means check that input's weight before its value. Ev: 2026-11-23 T-53 (coupling explained 1 of 11); T-71 (profiling put a +3-5% gap at 0.3-2.2%); T-82; T-150 thiophene 5.06 / 5.15 / 0.93 / 0.82 mA. (Merged L-27, L-P53.) · provisional
 ### L-P38 · Decide through the shipped path at HEAD
 - Use prior-level or cached screens only to find what a rule changes; decide from quantize run at the shipped width on HEAD, against references that can rank the gap; lean on a page item only after that path is measured. Before removing a side effect, measure it against the reference at prior level (minutes). Ev: 2026-12-02 T-115 (prior and run disagreed on 6 of 12); T-136 (a stale 4/9 gap was 2/8 at HEAD); T-117 (a removed drift was helpful); T-140 (lean flipped A -> B). (Merged L-39, L-46.) · validated · +T-116, +T-121, +T-123
 ### L-P47 · Align Cartesian answers before comparing or interpolating them
 - Kabsch-align onto the reference frame before differences, lines or frame-dependent terms; report the aligned distance. Ev: 2026-12-04 T-136 (65.7 vs 0.16 mA water). · provisional
-### L-P53 · Split an error with oracle arms, one input at a time
-- Run base / oracle-per-input / all-oracle arms through the shipped path (diagnosis only); a perfect-input arm that changes nothing means check that input's weight before its value. Ev: 2026-12-18 T-150 thiophene 5.06 / 5.15 / 0.93 / 0.82 mA. · provisional
-### L-P55 · A stop rule must watch the objective the weights define; log why a fit stopped before reading its failure as physics
-- When weights change what the step minimises, move every convergence test to that objective (relative tolerance, checked for sensitivity on a real trace); record each run's termination reason and last-window trend with the result. Ev: 2026-12-18 T-152 read pyrimidine's arm-1 answer as a second self-consistent solution; T-155's termination log showed a plateau stop on the MHz RMS with the weighted RMS still falling 3%/10 iterations (11.98 -> 1.03 mA run on). (Replaces L-P54.) · provisional
-
 ## Tests
 ### L-P02 · Cross-check on the CI interpreter before pushing a numerics fix
 - Run tests touching linear algebra or tolerances under CI's Python; when a test flips with no code change, run every interpreter and numpy build first. Ev: 2026-11-10 3.11 vs 3.12; T-16 numpy 2.4.6 vs 2.5.5. · validated
@@ -47,8 +40,8 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Before changing a shared function, default, projection or step, grep its callers, consumers and stacked row families; rerun every mode's reproduction on both versions; run the real CLI on a shipped config with it on and off; read what each consumer assumes the blocks mean; scope a proposal to the paths where it helps; a copied guard brings its failure check. Ev: 2026-11-13 split broken by a joint fix; T-38 conformer mixture; T-71 bootstrap target; T-81 (10 tests failed on a default flip, 2 real); T-91 (box copied without its check); T-126 (item 22 helped one path, hurt quantize run). (Merged L-11, L-31, L-36, L-42.) · provisional · -T-41, +T-45, -T-49, +T-128
 ### L-P49 · Constrain a solver's parameters with its steps; test convergence in the full space
 - When a fix restricts where a solver steps, restrict every parameter feeding those steps the same way and measure convergence unrestricted; re-run one real-path measurement after any numerical fix. Ev: 2026-12-17 T-144 (free tau, 2.13 -> 6.99 mA, reported converged). · provisional
-### L-P22 · A threshold or a status is not a convergence certificate
-- Certify stationarity by the score's trend over three or more restarts from a non-minimum start; record an optimiser's success flag and confirm a "no change" with a second method. Ev: 2026-11-21 T-21 drift; T-30 (a "no-op" refit moved); T-139 (L-BFGS-B ABNORMAL read as optimal). (Merged L-48.) · provisional
+### L-P22 · A threshold, a status or a stop rule is not a convergence certificate
+- Certify stationarity by the score's trend over three or more restarts from a non-minimum start; record an optimiser's success flag and confirm a "no change" with a second method. When weights change what the step minimises, move every convergence test to that objective, and log each run's termination reason and last-window trend before reading a failure as physics. Ev: 2026-11-21 T-21 drift; T-30 (a "no-op" refit moved); T-139 (L-BFGS-B ABNORMAL read as optimal); T-155 (a plateau stop on the MHz RMS with the weighted RMS still falling; 11.98 -> 1.03 mA run on). (Merged L-48, L-P55.) · provisional
 
 ## Proposals, data and validation
 ### L-P26 · Check a backlog item is still open before starting it
@@ -61,12 +54,16 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Count each new class's members; with one or two, populate first or report inconclusive. Ev: 2026-12-03 T-121 lost, T-123 won with 11 members; +T-127. · provisional
 ### L-P43 · A fix chosen by reading held-out errors is a development result
 - Present it with out-of-sample confirmation as the next step (no tuning on the validation set); before it becomes a default, confirm it on other molecules and at a second theory level; an approved rule applies only where measured (guard it, fall back outside). Ev: 2026-11-28 T-89 (ranking worse unrefreshed); 2026-12-03 T-129/T-130; T-132 it failed on the new molecule; +2026-12-18 T-156: D-297 (chosen on the 13 at HF, 2.93 -> 1.25 mA) lost out of sample at HF (+14%) and B3LYP (+40%), reverted (D-299). +12-24 T-160: "spread" (chosen on 26) held at HF (-24%) but gained only 8% at B3LYP on three new molecules. · validated
-### L-P56 · Before reading a difference as a level effect, check the two arms ran the same molecules
-- A comparison across theory levels (or any factor) is confounded when the molecule sets differ; recompute on the shared molecules first. Ev: 2026-12-18 T-157: "total" looked HF-good / B3LYP-bad; B3LYP had no rings, and on the shared nine it lost at both levels. · provisional
-### L-P57 · A fit's own residuals cannot size a vibrational correction's error; a second level can
-- An error that varies smoothly with isotopic mass is absorbed by the geometry (the r_0/r_e effect), so residual-based scales come out 50-600x small whatever the true error. Size the non-shared part from the correction's difference between two levels (median realised/estimate ~1, partial r 0.80; the spread, 0.2 and 0.55-0.66). It misses error both levels share. Ev: 2026-12-24 T-161 (t161/levels.py, re-checked independently). · provisional · +T-162 (B3LYP: -39% widths, z rms 0.63, but the shared misses made formaldehyde, thioformaldehyde and water worse)
 ### L-P45 · Before improving how a fit chases a data type, predict that data at the reference structure
 - If the model misses it there systematically at about the row's sigma, the rows pull away from the reference whatever their derivative. Ev: 2026-12-04 T-113 (DJK -15.6% / -32.5%); +T-135. · provisional
+
+## Error model and widths
+### L-P57 · A fit's own residuals cannot size a vibrational correction's error; a second level can
+- An error that varies smoothly with isotopic mass is absorbed by the geometry, so residual-based scales come out 50-600x small. Size the non-shared part from the correction's difference between two levels; it misses error both levels share, and a cheap level's estimate can run low (STO-3G realised/estimate 0.67, HF 1.05). Ev: 2026-12-24 T-161 (median ratio ~1, partial r 0.80), T-164 Stage A. · provisional · +T-162 (B3LYP -39% widths, z rms 0.63; shared misses hurt three small molecules)
+### L-P58 · The quantum prior's width is not an error-bar knob
+- Test any change to the prior's width as an accuracy change first, with an accuracy bar in its rule; to fix the error bars alone, look at widths-only changes or the data side. Ev: 2026-12-24 T-165, D-318: sigma_x 7 -> 5 mA brought z rms 0.54 -> 0.66 but held-out bonds 1.08 -> 1.29 mA. · provisional
+### L-P59 · An overlapping allowance can be covering for a biased estimate
+- Before removing a term that overlaps an estimate, check the estimate's bias against realised values; fix the estimate first, then remove the overlap. Ev: 2026-12-24/25 T-166, T-167 (D-321, D-324): dropping the (1-rho) allowance or taking the max left ozone confidently wrong (1.25 sum -> 2.07 max -> 3.25 mA dropped; STO-3G ratio 0.67). · under revision (first adjustment, combine by max, failed in T-167)
 
 ## Running the quantum jobs
 ### L-P03 · Bank the expensive part to disk; make queues restartable from their outputs
@@ -76,25 +73,10 @@ Format: adjustment, then one line of evidence · status · outcomes.
 ### L-P51 · Copy a measurement worktree's caches back before removing it
 - Symlink its output/ to main's when creating it, or merge caches back before `git worktree remove`. Ev: 2026-12-17 T-145 lost validation minima. · validated · +T-146, +T-147, +T-148
 
-### L-P58 · The quantum prior's width is not an error-bar knob
-- Observation: the prior holds half the reported width and claims about twice its centre's measured error, yet narrowing it to that error made the bonds worse on all ten held-out molecules.
-- Evidence: 2026-12-24 · T-165, D-318: sigma_x 7 -> 5 mA, z rms 0.54 -> 0.66, mean bond 1.049 -> 1.150 mA, held out 1.08 -> 1.29.
-- Adjustment: test any change to the prior's width as an accuracy change first, with an accuracy bar in its rule; to fix the error bars alone, look at widths-only changes or the data side, not the prior's strength.
-- Scope: project
-- Status: provisional
-- Outcomes:
-
-### L-P59 · An overlapping allowance can be covering for a biased estimate
-- Observation: the (1-rho) allowance looked double counted against the level-difference estimate; dropping it (T-166) or taking the max (T-167) both left ozone confidently wrong, because the STO-3G estimate runs low (realised/estimate 0.67).
-- Evidence: 2026-12-24/25 · T-166, T-167, D-321, D-324: ozone 1.25 (sum) -> 2.07 (max) -> 3.25 mA (dropped).
-- Adjustment: before removing a term that overlaps an estimate, check the estimate's bias against realised values (T-164 Stage A style); fix the estimate first, then remove the overlap.
-- Scope: project
-- Status: under revision (first adjustment, combine by max, failed in T-167)
-- Outcomes: -2026-12-25 max did not rescue ozone
-
 ## Retired
 - 2026-12-18 (second pass): L-P35 merged into L-P43; L-P06 (library module with only a script consumer) retired, one 2026-11-10 instance and no later use.
 - L-P54 (an estimate-dependent rule can have two self-consistent answers): its evidence was an early stop (T-155); replaced by L-P55.
 - Merged 2026-12-18: L-27 -> L-P32; L-28 -> L-P04; L-29 -> L-P16; L-30, L-33, L-44 -> L-P15; L-11, L-31, L-36, L-42 -> L-P25; L-39, L-46 -> L-P38; L-41 -> L-P34; L-48 -> L-P22; L-52 -> L-P03.
 - L-18 (name the row and file behind each number in results prose): covered by the workflow reference's L-13; its yardstick rule (config, leg, reference beside every figure) kept there.
-- L-08 merged into L-07 (2026-11-20). (Consolidation due: 84 lines; next session.)
+- L-08 merged into L-07 (2026-11-20).
+- 2026-12-25: L-P56 -> L-P12, L-P23 -> L-P16, L-P53 -> L-P32, L-P55 -> L-P22 (merged, evidence kept).

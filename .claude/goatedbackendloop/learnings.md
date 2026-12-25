@@ -107,6 +107,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 - L-25 (test a watch on a known match before trusting its silence): merged into L-14, 2026-12-24.
 
 ## Changelog
+- 2026-12-25: project lessons consolidated (100 -> 82 lines; four merges, L-P57-59 compressed); graph edges repointed to the merged ids.
 - 2026-11-12 .. 2026-11-28: L-01 .. L-18 added (Quantize T-01 .. T-96); stated preferences added; consolidated 127 -> ~75 lines (11-20).
 - 2026-12-17 .. 2026-12-18: L-19 .. L-24 added; consolidated 205 -> ~120 lines (T-154: outcomes compressed, L-23 into L-04, five lessons validated, project lessons renumbered L-Pnn); L-24 tightened (T-156) and validated (T-158).
 - 2026-12-24: consolidated 121 -> ~105 lines: L-25 (T-159) merged into L-14; outcome lists compressed; outcomes added to L-08 (-), L-14 (-), L-22 (+), L-24 (+).

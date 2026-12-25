@@ -86,9 +86,9 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-149 --taught--> L-21 · 2026-12-18
 - T-150 --decided--> D-286, D-287 · 2026-12-18
 - T-150 --touched--> C:correction-tables, C:bond-offsets · 2026-12-18 (measured only)
-- T-150 --taught--> L-P53 · 2026-12-18
+- T-150 --taught--> L-P32 · 2026-12-18
 - D-287 --governs--> C:correction-tables · 2026-12-18
-- L-P53 --applies-to--> C:joint-optimizer · 2026-12-18
+- L-P32 --applies-to--> C:joint-optimizer · 2026-12-18
 - T-151 --decided--> D-288, D-289 · 2026-12-18
 - T-151 --touched--> C:joint-optimizer, C:uncertainty · 2026-12-18 (measured only: data weighting, systematic covariance)
 - T-151 --broke--> C:correction-tables · 2026-12-18 (found, not caused: A/B mapping by moment order, N85)
@@ -109,9 +109,9 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-155 --decided--> D-296, D-297 · 2026-12-18
 - T-155 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:cli-config, C:readme · 2026-12-18 (_plateau_flat, conv_wrms_rel, constant_error_parts floor placement, scale_sigma widening, model_error.correlated_floor)
 - T-155 --fixed--> C:joint-optimizer · 2026-12-18 (plateau stop judged the unweighted MHz RMS under whitening)
-- T-155 --taught--> L-P55, L-24 · 2026-12-18
+- T-155 --taught--> L-P22, L-24 · 2026-12-18
 - D-297 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
-- L-P55 --applies-to--> C:joint-optimizer · 2026-12-18
+- L-P22 --applies-to--> C:joint-optimizer · 2026-12-18
 - T-155 --supersedes--> T-152 · 2026-12-18 (T-152's "arm 1 bistable" reading: an early stop)
 - T-156 --decided--> D-298, D-299 · 2026-12-18
 - T-156 --touched--> C:joint-optimizer, C:uncertainty, C:cli-config, C:readme · 2026-12-18 (correlated_floor default)
@@ -119,8 +119,8 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - D-299 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
 - D-299 --supersedes--> D-297 · 2026-12-18 (the "total" default only; the weighted plateau stop stands)
 - T-157 --decided--> D-300 · 2026-12-18
-- T-157 --taught--> L-P56 · 2026-12-18
-- L-P56 --applies-to--> C:benchmark · 2026-12-18
+- T-157 --taught--> L-P12 · 2026-12-18
+- L-P12 --applies-to--> C:benchmark · 2026-12-18
 - T-158 --decided--> D-301, D-302 · 2026-12-18
 - T-158 --touched--> C:joint-optimizer, C:uncertainty, C:chi2-rescale, C:correction-tables, C:cli-config, C:readme · 2026-12-18 (correlated_floor "spread", vibrational_correction_mhz, correction_spread_scale)
 - T-158 --taught--> L-04, L-21, L-24 · 2026-12-18
