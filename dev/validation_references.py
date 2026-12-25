@@ -116,7 +116,7 @@ Conventions decided here, not in the sources
   r_e^SE geometry, 2-sigma) moves R C2-N 0.6 mA from the paper's initial
   column. Three species whose A and B the authors' fit left out are not
   scored (27 of 30).
-* Hydrazoic acid (pending its independent re-read) adds the set's first
+* Hydrazoic acid (an independent re-read found 0 wrong values) adds the set's first
   N=N and N#N bonds (the N-N class, which triazole's ring N-N also has),
   on a four-atom molecule with a very large A (611 GHz). Its r_e^SE (14
   isotopologues, CCSD(T)/cc-pCV5Z vibration-rotation AND electron-mass

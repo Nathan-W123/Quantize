@@ -7,7 +7,8 @@ read off the text by a parser (each species' printed tokens are quoted above it)
 two more text extractions (pdftotext -raw and plain pdftotext: all 30 structure, 210 Owen and 154
 Amberger tokens found in both) and read by eye on page images (paper Fig. 1, Fig. 2, Tables II and
 III; Owen Eq. 2.S1 and Table 2.6; Amberger Tables 4.4 and 4.5). The checks are recorded in
-hydrazoic_acid.numbers.json "checks". An independent re-read is pending.
+hydrazoic_acid.numbers.json "checks". An independent re-read (2026-12-25: own parses, page images,
+an own isotope-shift site test and a refit of the 42 moments) found 0 wrong values.
 
 Sources
 -------
