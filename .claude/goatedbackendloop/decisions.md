@@ -2529,3 +2529,17 @@
 - Costs: 49-151 s per run (cached); the term itself is free given g.
 - Source: rule pre-registered (D-338); outcome measured
 - Revisit if: g can be computed for every molecule (pyscf.prop, or an in-repo CPHF g); then rerun the 19 and refit the offsets with the term on.
+
+### D-340 · Q-264 auto-picked: an in-repo rotational g-tensor from plain pyscf (2026-12-25)
+- Decision: T-173 adds a CPHF rotational g-tensor to .github/backend/spectral/electronic_g.py using only core pyscf (int1e_cg_irxp angular-momentum integrals and scf.cphf.solve), used when pyscf-properties is absent; the electronic correction stays off by default and no config option is added (wiring a computed g into run configs is a contract change, asked separately). Then validate, verify independently, and measure on the 19 through the harness.
+- Why: D-339 showed the electronic term helps where g is known; measured g exists for 5 of the 19, and the engine's g code needs a package the container lacks (D-29).
+- Alternatives considered: install pyscf-properties (a new dependency reversing the user-stated D-29, the user's call); widths from a fuller model (the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-341 · T-173 rules, set before the code exists (2026-12-25)
+- K (correctness): with the archived harness's own geometries (scripts/archive/g_tensor_validation.py: B3LYP/6-31G(d) optimised), the in-repo HF/6-31G g must reproduce pyscf-properties' recorded values (commit 2ba7b32) within 0.005 absolute or 2% relative each: D2O +0.291 / +0.337 / +0.289, LiF g_perp +0.0735, LiH -0.576, CO -0.317, O3 g_aa -9.98; and the existing tests' values (H2O g_bb +0.682, D2O +0.341 at HF/6-31G; OCS g_perp -0.028 +- 0.004 at HF/cc-pVTZ; frame invariance) must pass unchanged.
+- V (usefulness, against the measured components, linear molecules' A excluded): a level validates if median |relative error| <= 15%, no sign error where |g_exp| >= 0.05, and at most 10% of components off by more than 50%. Levels tried, in this order of preference for the next step: B3LYP/6-31G(d) (the fit's own level), then HF/6-31G (the module default). The first that validates is the one measured on the 19; if neither does, report and ask.
+- Source: assumption, unconfirmed (rules set by me)
+- Revisit if: K fails: fix the implementation, never the tolerances.
+
