@@ -11,8 +11,8 @@ Request: (Q-272 auto-pick, D-368) more out-of-sample molecules for the best setu
 
 ## Graph
 - N1 · plan · rule D-369 · after: none · done
-- N2 · explore · search for candidates (agent, open sources) · after: N1 · running
-- N3 · build · transcribe each passing candidate (agent per molecule, worktree) · after: N2 · pending
+- N2 · explore · search for candidates (agent, open sources) · after: N1 · done · handoff: one passes, HN3 (Owen 2022, CCSD(T)/cc-pCV5Z incl. electron-mass terms, 0.28 mA at 1-sigma; 14 species, sigmas from Amberger's 2015 dissertation); 1H-1,2,3-triazole fails (one species not open); MgCCH/CaCCH linear (B0 only); the rest fail on method, sigma or access
+- N3 · build · transcribe HN3 (agent, worktree) · after: N2 · running
 - N4 · verify · separate re-read, 0 wrong values · after: N3 · pending
 - N5 · build · HF + B3LYP default runs, g, level estimate, best fits · after: N4 · pending
 - N6 · verify · score by D-369 · after: N5 · pending
@@ -20,8 +20,10 @@ Request: (Q-272 auto-pick, D-368) more out-of-sample molecules for the best setu
 
 ## Progress
 - 20:45 UTC rule committed; search started.
+- 21:10 UTC search done (one molecule, HN3); P = benzene, maleic anhydride, HN3, so O2(b) needs 2 of 3. Transcription started; t179/chain2.sh written (HF + B3LYP meas, g, level estimate, best fit).
 
 ## Observations
+- The open-literature pool of CCSD(T)-level r_e^SE molecules outside the set is nearly exhausted: one of ~35 checked passed.
 
 ## Pending question
 
