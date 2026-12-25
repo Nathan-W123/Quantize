@@ -51,6 +51,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct; HF/6-31G fails validation, aug-cc-pVTZ passes; on the 19 as an experiment: |z|>3 bonds 7 -> 3, bonds -2.3%, ozone worse · 2026-12-25 · done
 - T-174 · in-repo g-tensor with KS functionals (LDA/GGA, global hybrids): validates at B3LYP/6-31G(d) (median 7.6%); on the 19 bonds -3.6%, z rms 1.04, |z|>3 7 -> 3, better than HF g · 2026-12-25 · done
 - T-175 · audit of the 19 references for the electronic correction: 16 include it, water omits it, ozone and SO2 unread; the offset refit was moot · 2026-12-25 · done
+- T-176 · the three tight C-H bonds: a planarity-sized proportional error model fails its rule (r 0.62, slope 3.2; wrong sign in furan, oxazole) · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -207,3 +208,5 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-175 --decided--> D-355, D-356, D-357, D-358 · 2026-12-25
 - T-175 --taught--> L-27 · 2026-12-25
 - D-358 --governs--> C:electronic-g · 2026-12-25
+- T-176 --decided--> D-359, D-360, D-361 · 2026-12-25
+- T-176 --touched--> C:uncertainty · 2026-12-25 (measurement only)

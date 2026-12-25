@@ -2697,3 +2697,10 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: the guard drops more than a quarter of the rows (then the model is ill-posed, and the report says so).
 
+### D-361 · T-176: the planarity-sized proportional error model fails its rule; the three tight bonds stay (2026-12-25)
+- Result (D-360; T-174's recorded constants, 720 planar rows, 45 dropped by the guard): r(ns, pred) +0.62 (bar 0.7), slope 3.18 (bar <= 2), z rms 1.96 -> 1.45 (in range), |z| > 3 79 -> 33. S fails. Nothing is built, and no factor is tuned.
+- Where it works and where it does not: r >= 0.78 with slope 0.75-2.15 in thiazole, thiophene, vinyl fluoride, thioformaldehyde, ketene and SO2. The sign is wrong in formaldehyde (r -0.99), furan (-0.44) and oxazole (-0.26), the two target molecules included. Formic acid and triazole show none (|r| < 0.1). So the correction's error is not a fraction of itself in the molecules that matter here. Where z improves there, it is inflation, not prediction.
+- Where the three bonds stand: the cause is as D-327/D-332 found, our correction's error on the deuterated rows, about 4x the width estimate and geometry-like. Untried remedies: a better correction level, where only anharmonic force fields beyond B3LYP would change it (D-336 ruled out the basis), an efficiency trade; or widths with a calibrated factor (empirical calibration, against the user's stated preference).
+- Source: rule pre-registered (D-360); outcome measured
+- Revisit if: a correlated-level force field is run on furan or oxazole.
+

@@ -733,6 +733,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > correction in their own structures, so a fit with it on is the like-for-like
 > comparison; water's reference leaves it out (and is the one it slightly
 > hurts), and ozone's and SO2's papers could not be read.
+> Three C–H bonds (furan's two, oxazole's) are still too sure (|z| 3–4.5): a
+> model that sizes the correction's error from each isotopologue's planarity
+> mismatch (T-176, D-361) works in six molecules but has the wrong sign in
+> those two, so it was not adopted.
 
 ## How data and theory share authority
 
