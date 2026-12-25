@@ -27,5 +27,6 @@ Request: (Q-266 auto-pick, D-350) B3LYP London-orbital terms for the in-repo g; 
 - 2026-12-25 The constant-potential pin needs a fine grid (level 6: 8e-11; default: 2e-7): quadrature error, not a defect.
 
 ## Pending question
+- Q-267 (asked 11:35 UTC, deadline 11:51 UTC, wake-up trig_01PeH2kLugh8AU6AMyegurd8): what's next after T-174. 1 (Recommended) refit the bond-class offsets with the computed electronic term on (ozone is in the offset pool and got worse with every g); 2 let runs use computed g, opt-in or default (user's call: config/default change, touches D-29); 3 look at the three bonds still beyond |z| 3 (furan C-H 4.5): error bars too tight; 4 Done for now.
 
 ## Handoff
