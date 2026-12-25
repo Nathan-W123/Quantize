@@ -20,5 +20,6 @@ Request: (Q-268 auto-pick, D-356) audit the 19 references for the electronic cor
 - 2026-12-25 I recommended a recalibration without checking what data the calibration reads; the check took four commands after the auto-pick. Check a calibration's inputs before proposing to recalibrate it.
 
 ## Pending question
+- Q-269 (asked 12:23 UTC, deadline 12:39 UTC, wake-up trig_015PF2eRWQJDaan16h3DmCDM): what's next after T-175. 1 (Recommended) diagnose why three bonds' error bars are still too tight (furan C-H |z| 4.5, oxazole 3.1); 2 let runs use computed g, opt-in or default (user's call; now backed by D-358); 3 the user supplies the ozone/SO2 papers so those two can be classified; 4 Done for now.
 
 ## Handoff
