@@ -43,6 +43,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-166 · rho 1 with the STO-3G level difference: held out 1.08 -> 0.83 mA, z rms 0.97, but ozone |z| 5.4; rule not met · 2026-12-24 · done
 - T-167 · allowance and estimate combined by max: held out 1.08 -> 1.00 mA, ozone |z| 3.2; rule not met · 2026-12-25 · done
 - T-168 · rho 1 with the HF estimate: 0.796 mA over 19 (held out 0.692), z rms 1.13, ozone fixed, four C-H |z| > 3; rule not met · 2026-12-25 · done
+- T-169 · per-row level-difference estimate, Stage A on existing logs: z rms 2.43 -> 2.13 (bar 2), heavy tails both levels share; Stage B not run · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -167,3 +168,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-168 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness measurement; engine unchanged)
 - T-168 --taught--> L-P57, L-P59, L-P16, L-24 · 2026-12-25
 - D-327 --governs--> C:uncertainty · 2026-12-25
+- T-169 --decided--> D-328, D-329, D-330 · 2026-12-25
+- T-169 --touched--> C:uncertainty, C:readme · 2026-12-25 (check on existing logs; engine unchanged)
+- T-169 --taught--> L-P04, L-P57 · 2026-12-25
+- D-330 --governs--> C:uncertainty · 2026-12-25

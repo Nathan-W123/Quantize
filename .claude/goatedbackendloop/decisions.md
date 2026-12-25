@@ -2456,4 +2456,10 @@
 - Why: Stage A checks the estimator against realised values before spending runs (L-P59); the realised values come from the reference structures, so they are used to check a form fixed in advance, not to choose or tune one.
 - Source: assumption, unconfirmed (rules set by me before the data was read)
 - Revisit if: Stage A fails: then report it and ask, rather than try a second form on the same data.
+- Amended 2026-12-25 (formula only, bars unchanged): the realised error is err_i = obs - be_ref, because the budget's obs is Be,SE = B0 + delta; the text above (obs - delta - be_ref) is B0 - be_ref, the true correction, not its error. The first Stage A run used the wrong formula (z rms ~27-30, implausible against T-164's ratio 1.05) and was discarded; a known-answer check was added (per-type realised/HF median 1.02 against T-164's 1.05) before the second run.
 
+### D-330 · T-169: Stage A fails narrowly; the per-row estimate helps but realised errors are heavy-tailed against any level difference (2026-12-25)
+- Decision: by D-329 the per-row estimate does not pass Stage A: A1 fails (row z rms 2.13 > 2; deuterated 2.02); A2 holds (|z| > 3 on 11.2% of rows against the per-type sd's 13.5%). Stage B not run; nothing ships.
+- Why / what it shows: per-row max(sd, |d_i|) improves on the per-type sd everywhere (z rms 2.43 -> 2.13; deuterated 2.31 -> 2.02), but realised non-shared errors run about twice the HF-minus-B3LYP difference with heavy tails: up to |z| 10.9 (furan), 11.7 (oxazole), 7.1 (thioformaldehyde), 6.2 (formic acid). Per molecule the medians stay near 1 (per-type ratio 1.02), so the gap is in a minority of rows that both levels get wrong alike. The cubic term is included at both levels (anharmonic_from_hessian on; the logs build the cubic force field), so the shared miss is not an omitted cubic term; a candidate is a VPT2 near-resonance both levels share, unsized.
+- Source: rule pre-registered (D-329, formula amended); outcome measured
+- Revisit if: the tail rows' shared miss is sized (which rows, which modes), or the user chooses widths from a fuller model or accepts T-168's tail.

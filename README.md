@@ -696,7 +696,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > of 1.13, and ozone was fixed (1.25 → 0.48 mÅ), but four C–H bonds came out
 > too sure (|z| 3.0–4.5): the estimate is one spread per constant type over
 > all isotopologues, which dilutes the larger correction errors of the
-> deuterated ones that fix those bonds. Not yet in the engine.
+> deuterated ones that fix those bonds. Not yet in the engine. Sizing each
+> row from its own level difference (T-169, D-330) helped but not enough:
+> the real errors still run about twice any level difference, with a few
+> rows at |z| 6–12 that both levels get wrong alike.
 
 ## How data and theory share authority
 
