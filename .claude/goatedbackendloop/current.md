@@ -1,6 +1,6 @@
 # Current task
 Task: T-173
-Status: building
+Status: blocked
 Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; validate; verify; measure on the 19
 
 ## Brief
@@ -24,5 +24,6 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 - I set K against another implementation's numbers without checking which gauge it used; reading its default (London orbitals) would have shown K could not hold for a common-origin code. Check that a known answer comes from the same method before using it as one.
 
 ## Pending question
+- Q-265 (asked 04:25 UTC, deadline 04:41 UTC, wake-up trig_01BzUh34MvgvGgnFHrktqP3t): HF g passes validation at aug-cc-pVTZ (median 6.4%) but failed at the pre-set 6-31G (18%). Options: 1 (Recommended) measure computed g on the 19 at HF/aug-cc-pVTZ, as an experiment with a rule committed first, flagged as chosen after seeing it pass; 2 add B3LYP's London-orbital terms first and validate at B3LYP/6-31G(d), D-341's first choice; 3 Done for now.
 
 ## Handoff

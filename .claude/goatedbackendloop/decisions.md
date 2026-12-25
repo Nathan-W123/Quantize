@@ -2568,3 +2568,9 @@
 - Source: rule pre-registered (D-341, D-343); outcome measured
 - Revisit if: a B3LYP (XC London-orbital terms) g is built, or the user chooses to measure anyway.
 
+### D-345 · T-173: information-only basis ladder; HF passes V's bars at cc-pVDZ and aug-cc-pVTZ (2026-12-25)
+- Result (same 31 components, same geometries, HF): cc-pVDZ median 11.9%, 3/31 (9.7%) off > 50%, no sign error; aug-cc-pVTZ median 6.4%, 3/31 (9.7%), no sign error. Both meet D-341's bars (15%, 10%, none); 6-31G did not (D-344). The three misses at aug-cc-pVTZ: ozone g_aa -5.86 vs -2.97, g_bb -0.37 vs -0.23, H2CS g_cc -0.006 vs -0.024. SO2 g_aa improves to -22%; OCS, SiO, SiS, LiH within 3%. 14-90 s per species.
+- Status: information only (D-344). aug-cc-pVTZ was the pre-registered V level under D-342 (set by basis convergence, before any aug-cc-pVTZ comparison) until D-343 replaced it; adopting it now would still be a choice made after seeing it pass, so it goes to the user (Q-265).
+- Source: measured; adoption not decided
+- Revisit if: the user picks a level.
+
