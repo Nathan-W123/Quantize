@@ -2621,3 +2621,11 @@
 - Source: assumption, unconfirmed (rules set by me)
 - Revisit if: K fails (fix the code, never the tolerances).
 
+### D-352 · T-174: the B3LYP London-orbital g validates at B3LYP/6-31G(d) (2026-12-25)
+- Result: K1-K3 pass (translation drift <= 1e-7 au for svwn/pbe/b3lyp, 0.17 au with the GGA term removed; D2O at aug-cc-pVQZ inside the common origin's own step on all three axes; He-He 5e-8). K4: the HF tests pass; the old "b3lyp is refused" case was replaced by the functionals still refused (tpss, cam-b3lyp, wb97x), since refusing B3LYP was the thing T-174 removes.
+- V at B3LYP/6-31G(d), 31 measured components: median |rel err| 7.6% (HF/6-31G 18.0%, HF/aug-cc-pVTZ 6.4%), none off by > 50% (HF/aVTZ 3), no sign errors. VALIDATES, so by D-351 this is the level used; aug-cc-pVTZ was not needed.
+- Ozone g_A -3.99 against -2.97 measured (-35%; HF/6-31G -9.99, HF/aVTZ -5.86); SO2 g_A -19%; H2CS g_C +42% (a small component).
+- Cost: 6-31G(d) is ~5x fewer basis functions than aug-cc-pVTZ, so g is much cheaper than T-173's (water 1 s).
+- Source: rule pre-registered (D-351); outcome measured
+- Revisit if: the verifier (T-174 N4) confirms a defect.
+
