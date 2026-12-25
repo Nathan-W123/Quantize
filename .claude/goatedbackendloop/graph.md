@@ -48,7 +48,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-170 · diagnosis of the tail: C rows of planar molecules; the missed error is >= 99% geometry-like; the HF difference is 2-5x too small there · 2026-12-25 · done
 - T-171 · third level B3LYP/6-311+G(d,p) on 3 small tail molecules: not the basis; the omitted electronic correction explains 85% / 36% of two · 2026-12-25 · done
 - T-172 · measured electronic correction in fits of the five with measured g: bonds -16% (thioformaldehyde -41%), no |z| > 3, z rms 1.34; ozone worse · 2026-12-25 · done
-- T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct (reproduces pyscf-properties), but HF fails validation (median 18%; ozone, SO2) · 2026-12-25 · blocked
+- T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct; HF/6-31G fails validation, aug-cc-pVTZ passes; on the 19 as an experiment: |z|>3 bonds 7 -> 3, bonds -2.3%, ozone worse · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -190,8 +190,10 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-172 --taught--> L-P57 · 2026-12-25
 - D-339 --governs--> C:uncertainty · 2026-12-25
 - T-173 --touched--> C:electronic-g · 2026-12-25
-- T-173 --decided--> D-340, D-341, D-342, D-343, D-344 · 2026-12-25
+- T-173 --decided--> D-340, D-341, D-342, D-343, D-344, D-345, D-346, D-347, D-348, D-349 · 2026-12-25
 - D-343 --supersedes--> D-342 · 2026-12-25
 - D-343 --governs--> C:electronic-g · 2026-12-25
 - T-173 --taught--> L-26 · 2026-12-25
 - L-26 --applies-to--> C:electronic-g · 2026-12-25
+- T-173 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness runs in the scratchpad)
+- T-173 --taught--> L-P03, L-P57 · 2026-12-25

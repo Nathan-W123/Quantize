@@ -709,7 +709,18 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > formaldehyde's. Applied in the fits of the five molecules with measured g
 > (T-172, D-339), it cut their mean bond error 16% (thioformaldehyde 41%) and
 > left no bond beyond |z| 3, though the error bars are still a little tight
-> and ozone got worse.
+> and ozone got worse. The engine can now compute g itself, with no new
+> dependency: a London-orbital Hartree–Fock magnetizability from plain PySCF
+> (T-173, D-343), checked against pyscf-properties' recorded values and by an
+> independent verifier (D-348). Against 31 measured components its median
+> error is 18% with the small 6-31G basis (failing its 15% bar) and 6.4% with
+> aug-cc-pVTZ, but ozone's g stays about twice too large, a known Hartree–Fock
+> failure (D-344, D-345). Applied to all 19 as an experiment (D-347, D-349),
+> it brought bonds over the 19 from 0.796 to 0.778 mÅ (held out 0.692 →
+> 0.689), the pooled z rms from 1.13 to 1.06, and bonds beyond |z| 3 from
+> seven to three: formaldehyde and thioformaldehyde gain most of what their
+> measured g gave, the rings barely move (their g is small), and ozone gets
+> worse (0.48 → 0.80 mÅ). It stays off by default.
 
 ## How data and theory share authority
 

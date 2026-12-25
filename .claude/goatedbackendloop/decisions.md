@@ -2598,3 +2598,12 @@
 - Source: measured (verifier); fixes applied
 - Revisit if: the user objects to the reference run.
 
+### D-349 · T-173: computed g on the 19 — verdict "helps" by D-347, the held-out gain is tiny (2026-12-25)
+- Result (T-168 -> with computed g, HF/aug-cc-pVTZ): held-out ten 0.692 -> 0.689 mA; all 19 0.796 -> 0.778 (-2.3%); pooled z rms 1.125 -> 1.056; bonds with |z| > 3 went from 7 to 3 (max 4.49, furan). E1 and E2 pass, so by D-347 the verdict is "helps".
+- Where: thioformaldehyde 1.233 -> 0.776, formaldehyde 0.903 -> 0.748, SO2 0.517 -> 0.483 mA. The measured g gave 0.723, 0.724 and 0.484, so the computed g keeps 90%, 87% and 100% of the measured gain. Ozone got worse, 0.476 -> 0.802 (0.653 with measured g), because its HF g is 2x too large; water went 0.207 -> 0.228. The rings moved by <= 6% (acrolein -6%, cyclopropanone -2%, furan +2%, oxazole +2%): their |g| is about 0.1 or less, so the term is small there.
+- Reading: the term is right where g is large and well computed, and it is the main remaining lever on the four C-H bonds T-168 left too sure. The held-out margin (0.003 mA) is too small to call a general accuracy gain. Ozone needs a better g (correlated, e.g. B3LYP London-orbital terms) or measured values.
+- Cost: g took 1-60 min per molecule at aug-cc-pVTZ on shared CPUs (pyridine 60 min for 27 isotopologues; furan 47 min for 44). That is comparable to or more than a cached fit. cc-pVDZ also passed V (median 11.9%) and would be several times cheaper: an accuracy/efficiency trade, the user's call.
+- Nothing ships (D-346). Turning the term on by default, or wiring computed g into run configs, is the user's call: a default/contract change that touches D-29.
+- Source: rule pre-registered (D-347); outcome measured
+- Revisit if: a correlated g is built, or the user turns the term on.
+

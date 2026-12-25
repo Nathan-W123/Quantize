@@ -1,6 +1,6 @@
 # Current task
 Task: T-173
-Status: verifying
+Status: done
 Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; validate; verify; measure on the 19
 
 ## Brief
@@ -14,8 +14,8 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 - N2 · verify · K: recorded pyscf-properties values and existing tests · after: N1 · done: common origin failed (D-342); London orbitals pass K as first written (D-343)
 - N3 · verify · V: measured components at HF/6-31G (B3LYP not in-repo) · after: N2 · done: fails (median 18.0%, 16% >50%; ozone, SO2), D-344
 - N4 · verify · independent verifier, mutation tests · after: N2 · done: no physics defect, 23/27 caught, gap + precision fixed (D-348)
-- N5 · verify · computed g on the 19 at HF/aug-cc-pVTZ (D-346, rule D-347) · after: N3, N4 · computing g (9/19 done) and fits running
-- N6 · plan · records, wrap-up, next question · after: N5 · pending
+- N5 · verify · computed g on the 19 at HF/aug-cc-pVTZ (D-346, rule D-347) · after: N3, N4 · done: verdict 'helps' by D-347 (|z|>3 7 -> 3, z rms 1.13 -> 1.06, bonds -2.3%, held out -0.4%), D-349
+- N6 · plan · records, wrap-up, next question · after: N5 · done
 
 ## Progress
 
