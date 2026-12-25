@@ -2493,3 +2493,10 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails or its table lacks rows: report it rather than change the molecules.
 
+### D-335 · T-171 follow-up rule: is the shared miss the electronic correction the references apply and our runs do not? (2026-12-25)
+- Context: the references for these molecules include an electronic (g-tensor / electron-mass) correction (dev/validation_molecules: thioformaldehyde, formic acid, furan, oxazole say so); the harness runs never switch on the engine's g-tensor term. Measured g tensors exist for H2CO, D2CO and H2CS (dev/g_tensor_references.py).
+- Measure: as D-334, with (Delta_L - Delta_B3LYP) replaced by delta_el = -(m_e/m_p) g_alpha B0_alpha per row, g scaled from the parent by B0(iso)/B0(parent) (checked on D2CO before reading any comparison: -1.456 predicted, -1.445 measured). Molecules: formaldehyde, thioformaldehyde (formic acid has no measured g).
+- Reading, fixed before running: "explains it" if both give f >= 0.5 and r <= -0.7; "does not" if both give f < 0.25; else mixed.
+- Source: assumption, unconfirmed (rule set by me; a free check on existing data, added after D-334's reading)
+- Revisit if: the reading is positive: then check the sign convention against the engine's own electronic_delta_b before acting on it.
+
