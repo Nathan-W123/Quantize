@@ -1,25 +1,25 @@
 # Current task
-Task: T-176
-Status: done
-Request: (Q-269 auto-pick, D-359) why three bonds' error bars are still too tight (furan C3-H x2, oxazole C4-H)
+Task: T-177
+Status: building
+Request: (Q-270 auto-pick, D-362) measure the calibration-free MP2 bond targets on the current best setup, on the 19
 
 ## Brief
-- Outcome: know whether a calibration-free, per-isotopologue error estimate can size the correction error the fit cannot see.
-- Approach: proportional-error model scaled by each planar isotopologue's planarity mismatch (D-360); tested on T-174's recorded constants, no new quantum work.
-- Tradeoff: planar molecules only (16 of 19).
-- Success: D-360 S.
+- Outcome: know whether MP2 targets (no calibration) improve on the class offsets (calibrated) once rho 1, the HF level estimate and computed g are in.
+- Approach: 8 new MP2(fc)/cc-pVTZ minima (t177/mp2min.py, 4 lanes), then 19 fits through t165/qeng11.py with QTARGETS=mp2; score against D-354 by D-363.
+- Tradeoff: MP2 costs minutes to an hour per molecule (opt-in already).
+- Success: D-363 H.
 
 ## Graph
-- N1 · plan · find the three bonds and prior diagnoses · after: none · done · handoff: furan C3-H x2 z -4.49, oxazole C4-H -3.06; cause known (D-327/330/332)
-- N2 · verify · D-360 test on recorded constants · after: N1 · done · handoff: fails (r 0.62, slope 3.18), D-361
-- N3 · plan · records, wrap-up, next question · after: N2 · done
+- N1 · plan · rule D-363 · after: none · done
+- N2 · build · 8 MP2 minima · after: N1 · running
+- N3 · build · 19 fits _hfrho1gbm2 · after: N2 · pending
+- N4 · verify · score by D-363 · after: N3 · pending
+- N5 · plan · records, wrap-up, next question · after: N4 · pending
 
 ## Progress
 
 ## Observations
-- 2026-12-25 Following graph edges to T-169/T-170 first saved rediscovery: the planarity signal was already measured (r -0.99, 10x small); T-176 tested a new reading of it in one script, no quantum work.
 
 ## Pending question
-- Q-270 (asked 12:43 UTC, deadline 12:59 UTC, wake-up trig_01XstukV8xZ7QL28CW6nzfQG): what's next after T-176. 1 (Recommended) measure the calibration-free MP2 bond targets stacked on the current best setup (T-168 + B3LYP g) on the 19, rule first; 2 let runs use computed g, opt-in or default (user's call); 3 a correlated-level force field on furan/oxazole to size their correction error (hours of compute; the user's call if it would become a default); 4 Done for now.
 
 ## Handoff

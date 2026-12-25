@@ -2704,3 +2704,18 @@
 - Source: rule pre-registered (D-360); outcome measured
 - Revisit if: a correlated-level force field is run on furan or oxazole.
 
+### D-362 · Q-270 auto-picked: calibration-free MP2 bond targets on the current best setup (T-177) (2026-12-25)
+- Decision: measure bond_targets: mp2 (D-284/D-285, opt-in) stacked on T-168 + B3LYP computed g (_hfrho1gb, D-354) on the 19; compute the 8 missing MP2(fc)/cc-pVTZ minima. Measurement only.
+- Why: the user asked for a way around empirical calibration. MP2 targets beat the class offsets in T-148 (D-283), but they have never been measured with rho 1, the HF level estimate or computed g. Their cost per molecule is one MP2 optimisation, already opt-in.
+- Alternatives considered: computed g opt-in/default (user's call); a correlated-level force field on furan/oxazole (hours; a trade); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-363 · T-177 rule, set before any MP2 minimum or fit is run (2026-12-25)
+- Runs: the 19 B3LYP/6-31G(d) fits as D-354 (QRHO 1.0, QLDIFF ldiff_hf.json, QGT t174/gb), with the tilt's targets from each molecule's own MP2(fc)/cc-pVTZ minimum (t165/qeng11.py with QTARGETS=mp2, tag _hfrho1gbm2). Each minimum is started from the engine's HF/6-31G theory geometry (no reference geometry read) and must converge (max gradient < 1e-5 Ha/A). A molecule whose minimum fails is reported and scored on its offsets row, as the engine falls back.
+- H (helps): (a) held-out ten mean bond rms < 0.688 mA AND all 19 < 0.767; (b) pooled z rms in [0.6, 1.2] AND |z| > 3 count <= 3.
+- Reported either way: per-molecule change, better/worse counts, angle rms, MP2 minutes per molecule.
+- Nothing ships and no default changes: mp2 stays opt-in. If H holds, making it the default is an efficiency trade (the user's call).
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: an MP2 minimum fails to converge on more than two molecules.
+
