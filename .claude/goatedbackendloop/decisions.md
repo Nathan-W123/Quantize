@@ -2607,3 +2607,17 @@
 - Source: rule pre-registered (D-347); outcome measured
 - Revisit if: a correlated g is built, or the user turns the term on.
 
+### D-350 · Q-266 auto-picked: B3LYP London-orbital terms for the in-repo g (T-174) (2026-12-25)
+- Decision: add the XC functional's London-orbital terms (LDA and GGA, global hybrids; meta-GGA, range-separated and NLC refused) to the in-repo g. No new dependency; default off. Not doing: turning the term on, wiring g into configs, a cheaper basis (all the user's call).
+- Why: HF's g fails on ozone (2x, D-344/D-349), and B3LYP was D-341's first-choice level.
+- Alternatives considered: turn the term on / config wiring (user's call); cc-pVDZ g (a trade, user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-351 · T-174 rules, set before any code or B3LYP number exists (2026-12-25)
+- K (correctness), all required: K1, the KS magnetizability does not move when the molecule is translated, to 1e-6 au, for B3LYP, PBE and LDA (water, 6-31G*); K2, at aug-cc-pVQZ the B3LYP London-orbital g for D2O lies within the B3LYP common origin's own last basis step (aug-cc-pVTZ -> aug-cc-pVQZ) + 5e-4 per component, the same form as the HF test; K3, far-apart He-He gives |g| < 0.005 at B3LYP; K4, every existing g test passes unchanged (the HF path does not move).
+- V (usefulness): the archived harness (scripts/archive/g_tensor_validation.py, B3LYP/6-31G(d) geometries, 31 measured components), g at B3LYP/6-31G(d). It validates if the median |relative error| <= 15%, there is no sign error where |g| >= 0.05, and at most 10% of components are off by more than 50% (D-341's bars). If 6-31G(d) fails, B3LYP/aug-cc-pVTZ is evaluated next; it is fixed here, before any B3LYP comparison. The first that passes is the level used. If neither passes, report and ask.
+- N (the 19), only if V passes: g at the validated level, at the same B3LYP/6-31G(d) minima as T-173 (t173/gc/*.json geometry), into T-168's setup with tag _hfrho1gb. E1 and E2 are as D-347 (held-out ten < 0.692, all 19 <= 0.796; z rms in [0.6, 1.2], |z| > 3 count <= 7). E3 (better than HF g): the all-19 mean < 0.778 (T-173) and ozone < 0.802 mA. Verdict: helps / accuracy only / does not help as D-347, plus whether E3 holds.
+- Source: assumption, unconfirmed (rules set by me)
+- Revisit if: K fails (fix the code, never the tolerances).
+
