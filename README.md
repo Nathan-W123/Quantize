@@ -741,6 +741,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > re-measured on this setup (T-177, D-364): held-out bonds 0.688 -> 0.783 mÅ,
 > all 19 0.767 -> 0.772. MP2 fixes ozone, CH2FCl and water but brings its own
 > C–N and C=O errors, so the calibrated class offsets stay the default.
+> On two molecules not used for any of these choices (T-178, D-367), the
+> best setup (rho 1, the HF level estimate, B3LYP g) against the default:
+> maleic anhydride 1.107 → 0.713 mÅ, benzene 0.367 → 0.633 mÅ, mean −9%.
+> It passes its pre-set rule, but narrowly; still off by default.
 
 ## How data and theory share authority
 

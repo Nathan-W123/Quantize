@@ -31,6 +31,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-175 · audit of the 19 references for the electronic correction: 16 include it, water omits it, ozone and SO2 unread; the offset refit was moot · 2026-12-25 · done
 - T-176 · the three tight C-H bonds: a planarity-sized proportional error model fails its rule (r 0.62, slope 3.2; wrong sign in furan, oxazole) · 2026-12-25 · done
 - T-177 · MP2 bond targets on the current best setup: held-out 0.688 -> 0.783, does not help; MP2's own C-N/C=O/C-O errors · 2026-12-25 · done
+- T-178 · out-of-sample check of the best setup on benzene and maleic anhydride: mean 0.737 -> 0.673, O holds narrowly (benzene worse) · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -124,4 +125,6 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-176 --touched--> C:uncertainty · 2026-12-25 (measurement only)
 - T-177 --decided--> D-362, D-363, D-364 · 2026-12-25
 - T-177 --touched--> C:bond-offsets · 2026-12-25 (measurement only)
+- T-178 --decided--> D-365, D-366, D-367 · 2026-12-25
+- T-178 --touched--> C:uncertainty · 2026-12-25 (measurement only)
 - D-364 --governs--> C:bond-offsets · 2026-12-25

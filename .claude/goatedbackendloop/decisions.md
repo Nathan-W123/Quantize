@@ -2745,3 +2745,11 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails, or pyridazine's data cannot be read openly (then two molecules decide, and the report says the test is thin).
 
+
+### D-367 · T-178: the current best setup holds its out-of-sample rule on two new molecules, narrowly (2026-12-25)
+- Result (D-366, B3LYP/6-31G(d), default = meas, best = _hfrho1gb): benzene 0.367 -> 0.633 mA (worse; C-C +0.51 -> +0.85, C-H +0.12 -> -0.29 with its sd 2.7 -> 0.16, max|z| 1.82); maleic anhydride 1.107 -> 0.713 mA (better; angles 0.105 -> 0.036 deg; C-O -1.04 -> +0.09, C2-C3 +1.90 -> +1.06; max|z| 0.92). Mean 0.737 -> 0.673 mA (-9%), better 1/2, no |z| > 3, pooled z rms 0.41 -> 1.33 (in [0.5, 1.5]). O holds as written.
+- Read with care: with two molecules "better on all but at most one" passes on 1 of 2, so that clause did not bite; the mean is carried by maleic anhydride's larger errors, and benzene, already accurate under the default, got worse. The widths went from loose (z rms 0.41) to about right (1.33), but benzene's C-H is now too sure (sd 0.16 mA for a 0.29 error).
+- Cost: benzene 13 min (seeded cache) vs 249; maleic anhydride 170 vs 171 min.
+- Nothing ships; no default changes. Evidence for a default decision is: 19 in-sample (0.767 vs 1.394) plus this thin out-of-sample pass.
+- Source: rule pre-registered (D-366); outcome measured
+- Revisit if: more held-out molecules (B5) are run; benzene's C-C/C-H shift is traced (HF level estimate or rho 1).
