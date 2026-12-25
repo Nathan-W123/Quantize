@@ -15,6 +15,7 @@ Request: (Q-259 auto-pick, D-325) rho 1 with the HF level-difference estimate in
 - N3 · plan · records, wrap-up, next question · after: N2 · done
 
 ## Progress
+- Prep for Q-260 (read-only): per-row HF-minus-B3LYP correction differences are computable from the existing logs with t163/levels2.py's parse() (as t164/make_ldiff.py does for the per-type sd), so option 1's first check needs no new quantum calls.
 
 ## Observations
 - Reading the worst bond's width budget before choosing the next fix (the step T-167 skipped) found the cause in one pass: all four failures are C-H bonds fixed by deuterated rows that the pooled per-type estimate dilutes.
