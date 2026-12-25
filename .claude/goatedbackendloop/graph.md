@@ -49,6 +49,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-171 · third level B3LYP/6-311+G(d,p) on 3 small tail molecules: not the basis; the omitted electronic correction explains 85% / 36% of two · 2026-12-25 · done
 - T-172 · measured electronic correction in fits of the five with measured g: bonds -16% (thioformaldehyde -41%), no |z| > 3, z rms 1.34; ozone worse · 2026-12-25 · done
 - T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct; HF/6-31G fails validation, aug-cc-pVTZ passes; on the 19 as an experiment: |z|>3 bonds 7 -> 3, bonds -2.3%, ozone worse · 2026-12-25 · done
+- T-174 · in-repo g-tensor with KS functionals (LDA/GGA, global hybrids): validates at B3LYP/6-31G(d) (median 7.6%); on the 19 bonds -3.6%, z rms 1.04, |z|>3 7 -> 3, better than HF g · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -197,3 +198,8 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - L-26 --applies-to--> C:electronic-g · 2026-12-25
 - T-173 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness runs in the scratchpad)
 - T-173 --taught--> L-P03, L-P57 · 2026-12-25
+- T-174 --touched--> C:electronic-g, C:readme · 2026-12-25
+- T-174 --decided--> D-350, D-351, D-352, D-353, D-354 · 2026-12-25
+- T-174 --taught--> L-P60, L-P03 · 2026-12-25
+- D-351 --governs--> C:electronic-g · 2026-12-25
+- L-P60 --applies-to--> C:electronic-g · 2026-12-25

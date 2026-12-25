@@ -1,6 +1,6 @@
 # Current task
 Task: T-174
-Status: building
+Status: done
 Request: (Q-266 auto-pick, D-350) B3LYP London-orbital terms for the in-repo g; validate; if it passes, the 19
 
 ## Brief
@@ -14,12 +14,13 @@ Request: (Q-266 auto-pick, D-350) B3LYP London-orbital terms for the in-repo g; 
 - N2 · verify · K1-K4 · after: N1 · done · handoff: K1 drift <= 1e-7 (svwn, pbe, b3lyp; 0.17 without the GGA term); K2 D2O aug-cc-pVQZ inside the common origin's step on all three; K3 5e-8; K4 26 fast tests pass (the b3lyp refusal case replaced by tpss/cam-b3lyp/wb97x)
 - N3 · verify · V at B3LYP/6-31G(d) (then aug-cc-pVTZ if it fails) · after: N2 · done · handoff: validates (median 7.6%, 0 >50%, 0 sign), D-352
 - N4 · verify · independent verifier, mutation tests · after: N2 · done · handoff: VV10 defect fixed, fast grad(G) test added (D-353); 33 g tests pass
-- N5 · verify · the 19 (D-351 N; caches seeded in the launcher) · after: N3, N4 · running (19 g done, seconds to a minute each; four fit lanes running, caches seeded by the launcher)
-- N6 · plan · records, wrap-up, next question · after: N5 · pending
+- N5 · verify · the 19 (D-351 N; caches seeded in the launcher) · after: N3, N4 · done · handoff: helps + E3 (D-354)
+- N6 · plan · records, wrap-up, next question · after: N5 · done
 
 ## Progress
 
 ## Observations
+- 2026-12-25 Two extra lanes for the last fits double-ran with the original lane; stopped my own lane (pgid 3393) before it rewrote a scored file. Give each key one lane, or make the lane skip finished outputs.
 - 2026-12-25 Verifier caught a silent wrong answer (built-in VV10) and a sign the fast tests could not see: L-21 again.
 - 2026-12-25 L-P03 applied at launch this time: the fit launcher seeds caches itself (88 cached results for cyclopropanone before its first call).
 - 2026-12-25 B3LYP D2O at aug-cc-pVQZ (London): 0.327/0.359/0.320 vs measured 0.325/0.360/0.325, against HF/6-31G's 15% bar.

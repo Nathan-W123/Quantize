@@ -720,7 +720,15 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > 0.689), the pooled z rms from 1.13 to 1.06, and bonds beyond |z| 3 from
 > seven to three: formaldehyde and thioformaldehyde gain most of what their
 > measured g gave, the rings barely move (their g is small), and ozone gets
-> worse (0.48 → 0.80 mÅ). It stays off by default.
+> worse (0.48 → 0.80 mÅ). It stays off by default. With the functional's own
+> London-orbital terms added (T-174, D-351 to D-354), g can be computed at
+> B3LYP: against the 31 measured components its median error is 7.6% with
+> the small 6-31G(d) basis, it costs seconds per molecule rather than up to
+> an hour, and on the 19 it brings bonds to 0.767 mÅ (held out 0.688), the
+> pooled z rms to 1.04, and three bonds beyond |z| 3. Formaldehyde and
+> thioformaldehyde now do as well as with their measured g. Ozone improves
+> on HF's g (0.80 → 0.70 mÅ) but is worse with any g, measured included, so
+> its remaining problem lies elsewhere. Still off by default.
 
 ## How data and theory share authority
 

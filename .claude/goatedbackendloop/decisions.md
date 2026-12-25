@@ -2639,3 +2639,12 @@
 - Source: verifier evidence, confirmed by me
 - Revisit if: pyscf changes how NLC is flagged.
 
+### D-354 · T-174: B3LYP computed g on the 19 — "helps" by D-351, and better than HF g (E3) (2026-12-25)
+- Result (T-168 -> with B3LYP/6-31G(d) computed g): held-out ten 0.692 -> 0.688 mA; all 19 0.796 -> 0.767 (-3.6%); pooled z rms 1.125 -> 1.043; bonds with |z| > 3 went from 7 to 3 (max 4.49, furan). E1, E2 pass: "helps". E3 passes: against HF g (T-173) the 19 go 0.778 -> 0.767 and ozone 0.802 -> 0.703.
+- Per molecule (none -> HF g -> B3LYP g -> measured g): thioformaldehyde 1.233 -> 0.776 -> 0.707 -> 0.723; formaldehyde 0.903 -> 0.748 -> 0.723 -> 0.724; SO2 0.517 -> 0.483 -> 0.482 -> 0.484; ozone 0.476 -> 0.802 -> 0.703 -> 0.653; water 0.207 -> 0.228 -> 0.226 -> 0.221. The rings move by <= 6%, as before.
+- Reading: the computed g now does as well as the measured g where both exist, and it is available for every molecule. Ozone is worse with any g, measured included, so its remaining problem is not g. The held-out gain stays small (rings have |g| < 0.1), so this is not a general-accuracy step for rings.
+- Cost: g took 1-60 s per molecule (pyridine 52 s for 27 species, against 60 min for HF/aug-cc-pVTZ). That makes it negligible next to a fit: no efficiency trade.
+- Nothing ships (D-346). Turning the term on, or wiring computed g into run configs, stays the user's call (default/contract change; touches D-29).
+- Source: rule pre-registered (D-351); outcome measured
+- Revisit if: the offsets are refit with the term on, or the user turns it on.
+
