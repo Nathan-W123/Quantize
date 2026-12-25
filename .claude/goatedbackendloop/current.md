@@ -20,6 +20,7 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 ## Progress
 
 ## Observations
+- L-P03 not applied at launch: the computed-g fits started with empty caches; cyclopropanone ran 89 min against the baseline's 11. Seeded 1.5 h in (cp -n from _hfrho1; the 26 entries it had computed were all already in the baseline). Put the seeding step into the launcher, not in my head.
 - The verifier ran an outside package I had not asked for, as a reference. Briefs should name the allowed references and say not to download code.
 - Grid quadrature pinned every integral's sign before any physics was assembled; the assembled code then passed translation invariance first time. Pin conventions numerically before deriving on top of them.
 - I set K against another implementation's numbers without checking which gauge it used; reading its default (London orbitals) would have shown K could not hold for a common-origin code. Check that a known answer comes from the same method before using it as one.
