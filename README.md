@@ -728,7 +728,11 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > pooled z rms to 1.04, and three bonds beyond |z| 3. Formaldehyde and
 > thioformaldehyde now do as well as with their measured g. Ozone improves
 > on HF's g (0.80 → 0.70 mÅ) but is worse with any g, measured included, so
-> its remaining problem lies elsewhere. Still off by default.
+> its remaining problem lies elsewhere. Still off by default. A check of the
+> 19 reference papers (T-175, D-358) found that 16 of them include this
+> correction in their own structures, so a fit with it on is the like-for-like
+> comparison; water's reference leaves it out (and is the one it slightly
+> hurts), and ozone's and SO2's papers could not be read.
 
 ## How data and theory share authority
 

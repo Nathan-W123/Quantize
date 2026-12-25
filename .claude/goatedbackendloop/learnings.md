@@ -106,6 +106,10 @@ Sessions: 1 · Last consolidated: 2026-12-24
 - Adjustment: before holding new code to another implementation's numbers, check that implementation's defaults (gauge, basis, approximations) match; when building on a library's primitives, pin each one's sign and scale against an independent evaluation (a numerical grid, a finite difference) before assembling anything on top.
 - Evidence: 2026-12-25 · T-173: a common-origin g-tensor was held to pyscf-properties values that use London orbitals and failed for that reason alone (D-342); after grid quadrature pinned 13 integrals' conventions, the London-orbital code passed translation invariance and reproduced all five recorded values at the first attempt (D-343). · Status: provisional · Outcomes: +T-173 (the verifier's 27 mutations found no physics error)
 
+### L-27 · Before recommending a recalibration, check what the calibration reads
+- Adjustment: before offering "refit X with the new term on" as an option, open the code that builds X and list its inputs; if the new term cannot reach them, drop the option.
+- Evidence: 2026-12-25 · Q-267 recommended refitting the bond-class offsets with the electronic correction on; they are theory minus reference geometry only, so the refit was a no-op (D-355); it was found four commands after the deadline auto-picked it. · Status: provisional · Outcomes: none yet
+
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
 - L-25 (test a watch on a known match before trusting its silence): merged into L-14, 2026-12-24.

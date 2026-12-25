@@ -2670,3 +2670,15 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a paper cannot be read (it stays U, not guessed).
 
+### D-358 · T-175: 16 of the 19 references include the electronic correction; water omits it; ozone and SO2 unread (2026-12-25)
+- Classification (D-357), each from the paper's own text:
+  - I, 16: acrolein, aziridine, formic acid, vinyl fluoride (Piccardo 2015's dagger, "denotes the inclusion of dB_el", read in the accepted manuscript; aziridine and formic acid are that paper's statement about the literature fits); formaldehyde (Penocchio 2016: "systematically included in our computations"); triazole (Bunn 2022 Table 5 b, "vibration-rotation interaction and electron-mass corrections"); chlorofluoromethane (Vogt 2014, abstract only: "...and electronic g-factors"); the other nine from the repo's transcriptions ("electron-mass" / "electronic" corrections). The electron-mass correction is the g-tensor term under another name.
+  - O, 1: water (Csaszar 2005, preprint p. 10: "no electronic contributions to the effective rotational constants have been computed"; r_e^sp is experimental B0 corrected for vibration only, Table 6).
+  - U, 2: ozone (Tyuterev 1999, abstract only: an effective potential fitted to spectra, the profile of A, not confirmed) and SO2 (Flaud & Lafferty 1993 unread; Demaison 2007 silent on it). Both are paywalled, and every copy was blocked.
+- Score (T-174 change in bond rms, term on minus off): I mean -0.047 mA over 16; large-g I (acrolein, formaldehyde, ketene, thioformaldehyde) -0.182. O (water) +0.019. U: ozone +0.226, SO2 -0.035.
+- Verdict by D-357: H not supported. A+O has one large-g member (water); the rule needed two. The direction is as predicted where it can be tested.
+- What it does settle: for 16 of 19 references the term-on fit is the like-for-like comparison. The engine's default (term off) is therefore scored against references that removed the effect: a mismatch against the engine, not in its favour. Ozone's case stays open. Demaison 2007 (Sec. 2.3) calls its magnetic correction "extremely large" (dB_el(A) -36.9 MHz).
+- Nothing ships. Scoring like with like, and the default, stay the user's call (Q-267/268 option 2).
+- Source: papers' text (agents' quotes spot-checked against the saved text and one page image)
+- Revisit if: the ozone or SO2 paper becomes readable (the user could supply them).
+
