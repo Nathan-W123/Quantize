@@ -26,5 +26,6 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 - I set K against another implementation's numbers without checking which gauge it used; reading its default (London orbitals) would have shown K could not hold for a common-origin code. Check that a known answer comes from the same method before using it as one.
 
 ## Pending question
+- Q-266 (asked 09:12 UTC, deadline 09:28 UTC, wake-up trig_019CYAKeYpyQGbBhkvPsBwqP): what's next after T-173. 1 (Recommended) B3LYP London-orbital terms for g (fixes ozone's HF failure, validates at D-341's first-choice level); 2 turn the electronic correction on with computed g, or wire g into run configs (user's call: default/contract change, touches D-29); 3 cheaper g at cc-pVDZ (accuracy/efficiency trade, user's call); 4 Done for now.
 
 ## Handoff
