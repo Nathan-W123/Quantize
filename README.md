@@ -699,7 +699,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > deuterated ones that fix those bonds. Not yet in the engine. Sizing each
 > row from its own level difference (T-169, D-330) helped but not enough:
 > the real errors still run about twice any level difference, with a few
-> rows at |z| 6–12 that both levels get wrong alike.
+> rows at |z| 6–12 that both levels get wrong alike. A diagnosis (T-170,
+> D-332) found that error looks almost entirely like a small change of
+> geometry, so the fit cannot see it; the HF difference has that shape but is
+> 2–5 times too small in those molecules.
 
 ## How data and theory share authority
 

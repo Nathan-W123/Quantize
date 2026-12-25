@@ -2463,3 +2463,17 @@
 - Why / what it shows: per-row max(sd, |d_i|) improves on the per-type sd everywhere (z rms 2.43 -> 2.13; deuterated 2.31 -> 2.02), but realised non-shared errors run about twice the HF-minus-B3LYP difference with heavy tails: up to |z| 10.9 (furan), 11.7 (oxazole), 7.1 (thioformaldehyde), 6.2 (formic acid). Per molecule the medians stay near 1 (per-type ratio 1.02), so the gap is in a minority of rows that both levels get wrong alike. The cubic term is included at both levels (anharmonic_from_hessian on; the logs build the cubic force field), so the shared miss is not an omitted cubic term; a candidate is a VPT2 near-resonance both levels share, unsized.
 - Source: rule pre-registered (D-329, formula amended); outcome measured
 - Revisit if: the tail rows' shared miss is sized (which rows, which modes), or the user chooses widths from a fuller model or accepts T-168's tail.
+
+### D-331 · Q-261 auto-picked: diagnose the tail rows from existing logs (2026-12-25)
+- Decision: T-170 is diagnosis only, no new quantum calls and no engine change: which rows make up T-169's tail, and what both levels share there.
+- Why: four tests in a row failed on the same tail; another estimator form without knowing its cause would repeat L-P59's mistake.
+- Alternatives considered: widths from a fuller model than the weights (the user's call); T-168 as an opt-in HF mode with its tail (a trade and a relaxed bar, the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-332 · T-170: the missed error is geometry-like, and the level difference is too small where it matters (2026-12-25)
+- Decision: diagnosis only, nothing ships. Next is to tell whose the shared miss is, ours or the references'.
+- Why / what it shows: (1) 53 of the 59 rows at |z| > 4 are C constants of planar molecules, with deuterated and normal isotopologues erring in opposite directions. (2) In every molecule at least 99% of the realised non-shared error is what some geometry change would produce (planar test: r -0.99; full-geometry least squares 99-100%), so the fit cannot see it as misfit and it passes into the bonds. (3) The HF-minus-B3LYP difference is geometry-like too, but in the tail molecules its geometry-like part is 2-5x smaller (in units of each row's estimate: realised 1.7-3.2, level 0.5-0.7) and not always the same direction (furan r -0.50, oxazole -0.32; |r| >= 0.85 in 9 of 17). (4) An early attribution to X-H bonds was withdrawn: a uniform heavy-atom stretch explains as much (furan 98% vs 94.5%).
+- Open: the references are r_e^SE structures built from their own, higher-level corrections, so these data cannot say whether the gap is the B3LYP/6-31G(d) correction's error or the reference's.
+- Source: measured (diagnosis; no rule needed: nothing chosen from it)
+- Revisit if: a third, better correction level is run on some of these molecules.
