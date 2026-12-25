@@ -2778,3 +2778,20 @@
 - Nothing ships; no default changes. Out-of-sample evidence: 3 molecules, 2 better.
 - Source: rule pre-registered (D-369); outcome measured
 - Revisit if: more held-out molecules become available (B5), or benzene's regression is traced.
+
+### D-371 · Q-273 auto-picked: trace which part of the best setup moves each out-of-sample molecule (T-180) (2026-12-25)
+- Decision: one-part-off fits on benzene, maleic anhydride and hydrazoic acid; diagnosis only.
+- Why: the best setup helps where B3LYP is poor and hurts benzene (D-370); a default decision needs to know whether one part causes the harm and whether it is the same part that carries the gains.
+- Alternatives considered: make the best setup the default (user's call); the user supplies 1H-1,2,3-triazole's missing species; done for now.
+- Cost of the choice: the three molecules become diagnostic; a refinement chosen from this cannot be tested on them, and the open pool of held-out candidates is nearly exhausted (D-370).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-372 · T-180 rule, set before any run (2026-12-25)
+- Variants (B3LYP/6-31G(d), engine wt179 = wt163 + the hydrazoic acid entry; caches seeded from the meas and best runs, which hold geometry-only quantum results): no-rho = ldiff + HF estimate + g, rho 0.99 (tag _hfgb); no-HF = meas + rho 1 + g (tag _rho1gb); no-g = ldiff + HF estimate + rho 1 (tag _hfrho1).
+- Per molecule and part X: d_X = bond rms(best without X) - bond rms(best); reported with z rms and max|z| of each variant.
+- Benzene's regression R = 0.633 - 0.367 = 0.266 mA: part X explains it if removing X brings benzene below 0.500 mA (recovers more than R/2). For hydrazoic acid and maleic anhydride, gain G = default - best: X carries the gain if removing X loses more than G/2. No single part over half: reported as shared.
+- Reported either way: whether the part that explains benzene also carries the gains (a trade) or not (separable; any refinement would need new held-out molecules to test).
+- Nothing ships; no default changes.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails.
