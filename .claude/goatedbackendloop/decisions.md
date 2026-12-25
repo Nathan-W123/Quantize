@@ -2418,3 +2418,8 @@
 - Source: assumption, unconfirmed (rule set by me before the runs)
 - Revisit if: it holds: then the question is whether the level-difference mode with the max combination goes into the engine as an opt-in, a trade the user decides.
 
+### D-324 · T-167: the max combination keeps part of the gain but ozone still fails; rule not met (2026-12-25)
+- Decision: by D-323 the max combination does not hold: R1 holds (mean bond 1.049 -> 1.047 mA; held-out ten 1.081 -> 0.996); R2 fails (ozone |z| 3.24 > 3; pooled z rms 0.54 -> 0.66); R3 holds (875 -> 885). Nothing ships.
+- Why / what it shows: between the sum and rho 1 almost everywhere (held out: sum 1.081, max 0.996, rho 1 0.829; all but ozone 1.037 / 0.990 / 0.861); ozone 1.25 (sum) -> 2.07 (max) -> 3.25 (rho 1). Ozone needs both terms, so the sum was not double counting there: its non-shared error exceeds the allowance and the STO-3G estimate alike. Read with T-164 Stage A (STO-3G realised/estimate median 0.67; HF 1.05): the cheap estimate runs low, and the (1-rho) allowance has been covering for it. The fix is the estimate, not the combination.
+- Source: rule pre-registered (D-323); outcome measured. Ozone chose the change and is in the scored set, so even a pass would not have been independent.
+- Revisit if: rho 1 is tried with the HF estimate, whose ratio was near 1.

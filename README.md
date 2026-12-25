@@ -687,7 +687,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > 0.83 mÅ; mean over 19, 1.05 → 0.99) and brought the pooled z rms to 0.97,
 > but ozone went from 1.25 to 3.25 mÅ at |z| = 5.4, so the rule was not met:
 > for ozone the cheap STO-3G estimate undershoots and the allowance was its
-> margin.
+> margin. Taking the larger of the two instead of their sum (T-167, D-324)
+> kept only part of the gain (held out 1.08 → 1.00 mÅ) and still left ozone
+> at |z| = 3.2: ozone needs more than either term, so the fault is the
+> estimate's undershoot, not how the terms are combined.
 
 ## How data and theory share authority
 

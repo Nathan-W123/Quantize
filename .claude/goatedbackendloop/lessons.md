@@ -84,13 +84,13 @@ Format: adjustment, then one line of evidence · status · outcomes.
 - Status: provisional
 - Outcomes:
 
-### L-P59 · A double-counted allowance can be the margin for a cheap estimate's misses
-- Observation: dropping the (1-rho) allowance that overlaps the level-difference estimate improved 15 of 19 molecules but left ozone, where STO-3G undershoots, confidently wrong.
-- Evidence: 2026-12-24 · T-166, D-321: held out 1.081 -> 0.829 mA, z rms 0.97, ozone 1.25 -> 3.25 mA at |z| 5.4 (estimate 22.8 MHz below the allowance's 32.7).
-- Adjustment: when two error terms overlap, combine them by max before dropping one, and check the case where the cheaper term is known weak.
+### L-P59 · An overlapping allowance can be covering for a biased estimate
+- Observation: the (1-rho) allowance looked double counted against the level-difference estimate; dropping it (T-166) or taking the max (T-167) both left ozone confidently wrong, because the STO-3G estimate runs low (realised/estimate 0.67).
+- Evidence: 2026-12-24/25 · T-166, T-167, D-321, D-324: ozone 1.25 (sum) -> 2.07 (max) -> 3.25 mA (dropped).
+- Adjustment: before removing a term that overlaps an estimate, check the estimate's bias against realised values (T-164 Stage A style); fix the estimate first, then remove the overlap.
 - Scope: project
-- Status: provisional
-- Outcomes:
+- Status: under revision (first adjustment, combine by max, failed in T-167)
+- Outcomes: -2026-12-25 max did not rescue ozone
 
 ## Retired
 - 2026-12-18 (second pass): L-P35 merged into L-P43; L-P06 (library module with only a script consumer) retired, one 2026-11-10 instance and no later use.
