@@ -2423,3 +2423,17 @@
 - Why / what it shows: between the sum and rho 1 almost everywhere (held out: sum 1.081, max 0.996, rho 1 0.829; all but ozone 1.037 / 0.990 / 0.861); ozone 1.25 (sum) -> 2.07 (max) -> 3.25 (rho 1). Ozone needs both terms, so the sum was not double counting there: its non-shared error exceeds the allowance and the STO-3G estimate alike. Read with T-164 Stage A (STO-3G realised/estimate median 0.67; HF 1.05): the cheap estimate runs low, and the (1-rho) allowance has been covering for it. The fix is the estimate, not the combination.
 - Source: rule pre-registered (D-323); outcome measured. Ozone chose the change and is in the scored set, so even a pass would not have been independent.
 - Revisit if: rho 1 is tried with the HF estimate, whose ratio was near 1.
+
+### D-325 · Q-259 auto-picked: rho 1 with the HF level-difference estimate (2026-12-25)
+- Decision: T-168 runs the 19 with isotopologue_correlation 1 and the HF estimate of the non-shared correction error (t161/ldiff.json + t163/ldiff.json, the estimate T-161 to T-163 used) instead of STO-3G's; T-164 configuration otherwise; measurement only, no engine change.
+- Why: D-324 put the fault in the STO-3G estimate's undershoot (realised/estimate 0.67 against HF's 1.05 in T-164 Stage A); rho 1 removes the allowance that was covering for it. Pre-check (read, not tuned): ozone's HF estimate A 34.2 MHz exceeds both STO-3G's 22.8 and the 32.7 MHz allowance.
+- Alternatives considered: build the STO-3G mode at rho 0.99 (a trade, the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option. If it holds, shipping it means an HF second level at 8.5-16% of a B3LYP run (T-163 measured) against STO-3G's ~5%: a trade the user decides.
+
+### D-326 · T-168 rule, set before the runs (2026-12-25)
+- Decision: D-320's bars unchanged against the same baseline (t164/out _sto, rho 0.99, STO-3G estimate; mean 1.049, held-out ten 1.081): R1 mean bond <= 1.05 x 1.049 and held-out <= 1.05 x 1.081; R2 0.6 <= pooled z rms <= 1.2 and no |z| > 3; R3 calls <= 1.10 x 875. Scored by scratchpad t165/score_hfrho1.py; the HF estimate at rho 0.99 (t161/out10 + t163/out; T-164 Stage B, 1.047 mA) is reported beside it.
+- Why: the same bars and baseline as T-166 and T-167 keep the three comparable.
+- Source: assumption, unconfirmed (rule set by me before the runs)
+- Revisit if: it holds: the HF second level is then a cost the user weighs.
+
