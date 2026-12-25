@@ -14,7 +14,8 @@ evaluation in July 2025; the field includes it.
 This module computes it. With ``pyscf-properties`` installed it uses that
 package's rotational g-tensor; without it, :func:`_rotational_g_giao`
 computes the same quantity from core PySCF alone, with London orbitals so
-that small bases are usable (closed-shell HF; T-173, D-343).
+that small bases are usable (closed-shell HF, T-173, D-343; LDA and GGA
+functionals, pure or global hybrid, T-174).
 
 A common gauge origin at the centre of mass is exact in a complete basis but
 converges slowly, worst for heavy atoms off the centre of mass, whose core
@@ -229,6 +230,9 @@ def _exact_exchange_fraction(mf):
     implemented, and computing without them would be silently wrong."""
     if not hasattr(mf, "xc"):
         return 1.0
+    if hasattr(mf, "do_nlc") and mf.do_nlc():
+        raise NotImplementedError(
+            "rotational g-tensor: non-local (VV10) correlation is not supported in-repo")
     return _ks_hybrid_fraction(mf.xc, getattr(mf, "nlc", ""))
 
 
@@ -237,7 +241,11 @@ def _ks_hybrid_fraction(xc, nlc=""):
     ni = numint.NumInt()
     xctype = ni._xc_type(xc)
     omega, _alpha, hyb = ni.rsh_and_hybrid_coeff(xc, spin=0)
-    if xctype not in ("LDA", "GGA") or abs(omega) > 0.0 or (nlc and str(nlc).strip()):
+    # libxc's "vv10" is a GGA with VV10 built in (no nlc string needed): its
+    # London terms are missing, so its xi moves 0.03 au under translation.
+    builtin_nlc = bool(ni.libxc.is_nlc(xc))
+    if (xctype not in ("LDA", "GGA") or abs(omega) > 0.0 or builtin_nlc
+            or (nlc and str(nlc).strip())):
         raise NotImplementedError(
             f"rotational g-tensor: {xc!r} is not supported in-repo (LDA and GGA "
             "functionals, pure or global hybrid, only)")
@@ -320,7 +328,9 @@ def _xc_london_terms(mf, dm):
 
 
 def _magnetizability_giao(mf):
-    """Closed-shell HF magnetizability (atomic units) with London orbitals.
+    """Closed-shell HF or KS (LDA/GGA, global hybrid) magnetizability (atomic
+    units) with London orbitals; the XC potential's own London terms come from
+    :func:`_xc_london_terms` (T-174).
 
     xi_ab = -d2E/dB_a dB_b at B = 0, every basis function carrying the phase
     exp(-i A(R_mu).r), so the result does not depend on a gauge origin. In the

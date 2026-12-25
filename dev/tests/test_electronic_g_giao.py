@@ -96,7 +96,7 @@ def test_unsupported_methods_are_refused_not_approximated():
     """Meta-GGA, range-separated and open-shell London-orbital terms are not
     implemented; computing without them would be silently wrong (T-174)."""
     for kw in ({"method": "tpss"}, {"method": "cam-b3lyp"}, {"method": "wb97x"},
-               {"multiplicity": 3}):
+               {"method": "vv10"}, {"method": "wb97m-v"}, {"multiplicity": 3}):
         with pytest.raises(NotImplementedError):
             EG.rotational_g_tensor(["O", "H", "H"], _water(), np.array([M_O, M_H, M_H]),
                                    basis="6-31g", implementation="giao", **kw)
@@ -148,7 +148,9 @@ def _rks(elems, coords, basis, xc):
 @pytest.mark.parametrize("xc", ["svwn", "pbe", "b3lyp"])
 def test_ks_magnetizability_does_not_depend_on_where_the_molecule_sits(xc):
     """The XC potential's own London terms (T-174, D-351 K1): without the
-    gradient term PBE's xi moves by 0.17 au under this translation."""
+    gradient (GGA) parts PBE's xi moves by about 0.1 au under translation.
+    Translation cannot see the grad(G) terms (they depend only on R_m - R_n);
+    test_xc_london_terms_match_their_definitions pins those."""
     c = _water() + np.array([0.1, -0.2, 0.05])
     a = EG._magnetizability_giao(_rks("OHH", c, "6-31g*", xc))
     b = EG._magnetizability_giao(_rks("OHH", c + np.array([1.5, -2.0, 2.5]), "6-31g*", xc))
@@ -197,4 +199,65 @@ def test_ks_large_basis_agrees_with_the_common_origin_formula():
     co_tz = np.diag(EG._rotational_g_common_origin(mf_tz, m))
     co_qz = np.diag(EG._rotational_g_common_origin(mf_qz, m))
     assert np.all(np.abs(giao - co_qz) <= np.abs(co_qz - co_tz) + 5e-4)
+
+
+def test_vv10_is_refused_before_any_scf():
+    """libxc's "vv10" is a GGA with VV10 built in and no nlc string: it used to
+    pass and give a xi that moves 0.03 au under translation (T-174 verifier)."""
+    with pytest.raises(NotImplementedError):
+        EG._property_code("giao", "vv10", 1)
+
+
+def test_vv10_set_on_the_scf_is_refused():
+    """B3LYP with non-local correlation added through mf.nlc (T-174 verifier)."""
+    mf = _rks("OHH", _water(), "6-31g", "b3lyp")
+    mf.nlc = "vv10"
+    with pytest.raises(NotImplementedError):
+        EG._magnetizability_giao(mf)
+
+
+def test_xc_london_terms_match_their_definitions():
+    """Build G_a,mn phi_m phi_n and rho_GG straight from their definitions and
+    take their gradients by central differences of AO values, with no analytic
+    grad(R x r): the code must match. Translation invariance cannot see a
+    wrong sign of grad(G); before this test only the aug-cc-pVQZ comparison
+    did (T-174 verifier)."""
+    from pyscf import dft
+    c = _water() + np.array([0.1, -0.2, 0.05])
+    mol = gto.M(atom=[(e, tuple(x)) for e, x in zip("OHH", c)], basis="6-31g",
+                unit="Angstrom", verbose=0)
+    mf = dft.RKS(mol)
+    mf.xc = "pbe"
+    mf.grids.level = 1
+    mf.kernel()
+    dm = mf.make_rdm1()
+    ni, n = mf._numint, mol.nao
+    centre = np.zeros((n, 3))
+    for ia, (_, _, p0, p1) in enumerate(mol.aoslice_by_atom()):
+        centre[p0:p1] = mol.atom_coord(ia)
+    d_r = centre[:, None, :] - centre[None, :, :]
+
+    def parts(r):                                  # G phi phi (g,a,m,n) and rho_GG (g,a,b)
+        phi = mol.eval_gto("GTOval_sph", r)
+        pp = phi[:, :, None] * phi[:, None, :]
+        g = 0.5 * np.cross(d_r[None], r[:, None, None, :]).transpose(0, 3, 1, 2)
+        return g * pp[:, None], np.einsum("gamn,gbmn,nm->gab", g, g * pp[:, None], dm)
+
+    r, w = mf.grids.coords, mf.grids.weights
+    ao = ni.eval_ao(mol, r, deriv=1)
+    rho = ni.eval_rho(mol, ao, dm, xctype="GGA")
+    vr, vs = ni.eval_xc("pbe", rho, spin=0, deriv=1)[1][:2]
+    f0, q0 = parts(r)
+    v = np.einsum("g,gamn->amn", w * vr, f0)
+    x = -np.einsum("g,gab->ab", w * vr, q0)
+    for k in range(3):
+        e = np.zeros(3)
+        e[k] = 1e-4
+        (fp, qp), (fm, qm) = parts(r + e), parts(r - e)
+        wk = 2.0 * w * vs * rho[1 + k]
+        v += np.einsum("g,gamn->amn", wk, (fp - fm) / 2e-4)
+        x -= np.einsum("g,gab->ab", wk, (qp - qm) / 2e-4)
+    v1, x2 = EG._xc_london_terms(mf, dm)
+    assert np.abs(v1 - 0.5 * (v - v.transpose(0, 2, 1))).max() < 1e-7
+    assert np.abs(x2 - x).max() < 1e-7
 

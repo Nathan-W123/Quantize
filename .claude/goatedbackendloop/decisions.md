@@ -2629,3 +2629,13 @@
 - Source: rule pre-registered (D-351); outcome measured
 - Revisit if: the verifier (T-174 N4) confirms a defect.
 
+### D-353 · T-174 verifier: one defect (built-in VV10 accepted) fixed; a fast test now pins the grad(G) sign (2026-12-25)
+- Found (independent verifier, 30 mutations, all reproduced by me where they mattered): K1-K4 hold. HF path bitwise identical to the parent commit. An independent finite-difference build of the XC terms matches the code to 3e-10. Two problems:
+  - CONFIRMED defect: libxc's "vv10" (a GGA with VV10 built in, no nlc string) passed the refusal and gave a xi that moves 0.033 au under translation, with no error. Fixed: refuse when libxc reports built-in NLC, and when mf.do_nlc() is set. Tests: early refusal before any SCF, and mf.nlc = "vv10" on a B3LYP SCF.
+  - CONFIRMED test gap: a flipped sign of grad(R x r) is invisible to translation invariance (those terms depend only on R_m - R_n). Only the 2.5-minute aug-cc-pVQZ test caught it. Added a 3-second test that builds the terms from their definitions with finite-difference gradients. The mutant now fails it.
+  - Also fixed: two docstrings still said HF only; the K1 test's "0.17 au" became "about 0.1 au" (the verifier measured 0.12-0.14 on the test's geometry).
+- Still a survivor: the mf.do_nlc() check alone, because the nlc-string and built-in checks cover every case it covers. It is kept as defence in depth.
+- The 19's g used B3LYP, which the fix does not touch, so they stand.
+- Source: verifier evidence, confirmed by me
+- Revisit if: pyscf changes how NLC is flagged.
+
