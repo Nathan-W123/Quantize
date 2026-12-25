@@ -2442,3 +2442,18 @@
 - Why / what it shows: better on 16/19 (worse: formaldehyde 0.45 -> 0.90, thioformaldehyde 0.52 -> 1.23, aziridine 0.74 -> 0.77); ozone 1.25 -> 0.48 at |z| 0.70, so fixing the estimate fixed ozone (L-P59). Against the HF estimate at rho 0.99 (1.047) the gain is the same. All four failures are C-H bonds whose error is almost all the correction's (furan -0.70 of -0.71 mA) and whose width is mostly the stated measurement (furan 91%): the estimate is one sd per constant type over all isotopologues (44 for furan, mostly heavy-atom substitutions), which dilutes the larger non-shared error of the deuterated rows that fix C-H bonds; with the oracle non-shared errors furan's width would be 0.61 mA, not 0.16. Formaldehyde and thioformaldehyde (6 and 8 isotopologues) also miss error both levels share (T-162).
 - Source: rule pre-registered (D-326); outcome measured
 - Revisit if: the estimate is made per row (each row's own level difference less the shared part), or the widths are reported from the fuller model while keeping these weights.
+
+### D-328 · Q-260 auto-picked: a per-row level-difference estimate (2026-12-25)
+- Decision: T-169 sizes each corrected row's non-shared error from its own HF-minus-B3LYP correction difference: est_i = max(sigma_c, |d_i|), with d_i = (Delta_HF,i - Delta_B3LYP,i) less its mean over the molecule's isotopologues for that constant type, and sigma_c the current per-type sd (so the per-row value only raises a row above the pooled estimate, never lowers it). Then rho 1, the 19 molecules; measurement only, no engine change.
+- Why: D-327 found the four failures were C-H bonds fixed by deuterated rows, whose larger level differences the pooled per-type sd dilutes (furan: 44 isotopologues). max() keeps the pooled value as a floor against two levels agreeing by chance.
+- Alternatives considered: |d_i| alone (one sample per row, heavy-tailed z); an estimate proportional to each row's isotopic shift (a second modelling choice); widths from the fuller model with these weights (the user's call); done for now.
+- Source: auto-picked, no answer in 15 min (the estimator's form chosen by me before looking at per-row data)
+- Revisit if: the user picks another option.
+
+### D-329 · T-169 rules, set before looking at per-row data (2026-12-25)
+- Stage A (no new quantum calls; HF and B3LYP correction tables already in the logs, realised errors from the T-165 replays' budgets: err_i = obs - delta - be_ref, non-shared part = err_i less its per-type mean): the per-row estimate passes if A1 the rms of z_i = ns_i / est_i over all corrected rows lies in [0.5, 2] and so does its rms over deuterated rows alone, and A2 the fraction of rows with |z| > 3 is below the per-type sd's. Plumbing checked first: the per-type sd recomputed from the same logs must reproduce t161/ldiff.json and t163/ldiff.json.
+- Stage B (only if A passes): rho 1 with the per-row estimate over the 19, by D-326's bars unchanged against the same baseline (t164/out _sto; mean 1.049, held-out 1.081): R1 accuracy, R2 0.6 <= z rms <= 1.2 and no |z| > 3, R3 calls <= 1.10 x 875.
+- Why: Stage A checks the estimator against realised values before spending runs (L-P59); the realised values come from the reference structures, so they are used to check a form fixed in advance, not to choose or tune one.
+- Source: assumption, unconfirmed (rules set by me before the data was read)
+- Revisit if: Stage A fails: then report it and ask, rather than try a second form on the same data.
+
