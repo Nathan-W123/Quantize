@@ -2543,3 +2543,12 @@
 - Source: assumption, unconfirmed (rules set by me)
 - Revisit if: K fails: fix the implementation, never the tolerances.
 
+### D-342 · T-173: K fails as written; the in-repo g uses a common gauge origin, so rules amended (2026-12-25)
+- What failed: K compared the in-repo code with pyscf-properties' recorded HF/6-31G values, but those use London (GIAO) orbitals (its default gauge_orig=None), while the in-repo CPHF uses a common gauge origin at the centre of mass. In a small basis a common origin underestimates the paramagnetic term (6-31G has no p functions on H to let the electrons follow the rotation): HF/6-31G water g_bb +0.812 vs +0.682 (+19%), D2O +0.406 vs +0.341. What held: the isotope ratio (2.00) and translation invariance.
+- Diagnosis (seen before this amendment, disclosed): D2O at HF across a basis ladder: 6-31G +0.385/+0.406/+0.391, cc-pVTZ +0.349/+0.364/+0.333, aug-cc-pVTZ +0.353/+0.368/+0.335, aug-cc-pVQZ +0.345/+0.368/+0.333 (measured +0.325/+0.360/+0.325). The two gauges share a complete-basis limit; the common origin needs a large basis to reach it.
+- Amended K (no tolerance loosened; different checks): K1 frame invariance (rotation, translation) and isotope scaling as in the existing tests; K2 separated neutral atoms: He2 at 8 A, HF/aug-cc-pVTZ, |g_perp| <= 0.05 x its nuclear term alone (electrons must follow their nuclei); K3 basis convergence on water, aug-cc-pVTZ -> aug-cc-pVQZ <= 3% per component (seen: 2.3 / 0.1 / 0.8%).
+- Amended V: same bars, evaluated at aug-cc-pVTZ (B3LYP first, then HF), the converged basis by K3, not chosen from the measured comparison. The 6-31G-class levels are reported for information only.
+- Code consequence: small-basis use of the in-repo path is wrong by design; the function's docstring must say so, and callers that pass 6-31G must not use it silently.
+- Source: assumption, unconfirmed (amendment set by me; disclosed as post hoc)
+- Revisit if: a London-orbital version is wanted (it would converge in smaller bases).
+

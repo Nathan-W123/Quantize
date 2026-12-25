@@ -10,8 +10,8 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 - Success: K and V of D-341; independent verifier with mutation tests; then the 19.
 
 ## Graph
-- N1 · build · _rotational_g_cphf + fallback; tests run without pyscf.prop · after: none · pending
-- N2 · verify · K: recorded pyscf-properties values and existing tests · after: N1 · pending
+- N1 · build · _rotational_g_cphf + fallback; tests run without pyscf.prop · after: none · done: common-origin CPHF; converges with basis
+- N2 · verify · K: recorded pyscf-properties values and existing tests · after: N1 · K as written failed (GIAO vs common origin, D-342); amended K1-K3 running
 - N3 · verify · V: measured components at B3LYP/6-31G(d), then HF/6-31G · after: N2 · pending
 - N4 · verify · independent verifier, mutation tests · after: N2 · pending
 - N5 · verify · computed g on the 19 through the harness (rule committed first) · after: N3, N4 · pending
@@ -20,6 +20,7 @@ Request: (Q-264 auto-pick, D-340) in-repo rotational g-tensor from plain pyscf; 
 ## Progress
 
 ## Observations
+- I set K against another implementation's numbers without checking which gauge it used; reading its default (London orbitals) would have shown K could not hold for a common-origin code. Check that a known answer comes from the same method before using it as one.
 
 ## Pending question
 
