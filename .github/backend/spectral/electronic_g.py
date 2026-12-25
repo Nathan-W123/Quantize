@@ -100,6 +100,8 @@ def rotational_g_tensor(elems, coords_ang, masses_amu, method="hf",
     correction table already needs.
     """
     rotational_gtensor = _property_code(implementation, method, multiplicity)
+    if rotational_gtensor is None:
+        _check_elements(elems)
     coords = np.asarray(coords_ang, dtype=float)
     masses = np.asarray(masses_amu, dtype=float)
     mf = _converged_scf(elems, coords, masses, method, basis, charge, multiplicity)
@@ -133,8 +135,26 @@ def _property_code(implementation, method, multiplicity):
     return None
 
 
+def _check_elements(elems):
+    """The in-repo code is all-electron and non-relativistic: beyond Kr a basis
+    is usually built for an effective core potential, which would otherwise
+    run silently all-electron (HI with def2-SVP gives g_perp +2.6)."""
+    from pyscf.data import elements
+    heavy = [e for e in elems if elements.charge(e) > 36]
+    if heavy:
+        raise NotImplementedError(
+            f"rotational g-tensor: elements beyond Kr are not supported in-repo ({sorted(set(heavy))})")
+
+
 def _converged_scf(elems, coords, masses, method, basis, charge, multiplicity):
     from pyscf import dft, gto, scf
+    # g is translation invariant, but far from the coordinate origin the
+    # London-orbital terms amplify the SCF's residual error (drift ~ distance
+    # squared: 7e-5 in g at 100 A with the default tolerance; T-173 verifier),
+    # so the molecule is moved to its centre of mass and converged tightly.
+    coords = np.asarray(coords, dtype=float)
+    m = np.asarray(masses, dtype=float)
+    coords = coords - (m[:, None] * coords).sum(axis=0) / m.sum()
     mol = gto.M(atom=[(e, tuple(xyz)) for e, xyz in zip(elems, coords)],
                 basis=basis, charge=int(charge), spin=int(multiplicity) - 1,
                 unit="Angstrom", verbose=0)
@@ -157,6 +177,7 @@ def _converged_scf(elems, coords, masses, method, basis, charge, multiplicity):
         mf = dft.RKS(mol)
         mf.xc = str(method)
     mf.max_cycle = max(int(getattr(mf, "max_cycle", 50)), 200)
+    mf.conv_tol = min(float(getattr(mf, "conv_tol", 1e-9)), 1e-11)
     mf.kernel()
     if not mf.converged:
         raise RuntimeError(f"SCF did not converge for the g-tensor "
@@ -203,9 +224,10 @@ def _g_from_parts(inertia, nuclear, electronic):
 
 
 def _exact_exchange_fraction(mf):
-    """1 for HF; the global hybrid fraction for a KS functional. The London
-    orbital terms of the XC functional itself are not implemented, so a KS
-    functional is refused rather than computed with them silently missing."""
+    """The exact-exchange fraction, 1 for HF. KS functionals are refused: the
+    London-orbital terms of the XC functional itself are not implemented, and
+    computing without them would be silently wrong. The exchange terms carry
+    this factor so that a KS version needs only those terms added."""
     if not hasattr(mf, "xc"):
         return 1.0
     raise NotImplementedError(
@@ -399,6 +421,7 @@ def g_tensors_for_isotopologues(elems, coords_ang, isotopologues, method="hf",
         return out
     if not species:
         return out
+    _check_elements(elems)
     mf = _converged_scf(elems, coords, species[0][1], method, basis, charge, multiplicity)
     xi = _magnetizability_giao(mf)
     for name, masses in species:

@@ -96,3 +96,38 @@ def test_unsupported_methods_are_refused_not_approximated():
         with pytest.raises(NotImplementedError):
             EG.rotational_g_tensor(["O", "H", "H"], _water(), np.array([M_O, M_H, M_H]),
                                    basis="6-31g", implementation="giao", **kw)
+
+
+def test_asymmetric_isotopologue_is_labelled_on_its_own_principal_axes():
+    """HDO's principal axes are rotated from H2O's. Rotate the raw tensor with
+    axes computed here from the masses (not through inertia_paf) and the
+    labelled values must match: an unweighted or wrong-species inertia tensor
+    passes every symmetric-molecule test and fails this one (T-173 verifier)."""
+    c = _water() + np.array([0.3, -0.2, 0.1])
+    m = np.array([M_O, M_H, M_D])
+    raw = EG._rotational_g_giao(_rhf("OHH", c, "6-31g"), m)
+    rel = c - (m[:, None] * c).sum(axis=0) / m.sum()
+    inertia = sum(mi * (np.dot(r, r) * np.eye(3) - np.outer(r, r)) for mi, r in zip(m, rel))
+    _, axes = np.linalg.eigh(inertia)                     # ascending moments: A, B, C
+    want = np.diag(axes.T @ (0.5 * (raw + raw.T)) @ axes)
+    got = EG.rotational_g_tensor(["O", "H", "H"], c, m, basis="6-31g", implementation="giao")
+    assert [got[k] for k in "ABC"] == pytest.approx(list(want), abs=1e-5)
+    # and the off-diagonal ab element is large enough for a wrong frame to show
+    assert abs((axes.T @ raw @ axes)[0, 1]) > 0.01
+
+
+def test_far_from_the_origin_gives_the_same_g():
+    c = _water()
+    m = np.array([M_O, M_H, M_D])
+    near = EG.rotational_g_tensor(["O", "H", "H"], c, m, basis="6-31g", implementation="giao")
+    far = EG.rotational_g_tensor(["O", "H", "H"], c + 300.0, m, basis="6-31g", implementation="giao")
+    for k in "ABC":
+        assert far[k] == pytest.approx(near[k], abs=1e-6)
+
+
+def test_elements_beyond_krypton_are_refused():
+    with pytest.raises(NotImplementedError):
+        EG.rotational_g_tensor(["H", "I"], np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.61]]),
+                               np.array([1.00782503, 126.904473]), basis="def2-svp",
+                               implementation="giao")
+
