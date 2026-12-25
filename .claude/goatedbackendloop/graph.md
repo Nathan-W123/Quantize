@@ -11,6 +11,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114
+- C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173
 - C:validation · held-out validation set (r_e^SE, never pooled): seventeen molecules (oxazole, T-163); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141
@@ -47,6 +48,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-170 · diagnosis of the tail: C rows of planar molecules; the missed error is >= 99% geometry-like; the HF difference is 2-5x too small there · 2026-12-25 · done
 - T-171 · third level B3LYP/6-311+G(d,p) on 3 small tail molecules: not the basis; the omitted electronic correction explains 85% / 36% of two · 2026-12-25 · done
 - T-172 · measured electronic correction in fits of the five with measured g: bonds -16% (thioformaldehyde -41%), no |z| > 3, z rms 1.34; ozone worse · 2026-12-25 · done
+- T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct (reproduces pyscf-properties), but HF fails validation (median 18%; ozone, SO2) · 2026-12-25 · blocked
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -187,3 +189,9 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-172 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness g-tensor switch in the scratchpad; engine unchanged)
 - T-172 --taught--> L-P57 · 2026-12-25
 - D-339 --governs--> C:uncertainty · 2026-12-25
+- T-173 --touched--> C:electronic-g · 2026-12-25
+- T-173 --decided--> D-340, D-341, D-342, D-343, D-344 · 2026-12-25
+- D-343 --supersedes--> D-342 · 2026-12-25
+- D-343 --governs--> C:electronic-g · 2026-12-25
+- T-173 --taught--> L-26 · 2026-12-25
+- L-26 --applies-to--> C:electronic-g · 2026-12-25
