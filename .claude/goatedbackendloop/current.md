@@ -23,5 +23,6 @@ Request: (Q-270 auto-pick, D-362) measure the calibration-free MP2 bond targets 
 - 2026-12-25 An earlier gain (T-148) did not survive the improved baseline: re-measuring old wins on the current setup before proposing defaults was worth the hour.
 
 ## Pending question
+- Q-271 (asked 14:05 UTC, deadline 14:21 UTC, wake-up trig_01N4itoquH2UnmBkguv3uNkj): what's next after T-177. 1 (Recommended) out-of-sample check of the current best setup on molecules never used (B5 reserve: pyridazine, glycolaldehyde, 1,2,3-triazole; openly readable papers only), rule first; 2 let runs use computed g, opt-in or default (user's call); 3 CCSD(T) bond targets on the small molecules (a better calibration-free level; hours; a default would be an efficiency trade); 4 Done for now.
 
 ## Handoff
