@@ -16,6 +16,7 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - N4 · plan · records, wrap-up, next question · after: N3 · pending
 
 ## Progress
+- 22:33 UTC two lanes started (t180/lane.sh, 2 threads each, HN3 first, then benzene, maleic anhydride); scorer t180/score.py written.
 
 ## Observations
 
