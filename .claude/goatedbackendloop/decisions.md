@@ -2682,3 +2682,18 @@
 - Source: papers' text (agents' quotes spot-checked against the saved text and one page image)
 - Revisit if: the ozone or SO2 paper becomes readable (the user could supply them).
 
+### D-359 · Q-269 auto-picked: why three bonds' error bars are still too tight (T-176) (2026-12-25)
+- Decision: diagnose, then test one remedy under a pre-set rule; measurement only.
+- Why: furan C3-H (two bonds, z -4.49) and oxazole C4-H (z -3.06) are the three |z| > 3 left in T-174, unchanged by the electronic term. Their cause is known (D-327, D-330, D-332): our B3LYP/6-31G(d) vibrational correction errs on the deuterated rows 2-5x more than the HF-B3LYP difference predicts, and the error is 99% geometry-like, so the fit cannot see it.
+- Alternatives considered: computed g opt-in/default (user's call); the ozone/SO2 papers (the user's to supply); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-360 · T-176 rule: a proportional-error model sized by each isotopologue's planarity mismatch, set before computing it (2026-12-25)
+- Model (no reference, nothing fitted): our correction for isotopologue i, delta_i = (dA, dB, dC), is off by a fraction f_i of itself, so the error is e_i = f_i delta_i. A planar molecule's corrected constants must satisfy C = AB/(A+B). Linearised, the mismatch m_i = C - AB/(A+B) of the corrected constants equals f_i dp(delta_i), with dp(v) = v_C - (B^2 v_A + A^2 v_B)/(A+B)^2. So f_i = m_i / dp(delta_i) and the predicted error is e_pred_i = f_i delta_i, including its geometry-like part. Motivation: T-170 found the mismatch tracks the realised non-shared C error at r -0.99 but 10x smaller. A proportional error of a mostly geometry-like correction would be mostly geometry-like too.
+- Data: T-174's fits (_hfrho1gb): t161 constants (obs = corrected, delta, be_ref, e_real, sig_ind). Planar molecules only, tested as T-170 does (be_ref exactly planar). Non-shared parts: subtract each constant type's mean over isotopologues, for realised and predicted alike. Guard: an isotopologue with |dp(delta_i)| < 1% of max|delta_i| gets no prediction; such rows are counted.
+- Measures, pooled over planar rows A, B and C: r = corr(ns, ns_pred); slope of ns on ns_pred through the origin; z rms of ns with sigma = sig_ind, and with sigma = sqrt(sig_ind^2 + ns_pred^2); the |z| > 3 count. Also reported: furan's and oxazole's rows, per molecule.
+- S (worth building into a fit): r >= 0.7 AND slope in [0.5, 2] AND the new z rms in [0.6, 1.5]. If S passes, a fit-level test of the 19 with its own rule is the next task. If it fails, report and stop: no tuning of a factor (no calibration on the validation set).
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: the guard drops more than a quarter of the rows (then the model is ill-posed, and the report says so).
+
