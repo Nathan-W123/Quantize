@@ -2719,3 +2719,13 @@
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: an MP2 minimum fails to converge on more than two molecules.
 
+### D-364 · T-177: calibration-free MP2 bond targets do not help on the current best setup; offsets stay (2026-12-25)
+- Result (D-363; 19 B3LYP fits, all 8 new MP2(fc)/cc-pVTZ minima converged, all fits rc 0): held-out ten 0.688 -> 0.783 mA, all 19 0.767 -> 0.772, angles 0.087 -> 0.084 deg, z rms 1.043 -> 1.077, |z| > 3 3 -> 3 (furan 4.49, oxazole 3.13). Better 9, worse 10. H(a) fails, H(b) holds: "does not help". Nothing ships; mp2 stays opt-in.
+- Where it helps: molecules the class offsets cover poorly: ozone 0.70 -> 0.25, chlorofluoromethane 2.13 -> 1.21, water 0.23 -> 0.09, pyridine 0.79 -> 0.69, pyrimidine 0.89 -> 0.78. Where it hurts: thiazole 0.68 -> 1.16, thiophene 0.67 -> 0.95, ketene 1.04 -> 1.66, aziridine 0.77 -> 0.92, cyclopropanone 1.44 -> 1.63.
+- Why (by bond class, fitted error, 19 pooled): MP2 brings its own systematic errors. C-N mean +0.28 -> +1.06 mA (7 bonds), C=O +0.06 -> +0.56, C-O +0.05 -> +1.78 (2); C-H rms 0.86 -> 0.77, C-C 0.94 -> 0.80, C-F 2.08 -> 1.34, O-O 0.70 -> 0.25. They are about as large as what the calibrated offsets leave. B3 (b) predicted C=O and sulfur (cc-pVTZ lacks sulfur's tight d).
+- Against T-148 (D-283, MP2 better at B3LYP on five, 1.287 -> 0.947): that gain does not survive rho 1, the HF level estimate and computed g. D-283's proposal to make MP2 the default (page item 26 A) loses its evidence.
+- No hybrid (MP2 for some classes, offsets for others) is chosen from these numbers: that would be tuning on the validation set. Any such rule needs molecules not yet seen.
+- Cost: MP2 minima 0.1-60 min per molecule (here 0.1-20).
+- Source: rule pre-registered (D-363); outcome measured
+- Revisit if: a better calibration-free level (CCSD(T) targets, or MP2 with sulfur's tight d) is run, or new held-out molecules arrive.
+

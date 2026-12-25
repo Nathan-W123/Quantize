@@ -737,6 +737,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > model that sizes the correction's error from each isotopologue's planarity
 > mismatch (T-176, D-361) works in six molecules but has the wrong sign in
 > those two, so it was not adopted.
+> The calibration-free MP2 bond targets (opt-in `bond_targets: mp2`) were
+> re-measured on this setup (T-177, D-364): held-out bonds 0.688 -> 0.783 mÅ,
+> all 19 0.767 -> 0.772. MP2 fixes ozone, CH2FCl and water but brings its own
+> C–N and C=O errors, so the calibrated class offsets stay the default.
 
 ## How data and theory share authority
 

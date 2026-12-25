@@ -52,6 +52,7 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - T-174 · in-repo g-tensor with KS functionals (LDA/GGA, global hybrids): validates at B3LYP/6-31G(d) (median 7.6%); on the 19 bonds -3.6%, z rms 1.04, |z|>3 7 -> 3, better than HF g · 2026-12-25 · done
 - T-175 · audit of the 19 references for the electronic correction: 16 include it, water omits it, ozone and SO2 unread; the offset refit was moot · 2026-12-25 · done
 - T-176 · the three tight C-H bonds: a planarity-sized proportional error model fails its rule (r 0.62, slope 3.2; wrong sign in furan, oxazole) · 2026-12-25 · done
+- T-177 · MP2 bond targets on the current best setup: held-out 0.688 -> 0.783, does not help; MP2's own C-N/C=O/C-O errors · 2026-12-25 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -210,3 +211,6 @@ Started 2026-11-20. Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-
 - D-358 --governs--> C:electronic-g · 2026-12-25
 - T-176 --decided--> D-359, D-360, D-361 · 2026-12-25
 - T-176 --touched--> C:uncertainty · 2026-12-25 (measurement only)
+- T-177 --decided--> D-362, D-363, D-364 · 2026-12-25
+- T-177 --touched--> C:bond-offset-tilt · 2026-12-25 (measurement only)
+- D-364 --governs--> C:bond-offset-tilt · 2026-12-25
