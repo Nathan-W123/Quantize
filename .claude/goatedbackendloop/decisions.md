@@ -2473,7 +2473,23 @@
 
 ### D-332 · T-170: the missed error is geometry-like, and the level difference is too small where it matters (2026-12-25)
 - Decision: diagnosis only, nothing ships. Next is to tell whose the shared miss is, ours or the references'.
-- Why / what it shows: (1) 53 of the 59 rows at |z| > 4 are C constants of planar molecules, with deuterated and normal isotopologues erring in opposite directions. (2) In every molecule at least 99% of the realised non-shared error is what some geometry change would produce (planar test: r -0.99; full-geometry least squares 99-100%), so the fit cannot see it as misfit and it passes into the bonds. (3) The HF-minus-B3LYP difference is geometry-like too, but in the tail molecules its geometry-like part is 2-5x smaller (in units of each row's estimate: realised 1.7-3.2, level 0.5-0.7) and not always the same direction (furan r -0.50, oxazole -0.32; |r| >= 0.85 in 9 of 17). (4) An early attribution to X-H bonds was withdrawn: a uniform heavy-atom stretch explains as much (furan 98% vs 94.5%).
+- Why / what it shows: (1) 53 of the 59 rows at |z| > 4 are C constants of planar molecules, with deuterated and normal isotopologues erring in opposite directions. (2) In every molecule at least 99% of the realised non-shared error is what some geometry change would produce (planar test: r -0.99; full-geometry least squares 99-100%), so the fit cannot see it as misfit and it passes into the bonds. (3) The HF-minus-B3LYP difference is geometry-like too, but in the tail molecules its geometry-like part is 2-5x smaller (in units of each row's estimate: realised 1.7-3.2, level 0.5-0.7) and not always the same direction (furan r -0.50, oxazole -0.32; |r| >= 0.85 in 9 of 17). Amended 2026-12-25 (T-171): those r were unweighted, so dominated by the large A rows; weighted like the rms (1/est^2) the direction agrees in only 2 of 17 (|r| >= 0.85: cyclopropanone -0.87, pyrimidine -0.85; furan +0.33, oxazole +0.41). (4) An early attribution to X-H bonds was withdrawn: a uniform heavy-atom stretch explains as much (furan 98% vs 94.5%).
 - Open: the references are r_e^SE structures built from their own, higher-level corrections, so these data cannot say whether the gap is the B3LYP/6-31G(d) correction's error or the reference's.
 - Source: measured (diagnosis; no rule needed: nothing chosen from it)
 - Revisit if: a third, better correction level is run on some of these molecules.
+
+### D-333 · Q-262 auto-picked: a third, better correction level on three small tail molecules (2026-12-25)
+- Decision: T-171 reruns the vibrational corrections at B3LYP/6-311+G(d,p) (56-64 basis functions against 32-36 at 6-31G(d)) for formaldehyde, thioformaldehyde and formic acid, 3 jobs at once; measurement only, no engine change.
+- Why: D-332 left open whether the shared miss is the B3LYP/6-31G(d) correction's error or the references'; a better level that moves toward the references says it is ours.
+- Alternatives considered: widths from a fuller model (the user's call); T-168 as an opt-in HF mode (a trade, the user's call); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-334 · T-171 rule, set before the larger-basis tables exist (2026-12-25)
+- Measure (scratchpad t171/cmp.py): per molecule, gR = geometry-like part of the realised B3LYP/6-31G(d) error (T-170), gL = geometry-like part of (Delta_6-311+G(d,p) - Delta_6-31G(d)), both centred per type, inner product weighted 1/est^2 as in T-170. Closure f = -<gL, gR>/<gR, gR>; r = the same weighted correlation.
+- Per molecule: "moves to the reference" if f >= 0.5 and r <= -0.7; "does not" if f < 0.25; else "partial". Overall: the shared miss is mostly the basis if 2 of 3 move; not the basis if 2 of 3 do not; else mixed.
+- Plumbing, done before the runs: with HF in place of the larger basis the script reproduces T-170's numbers exactly (realised 1.67, 2.71, 2.05; HF 0.69, 0.66, 0.73); HF itself scores f +0.12, -0.11, +0.01 ("does not", as D-332 found).
+- Why: a pre-set reading of a diagnostic; nothing is chosen or tuned from it.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails or its table lacks rows: report it rather than change the molecules.
+
