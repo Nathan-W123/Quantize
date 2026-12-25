@@ -2648,3 +2648,10 @@
 - Source: rule pre-registered (D-351); outcome measured
 - Revisit if: the offsets are refit with the term on, or the user turns it on.
 
+### D-355 · Q-267 auto-pick (offset refit with the electronic term on) is moot; the pattern points at reference types (2026-12-25)
+- Found: the bond-class offsets (data/bond_offsets_by_level.json, scripts/build_bond_offset_table.py) are the mean over the pool of theory-minimum minus reference bond length. No rotational constant and no correction enters, so a refit "with the electronic term on" would reproduce the table exactly. Q-267's rationale (offsets absorbed the missing term) was my assumption, unchecked; wrong.
+- What fits instead: the molecules worse with any g (measured included) are ozone (reference: Tyuterev 1999, an effective potential fitted to infrared spectra) and water (Csaszar 2005, spectroscopic equilibrium structure from a fitted surface). Such an r_e likely absorbs the electronic (and nonadiabatic) effects into the fitted potential, so a fit that removes the electronic term is compared with a yardstick that kept it. Most of the 19 are r_e^SE, whose papers list the corrections they applied; SO2's is an experimental r_e (Flaud & Lafferty 1993). Unverified: no paper was read for this.
+- Not done: no refit (it would change nothing). The departure goes to the user as Q-268.
+- Source: assumption, unconfirmed (reading of code and reference metadata)
+- Revisit if: the reference audit (Q-268 option 1) reads the papers.
+
