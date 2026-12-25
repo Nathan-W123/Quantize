@@ -2729,3 +2729,19 @@
 - Source: rule pre-registered (D-363); outcome measured
 - Revisit if: a better calibration-free level (CCSD(T) targets, or MP2 with sulfur's tight d) is run, or new held-out molecules arrive.
 
+### D-365 · Q-271 auto-picked: an out-of-sample check of the current best setup (T-178) (2026-12-25)
+- Decision: test T-168 + B3LYP computed g (_hfrho1gb settings) against the engine default on molecules that played no part in choosing any of its settings. Measurement only.
+- Why: every setting since T-161 was chosen on the same 19. Whether the gains (bonds 1.39 -> 0.77 mA over the 19 against the default "measurement" placement) carry to other molecules is what any default decision needs.
+- Alternatives considered: computed g opt-in/default (user's call); CCSD(T) targets (hours; a trade); done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-366 · T-178 rule, set before any run (2026-12-25)
+- Molecules: benzene and maleic anhydride (transcribed validation entries, not among the 19, and no part in choosing rho 1, the HF level estimate or computed g; they did inform earlier offset-tilt decisions, T-14x), plus pyridazine only if an agent finds its isotopologue constants and r_e^SE openly (Owen et al. 2021) and a separate re-read finds 0 wrong values, before any fit of it.
+- Runs, B3LYP/6-31G(d), t165/qeng11.py on wt163: default = mode meas (the engine's measurement placement, rho 0.99, no electronic term); best = mode ldiff with QRHO 1.0, the HF estimate (HF and B3LYP meas logs, t163/levels2.py's entry()) and QGT = B3LYP computed g at the B3LYP minimum (t174 method). HF logs: t155/logs3 (e3), as T-163.
+- O (gains hold out of sample): best's mean bond rms over the new molecules below default's, AND best better on all but at most one molecule, AND best has no |z| > 3 with pooled z rms in [0.5, 1.5] (wider than D-363's range: few bonds).
+- Reported either way: per molecule bonds, angles, max|z|, run minutes.
+- Nothing ships; no default changes.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails, or pyridazine's data cannot be read openly (then two molecules decide, and the report says the test is thin).
+
