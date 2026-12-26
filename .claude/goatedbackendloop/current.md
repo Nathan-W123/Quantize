@@ -17,6 +17,8 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 
 ## Progress
 - 22:33 UTC two lanes started (t180/lane.sh, 2 threads each, HN3 first, then benzene, maleic anhydride); scorer t180/score.py written.
+- 22:30 HN3 all three done: no-HF 3.682, no-rho 2.120, no-g 1.954 mA (best 1.960, default 3.684).
+- 01:30 benzene hfgb and rho1gb still running (3 h, 120 cached Hessians each, ~3.5 min per Hessian; benzene's default fit took 4.1 h); four fits queued after them.
 
 ## Observations
 
