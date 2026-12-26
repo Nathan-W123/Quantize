@@ -2889,3 +2889,21 @@
 - Correction to D-381: maleic anhydride (D2 species, 15 rows) and hydrazoic acid ([2H] species, 21 rows) do have deuterated rows; I wrote otherwise without checking. Nothing here depends on it (both are outside the 19 and not in P).
 - Source: rule pre-registered (D-381); outcome measured
 - Revisit if: a correlated-level force field is run on a deuterated molecule, or the references' own residuals are separated from ours.
+
+### D-383 · Q-277 auto-picked: whose error is the deuterated-row trend (T-185) (2026-12-26)
+- Decision: diagnosis from data already in the entries, no quantum calls, no engine change.
+- Why: D-332 left open whether the geometry-like miss is our correction's or the references'; it decides whether the biggest remaining accuracy limit (16 of 19 molecules, D-382) is ours to fix.
+- Alternatives considered: measure an MP2 force field on formaldehyde (measurement only); fix B4(b), a linear start with a held table crashes; done for now.
+- Source: auto-picked, no answer in 15 min (deadline 20:25 UTC)
+- Revisit if: the user picks another option.
+
+### D-384 · T-185 reading rule, set before the split is computed (2026-12-26)
+- Found before this rule (entries only, no numbers computed): four entries store the source's own vibrational corrections per row: acrolein at CCSD(T) (the reference's level), MP2, B3LYP/SNSD and B3LYP/AVTZ (Piccardo 2015 SI Table 1); aziridine, formic acid and maleic anhydride at B3LYP/SNSD (their references' level). The other references use CCSD(T) (benzene, the McMahon-group rings, ketene, thioformaldehyde, cyclopropanone, hydrazoic acid) or B2PLYP (thiazole) and store only inertial defects.
+- Method (t185/whose.py): rows from the best setup without g (b3lyp_<k>_e6_ldiff_hfrho1.json: its delta is our vibrational correction only); per row c = delta_ours - delta_theirs (their reference level) and rho = e - c (their own fit's residual against their structure, electronic terms aside); per molecule and type the s_corr direction removed (what rho 1 absorbs), weights 1/stated^2; G(v) = the part of v that a geometry change reproduces (all Cartesian derivatives at the reference geometry); norms ||.||_W.
+- W1 (whose): if ||G(rho)|| <= 0.2 ||G(e)|| in each of the four, the bond-biasing error is our correction's difference from the reference's, not the reference's fit residual.
+- W2 (acrolein only; basis or functional): b = delta_B3LYP/AVTZ - delta_CCSD(T); if ||G(b)|| >= 0.5 ||G(c)|| and the weighted correlation of G(b) with G(c) >= 0.7, the miss is a B3LYP property that a larger basis does not remove; otherwise our small basis carries it.
+- W3 (acrolein only; MP2): m = delta_MP2 - delta_CCSD(T); if ||G(m)|| <= 0.5 ||G(c)||, an MP2 force field would remove at least half of it (then measuring one, option 2 of Q-277, is worth proposing).
+- W4 (descriptive, benzene): our corrected constants' inertial defects against the source's Delta_ie_vib, per species, against the number of D.
+- One molecule carries W2 and W3: read as one case, not a pattern. Nothing is built from this task.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: the rows cannot be matched to the source's species (then report which).
