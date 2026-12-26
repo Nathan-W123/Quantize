@@ -1,6 +1,6 @@
 # Current task
 Task: T-180
-Status: building
+Status: done
 Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of-sample molecule
 
 ## Brief
@@ -11,9 +11,9 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 
 ## Graph
 - N1 · plan · rule D-372 · after: none · done
-- N2 · build · nine one-part-off fits (t180/lane.sh) · after: N1 · running
-- N3 · verify · score by D-372 (t180/score.py) · after: N2 · pending
-- N4 · plan · records, wrap-up, next question · after: N3 · pending
+- N2 · build · nine one-part-off fits (t180/lane.sh) · after: N1 · done · handoff: out/b3lyp_<k>_e6_<mode>_<v>.json
+- N3 · verify · score by D-372 (t180/score.py) · after: N2 · done · handoff: a trade (D-373)
+- N4 · plan · records, wrap-up, next question · after: N3 · done
 
 ## Progress
 - 22:33 UTC two lanes started (t180/lane.sh, 2 threads each, HN3 first, then benzene, maleic anhydride); scorer t180/score.py written.
@@ -25,8 +25,11 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - 06:40 benzene no-g (hfrho1) 0.641 mA: g has no effect. Benzene complete. Running: maleic hfgb, rho1gb; then maleic hfrho1.
 - 09:25 maleic no-rho (hfgb) 1.058 mA (best 0.713, default 1.107): loses 0.345 of G = 0.394, over G/2, so rho 1 carries maleic's gain. Running: maleic rho1gb, hfrho1.
 - 09:25 maleic no-HF (rho1gb) 1.099 mA: loses 0.386 of G, so HF also carries maleic's gain (both finished the same minute; the waiter caught one). Last: maleic hfrho1, one lane, 2 threads.
+- 12:20 maleic no-g (hfrho1) 0.752 mA; scored: a trade (D-373).
 
 ## Observations
+- Two fits finished in the same minute; a waiter armed after one had landed counted the other as already seen. Wait on named jobs, not on a count taken at arm time.
+- The rule did not list the case of two parts passing at once; it happened on two of three molecules.
 - A container restart kills setsid lanes too; the coordinate-keyed cache made the restart cost about 5 minutes instead of 4 hours.
 
 ## Pending question

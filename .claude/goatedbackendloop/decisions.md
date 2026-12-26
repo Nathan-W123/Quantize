@@ -2795,3 +2795,17 @@
 - Nothing ships; no default changes.
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails.
+
+### D-373 · T-180: benzene's regression and the gains come from the same two parts, a trade (2026-12-26)
+- Result (one-part-off fits, B3LYP/6-31G(d), bond rms in mA; d = without X minus best):
+  - benzene (best 0.633, default 0.367): without rho 1 0.459 (d -0.174); without the HF estimate 0.363 (-0.270); without g 0.641 (+0.008).
+  - maleic anhydride (best 0.713, default 1.107, G 0.394): without rho 1 1.058 (+0.345); without HF 1.099 (+0.385); without g 0.752 (+0.039).
+  - hydrazoic acid (best 1.960, default 3.684, G 1.724): without rho 1 2.120 (+0.160); without HF 3.682 (+1.722); without g 1.954 (-0.006).
+- Verdict by D-372: rho 1 and the HF estimate each explain benzene's regression (removing either alone brings it under 0.500). The HF estimate carries the gain on hydrazoic acid; both carry it on maleic anhydride. The parts behind the harm are the parts behind the gains: a TRADE, not separable. Computed g moves none of the three (|d| <= 0.04 mA), as D-354 found for rings.
+- Not foreseen by the rule: on benzene and maleic anhydride two parts each pass, so they act together (with either one off, most of the effect is gone). The rule's "shared" case assumed no single part passes. Reported as measured.
+- Read with care: on benzene the pair narrows the widths (median sd 1.73 -> 0.35 mA) while C-C moves away (+0.51 -> +0.85, sd 0.54); without HF C-C is +0.50, without rho 1 +0.56. On maleic anhydride it also narrows (C2-C3 sd 3.3 -> 1.1) while the bonds move toward the reference.
+- Implication: no one-part change keeps the gains and drops benzene's regression. Computed g is inert on these three but helps the 19's small molecules (D-354), so it stays in the best setup.
+- Cost: 9 fits, about 13.5 h wall clock (two lanes, 2 threads each); a container restart at 02:26 cost about 5 min (the coordinate-keyed cache replayed 142 Hessians).
+- Nothing ships; no default changes. The three are now diagnostic (D-371).
+- Source: rule pre-registered (D-372); outcome measured
+- Revisit if: new held-out molecules become available (B5), or a change targets the HF estimate and rho 1 together.

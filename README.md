@@ -749,6 +749,10 @@ constraints, and published CO/H₂O constants — no Psi4 or ORCA needed).
 > open-literature search found with a CCSD(T)-level r_e^SE, was added to the
 > held-out set (T-179, D-370): 3.68 → 1.96 mÅ (its N–N bonds, B3LYP's weak
 > spot). Over the three: 1.72 → 1.10 mÅ, better on two of three.
+> Turning off one part at a time (T-180, D-373): the HF level estimate and
+> rho 1 together cause benzene's regression and carry the gains on the other
+> two, so it is a trade, not a part that can be dropped; the computed g has no
+> effect on these three.
 
 ## How data and theory share authority
 
