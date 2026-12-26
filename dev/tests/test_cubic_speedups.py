@@ -19,6 +19,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import io
+import os
 import sys
 from pathlib import Path
 
@@ -564,3 +565,77 @@ def test_both_reach_the_table_builder_through_a_fit(tmp_path, monkeypatch, at_mi
             assert calls and all(w == workers for _, w in calls), calls
         else:
             assert calls == []
+
+
+def test_a_linear_molecule_keeps_its_operations_when_symmetrised():
+    """On collinear atoms a least-squares refit cannot tell the C2 about the
+    axis from the identity; the geometry is put on its axis and the operations
+    rebuilt there, so noisy CO2 keeps E, C2, sigma_h, i and HCN E, C2."""
+    rng = np.random.default_rng(5)
+    hcn = (["H", "C", "N"], np.array([[0.0, 0.0, -1.66], [0.0, 0.0, -0.59], [0.0, 0.0, 0.56]]),
+           np.array([1.00783, 12.0, 14.003]))
+    for elems, x, m in (_co2(), hcn):
+        m = np.asarray(m, dtype=float)
+        noisy = x + rng.normal(scale=1e-5, size=x.shape)
+        ops = HA.cubic_symmetry_operations(noisy, m)
+        xs, ops_s, moved = HA.symmetrized_reference(noisy, m, ops)
+        assert moved < 1e-4
+        assert np.linalg.matrix_rank(xs - xs.mean(0), tol=1e-12) == 1
+        assert sorted((round(float(np.linalg.det(O))), tuple(p)) for O, p in ops_s) == \
+            sorted((round(float(np.linalg.det(O))), tuple(p)) for O, p in ops)
+        c = xs - (m[:, None] * xs).sum(0) / m.sum()
+        distinct = []
+        for O, perm in ops_s:
+            img = np.empty_like(c)
+            img[perm] = c @ O.T
+            assert np.max(np.abs(img - c)) < 1e-12
+            assert not any(np.allclose(O, P, atol=1e-6) for P in distinct)
+            distinct.append(O)
+
+
+def test_a_worker_whose_parent_is_gone_exits():
+    """A worker started after its parent died (the pid it was given is not its
+    parent) exits at once instead of computing (Linux; elsewhere skipped)."""
+    import subprocess
+    import sys
+    if not sys.platform.startswith("linux"):
+        pytest.skip("parent-death signal is Linux only")
+    worker = str(Path(__file__).resolve().parents[1] / "pyscf_hessian_worker.py")
+    env = dict(os.environ, QUANTIZE_HESSIAN_PARENT="1")
+    r = subprocess.run([sys.executable, worker, "/nonexistent", "job", "out"], env=env,
+                       capture_output=True, timeout=60)
+    assert r.returncode == 3
+
+
+def test_an_interrupted_wait_stops_every_worker(monkeypatch):
+    pytest.importorskip("pyscf")
+    import subprocess
+
+    import dev.pyscf_backend as PB
+
+    class Fake:
+        made = []
+
+        def __init__(self, *a, **kw):
+            self.killed = False
+            self.n_wait = 0
+            Fake.made.append(self)
+
+        def wait(self):
+            self.n_wait += 1
+            if self is Fake.made[0] and self.n_wait == 1:
+                raise KeyboardInterrupt
+            return 0
+
+        def poll(self):
+            return None if not self.killed else -9
+
+        def kill(self):
+            self.killed = True
+    monkeypatch.setattr(subprocess, "Popen", Fake)
+    monkeypatch.setattr(PB, "_usable_cpus", lambda: 4)
+    be = PB.PySCFBackend(["H", "H"], method="hf", basis="sto-3g")
+    geoms = [np.array([[0.0, 0.0, 0.0], [0.0, 0.0, d]]) for d in (0.72, 0.74, 0.76)]
+    with pytest.raises(KeyboardInterrupt):
+        be.run_hessians(geoms, workers=3)
+    assert len(Fake.made) == 3 and all(f.killed for f in Fake.made)

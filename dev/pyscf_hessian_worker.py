@@ -18,7 +18,25 @@ import sys
 from pathlib import Path
 
 
+def _die_with_parent():
+    """Ask the kernel to SIGTERM this worker when its parent dies (an
+    interrupted or killed fit), so workers are not left computing; Linux only,
+    elsewhere a no-op. The parent's pid comes in QUANTIZE_HESSIAN_PARENT: if it
+    is already gone by the time the request is made, exit at once."""
+    try:
+        import ctypes
+        import signal
+        if ctypes.CDLL(None).prctl(1, int(signal.SIGTERM)) != 0:     # PR_SET_PDEATHSIG
+            return
+    except (OSError, AttributeError):
+        return
+    parent = os.environ.get("QUANTIZE_HESSIAN_PARENT")
+    if parent and os.getppid() != int(parent):
+        os._exit(3)
+
+
 def main(argv):
+    _die_with_parent()
     root, job, out = argv[1], argv[2], argv[3]
     sys.path[:0] = [str(Path(root) / ".github"), str(Path(root))]
     import numpy as np

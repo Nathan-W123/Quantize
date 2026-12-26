@@ -412,7 +412,7 @@ class PySCFBackend(QuantumBackend):
         root = str(Path(__file__).resolve().parent.parent)
         worker = str(Path(__file__).resolve().parent / "pyscf_hessian_worker.py")
         flags = ["-I"] if sys.flags.isolated else []
-        env = dict(os.environ, OMP_NUM_THREADS=str(threads))
+        env = dict(os.environ, OMP_NUM_THREADS=str(threads), QUANTIZE_HESSIAN_PARENT=str(os.getpid()))
         chunks = [list(range(w, len(geoms), n_work)) for w in range(n_work)]
         results = [None] * len(geoms)
         with tempfile.TemporaryDirectory(prefix="quantize_hess_") as tmp:
@@ -429,9 +429,21 @@ class PySCFBackend(QuantumBackend):
                                                stdout=log, stderr=subprocess.STDOUT, env=env),
                               log, out, idx, w))
             failed = []
-            for p, log, out, idx, w in procs:
-                rc = p.wait()
-                log.close()
+            try:
+                waited = [p.wait() for p, *_ in procs]
+            except BaseException:
+                # Interrupted (KeyboardInterrupt, an error in the wait): stop
+                # every worker before leaving, so none keeps computing.
+                for p, *_ in procs:
+                    if p.poll() is None:
+                        p.kill()
+                for p, *_ in procs:
+                    p.wait()
+                raise
+            finally:
+                for _, log, *_ in procs:
+                    log.close()
+            for (p, log, out, idx, w), rc in zip(procs, waited):
                 if rc != 0 or not os.path.exists(out):
                     tail = Path(os.path.join(tmp, f"log_{w}.txt")).read_text()[-2000:]
                     failed.append(f"worker {w} (exit {rc}):\n{tail}")

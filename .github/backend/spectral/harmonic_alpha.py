@@ -1282,6 +1282,18 @@ def symmetrized_reference(coords_ang, masses, ops, max_iter: int = 50,
     m = np.asarray(masses, dtype=float).ravel()
     com = (m[:, None] * x0).sum(axis=0) / m.sum()
     x = x0 - com
+    # A linear geometry is put exactly on its axis first: on collinear atoms
+    # the refit cannot tell the operations about the axis apart (the C2 about
+    # it fits as the identity), so its operations are rebuilt below instead.
+    _, _, Vt = np.linalg.svd(x, full_matrices=False)
+    axis = Vt[0]
+    on_axis = np.outer(x @ axis, axis)
+    if np.sqrt(np.mean(np.sum((x - on_axis) ** 2, axis=1))) <= max_shift_ang:
+        linear = np.linalg.matrix_rank(x, tol=max_shift_ang) <= 1
+    else:
+        linear = False
+    if linear:
+        x = on_axis
     perms = [np.asarray(p, dtype=int) for _, p in ops]
     dets = [float(np.sign(np.linalg.det(O))) for O, _ in ops]
     Os = [np.asarray(O, dtype=float) for O, _ in ops]
@@ -1301,7 +1313,18 @@ def symmetrized_reference(coords_ang, masses, ops, max_iter: int = 50,
     shift = float(np.sqrt(np.mean(np.sum((x - (x0 - com)) ** 2, axis=1))))
     if shift > max_shift_ang:
         return None
-    return (x + com).reshape(np.asarray(coords_ang).shape), list(zip(Os, perms)), shift
+    # The operations, rebuilt from the symmetric geometry (exact there, and
+    # for a linear one the only way to get the C2 about its axis back), each
+    # kept if it maps the geometry onto itself.
+    exact = []
+    for O, p in cubic_symmetry_operations(x, m):
+        img = np.empty_like(x)
+        img[p] = x @ O.T
+        if np.sqrt(np.mean(np.sum((img - x) ** 2, axis=1))) <= 1e3 * tol_ang:
+            exact.append((O, np.asarray(p, dtype=int)))
+    if len(exact) < len({(round(float(np.linalg.det(O))), tuple(p)) for O, p in zip(Os, perms)}):
+        exact = list(zip(Os, perms))
+    return (x + com).reshape(np.asarray(coords_ang).shape), exact, shift
 
 
 def symmetrized_hessian(hess_bohr, ops):
