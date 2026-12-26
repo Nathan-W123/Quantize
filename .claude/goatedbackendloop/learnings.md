@@ -1,5 +1,5 @@
 # goatedbackendloop learning reference
-Sessions: 1 · Last consolidated: 2026-12-24
+Sessions: 1 · Last consolidated: 2026-12-26
 
 ## Stated preferences
 - Keep the loop running until the user says stop. Never mark "Done for now" Recommended, and never let a deadline end the loop; when little is left, recommend the most useful real work or a measurement · scope: all projects · stated 2026-11-11, restated 2026-11-28 ("Why do you keep stopping the loop", after Q-185)
@@ -16,10 +16,6 @@ Sessions: 1 · Last consolidated: 2026-12-24
 ### L-02 · A number is not reported until its seed, threads and code hash are
 - Adjustment: put seed, thread count and commit next to every measured number; make random draws a function of the seed alone.
 - Evidence: 2026-11-13 · FF clouds unreproducible across seeds; OMP 1 vs 4 moved xi 1.1-2.0x. · Status: provisional · Outcomes: +2026-11-16, -2026-11-16
-
-### L-03 · When a check keeps needing new thresholds, measure the thing it predicts
-- Adjustment: when a proxy gate needs a second retuning, ask whether the predicted quantity can be measured cheaply, and gate or report on the measurement.
-- Evidence: 2026-11-13/16 · three proxy-gate rounds refuted; the bootstrap measured it directly. · Status: provisional
 
 ### L-04 · Exercise a change through the path production takes
 - Adjustment: for every fix, run before/after through the user's entry point (config -> runner -> engine) as well as the API, in every mode the reproduction covers. For a new mode, write at least one test that builds its input the way the runner does, make the run's output say whether the mode was active, and check that flag on the first real run before measuring. When scanning where a rule fires, scan every geometry production applies it at (each start, each refresh) with real inputs.
@@ -75,16 +71,16 @@ Sessions: 1 · Last consolidated: 2026-12-24
 - Evidence: 2026-11-27 · T-85: worktrees started 530 commits behind. · Status: provisional
 
 ### L-17 · Before building a refinement, measure whether the default path reaches it
-- Adjustment: for a backlog item that refines a rare path, first measure how often the shipped default reaches it and what it moves; build only for a reachable effect above noise, else close the item with the numbers.
-- Evidence: 2026-11-28 · T-94, T-97, T-98 each closed by one script in minutes. · Status: validated · Outcomes: +2026-12-02 (T-115), +2026-12-17 (T-147), +2026-12-18 (T-148)
+- Adjustment: for a backlog item that refines a rare path, first measure how often the shipped default reaches it and what it moves; build only for a reachable effect above noise, else close the item with the numbers. Before offering "refit X with the new term on", open the code that builds X and list its inputs; if the term cannot reach them, drop the option (merged L-27).
+- Evidence: 2026-11-28 · T-94, T-97, T-98 each closed by one script in minutes; 2026-12-25 Q-267's recommended refit read only geometries, so was a no-op (D-355). · Status: validated · Outcomes: +T-115, +T-147, +T-148
 
 ### L-18 · A search summary is a lead, not a fact
 - Adjustment: read a number in its source before it enters a record, config or message; extract a PDF the fetch tool cannot read locally, in its own directory.
-- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: validated (two sessions) · Outcomes: +12-24 (T-160: reading Fig. 6 myself before adding its three values), -2026-12-26 (T-184: a pre-registered rule said two molecules had no deuterated rows; both had them; caught by the script's own count)
+- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: validated (two sessions) · Outcomes: +12-24 (T-160: reading Fig. 6 myself before adding its three values), -T-184 (a pre-registered rule said two molecules had no deuterated rows; both had them), +T-185 (a claim written into a backlog row checked before commit and narrowed)
 
 ### L-19 · Measure the noise floor before setting a tolerance
-- Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with. Where a feature's benefit depends on a gate, count how often it passes on the real inputs at the production threshold before building.
-- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional · Outcomes: +2026-12-18 (T-155: the weighted-plateau tolerance checked on a real trace; 1%, 0.3%, 0.1% all stop within 0.3% of final), -2026-12-26 (T-181: the 1e-5 A symmetry gate was never measured on the reference geometries, symmetric only to 1e-5 .. 8e-5 A; the estimate counted at the finder's 1e-3 A, and symmetry skipped 0 of 27 minus steps), +2026-12-26 (T-182: the floor measured first set the bar, and it caught a 0.00218 mA change at 0.00211)
+- Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with. Where a feature's benefit depends on a gate, count how often it passes on the real inputs at the production threshold before building. When a proxy gate needs a second retuning, measure the quantity it predicts and gate on that (merged L-03: 2026-11-13/16, three proxy rounds refuted, a bootstrap measured it).
+- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional · Outcomes: +T-155 (plateau tolerance checked on a real trace), -T-181 (a 1e-5 A symmetry gate never measured on minima symmetric only to 1e-5 .. 8e-5 A: it skipped 0 of 27), +T-182 (the measured floor caught a 0.00218 mA change at a 0.00211 bar)
 
 ### L-20 · Work out what a suspected artefact does in the reported coordinates before measuring it
 - Adjustment: write down what the term contributes in the output's coordinates and what it cancels; measure only what that leaves open.
@@ -92,34 +88,29 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-21 · Ask the verifier to mutation-test the new tests
 - Adjustment: in every verify brief for new code, ask for a mutation pass (one mutation per new branch, wiring call and constant) and close each survivor with a test before calling the task done.
-- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: +T-152 (a real symmetric-top defect), +T-153, +T-155 (a real crash), +T-158 (the option was a no-op on its shipping path); survivors 6-12 of 26-40 each time, all non-equivalent ones closed, +T-160 (7 of 7 mutations of the new entries caught), +T-161 (an independent re-check reproduced the level-difference numbers and caught an overstated sentence), +T-163 (independent re-read of oxazole: 0 wrong across 90 constants, 30 sites, 16 structure values; mutants of the new test: 3 of 3 real ones caught), +T-173 (27 mutations; caught 23; the one real survivor, unweighted principal axes, exposed a test gap that every symmetric test molecule hid; brief it on allowed references: it downloaded an outside package unasked), +T-174 (30 mutations: found a silent wrong answer, built-in VV10, and a sign only the slow test could see; told 'no downloads', it downloaded nothing), +T-181 (13 of 28 survived, all three transform-convention mutants among them: every test molecule used mirror operations, where M = M^T; a chiral C4 case and a direct H(Mg) = M H M^T check closed them, 26 of 31 then died), +T-182 (34 mutants, 8 survived, 3 behavioural, each closed and seen to fail; a mutant of my own was a syntax error that failed 5 unrelated tests and proved nothing: check a fix against the file before it instead)
+- Evidence: 2026-12-18 · T-149: 10 of 33 mutants survived, mostly config -> runner wiring. · Status: provisional · Outcomes: + in 11 tasks, T-152 .. T-182: each found a real defect or test gap (a symmetric-top defect, a crash, an option that was a no-op on its shipping path, a silent wrong answer, a convention every mirror-symmetric test molecule hid); survivors typically 6-13 of 26-40, all non-equivalent ones closed. Brief it on allowed references ("no downloads"); a mutant must compile (T-182: a syntax-error mutant failed 5 unrelated tests and proved nothing).
 
 ### L-22 · Check a harness's claim to reproduce a model against that model's own function
-- Adjustment: when a harness claims to reproduce a function's model, compare its matrix with that function's output on one case before the batch, name each arm by what it computes, and retire or guard the harness once the arm lands in the engine (else it applies twice).
-- Evidence: 2026-12-18 · T-151's "engine model" weights were a tighter model (widths 2.4-4.1x narrower); T-153's harness rerun at HEAD whitened already-whitened rows. · Status: provisional · Outcomes: +T-153 (equivalence exposed the nudge defect), +T-155, +T-159 (the cached harness matched out6 in every field, fresh, replayed and killed-and-resumed, before relaunch)
+- Adjustment: when a harness claims to reproduce a function's model, compare its matrix with that function's output on one case before the batch, name each arm by what it computes, and retire or guard the harness once the arm lands in the engine (else it applies twice). Split an error into parts only with an assertion that they sum to it, and check each part against the source's own printed numbers.
+- Evidence: 2026-12-18 · T-151's "engine model" weights were a tighter model (widths 2.4-4.1x narrower); T-153's harness rerun at HEAD whitened already-whitened rows. · Status: provisional · Outcomes: +T-153 (equivalence exposed the nudge defect), +T-155, +T-159 (cached harness matched in every field before relaunch), +T-185 (obs - delta against the source's B0 exposed a default BOB term and a missing electronic term inside "the reference's residual")
 
 ### L-24 · Write the decision rule down before the held-out results arrive
-- Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) in current.md and commit it before the first result lands (the commit time is the timestamp; don't write a clock time from memory), then apply it as written. Check that each clause can fail at the sample size (T-178: with two molecules "all but at most one better" passed on 1 of 2; T-179's strict-majority clause could fail at n = 3, and was met 2 of 3; and list the outcome cases, including more than one part passing and each criterion failing alone: T-180's rule covered one or none, and two passed together; T-181's named only E failing, and V failed alone). An exact-match clause on threaded numerical code needs an old-vs-old control (T-181: a threaded B3LYP fit differs from itself at 1e-13 Eh).
-- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results from 14:41; the choice between two error models was made by the rule, not by reading which molecules moved. A guessed "16:20" in T-156's note was caught by the commit time. · Status: validated · Outcomes: + in 23 tasks, T-155 .. T-182: the rule held in 7 (T-155, T-159, T-162, T-164, T-174, T-178, T-179) and failed in 15 (T-181: speed V; T-182: one bond error 3% past its bar), each applied as written, and T-180's diagnostic rule gave a trade; the clauses that mattered were the no-|z|>3 bound (ozone at T-166/T-167, four C-H bonds at T-168 under a pooled z rms of 1.13) and an accuracy bar beside a width gain (T-165); near misses (T-160 -8% at a 10% bar; T-182 0.00218 at a 0.00211 bar, reverted) were not bent. Full list: this file's git history before 2026-12-25 (second pass).
+- Adjustment: when a measurement decides a default, record the pass/fail rule (metric, comparison arm, honesty bounds, cost limit) and commit it before the first result (the commit time is the timestamp; never a clock time from memory), then apply it as written. Check each clause can fail at the sample size; list the outcome cases, including several parts passing and each criterion failing alone; an exact-match clause on threaded code needs an old-vs-old control. Readings found after the verdict are labelled extra and do not change it.
+- Evidence: 2026-12-18 · T-155: rule fixed at 12:58 UTC, results from 14:41; the rule, not reading which molecules moved, chose between two error models. · Status: validated · Outcomes: + in 24 tasks, T-155 .. T-185: held in 7, failed in 16, one trade; each applied as written; the clauses that mattered were the no-|z|>3 bound and an accuracy bar beside a width gain; near misses (T-160 -8% at 10%; T-182 0.00218 at 0.00211) not bent. Clause defects found: T-178 (passable on 1 of 2), T-180/T-181 (outcome cases missing). Full list: git history before 2026-12-25.
 
 ### L-26 · A known answer from another code is one only if it uses the same method
 - Adjustment: before holding new code to another implementation's numbers, check that implementation's defaults (gauge, basis, approximations) match; when building on a library's primitives, pin each one's sign and scale against an independent evaluation (a numerical grid, a finite difference) before assembling anything on top.
 - Evidence: 2026-12-25 · T-173: a common-origin g-tensor was held to pyscf-properties values that use London orbitals and failed for that reason alone (D-342); after grid quadrature pinned 13 integrals' conventions, the London-orbital code passed translation invariance and reproduced all five recorded values at the first attempt (D-343). · Status: provisional · Outcomes: +T-173 (the verifier's 27 mutations found no physics error)
 
-### L-27 · Before recommending a recalibration, check what the calibration reads
-- Adjustment: before offering "refit X with the new term on" as an option, open the code that builds X and list its inputs; if the new term cannot reach them, drop the option.
-- Evidence: 2026-12-25 · Q-267 recommended refitting the bond-class offsets with the electronic correction on; they are theory minus reference geometry only, so the refit was a no-op (D-355); it was found four commands after the deadline auto-picked it. · Status: provisional · Outcomes: none yet
-
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
 - L-25 (test a watch on a known match before trusting its silence): merged into L-14, 2026-12-24.
+- L-03 (measure what a proxy check predicts): merged into L-19, 2026-12-26.
+- L-27 (check what a calibration reads before recommending a refit): merged into L-17, 2026-12-26.
 
 ## Changelog
-- 2026-12-25 (second pass): L-24's outcome list compressed to counts; project lessons 85 -> 78 (L-P51 -> L-P03); graph 216 -> 127 (T-144..T-165 folded into their components).
-- 2026-12-25: project lessons consolidated (100 -> 82 lines; four merges, L-P57-59 compressed); graph edges repointed to the merged ids.
-- 2026-11-12 .. 2026-11-28: L-01 .. L-18 added (Quantize T-01 .. T-96); stated preferences added; consolidated 127 -> ~75 lines (11-20).
-- 2026-12-17 .. 2026-12-18: L-19 .. L-24 added; consolidated 205 -> ~120 lines (T-154: outcomes compressed, L-23 into L-04, five lessons validated, project lessons renumbered L-Pnn); L-24 tightened (T-156) and validated (T-158).
-- 2026-12-26: T-181 outcomes added to L-19 (a miss; adjustment widened to gates), L-21, L-24 (each criterion failing alone; exact match needs a control); no new lesson.
-- 2026-12-26: T-184 outcome added to L-18 (-).
-- 2026-12-26: T-182 outcomes added to L-19 (+), L-21 (+, a mutant must compile), L-24 (+, near miss not bent); no new lesson.
-- 2026-12-24: consolidated 121 -> ~105 lines: L-25 (T-159) merged into L-14; outcome lists compressed; outcomes added to L-08 (-), L-14 (-), L-22 (+), L-24 (+).
+- 2026-11-12 .. 2026-11-28: L-01 .. L-18 added (T-01 .. T-96); consolidated 127 -> ~75 lines (11-20).
+- 2026-12-17 .. 2026-12-18: L-19 .. L-24 added; consolidated 205 -> ~120 (T-154); L-24 validated (T-158).
+- 2026-12-24 .. 2026-12-25: consolidated 121 -> ~105 (L-25 into L-14); project lessons 100 -> 78; graph 216 -> 127; L-26, L-27 added.
+- 2026-12-26: T-181 .. T-184 outcomes added (L-18, L-19, L-21, L-24); no new lesson.
+- 2026-12-26 (T-185): consolidated 125 -> ~105: L-03 into L-19, L-27 into L-17; L-21 and L-24 outcome lists compressed; T-185 outcomes on L-18, L-22, L-24; no new lesson.

@@ -1,38 +1,24 @@
 # goatedbackendloop context graph
-Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
+Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
 
 ## Components
 - C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop), T-144, T-151, T-152, T-153, T-155, T-156, T-158, T-161, T-162
 - C:quantum-prior · calibrated alpha_q on the rigid-projected Hessian, prior target, bond-width match · quantize.py (_project_quantum_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q) · history: T-06, T-82, T-85, T-86, T-98, T-100, T-101, T-104, T-106, T-107
 - C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part; Birge on correlated rows · quantize.py run(), SpectralEngine.scale_sigma · history: T-03, T-153, T-155, T-158
-- C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150
+- C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150, T-177
 - C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158
 - C:references · benchmark molecules, constants, r_e / r_e^SE references, calibration-only pool members · dev/monofluoro_references.py · history: T-02, T-07, T-09, T-10, T-75, T-77, T-88, T-90, T-92, T-94..T-96, T-145, T-160
 - C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158
-- C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114, T-144, T-145, T-146, T-152, T-153, T-155, T-156, T-158, T-159, T-160, T-161, T-162, T-163, T-164, T-165
-- C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173
-- C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179
-- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165
+- C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114, T-144, T-145, T-146, T-152, T-153, T-155, T-156, T-158, T-159, T-160, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-174
+- C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173, T-173, T-174
+- C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179, T-179
+- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
-- T-01 .. T-165 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25) · done
-- T-166 · rho 1 with the STO-3G level difference: held out 1.08 -> 0.83 mA, z rms 0.97, but ozone |z| 5.4; rule not met · 2026-12-24 · done
-- T-167 · allowance and estimate combined by max: held out 1.08 -> 1.00 mA, ozone |z| 3.2; rule not met · 2026-12-25 · done
-- T-168 · rho 1 with the HF estimate: 0.796 mA over 19 (held out 0.692), z rms 1.13, ozone fixed, four C-H |z| > 3; rule not met · 2026-12-25 · done
-- T-169 · per-row level-difference estimate, Stage A on existing logs: z rms 2.43 -> 2.13 (bar 2), heavy tails both levels share; Stage B not run · 2026-12-25 · done
-- T-170 · diagnosis of the tail: C rows of planar molecules; the missed error is >= 99% geometry-like; the HF difference is 2-5x too small there · 2026-12-25 · done
-- T-171 · third level B3LYP/6-311+G(d,p) on 3 small tail molecules: not the basis; the omitted electronic correction explains 85% / 36% of two · 2026-12-25 · done
-- T-172 · measured electronic correction in fits of the five with measured g: bonds -16% (thioformaldehyde -41%), no |z| > 3, z rms 1.34; ozone worse · 2026-12-25 · done
-- T-173 · in-repo rotational g-tensor (London orbitals, no new dependency): correct; HF/6-31G fails validation, aug-cc-pVTZ passes; on the 19 as an experiment: |z|>3 bonds 7 -> 3, bonds -2.3%, ozone worse · 2026-12-25 · done
-- T-174 · in-repo g-tensor with KS functionals (LDA/GGA, global hybrids): validates at B3LYP/6-31G(d) (median 7.6%); on the 19 bonds -3.6%, z rms 1.04, |z|>3 7 -> 3, better than HF g · 2026-12-25 · done
-- T-175 · audit of the 19 references for the electronic correction: 16 include it, water omits it, ozone and SO2 unread; the offset refit was moot · 2026-12-25 · done
-- T-176 · the three tight C-H bonds: a planarity-sized proportional error model fails its rule (r 0.62, slope 3.2; wrong sign in furan, oxazole) · 2026-12-25 · done
-- T-177 · MP2 bond targets on the current best setup: held-out 0.688 -> 0.783, does not help; MP2's own C-N/C=O/C-O errors · 2026-12-25 · done
-- T-178 · out-of-sample check of the best setup on benzene and maleic anhydride: mean 0.737 -> 0.673, O holds narrowly (benzene worse) · 2026-12-25 · done
-- T-179 · hydrazoic acid added to the held-out set (one of ~35 candidates passes); pooled out-of-sample 1.720 -> 1.102, 2/3 better, O2 holds · 2026-12-25 · done
+- T-01 .. T-179 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26) · done
 - T-180 · one-part-off fits on the three out-of-sample molecules: the HF estimate and rho 1 cause benzene's regression and carry the gains (a trade); g inert · 2026-12-26 · done
 - T-181 · faster fits: opt-in parallel Hessian workers (correct, maleic -19%, HN3 -25%; V bar 0.75 not met) and cubic symmetry (correct, but engages on no real geometry) · 2026-12-26 · done
 - T-182 · cubic symmetry engages by symmetrising the reference (opt-in): maleic 13 of 21 minus steps skipped, 0.61 of the time with workers, but one bond error moved 0.0022 mA past a 0.0021 bar: reverted; worker clean-up kept · 2026-12-26 · done
@@ -84,59 +70,19 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - D-313 --governs--> C:uncertainty · 2026-12-24
 - D-315 --governs--> C:uncertainty · 2026-12-24
 - D-318 --governs--> C:uncertainty · 2026-12-24
-- T-166 --decided--> D-319, D-320, D-321 · 2026-12-24
-- T-166 --touched--> C:uncertainty, C:readme · 2026-12-24 (harness measurement; engine unchanged)
-- T-166 --taught--> L-P59, L-24 · 2026-12-24
 - D-321 --governs--> C:uncertainty · 2026-12-24
-- T-167 --decided--> D-322, D-323, D-324 · 2026-12-25
-- T-167 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness measurement; engine unchanged)
-- T-167 --taught--> L-P59, L-24 · 2026-12-25
 - D-324 --governs--> C:uncertainty · 2026-12-25
-- T-168 --decided--> D-325, D-326, D-327 · 2026-12-25
-- T-168 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness measurement; engine unchanged)
-- T-168 --taught--> L-P57, L-P59, L-P16, L-24 · 2026-12-25
 - D-327 --governs--> C:uncertainty · 2026-12-25
-- T-169 --decided--> D-328, D-329, D-330 · 2026-12-25
-- T-169 --touched--> C:uncertainty, C:readme · 2026-12-25 (check on existing logs; engine unchanged)
-- T-169 --taught--> L-P04, L-P57 · 2026-12-25
 - D-330 --governs--> C:uncertainty · 2026-12-25
-- T-170 --decided--> D-331, D-332 · 2026-12-25
-- T-170 --touched--> C:uncertainty, C:readme · 2026-12-25 (diagnosis on existing logs; engine unchanged)
-- T-170 --taught--> L-P16, L-P57 · 2026-12-25
 - D-332 --governs--> C:uncertainty · 2026-12-25
-- T-171 --decided--> D-333, D-334, D-335, D-336 · 2026-12-25
-- T-171 --touched--> C:uncertainty, C:readme · 2026-12-25 (measurement; harness level b3lyp_l in the scratchpad; engine unchanged)
-- T-171 --taught--> L-P57, L-P04 · 2026-12-25
 - D-336 --governs--> C:uncertainty · 2026-12-25
-- T-172 --decided--> D-337, D-338, D-339 · 2026-12-25
-- T-172 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness g-tensor switch in the scratchpad; engine unchanged)
-- T-172 --taught--> L-P57 · 2026-12-25
 - D-339 --governs--> C:uncertainty · 2026-12-25
-- T-173 --touched--> C:electronic-g · 2026-12-25
-- T-173 --decided--> D-340, D-341, D-342, D-343, D-344, D-345, D-346, D-347, D-348, D-349 · 2026-12-25
 - D-343 --supersedes--> D-342 · 2026-12-25
 - D-343 --governs--> C:electronic-g · 2026-12-25
-- T-173 --taught--> L-26 · 2026-12-25
 - L-26 --applies-to--> C:electronic-g · 2026-12-25
-- T-173 --touched--> C:uncertainty, C:readme · 2026-12-25 (harness runs in the scratchpad)
-- T-173 --taught--> L-P03, L-P57 · 2026-12-25
-- T-174 --touched--> C:electronic-g, C:readme · 2026-12-25
-- T-174 --decided--> D-350, D-351, D-352, D-353, D-354 · 2026-12-25
-- T-174 --taught--> L-P60, L-P03 · 2026-12-25
 - D-351 --governs--> C:electronic-g · 2026-12-25
 - L-P60 --applies-to--> C:electronic-g · 2026-12-25
-- T-175 --decided--> D-355, D-356, D-357, D-358 · 2026-12-25
-- T-175 --taught--> L-27 · 2026-12-25
 - D-358 --governs--> C:electronic-g · 2026-12-25
-- T-176 --decided--> D-359, D-360, D-361 · 2026-12-25
-- T-176 --touched--> C:uncertainty · 2026-12-25 (measurement only)
-- T-177 --decided--> D-362, D-363, D-364 · 2026-12-25
-- T-177 --touched--> C:bond-offsets · 2026-12-25 (measurement only)
-- T-178 --decided--> D-365, D-366, D-367 · 2026-12-25
-- T-178 --touched--> C:uncertainty · 2026-12-25 (measurement only)
-- T-179 --decided--> D-368, D-369, D-370 · 2026-12-25
-- T-179 --touched--> C:validation · 2026-12-25 (hydrazoic acid entry)
-- T-179 --touched--> C:uncertainty · 2026-12-25 (measurement only)
 - D-364 --governs--> C:bond-offsets · 2026-12-25
 - T-180 --decided--> D-371, D-372, D-373 · 2026-12-26
 - T-180 --touched--> C:uncertainty · 2026-12-26 (measurement only)
