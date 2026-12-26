@@ -11,15 +11,16 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - Success: rule set after the profile and before any speedup is measured.
 
 ## Graph
-- N1 · explore · profile: thread scaling of one benzene Hessian; how many displaced Hessians symmetry covers (benzene, maleic anhydride, hydrazoic acid) · after: none · running
-- N2 · plan · rule: noise floor, exactness bar, speed bar · after: N1 · pending
-- N3 · build · the chosen speedup, opt-out flag, tests · after: N2 · pending
+- N1 · explore · profile: thread scaling of one benzene Hessian; how many displaced Hessians symmetry covers (benzene, maleic anhydride, hydrazoic acid) · after: none · done · handoff: D-375 (2x2 processes 1.5x throughput; symmetry ~30% fewer on C2v/D6h)
+- N2 · plan · rule: noise floor, exactness bar, speed bar · after: N1 · done · handoff: D-375
+- N3 · build · cubic_symmetry + hessian_workers (opt-in), config plumbing, tests · after: N2 · running
 - N4 · verify · independent verifier (mutation-test new tests) · after: N3 · pending
 - N5 · verify · measure on two molecules by the rule · after: N3 · pending
 - N6 · plan · records, wrap-up, next question · after: N4, N5 · pending
 
 ## Progress
 - 12:39 UTC Q-274 auto-picked option 1 (D-374).
+- 13:15 profile done (D-375); rule written before any build.
 
 ## Observations
 

@@ -2817,3 +2817,14 @@
 - Departure from the option as worded: "bit-identical" is not reachable. The backend chains each SCF from the previous geometry's density, so any reordering changes the last digits. The bar is the change that reordering the same calls makes, measured before any speedup is judged.
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks another option.
+
+### D-375 · T-181 profile and rule, set before any speedup is built or measured (2026-12-26)
+- Profile (benzene, one B3LYP/6-31G(d) analytic Hessian, SCF from scratch; SCF is 3% of it): 1 thread 445 s, 2 threads 219 s, 4 threads 174 s. Concurrent: 2 processes x 2 threads 227-232 s each (116 s per Hessian); 4 x 1 thread 471-526 s (123-131 s per Hessian). Symmetry (operations of the fitted geometry, HF/STO-3G mode shapes): the minus step is the image of the plus step for 19 of benzene's 30 modes, 12 of maleic anhydride's 20, 1 of hydrazoic acid's 6.
+- Changes, both opt-in and default off (on by default is the user's call): (S) cubic_symmetry: in the normal-mode cubic loop, where an operation of the reference geometry (like-mass atom permutation + orthogonal map about the centre of mass, residual <= 1e-5 A) maps the plus-step displacement onto the minus-step one, the minus-step Hessian is the transformed plus-step one, with no quantum call; (P) hessian_workers W: the displaced Hessians run W at a time in separate processes, threads split evenly, each SCF started from the reference geometry's density.
+- K, off is unchanged: with both off, the displaced Hessians are requested in the same order as before (test), and a cold hydrazoic acid fit at 2 threads reproduces T-179's meas result exactly (bond, angle, z rms, max|z|, median sd, every bond error).
+- Floor F, per molecule (hydrazoic acid, maleic anhydride): the current sequential code with each mode's two displaced Hessians in the opposite order (minus first), 4 threads, against the existing meas runs (base: T-179, T-178). F_bond = max over bonds |error(F) - error(base)|; likewise F for angle rms, z rms, max|z|, median sd.
+- Exactness E: with S and P on (W = 2, 2 threads each), each quantity within max(2 F, eps) of base, eps = 0.002 mA (bond errors, median sd), 0.0005 deg (angle rms), 0.002 (z rms, max|z|).
+- Speed V: maleic anhydride's fit wall clock with S and P at most 0.75 x F's (both on the whole machine); its displaced-Hessian calls reported against the symmetry count.
+- Outcome: K, E and V all pass -> land both opt-in and ask the user about defaults. E fails -> report the sizes; whichever part fails does not land. Nothing changes a default.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails.
