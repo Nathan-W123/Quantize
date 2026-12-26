@@ -1,6 +1,6 @@
 # Current task
 Task: T-181
-Status: building
+Status: done
 Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 
 ## Brief
@@ -15,14 +15,15 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - N2 · plan · rule: noise floor, exactness bar, speed bar · after: N1 · done · handoff: D-375
 - N3 · build · cubic_symmetry + hessian_workers (opt-in), config plumbing, tests · after: N2 · done · handoff: harmonic_alpha (cubic_symmetry_operations, loop), pyscf run_hessians + worker script, quantize/run_generic/usability plumbing, 19 tests
 - N4 · verify · independent verifier (mutation-test new tests) · after: N3 · done · handoff: no code bug; round 1 13/28 mutants survived (transform convention, tolerance, plumbing) -> tests added; round 2 26/31 killed; the last two real survivors (tilt guard, CPU cap) now killed; M10/M11 harmless
-- N5 · verify · measure on two molecules by the rule · after: N3 · pending
-- N6 · plan · records, wrap-up, next question · after: N4, N5 · pending
+- N5 · verify · measure on two molecules by the rule · after: N3 · done · handoff: K holds to run-to-run noise (old-vs-old control), E passes both, V fails (0.81), symmetry 0 skips; D-376
+- N6 · plan · records, wrap-up, next question · after: N4, N5 · done · handoff: records, README, backlog B11, Q-275
 
 ## Progress
 - 12:39 UTC Q-274 auto-picked option 1 (D-374).
 - 13:15 profile done (D-375); rule written before any build.
 - 13:21 floor F hydrazoic acid: bond errors move <= 0.0022 mA, angle 0.0003 deg, z 0.0005 (vs T-179 base). Maleic anhydride F running alone (timed for V).
 - 13:30 build done; 67 targeted tests pass (19 new).
+- 17:25 full suite: 2405 passed, 8 skipped (11 min, serial). T-181 done.
 - 17:21 K control: old code vs T-179 differs by the same 1e-11 mA as new vs T-179 -> off unchanged to run-to-run noise.
 - 17:12 maleic S+P: E passes (bond errors move <= 0.00059 mA vs bar 0.00211; angle 1.1e-5 deg; the rest <= 1.6e-4); V FAILS: 5644 s vs 6952 s = 0.81 (bar 0.75); 42 cubic Hessians via workers at 112 s each vs ~145 s sequential; 0 from symmetry. D-376 written. Old-vs-old K control (wt179) and the full test suite running.
 - 15:32 HN3 S+P: E passes (bond errors move <= 0.00141 mA vs bar 0.00435; angle 1.8e-4 vs 5.4e-4; the rest <= 3e-4 vs 2e-3); 346 s vs 461 s (0.75); 12 cubic Hessians via workers, 0 minus steps from symmetry.
@@ -39,5 +40,6 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - Degenerate modes (ammonia e) are not covered: the diagonaliser's basis is arbitrary. Aligning them is a possible follow-up.
 
 ## Pending question
+- Q-275 (asked 17:25 UTC, deadline 17:41 UTC): what next? 1 (Recommended) make cubic symmetry engage: symmetrise the reference geometry and best-fit each operation (opt-in path only), re-measure maleic anhydride by the D-375 rule; 2 back to accuracy: diagnose why the best setup moves benzene's C-C away (the T-180 trade); 3 remove cubic_symmetry, keep the workers; 4 done for now. Recommended pick at the deadline: 1. Wake-up id: trig_01MUHEMsiWZYw7xZFtw2FZBB.
 
 ## Handoff
