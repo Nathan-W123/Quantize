@@ -23,6 +23,7 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - 13:15 profile done (D-375); rule written before any build.
 - 13:21 floor F hydrazoic acid: bond errors move <= 0.0022 mA, angle 0.0003 deg, z 0.0005 (vs T-179 base). Maleic anhydride F running alone (timed for V).
 - 13:30 build done; 67 targeted tests pass (19 new).
+- 15:18 floor F maleic: bond errors move <= 0.00105 mA (bar 0.0021), angle 3e-5 deg, z rms 1e-4, max|z| 1.4e-4, median sd 7e-6; 6952 s alone at 4 threads -> V bar 5214 s. K (HN3 _k181) started on d48e24f.
 - 14:05 verifier rounds 1-2 done; tests now 28; report line printed once (at the build); workers capped at the usable CPUs.
 
 ## Observations
