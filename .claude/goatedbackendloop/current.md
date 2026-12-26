@@ -23,10 +23,12 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - 13:15 profile done (D-375); rule written before any build.
 - 13:21 floor F hydrazoic acid: bond errors move <= 0.0022 mA, angle 0.0003 deg, z 0.0005 (vs T-179 base). Maleic anhydride F running alone (timed for V).
 - 13:30 build done; 67 targeted tests pass (19 new).
+- 15:26 K (HN3, off, cold, 2 threads, d48e24f): all quantities match base to ~1e-11 mA / 1e-12 rel, not bit for bit. The first cached call (Hessian at the correction-level minimum, before any T-181 code) already differs by 1.7e-13 Eh -> run-to-run threaded-DFT noise. Old-vs-old control (wt179, same settings) queued after the timing runs.
 - 15:18 floor F maleic: bond errors move <= 0.00105 mA (bar 0.0021), angle 3e-5 deg, z rms 1e-4, max|z| 1.4e-4, median sd 7e-6; 6952 s alone at 4 threads -> V bar 5214 s. K (HN3 _k181) started on d48e24f.
 - 14:05 verifier rounds 1-2 done; tests now 28; report line printed once (at the build); workers capped at the usable CPUs.
 
 ## Observations
+- D-375 asked K for an exact match, but a threaded B3LYP fit does not reproduce itself bit for bit (1.7e-13 Eh at its first call). An exact-match bar needs a deterministic check (the verifier's single-thread HF runs) or an old-vs-old control.
 - The first test file passed 13 of 28 mutants, all three transform-convention ones among them: every test molecule used mirror operations, where M = M^T. The verifier's mutation run, not my tests, caught it.
 - The cubic's modes are the lightest isotopologue's, so benzene's symmetry in the loop is C2v, not D6h (its parent has no spectrum); symcount had overcounted.
 - Degenerate modes (ammonia e) are not covered: the diagonaliser's basis is arbitrary. Aligning them is a possible follow-up.
