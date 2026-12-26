@@ -21,6 +21,7 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - 01:30 benzene hfgb and rho1gb still running (3 h, 120 cached Hessians each, ~3.5 min per Hessian; benzene's default fit took 4.1 h); four fits queued after them.
 - 02:26 container restart killed both benzene fits; claims moved to t180/stale/, two lanes restarted with the six remaining jobs; the coordinate-keyed cache replayed 142 Hessians in under 5 min, new ones from 02:31.
 - 02:35 benzene no-HF (rho1gb) 0.363 mA (best 0.633, default 0.367): removing the HF estimate recovers benzene. Running: benzene hfgb, hfrho1; then maleic anhydride's three.
+- 06:30 benzene no-rho (hfgb) 0.459 mA, 14606 s: also under 0.500, so removing either HF or rho 1 recovers benzene (the two act together). Running: benzene hfrho1, maleic hfgb.
 
 ## Observations
 - A container restart kills setsid lanes too; the coordinate-keyed cache made the restart cost about 5 minutes instead of 4 hours.
