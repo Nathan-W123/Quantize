@@ -19,4 +19,5 @@ Request: Q-278 option 1 (auto-picked, D-386): measure the 19 with the built-in B
 - The rule was committed before any run and read as written (H). L-24 outcome (+).
 - A content-addressed cache misses on bit-level coordinate differences at the same minimum (furan: 42 Hessians, 73 min); harness cost only.
 ## Pending question
+- Q-279 (asked 22:35 UTC; deadline 22:50 UTC; wake-up trig_01BGEKA56nVWyNEnmZx2RGwD). Next: 1 measure a zero-centred BOB (no shift, width kept) against on and off (measurement) (Recommended); 2 make use_builtin_bob: false the default (user's call, a default change); 3 fix B4(b), the linear-start crash; 4 done for now.
 ## Handoff
