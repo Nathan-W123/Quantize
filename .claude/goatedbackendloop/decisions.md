@@ -2828,3 +2828,14 @@
 - Outcome: K, E and V all pass -> land both opt-in and ask the user about defaults. E fails -> report the sizes; whichever part fails does not land. Nothing changes a default.
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails.
+
+### D-376 · T-181 outcome: the workers are correct and 19% faster on maleic anhydride (V not met); symmetry engages on no real geometry (2026-12-26)
+- K (off unchanged): with both off, the request order is the old one (test), and the verifier found off mode bit-identical to the old code in 25 deterministic cases (HF/STO-3G, single thread) and through both optimizer call sites. The cold HN3 B3LYP fit matches T-179 to ~1e-11 mA, not bit for bit: its first cached call (the Hessian at the correction-level minimum, before any T-181 code) already differs by 1.7e-13 Eh, so a threaded fit does not reproduce itself exactly. Old-vs-old control: CONTROL.
+- Floor F (minus step first, 4 threads): HN3 bond errors move <= 0.00218 mA; maleic <= 0.00105 mA (6952 s alone on the machine).
+- E (S+P, W = 2 x 2 threads): HN3 bond errors move <= 0.00141 mA (bar 0.00435), angle 1.8e-4 deg (bar 5.4e-4); maleic <= 0.00059 mA (bar 0.00211), angle 1.1e-5 deg; z rms, max|z|, median sd <= 3e-4 on both (bar 2e-3). PASS.
+- V: maleic 5644 s vs F's 6952 s = 0.81 (bar 0.75). FAIL. Its 42 cubic Hessians took 112 s each through the workers against ~145 s in sequence at 4 threads (-23%); the rest of the fit (~1000 s) is unchanged. The profile's 0.67 was benzene's; a maleic Hessian scales better on 4 threads. HN3 461 -> 346 s (0.75).
+- Symmetry: 0 minus steps from symmetry on both (HN3 0 of 6, maleic 0 of 21). The theory start geometries are symmetric only to ~1e-5 A (HN3 out of plane 6e-6 A, maleic 2.5e-5 A), and each operation is built from two reference atoms, so its residual is 2.3e-5 .. 7.9e-5 A, above the 1e-5 A gate. D-375's counts (12 of 20 for maleic) used the finder's 1e-3 A tolerance.
+- Not foreseen by the rule: V failing alone (it named only E failing). Both stay as committed: opt-in, off by default; nothing changes a default. Removing cubic_symmetry, or making it engage, is the next decision (Q-275).
+- Verifier: no code bug; its mutation runs found the first test file weak (13 of 28 mutants lived, all transform-convention ones among them); after two rounds of added tests 26 of 31 die, the rest harmless or since killed.
+- Source: rule pre-registered (D-375); outcome measured
+- Revisit if: the reference geometry is symmetrised (symmetry would then engage), or a backend's Hessians scale worse with threads (the workers gain more).

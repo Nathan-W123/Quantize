@@ -487,6 +487,18 @@ calibrated 15% of the summed term sizes plus the cubic's own noise), and
 exceeds the term, or whose cubic/harmonic ratio exceeds 20. The D-182 figures
 above were measured under `cartesian`.
 
+**Two opt-in speedups for the cubic term** (T-181, D-376; both off by
+default). `quantum.hessian_workers: 2` (the `pyscf_hf` backend) computes the
+displaced Hessians in separate processes, splitting the threads between them;
+`rovibrational_corrections.cubic_symmetry: true` takes a minus-step Hessian
+from the plus-step one wherever a symmetry operation of the reference geometry
+maps one onto the other (residual at most 1e-5 Å). At B3LYP/6-31G(d) on four
+CPUs the workers cut hydrazoic acid's fit from 461 to 346 s and maleic
+anhydride's from 6952 to 5644 s (−19%; its 42 cubic Hessians 145 → 112 s
+each), with every bond error within the code's own reordering noise
+(≤ 0.0014 mÅ). Symmetry saved nothing on either: their reference geometries
+are symmetric only to about 1e-5 Å, so no operation passes the check.
+
 **The corrections' level can differ from the fit's.** `correction_method` /
 `correction_basis` in `rovibrational_corrections` (with
 `harmonic_from_hessian: true`; the `pyscf_hf` backend) take them from another
