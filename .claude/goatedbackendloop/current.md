@@ -14,7 +14,7 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - N1 · explore · profile: thread scaling of one benzene Hessian; how many displaced Hessians symmetry covers (benzene, maleic anhydride, hydrazoic acid) · after: none · done · handoff: D-375 (2x2 processes 1.5x throughput; symmetry ~30% fewer on C2v/D6h)
 - N2 · plan · rule: noise floor, exactness bar, speed bar · after: N1 · done · handoff: D-375
 - N3 · build · cubic_symmetry + hessian_workers (opt-in), config plumbing, tests · after: N2 · done · handoff: harmonic_alpha (cubic_symmetry_operations, loop), pyscf run_hessians + worker script, quantize/run_generic/usability plumbing, 19 tests
-- N4 · verify · independent verifier (mutation-test new tests) · after: N3 · pending
+- N4 · verify · independent verifier (mutation-test new tests) · after: N3 · done · handoff: no code bug; round 1 13/28 mutants survived (transform convention, tolerance, plumbing) -> tests added; round 2 26/31 killed; the last two real survivors (tilt guard, CPU cap) now killed; M10/M11 harmless
 - N5 · verify · measure on two molecules by the rule · after: N3 · pending
 - N6 · plan · records, wrap-up, next question · after: N4, N5 · pending
 
@@ -23,8 +23,10 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 - 13:15 profile done (D-375); rule written before any build.
 - 13:21 floor F hydrazoic acid: bond errors move <= 0.0022 mA, angle 0.0003 deg, z 0.0005 (vs T-179 base). Maleic anhydride F running alone (timed for V).
 - 13:30 build done; 67 targeted tests pass (19 new).
+- 14:05 verifier rounds 1-2 done; tests now 28; report line printed once (at the build); workers capped at the usable CPUs.
 
 ## Observations
+- The first test file passed 13 of 28 mutants, all three transform-convention ones among them: every test molecule used mirror operations, where M = M^T. The verifier's mutation run, not my tests, caught it.
 - The cubic's modes are the lightest isotopologue's, so benzene's symmetry in the loop is C2v, not D6h (its parent has no spectrum); symcount had overcounted.
 - Degenerate modes (ammonia e) are not covered: the diagonaliser's basis is arbitrary. Aligning them is a possible follow-up.
 

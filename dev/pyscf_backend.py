@@ -114,6 +114,19 @@ _TIGHT_CC_CONV = 1e-9
 _OPT_MAX_DISPLACEMENT_ANG = 0.5
 
 
+def _usable_cpus() -> int:
+    """CPUs this process may run on (its affinity mask where the platform has
+    one; os.cpu_count() reports the host's, which a container can exceed)."""
+    import os
+    fn = getattr(os, "process_cpu_count", None)
+    if fn is not None:
+        return int(fn() or 1)
+    try:
+        return len(os.sched_getaffinity(0)) or 1
+    except AttributeError:
+        return int(os.cpu_count() or 1)
+
+
 @register_backend
 class PySCFBackend(QuantumBackend):
     """RHF (or DFT) energies, gradients and Hessians from PySCF."""
@@ -390,7 +403,7 @@ class PySCFBackend(QuantumBackend):
         geoms = [np.asarray(c, dtype=float).reshape(len(self.elems), 3) for c in coords_list]
         if not geoms:
             return []
-        n_work = max(1, min(int(workers), len(geoms), os.cpu_count() or 1))
+        n_work = max(1, min(int(workers), len(geoms), _usable_cpus()))
         threads = max(1, int(lib.num_threads()) // n_work)
         spec = {"elems": list(self.elems), "method": self.method, "basis": self.basis,
                 "charge": self.charge, "multiplicity": self.spin + 1,

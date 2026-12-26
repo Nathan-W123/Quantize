@@ -412,6 +412,32 @@ def test_the_optimizer_builds_a_map_only_when_asked():
     opt._hessian_workers = 2
     assert callable(opt._hessian_map(_Be()))
     assert opt._hessian_map(_Plain()) is None
+    # A wrapper that forwards attributes (the bond-offset tilt) must not offer
+    # the wrapped backend's run_hessians: it would compute the untilted surface.
+    from backend.spectral.bond_offset_tilt import TiltedBackend
+    tilted = TiltedBackend(_Be(), [(0, 1)], [0.0])
+    assert hasattr(tilted, "run_hessians")
+    assert opt._hessian_map(tilted) is None
+
+
+def test_workers_are_capped_at_the_usable_cpus(monkeypatch):
+    pytest.importorskip("pyscf")
+    import subprocess
+
+    import dev.pyscf_backend as PB
+    started = []
+    real_popen = subprocess.Popen
+
+    def counting_popen(*a, **kw):
+        started.append(1)
+        return real_popen(*a, **kw)
+    monkeypatch.setattr(PB, "_usable_cpus", lambda: 1)
+    monkeypatch.setattr(subprocess, "Popen", counting_popen)
+    elems = ["H", "H"]
+    be = PB.PySCFBackend(elems, method="hf", basis="sto-3g")
+    geoms = [np.array([[0.0, 0.0, 0.0], [0.0, 0.0, d]]) for d in (0.72, 0.74, 0.76)]
+    out = be.run_hessians(geoms, workers=3)
+    assert len(started) == 1 and len(out) == 3
 
 
 @pytest.mark.parametrize("at_min", [True, False])

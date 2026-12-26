@@ -2193,7 +2193,7 @@ class MolecularOptimizer:
                 hessian_map=(self._hessian_map(self._real_backend())
                              if hessian_fn is not None else None),
             )
-        _report_cubic_cost(_res_info)
+            _report_cubic_cost(_res_info)
         for status in dict.fromkeys(_res_info.get("anharmonic_statuses", [])):
             # cubic_nm is the normal-mode route's success, as cubic_fd is the
             # Cartesian one's; after D-191 every default run printed it as a
