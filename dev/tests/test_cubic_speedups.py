@@ -104,6 +104,67 @@ def _co2():
     return elems, x, [15.995, 12.0, 15.995]
 
 
+def _pinwheel():
+    """Chiral C4: four arms twisted out of every mirror plane. Its b modes go
+    to minus themselves only under C4 and C4^3, rotations that are not their
+    own inverse, so M is not symmetric and M H M differs from M H M^T."""
+    elems = ["C"] * 4 + ["O"] * 4
+    ang = np.arange(4) * np.pi / 2
+    c = np.column_stack([1.0 * np.cos(ang), 1.0 * np.sin(ang), np.zeros(4)])
+    o = np.column_stack([1.8 * np.cos(ang + 0.5), 1.8 * np.sin(ang + 0.5), np.full(4, 0.6)])
+    return elems, np.vstack([c, o]), [12.0] * 4 + [15.995] * 4
+
+
+def _invariant_hessian(n, elems):
+    """A surface invariant under every rotation, reflection and swap of like
+    atoms: Morse springs whose parameters depend only on the element pair."""
+    zmap = {"H": 1, "C": 6, "N": 7, "O": 8, "F": 9, "S": 16}
+    z = np.array([zmap[e] for e in elems], dtype=float)
+
+    def hessian(coords):
+        x = np.asarray(coords, dtype=float).reshape(n, 3)
+        H = np.zeros((3 * n, 3 * n))
+        for i in range(n):
+            for j in range(i + 1, n):
+                d = x[i] - x[j]
+                r = np.linalg.norm(d)
+                u = d / r
+                re = 0.9 + 0.02 * (z[i] + z[j])
+                D, a = 0.1 + 0.01 * z[i] * z[j], 1.3
+                e = np.exp(-a * (r - re))
+                v1 = 2 * D * a * e * (1 - e)
+                v2 = 2 * D * a * a * e * (2 * e - 1)
+                blk = v2 * np.outer(u, u) + (v1 / r) * (np.eye(3) - np.outer(u, u))
+                for p, q, sg in ((i, i, 1), (j, j, 1), (i, j, -1), (j, i, -1)):
+                    H[3 * p:3 * p + 3, 3 * q:3 * q + 3] += sg * blk
+        return H
+    return hessian
+
+
+def test_the_operation_matrix_convention():
+    """H(M g) = M H(g) M^T, for a rotation, a reflection and a 3-cycle of like
+    atoms, at a geometry with no symmetry at all. The alternatives (M H M,
+    O^T blocks, the inverse permutation) are wrong by order one."""
+    rng = np.random.default_rng(7)
+    elems = ["C", "H", "H", "H", "O"]
+    n = len(elems)
+    g = rng.normal(scale=1.2, size=(n, 3))
+    hfn = _invariant_hessian(n, elems)
+    perm = np.array([0, 2, 3, 1, 4])                     # H1 -> H2 -> H3 -> H1
+    for det in (1, -1):
+        Q, _ = np.linalg.qr(rng.normal(size=(3, 3)))
+        if np.sign(np.linalg.det(Q)) != det:
+            Q[:, 0] *= -1
+        img = np.empty_like(g)
+        img[perm] = g @ Q.T
+        M = HA._operation_matrix(Q, perm)
+        assert np.allclose(M @ g.ravel(), img.ravel())
+        want = hfn(img)
+        got = M @ hfn(g) @ M.T
+        assert np.max(np.abs(got - want)) <= 1e-10 * np.max(np.abs(want))
+        assert np.max(np.abs(M @ hfn(g) @ M - want)) > 1e-3 * np.max(np.abs(want))
+
+
 # ── the operations ───────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("build, order", [
@@ -112,6 +173,7 @@ def _co2():
     (_ammonia, 6),                          # C3v
     (_chiral, 1),                           # C1
     (_co2, 4),                              # E, C2(axis), sigma_h, i
+    (_pinwheel, 4),                         # C4: E, C4, C2, C4^3
 ])
 def test_the_operations_found_are_the_point_group(build, order):
     _, x, m = build()
@@ -147,7 +209,8 @@ def _run(build, **kw):
     return out, calls
 
 
-@pytest.mark.parametrize("build, skipped", [(_formaldehyde, 2), (_benzene, None), (_ammonia, 0)])
+@pytest.mark.parametrize("build, skipped", [(_formaldehyde, 2), (_benzene, None), (_ammonia, 0),
+                                            (_pinwheel, None)])
 def test_symmetry_reproduces_the_computed_minus_steps(build, skipped):
     """Ammonia skips none: its e modes come out of the diagonaliser in an
     arbitrary basis of their plane, and no single reflection maps such a
@@ -178,14 +241,34 @@ def test_no_symmetry_no_skip():
     assert np.array_equal(on["dH"], off["dH"])
 
 
-def test_a_geometry_off_its_symmetry_is_not_treated_as_symmetric():
-    """Past the tolerance (1e-5 A RMS per atom) the minus step is computed."""
+@pytest.mark.parametrize("shift, skips", [(1e-3, 0), (1e-4, 0), (2e-6, 2)])
+def test_a_geometry_off_its_symmetry_is_not_treated_as_symmetric(shift, skips):
+    """Past the tolerance (1e-5 A RMS per atom) the minus step is computed.
+    At 1e-4 A the operations are still found (to 1e-3 A), so it is the
+    per-step residual that refuses them."""
     elems, x, m = _formaldehyde()
     x = x.copy()
-    x[2, 1] += 1e-3                       # one H moved: C2v broken by 1e-3 A
+    x[2, 1] += shift                      # one H moved
+    if shift < 1e-3:
+        assert len(HA.cubic_symmetry_operations(x, m)) == 4
     hfn = _morse_hessian_factory(x, elems)
     on = HA.normal_mode_hessian_derivatives(hfn, x, hfn(x), m, symmetry=True)
-    assert on["n_minus_steps_from_symmetry"] == 0
+    assert on["n_minus_steps_from_symmetry"] == skips
+
+
+def test_the_sum_rule_is_imposed_before_the_transform():
+    """On a surface whose Hessian breaks the translational sum rule, the
+    transformed minus step must come from the sum-rule-imposed plus step, as
+    the computed one does."""
+    elems, x, m = _formaldehyde()
+    base = _morse_hessian_factory(x, elems)
+
+    def hfn(c):
+        return base(c) + 0.3 * np.diag(np.arange(1.0, 3 * len(x) + 1))
+    off = HA.normal_mode_hessian_derivatives(hfn, x, base(x), m)
+    on = HA.normal_mode_hessian_derivatives(hfn, x, base(x), m, symmetry=True)
+    assert on["n_minus_steps_from_symmetry"] == 2
+    assert np.max(np.abs(on["dH"] - off["dH"])) <= 1e-9 * np.max(np.abs(off["dH"]))
 
 
 # ── off is the old loop, call for call ───────────────────────────────────────
@@ -249,8 +332,11 @@ def test_pyscf_parallel_hessians_match_its_own():
     dm_before = be._last_dm.copy()
     rng = np.random.default_rng(3)
     geoms = [x + 0.01 * rng.standard_normal(x.shape) for _ in range(3)]
+    cache_before = be._cache
+    keys_before = list(cache_before)
     par = be.run_hessians(geoms, workers=2)
     assert np.array_equal(be._last_dm, dm_before)          # this backend's state is untouched
+    assert be._cache is cache_before and list(be._cache) == keys_before
     for g, r in zip(geoms, par):
         ref = PySCFBackend(elems, method="hf", basis="sto-3g")
         ref._last_dm = dm_before.copy()                    # the same starting density
@@ -326,3 +412,50 @@ def test_the_optimizer_builds_a_map_only_when_asked():
     opt._hessian_workers = 2
     assert callable(opt._hessian_map(_Be()))
     assert opt._hessian_map(_Plain()) is None
+
+
+@pytest.mark.parametrize("at_min", [True, False])
+def test_both_reach_the_table_builder_through_a_fit(tmp_path, monkeypatch, at_min):
+    """config -> build_run_inputs -> MolecularOptimizer -> both call sites of
+    build_correction_table_from_hessian (corrections at the theory minimum and
+    at the fit's Hessian), with the workers passed on to run_hessians."""
+    from backend.quantize import MolecularOptimizer
+    seen, calls = [], []
+    orig = HA.build_correction_table_from_hessian
+
+    def spy(*a, **kw):
+        seen.append((kw.get("cubic_symmetry"), kw.get("hessian_map") is not None))
+        return orig(*a, **kw)
+    monkeypatch.setattr(HA, "build_correction_table_from_hessian", spy)
+    for sym, workers in ((False, 1), (True, 3)):
+        cfg = _cfg(tmp_path, rc={"cubic_scheme": "normal_mode", "cubic_symmetry": sym,
+                                 "corrections_at_theory_minimum": at_min},
+                   quantum={"hessian_workers": workers})
+        kw = dict(_kwargs(cfg))
+        kw.pop("base_workdir", None)
+        kw.pop("job_name", None)
+        kw["workdir"] = str(tmp_path / "wd")
+        coords = np.asarray(cfg["geometry"]["coords_angstrom"], float)
+        from runner.run_generic import build_run_inputs
+        with contextlib.redirect_stdout(io.StringIO()):
+            isos = build_run_inputs(cfg, verbose=False).get("isotopologues", cfg["isotopologues"])
+            opt = MolecularOptimizer(coords=coords, elems=cfg["elements"], isotopologues=isos, **kw)
+        for be in {id(b): b for b in (opt._backend, getattr(opt, "_corr_backend", None))
+                   if b is not None}.values():
+            cls = type(be)
+
+            def run_hessians(self, coords_list, workers=2):
+                calls.append((len(coords_list), workers))
+                return [self.run_hessian(c) for c in coords_list]
+            monkeypatch.setattr(cls, "run_hessians", run_hessians, raising=False)
+        seen.clear()
+        calls.clear()
+        with contextlib.redirect_stdout(io.StringIO()):
+            if opt.quantum is None:
+                opt._run_hessian()
+            opt._apply_harmonic_alpha_corrections()
+        assert seen and all(s == (sym, workers > 1) for s in seen), seen
+        if workers > 1:
+            assert calls and all(w == workers for _, w in calls), calls
+        else:
+            assert calls == []

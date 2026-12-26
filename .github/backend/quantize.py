@@ -332,6 +332,20 @@ def _optimise_on_surface(backend, coords_ang, max_steps=200, gtol=2e-5, box_ang=
     return x, g_max / ANG_TO_BOHR
 
 
+def _report_cubic_cost(info):
+    """One line: the normal-mode cubic's quantum Hessians, and how many minus
+    steps symmetry supplied instead (cubic_symmetry, T-181)."""
+    n = (info or {}).get("cubic_hessians")
+    if n is None:
+        return
+    k = info.get("cubic_minus_steps_from_symmetry") or 0
+    tail = ""
+    if k:
+        tail = (f"; {k} minus steps from symmetry instead "
+                f"(largest residual {info.get('cubic_symmetry_max_residual_ang'):.1e} A)")
+    print(f"  [anharmonic] cubic force field: {n} quantum Hessians{tail}.")
+
+
 class MolecularOptimizer:
     """
     Parameters
@@ -1902,7 +1916,10 @@ class MolecularOptimizer:
         order; otherwise None, and the cubic calls the backend one geometry at
         a time as before.
         """
-        if self._hessian_workers <= 1 or not hasattr(be, "run_hessians"):
+        # Asked of the class: a wrapper that forwards unknown attributes to the
+        # backend it wraps (TiltedBackend) would otherwise offer the wrapped
+        # backend's run_hessians, off the surface the wrapper defines.
+        if self._hessian_workers <= 1 or not callable(getattr(type(be), "run_hessians", None)):
             return None
         workers = self._hessian_workers
 
@@ -1998,6 +2015,7 @@ class MolecularOptimizer:
             cubic_symmetry=self._cubic_symmetry,
             hessian_map=self._hessian_map(be) if hessian_fn is not None else None,
         )
+        _report_cubic_cost(info)
         here = np.asarray(self.coords, dtype=float)
         shift = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
         print(f"  [correction-level] corrections at {label}, at its minimum "
@@ -2175,6 +2193,7 @@ class MolecularOptimizer:
                 hessian_map=(self._hessian_map(self._real_backend())
                              if hessian_fn is not None else None),
             )
+        _report_cubic_cost(_res_info)
         for status in dict.fromkeys(_res_info.get("anharmonic_statuses", [])):
             # cubic_nm is the normal-mode route's success, as cubic_fd is the
             # Cartesian one's; after D-191 every default run printed it as a

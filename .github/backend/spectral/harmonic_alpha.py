@@ -1040,9 +1040,13 @@ def normal_mode_hessian_derivatives(
     Hessian is the plus-step one transformed by that operation and costs no
     quantum call. The energy is invariant under the operation, so this is exact
     on an exact surface; on a DFT surface it differs from a computed Hessian by
-    the grid's own lack of symmetry. For a mode that is not totally symmetric
-    such an operation exists (benzene: 19 of 30 modes, maleic anhydride 12 of
-    20); off, the loop is what it was.
+    the grid's own lack of symmetry, and by the reference geometry's own
+    departure from symmetry (an error of about residual / step in that mode's
+    dH). Such an operation exists for a non-degenerate mode that is not
+    totally symmetric; a degenerate pair comes out of the diagonaliser in an
+    arbitrary basis of its plane and is usually not covered (ammonia's e
+    modes). The modes are the reference isotopologue's, so its masses set the
+    symmetry (C6H5D: C2v). Off, the loop is what it was.
 
     ``hessian_map`` (opt-in): a callable taking the list of displaced
     geometries and returning their Hessians in the same order, so a backend can
@@ -1217,11 +1221,20 @@ def _minus_step_operation(ops, coords_ang, masses, dx, tol_ang):
     if best is None:
         return None
     O, perm, resid = best
+    return _operation_matrix(O, perm), resid
+
+
+def _operation_matrix(O, perm):
+    """The 3N x 3N matrix M of a point operation: (M g) puts O g_i on atom
+    perm[i], so M[3 perm[i]:+3, 3 i:+3] = O, and a surface invariant under the
+    operation has H(M g) = M H(g) M^T."""
+    perm = np.asarray(perm, dtype=int)
+    n = len(perm)
     M = np.zeros((3 * n, 3 * n))
     for i in range(n):
         j = int(perm[i])
         M[3 * j:3 * j + 3, 3 * i:3 * i + 3] = O
-    return M, resid
+    return M
 
 
 def _rigid_directions_with_derivatives(hess_bohr, coords_ang):

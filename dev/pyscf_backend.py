@@ -390,7 +390,7 @@ class PySCFBackend(QuantumBackend):
         geoms = [np.asarray(c, dtype=float).reshape(len(self.elems), 3) for c in coords_list]
         if not geoms:
             return []
-        n_work = max(1, min(int(workers), len(geoms)))
+        n_work = max(1, min(int(workers), len(geoms), os.cpu_count() or 1))
         threads = max(1, int(lib.num_threads()) // n_work)
         spec = {"elems": list(self.elems), "method": self.method, "basis": self.basis,
                 "charge": self.charge, "multiplicity": self.spin + 1,
