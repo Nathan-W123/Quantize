@@ -2942,3 +2942,14 @@
 - Cost limit: time B on water and formaldehyde first; if the 19 then project past 4 h on 2 lanes x 2 threads, run the held-out ten first.
 - Source: assumption, unconfirmed (rule written by me under D-386, committed before any result)
 - Revisit if: the control does not reproduce.
+
+### D-388 · T-186 outcome: the BOB placeholder off helps (H, by D-387) (2026-12-26)
+- Verdict as ruled (t186/score.py, score.json): H. Held-out-ten mean bond rms 0.6879 -> 0.6253 mA (-0.063, -9%); all 19 0.7674 -> 0.7352 (-0.032, -4%); 17 of 19 better; angles 0.087 -> 0.083 deg; pooled bond z rms 1.043 -> 1.168 (bar 0.6..1.2); |z| > 3: 3 -> 3.
+- Worse: chlorofluoromethane +0.128 mA (underdetermined, B10) and ozone +0.0001. Largest gains: thiophene -0.12, pyridine -0.10, pyrimidine -0.09, thiazole -0.08, furan -0.06. Out of sample (outside the verdict): benzene -0.011, maleic anhydride -0.065, HN3 -0.001.
+- Cost of the gain: widths narrow where BOB's sigma (= u, 100%) had widened rows (furan median sd 0.46 -> 0.30 mA), so the tight C-H bonds of T-176 sharpen: furan C3-H |z| 4.49 -> 6.22 (two equivalent bonds), oxazole C4-H 3.06 -> 3.83.
+- Checks: control reruns of A on water and formaldehyde reproduce the stored files exactly; over all 22 molecules the arms differ only by the BOB term (-46 .. 0 ppm per constant), vibrational deltas identical (furan 1e-6 MHz: its cubic was recomputed because the minimum's coordinates differed at the bit level, energy equal to 1e-10 Eh).
+- Reading: the placeholder's assumed sign and size (u = +0.015 per H on every axis) moves H-bearing constants away from what the r_e^SE references use; with no molecule-specific u, applying it adds a bias, not information.
+- No default changed. Turning use_builtin_bob off by default is the user's call (it changes a default); a zero-centred BOB with its width kept (as the engine treats the electronic term without g) is a measurable middle option.
+- Launcher defects found and fixed during the run: the three out-of-sample molecules need their own ldiff files and HN3 the wt179 engine (= wt163 + the HN3 entry); both were recorded in the stored outputs.
+- Source: rule pre-registered (D-387), verdict as ruled
+- Revisit if: the user turns it off by default, or a zero-centred variant is measured.

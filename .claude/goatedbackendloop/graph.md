@@ -25,6 +25,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-183 · cubic_symmetry removed (option, code, tests); default path bit-identical to before over 10 model molecules; a config that sets it is refused · 2026-12-26 · done
 - T-184 · why the best setup hurts benzene: the deuterated-row correction error (D-327), trending with the number of D; a Laurie term explains a median 26% and is not identifiable on benzene · 2026-12-26 · done
 - T-185 · whose is the deuterated-row miss: about half ours, half the references' own residuals (acrolein, formic acid); no other level in reach beats ours on acrolein; the engine applies placeholder BOB by default · 2026-12-26 · done
+- T-186 · the built-in BOB placeholder off (measurement): held-out 0.688 -> 0.625 mA, all 19 0.767 -> 0.735, 17 of 19 better, z rms 1.04 -> 1.17; no default changed · 2026-12-26 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -100,3 +101,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-185 --decided--> D-383, D-384, D-385 · 2026-12-26
 - D-385 --governs--> C:correction-tables · 2026-12-26 (BOB default noted, unchanged)
 - T-185 --taught--> L-22, L-24 · 2026-12-26
+- T-186 --decided--> D-386, D-387, D-388 · 2026-12-26
+- T-186 --touched--> C:correction-tables · 2026-12-26 (measurement only; BOB lives in correction_models.py)
+- D-388 --governs--> C:correction-tables, C:cli-config · 2026-12-26 (use_builtin_bob default: user decision)
+- T-186 --taught--> L-22, L-24 · 2026-12-26
