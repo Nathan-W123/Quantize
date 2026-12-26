@@ -2809,3 +2809,11 @@
 - Nothing ships; no default changes. The three are now diagnostic (D-371).
 - Source: rule pre-registered (D-372); outcome measured
 - Revisit if: new held-out molecules become available (B5), or a change targets the HF estimate and rho 1 together.
+
+### D-374 · Q-274 auto-picked: faster fits with no change in results (T-181) (2026-12-26)
+- Decision: profile a fit and land only speedups whose effect on results is no larger than the code's own noise.
+- Why: a cold benzene fit takes ~4 h; 2(3N-6) displaced Hessians for the cubic force field are ~90% of its Hessians (benzene 60 of 67, maleic anhydride 42 of 49, hydrazoic acid 12 of 19); a speedup with no accuracy cost is not a trade.
+- Alternatives considered: start-geometry fix (B4a); the default decision (user's call, never auto-picked); done for now.
+- Departure from the option as worded: "bit-identical" is not reachable. The backend chains each SCF from the previous geometry's density, so any reordering changes the last digits. The bar is the change that reordering the same calls makes, measured before any speedup is judged.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
