@@ -1,32 +1,22 @@
 # Current task
-Task: T-182
+Task: T-184 (T-183 just before it)
 Status: done
-Request: Q-275 option 1 (auto-picked, D-377): make cubic symmetry engage on real geometries; re-measure by D-375's floor.
+Request: Q-276 (auto-picked, D-380): (a) remove cubic_symmetry (T-183); (b) trace why the best setup hurts benzene's C-C, aiming for a fix that keeps the maleic anhydride and hydrazoic acid gains (T-184).
 ## Brief
-- Outcome: cubic_symmetry skips the minus steps it should on real optimised minima, with results within the noise floor, and maleic anhydride's fit at most 0.75 of F's.
-- Approach: inside normal_mode_hessian_derivatives, with symmetry on: refit each operation (Kabsch, perm and handedness kept), average the geometry's images until exact (1e-12 A), average the Hessian over the operations; sample the cubic about that geometry. The table's harmonic part keeps the raw Hessian; phi is projected basis-independently (phi_semidiagonal_for_masses), so the mode basis change does not matter beyond FD truncation.
-- Tradeoff: the cubic is sampled about a geometry 1e-5 A from the computed minimum, with a Hessian whose asymmetric part (2e-4 of its largest element on maleic) is dropped for the mode shapes; E measures whether it shows.
-- Success: D-378.
+- T-183: remove the option, code and tests; default path unchanged bit for bit; a config that sets the key is refused.
+- T-184: read benzene's per-row data in the best-setup output; test a Laurie nuisance term (every X-D lengthened by delta) by the rule D-381 before building anything.
 ## Graph
-- N1 · build · symmetrisation + tests · after: none · done · handoff: b8f3e9c + linear/orphan fix; 39 tests; real geometries: HN3 1/6, maleic 13/21 skips
-- N2 · verify · independent verifier (mutation-test) · after: N1 · done · handoff: claims 1-5 confirmed (off bit-identical over 160 cases; skip exact to 1.3e-11; downstream alpha on-off <= 1e-3 sigma; workers gone in 0.01 s after SIGKILL); 8 of 34 mutants survived, 3 behavioural (M H M, no PDEATHSIG, no parent env) -> tests added, each now killed; two cleanup gaps fixed (wrapper launcher, interrupt while starting)
-- N3 · verify · HN3 S+P run (E) · after: N1 · done · handoff: HN3 E passes (bonds <= 0.00132 mA, bar 0.00435); 1 of 6 skipped; moved 4.5e-6 A
-- N4 · verify · maleic S+P run (E, V) · after: N2, N3 · done · handoff: maleic E FAILS on one bond error (0.00218 mA, bar 0.00211); V passes (4226 s, 0.61); 29 cubic Hessians, 13 from symmetry; moved 5.9e-5 A -> D-378 (c)
-- N5 · plan · records, wrap-up, next question · after: N2, N4 · done · handoff: symmetrisation reverted (harmonic_alpha.py, quantize.py = 8b227b8), worker fixes kept; D-379; README, graph, backlog, learnings updated; Q-276 asked
+- N1 · build · T-183 removal · after: none · done · handoff: harmonic_alpha (symmetry branch, cubic_symmetry_operations, _minus_step_operation, _operation_matrix), quantize, run_generic, usability (refuses the key); tests 17
+- N2 · verify · T-183 old-vs-new · after: N1 · done · handoff: dH, D_ref, steps, request order, Hessian counts and tables (normal-mode with and without the map, Cartesian) array_equal to c5d0cda over 10 model molecules (5 exact, 5 with 3e-5 A noise), each run importing its own tree; the refusal test fails with the refusal removed (2 of 2); full suite
+- N3 · explore · T-184 trace · after: none · done · handoff: benzene's 21 rows are all deuterated; realised errors trend with n_D (A -2.86 .. -2.02 MHz), about 0.3 MHz non-shared against stated 0.04-0.11 -> z rms 1.70
+- N4 · verify · T-184 Stage A (D-381) · after: N3 · done · handoff: B fails (Laurie direction collinear with r_CC, r_CH on benzene: share 1.000000); P fails (median f_L/f_G 0.26 over 16; one sign in 15 of 16) -> D-382, diagnosis only
 ## Progress
-- 17:41 Q-275 auto-picked (D-377).
-- 17:45 build done (b8f3e9c, its commit time): 36 tests pass; engage.py on the cached reference Hessians: HN3 11 cubic Hessians (1 skip, moved 2.5e-6 A), maleic 29 (13 skips, moved 1.8e-5 A). Rule D-378 committed before the runs.
-## Progress (cont.)
-- 17:56 HN3 S+P (symmetrising, e60d9c4): E passes; 1 skip; 363 s beside the verifier (not timed).
-- 18:17 maleic S+P started on e60d9c4. Verifier fixes committed in the main tree after it (cleanup paths and tests only; no numerical change).
-- 19:33 maleic done (lanes.log): E fails on one bond error, V passes -> D-378 outcome (c). By 19:37 (date -u) symmetrisation reverted; 32 tests pass; the start-up interrupt test checked against e60d9c4's backend (fails there, passes now). 19:45 full suite: 2409 passed, 8 skipped (T-181: 2405; +4 worker tests).
+- 19:56 Q-276 auto-picked (D-380).
+- T-183: removal and tests by about 19:58; old-vs-new array_equal; 20:09 full suite 2394 passed, 8 skipped (2409 less the 15 symmetry tests).
+- 20:03 D-381 committed (f5ddb5a, its commit time) before laurie.py ran; results by 20:05.
 ## Observations
-- Restarted the HN3 run a minute in (17:46 -> 17:50): a linear-molecule check found the refit turning CO2's C2 into the identity; the fix also rebuilds every molecule's operations, so the measured runs must be on the fixed commit. Killing that run left its two Hessian workers orphaned (the verifier's T-181 note): fixed with the same commit.
-- Averaging the Hessian makes a degenerate pair exactly degenerate, so the diagonaliser's basis inside it changes; the T-181 test compared mode by mode against the raw loop and failed on benzene/ammonia/C4 for that reason alone. The right reference is the plain loop about the symmetrised geometry and Hessian.
-- engage.py predicted the reference would move 1.8e-5 A (at the cached correction-level minimum); in the timed fit it moved 5.9e-5 A, at the fit's own converged minimum. The prediction counted skips correctly (13) but understated the move.
-- My mutant for the start-up interrupt fix was a syntax error: 5 unrelated failures, no evidence. Re-checked by running the test against the file before the fix.
+- I wrote into D-381 that maleic anhydride and hydrazoic acid have no deuterated rows, from memory; the script's per-molecule count showed 15 and 21, and the masses confirmed them. L-18 outcome (-).
+- A hard-coded mode count in a new test (2 x 6 for formaldehyde) was wrong (the model surface keeps 5 modes); dropped rather than adjusted to pass.
+- B8 (N55) had been fixed in T-104; the backlog row was stale for 80 tasks.
 ## Pending question
-- Q-276 (asked 19:40 UTC; deadline 19:56 UTC; wake-up trig_013zbKEvUtBr9Xu29EJbvYYe)
-  - a. cubic_symmetry: 1 remove it (Recommended; skips nothing on real minima); 2 keep it as is; 3 bring the symmetrisation back as an opt-in trade (user's call, never auto-picked).
-  - b. Next: 1 back to accuracy: why the best setup hurts benzene's C-C (D-373) (Recommended); 2 hessian_workers on by default (user's call, never auto-picked); 3 done for now.
 ## Handoff

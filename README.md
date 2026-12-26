@@ -487,22 +487,20 @@ calibrated 15% of the summed term sizes plus the cubic's own noise), and
 exceeds the term, or whose cubic/harmonic ratio exceeds 20. The D-182 figures
 above were measured under `cartesian`.
 
-**Two opt-in speedups for the cubic term** (T-181, D-376; both off by
-default). `quantum.hessian_workers: 2` (the `pyscf_hf` backend) computes the
-displaced Hessians in separate processes, splitting the threads between them;
-`rovibrational_corrections.cubic_symmetry: true` takes a minus-step Hessian
-from the plus-step one wherever a symmetry operation of the reference geometry
-maps one onto the other (residual at most 1e-5 Å). At B3LYP/6-31G(d) on four
-CPUs the workers cut hydrazoic acid's fit from 461 to 346 s and maleic
-anhydride's from 6952 to 5644 s (−19%; its 42 cubic Hessians 145 → 112 s
-each), with every bond error within the code's own reordering noise
-(≤ 0.0014 mÅ). Symmetry saved nothing on either: their reference geometries
-are symmetric only to about 1e-5 Å, so no operation passes the check.
-Making the reference exactly symmetric first (T-182, D-379) let symmetry skip
-13 of maleic anhydride's 21 minus steps, and with the workers its fit took
-4226 s (−39%), but one bond error moved 0.0022 mÅ, past the 0.0021 mÅ bar set
-beforehand (twice the noise; about 5e-4 of the measurement uncertainty), so
-that change was reverted.
+**An opt-in speedup for the cubic term** (T-181, D-376; off by default).
+`quantum.hessian_workers: 2` (the `pyscf_hf` backend) computes the displaced
+Hessians in separate processes, splitting the threads between them. At
+B3LYP/6-31G(d) on four CPUs it cut hydrazoic acid's fit from 461 to 346 s and
+maleic anhydride's from 6952 to 5644 s (−19%; its 42 cubic Hessians 145 →
+112 s each), with every bond error within the code's own reordering noise
+(≤ 0.0014 mÅ). A second option, `cubic_symmetry`, which took a minus-step
+Hessian from the plus-step one by symmetry, was removed (T-183, D-380): the
+optimised geometries are symmetric only to about 1e-5 Å, so it skipped
+nothing, and making them exactly symmetric first (T-182, D-379), which skipped
+13 of maleic anhydride's 21 minus steps and with the workers took its fit to
+4226 s (−39%), moved one bond error 0.0022 mÅ, past the 0.0021 mÅ bar set
+beforehand (twice the noise; about 5e-4 of the measurement uncertainty). A
+config that still sets it is refused with that reason.
 
 **The corrections' level can differ from the fit's.** `correction_method` /
 `correction_basis` in `rovibrational_corrections` (with

@@ -333,17 +333,11 @@ def _optimise_on_surface(backend, coords_ang, max_steps=200, gtol=2e-5, box_ang=
 
 
 def _report_cubic_cost(info):
-    """One line: the normal-mode cubic's quantum Hessians, and how many minus
-    steps symmetry supplied instead (cubic_symmetry, T-181)."""
+    """One line: the normal-mode cubic's quantum Hessians."""
     n = (info or {}).get("cubic_hessians")
     if n is None:
         return
-    k = info.get("cubic_minus_steps_from_symmetry") or 0
-    tail = ""
-    if k:
-        tail = (f"; {k} minus steps from symmetry instead "
-                f"(largest residual {info.get('cubic_symmetry_max_residual_ang'):.1e} A)")
-    print(f"  [anharmonic] cubic force field: {n} quantum Hessians{tail}.")
+    print(f"  [anharmonic] cubic force field: {n} quantum Hessians.")
 
 
 class MolecularOptimizer:
@@ -615,11 +609,9 @@ class MolecularOptimizer:
     #: 2*n_vib Hessians against 6N. It degrades to cartesian on its own when there
     #: are no isotopologues to build the mode decomposition from.
         cubic_scheme="normal_mode",
-        #: Opt-in (T-181), both off by default: the normal-mode cubic's minus
-        #: steps from the molecule's symmetry where an operation maps the plus
-        #: step onto them, and its displaced Hessians ``hessian_workers`` at a
-        #: time in separate processes (a backend with run_hessians: PySCF).
-        cubic_symmetry=False,
+        #: Opt-in (T-181), off by default: the normal-mode cubic's displaced
+        #: Hessians ``hessian_workers`` at a time in separate processes (a
+        #: backend with run_hessians: PySCF).
         hessian_workers=1,
         freq_scale=1.0,
         lam_freq_cm=0.0,
@@ -678,7 +670,6 @@ class MolecularOptimizer:
         # from the CLI and the web UI.
         self._harmonic_scheme = str(harmonic_scheme or "watson").strip().lower()
         self._cubic_scheme = str(cubic_scheme or "normal_mode").strip().lower()
-        self._cubic_symmetry = bool(cubic_symmetry)
         self._hessian_workers = max(1, int(hessian_workers or 1))
         self._freq_scale = freq_scale
         self._lam_freq_cm = max(float(lam_freq_cm or 0.0), 0.0)
@@ -2012,7 +2003,6 @@ class MolecularOptimizer:
             freq_scale=self._freq_scale,
             lam_freq_cm=self._lam_freq_cm,
             torsion_replacement=(self._torsion_replacement if be is self._real_backend() else None),
-            cubic_symmetry=self._cubic_symmetry,
             hessian_map=self._hessian_map(be) if hessian_fn is not None else None,
         )
         _report_cubic_cost(info)
@@ -2189,7 +2179,6 @@ class MolecularOptimizer:
                 freq_scale=self._freq_scale,
                 lam_freq_cm=self._lam_freq_cm,
                 torsion_replacement=self._torsion_replacement,
-                cubic_symmetry=self._cubic_symmetry,
                 hessian_map=(self._hessian_map(self._real_backend())
                              if hessian_fn is not None else None),
             )

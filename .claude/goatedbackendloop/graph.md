@@ -36,6 +36,8 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-180 · one-part-off fits on the three out-of-sample molecules: the HF estimate and rho 1 cause benzene's regression and carry the gains (a trade); g inert · 2026-12-26 · done
 - T-181 · faster fits: opt-in parallel Hessian workers (correct, maleic -19%, HN3 -25%; V bar 0.75 not met) and cubic symmetry (correct, but engages on no real geometry) · 2026-12-26 · done
 - T-182 · cubic symmetry engages by symmetrising the reference (opt-in): maleic 13 of 21 minus steps skipped, 0.61 of the time with workers, but one bond error moved 0.0022 mA past a 0.0021 bar: reverted; worker clean-up kept · 2026-12-26 · done
+- T-183 · cubic_symmetry removed (option, code, tests); default path bit-identical to before over 10 model molecules; a config that sets it is refused · 2026-12-26 · done
+- T-184 · why the best setup hurts benzene: the deuterated-row correction error (D-327), trending with the number of D; a Laurie term explains a median 26% and is not identifiable on benzene · 2026-12-26 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -144,3 +146,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-182 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha symmetrisation, added then reverted; pyscf_backend run_hessians start-up clean-up, worker liveness check)
 - D-379 --governs--> C:correction-tables · 2026-12-26
 - T-182 --taught--> L-19, L-21, L-24 · 2026-12-26
+- T-183 --decided--> D-380 · 2026-12-26
+- T-183 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha cubic loop, quantize, run_generic, usability)
+- T-184 --decided--> D-381, D-382 · 2026-12-26
+- T-184 --taught--> L-18 · 2026-12-26

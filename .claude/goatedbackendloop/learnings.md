@@ -80,7 +80,7 @@ Sessions: 1 · Last consolidated: 2026-12-24
 
 ### L-18 · A search summary is a lead, not a fact
 - Adjustment: read a number in its source before it enters a record, config or message; extract a PDF the fetch tool cannot read locally, in its own directory.
-- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: validated (two sessions) · Outcomes: +12-24 (T-160: reading Fig. 6 myself before adding its three values)
+- Evidence: 2026-11-28 · T-96: a summary's HNCO source was about HNCS. · Status: validated (two sessions) · Outcomes: +12-24 (T-160: reading Fig. 6 myself before adding its three values), -2026-12-26 (T-184: a pre-registered rule said two molecules had no deuterated rows; both had them; caught by the script's own count)
 
 ### L-19 · Measure the noise floor before setting a tolerance
 - Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with. Where a feature's benefit depends on a gate, count how often it passes on the real inputs at the production threshold before building.
@@ -120,5 +120,6 @@ Sessions: 1 · Last consolidated: 2026-12-24
 - 2026-11-12 .. 2026-11-28: L-01 .. L-18 added (Quantize T-01 .. T-96); stated preferences added; consolidated 127 -> ~75 lines (11-20).
 - 2026-12-17 .. 2026-12-18: L-19 .. L-24 added; consolidated 205 -> ~120 lines (T-154: outcomes compressed, L-23 into L-04, five lessons validated, project lessons renumbered L-Pnn); L-24 tightened (T-156) and validated (T-158).
 - 2026-12-26: T-181 outcomes added to L-19 (a miss; adjustment widened to gates), L-21, L-24 (each criterion failing alone; exact match needs a control); no new lesson.
+- 2026-12-26: T-184 outcome added to L-18 (-).
 - 2026-12-26: T-182 outcomes added to L-19 (+), L-21 (+, a mutant must compile), L-24 (+, near miss not bent); no new lesson.
 - 2026-12-24: consolidated 121 -> ~105 lines: L-25 (T-159) merged into L-14; outcome lists compressed; outcomes added to L-08 (-), L-14 (-), L-22 (+), L-24 (+).

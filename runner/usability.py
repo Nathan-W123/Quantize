@@ -910,12 +910,20 @@ def _validate_rovibrational_corrections_block(cfg: dict[str, Any]) -> None:
 
     for flag_key in ("harmonic_from_hessian", "anharmonic_from_hessian",
                      "harmonic_cd_from_hessian", "fit_cd_constants",
-                     "corrections_at_theory_minimum", "cubic_symmetry"):
+                     "corrections_at_theory_minimum"):
         v = rc.get(flag_key)
         if v is not None and not isinstance(v, bool):
             raise ConfigError(
                 f"'rovibrational_corrections.{flag_key}' must be true or false."
             )
+
+    if "cubic_symmetry" in rc:
+        raise ConfigError(
+            "'rovibrational_corrections.cubic_symmetry' was removed: optimised "
+            "minima are symmetric only to about 1e-5 A, so it skipped no Hessian, "
+            "and making them exactly symmetric moved results past the code's "
+            "noise (D-379). Delete the key."
+        )
 
     if rc.get("anharmonic_from_hessian") and not rc.get("harmonic_from_hessian"):
         raise ConfigError(
