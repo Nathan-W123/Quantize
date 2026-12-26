@@ -26,4 +26,7 @@ Request: Q-275 option 1 (auto-picked, D-377): make cubic symmetry engage on real
 - engage.py predicted the reference would move 1.8e-5 A (at the cached correction-level minimum); in the timed fit it moved 5.9e-5 A, at the fit's own converged minimum. The prediction counted skips correctly (13) but understated the move.
 - My mutant for the start-up interrupt fix was a syntax error: 5 unrelated failures, no evidence. Re-checked by running the test against the file before the fix.
 ## Pending question
+- Q-276 (asked 19:40 UTC; deadline 19:56 UTC; wake-up trig_013zbKEvUtBr9Xu29EJbvYYe)
+  - a. cubic_symmetry: 1 remove it (Recommended; skips nothing on real minima); 2 keep it as is; 3 bring the symmetrisation back as an opt-in trade (user's call, never auto-picked).
+  - b. Next: 1 back to accuracy: why the best setup hurts benzene's C-C (D-373) (Recommended); 2 hessian_workers on by default (user's call, never auto-picked); 3 done for now.
 ## Handoff
