@@ -343,9 +343,6 @@ def _report_cubic_cost(info):
     if k:
         tail = (f"; {k} minus steps from symmetry instead "
                 f"(largest residual {info.get('cubic_symmetry_max_residual_ang'):.1e} A)")
-    shift = info.get("cubic_symmetrize_shift_ang")
-    if shift is not None:
-        tail += f"; reference made symmetric (moved {shift:.1e} A RMS)"
     print(f"  [anharmonic] cubic force field: {n} quantum Hessians{tail}.")
 
 

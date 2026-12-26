@@ -210,40 +210,15 @@ def _run(build, **kw):
     return out, calls
 
 
-def _symmetrised(x, m, hess):
-    """The reference the symmetrised loop samples about, built independently
-    of normal_mode_hessian_derivatives."""
-    found = HA.symmetrized_reference(x, m, HA.cubic_symmetry_operations(x, m))
-    assert found is not None
-    xs, ops, shift = found
-    return xs, HA.symmetrized_hessian(hess, ops), ops, shift
-
-
-@pytest.mark.parametrize("symmetrize", [True, False])
 @pytest.mark.parametrize("build, skipped", [(_formaldehyde, 2), (_benzene, None), (_ammonia, 0),
                                             (_pinwheel, None)])
-def test_symmetry_reproduces_the_computed_minus_steps(build, skipped, symmetrize):
+def test_symmetry_reproduces_the_computed_minus_steps(build, skipped):
     """Ammonia skips none: its e modes come out of the diagonaliser in an
     arbitrary basis of their plane, and no single reflection maps such a
     vector onto its negative; only its a1 modes are fixed, and those are
-    totally symmetric. The minus steps are then all computed, as before.
-
-    The reference is the plain loop (every minus step computed) about the same
-    geometry and Hessian: the raw ones, or, symmetrised, the symmetrised ones
-    (averaging makes a degenerate pair exactly degenerate, which changes the
-    basis the diagonaliser picks inside it, so the raw loop is not a
-    mode-by-mode reference there)."""
-    elems, x, m = build()
-    hfn = _morse_hessian_factory(x, elems)
-    if symmetrize:
-        xr, hr, _, shift = _symmetrised(x, m, hfn(x))
-        assert shift < 1e-12
-    else:
-        xr, hr = x, hfn(x)
-    calls_off, calls_on = [], []
-    off = HA.normal_mode_hessian_derivatives(lambda c: (calls_off.append(c), hfn(c))[1], xr, hr, m)
-    on = HA.normal_mode_hessian_derivatives(lambda c: (calls_on.append(c), hfn(c))[1], x, hfn(x), m,
-                                            symmetry=True, symmetrize_reference=symmetrize)
+    totally symmetric. The minus steps are then all computed, as before."""
+    off, calls_off = _run(build)
+    on, calls_on = _run(build, symmetry=True)
     n_skip = on["n_minus_steps_from_symmetry"]
     assert n_skip > 0 if skipped is None else n_skip == skipped
     if build is _formaldehyde:
@@ -251,7 +226,6 @@ def test_symmetry_reproduces_the_computed_minus_steps(build, skipped, symmetrize
         # give a planar molecule no out-of-plane restoring force, so the b1
         # mode falls under the 50 cm-1 cut: 5 modes, 3 a1 and 2 b2.
         assert off["D_ref"].shape[1] == 5
-    assert np.allclose(on["coords_ang"], xr, rtol=0, atol=1e-14)
     assert len(calls_on) == len(calls_off) - n_skip
     assert on["n_hessians"] == len(calls_on) and off["n_hessians"] == len(calls_off)
     scale = np.max(np.abs(off["dH"]))
@@ -270,87 +244,17 @@ def test_no_symmetry_no_skip():
 
 @pytest.mark.parametrize("shift, skips", [(1e-3, 0), (1e-4, 0), (2e-6, 2)])
 def test_a_geometry_off_its_symmetry_is_not_treated_as_symmetric(shift, skips):
-    """Unsymmetrised, past the tolerance (1e-5 A RMS per atom) the minus step
-    is computed. At 1e-4 A the operations are still found (to 1e-3 A), so it
-    is the per-step residual that refuses them."""
+    """Past the tolerance (1e-5 A RMS per atom) the minus step is computed.
+    At 1e-4 A the operations are still found (to 1e-3 A), so it is the
+    per-step residual that refuses them."""
     elems, x, m = _formaldehyde()
     x = x.copy()
     x[2, 1] += shift                      # one H moved
     if shift < 1e-3:
         assert len(HA.cubic_symmetry_operations(x, m)) == 4
     hfn = _morse_hessian_factory(x, elems)
-    on = HA.normal_mode_hessian_derivatives(hfn, x, hfn(x), m, symmetry=True,
-                                            symmetrize_reference=False)
-    assert on["n_minus_steps_from_symmetry"] == skips
-
-
-@pytest.mark.parametrize("shift", [1e-4, 2e-5, 2e-6])
-def test_a_minimum_short_of_its_symmetry_is_symmetrised(shift):
-    """An optimised minimum symmetric only to 1e-5 .. 1e-4 A (T-182): the
-    reference is made exactly symmetric, moved by about its own asymmetry, and
-    the b2 minus steps then come from symmetry. On a surface invariant under
-    the operations, the result is the plain loop's about that reference."""
-    elems, x, m = _formaldehyde()
-    x, m = x.copy(), np.asarray(m, dtype=float)
-    x[2, 1] += shift
-    hfn = _invariant_hessian(len(x), elems)
-    xs, hs, ops, moved = _symmetrised(x, m, hfn(x))
-    assert 0.2 * shift / np.sqrt(len(x)) < moved < shift
-    for O, perm in ops:
-        img = np.empty_like(xs)
-        c = xs - (m[:, None] * xs).sum(0) / m.sum()
-        img[perm] = c @ O.T
-        assert np.max(np.abs(img - c)) < 1e-12
-        M = HA._operation_matrix(O, perm)
-        assert np.max(np.abs(M @ hs @ M.T - hs)) < 1e-12 * np.max(np.abs(hs))
-    assert np.allclose((m[:, None] * xs).sum(0), (m[:, None] * x).sum(0), rtol=0, atol=1e-13)
     on = HA.normal_mode_hessian_derivatives(hfn, x, hfn(x), m, symmetry=True)
-    off = HA.normal_mode_hessian_derivatives(hfn, xs, hs, m)
-    assert on["n_minus_steps_from_symmetry"] >= 2
-    assert abs(on["symmetrize_shift_ang"] - moved) < 1e-15
-    assert np.max(np.abs(on["dH"] - off["dH"])) <= 1e-9 * np.max(np.abs(off["dH"]))
-    # the cap: a geometry that would have to move further is left as found,
-    # and the per-step residual decides (refuses at 1e-4 and 2e-5 A)
-    assert HA.symmetrized_reference(x, m, HA.cubic_symmetry_operations(x, m), max_shift_ang=1e-9) is None
-
-
-@pytest.mark.parametrize("build", [_ammonia, _benzene, _pinwheel])
-def test_the_symmetrised_hessian_is_invariant_under_rotations(build):
-    """M H_s M^T = H_s for every operation, including the C3, C6 and C4
-    rotations that are not their own inverse (M H M would pass on mirrors)."""
-    elems, x, m = build()
-    m = np.asarray(m, dtype=float)
-    rng = np.random.default_rng(11)
-    H = _invariant_hessian(len(x), elems)(x)
-    H = H + 1e-3 * np.max(np.abs(H)) * (lambda a: a + a.T)(rng.normal(size=H.shape))
-    ops = HA.cubic_symmetry_operations(x, m)
-    assert any(np.linalg.matrix_power(O, 2).trace() < 2.9 for O, _ in ops)   # order > 2 present
-    hs = HA.symmetrized_hessian(H, ops)
-    for O, perm in ops:
-        M = HA._operation_matrix(O, perm)
-        assert np.max(np.abs(M @ hs @ M.T - hs)) < 1e-12 * np.max(np.abs(hs))
-
-
-def test_symmetrisation_of_benzene_and_c6h5d():
-    """24 and 4 operations: random 3e-5 A noise is removed to 1e-12, and the
-    identity of each refitted operation's handedness and permutation kept."""
-    rng = np.random.default_rng(3)
-    for build in (_benzene, lambda: _benzene(masses_h=(2.0141,) + (1.00783,) * 5)):
-        elems, x, m = build()
-        m = np.asarray(m, dtype=float)
-        ops0 = HA.cubic_symmetry_operations(x, m)
-        noisy = x + rng.normal(scale=3e-5, size=x.shape)
-        ops = HA.cubic_symmetry_operations(noisy, m)
-        assert len(ops) == len(ops0)
-        xs, ops_s, moved = HA.symmetrized_reference(noisy, m, ops)
-        assert moved < 1e-4
-        c = xs - (m[:, None] * xs).sum(0) / m.sum()
-        for (O, perm), (O0, perm0) in zip(ops_s, ops):
-            assert np.array_equal(perm, perm0)
-            assert np.sign(np.linalg.det(O)) == np.sign(np.linalg.det(O0))
-            img = np.empty_like(c)
-            img[perm] = c @ O.T
-            assert np.max(np.abs(img - c)) < 1e-12
+    assert on["n_minus_steps_from_symmetry"] == skips
 
 
 def test_the_sum_rule_is_imposed_before_the_transform():
@@ -584,35 +488,9 @@ def test_both_reach_the_table_builder_through_a_fit(tmp_path, monkeypatch, at_mi
             assert calls == []
 
 
-def test_a_linear_molecule_keeps_its_operations_when_symmetrised():
-    """On collinear atoms a least-squares refit cannot tell the C2 about the
-    axis from the identity; the geometry is put on its axis and the operations
-    rebuilt there, so noisy CO2 keeps E, C2, sigma_h, i and HCN E, C2."""
-    rng = np.random.default_rng(5)
-    hcn = (["H", "C", "N"], np.array([[0.0, 0.0, -1.66], [0.0, 0.0, -0.59], [0.0, 0.0, 0.56]]),
-           np.array([1.00783, 12.0, 14.003]))
-    for elems, x, m in (_co2(), hcn):
-        m = np.asarray(m, dtype=float)
-        noisy = x + rng.normal(scale=1e-5, size=x.shape)
-        ops = HA.cubic_symmetry_operations(noisy, m)
-        xs, ops_s, moved = HA.symmetrized_reference(noisy, m, ops)
-        assert moved < 1e-4
-        assert np.linalg.matrix_rank(xs - xs.mean(0), tol=1e-12) == 1
-        assert sorted((round(float(np.linalg.det(O))), tuple(p)) for O, p in ops_s) == \
-            sorted((round(float(np.linalg.det(O))), tuple(p)) for O, p in ops)
-        c = xs - (m[:, None] * xs).sum(0) / m.sum()
-        distinct = []
-        for O, perm in ops_s:
-            img = np.empty_like(c)
-            img[perm] = c @ O.T
-            assert np.max(np.abs(img - c)) < 1e-12
-            assert not any(np.allclose(O, P, atol=1e-6) for P in distinct)
-            distinct.append(O)
-
-
 def test_a_worker_whose_parent_is_gone_exits():
-    """A worker started after its parent died (the pid it was given is not its
-    parent) exits at once instead of computing (Linux; elsewhere skipped)."""
+    """A worker started after its fit died (the pid it was given is gone)
+    exits at once instead of computing (Linux; elsewhere skipped)."""
     import subprocess
     import sys
     if not sys.platform.startswith("linux"):

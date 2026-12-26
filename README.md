@@ -498,6 +498,11 @@ anhydride's from 6952 to 5644 s (−19%; its 42 cubic Hessians 145 → 112 s
 each), with every bond error within the code's own reordering noise
 (≤ 0.0014 mÅ). Symmetry saved nothing on either: their reference geometries
 are symmetric only to about 1e-5 Å, so no operation passes the check.
+Making the reference exactly symmetric first (T-182, D-379) let symmetry skip
+13 of maleic anhydride's 21 minus steps, and with the workers its fit took
+4226 s (−39%), but one bond error moved 0.0022 mÅ, past the 0.0021 mÅ bar set
+beforehand (twice the noise; about 5e-4 of the measurement uncertainty), so
+that change was reverted.
 
 **The corrections' level can differ from the fit's.** `correction_method` /
 `correction_basis` in `rovibrational_corrections` (with

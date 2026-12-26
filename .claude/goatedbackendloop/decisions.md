@@ -2855,3 +2855,11 @@
 - Outcome: (a) E passes on both and V passes -> keep it in cubic_symmetry (opt-in) and ask the user about defaults; (b) E passes on both, V fails -> keep it opt-in, report the time; (c) E fails on either, whatever V -> report the sizes and revert the symmetrisation (a speedup that moves results past the floor is a trade, flagged not landed), and recommend removing cubic_symmetry, which then engages on nothing. Nothing changes a default.
 - Source: assumption, unconfirmed (rule set by me)
 - Revisit if: a run fails.
+
+### D-379 · T-182 outcome: symmetrising the reference moves a bond error past the floor, so it is reverted (2026-12-26)
+- Result (S+P, W = 2 x 2 threads, e60d9c4, alone on the machine): maleic anhydride E FAILS on one quantity: a bond error moved 0.00218 mA against its bar of 0.00211 (2 F); the other bonds moved <= 0.00177; angle 6.5e-5 deg (bar 5e-4), rms z 1.2e-4, max|z| 5.8e-4, median sd 2.8e-5 (bars 2e-3). V passes: 4226 s against 6952 (0.61, bar 0.75); 29 cubic Hessians, 13 minus steps from symmetry (largest residual 6.9e-15 A); the reference moved 5.9e-5 A RMS. HN3 E passes (bonds <= 0.00132, bar 0.00435; 1 of 6 skipped).
+- Decision: outcome (c) of D-378, as written. harmonic_alpha.py and quantize.py are back to T-181 (byte-identical to 8b227b8); the worker fixes and their tests (e60d9c4, 5750f08) stay. Removing cubic_symmetry, which again skips nothing on real minima, is recommended (Q-276).
+- Why: the moved bond error is 5e-4 of the median measurement sd (4.06 mA), but the bar was set before the run, and a speedup that moves results past the floor is a trade, flagged and not landed.
+- Alternatives considered: keep it under a wider bar (widening a gate after the result; L-19, L-24); keep the code with symmetrize_reference off (then cubic_symmetry is T-181's option, which skips nothing).
+- Source: assumption, unconfirmed (D-378 applied as written)
+- Revisit if: the user accepts a ~5e-4 sigma change for a fit 39% faster with workers on symmetric molecules (the code is at b8f3e9c, e60d9c4).
