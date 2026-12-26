@@ -19,4 +19,5 @@ Request: Q-276 (auto-picked, D-380): (a) remove cubic_symmetry (T-183); (b) trac
 - A hard-coded mode count in a new test (2 x 6 for formaldehyde) was wrong (the model surface keeps 5 modes); dropped rather than adjusted to pass.
 - B8 (N55) had been fixed in T-104; the backlog row was stale for 80 tasks.
 ## Pending question
+- Q-277 (asked 20:10 UTC; deadline 20:25 UTC; wake-up trig_01AHCjimLXifXz5bKUZ6gt1x). Next: 1 whose error is the deuterated trend, ours or the references' (sources' inertial defects and residuals; no quantum calls) (Recommended); 2 measure a better correction level on formaldehyde (MP2 cubic from analytic gradients; measurement only, cost measured first); 3 fix B4(b), a linear start with a held table crashes; 4 done for now.
 ## Handoff
