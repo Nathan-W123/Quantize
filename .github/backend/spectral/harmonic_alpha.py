@@ -1004,6 +1004,7 @@ def normal_mode_hessian_derivatives(
     symmetry: bool = False,
     hessian_map=None,
     symmetry_tol_ang: float = 1e-5,
+    symmetrize_reference: bool = True,
 ):
     """dH/dQ_r along each reference-mass normal mode, by central differences.
 
@@ -1042,7 +1043,14 @@ def normal_mode_hessian_derivatives(
     on an exact surface; on a DFT surface it differs from a computed Hessian by
     the grid's own lack of symmetry, and by the reference geometry's own
     departure from symmetry (an error of about residual / step in that mode's
-    dH). Such an operation exists for a non-degenerate mode that is not
+    dH). An optimised minimum is symmetric only to its convergence (1e-5 ..
+    1e-4 A for the benchmark minima, T-182), which no operation passes, so with
+    ``symmetrize_reference`` (the default when ``symmetry`` is on) the
+    reference geometry is first made exactly symmetric under the operations
+    found (symmetrized_reference: each operation refitted, the images
+    averaged) and the Hessian averaged over them, so the modes are exactly
+    symmetric or antisymmetric; the cubic is then sampled about that geometry,
+    which moves by about the minimum's own asymmetry. Such an operation exists for a non-degenerate mode that is not
     totally symmetric; a degenerate pair comes out of the diagonaliser in an
     arbitrary basis of its plane and is usually not covered (ammonia's e
     modes). The modes are the reference isotopologue's, so its masses set the
@@ -1064,6 +1072,13 @@ def normal_mode_hessian_derivatives(
     """
     coords = np.asarray(coords_ang, dtype=float)
     masses = np.asarray(masses_ref, dtype=float)
+    ops = cubic_symmetry_operations(coords, masses) if symmetry else []
+    symmetrize_shift = None
+    if symmetry and symmetrize_reference and len(ops) > 1:
+        found = symmetrized_reference(coords, masses, ops)
+        if found is not None:
+            coords, ops, symmetrize_shift = found
+            hess_bohr = symmetrized_hessian(hess_bohr, ops)
     omega_cm, L_mw = _normal_modes(
         _project_rigid_mw(hess_bohr, coords, masses), masses,
         n_rigid=_rigid_mode_count(coords, masses)
@@ -1078,7 +1093,6 @@ def normal_mode_hessian_derivatives(
     steps = np.clip(step_scale * zpe_q, step_min_q, step_max_q)
 
     n_cart = coords.size
-    ops = cubic_symmetry_operations(coords, masses) if symmetry else []
     # The geometries that need a quantum Hessian, in the order the loop has
     # always requested them (plus step, then minus step, mode by mode); a minus
     # step an operation covers is left out and rebuilt below.
@@ -1131,6 +1145,7 @@ def normal_mode_hessian_derivatives(
         "n_symmetry_operations": len(ops),
         "n_minus_steps_from_symmetry": len(sym_residuals),
         "symmetry_max_residual_ang": max(sym_residuals) if sym_residuals else None,
+        "symmetrize_shift_ang": symmetrize_shift,
     }
 
 
@@ -1235,6 +1250,71 @@ def _operation_matrix(O, perm):
         j = int(perm[i])
         M[3 * j:3 * j + 3, 3 * i:3 * i + 3] = O
     return M
+
+
+def _fit_operation(x, perm, det):
+    """The orthogonal O, of determinant ``det``, that best carries each centred
+    position x_i onto x_perm[i] (least squares; Kabsch)."""
+    A = x[np.asarray(perm, dtype=int)].T @ x            # sum_i x_perm[i] x_i^T
+    U, _, Vt = np.linalg.svd(A)
+    s = float(det) * float(np.sign(np.linalg.det(U @ Vt)) or 1.0)
+    return U @ np.diag([1.0, 1.0, s]) @ Vt
+
+
+def symmetrized_reference(coords_ang, masses, ops, max_iter: int = 50,
+                          tol_ang: float = 1e-12, max_shift_ang: float = 1e-3):
+    """The geometry made exactly symmetric under ``ops``, or None.
+
+    Each operation's orthogonal part is refitted to the geometry (its atom
+    permutation and handedness kept), and the geometry replaced by the average
+    of its images under all of them, until every operation maps it onto itself
+    to ``tol_ang`` RMS per atom. The operations found by
+    cubic_symmetry_operations form the group, so the average is invariant and
+    the iteration only removes the geometry's departure from symmetry (an
+    optimised minimum's, 1e-5 .. 1e-4 A). The centre of mass is kept.
+
+    Returns ``(coords, ops, shift)``: the symmetric geometry, the refitted
+    operations, and the RMS per-atom move. None when it does not converge or
+    would move the geometry more than ``max_shift_ang`` RMS (then the
+    operations are used as found, each held to its own residual).
+    """
+    x0 = np.asarray(coords_ang, dtype=float).reshape(-1, 3)
+    m = np.asarray(masses, dtype=float).ravel()
+    com = (m[:, None] * x0).sum(axis=0) / m.sum()
+    x = x0 - com
+    perms = [np.asarray(p, dtype=int) for _, p in ops]
+    dets = [float(np.sign(np.linalg.det(O))) for O, _ in ops]
+    Os = [np.asarray(O, dtype=float) for O, _ in ops]
+    for _ in range(max_iter):
+        Os = [_fit_operation(x, p, d) for p, d in zip(perms, dets)]
+        imgs = []
+        for O, p in zip(Os, perms):
+            img = np.empty_like(x)
+            img[p] = x @ O.T
+            imgs.append(img)
+        resid = max(float(np.sqrt(np.mean(np.sum((img - x) ** 2, axis=1)))) for img in imgs)
+        if resid <= tol_ang:
+            break
+        x = np.mean(imgs, axis=0)
+    else:
+        return None
+    shift = float(np.sqrt(np.mean(np.sum((x - (x0 - com)) ** 2, axis=1))))
+    if shift > max_shift_ang:
+        return None
+    return (x + com).reshape(np.asarray(coords_ang).shape), list(zip(Os, perms)), shift
+
+
+def symmetrized_hessian(hess_bohr, ops):
+    """The Hessian averaged over the operations, (1/|G|) sum M H M^T: the part
+    of H the point group allows. Its normal modes are exactly symmetric or
+    antisymmetric under each operation (for non-degenerate modes)."""
+    H = np.asarray(hess_bohr, dtype=float)
+    acc = np.zeros_like(H)
+    for O, perm in ops:
+        M = _operation_matrix(O, perm)
+        acc += M @ H @ M.T
+    acc /= len(ops)
+    return 0.5 * (acc + acc.T)
 
 
 def _rigid_directions_with_derivatives(hess_bohr, coords_ang):
@@ -1653,6 +1733,7 @@ def build_correction_table_from_hessian(
         "cubic_hessians": (mode_derivs or {}).get("n_hessians"),
         "cubic_minus_steps_from_symmetry": (mode_derivs or {}).get("n_minus_steps_from_symmetry"),
         "cubic_symmetry_max_residual_ang": (mode_derivs or {}).get("symmetry_max_residual_ang"),
+        "cubic_symmetrize_shift_ang": (mode_derivs or {}).get("symmetrize_shift_ang"),
         "nonconvergent": nonconvergent,
         "nonconvergent_policy": policy,
         "dropped_components": dropped,
