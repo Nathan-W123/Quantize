@@ -2839,3 +2839,19 @@
 - Verifier: no code bug; its mutation runs found the first test file weak (13 of 28 mutants lived, all transform-convention ones among them); after two rounds of added tests 26 of 31 die, the rest harmless or since killed.
 - Source: rule pre-registered (D-375); outcome measured
 - Revisit if: the reference geometry is symmetrised (symmetry would then engage), or a backend's Hessians scale worse with threads (the workers gain more).
+
+### D-377 · Q-275 auto-picked: make cubic symmetry engage (T-182) (2026-12-26)
+- Decision: with cubic_symmetry on (opt-in), make the reference geometry exactly symmetric and the Hessian symmetric before sampling the cubic, then re-measure maleic anhydride and hydrazoic acid by D-375's floor.
+- Why: T-181 symmetry skipped 0 of 27 minus steps because the minima are symmetric only to 1e-5 .. 8e-5 A (D-376); on the cached reference Hessians symmetrisation gives 1 of 6 (HN3) and 13 of 21 (maleic) skips, moving the geometry 2.5e-6 / 1.8e-5 A.
+- Alternatives considered: back to accuracy (benzene's C-C under the best setup); remove cubic_symmetry; done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks another option.
+
+### D-378 · T-182 rule, set before the runs (2026-12-26)
+- Floor F: D-375's (HN3 bond errors 0.00218 mA, maleic 0.00105 mA; the other quantities as recorded there).
+- E: with S (now symmetrising) and P on (W = 2, 2 threads each), on HN3 and maleic anhydride, each quantity within max(2 F, eps) of base (D-375's eps).
+- V: maleic anhydride's fit wall clock at most 0.75 x 6952 s = 5214 s, alone on the machine; report its cubic Hessians (13 of 21 minus steps expected from symmetry) and HN3's (1 of 6).
+- Off: unchanged by construction (the new code runs only with cubic_symmetry on; the off-path tests are array_equal), so no new K fit.
+- Outcome: (a) E passes on both and V passes -> keep it in cubic_symmetry (opt-in) and ask the user about defaults; (b) E passes on both, V fails -> keep it opt-in, report the time; (c) E fails on either, whatever V -> report the sizes and revert the symmetrisation (a speedup that moves results past the floor is a trade, flagged not landed), and recommend removing cubic_symmetry, which then engages on nothing. Nothing changes a default.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: a run fails.
