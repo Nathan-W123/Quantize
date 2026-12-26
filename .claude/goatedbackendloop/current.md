@@ -16,4 +16,5 @@ Request: Q-277 option 1 (auto-picked, D-383): whose error is the deuterated-row 
 - The pre-registered verdict was read as written even though the extra split changes its story; the extra is labelled as after the verdict. L-24 outcome (+).
 - I wrote "the D entry never applies" into B12 before checking; checked (benchmark element lists hold no D) and narrowed. L-18 outcome (+, caught before commit).
 ## Pending question
+- Q-278 (asked 20:34 UTC; deadline 20:49 UTC; wake-up trig_01GWFBbX4573eWjfFDrtN4uw). Next: 1 measure the 19 with the built-in BOB placeholder off vs on (measurement only, cost checked first, no default change) (Recommended); 2 fix B4(b), a linear start with a held table crashes; 3 add a worker timeout, B11(d); 4 done for now.
 ## Handoff
