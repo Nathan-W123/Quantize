@@ -19,7 +19,7 @@ Request: Q-275 option 1 (auto-picked, D-377): make cubic symmetry engage on real
 ## Progress (cont.)
 - 17:56 HN3 S+P (symmetrising, e60d9c4): E passes; 1 skip; 363 s beside the verifier (not timed).
 - 18:17 maleic S+P started on e60d9c4. Verifier fixes committed in the main tree after it (cleanup paths and tests only; no numerical change).
-- 19:33 maleic done (lanes.log): E fails on one bond error, V passes -> D-378 outcome (c). By 19:37 (date -u) symmetrisation reverted; 32 tests pass; the start-up interrupt test checked against e60d9c4's backend (fails there, passes now). Full suite run after.
+- 19:33 maleic done (lanes.log): E fails on one bond error, V passes -> D-378 outcome (c). By 19:37 (date -u) symmetrisation reverted; 32 tests pass; the start-up interrupt test checked against e60d9c4's backend (fails there, passes now). 19:45 full suite: 2409 passed, 8 skipped (T-181: 2405; +4 worker tests).
 ## Observations
 - Restarted the HN3 run a minute in (17:46 -> 17:50): a linear-molecule check found the refit turning CO2's C2 into the identity; the fix also rebuilds every molecule's operations, so the measured runs must be on the fixed commit. Killing that run left its two Hessian workers orphaned (the verifier's T-181 note): fixed with the same commit.
 - Averaging the Hessian makes a degenerate pair exactly degenerate, so the diagonaliser's basis inside it changes; the T-181 test compared mode by mode against the raw loop and failed on benzene/ammonia/C4 for that reason alone. The right reference is the plain loop about the symmetrised geometry and Hessian.
