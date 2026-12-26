@@ -2863,3 +2863,21 @@
 - Alternatives considered: keep it under a wider bar (widening a gate after the result; L-19, L-24); keep the code with symmetrize_reference off (then cubic_symmetry is T-181's option, which skips nothing).
 - Source: assumption, unconfirmed (D-378 applied as written)
 - Revisit if: the user accepts a ~5e-4 sigma change for a fit 39% faster with workers on symmetric molecules (the code is at b8f3e9c, e60d9c4).
+
+### D-380 · Q-276 auto-picked: remove cubic_symmetry (T-183), then back to accuracy on benzene's C-C (T-184) (2026-12-26)
+- Decision: (a) remove the cubic_symmetry option, its code and tests; a config that still sets it is refused with a message saying why. (b) Next, trace why the best setup hurts benzene's C-C bonds (D-373), aiming for a change that keeps the maleic anhydride and hydrazoic acid gains.
+- Why: without the symmetrisation (D-379) cubic_symmetry skips nothing on real minima; D-378 (c) recommended removing it. Accuracy is the loop's aim.
+- Alternatives considered: keep cubic_symmetry as is; restore the symmetrisation as an opt-in trade (the user's call, never auto-picked); hessian_workers on by default (the user's call, never auto-picked); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 19:56 UTC)
+- Revisit if: the user wants the symmetrisation trade (code at b8f3e9c, e60d9c4; the option itself at 8b227b8).
+
+### D-381 · T-184 trace and Stage A rule, set before the Laurie numbers are computed (2026-12-26)
+- Trace (read from the best-setup output, t165/out/b3lyp_benzene_e6_ldiff_hfrho1gb.json, before this rule): benzene's data are seven deuterated species only. The realised correction errors (obs - be_ref) trend with the number of D: A -2.86 MHz (C6H5D) .. -2.02 (C6HD5), B -2.54 .. -1.81, C -1.36 .. -0.94. Under rho 1 only a common offset per type is shared, so the trend (about 0.3 MHz on A) is left to the rows' independent widths (stated 0.04-0.11 MHz): benzene's z rms 1.70, widths 1.73 -> 0.35 mA. This is D-327 / D-332's deuterated-row correction error, seen on benzene.
+- Hypothesis: the trend is a Laurie-type isotope effect left in the correction: the corrected constants behave as if each X-D bond were a little longer or shorter than X-H. A nuisance parameter delta (every X-D bond lengthened by delta, X-H unchanged) would then absorb it instead of r(C-H) and r(C-C).
+- Stage A (t184/laurie.py; no quantum calls; the 22 best-setup outputs b3lyp_*_e6_ldiff_hfrho1gb.json; rows with s_corr > 0; reference geometries from the pool): per molecule and type, the shared direction is the rows' s_corr vector (what rho 1 absorbs); everything below has it removed by least squares with weights 1/stated^2. ns = realised error less its shared part; v_L = dB/d(delta) at the reference geometry; J = all Cartesian geometry derivatives. Shares of ns (weighted): f_L by v_L alone, f_G by J (D-332 found ~0.99), f_GL by [J, v_L].
+- Benzene test (B): fit ns by least squares on the two D6h parameters (r_CC, r_CH, symmetric stretches) alone and with delta; data-driven bond shifts with delta must be at most half of those without, for both bonds.
+- Pool test (P): over the 19's molecules with deuterated rows (at least 2 rows per type), median f_L / f_G >= 0.5, and the fitted delta has one sign in at least two thirds of them.
+- Outcome: B and P pass -> propose an opt-in Laurie nuisance term (one delta per molecule, flat) to the user; not auto-picked, since it adds a mass-dependent term to the joint fit (the user's "not a ME engine" condition is theirs to read). Either fails -> report; T-184 closes as diagnosis (the regression is the known deuterated correction error, remedied only by a better correction level, an efficiency trade, or calibrated widths, against the user's stated preference).
+- Caveat recorded now: benzene found the hypothesis, so it cannot count as held out for any remedy built from it; maleic anhydride and hydrazoic acid have no deuterated rows, so such a term cannot touch their gains.
+- Source: assumption, unconfirmed (rule set by me)
+- Revisit if: the script finds fewer than four deuterated molecules in the 19 (then P is too thin to read).
