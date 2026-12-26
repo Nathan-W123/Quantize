@@ -2917,3 +2917,28 @@
 - Nothing is built; no default changes.
 - Source: rule pre-registered (D-384), verdict as ruled; the four-part split is an extra reading after the verdict
 - Revisit if: the user wants use_builtin_bob measured off on the 19.
+
+### D-386 · Q-278: measure the built-in BOB placeholder off (2026-12-26)
+- Decision: option 1, measure the 19 with use_builtin_bob: false against the same setup with it on; measurement only, no default change.
+- Why: D-385 found the engine applies placeholder BOB corrections by default (u = 0.015 per H on every axis, sigma = u) that r_e^SE references do not apply; options 2 and 3 are code fixes of rare paths.
+- Alternatives considered: fix B4(b); a worker timeout (B11(d)); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 20:49 UTC)
+- Revisit if: the user picks another option.
+
+### D-387 · T-186 reading rule: the BOB placeholder off (2026-12-26, before any result)
+- Arms: A = the stored best-setup fits b3lyp_<k>_e6_ldiff_hfrho1gb (ldiff + HF estimate + rho 1 + computed g; harness t165/qeng11.py, engine wt163 = 3ddb351, OMP 1). B = the same, with rovibrational_corrections.use_builtin_bob: false and nothing else changed (harness copy t186/qeng13.py, switch QNOBOB=1), seeded from A's quantum cache. The BOB code is unchanged between 3ddb351 and HEAD.
+- Control first: rerun A for water and formaldehyde under a new tag; each must reproduce its stored bond_err_ma exactly, else stop and find why before any B result is read.
+- Population: the 19 (held-out ten: aziridine, acrolein, pyridine, oxazole, furan, cyclopropanone, triazole_124, pyrimidine, thiazole, thiophene; plus the nine pool members). Benzene, maleic anhydride and HN3 reported separately, outside the verdict.
+- A's figures (from the stored files): held-out-ten mean bond rms 0.6879 mA; all-19 0.7674; pooled bond z rms 1.043; |z| > 3: 3.
+- Outcome cases (dB = B - A):
+  - H helps: dB(held-out ten) <= -0.005 mA AND dB(all 19) <= +0.002 AND |z| > 3 count <= 3 AND z rms in 0.6..1.2.
+  - T trade: the accuracy clauses of H hold but a z clause fails. Flagged, not implemented.
+  - M mixed: dB(held-out ten) <= -0.005 but dB(all 19) > +0.002. Reported, no recommendation.
+  - N no measurable effect: |dB(held-out ten)| < 0.005 AND |dB(all 19)| < 0.005. B12 closes as harmless at this level.
+  - W hurts: dB(held-out ten) >= +0.005.
+  - Anything else (e.g. |dB(held-out)| < 0.005 but |dB(all 19)| >= 0.005): reported as measured, no recommendation.
+- Each clause can fail at n = 10 / 19 (deterministic fits at OMP 1: A's control rerun sets the noise; 0.005 mA is 0.7% of A's held-out mean).
+- Whatever the outcome, no default changes: turning the placeholder off by default is the user's call, offered at most as a non-Recommended option.
+- Cost limit: time B on water and formaldehyde first; if the 19 then project past 4 h on 2 lanes x 2 threads, run the held-out ten first.
+- Source: assumption, unconfirmed (rule written by me under D-386, committed before any result)
+- Revisit if: the control does not reproduce.
