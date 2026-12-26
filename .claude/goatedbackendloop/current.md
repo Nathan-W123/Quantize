@@ -33,5 +33,6 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - A container restart kills setsid lanes too; the coordinate-keyed cache made the restart cost about 5 minutes instead of 4 hours.
 
 ## Pending question
+- Q-274 (what's next, asked 12:23 UTC, deadline 12:39 UTC, wake-up trig_01NYKnEkxuN2W2vvFkuRhfV4): 1 (Recommended) speed: profile a benzene fit, land result-identical speedups (parallel starts, Hessian reuse), verified bit-identical on two molecules; 2 start-geometry fix (B4a): saddle starts nudged along the negative-curvature mode; 3 default decision (user's call, never auto-picked): best setup as opt-in preset or default; 4 done for now. Auto-pick: 1.
 
 ## Handoff
