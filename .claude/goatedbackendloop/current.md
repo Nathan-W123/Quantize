@@ -19,8 +19,10 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - 22:33 UTC two lanes started (t180/lane.sh, 2 threads each, HN3 first, then benzene, maleic anhydride); scorer t180/score.py written.
 - 22:30 HN3 all three done: no-HF 3.682, no-rho 2.120, no-g 1.954 mA (best 1.960, default 3.684).
 - 01:30 benzene hfgb and rho1gb still running (3 h, 120 cached Hessians each, ~3.5 min per Hessian; benzene's default fit took 4.1 h); four fits queued after them.
+- 02:26 container restart killed both benzene fits; claims moved to t180/stale/, two lanes restarted with the six remaining jobs; the coordinate-keyed cache replayed 142 Hessians in under 5 min, new ones from 02:31.
 
 ## Observations
+- A container restart kills setsid lanes too; the coordinate-keyed cache made the restart cost about 5 minutes instead of 4 hours.
 
 ## Pending question
 
