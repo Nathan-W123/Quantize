@@ -9,15 +9,15 @@ Request: Q-275 option 1 (auto-picked, D-377): make cubic symmetry engage on real
 - Success: D-378.
 ## Graph
 - N1 · build · symmetrisation + tests · after: none · done · handoff: b8f3e9c + linear/orphan fix; 39 tests; real geometries: HN3 1/6, maleic 13/21 skips
-- N2 · verify · independent verifier (mutation-test) · after: N1 · pending
-- N3 · verify · HN3 S+P run (E) · after: N1 · pending (runs beside N2; not timed)
+- N2 · verify · independent verifier (mutation-test) · after: N1 · running (started 17:51)
+- N3 · verify · HN3 S+P run (E) · after: N1 · running on wt182 = e60d9c4 (lane started 17:50; not timed)
 - N4 · verify · maleic S+P run (E, V) · after: N2, N3 · pending (alone on the machine)
 - N5 · plan · records, wrap-up, next question · after: N2, N4 · pending
 ## Progress
 - 17:41 Q-275 auto-picked (D-377).
 - 17:45 build done (b8f3e9c, its commit time): 36 tests pass; engage.py on the cached reference Hessians: HN3 11 cubic Hessians (1 skip, moved 2.5e-6 A), maleic 29 (13 skips, moved 1.8e-5 A). Rule D-378 committed before the runs.
 ## Observations
-- Restarted the HN3 run a minute in (17:46 -> 17:56): a linear-molecule check found the refit turning CO2's C2 into the identity; the fix also rebuilds every molecule's operations, so the measured runs must be on the fixed commit. Killing that run left its two Hessian workers orphaned (the verifier's T-181 note): fixed with the same commit.
+- Restarted the HN3 run a minute in (17:46 -> 17:50): a linear-molecule check found the refit turning CO2's C2 into the identity; the fix also rebuilds every molecule's operations, so the measured runs must be on the fixed commit. Killing that run left its two Hessian workers orphaned (the verifier's T-181 note): fixed with the same commit.
 - Averaging the Hessian makes a degenerate pair exactly degenerate, so the diagonaliser's basis inside it changes; the T-181 test compared mode by mode against the raw loop and failed on benzene/ammonia/C4 for that reason alone. The right reference is the plain loop about the symmetrised geometry and Hessian.
 ## Pending question
 ## Handoff
