@@ -2953,3 +2953,22 @@
 - Launcher defects found and fixed during the run: the three out-of-sample molecules need their own ldiff files and HN3 the wt179 engine (= wt163 + the HN3 entry); both were recorded in the stored outputs.
 - Source: rule pre-registered (D-387), verdict as ruled
 - Revisit if: the user turns it off by default, or a zero-centred variant is measured.
+
+### D-389 · Q-279: measure a zero-centred BOB (2026-12-26)
+- Decision: option 1, measure BOB with no shift and its width kept (arm C) against A (placeholder on) and B (off) on the 19; measurement only.
+- Why: D-388's gain came with sharper C-H z (furan 6.2); C separates the shift (bias) from the width, and matches how the engine already treats the electronic term without g (zero with an honest bound).
+- Alternatives considered: make B the default (user's call, never auto-picked); fix B4(b); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 22:50 UTC)
+- Revisit if: the user picks another option.
+
+### D-390 · T-187 reading rule: zero-centred BOB (2026-12-26, before any result)
+- Arm C = D-387's B setup with the placeholder on but every BOB delta replaced by 0 and its sigma kept (harness patch QBOB0=1 on backend.spectral.correction_models.bob_delta_b; the run records how many calls it zeroed, which must be > 0). Tag _hfrho1gbz0; engine wt163 (HN3 wt179); per-molecule settings as the stored outputs record them. Check first on water: C's obs - delta must equal B's row by row, and C's row sigmas must equal A's.
+- Population and metrics as D-387. A: held-out ten 0.6879, all 19 0.7674; B: 0.6253, 0.7352, z rms 1.168, |z| > 3: 3, max |z| 6.22 (furan C3-H).
+- G (gain kept): dC-A(held-out ten) <= 0.5 x dB-A(held-out ten) = -0.0313 mA, AND dC-A(all 19) <= +0.002.
+- Z (honesty better than B): max |z| over the 19 < 6.22 AND |z| > 3 count <= 3 AND pooled z rms in 0.6..1.2.
+- Outcome cases: G and Z -> the zero-centred variant keeps the gain without the sharper C-H; both C and B are offered to the user as default options (never Recommended). G not Z -> the width does not fix the C-H z; reported. Z not G -> a trade between B and C; flagged. Neither -> C adds nothing over B. Also reported: dC-B(held-out ten), with |dC-B| < 0.005 read as "C and B equally accurate".
+- Each clause can fail at n = 10 / 19.
+- No default changes in any case.
+- Cost limit: as D-387 (4 h on 2 lanes x 2 threads; held-out ten first if exceeded). Cache seeded from both A's and B's.
+- Source: assumption, unconfirmed (rule written by me under D-389, committed before any result)
+- Revisit if: the water check fails.
