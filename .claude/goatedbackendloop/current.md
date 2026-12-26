@@ -13,7 +13,7 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 ## Graph
 - N1 · explore · profile: thread scaling of one benzene Hessian; how many displaced Hessians symmetry covers (benzene, maleic anhydride, hydrazoic acid) · after: none · done · handoff: D-375 (2x2 processes 1.5x throughput; symmetry ~30% fewer on C2v/D6h)
 - N2 · plan · rule: noise floor, exactness bar, speed bar · after: N1 · done · handoff: D-375
-- N3 · build · cubic_symmetry + hessian_workers (opt-in), config plumbing, tests · after: N2 · running
+- N3 · build · cubic_symmetry + hessian_workers (opt-in), config plumbing, tests · after: N2 · done · handoff: harmonic_alpha (cubic_symmetry_operations, loop), pyscf run_hessians + worker script, quantize/run_generic/usability plumbing, 19 tests
 - N4 · verify · independent verifier (mutation-test new tests) · after: N3 · pending
 - N5 · verify · measure on two molecules by the rule · after: N3 · pending
 - N6 · plan · records, wrap-up, next question · after: N4, N5 · pending
@@ -21,8 +21,12 @@ Request: (Q-274 auto-pick, D-374) faster fits with no change in results
 ## Progress
 - 12:39 UTC Q-274 auto-picked option 1 (D-374).
 - 13:15 profile done (D-375); rule written before any build.
+- 13:21 floor F hydrazoic acid: bond errors move <= 0.0022 mA, angle 0.0003 deg, z 0.0005 (vs T-179 base). Maleic anhydride F running alone (timed for V).
+- 13:30 build done; 67 targeted tests pass (19 new).
 
 ## Observations
+- The cubic's modes are the lightest isotopologue's, so benzene's symmetry in the loop is C2v, not D6h (its parent has no spectrum); symcount had overcounted.
+- Degenerate modes (ammonia e) are not covered: the diagonaliser's basis is arbitrary. Aligning them is a possible follow-up.
 
 ## Pending question
 

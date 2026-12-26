@@ -1001,6 +1001,9 @@ def normal_mode_hessian_derivatives(
     step_scale: float = 0.175,
     step_max_q: float = 0.05,
     step_min_q: float = 5e-3,
+    symmetry: bool = False,
+    hessian_map=None,
+    symmetry_tol_ang: float = 1e-5,
 ):
     """dH/dQ_r along each reference-mass normal mode, by central differences.
 
@@ -1031,6 +1034,22 @@ def normal_mode_hessian_derivatives(
 
     Costs 2(3N-6) Hessian evaluations, against 6N for the Cartesian scheme.
 
+    ``symmetry`` (opt-in, T-181): where an operation of the reference geometry
+    (cubic_symmetry_operations) carries the plus-step geometry onto the
+    minus-step one, to ``symmetry_tol_ang`` RMS per atom, the minus-step
+    Hessian is the plus-step one transformed by that operation and costs no
+    quantum call. The energy is invariant under the operation, so this is exact
+    on an exact surface; on a DFT surface it differs from a computed Hessian by
+    the grid's own lack of symmetry. For a mode that is not totally symmetric
+    such an operation exists (benzene: 19 of 30 modes, maleic anhydride 12 of
+    20); off, the loop is what it was.
+
+    ``hessian_map`` (opt-in): a callable taking the list of displaced
+    geometries and returning their Hessians in the same order, so a backend can
+    compute them in parallel (PySCFBackend.run_hessians). Without it each is
+    ``hessian_fn(geometry)``, called in the order the loop has always used
+    (plus then minus step, mode by mode).
+
     Returns a dict with the derivative stack ``dH`` (n_vib, 3N, 3N), the
     Cartesian displacement per unit Q ``D_ref`` (3N, n_vib), the reference
     frequencies, the steps taken, and a permutation-asymmetry noise measure:
@@ -1055,11 +1074,40 @@ def normal_mode_hessian_derivatives(
     steps = np.clip(step_scale * zpe_q, step_min_q, step_max_q)
 
     n_cart = coords.size
-    dH = np.zeros((n_vib, n_cart, n_cart))
+    ops = cubic_symmetry_operations(coords, masses) if symmetry else []
+    # The geometries that need a quantum Hessian, in the order the loop has
+    # always requested them (plus step, then minus step, mode by mode); a minus
+    # step an operation covers is left out and rebuilt below.
+    requests = []
+    plan = []
+    sym_residuals = []
     for r in range(n_vib):
         dx = (steps[r] * D_ref[:, r]).reshape(coords.shape)
-        h_p = impose_translational_sum_rule(hessian_fn(coords + dx))
-        h_m = impose_translational_sum_rule(hessian_fn(coords - dx))
+        i_plus = len(requests)
+        requests.append(coords + dx)
+        found = _minus_step_operation(ops, coords, masses, dx, symmetry_tol_ang) if ops else None
+        if found is None:
+            i_minus = len(requests)
+            requests.append(coords - dx)
+            plan.append((i_plus, i_minus, None))
+        else:
+            M, resid = found
+            sym_residuals.append(resid)
+            plan.append((i_plus, None, M))
+    if hessian_map is not None:
+        hs = list(hessian_map(requests))
+        if len(hs) != len(requests):
+            raise ValueError(f"hessian_map returned {len(hs)} Hessians for {len(requests)} geometries")
+    else:
+        hs = [hessian_fn(g) for g in requests]
+    dH = np.zeros((n_vib, n_cart, n_cart))
+    for r, (i_plus, i_minus, M) in enumerate(plan):
+        h_p = impose_translational_sum_rule(hs[i_plus])
+        if M is None:
+            h_m = impose_translational_sum_rule(hs[i_minus])
+        else:
+            # E(M g) = E(g), so H(M g) = M H(g) M^T for the orthogonal M.
+            h_m = M @ h_p @ M.T
         dH[r] = (h_p - h_m) / (2.0 * steps[r])
 
     phi3 = np.einsum("rij,is,jt->rst", dH, D_ref, D_ref, optimize=True)
@@ -1075,7 +1123,105 @@ def normal_mode_hessian_derivatives(
         "noise_asym": asym,
         "noise_scale": scale,
         "noise_ratio": (asym / scale) if scale > 0 else float("inf"),
+        "n_hessians": len(requests),
+        "n_symmetry_operations": len(ops),
+        "n_minus_steps_from_symmetry": len(sym_residuals),
+        "symmetry_max_residual_ang": max(sym_residuals) if sym_residuals else None,
     }
+
+
+def cubic_symmetry_operations(coords_ang, masses, tol_ang: float = 1e-3):
+    """The point operations that map a geometry onto itself.
+
+    Each is ``(O, perm)``: an orthogonal 3x3 ``O`` about the centre of mass and
+    the atom permutation it induces, atom ``i`` landing on atom ``perm[i]``,
+    which has the same mass. Found from frames built on two reference atoms and
+    every like pair of images, both handednesses, each checked against every
+    atom to ``tol_ang``; a linear geometry gets the identity, the C2 about its
+    axis, the mirror through its centre and the inversion, where they hold.
+    The identity is always first. ``tol_ang`` only finds candidates;
+    _minus_step_operation holds each use to its own tolerance.
+    """
+    x0 = np.asarray(coords_ang, dtype=float).reshape(-1, 3)
+    m = np.asarray(masses, dtype=float).ravel()
+    n = len(x0)
+    x = x0 - (m[:, None] * x0).sum(axis=0) / m.sum()
+    ident = (np.eye(3), np.arange(n))
+    radius = np.linalg.norm(x, axis=1)
+    off = [i for i in range(n) if radius[i] > tol_ang]
+    if not off:
+        return [ident]
+    a = off[0]
+    e1 = x[a] / radius[a]
+    b = next((i for i in off if np.linalg.norm(x[i] - np.dot(x[i], e1) * e1) > tol_ang), None)
+
+    def frame(u, v):
+        f1 = u / np.linalg.norm(u)
+        w = v - np.dot(v, f1) * f1
+        f2 = w / np.linalg.norm(w)
+        return np.column_stack([f1, f2, np.cross(f1, f2)])
+
+    candidates = []
+    if b is None:
+        # Linear: any perpendicular completes the frame.
+        trial = np.eye(3)[int(np.argmin(np.abs(e1)))]
+        F = frame(e1, trial)
+        for d in ((1, -1, -1), (-1, 1, 1), (-1, -1, -1)):
+            candidates.append(F @ np.diag(d) @ F.T)
+    else:
+        F = frame(x[a], x[b])
+        for ia in range(n):
+            if m[ia] != m[a] or abs(radius[ia] - radius[a]) > tol_ang:
+                continue
+            for ib in range(n):
+                if ib == ia or m[ib] != m[b] or abs(radius[ib] - radius[b]) > tol_ang:
+                    continue
+                if abs(np.linalg.norm(x[ia] - x[ib]) - np.linalg.norm(x[a] - x[b])) > 2 * tol_ang:
+                    continue
+                G = frame(x[ia], x[ib])
+                for hand in (1.0, -1.0):
+                    candidates.append(np.column_stack([G[:, 0], G[:, 1], hand * G[:, 2]]) @ F.T)
+    ops = [ident]
+    for O in candidates:
+        if any(np.allclose(O, P, atol=1e-6) for P, _ in ops):
+            continue
+        img = x @ O.T
+        d = np.linalg.norm(img[:, None, :] - x[None, :, :], axis=2)
+        d[m[:, None] != m[None, :]] = np.inf
+        perm = np.argmin(d, axis=1)
+        if np.all(d[np.arange(n), perm] <= tol_ang) and len(set(perm.tolist())) == n:
+            ops.append((O, perm))
+    return ops
+
+
+def _minus_step_operation(ops, coords_ang, masses, dx, tol_ang):
+    """The 3N x 3N operation carrying coords + dx onto coords - dx, or None.
+
+    Of the operations whose image of the plus-step geometry lies within
+    ``tol_ang`` (RMS per atom) of the minus-step geometry, the closest; ties go
+    to the first found. Returns (M, residual in Angstrom).
+    """
+    x0 = np.asarray(coords_ang, dtype=float).reshape(-1, 3)
+    m = np.asarray(masses, dtype=float).ravel()
+    c = (m[:, None] * x0).sum(axis=0) / m.sum()
+    plus = x0 + dx - c
+    minus = x0 - dx - c
+    n = len(x0)
+    best = None
+    for O, perm in ops:
+        img = np.empty_like(plus)
+        img[perm] = plus @ O.T
+        resid = float(np.sqrt(np.mean(np.sum((img - minus) ** 2, axis=1))))
+        if resid <= tol_ang and (best is None or resid < best[2]):
+            best = (O, perm, resid)
+    if best is None:
+        return None
+    O, perm, resid = best
+    M = np.zeros((3 * n, 3 * n))
+    for i in range(n):
+        j = int(perm[i])
+        M[3 * j:3 * j + 3, 3 * i:3 * i + 3] = O
+    return M, resid
 
 
 def _rigid_directions_with_derivatives(hess_bohr, coords_ang):
@@ -1306,6 +1452,11 @@ def build_correction_table_from_hessian(
     freq_scale: float = 1.0,
     torsion_replacement: "TorsionReplacement | None" = None,
     harmonic_scheme: str = "watson",
+    #: Opt-in (T-181): the normal-mode cubic's minus steps from symmetry, and
+    #: its displaced Hessians through a batch callable; see
+    #: normal_mode_hessian_derivatives. Neither touches the Cartesian scheme.
+    cubic_symmetry: bool = False,
+    hessian_map=None,
 ) -> tuple[dict, dict]:
     """
     Build a correction_table dict (compatible with parse_correction_table)
@@ -1393,6 +1544,7 @@ def build_correction_table_from_hessian(
             mode_derivs = normal_mode_hessian_derivatives(
                 hessian_fn, coords_ang, hess_bohr, list(ref_iso["masses"]),
                 min_freq_cm=min_freq_cm,
+                symmetry=cubic_symmetry, hessian_map=hessian_map,
             )
         if mode_derivs is None:
             cubic_cart = cartesian_cubic_force_field(
@@ -1483,6 +1635,11 @@ def build_correction_table_from_hessian(
         #: geometries to catch a surface that has gone unstable.
         "n_vib": min(n_vib_seen) if n_vib_seen else 0,
         "anharmonic_statuses": statuses,
+        #: The normal-mode cubic's quantum Hessians and the minus steps it
+        #: took from symmetry instead (cubic_symmetry, T-181); None without it.
+        "cubic_hessians": (mode_derivs or {}).get("n_hessians"),
+        "cubic_minus_steps_from_symmetry": (mode_derivs or {}).get("n_minus_steps_from_symmetry"),
+        "cubic_symmetry_max_residual_ang": (mode_derivs or {}).get("symmetry_max_residual_ang"),
         "nonconvergent": nonconvergent,
         "nonconvergent_policy": policy,
         "dropped_components": dropped,

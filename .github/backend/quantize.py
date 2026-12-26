@@ -601,6 +601,12 @@ class MolecularOptimizer:
     #: 2*n_vib Hessians against 6N. It degrades to cartesian on its own when there
     #: are no isotopologues to build the mode decomposition from.
         cubic_scheme="normal_mode",
+        #: Opt-in (T-181), both off by default: the normal-mode cubic's minus
+        #: steps from the molecule's symmetry where an operation maps the plus
+        #: step onto them, and its displaced Hessians ``hessian_workers`` at a
+        #: time in separate processes (a backend with run_hessians: PySCF).
+        cubic_symmetry=False,
+        hessian_workers=1,
         freq_scale=1.0,
         lam_freq_cm=0.0,
         torsion_replacement=None,
@@ -658,6 +664,8 @@ class MolecularOptimizer:
         # from the CLI and the web UI.
         self._harmonic_scheme = str(harmonic_scheme or "watson").strip().lower()
         self._cubic_scheme = str(cubic_scheme or "normal_mode").strip().lower()
+        self._cubic_symmetry = bool(cubic_symmetry)
+        self._hessian_workers = max(1, int(hessian_workers or 1))
         self._freq_scale = freq_scale
         self._lam_freq_cm = max(float(lam_freq_cm or 0.0), 0.0)
         # An explicitly computed torsional contribution, replacing the
@@ -1886,6 +1894,22 @@ class MolecularOptimizer:
         n_vib = 3 * n_atoms - rigid_mode_count(np.asarray(self.coords, dtype=float), masses)
         return 2 * max(n_vib, 1)
 
+    def _hessian_map(self, be):
+        """The batch callable for the cubic's displaced Hessians, or None.
+
+        With hessian_workers > 1 and a backend that can compute several
+        Hessians at once (run_hessians), a callable returning their Hessians in
+        order; otherwise None, and the cubic calls the backend one geometry at
+        a time as before.
+        """
+        if self._hessian_workers <= 1 or not hasattr(be, "run_hessians"):
+            return None
+        workers = self._hessian_workers
+
+        def hessian_map(coords_list):
+            return [r.hessian_bohr for r in be.run_hessians(coords_list, workers=workers)]
+        return hessian_map
+
     def _correction_level_table(self):
         """The Hessian-built correction table at the correction level, at that
         level's own minimum: built once, then kept across Hessian refreshes.
@@ -1971,6 +1995,8 @@ class MolecularOptimizer:
             freq_scale=self._freq_scale,
             lam_freq_cm=self._lam_freq_cm,
             torsion_replacement=(self._torsion_replacement if be is self._real_backend() else None),
+            cubic_symmetry=self._cubic_symmetry,
+            hessian_map=self._hessian_map(be) if hessian_fn is not None else None,
         )
         here = np.asarray(self.coords, dtype=float)
         shift = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
@@ -2145,6 +2171,9 @@ class MolecularOptimizer:
                 freq_scale=self._freq_scale,
                 lam_freq_cm=self._lam_freq_cm,
                 torsion_replacement=self._torsion_replacement,
+                cubic_symmetry=self._cubic_symmetry,
+                hessian_map=(self._hessian_map(self._real_backend())
+                             if hessian_fn is not None else None),
             )
         for status in dict.fromkeys(_res_info.get("anharmonic_statuses", [])):
             # cubic_nm is the normal-mode route's success, as cubic_fd is the

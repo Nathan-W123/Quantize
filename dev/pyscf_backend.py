@@ -358,6 +358,80 @@ class PySCFBackend(QuantumBackend):
             hessian_bohr=0.5 * (hess_flat + hess_flat.T),
         )
 
+    def run_hessians(self, coords_list, workers: int = 2) -> list:
+        """Hessians at several geometries, ``workers`` at a time in separate
+        processes (opt-in hessian_workers, T-181; the normal-mode cubic's
+        displaced Hessians reach it through build_correction_table_from_hessian's
+        hessian_map).
+
+        The threads this process would use (pyscf.lib.num_threads) are split
+        evenly between the workers. Measured on 4 CPUs, B3LYP/6-31G(d) benzene:
+        one Hessian 174 s at 4 threads, two at once at 2 threads each 227-232 s
+        (116 s per Hessian), four at 1 thread 471-526 s -- pyscf's threads stop
+        paying past two here, separate processes do not.
+
+        Every SCF starts from this backend's current density (the last geometry
+        it converged, normally the reference point the steps are taken from),
+        so each result is the same whichever worker computes it; the sequential
+        path instead chains each guess from the geometry before, so the two
+        agree to SCF convergence, not to the last digit. This backend's own
+        state (density, cached mean field) is left as it was. Any worker that
+        fails raises, with the end of its output.
+        """
+        import json
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        from pyscf import lib
+
+        geoms = [np.asarray(c, dtype=float).reshape(len(self.elems), 3) for c in coords_list]
+        if not geoms:
+            return []
+        n_work = max(1, min(int(workers), len(geoms)))
+        threads = max(1, int(lib.num_threads()) // n_work)
+        spec = {"elems": list(self.elems), "method": self.method, "basis": self.basis,
+                "charge": self.charge, "multiplicity": self.spin + 1,
+                "frozen_core": self.frozen_core, "scf_conv_tol": self.scf_conv_tol}
+        dm0 = self._last_dm
+        root = str(Path(__file__).resolve().parent.parent)
+        worker = str(Path(__file__).resolve().parent / "pyscf_hessian_worker.py")
+        flags = ["-I"] if sys.flags.isolated else []
+        env = dict(os.environ, OMP_NUM_THREADS=str(threads))
+        chunks = [list(range(w, len(geoms), n_work)) for w in range(n_work)]
+        results = [None] * len(geoms)
+        with tempfile.TemporaryDirectory(prefix="quantize_hess_") as tmp:
+            procs = []
+            for w, idx in enumerate(chunks):
+                job = os.path.join(tmp, f"job_{w}.npz")
+                out = os.path.join(tmp, f"out_{w}.npz")
+                np.savez(job, spec=np.array(json.dumps(spec)),
+                         dm0=np.asarray(dm0, dtype=float) if dm0 is not None else np.zeros(0),
+                         has_dm0=np.bool_(dm0 is not None),
+                         coords=np.asarray([geoms[i] for i in idx]))
+                log = open(os.path.join(tmp, f"log_{w}.txt"), "w")
+                procs.append((subprocess.Popen([sys.executable, *flags, worker, root, job, out],
+                                               stdout=log, stderr=subprocess.STDOUT, env=env),
+                              log, out, idx, w))
+            failed = []
+            for p, log, out, idx, w in procs:
+                rc = p.wait()
+                log.close()
+                if rc != 0 or not os.path.exists(out):
+                    tail = Path(os.path.join(tmp, f"log_{w}.txt")).read_text()[-2000:]
+                    failed.append(f"worker {w} (exit {rc}):\n{tail}")
+                    continue
+                z = np.load(out, allow_pickle=False)
+                for k, i in enumerate(idx):
+                    results[i] = HessianResult(energy=float(z["energy"][k]),
+                                               gradient_bohr=np.array(z["gradient"][k]),
+                                               hessian_bohr=np.array(z["hessian"][k]))
+            if failed:
+                raise RuntimeError("PySCF Hessian worker failed: " + "\n".join(failed))
+        return results
+
     def _fd_hessian(self, coords_ang) -> HessianResult:
         """Central finite difference of the analytic gradient.
 

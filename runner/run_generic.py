@@ -2112,6 +2112,11 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # against equilibrium references, normal_mode's about right (T-94).
     harmonic_scheme = str(_rc_block.get("harmonic_scheme", "watson")).strip().lower()
     cubic_scheme = str(_rc_block.get("cubic_scheme") or "normal_mode").strip().lower()
+    # Opt-in speedups for the normal-mode cubic (T-181), both off by default:
+    # minus steps from the molecule's symmetry, and the displaced Hessians in
+    # parallel processes (quantum.hessian_workers; PySCF only).
+    cubic_symmetry = bool(_rc_block.get("cubic_symmetry", False))
+    hessian_workers = int(qsec.get("hessian_workers") or 1)
     freq_scale = _rc_block.get("freq_scale", 1.0)
     lam_freq_cm = float(_rc_block.get("lam_freq_cm", 0.0))
     harmonic_cd_from_hessian = bool(_rc_block.get("harmonic_cd_from_hessian", False))
@@ -2293,6 +2298,8 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         nonconvergent_policy=nonconvergent_policy,
         harmonic_scheme=harmonic_scheme,
         cubic_scheme=cubic_scheme,
+        cubic_symmetry=cubic_symmetry,
+        hessian_workers=hessian_workers,
         freq_scale=freq_scale,
         lam_freq_cm=lam_freq_cm,
         harmonic_cd_from_hessian=harmonic_cd_from_hessian,

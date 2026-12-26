@@ -301,6 +301,16 @@ def validate_config(cfg: dict[str, Any]) -> None:
             f"'quantum.backend' must be one of {', '.join(sorted(allowed))}."
         )
 
+    # Opt-in (T-181): the cubic's displaced Hessians this many at a time in
+    # separate processes; only a backend with run_hessians uses it.
+    workers = quantum.get("hessian_workers")
+    if workers is not None:
+        problem = _number_problem(workers, "quantum.hessian_workers", integer=True)
+        if problem is None and int(float(workers)) < 1:
+            problem = f"'quantum.hessian_workers' must be at least 1 (got {workers!r})."
+        if problem is not None:
+            raise ConfigError(problem)
+
     _check_inertial_defects(cfg)
     _validate_run_controls(cfg, elements)
     _validate_rovibrational_corrections_block(cfg)
@@ -900,7 +910,7 @@ def _validate_rovibrational_corrections_block(cfg: dict[str, Any]) -> None:
 
     for flag_key in ("harmonic_from_hessian", "anharmonic_from_hessian",
                      "harmonic_cd_from_hessian", "fit_cd_constants",
-                     "corrections_at_theory_minimum"):
+                     "corrections_at_theory_minimum", "cubic_symmetry"):
         v = rc.get(flag_key)
         if v is not None and not isinstance(v, bool):
             raise ConfigError(
