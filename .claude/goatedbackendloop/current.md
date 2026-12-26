@@ -23,6 +23,7 @@ Request: (Q-273 auto-pick, D-371) which part of the best setup moves each out-of
 - 02:35 benzene no-HF (rho1gb) 0.363 mA (best 0.633, default 0.367): removing the HF estimate recovers benzene. Running: benzene hfgb, hfrho1; then maleic anhydride's three.
 - 06:30 benzene no-rho (hfgb) 0.459 mA, 14606 s: also under 0.500, so removing either HF or rho 1 recovers benzene (the two act together). Running: benzene hfrho1, maleic hfgb.
 - 06:40 benzene no-g (hfrho1) 0.641 mA: g has no effect. Benzene complete. Running: maleic hfgb, rho1gb; then maleic hfrho1.
+- 09:25 maleic no-rho (hfgb) 1.058 mA (best 0.713, default 1.107): loses 0.345 of G = 0.394, over G/2, so rho 1 carries maleic's gain. Running: maleic rho1gb, hfrho1.
 
 ## Observations
 - A container restart kills setsid lanes too; the coordinate-keyed cache made the restart cost about 5 minutes instead of 4 hours.
