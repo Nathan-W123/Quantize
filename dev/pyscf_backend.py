@@ -417,23 +417,28 @@ class PySCFBackend(QuantumBackend):
         results = [None] * len(geoms)
         with tempfile.TemporaryDirectory(prefix="quantize_hess_") as tmp:
             procs = []
-            for w, idx in enumerate(chunks):
-                job = os.path.join(tmp, f"job_{w}.npz")
-                out = os.path.join(tmp, f"out_{w}.npz")
-                np.savez(job, spec=np.array(json.dumps(spec)),
-                         dm0=np.asarray(dm0, dtype=float) if dm0 is not None else np.zeros(0),
-                         has_dm0=np.bool_(dm0 is not None),
-                         coords=np.asarray([geoms[i] for i in idx]))
-                log = open(os.path.join(tmp, f"log_{w}.txt"), "w")
-                procs.append((subprocess.Popen([sys.executable, *flags, worker, root, job, out],
-                                               stdout=log, stderr=subprocess.STDOUT, env=env),
-                              log, out, idx, w))
             failed = []
             try:
+                for w, idx in enumerate(chunks):
+                    job = os.path.join(tmp, f"job_{w}.npz")
+                    out = os.path.join(tmp, f"out_{w}.npz")
+                    np.savez(job, spec=np.array(json.dumps(spec)),
+                             dm0=np.asarray(dm0, dtype=float) if dm0 is not None else np.zeros(0),
+                             has_dm0=np.bool_(dm0 is not None),
+                             coords=np.asarray([geoms[i] for i in idx]))
+                    log = open(os.path.join(tmp, f"log_{w}.txt"), "w")
+                    try:
+                        p = subprocess.Popen([sys.executable, *flags, worker, root, job, out],
+                                             stdout=log, stderr=subprocess.STDOUT, env=env)
+                    except BaseException:
+                        log.close()
+                        raise
+                    procs.append((p, log, out, idx, w))
                 waited = [p.wait() for p, *_ in procs]
             except BaseException:
-                # Interrupted (KeyboardInterrupt, an error in the wait): stop
-                # every worker before leaving, so none keeps computing.
+                # Interrupted (KeyboardInterrupt, an error while starting or
+                # waiting): stop every worker started so far before leaving,
+                # so none keeps computing.
                 for p, *_ in procs:
                     if p.poll() is None:
                         p.kill()

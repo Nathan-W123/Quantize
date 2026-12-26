@@ -314,6 +314,23 @@ def test_a_minimum_short_of_its_symmetry_is_symmetrised(shift):
     assert HA.symmetrized_reference(x, m, HA.cubic_symmetry_operations(x, m), max_shift_ang=1e-9) is None
 
 
+@pytest.mark.parametrize("build", [_ammonia, _benzene, _pinwheel])
+def test_the_symmetrised_hessian_is_invariant_under_rotations(build):
+    """M H_s M^T = H_s for every operation, including the C3, C6 and C4
+    rotations that are not their own inverse (M H M would pass on mirrors)."""
+    elems, x, m = build()
+    m = np.asarray(m, dtype=float)
+    rng = np.random.default_rng(11)
+    H = _invariant_hessian(len(x), elems)(x)
+    H = H + 1e-3 * np.max(np.abs(H)) * (lambda a: a + a.T)(rng.normal(size=H.shape))
+    ops = HA.cubic_symmetry_operations(x, m)
+    assert any(np.linalg.matrix_power(O, 2).trace() < 2.9 for O, _ in ops)   # order > 2 present
+    hs = HA.symmetrized_hessian(H, ops)
+    for O, perm in ops:
+        M = HA._operation_matrix(O, perm)
+        assert np.max(np.abs(M @ hs @ M.T - hs)) < 1e-12 * np.max(np.abs(hs))
+
+
 def test_symmetrisation_of_benzene_and_c6h5d():
     """24 and 4 operations: random 3e-5 A noise is removed to 1e-12, and the
     identity of each refitted operation's handedness and permutation kept."""
@@ -601,10 +618,34 @@ def test_a_worker_whose_parent_is_gone_exits():
     if not sys.platform.startswith("linux"):
         pytest.skip("parent-death signal is Linux only")
     worker = str(Path(__file__).resolve().parents[1] / "pyscf_hessian_worker.py")
-    env = dict(os.environ, QUANTIZE_HESSIAN_PARENT="1")
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    env = dict(os.environ, QUANTIZE_HESSIAN_PARENT=str(gone.pid))
     r = subprocess.run([sys.executable, worker, "/nonexistent", "job", "out"], env=env,
                        capture_output=True, timeout=60)
     assert r.returncode == 3
+    # a live fit two levels up (a launcher that does not exec in between) is
+    # not taken for a dead one: the worker goes on (and fails on the bad job)
+    env = dict(os.environ, QUANTIZE_HESSIAN_PARENT=str(os.getpid()))
+    r = subprocess.run(["bash", "-c", f'"{sys.executable}" "{worker}" /nonexistent job out; exit $?'],
+                       env=env, capture_output=True, timeout=60)
+    assert r.returncode not in (0, 3)
+
+
+def test_a_worker_asks_to_die_with_its_parent():
+    """The worker sets the kernel's parent-death signal to SIGTERM (Linux)."""
+    import subprocess
+    import sys
+    if not sys.platform.startswith("linux"):
+        pytest.skip("parent-death signal is Linux only")
+    here = Path(__file__).resolve().parents[1]
+    code = ("import ctypes, os, sys; sys.path.insert(0, %r); import pyscf_hessian_worker as W; "
+            "W._die_with_parent(); s = ctypes.c_int(0); ctypes.CDLL(None).prctl(2, ctypes.byref(s)); "
+            "print(s.value)" % str(here))
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60,
+                       env=dict(os.environ, QUANTIZE_HESSIAN_PARENT=str(os.getpid())))
+    import signal
+    assert r.returncode == 0 and int(r.stdout.strip()) == int(signal.SIGTERM)
 
 
 def test_an_interrupted_wait_stops_every_worker(monkeypatch):
@@ -639,3 +680,36 @@ def test_an_interrupted_wait_stops_every_worker(monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         be.run_hessians(geoms, workers=3)
     assert len(Fake.made) == 3 and all(f.killed for f in Fake.made)
+
+
+def test_workers_get_the_fit_pid_and_an_interrupt_while_starting_stops_them(monkeypatch):
+    pytest.importorskip("pyscf")
+    import subprocess
+
+    import dev.pyscf_backend as PB
+    made, envs = [], []
+
+    class Fake:
+        def __init__(self, *a, env=None, **kw):
+            if len(made) == 1:
+                raise KeyboardInterrupt          # while starting the second worker
+            envs.append(env)
+            self.killed = False
+            made.append(self)
+
+        def wait(self):
+            return 0
+
+        def poll(self):
+            return None if not self.killed else -9
+
+        def kill(self):
+            self.killed = True
+    monkeypatch.setattr(subprocess, "Popen", Fake)
+    monkeypatch.setattr(PB, "_usable_cpus", lambda: 4)
+    be = PB.PySCFBackend(["H", "H"], method="hf", basis="sto-3g")
+    geoms = [np.array([[0.0, 0.0, 0.0], [0.0, 0.0, d]]) for d in (0.72, 0.74, 0.76)]
+    with pytest.raises(KeyboardInterrupt):
+        be.run_hessians(geoms, workers=3)
+    assert len(made) == 1 and made[0].killed
+    assert envs[0]["QUANTIZE_HESSIAN_PARENT"] == str(os.getpid())

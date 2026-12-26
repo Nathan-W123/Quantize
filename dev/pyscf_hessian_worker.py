@@ -21,8 +21,11 @@ from pathlib import Path
 def _die_with_parent():
     """Ask the kernel to SIGTERM this worker when its parent dies (an
     interrupted or killed fit), so workers are not left computing; Linux only,
-    elsewhere a no-op. The parent's pid comes in QUANTIZE_HESSIAN_PARENT: if it
-    is already gone by the time the request is made, exit at once."""
+    elsewhere a no-op. The fit's pid comes in QUANTIZE_HESSIAN_PARENT: if that
+    process is already gone by the time the request is made (it died while this
+    worker started), exit at once. Liveness, not equality with the parent's pid,
+    so a launcher between the two (a wrapper script that does not exec) is not
+    taken for a dead fit."""
     try:
         import ctypes
         import signal
@@ -31,8 +34,13 @@ def _die_with_parent():
     except (OSError, AttributeError):
         return
     parent = os.environ.get("QUANTIZE_HESSIAN_PARENT")
-    if parent and os.getppid() != int(parent):
-        os._exit(3)
+    if parent:
+        try:
+            os.kill(int(parent), 0)
+        except ProcessLookupError:
+            os._exit(3)
+        except (PermissionError, ValueError):
+            pass
 
 
 def main(argv):

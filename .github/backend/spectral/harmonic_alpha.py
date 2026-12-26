@@ -1315,15 +1315,14 @@ def symmetrized_reference(coords_ang, masses, ops, max_iter: int = 50,
         return None
     # The operations, rebuilt from the symmetric geometry (exact there, and
     # for a linear one the only way to get the C2 about its axis back), each
-    # kept if it maps the geometry onto itself.
+    # kept if it maps the geometry onto itself. Fewer than were refitted only
+    # costs skips: every one kept is a symmetry, and each use is checked again.
     exact = []
     for O, p in cubic_symmetry_operations(x, m):
         img = np.empty_like(x)
         img[p] = x @ O.T
         if np.sqrt(np.mean(np.sum((img - x) ** 2, axis=1))) <= 1e3 * tol_ang:
             exact.append((O, np.asarray(p, dtype=int)))
-    if len(exact) < len({(round(float(np.linalg.det(O))), tuple(p)) for O, p in zip(Os, perms)}):
-        exact = list(zip(Os, perms))
     return (x + com).reshape(np.asarray(coords_ang).shape), exact, shift
 
 
