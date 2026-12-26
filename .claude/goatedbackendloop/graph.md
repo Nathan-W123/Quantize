@@ -38,6 +38,7 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-182 · cubic symmetry engages by symmetrising the reference (opt-in): maleic 13 of 21 minus steps skipped, 0.61 of the time with workers, but one bond error moved 0.0022 mA past a 0.0021 bar: reverted; worker clean-up kept · 2026-12-26 · done
 - T-183 · cubic_symmetry removed (option, code, tests); default path bit-identical to before over 10 model molecules; a config that sets it is refused · 2026-12-26 · done
 - T-184 · why the best setup hurts benzene: the deuterated-row correction error (D-327), trending with the number of D; a Laurie term explains a median 26% and is not identifiable on benzene · 2026-12-26 · done
+- T-185 · whose is the deuterated-row miss: about half ours, half the references' own residuals (acrolein, formic acid); no other level in reach beats ours on acrolein; the engine applies placeholder BOB by default · 2026-12-26 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -150,3 +151,6 @@ Started 2026-11-20. Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into
 - T-183 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha cubic loop, quantize, run_generic, usability)
 - T-184 --decided--> D-381, D-382 · 2026-12-26
 - T-184 --taught--> L-18 · 2026-12-26
+- T-185 --decided--> D-383, D-384, D-385 · 2026-12-26
+- D-385 --governs--> C:correction-tables · 2026-12-26 (BOB default noted, unchanged)
+- T-185 --taught--> L-22, L-24 · 2026-12-26
