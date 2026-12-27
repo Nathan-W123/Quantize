@@ -8,10 +8,10 @@ at iteration 11, 1.3 deg on, and three passes left the torsion mid-crawl.
 An accepted step within 1% of its cap now keeps the plateau rule from firing;
 such a pass ends on the 40-flat fallback (or converges, or runs out).
 
-The test reads the step's dihedral parts wrapped to [-pi, pi): a symmetrised
-internal step is re-read as q_trial - q_curr, where a dihedral at +-180 deg that
-barely moved reads 2 pi (eclipsed ethane: |dx_n| 8.886 = 2 pi sqrt 2 for a
-6e-15 A step), which the test would have called capped.
+A symmetrised internal step re-read a dihedral at +-180 deg that barely moved
+as 2 pi (eclipsed ethane: |dx_n| 8.886 = 2 pi sqrt 2 for a 6e-15 A step), which
+the test called capped; the step is now wrapped where it is re-read
+(test_dihedral_step_wrap.py, T-204).
 
 The fits here are H-O-O-H (and H-C-C-F) on valence force fields, no quantum
 chemistry.
@@ -236,26 +236,18 @@ def test_each_mode_hands_the_test_its_own_radii(monkeypatch, mode, objective):
     _check_own_numbers(calls, opt, split=(objective == "split"))
 
 
-def test_a_preconditioned_split_step_has_no_null_cap(monkeypatch):
-    # The preconditioner reshapes the step after the null part's cut.
+def test_a_preconditioned_split_step_keeps_its_null_cap(monkeypatch):
+    # The preconditioner acts only in Cartesian mode and only removes rigid
+    # motion, after the null part's cut: a cut null part stays at its cap
+    # (T-204 verifier: read as uncut, 11 of 11 capped rows were missed).
     calls = _spy(monkeypatch)
     with contextlib.redirect_stdout(io.StringIO()):
         opt = Q.MolecularOptimizer(elems=["H", "O", "O", "H"], coords=START, isotopologues=ISOS,
                                    quantum_backend="test_valence_hooh", max_iter=30, coordinate_mode="cartesian",
                                    objective_mode="split", use_internal_preconditioner=True)
         opt.run()
-    assert calls and all(c[4] is None for c in calls)
-
-
-def test_the_test_reads_the_wrapped_step(monkeypatch):
-    # The fit hands the cap test what the wrap returns, not the raw step.
-    seen, calls = [], []
-    monkeypatch.setattr(Q.MolecularOptimizer, "_dihedral_steps_wrapped",
-                        staticmethod(lambda dq, cs: seen.append(np.array(dq, float)) or np.zeros(np.size(dq))))
-    opt = _fit(monkeypatch, spy=calls)
-    assert seen and len(calls) == len(opt.history)
-    assert all(r == 0.0 and n == 0.0 for _, r, n, _, _ in calls)
-    assert any(e["dx_null_norm"] > 0 or e["dx_range_norm"] > 0 for e in opt.history)
+    assert calls
+    assert all(c[4] == e["null_trust_radius"] for c, e in zip(calls, opt.history))
 
 
 @pytest.mark.parametrize("autoconfig", [False, True])
@@ -292,29 +284,3 @@ def test_after_a_cartesian_fallback_the_test_reads_the_fallback_step(monkeypatch
         moved += tr != e["trust_radius"]
     if autoconfig:
         assert moved, "premise: autoconfig moved the radius before a fallback"
-
-
-def test_a_dihedral_at_180_read_as_two_pi_is_not_a_capped_step(monkeypatch):
-    # Trans H-O-O-H (C2h) with dihedrals: q_trial - q_curr reads 2 pi for the
-    # 180 deg dihedral on accepted ~1e-5 A steps (T-203 verifier).
-    calls = _spy(monkeypatch)
-    real = Q.MolecularOptimizer.__dict__["_step_at_trust_cap"].__func__
-    geo = HOOH._geometry(180.0, dr=0.0)
-    isos = []
-    for iso in HOOH.ISOS:
-        m = np.asarray(iso["masses"], float)
-        abc = SP._rotational_constants(geo, m)
-        isos.append(dict(name=iso["name"], masses=list(m), obs_constants=[float(abc[1]), float(abc[2])],
-                         sigma_constants=[0.05, 0.05], alpha_constants=[0.0, 0.0], component_indices=[1, 2]))
-    with contextlib.redirect_stdout(io.StringIO()):
-        opt = Q.MolecularOptimizer(elems=["H", "O", "O", "H"], coords=HOOH._geometry(180.0, dr=0.004),
-                                   isotopologues=isos, quantum_backend="test_valence_hooh", max_iter=60,
-                                   coordinate_mode="internal", ic_use_dihedrals=True)
-        opt.run()
-    assert opt.symmetry is not None
-    raw = [i for i, e in enumerate(opt.history) if e["accepted"] and e["dx_null_norm"] > 6.0]
-    assert raw, "premise: the history reads 2 pi on an accepted step"
-    for i in raw:
-        accepted, r, n, tr, ntr = calls[i]
-        assert np.hypot(r, n) < 1e-3 and not real(accepted, r, n, tr, ntr)
-        assert real(accepted, opt.history[i]["dx_range_norm"], opt.history[i]["dx_null_norm"], tr, ntr)

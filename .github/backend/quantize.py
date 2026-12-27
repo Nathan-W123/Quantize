@@ -4584,8 +4584,14 @@ class MolecularOptimizer:
                     trial_coords = self.symmetry.symmetrize(trial_coords)
                     # Recompute the effective q-space step so model_delta uses the
                     # actual geometry change (symmetrization may have shortened dp).
+                    # A dihedral at +-180 deg that barely moved reads 2 pi here:
+                    # wrapped, or the model's change (the split step's descent
+                    # gate), the step-size convergence test, the fallback trigger
+                    # and the history read a full turn (eclipsed ethane: |dx_n|
+                    # 8.886 for a 6e-15 A step; T-204). The joint step's ratio
+                    # test reads _dp_realised, wrapped below.
                     _q_trial = _ic_coord_set.active_values(trial_coords)
-                    dp = _q_trial - _q_curr
+                    dp = self._dihedral_steps_wrapped(_q_trial - _q_curr, _ic_coord_set)
                 dx = (trial_coords - _orig_coords).ravel()      # Cartesian displacement for diagnostics
             else:
                 if self.symmetry is not None:
@@ -4611,21 +4617,12 @@ class MolecularOptimizer:
             P_null = self.optimizer.null_projector(Vt, rank)
             dx_range_norm = float(np.linalg.norm(P_range @ dp))
             dx_null_norm = float(np.linalg.norm(P_null @ dp))
-            # The step's parts as the trust-cap test below reads them (T-203).
-            # A symmetrised internal step is re-read as q_trial - q_curr, where
-            # a dihedral at +-180 deg that barely moved reads 2 pi (eclipsed
-            # ethane: |dx_n| 8.886 = 2 pi sqrt 2 for a 6e-15 A step); wrapped
-            # here. A solved step is far inside pi, so the wrap leaves it alone.
-            _dp_cap = (self._dihedral_steps_wrapped(dp, _ic_coord_set)
-                       if self.coordinate_mode == "internal" else np.asarray(dp, dtype=float).ravel())
-            _cap_parts = (float(np.linalg.norm(P_range @ _dp_cap)), float(np.linalg.norm(P_null @ _dp_cap)))
             # The radii the step was cut to: the joint step is cut as a whole
-            # only; the split step's null part also has its own cap, unless the
-            # preconditioner reshapes the step after that cut.
+            # only; the split step's null part also has its own cap (the
+            # preconditioner, which acts only in Cartesian mode, removes rigid
+            # motion after that cut and leaves a cut null part at its cap).
             _cap_radii = (_trust_used,
-                          None if (self.optimizer.objective_mode == "joint"
-                                   or self.optimizer.use_internal_preconditioner)
-                          else _null_trust_used)
+                          None if self.optimizer.objective_mode == "joint" else _null_trust_used)
             g_null_norm = None if self.spectral_only else float(np.linalg.norm(P_null @ _ic_g))
             geometry_valid, guardrail_stats = self._geometry_validity(trial_coords)
             # Residuals only: the trial's Jacobian was built and discarded
@@ -4769,10 +4766,8 @@ class MolecularOptimizer:
                     prior_wrms_after = _fb["prior_wrms"]
                     geometry_valid, guardrail_stats = _fb["geometry_valid"], _fb["guardrail_stats"]
                     dx_range_norm, dx_null_norm = _fb["dx_range_norm"], _fb["dx_null_norm"]
-                    # Cartesian, nothing to wrap; a joint step cut to the radius
-                    # the fallback read, which autoconfig may have moved since
-                    # this iteration's step.
-                    _cap_parts = (dx_range_norm, dx_null_norm)
+                    # A joint step cut to the radius the fallback read, which
+                    # autoconfig may have moved since this iteration's step.
                     _cap_radii = (_fb["trust_radius"], None)
                     g_null_norm = _fb["g_null_norm"]
                     _bt_err = None   # no back-transform: the step is Cartesian
@@ -4972,7 +4967,7 @@ class MolecularOptimizer:
             # 1e-3 A bar) with |g_n| 28x conv_grad_null and the residual flat, so
             # each Hessian-refresh pass "converged" at iteration 11, 1.3 deg on
             # (T-203). Such a step leaves the pass to the 40-flat fallback.
-            _step_capped = self._step_at_trust_cap(accepted, *_cap_parts, *_cap_radii)
+            _step_capped = self._step_at_trust_cap(accepted, dx_range_norm, dx_null_norm, *_cap_radii)
             if it >= _plateau_window:
                 freq_flat = self._plateau_flat(self.history[-_plateau_window:])
                 geom_flat = step_norm < 1e-3 and not _step_capped
