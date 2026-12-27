@@ -752,6 +752,19 @@ def _cmd_uncertainty(args) -> int:
     # Per isotopologue: where the widths' model error comes from ("stated",
     # "estimated", "corrections"), or null -- measurement precision only.
     summary_bundle["model_error"] = opt.model_error_sources()
+    # Modes the corrections behind the targets leave out (D-421): the run log
+    # prints them as each table is built; the widths do not cover them.
+    _left_out = opt.correction_modes_left_out()
+    summary_bundle["correction_modes_left_out"] = _left_out
+    if _left_out:
+        _msg = ("the vibrational corrections leave out " + "; ".join(
+                    f"{n}'s {', '.join(f'{w:.1f}' for w in m)} cm-1 mode(s)"
+                    for n, m in _left_out.items())
+                + ": another isotopologue of the Hessian has no such mode only because the "
+                  "gradient leaks into the rotations off its stationary point; the widths "
+                  "do not cover what those modes would add")
+        print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
+        summary_bundle["warnings"].append(_msg)
     if not args.no_laplace_persist:
         out_dir = os.path.join(opt.workdir, "uncertainty_v2")
         os.makedirs(out_dir, exist_ok=True)

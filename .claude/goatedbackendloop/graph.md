@@ -24,6 +24,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-202 · B13(a) measured: the rotation leak moves default tables <= 0.0012 sigma, follow-the-fit ones 0.68 sigma only for a soft torsion · 2026-12-27 · done
 - T-203 · B13(b): a step at its trust radius no longer counts as settled; eclipsed CH3OH reaches staggered in the default passes; found B14 (unwrapped dihedral steps under symmetry) · 2026-12-27 · done
 - T-204 · B14: the re-read internal step wraps its dihedrals; diagnostics only (no answer changed); the cap test keeps a preconditioned step's null cap · 2026-12-27 · done
+- T-205 · B13(c): the uncertainty summary records the modes the corrections leave out · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -119,4 +120,6 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-204 --touched--> C:joint-optimizer · 2026-12-27
 - T-204 --fixed--> C:joint-optimizer · 2026-12-27 (a dihedral at +-180 deg read a full turn in the re-read step; T-203's cap test treated a preconditioned null part as uncut)
 - T-204 --taught--> L-20, L-21 · 2026-12-27
+- T-205 --decided--> D-428, D-429 · 2026-12-27
+- T-205 --touched--> C:correction-tables, C:uncertainty, C:cli-config · 2026-12-27
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

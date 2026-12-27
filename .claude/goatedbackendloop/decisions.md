@@ -3238,3 +3238,16 @@
 - Source: recommended (Q-296) and auto-picked (D-426)
 - Revisit if: a split fit under enforce_quantum_descent refuses steps near +-180 deg.
 
+### D-428 · Q-297: record the modes left out of the corrections in the uncertainty summary (B13(c)) (2026-12-27)
+- Decision: keep, on the fit, the modes the correction table in force leaves out (D-421) and write them to quantize uncertainty's summary, with a warning when any is. No default change.
+- Why: the run log printed them; the summary, which a reader of the widths reads, did not.
+- Alternatives considered: let the trust radius grow under repeated capped steps; read a downward kink at a quantum minimum (B4(m)); both the user's call.
+- Source: auto-picked, no answer in 15 min (Q-297, 19:49 UTC)
+- Revisit if: the user picks another option.
+
+### D-429 · T-205 outcome: the uncertainty summary names the modes the corrections leave out (2026-12-27)
+- Decision: MolecularOptimizer keeps _correction_modes_left_out with the table in force (set where a table is applied, held or rebuilt; a build that gives no table leaves the previous table and its record), read by correction_modes_left_out() (a copy, plain floats). quantize uncertainty writes it as correction_modes_left_out ({} when none) and, when any, adds a warning ("the widths do not cover what those modes would add") to the summary's warnings and stderr. quantize run's output is unchanged.
+- Verified: 8 new tests (model H-O-O-H tables; two end-to-end quantize uncertainty runs on the analytic water fixture, one with every build reporting a left-out mode); 9 mutants, all killed (one, dropping the float conversion, equivalent on the builder's current output; pinned by a numpy-values test); 204 related tests pass; full suite 2640 passed, 8 skipped. A mutation pass by me, not an independent verifier: the change adds a record and a report field, and no number moves.
+- Source: recommended (Q-297) and auto-picked (D-428)
+- Revisit if: quantize run's results or the report should carry it too.
+

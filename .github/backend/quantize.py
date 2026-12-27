@@ -727,6 +727,9 @@ class MolecularOptimizer:
         self._fit_cd_constants = bool(fit_cd_constants)
         self._cd_weight = max(float(cd_weight), 0.0)
         self._prev_harmonic_alpha_sum: dict = {}   # {(iso_name, comp): float} for drift tracking
+        # Isotopologue -> modes (cm-1) the correction table in force leaves out
+        # so every isotopologue of its Hessian keeps the same ones (D-421).
+        self._correction_modes_left_out: dict = {}
         if self._fit_cd_constants and self._cd_weight <= 0.0:
             print(
                 "[cd-warning] fit_cd_constants=True but cd_weight=0; "
@@ -2410,6 +2413,10 @@ class MolecularOptimizer:
         if not ctbl_raw:
             print("  [harmonic-alpha] Warning: no alpha values computed; skipping update.")
             return
+        # Kept with the table it describes: a later table replaces both.
+        self._correction_modes_left_out = {
+            str(k): [float(w) for w in v]
+            for k, v in (_res_info.get("mode_set_drops") or {}).items()}
 
         # Print summary and track drift from previous computation
         max_delta = 0.0
@@ -2870,6 +2877,14 @@ class MolecularOptimizer:
                     kinds.add(None)
             out[name] = (kinds, kind_given, replaced)
         return out
+
+    def correction_modes_left_out(self):
+        """Per isotopologue, the modes (cm-1) the vibrational-correction table
+        in force leaves out because another isotopologue of its Hessian has no
+        such mode only through the gradient's leak into the rotations (D-421);
+        empty when none was. The run log prints them as each table is built."""
+        return {k: list(v) for k, v in
+                (getattr(self, "_correction_modes_left_out", None) or {}).items()}
 
     def model_error_sources(self):
         """Per isotopologue, where its rows' model error -- the B0-versus-Be
