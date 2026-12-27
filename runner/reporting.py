@@ -148,8 +148,30 @@ def _correction_components(iso: dict):
 # ---------------------------------------------------------------------------
 
 
-def generate_rovib_report_section(isotopologues: Iterable[dict]) -> str:
-    """Return a markdown string summarising the rovib corrections per isotopologue."""
+def rovib_report_rows(isotopologues: Iterable[dict]) -> list[dict]:
+    """The rovibrational-corrections section's content as plain data, one
+    entry per isotopologue: its name, its rows (_correction_components) and
+    its correction's warnings. The report payload keeps it, so a rebuilt
+    report renders the same section (generate_rovib_report_section(entries=))
+    without the isotopologues' correction objects."""
+    out = []
+    for iso in isotopologues:
+        rc = iso.get("rovib_correction")
+        out.append({
+            "name": str(iso.get("name", "iso")),
+            "rows": _correction_components(iso),
+            "warnings": (list(rc.warnings)
+                         if isinstance(rc, RovibCorrection) and rc.warnings else []),
+        })
+    return out
+
+
+def generate_rovib_report_section(isotopologues: Iterable[dict] = (), *,
+                                  entries: list[dict] | None = None) -> str:
+    """Return a markdown string summarising the rovib corrections per
+    isotopologue, from the isotopologues or from rovib_report_rows' entries."""
+    if entries is None:
+        entries = rovib_report_rows(isotopologues)
     lines = ["## Rovibrational corrections", ""]
     header = (
         "| Iso | Comp | B0 (MHz) | sigma_B0 | delta_vib | delta_elec | delta_bob "
@@ -160,9 +182,9 @@ def generate_rovib_report_section(isotopologues: Iterable[dict]) -> str:
     lines.append(sep)
 
     any_rows = False
-    for iso in isotopologues:
-        name = str(iso.get("name", "iso"))
-        for r in _correction_components(iso):
+    for entry in entries:
+        name = entry["name"]
+        for r in entry["rows"]:
             any_rows = True
             lines.append(
                 "| {iso} | {comp} | {b0} | {sb0} | {dv} | {de} | {db} | {dt} "
@@ -186,11 +208,10 @@ def generate_rovib_report_section(isotopologues: Iterable[dict]) -> str:
 
     # Warnings block.
     warn_lines = []
-    for iso in isotopologues:
-        rc = iso.get("rovib_correction")
-        if isinstance(rc, RovibCorrection) and rc.warnings:
-            warn_lines.append(f"- **{iso.get('name', 'iso')}**:")
-            for w in rc.warnings:
+    for entry in entries:
+        if entry.get("warnings"):
+            warn_lines.append(f"- **{entry['name']}**:")
+            for w in entry["warnings"]:
                 warn_lines.append(f"    - {w}")
     if warn_lines:
         lines.append("")

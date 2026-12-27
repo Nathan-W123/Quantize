@@ -3276,3 +3276,17 @@
 - Source: recommended (Q-299) and auto-picked (D-432)
 - Revisit if: a table entry gives delta_mhz directly (none from the Hessian builder does).
 
+### D-434 · Q-300: a rebuilt report keeps every section (B10) (2026-12-27)
+- Decision: carry in report_payload.json what report.md reads and the payload lacked, so `quantize report` rebuilds the report the run wrote. Report only.
+- Alternatives considered: the heavy-tailed bootstrap "narrower" flag (B10); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-300, 21:29 UTC)
+- Revisit if: the user picks another option.
+
+### D-435 · T-208 outcome: a rebuilt report.md is the one the run wrote (2026-12-27)
+- Decision: the payload now carries the corrections table as plain rows (runner.reporting.rovib_report_rows; generate_rovib_report_section(entries=) renders them, and the isotopologue path renders through the same rows), the selected start's conformer_summary, bond_offsets, kraitchman, torsion_summary, torsion_objective_rows, torsion_rms_cm-1, and the outputs report.md listed (report_artifacts, which the rebuild passes back). An older payload rebuilds as before. report.html was already identical.
+- Evidence: on the analytic water fixture the rebuilt report.md lost 40 lines (the corrections table, the conformer section, the bond-offset line, 7 outputs); with three isotopologues also the Kraitchman section. After: both rebuild byte-identical; a torsion table handed to the outputs rebuilds identically too (its RMS line read a field the payload lacked, found by that test).
+- Verified: 7 tests; 10 mutants (one per carried field, the rebuild's outputs list, the rows branch, warnings, names), all killed after one survivor (names never checked against the input) was closed; 52 related tests pass; full suite 2652 passed, 8 skipped.
+- Found, left (pre-existing): report.md reads result["torsion_summary"], which no run sets (run_generic keeps it under torsion_artifacts), so a torsion run's report has never shown its LAM section (B10).
+- Source: recommended (Q-300) and auto-picked (D-434)
+- Revisit if: report.md reads a new field: add it to the payload (test_report_rebuild_sections compares the two reports).
+

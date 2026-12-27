@@ -2085,6 +2085,10 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     iso_snapshot = best.get("spectral_isotopologues_snapshot", [])
     if iso_snapshot:
         lines.extend(["", generate_rovib_report_section(iso_snapshot)])
+    elif result.get("rovib_report_rows"):
+        # A rebuilt report: the payload keeps the section's rows, not the
+        # isotopologues' correction objects.
+        lines.extend(["", generate_rovib_report_section(entries=result["rovib_report_rows"])])
 
     lines.extend(["", generate_uncertainty_report_section(result)])
 
@@ -2786,6 +2790,7 @@ def write_outputs(result: dict[str, Any]) -> dict[str, Path | list[Path]]:
             "multistart_near_ties": list(result.get("best", {}).get("multistart_near_ties") or []),
             # And the warning for modes its corrections leave out (D-421).
             "correction_modes_left_out": dict(result.get("best", {}).get("correction_modes_left_out") or {}),
+            "conformer_summary": result.get("best", {}).get("conformer_summary"),
         },
         "score": result.get("score", {}),
         "residual_rows": rows,
@@ -2800,6 +2805,17 @@ def write_outputs(result: dict[str, Any]) -> dict[str, Path | list[Path]]:
         "uncertainty_covariance_npy": _relative_to(result.get("uncertainty_covariance_npy"), run_dir),
         "cfg": {"coordinate_mode": (result.get("cfg") or {}).get("coordinate_mode", "internal")},
     }
+    # The rest of what report.md reads, so a rebuilt report.md is the one
+    # written here (it lost the corrections table, the conformer section, the
+    # bond-offset line and the outputs list).
+    if iso_snapshot:
+        from runner.reporting import rovib_report_rows
+        report_payload["rovib_report_rows"] = rovib_report_rows(iso_snapshot)
+    for _k in ("bond_offsets", "kraitchman", "torsion_summary", "torsion_objective_rows",
+               "torsion_rms_cm-1"):
+        if result.get(_k) is not None:
+            report_payload[_k] = result[_k]
+    report_payload["report_artifacts"] = sorted(k for k, v in artifacts.items() if v is not None)
     report_payload_path = run_dir / "report_payload.json"
     report_payload_path.write_text(json.dumps(report_payload, indent=2, default=_json_default),
                                    encoding="utf-8")
@@ -2846,7 +2862,11 @@ def rebuild_report_from_run_dir(run_dir: Path | str) -> dict[str, Any]:
     payload["uncertainty_covariance_missing"] = bool(cov) and not found
     report_md = run_path / "report.md"
     report_html = run_path / "report.html"
-    write_markdown_report(report_md, payload, artifacts=None)
+    # The outputs report.md listed when it was written (None for an older
+    # payload, which does not record them).
+    listed = payload.get("report_artifacts")
+    write_markdown_report(report_md, payload,
+                          artifacts=None if listed is None else {k: True for k in listed})
     write_html_report(report_html, payload, artifacts=None)
     plot_paths = write_plots(run_path, payload)
     return {

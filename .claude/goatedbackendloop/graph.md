@@ -27,6 +27,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-205 · B13(c): the uncertainty summary records the modes the corrections leave out · 2026-12-27 · done
 - T-206 · B13(c) finished: quantize run's results, output and reports name the modes the corrections leave out · 2026-12-27 · done
 - T-207 · B10: the Σα log line prints delta beside its own sigma · 2026-12-27 · done
+- T-208 · B10: a rebuilt report.md is the one the run wrote · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -128,4 +129,6 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-206 --touched--> C:correction-tables, C:multistart, C:cli-config · 2026-12-27
 - T-207 --decided--> D-432, D-433 · 2026-12-27
 - T-207 --touched--> C:correction-tables · 2026-12-27
+- T-208 --decided--> D-434, D-435 · 2026-12-27
+- T-208 --touched--> C:cli-config · 2026-12-27
 - D-425 --governs--> C:joint-optimizer · 2026-12-27
