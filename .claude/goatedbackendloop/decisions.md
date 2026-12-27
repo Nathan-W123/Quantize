@@ -3137,3 +3137,8 @@
 - Alternatives considered: re-sanitize the optimizer in place (many derived caches); refit inside MolecularOptimizer.run() (changes every caller).
 - Source: recommended (Q-289) and auto-picked; verified as above
 - Revisit if: exactly linear 1-start fits matter (B4(h)); FAST_DEBUG from a saddle should warn.
+
+### D-414 · Q-290: B4(i), an answer that sits on a saddle (2026-12-27)
+- Decision: option 1: check the curvature where the fit ends, warn in the run summary and the uncertainty bundle; with a one-start preset, step off once downhill and refit; ordinary runs bit-identical; regression test; verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 08:13 UTC)
+- Revisit if: the user picks another option.
