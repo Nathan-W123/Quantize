@@ -3013,3 +3013,13 @@
 - Cost limit: 1 h on 2 lanes x 2 threads.
 - Source: assumption, unconfirmed (rule written by me under D-394, committed before any result)
 - Revisit if: the rebuild check fails.
+
+### D-396 · T-189 outcome: the in-sample offset table flattered the all-19 figure by 0.020 mA (2026-12-27)
+- Decision: case F under D-395. Arm D (each table member left out of its own offsets, zero-centred BOB): all-19 0.7482 mA against C's 0.7278 (+0.0204, +2.8%); the nine pool molecules 0.8865 against 0.8435 (+5%); held-out ten 0.6237 unchanged by construction. z rms 0.926 (C 0.919), |z| > 3: 2, max |z| 3.81, none of the four flagged.
+- Per molecule (D - C): chlorofluoromethane +0.246 (C-Cl offset 34.3 -> 25.4 mA from methyl chloride alone), ozone +0.144 (O-O -2.1 -> +3.3 from hydrogen peroxide alone), water +0.040 (H-O 11.4 -> 12.0), vinyl fluoride -0.042 (C-C 2.1 -> 4.1).
+- Reading: 0.7482 is the honest all-19 baseline for the best setup with zero-centred BOB; later rules' all-19 clauses use D's four. Earlier arm comparisons (A/B/C) shared the same in-sample table, so their differences stand. The two-member classes move by 5-9 mA when one member is left out: thin classes are not reliable offsets (see B5).
+- Scope note: only four of the nine "pool" molecules of the 19 are in the offset table's pool; formaldehyde, formic acid, ketene, sulfur dioxide and thioformaldehyde were already out of sample for the tilt.
+- Checks: the no-leave-out rebuild reproduced the shipped table exactly; the shipped table fed through the patched loader reproduced C's water coordinates exactly; each run recorded the offsets it applied.
+- No default changed.
+- Source: rule pre-registered (D-395), verdict as ruled
+- Revisit if: the offset table is regenerated or gains references in the thin classes.
