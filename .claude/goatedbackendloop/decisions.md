@@ -3098,3 +3098,8 @@
 - Alternatives considered: fit the nudged starts with no group (C1) at a saddle: not chosen; C1 widths, and a start 5 mA off the plane would descend slowly within the trust radius.
 - Source: recommended (Q-286) and auto-picked; verified as above
 - Revisit if: B4(e) changes how starts with different constant sets are ranked.
+
+### D-408 · Q-287: B4(e), rank starts that fit different constant sets like with like (2026-12-27)
+- Decision: option 1: make the ranking compare like with like (and/or let a trimmed copy take A back once it bends); ordinary runs bit-identical; regression test; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 04:58 UTC)
+- Revisit if: the user picks another option.

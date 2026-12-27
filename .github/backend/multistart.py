@@ -51,6 +51,17 @@ def _run_one_start(payload):
 
     opt = MolecularOptimizer(coords=coords, elems=elems, isotopologues=isotopologues, **kwargs)
     final_coords = opt.run()
+    # A start that dropped components at its own geometry (A at a linear
+    # start) and then left it is refitted once from its answer with them, so
+    # every start fits the same data and is ranked on it (B4(e)).
+    regained = opt.components_regained(final_coords)
+    if regained:
+        what = "; ".join(f"{n}: {', '.join(c)}" for n, c in regained.items())
+        print(f"[multistart] start {idx}: the answer observes components dropped at the start "
+              f"({what}); refitting from the answer with them.")
+        opt = MolecularOptimizer(coords=np.asarray(final_coords, dtype=float).copy(), elems=elems,
+                                 isotopologues=isotopologues, **kwargs)
+        final_coords = opt.run()
     # One more quantum Hessian at the answer, and re-converge on it (D-146):
     # the fit computes its Hessian on its own schedule, usually near its
     # start, and the answer is fitted on that curvature and the quantum
@@ -146,6 +157,7 @@ def _run_one_start(payload):
         "workdir": start_dir,
         "spectral_isotopologues_snapshot": _spectral_isotopologue_snapshot(opt),
         "spectral_jacobian_at_answer": _j_answer,
+        "components_regained": regained or None,
         "conformer_diagnostics": opt.spectral.conformer_diagnostics(),
         "conformer_summary": opt.conformer_summary,
         "n_iterations": n_iters,

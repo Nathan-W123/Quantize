@@ -2591,6 +2591,15 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     _note = near_tie_note(best["multistart_near_ties"])
     if _note:
         print(f"[{name}] {_note}")
+    # Starts refitted with components their start geometry could not observe
+    # (B4(e)); their own line is printed in a worker when starts run in parallel.
+    _regained = [r for r in results if r.get("components_regained")]
+    if _regained:
+        print(f"[{name}] refitted from their answers with components dropped at their start "
+              f"geometry: " + "; ".join(
+                  f"start {r['idx']} (" + ", ".join(f"{n}: {', '.join(c)}"
+                                                    for n, c in r["components_regained"].items()) + ")"
+                  for r in _regained))
     _hr = best.get("hessian_refresh")
     if isinstance(_hr, dict) and "error" in _hr:
         print(f"[{name}] warning: the Hessian refresh at the answer failed ({_hr['error']}); "

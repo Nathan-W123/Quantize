@@ -1085,13 +1085,17 @@ class MolecularOptimizer:
             prepped_isos.append(iso_copy)
         isotopologues = prepped_isos
         spectral_isotopologues = isotopologues
+        # What the sanitizer was given, so components_regained can ask it again
+        # at another geometry (B4(e)).
+        self._presanitize_isotopologues = isotopologues
+        self._sanitize_kw = dict(delta=spectral_delta,
+                                 jacobian_row_norm_max=self.sanitize_jacobian_row_norm_max,
+                                 tiny_target_mhz=self.sanitize_tiny_target_mhz)
         if self.auto_sanitize_spectral:
             spectral_isotopologues, sanitize_notes = sanitize_isotopologues(
                 isotopologues=isotopologues,
                 coords=self.coords,
-                delta=spectral_delta,
-                jacobian_row_norm_max=self.sanitize_jacobian_row_norm_max,
-                tiny_target_mhz=self.sanitize_tiny_target_mhz,
+                **self._sanitize_kw,
             )
             for msg in sanitize_notes:
                 print(f"[spectral-sanitize] {msg}")
@@ -2341,6 +2345,34 @@ class MolecularOptimizer:
                 old_iso.pop("vibrational_correction_mhz", None)
             # A widening's record goes with the sigmas it widened, rewritten above.
             old_iso.pop("correction_spread_scale", None)
+
+    def components_regained(self, coords=None):
+        """Components the sanitizer dropped at the start that it would keep at
+        ``coords`` (default: the current geometry), as {isotopologue name:
+        [labels]}; empty when there are none.
+
+        The sanitizer drops a component that is unstable at the start geometry
+        (A at a linear start), and the fit then never sees it, even after the
+        geometry bends: water started linear fitted B and C only and ended at
+        105.016 deg where the same data with A give 105.092, and the start that
+        fitted fewer constants won the ranking, being less held by the data
+        (B4(e)). multistart refits such a start from its answer.
+        """
+        pre = getattr(self, "_presanitize_isotopologues", None)
+        if pre is None or not self.auto_sanitize_spectral:
+            return {}
+        x = np.asarray(self.coords if coords is None else coords, dtype=float)
+        again, _ = sanitize_isotopologues(isotopologues=pre, coords=x, **self._sanitize_kw)
+        have = {str(i.get("name", "iso")): {int(c) for c in np.asarray(i["component_indices"]).ravel()}
+                for i in self.spectral.isotopologues}
+        out = {}
+        for iso in again:
+            name = str(iso.get("name", "iso"))
+            now = {int(c) for c in np.asarray(iso["component_indices"]).ravel()}
+            gained = sorted(now - have.get(name, set()))
+            if gained:
+                out[name] = ["ABC"[c] if 0 <= c < 3 else str(c) for c in gained]
+        return out
 
     @classmethod
     def _linear_group_ruled_out(cls, setting, point_group, isotopologues):

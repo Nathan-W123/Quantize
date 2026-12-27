@@ -1,17 +1,17 @@
 # Current task
-Task: T-194
-Status: done
-Request: Q-286 option 1 (auto-picked, D-406): B4(a): does a planar ammonia start (the D3h inversion saddle) still fail to reach the pyramid? If so, fix it.
+Task: T-195
+Status: verifying
+Request: Q-287 option 1 (auto-picked, D-408): B4(e): a start that dropped A at a linear geometry fits B, C only for the whole fit, ends 0.34 mA / 0.08 deg off the bent answer, and wins the ranking over a start that fits A, B, C.
 ## Brief
-- Success: from planar NH3 (HF/STO-3G, the test config in dev/tests/test_start_symmetry.py) the run's best answer is the pyramid (C3v) the probe reaches; ordinary starts bit-identical; regression test; verifier with mutation tests; no default change.
+- Found: ranking like with like would not help: within the spectral gate the lowest energy wins, and a start fitting fewer constants is held less by the data, so it sits nearer the quantum minimum. Root cause is the trimmed fit itself.
+- Fix: MolecularOptimizer.components_regained(coords) re-asks the sanitizer at another geometry; multistart._run_one_start refits a start once from its answer when its answer observes components dropped at its start; result components_regained; run_generic prints the refitted starts.
+- Success: linear water (null, auto) reaches the bent answer; ordinary runs bit-identical; tests; verifier with mutation tests; no default change.
 ## Graph
-- N1 · build · reproduce on HEAD: where do the starts end, and why · after: none · done · handoff: confirmed: planar NH3 (HF/STO-3G) best = planar saddle (h 0.0, NH 0.9964); probe reached the C3v pyramid from start 2 (h 0.426, NH 1.0325) but no fit started there; nudged starts (h 0.005-0.006 A) read Cs/C3h, both holding the molecular plane, and symmetrize to h 0
-- N2 · build · fix + test (if N1 shows the defect) · after: N1 · done · handoff: multistart._shared_start_symmetry: when the starts are fitted as built for a saddle reason (start 1 reached no minimum; min off start 1's group; linear rule) and the group is detected, the start whose descent the probe followed is fitted from the probe's minimum (not a saddle, right shape); info seeded_start. Planar NH3 best -> C3v pyramid (h 0.409, NH 1.0304); dz 0.02 the same. 3 test_start_symmetry tests that asserted the old 'as built' updated to the new behaviour; 7 new tests; bent water null/auto/keep bit-identical; linear water auto: start 2 now reaches 105.092 (bent answer) but best stays start 3 (105.016, trimmed copy, fewer residuals; B4(e)); 1554 related tests pass
-- N3 · verify · independent verifier · after: N2 · done · handoff: no defect; 380-run NH3 sweep: auto saddle starts -> C3v pyramid every seed, all else bit-identical; follow-up: linear-minimum guard, uncertainty message, docstrings, 4 surviving mutants now caught; 1558 related tests pass
+- N1 · build · find why the trimmed start wins; fix; tests · after: none · done · handoff: gate excluded the A,B,C start (649.5 MHz over A,B,C vs 294 over B,C; gate 2x); energy also favours the trimmed start (9.63e-6 vs 9.96e-6) so like-with-like ranking would not change the pick. Refit with regained components: linear water null and auto -> 0.95871 A, 105.092 deg (bent start's answer, to <2e-5 A); bent water null/auto/keep bit-identical incl. stdout and uncertainty rows; NH3 dz 0/0.02/0.05 bit-identical at OMP=1 (OMP=2 differs 1e-12..2e-9 A run to run, pre-existing pyscf thread noise); 7 new tests; 1565 related tests pass. Found: whether A drops at a linear start depends on rounding (exactly on the line A = 0 with a zero Jacobian row and is kept; 1e-9 A off, its row passes 1e9 and it is dropped).
+- N2 · verify · independent verifier · after: N1 · running
 ## Progress
-- 03:53 Q-286 auto-picked (D-406). Reproduced; fixed; tests updated and added (c28e4d7). Verifier: no defect; follow-ups done (D-407).
+- 04:58 Q-287 auto-picked (D-408). Diagnosed, fixed, tested (N1).
 ## Observations
-- Three existing tests asserted the defective design (every start as built from a saddle); updated to assert the fix, with the old assertions' intent (nudged starts kept) retained. Flag to the user.
+- The deadline's first suggestion (rank like with like) would not have fixed it; checking the selection rule's energy term before building avoided a wasted change.
 ## Pending question
-- Q-287 (asked 04:43 UTC, deadline 04:58 UTC, wake-up trig_018SubAjfUogU8ysA9jYQg8C): what's next? 1 (Recommended) B4(e) rank starts that fit different constant sets like with like (and/or let a trimmed copy take A back once it bends); ordinary runs bit-identical; verifier; 2 B4(c) a saddle the probe stops on at a separate correction level (planar NH3 with HF/6-31G corrections stays planar); 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff

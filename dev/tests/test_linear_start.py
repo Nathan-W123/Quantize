@@ -396,3 +396,65 @@ def test_quantize_uncertainty_hands_the_shared_step_its_isotopologues(tmp_path, 
         build_optimizer_from_config(cfg, multistart=True, verbose=False, refresh_hessian=False)
     assert seen and all(c["isotopologues"] for c in seen)
     assert seen[0]["info"]["applied"] is False and "observe A" in seen[0]["info"]["reason"]
+
+
+# --- a start that dropped A at a linear geometry is refitted with it (B4(e), T-195) -----
+
+def _near_line():
+    # 1e-6 A off the line: A's Jacobian row is ~3e12, past the sanitizer's 1e9, so A is
+    # dropped (exactly on the line the constants routine gives A = 0 with a zero row and
+    # keeps it; a run's own coordinates carry rounding noise and drop it)
+    x = np.asarray(LINEAR, dtype=float).copy()
+    x[1, 2] += 1e-6
+    return x
+
+
+def test_the_components_a_linear_start_dropped_are_regained_once_it_bends():
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt, _ = _optimizer(_near_line(), None)
+    assert [[int(c) for c in i["component_indices"]] for i in opt.spectral.isotopologues] == [[1, 2]]
+    assert opt.components_regained(_water(104.5)) == {"H2-16O": ["A"]}
+    assert opt.components_regained() == {}            # still linear: nothing to regain
+    assert opt.components_regained(_near_line()) == {}
+
+
+def test_a_start_that_dropped_nothing_regains_nothing():
+    opt, _ = _optimizer(_water(104.5), None)
+    assert opt.components_regained(_near_line()) == {}
+    assert opt.components_regained(_water(110.0)) == {}
+
+
+def test_components_the_data_never_had_are_not_regained():
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt, _ = _optimizer(_near_line(), None, components=(1, 2))
+    assert opt.components_regained(_water(104.5)) == {}
+
+
+def test_no_sanitizer_no_regained_components():
+    iso = {"name": "H2-16O", "masses": MASSES_H2O, "obs_constants": list(B0_H2O),
+           "component_indices": [0, 1, 2], "sigma_constants": [0.2] * 3}
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = MolecularOptimizer(elems=["O", "H", "H"], coords=_water(104.5), isotopologues=[iso],
+                                 quantum_backend="analytic_water", use_autoconfig=False, max_iter=1,
+                                 quantum_prior_sigma_ang=0.02, auto_sanitize_spectral=False)
+    assert opt.components_regained(_water(110.0)) == {}
+
+
+@pytest.mark.parametrize("symmetry", [None, "auto"])
+def test_a_linear_start_reaches_the_bent_answer_itself(tmp_path, monkeypatch, bent_answer, symmetry):
+    """Before, the starts that dropped A ended at 105.016 deg (B and C only) and won the
+    ranking over the start that fitted A, B and C (105.092): fewer data held them less.
+    Refitted with A, every start that bends fits the same data as a bent start."""
+    summary, printed = _run(tmp_path, monkeypatch, LINEAR, symmetry)
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = bent_answer
+    assert abs(r1 - b1) < 2e-5 and abs(r2 - b2) < 2e-5 and abs(ang - bang) < 0.005
+    regained = [r for r in summary["results"] if r.get("components_regained")]
+    assert regained and all(r["components_regained"] == {"H2-16O": ["A"]} for r in regained)
+    assert "refitted from their answers with components dropped" in printed
+
+
+def test_a_bent_start_is_never_refitted(tmp_path, monkeypatch):
+    summary, printed = _run(tmp_path, monkeypatch, None, "auto")
+    assert not any(r.get("components_regained") for r in summary["results"])
+    assert "refitted from their answers" not in printed
