@@ -3177,3 +3177,8 @@
 - Source: recommended (Q-292) and auto-picked (D-418)
 - Revisit if: B4(n) (one step-off settles in a wrong basin) or B4(o) (corrections jump between Hessians) is taken up.
 
+### D-420 · Q-293: B4(o), corrections that jump between Hessians near a torsion (2026-12-27)
+- Decision: option 1: find why the harmonic-from-Hessian corrections jump between consecutive Hessians near a torsion (CH3OD A -457 -> +3953 MHz, "alpha drift 8820 MHz") and make them stable; ordinary runs bit-identical where corrections are already stable; regression test; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 15:09 UTC)
+- Revisit if: the user picks another option.
+
