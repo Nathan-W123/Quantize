@@ -14,4 +14,5 @@ Request: Q-283 option 1 (auto-picked, D-400): fix B4(b) (N78): a start geometry 
 ## Observations
 - New defect found behind the crash (B4(d)): with symmetry auto, a linear start (no minimum from start 1) has its nudged starts fitted as built, yet every step is rejected (|dx_r| 0.066 A against trust 0.005) and no start moves; the run completes with HOH 176 deg and a score that says the starts disagree. symmetry null reaches 105.02 deg (bent start 105.09). Bent starts with auto unaffected (C2v imposed).
 ## Pending question
+- Q-284 (asked 01:48 UTC, deadline 02:03 UTC, wake-up trig_01FEMJhoGh8zBdhpjsh4ePTN): what's next? 1 (Recommended) fix B4(d), auto symmetry freezing a linear start's nudged starts (xfail must flip; bent starts bit-identical; verifier); 2 worker timeout B11(d) as an opt-in setting, off by default; 3 make zero-centred BOB the default (user's call only); 4 done for now. Recommended: 1.
 ## Handoff
