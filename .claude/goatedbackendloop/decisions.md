@@ -3085,3 +3085,8 @@
 - Verified: verifier on 04c5086: __init__ byte-identical over 624 constructions; 31 water runs coordinate-identical (only the near-linear reason text changes, as intended); full suite 2429 passed. A constructed case (linear theory minimum, A-observing data) shows the change: before, starts 2-3 were projected to exactly 180 deg and stayed pinned; after, they keep their nudges. Verifier found the uncertainty path (runner/run_from_config.py) still called the shared step without isotopologues, so it still projected every start (175.4/174.1 -> 180 deg): fixed, and its reproduction now keeps 177/175.4/174.1 deg. 4 surviving mutants (run_multistart wiring, check order x2, padded "auto") plus the uncertainty wiring are now caught by new tests (43 in test_linear_start.py); 1511 related tests pass.
 - Source: recommended (Q-285) and auto-picked; verified as above
 - Revisit if: another caller of _shared_start_symmetry appears (it must pass isotopologues).
+
+### D-406 · Q-286: B4(a), a planar ammonia start (2026-12-27)
+- Decision: option 1: reproduce a planar ammonia start on the current code; if the fit stays planar instead of reaching the pyramid, fix it in the engine; ordinary starts bit-identical; regression test; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 03:53 UTC)
+- Revisit if: the user picks another option.
