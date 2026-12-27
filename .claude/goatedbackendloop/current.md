@@ -13,4 +13,5 @@ Request: Q-285 option 1 (auto-picked, D-404): fix B4(f): multistart's shared sta
 ## Observations
 - I fixed one caller of a shared helper and missed the second (quantize uncertainty); the verifier's caller grep found it. Grep every caller before calling a shared-helper change done.
 ## Pending question
+- Q-286 (asked 03:38 UTC, deadline 03:53 UTC, wake-up trig_01C9WebrZ8wLJYtt6J1pdcQf): what's next? 1 (Recommended) B4(a) planar ammonia start: reproduce; if it stays planar, fix (negative-curvature nudge or seed from the probe minimum); verifier; 2 B4(e) let a linear start's fit take A back once it bends (0.34 mA gap); 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff
