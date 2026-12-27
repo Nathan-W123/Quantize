@@ -3150,3 +3150,8 @@
 - Alternatives considered: quantum curvature alone (the false saddles); the full objective Hessian (symmetric tops' data term has a cusp along E directions, 1/h second differences); quantum-energy acceptance (picked the worse H2O2 fit); select_best_result's energy-in-a-gate rule for the step-off (would also have taken it).
 - Source: recommended (Q-290) and auto-picked (D-414); redesign after the verifier's defect, within the task
 - Revisit if: B4(j) (a saddle the data make at a quantum minimum) or B4(k) (a refit stopping on a torsion slope) is taken up; step-offs gaining under ~4 in the objective where corrections follow each fit (targets differ: NH3 -28.99 vs -29.15 at common targets).
+
+### D-416 · Q-291: B4(j), a saddle the data make at a quantum minimum (2026-12-27)
+- Decision: option 1: read the fit's objective along every internal mode of the held quantum Hessian (no quantum call), step off as T-198 does; ordinary runs bit-identical; regression test (H2CO fitted to data from a 35 deg pyramid, planar start); independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 11:16 UTC)
+- Revisit if: the user picks another option.
