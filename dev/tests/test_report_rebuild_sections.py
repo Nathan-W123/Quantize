@@ -108,6 +108,26 @@ def test_a_rebuilt_report_keeps_its_torsion_table(tmp_path, monkeypatch, transit
     assert rebuilt == written
 
 
+def test_a_torsion_run_s_report_shows_its_lam_section_and_rebuilds_it(tmp_path):
+    # The run kept the torsion summary only under torsion_artifacts and
+    # report.md read it from the top of the result: no report showed it.
+    def torsion(cfg):
+        cfg["torsion_hamiltonian"] = {
+            "enabled": True, "F": 5.0, "rho": 0.1, "n_basis": 5, "n_levels": 4,
+            "J_values": [0, 1], "K_values": [0],
+            "potential": {"v0": 20.0, "vcos": {"3": -20.0}}}
+    run_dir = _run(tmp_path, torsion)
+    saved = json.loads((run_dir / "exports" / "torsion_summary.json").read_text(encoding="utf-8"))
+    written, rebuilt = _rebuilt(run_dir)
+    md = written["report.md"]
+    assert "## LAM / Torsion Summary" in md
+    assert f"| F (internal-rotation constant) | {saved['F_cm-1']:.5f} |" in md
+    assert f"| ρ (coupling parameter) | {saved['rho']:.7f} |" in md
+    for w in saved["warnings"]:
+        assert f"- {w}" in md
+    assert rebuilt == written
+
+
 def test_an_older_payload_still_rebuilds(tmp_path):
     # A payload written before these fields: the report rebuilds without them,
     # as it did, instead of failing.

@@ -1,18 +1,17 @@
 # Current task
-Task: T-208
+Task: T-209
 Status: done
-Request: Q-300 option 1 (auto-picked 21:29 UTC, D-434): a rebuilt report (quantize report) loses sections; carry them in the report payload. Report only.
+Request: Q-301 option 1 (auto-picked 22:04 UTC, D-436): a torsion run's report never shows its LAM section; read the summary where the run keeps it. Report only.
 ## Brief
-- Measured first: run the analytic water fixture, rebuild, diff. Lost: corrections table, conformer section, bond-offset line, outputs list; with three isotopologues the Kraitchman section.
-- Carry every field report.md reads (listed by script from write_markdown_report): the corrections table as plain rows, conformer_summary, bond_offsets, kraitchman, torsion fields, the outputs listed.
+- Confirmed on a run first: the water fixture with the torsion model on wrote torsion_summary.json, report.md had no LAM section. Fix: run_generic sets result["torsion_summary"].
 ## Graph
-- N1 · build + verify · payload fields, rows renderer, rebuild passes the outputs list, 7 tests, 10 mutants, full suite · after: none · done · handoff: usability.py, reporting.py; test_report_rebuild_sections.py; all mutants killed; full suite 2652 passed, 8 skipped
+- N1 · build + verify · one line in run_generic, 1 test (fails without), full suite · after: none · done · handoff: runner/run_generic.py; test in test_report_rebuild_sections.py; full suite 2653 passed, 8 skipped
 ## Progress
-- 21:29 Q-300 auto-picked (D-434).
-- 21:48 full test suite: 2652 passed, 8 skipped.
+- 22:04 Q-301 auto-picked (D-436).
+- 22:15 confirmed on a run; fixed; the section shows and rebuilds identically.
+- 22:29 full test suite: 2653 passed, 8 skipped.
 ## Observations
-- Diffing the rebuilt report against the original found two losses the backlog line did not name (bond-offset line, outputs list) and, through the torsion test, a third (the torsion RMS).
-- A round-trip test (rebuilt == written) cannot see an error both sides share: also check the rendered text against the input.
+- A check command that greps "$f" with an empty $f reads stdin and hangs to the 600 s limit: guard with [ -n "$f" ] and < /dev/null.
 ## Pending question
-- Q-301 (asked 21:49 UTC, deadline 22:04 UTC, wake-up trig_012kFQTiyjMx2Xvpq3yACF3q): what's next? 1 (Recommended) B10: a torsion run's report never shows its LAM section (report.md reads a top-level torsion_summary no run sets); read it under torsion_artifacts; 2 B10: a heavy-tailed bootstrap cloud is falsely flagged narrower than the posterior; 3 B12: stop applying the placeholder BOB correction by default (a default change: the user's call, never auto-picked); 4 done for now.
+- Q-302 (asked 22:29 UTC, deadline 22:45 UTC, wake-up trig_01PwGoVEJUdrwyYumBtaGy2B): what's next? 1 (Recommended) B10: measure how often the 'DEPARTS ... narrower' flag fires on heavy-tailed clouds whose widths are right (measurement only; a fix comes back as a question); 2 B10 correlated weighting (b): warn when a row is both marked and carries an unfolded correction sigma (today the marked one is silently dropped); 3 B12: stop applying the placeholder BOB correction by default (a default change: the user's call, never auto-picked); 4 done for now.
 ## Handoff

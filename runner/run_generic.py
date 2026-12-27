@@ -2842,6 +2842,10 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     )
     if torsion_artifacts:
         result_bundle["torsion_artifacts"] = torsion_artifacts
+        # Where report.md's LAM section reads it (generate_lam_report_section):
+        # kept only under torsion_artifacts, no report ever showed it.
+        if torsion_artifacts.get("torsion_summary"):
+            result_bundle["torsion_summary"] = torsion_artifacts["torsion_summary"]
     if "torsion_objective_rows" in best:
         result_bundle["torsion_objective_rows"] = list(best["torsion_objective_rows"])
         result_bundle["torsion_rms_cm-1"] = float(best.get("torsion_rms_cm-1", np.inf))

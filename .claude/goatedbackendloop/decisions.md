@@ -3290,3 +3290,16 @@
 - Source: recommended (Q-300) and auto-picked (D-434)
 - Revisit if: report.md reads a new field: add it to the payload (test_report_rebuild_sections compares the two reports).
 
+### D-436 · Q-301: a torsion run's report shows its LAM section (B10) (2026-12-27)
+- Decision: report.md's LAM section reads result["torsion_summary"], which no run set; set it from torsion_artifacts. Report only.
+- Alternatives considered: the heavy-tailed bootstrap "narrower" flag (B10); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-301, 22:04 UTC)
+- Revisit if: the user picks another option.
+
+### D-437 · T-209 outcome: torsion runs' reports show the LAM / Torsion section (2026-12-27)
+- Decision: run_generic puts torsion_artifacts["torsion_summary"] at result["torsion_summary"], where generate_lam_report_section's caller reads it. T-208's payload already carries that key, so a rebuilt report keeps the section.
+- Evidence: the analytic water fixture with torsion_hamiltonian on (F 5, rho 0.1, V3 20 cm-1) wrote exports/torsion_summary.json and a report.md with no LAM section; after, the section shows F, rho, A/B/C, the LAM correction and the run's warnings, and the rebuilt report is byte-identical.
+- Verified: 1 test (fails without the fix, passes with it), checking the section's numbers and warnings against torsion_summary.json and the rebuild; no other code reads the key (searched); full suite 2653 passed, 8 skipped.
+- Source: recommended (Q-301) and auto-picked (D-436)
+- Revisit if: torsion_summary gains fields the section should show.
+
