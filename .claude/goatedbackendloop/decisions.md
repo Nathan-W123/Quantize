@@ -2972,3 +2972,12 @@
 - Cost limit: as D-387 (4 h on 2 lanes x 2 threads; held-out ten first if exceeded). Cache seeded from both A's and B's.
 - Source: assumption, unconfirmed (rule written by me under D-389, committed before any result)
 - Revisit if: the water check fails.
+
+### D-391 · T-187 outcome: zero-centred BOB keeps the gain and fixes the C-H z (2026-12-27)
+- Decision: verdict "G and Z" under D-390. Arm C (BOB shift 0, its width kept): held-out ten 0.6237 mA (A 0.6879, B 0.6253), all 19 0.7278 (A 0.7674, B 0.7352), angles 0.084 deg (A 0.087, B 0.083); pooled z rms 0.919 (A 1.043, B 1.168), |z| > 3: 2 (A 3, B 3), max |z| 3.81 (A 4.49, B 6.22; furan C3-H). dC-A held-out -0.064 (bar -0.031); dC-B held-out -0.0016 (equally accurate).
+- Per molecule: C better than A on 17 of 19 (chlorofluoromethane +0.003, ozone +0.0001). C removes B's one real loss (chlorofluoromethane: B +0.128 over A, C +0.003): there the width changes the weighting, not the shift. Out-of-sample: benzene 0.573 (A 0.633, B 0.622), maleic 0.648 (= B), HN3 1.959 (= B).
+- Reading: the placeholder's fixed-sign shift (u = +0.015 per H, sigma = u) is a bias; its width as an honest "size unknown, sign unknown" bound is what helps the z. This mirrors how the engine treats the electronic term without g.
+- Caveat: the width is still the same order-of-magnitude placeholder; the 19 were used to choose among three pre-ruled arms (a discrete choice, no fitted parameter); the out-of-sample three agree (C <= B <= A on all three).
+- No default changed. Making C (or B) the default is the user's call; both are offered, never Recommended.
+- Source: rule pre-registered (D-390), verdict as ruled
+- Revisit if: the user picks a default, or molecule-specific BOB values become available.

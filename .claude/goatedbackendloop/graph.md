@@ -26,6 +26,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-184 · why the best setup hurts benzene: the deuterated-row correction error (D-327), trending with the number of D; a Laurie term explains a median 26% and is not identifiable on benzene · 2026-12-26 · done
 - T-185 · whose is the deuterated-row miss: about half ours, half the references' own residuals (acrolein, formic acid); no other level in reach beats ours on acrolein; the engine applies placeholder BOB by default · 2026-12-26 · done
 - T-186 · the built-in BOB placeholder off (measurement): held-out 0.688 -> 0.625 mA, all 19 0.767 -> 0.735, 17 of 19 better, z rms 1.04 -> 1.17; no default changed · 2026-12-26 · done
+- T-187 · zero-centred BOB (shift 0, width kept; measurement): held-out 0.624 mA, all 19 0.728, z rms 0.92, max |z| 3.8 (B 6.2); keeps B's gain, fixes its C-H z; no default changed · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -105,3 +106,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-186 --touched--> C:correction-tables · 2026-12-26 (measurement only; BOB lives in correction_models.py)
 - D-388 --governs--> C:correction-tables, C:cli-config · 2026-12-26 (use_builtin_bob default: user decision)
 - T-186 --taught--> L-22, L-24 · 2026-12-26
+- T-187 --decided--> D-389, D-390, D-391 · 2026-12-27
+- T-187 --touched--> C:correction-tables · 2026-12-27 (measurement only; harness patch, no engine change)
+- D-391 --governs--> C:correction-tables, C:cli-config · 2026-12-27
+- T-187 --taught--> L-22, L-24 · 2026-12-27
