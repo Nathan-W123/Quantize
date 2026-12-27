@@ -3066,3 +3066,11 @@
 - Decision: option 1: find why every step is rejected, fix in the engine on the branch; the strict xfail must flip to a pass; bent starts bit-identical; independent verifier with mutation tests; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 02:03 UTC)
 - Revisit if: the user picks another option.
+
+### D-403 · T-192 outcome: no detected linear group on a molecule whose data observe A (B4(d)) (2026-12-27)
+- Decision: in MolecularOptimizer.__init__, a group detected under symmetry auto/"" that is Cinf_v or Dinf_h is dropped (C1, printed) when any isotopologue carries a finite positive A (_data_observe_a). A stated group is imposed as stated. Commits 4e84007 + the "" test.
+- Why: a finite A means the molecule is not linear; within the detection tolerance a nudged start of linear-started water (176 deg) read as Cinf_v, the imposed group fixed the bend, and every step overshot the trust radius.
+- Verified: linear start, auto: 176.215 -> 105.016 deg (bent start 105.092; 0.34 mA, 0.076 deg); robust to rng seeds 1-6, unequal bonds, z-axis and 175/177 deg starts. Bent, C2v-within-tolerance, Cs and 171.6-deg starts bit-identical under auto/null/keep/Cs (verifier); 2184-construction scan changed exactly the 92 auto + linear-detected + A-present cases. Linear molecules (OCS, CO2 B-only) keep their group; stated linear groups imposed. 1369 related tests pass; verifier 745 across the 31 files naming linear groups. Mutation: 14 mutants, 13 caught at first; the uncaught "" mutant now caught by a parametrised test. One more is in practice equivalent (pre-sanitize list).
+- Alternatives considered: drop to the largest finite subgroup the start satisfies (C2v/Cs) instead of C1: not done; water's bonds still come out equal to 4.5e-5 mA, but widths are C1 widths.
+- Source: recommended (Q-284) and auto-picked; verified as above
+- Revisit if: B4(f) (multistart's shared start symmetry has no A check) is fixed, or a molecule with a placeholder A appears.

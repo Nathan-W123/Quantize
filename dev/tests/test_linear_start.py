@@ -215,8 +215,10 @@ def test_a_near_linear_start_of_a_molecule_observing_a_gets_no_group():
     assert "Cinf_v detected at the start geometry" in printed
 
 
-def test_an_exactly_linear_start_of_a_molecule_observing_a_gets_no_group():
-    opt, _ = _optimizer(_water(180.0), "auto")
+@pytest.mark.parametrize("setting", ["auto", "AUTO", ""])
+def test_an_exactly_linear_start_of_a_molecule_observing_a_gets_no_group(setting):
+    # "" asks for detection too (create_symmetry), so it gets the same check
+    opt, _ = _optimizer(_water(180.0), setting)
     assert opt.point_group == "C1" and opt.symmetry is None
 
 
