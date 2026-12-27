@@ -3164,3 +3164,8 @@
 - Source: recommended (Q-291) and auto-picked (D-416); kink rule within the task after the verifier's defect
 - Revisit if: B4(m) is taken up; a symmetric-top saddle whose quantum surface curves upward along its E pair matters.
 
+### D-418 · Q-292: B4(k), torsion refits that stop partway (2026-12-27)
+- Decision: option 1: find why a refit started down a torsion stops at the "rank-N spectral floor" on a slope (eclipsed ethane -11 deg, CH3OH -20, H2O2 26.5/159.7) and make it reach the minimum; ordinary runs bit-identical where they already end at a minimum; regression test; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 13:36 UTC)
+- Revisit if: the user picks another option.
+
