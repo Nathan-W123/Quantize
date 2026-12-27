@@ -14,4 +14,5 @@ Request: Q-287 option 1 (auto-picked, D-408): B4(e): a start that dropped A at a
 ## Observations
 - The deadline's first suggestion (rank like with like) would not have fixed it; checking the selection rule's energy term before building avoided a wasted change.
 ## Pending question
+- Q-288 (asked 05:39 UTC, deadline 05:55 UTC, wake-up trig_01BhSKxfSRTp8m1m4GXtFrpK): what's next? 1 (Recommended) B4(c) a saddle the probe stops on at a separate correction level (planar NH3, HF/6-31G corrections, STO-3G fit, stays planar): reproduce, fix (treat a saddle like no minimum, try the next start); verifier; 2 B4(g) single-start quantize uncertainty never regains A; 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff
