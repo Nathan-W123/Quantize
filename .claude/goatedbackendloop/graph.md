@@ -39,6 +39,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-197 · quantize uncertainty's single fits refit with regained components and seed from the probe's start (B4(g)) · 2026-12-27 · done
 - T-198 · B4(i): an answer that is not a minimum of the fit is caught; one start steps off it · 2026-12-27 · done
 - T-199 · B4(j): the objective is read along every mode; saddles the data make are caught · 2026-12-27 · done
+- T-200 · B4(k): a refit off a saddle decides its dihedrals again; torsion step-offs reach the minimum · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -179,3 +180,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-199 --fixed--> C:joint-optimizer · 2026-12-27 (H2CO from a 35 deg pyramid's data ended planar with no warning)
 - T-199 --broke--> C:joint-optimizer · 2026-12-27 (6ec1005 hid ClF3's e' saddle behind the kink filter; fixed in 0fec2dd)
 - T-199 --taught--> L-21 · 2026-12-27
+- T-200 --decided--> D-418, D-419 · 2026-12-27
+- T-200 --touched--> C:multistart, C:cli-config · 2026-12-27
+- T-200 --fixed--> C:multistart · 2026-12-27 (torsion refits off a saddle could not turn the torsion)
+- T-200 --taught--> L-21 · 2026-12-27

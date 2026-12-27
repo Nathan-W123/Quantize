@@ -3169,3 +3169,11 @@
 - Source: auto-picked, no answer in 15 min (deadline 13:36 UTC)
 - Revisit if: the user picks another option.
 
+### D-419 · T-200 outcome: a refit off a saddle decides its dihedrals again (B4(k)) (2026-12-27)
+- Decision: the refit off a saddle (quantize run's one-start step-off, quantize uncertainty's) decides an ic_use_dihedrals "auto" setting again at the stepped-off geometry (multistart._step_off_kwargs; _ConfigRebuild.step_off); a stated true/false, or dihedrals already chosen, are kept; the stepped-off fit's rebuild carries the set it settled on (as_built, only for "auto"). Commits dbb57dd, and the as_built nit after the verifier.
+- Why: "auto" is resolved once at the start and counts only directions the start's point group allows; a torsion saddle (eclipsed ethane D3h, cis/trans-planar H2O2, eclipsed CH3OH) needs no dihedrals, so the refit in the lower group could not turn the torsion and stopped where the step put it ("rank-N spectral floor", steps 1e-16 A, rank 17 of 18). It was a missing coordinate, not a stopping test.
+- Verified: independent verifier, no defect. Ethane -> staggered (objective -7.1 vs -0.6; uncertainty exit 3 -> 0); H2O2 trans -> gauche 125.7 deg (truth 125.0; RMSD 147 -> 2.8 mA); HCOOH tor40 91 -> 39 mA; CH3OH reaches staggered given more refresh passes; Cartesian mode and stated use_dihedrals true land on the same answers. Bit-identical to f393243: 17 runs without a step-off, 8 no-chain step-offs, stated false/true, Cartesian, 7 BALANCED, 13 uncertainty bundles; --workers 2 and pickling fine; no new failure path (near-linear HNCO, propyne, cyclobutane). Mutants: 15 of mine + 22 of the verifier's, all non-equivalent ones caught. 2127 related tests pass.
+- Alternatives considered: resolving "auto" without the start's point group (would add dihedrals to every symmetric start: their fits change); dihedrals always on after a step-off (overrides a stated false).
+- Source: recommended (Q-292) and auto-picked (D-418)
+- Revisit if: B4(n) (one step-off settles in a wrong basin) or B4(o) (corrections jump between Hessians) is taken up.
+
