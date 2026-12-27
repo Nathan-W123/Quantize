@@ -12,4 +12,5 @@ Request: Q-288 option 1 (auto-picked, D-410): B4(c): at a separate correction le
 - 05:55 Q-288 auto-picked (D-410). Reproduced, fixed, tested (94b0a21). Verifier: no defect in real runs; probe-failure fallback added (D-411).
 ## Observations
 ## Pending question
+- Q-289 (asked 06:28 UTC, deadline 06:44 UTC, wake-up trig_01RUDJV5gPf4XqNVM21SKcoW): what's next? 1 (Recommended) B4(g) quantize uncertainty's single-fit paths (1-start preset never regains A; multistart=False stays on a saddle start 1): fit from where the multistart run would; verifier; 2 B4(h) make the linear-A drop independent of rounding; 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff
