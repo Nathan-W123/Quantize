@@ -3191,3 +3191,10 @@
 - Source: recommended (Q-293) and auto-picked (D-420)
 - Revisit if: B13(a) is decided, or a case shows a leak-made disagreement where the lowest mode is not the undetermined one.
 
+### D-422 · Q-294: measure the rotation leak's effect on corrections (B13(a)) (2026-12-27)
+- Decision: measure, at the benchmark's 22 stored B3LYP answers (t165 arm A), how much removing the gradient's rotational leak with one mass-independent projector changes the correction tables, on the default path (the table held at the correction level's minimum) and on the follow-the-fit path (the Hessian at each run's last quantum point). Evidence for the user's B13(a) decision; no code or default change.
+- Why: B13(a) would change every table built off a stationary point; the default path builds at a minimum, so its reach is unmeasured (L-17).
+- Alternatives considered: the refresh crawl (B13(b)); B11(d) a Hessian-worker timeout.
+- Source: auto-picked, no answer in 15 min (Q-294, 16:38 UTC)
+- Revisit if: the user picks another option.
+
