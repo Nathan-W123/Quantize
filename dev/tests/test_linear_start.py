@@ -120,6 +120,53 @@ def test_a_linear_start_without_symmetry_fits_to_the_bent_answer(tmp_path, monke
     assert abs(ang - bang) < 0.5
 
 
+_REBUILT_KEYS = ("obs_constants", "alpha_constants", "sigma_constants",
+                 "sigma_measurement_constants", "sigma_systematic_constants",
+                 "vibrational_correction_rows", "vibrational_correction_mhz")
+
+
+def test_every_rebuilt_vector_follows_the_fits_components(tmp_path, monkeypatch):
+    """After each rebuild, every vector the rebuild writes is as long as the
+    fit's component list and holds the rebuild's values at those components.
+    A 3-long sigma split or correction-row vector beside two components is not
+    an error downstream (its readers drop a vector of the wrong size), so only
+    a check here sees it (T-191 verifier)."""
+    from backend.spectral.rovib_corrections import apply_corrections_to_isotopologues
+    real = MolecularOptimizer._apply_harmonic_alpha_corrections
+    problems, trimmed_keys = [], set()
+
+    def checked(self):
+        out = real(self)
+        if self._corrected_targets is None:
+            return out
+        rebuilt = {str(i.get("name", "iso")): i for i in
+                   apply_corrections_to_isotopologues(self._raw_isotopologues, self._corrected_targets)}
+        for iso in self.spectral.isotopologues:
+            idx = [int(c) for c in iso["component_indices"]]
+            new = rebuilt[str(iso.get("name", "iso"))]
+            n_new = np.asarray(new["obs_constants"]).size
+            new_idx = [int(c) for c in new.get("component_indices", range(n_new))]
+            for key in _REBUILT_KEYS:
+                if key not in iso:
+                    continue
+                have = np.asarray(iso[key])
+                if have.shape != (len(idx),):
+                    problems.append((key, have.shape, idx))
+                    continue
+                if key in new and np.asarray(new[key]).size == n_new:
+                    want = np.asarray(new[key])[[new_idx.index(c) for c in idx]]
+                    if not np.array_equal(have, want.astype(have.dtype)):
+                        problems.append((key, have.tolist(), want.tolist()))
+                if len(idx) < n_new:
+                    trimmed_keys.add(key)
+        return out
+
+    monkeypatch.setattr(MolecularOptimizer, "_apply_harmonic_alpha_corrections", checked)
+    _run(tmp_path, monkeypatch, LINEAR, None)
+    assert not problems, problems
+    assert trimmed_keys == set(_REBUILT_KEYS)   # every key was checked on a trimmed copy
+
+
 @pytest.mark.xfail(strict=True, reason="B4(d): with symmetry auto the nudged near-linear starts are "
                    "fitted as built, yet every step is rejected (0.066 A against a 0.005 A trust "
                    "radius), so no start leaves the linear region")

@@ -30,6 +30,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-188 · audit of the default path for placeholder shifts: BOB is the only one (targets = B0 + computed vib + computed elec to 2e-10 ppm on 22 x 3); a run with no corrections block applies BOB alone · 2026-12-27 · done
 - T-189 · leave-one-out bond offsets for the four table members of the 19: honest all-19 0.748 mA (in-sample 0.728); held-out unchanged; thin classes move 5-9 mA · 2026-12-27 · done
 - T-190 · held-out signed error by bond class: no class meets the bias rule; near misses ring C-C +0.60 mA (sign 5 of 8) and C-H -0.39 (9 of 10, mean z -0.83) · 2026-12-27 · done
+- T-191 · fixed the linear-start crash with held corrections (B4(b)): rebuilt vectors follow the fit's own components; found B4(d) (auto symmetry freezes nudged near-linear starts) · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -124,3 +125,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-190 --decided--> D-397, D-398, D-399 · 2026-12-27
 - T-190 --touched--> C:benchmark · 2026-12-27 (reading only)
 - T-190 --taught--> L-24 · 2026-12-27
+- T-191 --decided--> D-400, D-401 · 2026-12-27
+- T-191 --touched--> C:joint-optimizer, C:multistart · 2026-12-27
+- T-191 --fixed--> C:joint-optimizer · 2026-12-27 (linear-start crash)
+- D-401 --governs--> C:joint-optimizer · 2026-12-27
+- T-191 --taught--> L-21 · 2026-12-27

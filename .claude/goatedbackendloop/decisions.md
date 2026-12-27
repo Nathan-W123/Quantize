@@ -3052,3 +3052,12 @@
 - Decision: option 1: reproduce, fix in the engine on the branch, regression test, independent verifier that mutation-tests the new test; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 01:23 UTC)
 - Revisit if: the user picks another option.
+
+### D-401 · T-191 outcome: the linear-start crash is fixed (B4(b)) (2026-12-27)
+- Decision: at each held-correction rebuild, the engine's isotopologue copy takes the rebuilt vectors at its own components, in its own order (MolecularOptimizer._component_positions; a component the rebuild lacks, or a rebuild whose indices disagree with its constants, is refused). Commit a719a79 + the alignment test.
+- Cause: sanitize_isotopologues drops A at a linear start (A infinite), and _apply_harmonic_alpha_corrections wrote the raw isotopologue's three corrected constants (and its sigma split and correction rows) over the two-component copy.
+- Verified: water from 180 deg, symmetry null, reaches O-H 0.95905 A, HOH 105.016 deg (bent start 0.95871, 105.092); pre-fix code fails the same test with the original broadcast error; bent starts bit-identical to the pre-fix code (null and C2v: best and per-start coordinates, uncertainty rows, score, stdout); 335 related tests pass (verifier: 100 + 189 + 52 across the files touching held corrections). Independent verifier: 12 mutations, 3 uncaught at first (sigma split, correction rows, correction MHz left 3-long beside 2 components: their readers silently drop a wrong-size vector, moving the weights); a test wrapping the rebuild now checks every written key's length and values on a trimmed copy and catches all three.
+- Not fixed here (recorded in B4): (d) symmetry auto with a linear start completes near-linear (176 deg) because every step of the nudged starts is rejected; strict xfail. (e) a trimmed copy keeps B and C for the whole fit even after the geometry bends (linear-start answer 0.34 mA and 0.08 deg from the bent one). A linear start with a stated C2v fails in create_symmetry, as before.
+- No default changed.
+- Source: recommended (Q-283) and auto-picked; fix verified as above
+- Revisit if: B4(d) or (e) is fixed (the xfail flips).
