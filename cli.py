@@ -721,10 +721,10 @@ def _cmd_uncertainty(args) -> int:
         summary_bundle["answer_saddle"] = {k: v for k, v in _saddle.items()
                                            if k != "step_off_hessian_refresh"}
         if _saddle["saddle"]:
-            _msg = (f"the answer sits on a saddle of the fit (its objective curves downward "
+            _msg = (f"the answer is not a minimum of the fit (its objective curves downward "
                     f"along the quantum surface's softest direction, "
                     f"{_saddle['objective_curvature_rel']:.2g} of the quantum prior's largest "
-                    f"curvature): the widths describe a stationary point that is not a minimum")
+                    f"curvature): the widths describe the curvature there, not at a minimum")
             print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
             summary_bundle["warnings"].append(_msg)
     if _fit_end == "max_iter":

@@ -51,10 +51,11 @@ def _internal_basis(opt):
     return v[:, w > 0.5], P
 
 
-def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None):
+def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None, cubic=0.0, quartic=0.0):
     """An optimizer at water holding a quantum Hessian (Ha/bohr^2) with
     internal eigenvalues ``eig``, and a stand-in objective: the quantum prior
-    at weight ``alpha`` plus data curvature ``along`` the lowest direction."""
+    at weight ``alpha`` plus data curvature ``along`` the lowest direction,
+    and ``cubic`` and ``quartic`` terms along it (same units)."""
     opt, _ = _optimizer(_water(deg), None)
     Q, _P = _internal_basis(opt)
     H = Q @ np.diag(eig) @ Q.T if hess is None else np.asarray(hess, dtype=float)
@@ -65,7 +66,9 @@ def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None):
     def log_probability(x, use_proxy=True):
         calls.append(np.asarray(x, dtype=float))
         d = (np.asarray(x, dtype=float) - x0).ravel()
-        return -0.5 * alpha * ANG_TO_BOHR ** 2 * float(d @ H_obj @ d)
+        t = 0.0 if v is None else float(v @ d)
+        return -alpha * ANG_TO_BOHR ** 2 * (0.5 * float(d @ H_obj @ d) + cubic * t ** 3
+                                             + quartic * t ** 4)
 
     opt._hessian_ref_coords = x0.copy()
     opt.quantum = types.SimpleNamespace(_hessian_bohr=H)
@@ -99,6 +102,32 @@ def test_downward_quantum_curvature_the_data_hold_is_no_saddle():
     assert got["lowest_curvature_rel"] == pytest.approx(-0.2)
     assert got["objective_curvature_rel"] == pytest.approx(0.4, rel=1e-6)
     assert got["saddle"] is False
+
+
+def test_the_objective_is_read_by_a_small_central_difference_at_the_answer_asked():
+    """A cubic term cancels in a central difference and a quartic one is
+    negligible over 1e-3 A; one-sided, or over a long step, they would not.
+    The probe sits at the coordinates asked for."""
+    opt, _, calls = _at_saddle([0.5, 0.3, -0.1], cubic=100.0, quartic=1.0)
+    got = opt.answer_saddle()
+    assert got["objective_curvature_rel"] == pytest.approx(-0.2, abs=1e-4)
+    x1 = opt.coords + 1e-4 * got["mode"]
+    calls.clear()
+    opt.answer_saddle(x1)
+    assert len(calls) == 3 and np.allclose(calls[0], x1, atol=1e-12)
+    assert sorted(float(got["mode"].ravel() @ (c - x1).ravel()) for c in calls) == pytest.approx(
+        [-opt.SADDLE_PROBE_ANG, 0.0, opt.SADDLE_PROBE_ANG], abs=1e-12)
+
+
+def test_quantum_curvature_within_round_off_reads_no_objective():
+    opt, _, calls = _at_saddle([0.5, 0.3, -2.5e-5], along=-0.5)   # quantum -5e-5
+    got = opt.answer_saddle()
+    assert got["saddle"] is False and got["objective_curvature_rel"] is None and calls == []
+
+
+def test_no_quantum_weight_tells_nothing():
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1], alpha=0.0)
+    assert opt.answer_saddle() is None
 
 
 @pytest.mark.parametrize("eig, along, saddle", [
@@ -190,8 +219,10 @@ def test_the_fits_objective_at_a_stated_weight():
     assert own > 0.0 and np.isfinite(e)
     assert opt.fit_objective() == pytest.approx(-opt.log_probability(opt.coords), rel=1e-12)
     assert opt.fit_objective(2.0 * own) - opt.fit_objective() == pytest.approx(own * e, rel=1e-9)
-    x = opt.coords + 1e-3
+    x = opt.coords.copy()
+    x[1, 0] += 0.01                                  # a stretch, not a rigid motion
     assert opt.fit_objective(coords=x) == pytest.approx(-opt.log_probability(x), rel=1e-12)
+    assert opt.fit_objective(coords=x) - opt.fit_objective() > 1e-3
 
 
 # --- the step off, by itself ------------------------------------------------------------
@@ -237,20 +268,22 @@ _SADDLE = {"saddle": True, "lowest_curvature_rel": -0.1, "objective_curvature_re
            "mode": np.ones((3, 3)) / 3.0}
 
 
-@pytest.mark.parametrize("off, refresh, taken, why, saddle_after", [
-    (dict(rest=-1.0), True, True, "taken", False),
-    (dict(rest=-1.0), False, True, "taken", False),
-    (dict(rest=-1.0, saddle=True), True, True, "taken", True),       # lower, still a saddle
-    (dict(rest=-1.0, reading=False), True, True, "taken", None),     # no reading: unknown
-    (dict(rest=0.0), True, False, "rejected: its answer is no lower in the fit's objective", True),
-    (dict(rest=0.5), True, False, "rejected: its answer is no lower in the fit's objective", True),
+_NO_LOWER = "rejected: its answer is no lower in the fit's objective"
+
+
+@pytest.mark.parametrize("off, refresh, taken, why, saddle_after, change", [
+    (dict(rest=-1.0), True, True, "taken", False, -1.0),
+    (dict(rest=-1.0), False, True, "taken", False, -1.0),
+    (dict(rest=-1.0, saddle=True), True, True, "taken", True, -1.0),    # lower, still a saddle
+    (dict(rest=-1.0, reading=False), True, True, "taken", None, -1.0),  # no reading: unknown
+    (dict(rest=0.0), True, False, _NO_LOWER, True, 0.0),
+    (dict(rest=0.5), True, False, _NO_LOWER, True, 0.5),
     # lower only at the step-off's own weight (3.0): compared at the fit's (1.0)
-    (dict(rest=0.5, energy=-1.2, weight=3.0), True, False,
-     "rejected: its answer is no lower in the fit's objective", True),
-    (dict(fail=True), True, False, "failed (RuntimeError: SCF not converged)", True),
+    (dict(rest=0.5, energy=-1.2, weight=3.0), True, False, _NO_LOWER, True, 0.3),
+    (dict(fail=True), True, False, "failed (RuntimeError: SCF not converged)", True, None),
 ])
 def test_the_step_off_is_kept_only_when_it_lowers_the_fits_objective(off, refresh, taken, why,
-                                                                    saddle_after):
+                                                                    saddle_after, change):
     first = _Fit(np.zeros((3, 3)), rest=0.0, energy=-1.0, weight=1.0, saddle=True)
     built = []
 
@@ -267,11 +300,14 @@ def test_the_step_off_is_kept_only_when_it_lowers_the_fits_objective(off, refres
     if taken:
         assert record["stepped_off_from"] == {"lowest_curvature_rel": -0.1,
                                               "objective_curvature_rel": -0.2}
-        assert record["objective_change"] == pytest.approx(-1.0)
         assert got.refreshed == int(refresh) and (ref is not None) is refresh
     else:
         assert record["stepped_off_from"] is None and ref is None
         assert "keeping the saddle" in out.getvalue()
+    if change is None:
+        assert "objective_change" not in record
+    else:
+        assert record["objective_change"] == pytest.approx(change)
 
 
 def test_no_stated_group_for_auto_none_or_c1():
@@ -363,8 +399,9 @@ def test_a_one_start_run_from_the_planar_saddle_steps_off_to_the_pyramid(tmp_pat
     assert s["stepped_off_from"]["objective_curvature_rel"] < -0.05
     assert best["hessian_refresh"] == refreshes[-1]                  # the step-off's own refresh
     assert len(refreshes) == 2 and refreshes[0] != refreshes[-1]
-    assert "it stepped off downhill and the refit's answer is" in printed
-    assert "warning: the selected answer sits on a saddle" not in printed
+    assert (f"it stepped off downhill and the refit's answer is {-s['objective_change']:.3g} "
+            f"lower in the fit's objective") in printed
+    assert "warning: the selected answer is not a minimum" not in printed
 
 
 def test_a_one_start_run_at_a_minimum_never_steps_off(tmp_path, monkeypatch):
@@ -398,7 +435,7 @@ def test_a_stated_planar_group_keeps_the_saddle_and_says_so(tmp_path, monkeypatc
     assert _pyramid_height(best["coords"]) < 1e-6
     assert best["answer_saddle"]["saddle"] is True and best["answer_saddle"]["step_off"] is None
     assert best["answer_saddle"]["objective_curvature_rel"] < -0.05
-    assert "warning: the selected answer sits on a saddle of the fit" in printed
+    assert "warning: the selected answer is not a minimum of the fit" in printed
     assert "the stated symmetry holds it there" in printed and "more starts" not in printed
 
 
@@ -408,7 +445,88 @@ def test_a_run_of_several_starts_never_steps_off(tmp_path, monkeypatch):
     assert all((r.get("answer_saddle") or {}).get("step_off") is None for r in summary["results"])
     assert any((r.get("answer_saddle") or {}).get("saddle") for r in summary["results"])
     assert summary["best"]["answer_saddle"]["saddle"] is False
-    assert "stepping off" not in printed and "warning: the selected answer sits" not in printed
+    assert "stepping off" not in printed and "warning: the selected answer is not" not in printed
+
+
+def test_a_run_of_several_starts_ending_off_a_minimum_suggests_nothing_more(tmp_path,
+                                                                           monkeypatch):
+    """The 'more starts' hint is for a run of one start."""
+    from backend.quantize import MolecularOptimizer as MO
+    cfg, path = _planar(tmp_path, preset="BALANCED")
+    monkeypatch.setattr(MO, "answer_saddle", lambda self, coords=None: {
+        "saddle": True, "lowest_curvature_rel": -0.1, "objective_curvature_rel": -0.1,
+        "mode": np.zeros_like(self.coords)})
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    assert len(summary["results"]) > 1 and summary["best"]["answer_saddle"]["saddle"] is True
+    assert "warning: the selected answer is not a minimum of the fit" in printed
+    assert "more starts" not in printed and "stepping off" not in printed
+
+
+def test_a_failed_step_off_keeps_the_saddle_and_says_why(tmp_path, monkeypatch):
+    from backend.quantize import MolecularOptimizer as MO
+    cfg, path = _planar(tmp_path)
+    runs, real = [], MO.run
+
+    def run(self, *a, **k):
+        runs.append(1)
+        if len(runs) == 2:
+            raise RuntimeError("SCF not converged")
+        return real(self, *a, **k)
+    monkeypatch.setattr(MO, "run", run)
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    s = summary["best"]["answer_saddle"]
+    assert s["saddle"] is True and s["step_off"] == "failed (RuntimeError: SCF not converged)"
+    assert _pyramid_height(summary["best"]["coords"]) == 0.0
+    assert "start 1: the step off a saddle failed (RuntimeError: SCF not converged)" in printed
+    assert "more starts (a preset with n_starts > 1) can leave it" in printed
+
+
+#: H2O2 at HF/STO-3G fitted to A, B and C of four isotopologues computed at a
+#: geometry with O-H 0.035 A shorter than the HF minimum (verifier, T-198).
+_H2O2_SHORT_OH = {
+    "name": "h2o2_short_oh", "coordinate_mode": "internal", "elements": ["H", "O", "O", "H"],
+    "geometry": {"method": "coords", "coords_angstrom": [
+        [-0.20729907978559875, 0.9556651734995595, -0.0050114329767883955],
+        [0.010287292425278087, 0.02257628738035166, 0.0020402388620329366],
+        [1.3870686659252862, -0.0157387017267054, 0.01476816340929725],
+        [1.6239561121397035, -0.5579202782655183, 0.7798401824348579]]},
+    "symmetry": "auto",
+    "isotopologues": [
+        {"name": n, "masses": m, "components": ["A", "B", "C"], "obs_b0_mhz": b,
+         "alpha_mhz": [0.0, 0.0, 0.0], "sigma_mhz": [0.2, 0.2, 0.2]}
+        for n, m, b in [
+            ("H2O2", [1.00782503207, 15.99491461956, 15.99491461956, 1.00782503207],
+             [306848.0567898596, 28596.729896684337, 27181.573431865487]),
+            ("D2O2", [2.01410177812, 15.99491461956, 15.99491461956, 2.01410177812],
+             [169150.9303237922, 25302.364316444346, 23408.23380577254]),
+            ("H218O2", [1.00782503207, 17.99915961286, 17.99915961286, 1.00782503207],
+             [303567.6240829799, 25767.184559070414, 24597.03429794183]),
+            ("HOOD", [1.00782503207, 15.99491461956, 15.99491461956, 2.01410177812],
+             [216997.688001612, 27014.230362851504, 25120.73033230632])]],
+    "quantum": {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"},
+    "rovibrational_corrections": {
+        "mode": "user_only", "harmonic_from_hessian": True, "harmonic_sigma_fraction": 0.02,
+        "anharmonic_from_hessian": False, "nonconvergent_policy": "warn"},
+    "preset": "FAST_DEBUG", "rng_seed": 17,
+}
+
+
+def test_an_answer_the_data_hold_off_the_quantum_minimum_is_no_saddle(tmp_path, monkeypatch):
+    """The quantum surface curves downward at the answer (-0.012) but the fit's
+    objective curves upward (+0.16): a minimum of the fit, kept as fitted
+    (b1579ea stepped off it to freq_rms 15264 MHz from 10845)."""
+    import copy
+    from backend.quantize import MolecularOptimizer as MO
+    cfg, path = _planar(tmp_path, symmetry="auto", cfg=copy.deepcopy(_H2O2_SHORT_OH))
+    runs, real = [], MO.run
+    monkeypatch.setattr(MO, "run", lambda self, *a, **k: (runs.append(1), real(self, *a, **k))[1])
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    best = summary["best"]
+    s = best["answer_saddle"]
+    assert s["lowest_curvature_rel"] < -1e-3 and s["objective_curvature_rel"] > 0.05
+    assert s["saddle"] is False and s["step_off"] is None and len(runs) == 1
+    assert best["freq_rms"] == pytest.approx(10844.69, abs=1.0)
+    assert "stepping off" not in printed and "not a minimum" not in printed
 
 
 def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None, cfg=None, extra=()):
@@ -440,7 +558,7 @@ def test_quantize_uncertainty_with_one_start_steps_off_the_saddle(tmp_path, monk
     x = np.asarray(bundle["posterior_state"]["coords"], dtype=float).reshape(-1, 3)
     assert _pyramid_height(x) > 0.3                                  # the widths describe the pyramid
     assert not any("saddle" in w for w in bundle["warnings"])
-    assert "[uncertainty] the answer sits on a saddle of the fit" in out
+    assert "[uncertainty] the answer is not a minimum of the fit" in out
 
 
 def test_quantize_uncertainty_without_a_refresh_steps_off_and_cannot_tell_the_new_answer(
@@ -478,5 +596,5 @@ def test_quantize_uncertainty_reports_a_saddle_a_stated_group_holds(tmp_path, mo
     code, bundle, _, err = _uncertainty(tmp_path, monkeypatch, "D3h")
     assert code == 0 and bundle["answer_saddle"]["saddle"] is True
     assert bundle["answer_saddle"]["step_off"] is None
-    assert any("sits on a saddle of the fit" in w for w in bundle["warnings"])
-    assert "sits on a saddle of the fit" in err
+    assert any("is not a minimum of the fit" in w for w in bundle["warnings"])
+    assert "is not a minimum of the fit" in err

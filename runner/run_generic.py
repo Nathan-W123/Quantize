@@ -2606,23 +2606,22 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
                   f"start {r['idx']} (" + ", ".join(f"{n}: {', '.join(c)}"
                                                     for n, c in r["components_regained"].items()) + ")"
                   for r in _regained))
-    # A start that ended on a saddle of the fit (B4(i)).
+    # A start that ended where the fit's objective curves downward (B4(i)).
     for r in results:
         _s = r.get("answer_saddle") or {}
         if _s.get("stepped_off_from"):
-            print(f"[{name}] start {r['idx']} ended on a saddle of the fit; it stepped off "
-                  f"downhill and the refit's answer is {-_s['objective_change']:.3g} lower in the "
-                  f"fit's objective")
+            print(f"[{name}] start {r['idx']} ended where the fit's objective curves downward "
+                  f"(not a minimum); it stepped off downhill and the refit's answer is "
+                  f"{-_s['objective_change']:.3g} lower in the fit's objective")
         elif str(_s.get("step_off") or "").startswith("failed"):
             print(f"[{name}] start {r['idx']}: the step off a saddle {_s['step_off']}")
         elif _s.get("step_off"):
             print(f"[{name}] start {r['idx']}: the step off a saddle was {_s['step_off']}")
     if (best.get("answer_saddle") or {}).get("saddle"):
         _s = best["answer_saddle"]
-        print(f"[{name}] warning: the selected answer sits on a saddle of the fit (its objective "
-              f"curves downward along the quantum surface's softest direction, "
-              f"{_s['objective_curvature_rel']:.2g} of the quantum prior's largest curvature): "
-              f"not a minimum"
+        print(f"[{name}] warning: the selected answer is not a minimum of the fit: its "
+              f"objective curves downward along the quantum surface's softest direction "
+              f"({_s['objective_curvature_rel']:.2g} of the quantum prior's largest curvature)"
               + ("; the stated symmetry holds it there" if _stated_group(cfg.get("symmetry")) else
                  "; more starts (a preset with n_starts > 1) can leave it" if len(results) == 1
                  else ""))
