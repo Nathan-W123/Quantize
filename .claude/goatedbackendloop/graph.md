@@ -40,6 +40,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-198 · B4(i): an answer that is not a minimum of the fit is caught; one start steps off it · 2026-12-27 · done
 - T-199 · B4(j): the objective is read along every mode; saddles the data make are caught · 2026-12-27 · done
 - T-200 · B4(k): a refit off a saddle decides its dihedrals again; torsion step-offs reach the minimum · 2026-12-27 · done
+- T-201 · B4(o): one mode set per Hessian where the rotation leak decides it; corrections stable across Hessians · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -184,3 +185,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-200 --touched--> C:multistart, C:cli-config · 2026-12-27
 - T-200 --fixed--> C:multistart · 2026-12-27 (torsion refits off a saddle could not turn the torsion)
 - T-200 --taught--> L-21 · 2026-12-27
+- T-201 --decided--> D-420, D-421 · 2026-12-27
+- T-201 --touched--> C:correction-tables · 2026-12-27
+- T-201 --fixed--> C:correction-tables · 2026-12-27 (one isotopologue's spurious soft mode swung its correction by 8820 MHz)
+- T-201 --taught--> L-21, L-28 · 2026-12-27
+- D-421 --governs--> C:correction-tables · 2026-12-27
