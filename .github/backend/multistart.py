@@ -321,7 +321,7 @@ def _start_group_min_tol():
     return float(DETECT_TOL_ANG)
 
 
-def _shared_start_symmetry(starts, elems, kwargs, capture):
+def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     """The starts a run fits: every start in the first start's point group
     (symmetrize_starts) when the first start is known to lead to a minimum in
     that group, and the nudged starts as built otherwise (page item 25, D-277).
@@ -339,6 +339,12 @@ def _shared_start_symmetry(starts, elems, kwargs, capture):
     info)``; ``info`` says what was done, or why not, for the run summary, and
     is None when no symmetry is imposed or the held table came from the
     caller (it decided).
+
+    A linear group detected at start 1 is not imposed when ``isotopologues``
+    observe A (the molecule is then not linear): each fit drops it too
+    (MolecularOptimizer._linear_group_ruled_out), and projecting the nudged
+    starts onto it would put every start where the bending gradient is zero
+    (B4(f)).
     """
     starts = [np.asarray(s, dtype=float) for s in starts]
     setting = kwargs.get("symmetry", "auto")
@@ -365,6 +371,9 @@ def _shared_start_symmetry(starts, elems, kwargs, capture):
     sym = create_symmetry(setting, list(elems), starts[0])
     if sym.point_group == "C1":
         return as_built("the point group is C1")
+    if MolecularOptimizer._linear_group_ruled_out(setting, sym.point_group, isotopologues):
+        return as_built(f"start 1 reads as {sym.point_group}, but the isotopologues observe A, "
+                        f"so the molecule is not linear")
     x_min = capture.get("min_coords")
     if x_min is None or np.shape(x_min) != starts[0].shape:
         return as_built("the minimum reached from start 1 was not recorded")
@@ -464,7 +473,8 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     # The held corrections' probe goes first and from the starts as given: when
     # the first start is a saddle, a nudged start is its way to the minimum.
     start_kwargs = _shared_held_corrections(starts, elems, isotopologues, start_kwargs, capture=_held)
-    starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held)
+    starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held,
+                                                    isotopologues=isotopologues)
     # The coordinate set is decided over the starts actually fitted.
     start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
     start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held,

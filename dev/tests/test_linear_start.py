@@ -258,3 +258,63 @@ def test_any_isotopologue_observing_a_is_enough():
             {"obs_constants": [5.0, 2.0], "component_indices": [0, 1]}]
     assert MolecularOptimizer._data_observe_a(isos) is True
     assert MolecularOptimizer._data_observe_a([]) is False
+
+
+# --- the shared start symmetry (multistart) gets the same rule (B4(f), T-193) ----------
+
+def _shared(setting, components=(0, 1, 2), with_isos=True):
+    from backend.multistart import _shared_start_symmetry
+    x1 = _water(180.0, 0.97, 0.97)
+    rng = np.random.default_rng(5)
+    starts = [x1, x1 + rng.normal(0.0, 0.03, x1.shape), x1 + rng.normal(0.0, 0.03, x1.shape)]
+    # the probe reached a minimum from start 1 that sits on start 1's linear group,
+    # so before the rule every nudged start was projected onto the line
+    capture = {"from_start": 1, "min_is_saddle": False, "min_coords": x1.copy()}
+    isos = [{"name": "H2-16O", "obs_constants": [B0_H2O[c] for c in components],
+             "component_indices": list(components)}]
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        got, info = _shared_start_symmetry(starts, ["O", "H", "H"], {"symmetry": setting}, capture,
+                                           **({"isotopologues": isos} if with_isos else {}))
+    return starts, got, info, out.getvalue()
+
+
+def _bend_deg(x):
+    v1, v2 = x[1] - x[0], x[2] - x[0]
+    return float(np.degrees(np.arccos(v1 @ v2 / (np.linalg.norm(v1) * np.linalg.norm(v2)))))
+
+
+@pytest.mark.parametrize("setting", ["auto", ""])
+def test_the_shared_start_symmetry_keeps_the_nudges_when_the_data_observe_a(setting):
+    starts, got, info, printed = _shared(setting)
+    assert info["applied"] is False and "not linear" in info["reason"]
+    assert "observe A" in printed
+    assert all(np.array_equal(a, b) for a, b in zip(starts, got))
+    assert all(_bend_deg(x) < 179.0 for x in got[1:])   # the nudges, the way off the line, kept
+
+
+def test_the_shared_start_symmetry_still_holds_a_linear_molecule_linear():
+    _, got, info, _ = _shared("auto", components=(1, 2))
+    assert info["applied"] is True and info["point_group"] == "Dinf_h"
+    assert all(_bend_deg(x) > 179.99 for x in got)
+
+
+def test_the_shared_start_symmetry_imposes_a_stated_linear_group():
+    _, got, info, _ = _shared("Dinf_h")
+    assert info["applied"] is True and info["point_group"] == "Dinf_h"
+
+
+def test_the_shared_start_symmetry_without_isotopologues_is_unchanged():
+    # callers that pass none see the rule as before: nothing says the data observe A
+    _, _, info, _ = _shared("auto", with_isos=False)
+    assert info["applied"] is True and info["point_group"] == "Dinf_h"
+
+
+@pytest.mark.parametrize("setting, group, comps, expected", [
+    ("auto", "Dinf_h", (0, 1, 2), True), ("", "Cinf_v", (0, 1, 2), True),
+    ("AUTO", "Cinf_v", (0, 1, 2), True), ("auto", "C2v", (0, 1, 2), False),
+    ("auto", "Dinf_h", (1, 2), False), ("Dinf_h", "Dinf_h", (0, 1, 2), False),
+    (None, "Dinf_h", (0, 1, 2), False),
+])
+def test_when_a_linear_group_is_ruled_out(setting, group, comps, expected):
+    isos = [{"obs_constants": [B0_H2O[c] for c in comps], "component_indices": list(comps)}]
+    assert MolecularOptimizer._linear_group_ruled_out(setting, group, isos) is expected

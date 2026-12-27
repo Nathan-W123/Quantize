@@ -694,7 +694,7 @@ def test_run_multistart_hands_bond_targets_to_the_shared_tilt(monkeypatch):
         raise _Stop
 
     monkeypatch.setattr(MS, "_shared_held_corrections", lambda starts, elems, isos, kw, capture=None: kw)
-    monkeypatch.setattr(MS, "_shared_start_symmetry", lambda starts, elems, kw, held: (starts, None))
+    monkeypatch.setattr(MS, "_shared_start_symmetry", lambda starts, elems, kw, held, **_: (starts, None))
     monkeypatch.setattr(MS, "_shared_dihedral_choice", lambda starts, elems, isos, kw: kw)
     monkeypatch.setattr(MS, "_shared_bond_offset_tilt", spy)
     kw = {"quantum_backend": "analytic_water", "spectral_only": False}

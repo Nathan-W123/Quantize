@@ -1,17 +1,15 @@
 # Current task
-Task: T-192
-Status: done
-Request: Q-284 option 1 (auto-picked, D-402): fix B4(d): with symmetry auto, a linear start's nudged starts are fitted as built but every step is rejected (0.066 A against a 0.005 A trust radius), so the run ends near-linear.
+Task: T-193
+Status: verifying
+Request: Q-285 option 1 (auto-picked, D-404): fix B4(f): multistart's shared start symmetry reads start 1's group without the A check.
 ## Brief
-- Success: dev/tests/test_linear_start.py's strict xfail (auto) passes; bent starts (auto, C2v, null) bit-identical to the pre-fix code; related tests pass; independent verifier with mutation tests.
+- One rule, two places: MolecularOptimizer._linear_group_ruled_out(setting, group, isotopologues) (detected + linear + data observe A); the optimizer and _shared_start_symmetry both call it. run_multistart passes its isotopologues.
+- Success: a linear start-1 group with A in the data is not imposed on the starts (fitted as built, reason given); a linear molecule (B/C only) and a stated linear group still are; bent starts bit-identical; related tests pass; verifier with mutation tests.
 ## Graph
-- N1 · build · find why every step is rejected under auto at a nudged near-linear start · after: none · done · handoff: each optimizer's own symmetry='auto' detects Cinf_v at its nudged start (176 deg; detection tolerance) and imposes it, fixing the bend; start 1 detects Dinf_h
-- N2 · build · fix + flip the xfail · after: N1 · done · handoff: quantize.py: a detected Cinf_v/Dinf_h is dropped (C1, printed) when the isotopologues observe a finite positive A (_data_observe_a); a stated group is imposed as stated; xfail flipped to pass (105.016 deg); 23 tests in test_linear_start.py; bent starts null/auto/keep bit-identical (best + per-start coords, uncertainty rows, stdout); 1369 related tests pass
-- N3 · verify · independent verifier · after: N2 · done · handoff: all 5 criteria hold; no defect; 2184-construction scan changed only the intended 92; mutant j (symmetry "") uncaught -> parametrised test added, caught; B4(f) suspicion recorded
+- N1 · build · shared rule + multistart check + tests · after: none · done · handoff: quantize.py _linear_group_ruled_out (the optimizer now calls it; same behaviour); multistart.py _shared_start_symmetry(isotopologues=None) checks it after the C1 check; run_multistart passes isotopologues; test_bond_offset_tilt's stub takes **_; 12 new tests (37 in test_linear_start.py); removing the multistart check fails 2; null/auto/keep bent and linear-auto runs bit-identical to f23d02a; 177-deg start: both messages now agree, all starts 105.016 deg; 1535 related tests pass
+- N2 · verify · independent verifier · after: N1 · running
 ## Progress
-- 02:03 Q-284 auto-picked (D-402). Cause found, fixed, tests added (4e84007). Verifier: no defect; "" test added (D-403).
+- 02:46 Q-285 auto-picked (D-404). Built and checked (N1).
 ## Observations
-- Verifier's construction scan (2184 cases, pre vs post) gave a stronger no-change proof than end-to-end runs alone: it showed the change touched exactly the intended set.
 ## Pending question
-- Q-285 (asked 02:31 UTC, deadline 02:46 UTC, wake-up trig_01WNcapopJQ6gsu4FqZbg68P): what's next? 1 (Recommended) fix B4(f), multistart's shared start symmetry has no A check (same rule; bent starts bit-identical; verifier); 2 worker timeout B11(d) as an opt-in setting, off by default; 3 make zero-centred BOB the default (user's call only); 4 done for now. Recommended: 1.
 ## Handoff

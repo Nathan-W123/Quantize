@@ -3074,3 +3074,8 @@
 - Alternatives considered: drop to the largest finite subgroup the start satisfies (C2v/Cs) instead of C1: not done; water's bonds still come out equal to 4.5e-5 mA, but widths are C1 widths.
 - Source: recommended (Q-284) and auto-picked; verified as above
 - Revisit if: B4(f) (multistart's shared start symmetry has no A check) is fixed, or a molecule with a placeholder A appears.
+
+### D-404 · Q-285: fix B4(f), the shared start symmetry's missing A check (2026-12-27)
+- Decision: option 1: apply the same linear-group rule in multistart's shared start symmetry; bent starts bit-identical; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 02:46 UTC)
+- Revisit if: the user picks another option.

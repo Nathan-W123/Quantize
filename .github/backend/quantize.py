@@ -1301,7 +1301,7 @@ class MolecularOptimizer:
         if isinstance(self.symmetry, str) or self.symmetry is None:
             if self.symmetry is not None:
                 from backend.symmetry import create_symmetry  # pylint: disable=import-outside-toplevel
-                _detected = str(self.symmetry).strip().lower() in ("", "auto")
+                _setting = self.symmetry
                 self.symmetry = create_symmetry(
                     self.symmetry,
                     self.elems,
@@ -1315,8 +1315,7 @@ class MolecularOptimizer:
                 # imposing it fixed the bend and made every step overshoot the
                 # trust radius (B4(d)). Such a start is fitted without a group.
                 # A group the user states is imposed as stated.
-                if (_detected and self.point_group in ("Cinf_v", "Dinf_h")
-                        and self._data_observe_a(self._raw_isotopologues)):
+                if self._linear_group_ruled_out(_setting, self.point_group, self._raw_isotopologues):
                     print(f"[symmetry] {self.point_group} detected at the start geometry, but the "
                           f"isotopologues observe A, so the molecule is not linear: no point "
                           f"group imposed from this start.")
@@ -2342,6 +2341,18 @@ class MolecularOptimizer:
                 old_iso.pop("vibrational_correction_mhz", None)
             # A widening's record goes with the sigmas it widened, rewritten above.
             old_iso.pop("correction_spread_scale", None)
+
+    @classmethod
+    def _linear_group_ruled_out(cls, setting, point_group, isotopologues):
+        """True when ``point_group`` was detected (``setting`` "auto" or "") and
+        is linear (Cinf_v, Dinf_h) while the isotopologues observe A: a finite A
+        means the molecule is not linear, so the group is the start's, read
+        within the detection tolerance (B4(d), B4(f)). A stated group is never
+        ruled out. Used by the optimizer and by multistart's shared start
+        symmetry, so both decide alike."""
+        detected = isinstance(setting, str) and setting.strip().lower() in ("", "auto")
+        return (detected and point_group in ("Cinf_v", "Dinf_h")
+                and cls._data_observe_a(isotopologues))
 
     @staticmethod
     def _data_observe_a(isotopologues):
