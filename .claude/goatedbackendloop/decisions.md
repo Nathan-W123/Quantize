@@ -3206,3 +3206,10 @@
 - Source: recommended (Q-294) and auto-picked (D-422)
 - Revisit if: a run follows the fit for a molecule with a soft torsion (acrolein-like), or corrections are moved off the minimum by default.
 
+### D-424 · Q-295: why a refresh pass crawls through a torsion's inflection (B13(b)) (2026-12-27)
+- Decision: find why each Hessian-refresh pass moves only about 1 deg through eclipsed CH3OH's torsion inflection; fix it if it is a defect; no default change.
+- Why: eclipsed CH3OH needs about 5 passes past the default 3 to settle (T-201); a stop that is not a convergence would affect any flexible molecule.
+- Alternatives considered: B11(d) a Hessian-worker timeout.
+- Source: auto-picked, no answer in 15 min (Q-295, 17:30 UTC)
+- Revisit if: the user picks another option.
+
