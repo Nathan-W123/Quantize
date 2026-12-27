@@ -2429,14 +2429,17 @@ class MolecularOptimizer:
                 s = comps[comp_lbl]["sigma_mhz"]
                 key = (iso_name, comp_lbl)
                 prev = self._prev_harmonic_alpha_sum.get(key)
+                # The table's sigma is the correction's, delta = alpha_sum/2
+                # (vpt2_delta_b), so it is printed beside delta, not the sum.
+                drift = ""
                 if prev is not None:
                     delta = abs(v - prev)
                     max_delta = max(max_delta, delta)
-                    parts.append(f"{comp_lbl}={v:+.1f}±{s:.1f} (Δ={delta:+.2f})")
-                else:
-                    parts.append(f"{comp_lbl}={v:+.1f}±{s:.1f}")
+                    drift = f", Δ={delta:+.2f}"
+                parts.append(f"{comp_lbl}={v:+.1f} (δ={0.5 * v:+.1f}±{s:.1f}{drift})")
                 self._prev_harmonic_alpha_sum[key] = v
-            print(f"  [harmonic-alpha]   {iso_name}: Σα = {', '.join(parts)} MHz")
+            print(f"  [harmonic-alpha]   {iso_name}: Σα (correction δ = Σα/2 ± its sigma) = "
+                  f"{'; '.join(parts)} MHz")
         if max_delta > 0.0:
             print(f"  [harmonic-alpha] Max alpha drift since last Hessian: {max_delta:.2f} MHz")
 

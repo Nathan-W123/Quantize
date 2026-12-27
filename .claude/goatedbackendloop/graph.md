@@ -26,6 +26,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-204 · B14: the re-read internal step wraps its dihedrals; diagnostics only (no answer changed); the cap test keeps a preconditioned step's null cap · 2026-12-27 · done
 - T-205 · B13(c): the uncertainty summary records the modes the corrections leave out · 2026-12-27 · done
 - T-206 · B13(c) finished: quantize run's results, output and reports name the modes the corrections leave out · 2026-12-27 · done
+- T-207 · B10: the Σα log line prints delta beside its own sigma · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -125,4 +126,6 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-205 --touched--> C:correction-tables, C:uncertainty, C:cli-config · 2026-12-27
 - T-206 --decided--> D-430, D-431 · 2026-12-27
 - T-206 --touched--> C:correction-tables, C:multistart, C:cli-config · 2026-12-27
+- T-207 --decided--> D-432, D-433 · 2026-12-27
+- T-207 --touched--> C:correction-tables · 2026-12-27
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

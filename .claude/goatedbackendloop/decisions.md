@@ -3264,3 +3264,15 @@
 - Source: recommended (Q-298) and auto-picked (D-430)
 - Revisit if: a soft-mode molecule's report should say how much the left-out modes might add (needs an estimate of their alpha: not available, the Hessian does not determine them).
 
+### D-432 · Q-299: print each correction number with its own sigma (B10) (2026-12-27)
+- Decision: the run log's Σα line printed the correction's sigma (that of delta = alpha_sum/2) beside the alpha sum; print the sum and, beside it, delta with its sigma. Log text only.
+- Alternatives considered: B12 stop applying the placeholder BOB correction by default; growing the trust radius under capped steps; both the user's call.
+- Source: auto-picked, no answer in 15 min (Q-299, 20:59 UTC)
+- Revisit if: the user picks another option.
+
+### D-433 · T-207 outcome: the Σα log line prints delta beside its sigma (2026-12-27)
+- Decision: "[harmonic-alpha] NAME: Σα (correction δ = Σα/2 ± its sigma) = A=+776.0 (δ=+388.0±98.0[, Δ=+x]); B=..." (components joined by "; "). The sigma is the table's sigma_mhz, which build_correction_table_from_hessian sets to half the alpha sum's (0.5 * sigma, to match delta = 0.5 * alpha_sum). No number moves.
+- Verified: 2 tests (the line against the table built from the same Hessian, and the drift field); 4 mutants, all killed; full suite 2646 passed, 8 skipped. No other code or test read the old text.
+- Source: recommended (Q-299) and auto-picked (D-432)
+- Revisit if: a table entry gives delta_mhz directly (none from the Hessian builder does).
+
