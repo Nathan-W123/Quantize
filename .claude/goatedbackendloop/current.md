@@ -15,4 +15,5 @@ Request: Q-279 option 1 (auto-picked, D-389): measure a zero-centred BOB (no shi
 ## Observations
 - Furan's cubic missed the cache a second time (bit-level coordinate difference); harness cost only, about 73 min.
 ## Pending question
+- Q-280 (asked 00:06 UTC, deadline 00:22 UTC, wake-up trig_01AjdMXFzAHerGHSWtpfPtzP): what's next? 1 (Recommended) audit the default path for other placeholder shifts, measure any found (rule first, no default change); 2 make zero-centred BOB the default (default change: user's call only); 3 worker timeout B11(d); 4 done for now. Recommended: 1.
 ## Handoff
