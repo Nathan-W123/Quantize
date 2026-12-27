@@ -511,3 +511,144 @@ def test_a_failed_refit_keeps_the_fit(tmp_path, monkeypatch):
     assert failed and all("refit boom" in r["components_regained_error"] for r in failed)
     assert all(abs(_angle(r["coords"]) - 105.016) < 0.01 for r in failed)   # the B, C fit kept
     assert "could not be refitted" in printed
+
+
+# --- quantize uncertainty with one fit (B4(g), T-197) ------------------------------------
+
+def _single_fit_cfg(tmp_path, coords, preset="FAST_DEBUG", symmetry=None):
+    from runner.usability import prepare_run_directory, validate_config
+    cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text()))
+    cfg["rovibrational_corrections"]["harmonic_from_hessian"] = True
+    cfg["rovibrational_corrections"]["anharmonic_from_hessian"] = True
+    cfg["symmetry"] = symmetry
+    cfg["preset"] = preset
+    cfg["geometry"]["coords_angstrom"] = [list(map(float, r)) for r in coords]
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+    validate_config(cfg)
+    prepare_run_directory(cfg, CONFIG)
+    return cfg
+
+
+def _single_fit(tmp_path, monkeypatch, coords, **kw):
+    from runner.run_from_config import build_optimizer_from_config, refit_with_regained_components
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, coords, **kw)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        opt = build_optimizer_from_config(cfg, verbose=False, refresh_hessian=False)
+        opt.run()
+        got = refit_with_regained_components(opt)
+    return opt, got, out.getvalue()
+
+
+NEAR_178 = _water(178.0, 0.97, 0.97).tolist()
+
+
+@pytest.mark.parametrize("symmetry", [None, "auto"])
+def test_a_one_start_fit_from_near_linear_regains_a_and_reaches_the_bent_answer(
+        tmp_path, monkeypatch, bent_answer, symmetry):
+    first, (opt, regained, error), printed = _single_fit(tmp_path, monkeypatch, NEAR_178,
+                                                         symmetry=symmetry)
+    assert [list(map(int, i["component_indices"])) for i in first.spectral.isotopologues] == [[1, 2]]
+    assert regained == {"H2-16O": ["A"]} and error is None and opt is not first
+    assert [list(map(int, i["component_indices"])) for i in opt.spectral.isotopologues] == [[0, 1, 2]]
+    assert opt._corr_table is first._corr_table                  # the held table, not rebuilt
+    rs, deg = bent_answer
+    v1, v2 = opt.coords[1] - opt.coords[0], opt.coords[2] - opt.coords[0]
+    got = sorted([float(np.linalg.norm(v1)), float(np.linalg.norm(v2))])
+    assert np.allclose(got, rs, atol=2e-5) and abs(_angle(opt.coords) - deg) < 0.002
+    assert "refitting from the answer with them" in printed
+    assert opt.components_regained() == {}                        # nothing left to regain
+
+
+def test_a_config_built_optimizer_still_pickles(tmp_path, monkeypatch):
+    """The bootstrap sends the optimizer to worker processes (T-197: a closure
+    attached for the refit stopped every process-pool bootstrap)."""
+    import pickle
+    from runner.run_from_config import build_optimizer_from_config
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, _water(104.5))
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = build_optimizer_from_config(cfg, verbose=False, refresh_hessian=False)
+    back = pickle.loads(pickle.dumps(opt))
+    again = back._config_rebuild(_water(104.0))
+    assert np.allclose(again.coords, _water(104.0)) and type(again) is type(opt)
+
+
+def test_a_one_start_fit_from_a_bent_start_is_kept(tmp_path, monkeypatch):
+    first, (opt, regained, error), printed = _single_fit(tmp_path, monkeypatch, _water(104.5))
+    assert opt is first and regained == {} and error is None
+    assert "refitting" not in printed
+
+
+def test_an_optimizer_not_built_from_a_config_is_never_refitted():
+    from runner.run_from_config import refit_with_regained_components
+    opt, _ = _optimizer(_near_line(), None)
+    assert opt.components_regained(_water(104.5)) == {"H2-16O": ["A"]}
+    opt.coords = _water(104.5)
+    assert refit_with_regained_components(opt) == (opt, {}, None)
+
+
+def test_a_failed_one_start_refit_keeps_the_fit(tmp_path, monkeypatch):
+    from runner.run_from_config import build_optimizer_from_config, refit_with_regained_components
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, NEAR_178)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        first = build_optimizer_from_config(cfg, verbose=False, refresh_hessian=False)
+        first.run()
+        x = first.coords.copy()
+
+        def boom(at):
+            raise RuntimeError("refit boom")
+        first._config_rebuild = boom
+        opt, regained, error = refit_with_regained_components(first)
+    assert opt is first and regained == {"H2-16O": ["A"]} and "refit boom" in error
+    assert np.array_equal(opt.coords, x)
+    assert "the refit failed (RuntimeError: refit boom)" in out.getvalue()
+
+
+def test_quantize_uncertainty_with_one_start_reports_the_refit(tmp_path, monkeypatch, bent_answer):
+    import json
+    import cli
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, NEAR_178)
+    for k in ("_run_dir", "output"):
+        cfg.pop(k, None)
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+    path = tmp_path / "w178.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = cli.main(["uncertainty", str(path), "--mode", "bootstrap", "--samples", "4",
+                         "--workers", "1", "--seed", "3", "--no-bootstrap-persist",
+                         "--no-laplace-persist", "--no-hessian-refresh"])
+    hits = list(tmp_path.rglob("uncertainty_run_summary.json"))
+    assert len(hits) == 1, (code, err.getvalue()[-2000:])
+    bundle = json.loads(hits[0].read_text(encoding="utf-8"))
+    assert bundle["components_regained"] == {"H2-16O": ["A"]}
+    assert "[uncertainty] the answer observes components dropped at the start" in out.getvalue()
+
+
+@pytest.mark.parametrize("seeded, use", [(2, 1), (3, 2), (1, 0), (None, 0), (4, 0), (0, 0)])
+def test_a_single_fit_starts_where_the_probe_seeded(tmp_path, monkeypatch, seeded, use):
+    """multistart=False with several starts fits from the start the shared step
+    seeded, when that is not start 1 (start 1's descent reached a saddle;
+    B4(g)); otherwise from start 1, as before."""
+    import backend.multistart as MS
+    from runner.run_from_config import build_optimizer_from_config
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, _water(104.5), preset="BALANCED")
+    marks = [_water(100.0 + 2 * k) for k in range(3)]
+
+    def fake(starts, elems, kwargs, capture, isotopologues=None):
+        assert len(starts) == 3
+        info = {"applied": False, "reason": "test"}
+        if seeded is not None:
+            info["seeded_start"] = seeded
+        return [m.copy() for m in marks], info
+
+    monkeypatch.setattr(MS, "_shared_start_symmetry", fake)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        opt = build_optimizer_from_config(cfg, multistart=False, verbose=True, refresh_hessian=False)
+    assert np.array_equal(opt.coords, marks[use])
+    if use:
+        assert f"seeding from the minimum reached from start {seeded}" in out.getvalue()

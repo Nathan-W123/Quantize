@@ -502,7 +502,9 @@ def _cmd_uncertainty(args) -> int:
     """Run Bayesian/Bootstrap uncertainty analysis from config."""
     import time
     _started = time.time()
-    from runner.run_from_config import build_optimizer_from_config, use_gauss_newton_curvature
+    from runner.run_from_config import (build_optimizer_from_config,
+                                        refit_with_regained_components,
+                                        use_gauss_newton_curvature)
     from backend.uncertainty_v2 import (
         AdaptiveMetropolisV2,
         BootstrapConfig,
@@ -654,6 +656,16 @@ def _cmd_uncertainty(args) -> int:
 
     print("\nConverging initial geometry to the global minimum...")
     opt.run()
+    # A fit whose start could not observe a component its answer can is
+    # refitted with it, as quantize run's starts are (B4(e), B4(g)).
+    opt, _regained, _regain_error = refit_with_regained_components(opt)
+    if _regained:
+        summary_bundle["components_regained"] = _regained
+    if _regain_error:
+        _msg = (f"the refit with the components the answer observes failed ({_regain_error}); "
+                f"the widths describe the fit without them")
+        print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
+        summary_bundle["warnings"].append(_msg)
     _fit_end = (getattr(opt, "termination", None) or {}).get("reason")
     if not args.no_hessian_refresh:
         # Every width below reads the quantum Hessian; the fit computes it on

@@ -65,7 +65,8 @@ def build_optimizer_from_config(
     result's geometry; the caller's own ``run()`` then converges from there,
     which is the point the uncertainty is meant to describe. Pass
     ``multistart=False`` to skip that and seed from the config geometry alone
-    (or, when it sits on or near a saddle, from the minimum it descends to),
+    (or, when it sits on or near a saddle, from the minimum it or a nudged
+    copy of it descends to),
     which is much cheaper and gives a posterior around whatever local minimum
     that start reaches -- not the engine's answer.
 
@@ -80,7 +81,9 @@ def build_optimizer_from_config(
     passes False.
 
     The returned optimizer is *not* run: the caller decides when to spend the
-    quantum chemistry.
+    quantum chemistry, and after ``run()`` passes it to
+    :func:`refit_with_regained_components`, which quantize run's starts get
+    in :func:`backend.multistart._run_one_start`.
     """
     import numpy as np
 
@@ -145,16 +148,26 @@ def build_optimizer_from_config(
                 f"[{name}] seeding from the best of {len(starts)} starts "
                 f"(select_best_result: energy within the spectral gate)"
             )
-    elif verbose and len(starts) > 1:
+    else:
         # Start 1 is the config geometry unless the shared start symmetry
-        # replaced it by the minimum its descent reached (B4(a)).
-        seeded_1 = isinstance(_start_symmetry, dict) and _start_symmetry.get("seeded_start") == 1
-        where = ("the minimum the config geometry descended to (it sat on or near a saddle)"
-                 if seeded_1 else "the config geometry")
-        print(
-            f"[{name}] multistart skipped: seeding from {where}, so "
-            f"this is a local minimum, not the {len(starts)}-start selection"
-        )
+        # replaced it by the minimum its descent reached (B4(a)). When start
+        # 1's descent reached no minimum and a later start's did (a saddle at
+        # a separate correction level, B4(c)), that start holds the minimum
+        # and the fit starts there, as quantize run's best start would (B4(g)).
+        seeded = (_start_symmetry.get("seeded_start")
+                  if isinstance(_start_symmetry, dict) else None)
+        if isinstance(seeded, int) and 1 < seeded <= len(starts):
+            coords = np.asarray(starts[seeded - 1], dtype=float)
+        if verbose and len(starts) > 1:
+            where = ("the minimum the config geometry descended to (it sat on or near a saddle)"
+                     if seeded == 1 else
+                     f"the minimum reached from start {seeded} (the config geometry descended "
+                     f"to a saddle)" if isinstance(seeded, int) and 1 < seeded <= len(starts)
+                     else "the config geometry")
+            print(
+                f"[{name}] multistart skipped: seeding from {where}, so "
+                f"this is a local minimum, not the {len(starts)}-start selection"
+            )
 
     # run_multistart pops these two and turns them into a per-start workdir;
     # MolecularOptimizer itself takes neither, so a single build has to do the
@@ -166,9 +179,63 @@ def build_optimizer_from_config(
     kwargs["workdir"] = workdir
     kwargs.setdefault("psi4_output_file", os.path.join(workdir, "psi4.out"))
 
-    return MolecularOptimizer(
-        coords=coords, elems=elems, isotopologues=isotopologues, **kwargs
-    )
+    build = _ConfigRebuild(elems, isotopologues, kwargs)
+    opt = build(coords)
+    # How to rebuild it at another geometry with everything else the same,
+    # for refit_with_regained_components.
+    opt._config_rebuild = build
+    return opt
+
+
+class _ConfigRebuild:
+    """The optimizer build_optimizer_from_config made, at another geometry.
+    A class, not a closure: the bootstrap sends the optimizer to worker
+    processes, and a closure does not pickle."""
+
+    def __init__(self, elems, isotopologues, kwargs):
+        self.elems, self.isotopologues, self.kwargs = elems, isotopologues, kwargs
+
+    def __call__(self, at):
+        import numpy as np
+
+        from backend.quantize import MolecularOptimizer
+        return MolecularOptimizer(coords=np.asarray(at, dtype=float).copy(), elems=self.elems,
+                                  isotopologues=self.isotopologues, **self.kwargs)
+
+
+def refit_with_regained_components(opt, *, label: str = "uncertainty"):
+    """After ``opt.run()``: refit from the answer when it observes components
+    the start geometry could not, as quantize run refits each start (B4(e)).
+
+    An optimizer is sanitized at the geometry it is built at, so one built at a
+    near-linear start drops A and never sees it again, however far the fit
+    bends. quantize run refits such a start from its answer; with one start (a
+    1-start preset) or ``multistart=False``, quantize uncertainty fitted the
+    trimmed data (water from 178 deg: 105.0006 deg against 105.092 deg; B4(g)).
+
+    Returns ``(optimizer, regained, error)``: the refitted and run optimizer
+    and the components it regained, or ``opt`` itself with ``regained`` empty
+    when nothing was regained or ``opt`` was not built by
+    :func:`build_optimizer_from_config`. A refit that raises keeps ``opt``
+    and returns the error, as quantize run keeps the first fit.
+    """
+    rebuild = getattr(opt, "_config_rebuild", None)
+    regained = opt.components_regained() if rebuild is not None else {}
+    if not regained:
+        return opt, {}, None
+    what = "; ".join(f"{n}: {', '.join(c)}" for n, c in regained.items())
+    print(f"[{label}] the answer observes components dropped at the start geometry "
+          f"({what}); refitting from the answer with them.")
+    try:
+        refit = rebuild(opt.coords)
+        refit.run()
+    except Exception as exc:  # a failed refit must not lose the fit
+        error = f"{type(exc).__name__}: {exc}"
+        print(f"[{label}] warning: the refit failed ({error}); keeping the fit without "
+              f"those components.")
+        return opt, regained, error
+    refit._config_rebuild = rebuild
+    return refit, regained, None
 
 
 def main() -> None:

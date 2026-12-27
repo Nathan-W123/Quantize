@@ -519,6 +519,29 @@ def test_a_run_from_the_planar_nh3_saddle_at_a_separate_correction_level_reaches
     assert detect_symmetry(cfg["elements"], best)[0] == "C3v" and _pyramid_height(best) > 0.3
 
 
+def test_a_single_fit_from_the_planar_nh3_saddle_starts_at_the_probes_minimum(tmp_path, monkeypatch):
+    """quantize uncertainty with multistart=False fitted start 1, the planar
+    saddle, though the probe found the minimum from start 2 (B4(g), T-197)."""
+    pytest.importorskip("pyscf")
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import prepare_run_directory, validate_config
+    monkeypatch.chdir(tmp_path)
+    cfg = _nh3_cfg()
+    cfg["rovibrational_corrections"].update({"correction_method": "hf", "correction_basis": "6-31g"})
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+    path = tmp_path / "nh3.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    validate_config(cfg)
+    prepare_run_directory(cfg, path)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        opt = build_optimizer_from_config(cfg, multistart=False, verbose=True, refresh_hessian=False)
+        x0 = np.asarray(opt.coords, dtype=float).copy()
+        opt.run()
+    assert "seeding from the minimum reached from start 2" in out.getvalue()
+    assert detect_symmetry(cfg["elements"], x0)[0] == "C3v" and _pyramid_height(x0) > 0.1
+    assert detect_symmetry(cfg["elements"], opt.coords)[0] == "C3v" and _pyramid_height(opt.coords) > 0.3
+
+
 class _FakeProbe:
     """Stands in for MolecularOptimizer in _shared_held_corrections: start k
     reaches what ``plan[k]`` says ("min", "saddle" or None for nothing)."""
