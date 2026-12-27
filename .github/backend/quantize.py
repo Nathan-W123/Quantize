@@ -2025,7 +2025,9 @@ class MolecularOptimizer:
         _report_cubic_cost(info)
         here = np.asarray(self.coords, dtype=float)
         shift = float(np.sqrt(np.mean(np.sum((here - _kabsch_align(geom, here)) ** 2, axis=1))))
-        print(f"  [correction-level] corrections at {label}, at its minimum "
+        where = ("at a stationary point that is a saddle, not a minimum"
+                 if self._corr_min_is_saddle else "at its minimum")
+        print(f"  [correction-level] corrections at {label}, {where} "
               f"({1e3 * shift:.2f} mA RMS from the fit's geometry); kept for the whole fit.")
         self._corr_table = (geom, ctbl_raw, info)
         return ctbl_raw, info

@@ -404,6 +404,18 @@ def test_a_one_start_run_from_the_planar_saddle_steps_off_to_the_pyramid(tmp_pat
     assert "warning: the selected answer is not a minimum" not in printed
 
 
+def test_corrections_held_at_a_saddle_of_their_level_say_so(tmp_path, monkeypatch):
+    """With one start at a separate correction level the table is built at
+    that level's saddle (no other start to probe): the report names it."""
+    cfg = _nh3_cfg()
+    cfg["rovibrational_corrections"].update({"correction_method": "hf", "correction_basis": "6-31g"})
+    cfg, path = _planar(tmp_path, cfg=cfg)
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    assert "at a stationary point that is a saddle, not a minimum" in printed
+    assert "at its minimum (" not in printed
+    assert summary["best"]["answer_saddle"]["step_off"] == "taken"
+
+
 def test_a_one_start_run_at_a_minimum_never_steps_off(tmp_path, monkeypatch):
     from backend.quantize import MolecularOptimizer as MO
     cfg, path = _planar(tmp_path, cfg=_nh3_cfg(0.38))
