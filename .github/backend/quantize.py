@@ -2060,9 +2060,10 @@ class MolecularOptimizer:
     #: How far a one-start fit steps off a saddle at its answer before it is
     #: refitted (RMS over the Cartesian coordinates, Angstrom; B4(i)).
     SADDLE_STEP_RMS_ANG = 0.05
-    #: The step along the quantum surface's softest direction over which the
-    #: fit's own objective is read there (Angstrom along the unit-norm mode;
-    #: a second difference of log_probability, no quantum call).
+    #: The step along each internal mode of the quantum Hessian over which the
+    #: fit's own objective is read at the answer (Angstrom along the unit-norm
+    #: mode; second differences of log_probability over it and twice it, no
+    #: quantum call).
     SADDLE_PROBE_ANG = 1e-3
 
     def answer_saddle(self, coords=None):
@@ -2087,11 +2088,21 @@ class MolecularOptimizer:
         0.02-0.035 A short: -1.5e-3 to -2.1e-2) where the objective curves
         upward (+0.005 to +0.31).
 
-        A reading is kept only where the objective is smooth along the mode
-        (second differences over SADDLE_PROBE_ANG and twice it agree within
-        5%): a symmetric top's sorted rotational constants have a kink along
-        any mode that splits a degenerate pair, where a second difference
-        grows as 1/step and says nothing about curvature.
+        A reading is kept where the objective is smooth along the mode (second
+        differences over SADDLE_PROBE_ANG and twice it agree within 5%): a
+        symmetric top's sorted rotational constants have a kink along any mode
+        that splits a degenerate pair, where a second difference grows as
+        1/step and is no curvature. A kinked mode is read only where the
+        quantum surface curves downward along it too, by the difference over
+        SADDLE_PROBE_ANG as T-198 read it: planar ClF3 (D3h, the quantum
+        surface's second-order saddle along e') fitted to the T-shape's
+        constants kinks downward along e' (-7.3e4) and its fit steps off to
+        the T-shape (freq_rms 4215 -> 8.9 MHz). Where the quantum surface
+        curves upward a downward kink is not read: fitted to B and C, BF3 and
+        CH3F kink downward along E (-6.3, -3.8) within round-off of the
+        objective (an asymmetric minimum 2 mA off), though NH3 fitted to data
+        from a pyramid with one H 0.06 A off kinks there too (-106) and is not
+        a minimum (5.6 lower 33 mA along E; B4).
 
         Returns None when it cannot be told: no quantum model or weight, a
         target-centred prior (its Hessian sits at the target), or no Hessian
@@ -2099,9 +2110,9 @@ class MolecularOptimizer:
         puts one there. Else {"saddle", "lowest_curvature_rel" (the quantum
         surface's lowest eigenvalue within the internal motions over its
         largest |eigenvalue|), "objective_curvature_rel" (the objective's
-        lowest smooth curvature over the quantum prior's largest, as the fit
-        weighted it; None when no mode reads smooth), "mode" (that mode, or
-        the quantum surface's softest when none does; Cartesian, unit norm)}.
+        lowest reading over the quantum prior's largest curvature, as the fit
+        weighted it; None when no mode is read), "mode" (that mode, or the
+        quantum surface's softest when none is read; Cartesian, unit norm)}.
         A saddle -- not a minimum -- has the objective below -1e-4.
         """
         ref = getattr(self, "_hessian_ref_coords", None)
@@ -2160,7 +2171,8 @@ class MolecularOptimizer:
                           for s in (h, 2.0 * h))
                 if not (np.isfinite(c1) and np.isfinite(c2)):
                     continue
-                if abs(c2 - c1) > 0.05 * max(abs(c1), abs(c2)) + 1e-6 * norm:
+                if (abs(c2 - c1) > 0.05 * max(abs(c1), abs(c2)) + 1e-6 * norm
+                        and not ev[j] < -1e-4 * scale):
                     continue                      # a kink, not a curvature
                 if best is None or c1 < best[0]:
                     best = (c1, m)

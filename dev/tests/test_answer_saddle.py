@@ -124,13 +124,96 @@ def test_a_saddle_the_data_make_at_a_quantum_minimum_is_caught_along_its_own_mod
 
 def test_a_kink_is_no_curvature():
     """A symmetric top's sorted constants have a kink along a mode that splits
-    them: a second difference there grows as 1/step. It is skipped, downward
-    or not, and the other modes decide."""
+    them: a second difference there grows as 1/step. Where the quantum
+    surface curves upward it is skipped, downward or not, and the other modes
+    decide (BF3 and CH3F fitted to B and C kink downward within round-off)."""
     for kink in (-50.0, 50.0):
         opt, _, _ = _at_saddle([0.5, 0.3, 0.1], kink=kink)
         got = opt.answer_saddle()
         assert got["saddle"] is False
         assert got["objective_curvature_rel"] == pytest.approx(0.6, rel=1e-6)   # the 0.3 mode
+
+
+@pytest.mark.parametrize("kink, saddle", [
+    (-50.0, True), (-1.0, True), (-1e-3, True), (1e-5, True),   # still downward over 1e-3 A
+    (1e-4, False), (1e-3, False),
+])
+def test_a_kink_where_the_quantum_surface_curves_downward_is_read(kink, saddle):
+    """Planar ClF3 is the quantum surface's second-order saddle along e', and
+    fitted to the T-shape's constants its objective kinks downward along e'
+    (-7.3e4): read over SADDLE_PROBE_ANG, as T-198 read it, it is a saddle."""
+    opt, H, _ = _at_saddle([0.5, 0.3, -0.1], kink=kink)
+    got = opt.answer_saddle()
+    assert got["saddle"] is saddle
+    h = opt.SADDLE_PROBE_ANG
+    if saddle:
+        assert got["objective_curvature_rel"] == pytest.approx((-0.1 + 2 * kink / h) / 0.5,
+                                                               rel=1e-6)
+        v = got["mode"].reshape(-1)
+        assert v @ H @ v == pytest.approx(-0.1)
+
+
+@pytest.mark.parametrize("eig, saddle", [
+    ([0.5, 0.3, -5e-4], True),                 # quantum -1e-3 of its largest: read
+    ([0.5, 0.3, -2.5e-5], False),              # quantum -5e-5: round-off, not read
+])
+def test_a_kink_is_read_where_the_quantum_surface_curves_downward_past_round_off(eig, saddle):
+    opt, _, _ = _at_saddle(eig, kink=-1.0)
+    got = opt.answer_saddle()
+    assert got["saddle"] is saddle
+    if not saddle:
+        assert got["objective_curvature_rel"] == pytest.approx(0.6, rel=1e-6)
+
+
+def test_a_kink_a_hair_past_round_off_is_still_a_kink():
+    """Over 1e-3 A it reads -1.8e-4, over 2e-3 A -0.9e-4: not a curvature."""
+    opt, _, _ = _at_saddle([0.5, 0.3, 0.0], kink=-4.5e-8)          # along the flat mode
+    got = opt.answer_saddle()
+    assert got["saddle"] is False
+    assert got["objective_curvature_rel"] == pytest.approx(0.6, rel=1e-6)
+
+
+@pytest.mark.parametrize("quartic, kept", [(870.0, True), (1923.0, False)])
+def test_two_steps_agree_within_five_percent_of_the_larger(quartic, kept):
+    """A quartic term q t^4 reads 0.1 + 2 q h^2 over h and 0.1 + 8 q h^2 over
+    2h: 4.9% apart of the larger (5.1% of the smaller) is kept, 10% is not."""
+    opt, _, _ = _at_saddle([0.5, 0.3, 0.1], quartic=quartic)
+    got = opt.answer_saddle()
+    h = opt.SADDLE_PROBE_ANG
+    want = (0.1 + 2 * quartic * h * h) / 0.5 if kept else 0.6
+    assert got["objective_curvature_rel"] == pytest.approx(want, rel=1e-6)
+
+
+def test_a_mode_that_reads_no_number_is_skipped_and_the_rest_are_read():
+    opt, H, _ = _at_saddle([0.5, 0.3, -0.1])
+    Q, _P = _internal_basis(opt)
+    real = opt.log_probability
+    x0 = opt.coords.copy()
+    v0 = Q[:, 2]                                         # the -0.1 mode, read first
+
+    def log_probability(x, use_proxy=True):
+        d = (np.asarray(x, dtype=float) - x0).ravel()
+        if abs(float(v0 @ d)) > 1e-6:
+            return float("nan")
+        return real(x)
+
+    opt.log_probability = log_probability
+    got = opt.answer_saddle()
+    assert got["saddle"] is False and got["objective_curvature_rel"] == pytest.approx(0.6, rel=1e-6)
+
+
+def test_a_failing_probe_leaves_the_quantum_weight_as_it_found_it():
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1])
+    opt._quantum_prior_weight_cache = "held"
+
+    def log_probability(x, use_proxy=True):
+        opt._quantum_prior_weight_cache = "filled"
+        raise RuntimeError("probe failed")
+
+    opt.log_probability = log_probability
+    with pytest.raises(RuntimeError, match="probe failed"):
+        opt.answer_saddle()
+    assert opt._quantum_prior_weight_cache == "held"
 
 
 def test_the_reading_is_the_smaller_steps_and_a_flat_mode_reads_flat():
@@ -150,14 +233,14 @@ def test_the_reading_is_the_smaller_steps_and_a_flat_mode_reads_flat():
 
 
 def test_no_smooth_mode_reads_nothing_and_keeps_the_softest():
-    opt, H, _ = _at_saddle([0.5, 0.3, -0.1])
+    opt, H, _ = _at_saddle([0.5, 0.3, 0.1])
     x0 = opt.coords.copy()
     opt.log_probability = lambda x, use_proxy=True: -50.0 * float(np.sum(np.abs(
         (np.asarray(x, dtype=float) - x0).ravel())))   # a kink along every mode
     got = opt.answer_saddle()
     assert got["saddle"] is False and got["objective_curvature_rel"] is None
     v = got["mode"].reshape(-1)
-    assert v @ H @ v == pytest.approx(-0.1)
+    assert v @ H @ v == pytest.approx(0.1)
 
 
 def test_the_objective_is_read_by_small_central_differences_at_the_answer_asked():
@@ -185,6 +268,7 @@ def test_no_quantum_weight_tells_nothing():
     ([0.5, 0.3, -0.1], 0.0995, True),          # quantum -0.2, objective -1e-3
     ([0.5, 0.3, 5e-4], -1e-3, True),           # quantum +1e-3, objective -1e-3
     ([0.5, 0.3, -1e-6], 0.0, False),           # objective -2e-6: round-off
+    ([0.5, 0.3, -2.5e-5], 0.0, False),         # objective -5e-5
     ([0.5, 0.3, -0.1], 0.1 - 1e-6, False),     # objective -2e-6: round-off
 ])
 def test_the_objective_must_fall_below_one_part_in_ten_thousand(eig, along, saddle):
@@ -502,6 +586,7 @@ def test_a_stated_planar_group_keeps_the_saddle_and_says_so(tmp_path, monkeypatc
     assert best["answer_saddle"]["objective_curvature_rel"] < -0.05
     assert "warning: the selected answer is not a minimum of the fit" in printed
     assert "the stated symmetry holds it there" in printed and "more starts" not in printed
+    assert "along a mode of the quantum Hessian (" in printed and "softest" not in printed
 
 
 def test_a_run_of_several_starts_never_steps_off(tmp_path, monkeypatch):
@@ -713,6 +798,7 @@ def test_quantize_uncertainty_reports_a_saddle_a_stated_group_holds(tmp_path, mo
     assert bundle["answer_saddle"]["step_off"] is None
     assert any("is not a minimum of the fit" in w for w in bundle["warnings"])
     assert "is not a minimum of the fit" in err
+    assert "along a mode of the quantum Hessian, " in err and "softest" not in err
 
 
 def test_quantize_uncertainty_steps_off_a_saddle_the_data_make(tmp_path, monkeypatch):
