@@ -13,4 +13,5 @@ Request: Q-286 option 1 (auto-picked, D-406): B4(a): does a planar ammonia start
 ## Observations
 - Three existing tests asserted the defective design (every start as built from a saddle); updated to assert the fix, with the old assertions' intent (nudged starts kept) retained. Flag to the user.
 ## Pending question
+- Q-287 (asked 04:43 UTC, deadline 04:58 UTC, wake-up trig_018SubAjfUogU8ysA9jYQg8C): what's next? 1 (Recommended) B4(e) rank starts that fit different constant sets like with like (and/or let a trimmed copy take A back once it bends); ordinary runs bit-identical; verifier; 2 B4(c) a saddle the probe stops on at a separate correction level (planar NH3 with HF/6-31G corrections stays planar); 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff
