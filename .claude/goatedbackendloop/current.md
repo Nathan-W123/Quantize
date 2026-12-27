@@ -1,6 +1,6 @@
 # Current task
 Task: T-203
-Status: building
+Status: done
 Request: Q-295 option 1 (auto-picked, D-424): B13(b): why each Hessian-refresh pass moves only about 1 deg through a torsion's inflection (eclipsed CH3OH); fix it if it is a defect; no default change.
 ## Brief
 - Cause (from the T-201 run's history): every step of each refresh pass is cut to its trust radius (null part 2.1148e-3 at a radius of 2.1154e-3: 0.12 deg of HCOH, 0.78 mA Cartesian) with |g_n| ~2.8e-3, 28x conv_grad_null; the residual is flat; the plateau test reads step_norm < 1e-3 A as "geometry settled" and stops at iteration 11 (window 10 + 1): 11 x 0.12 deg = 1.3 deg per pass, printed "Converged to rank-11 spectral floor".
@@ -12,12 +12,16 @@ Request: Q-295 option 1 (auto-picked, D-424): B13(b): why each Hessian-refresh p
 - N2 · build · fix + offline prediction · after: N1 · done · handoff: quantize.py plateau test; at every stored benchmark plateau stop the last step is not capped (42 checkable; 14 from a loop without the fields, steps >= 10x under their radii)
 - N3 · verify · reruns (benchmark 21 + suite 57) · after: N2 · done · handoff: final code: benchmark 21/21 identical (every call a cache hit); suite 54/57 identical, the 3 eclipsed-CH3OH runs reach staggered (HCOH -61.06/61.06/180), weighted rms 0.219 -> 0.080, E -1.45 mEh, not-a-minimum warning gone, 8 -> 10 Hessians, 9 -> 22 gradients
 - N4 · build · tests · after: N3 · done · handoff: dev/tests/test_plateau_capped_step.py (20 tests); 149 related pass
-- N5 · verify · independent verifier · after: N4 · running
+- N5 · verify · independent verifier · after: N4 · done · handoff: 384-config grid, 32 mutants (30 killed, 1 equivalent, 1 gap); found A (fallback read the pre-autoconfig radius) and B (null clause on joint steps): fixed, tested
+- N6 · verify · re-verify of the A/B fixes · after: N5 · done · handoff: A, B, C verified; 2 survivors (the fallback's radius never checked against the one it read) closed; grid 366/384 identical, the other 18 stop later, none worse
 ## Progress
 - 17:30 Q-295 auto-picked (D-424).
 - 17:35 fix written; reruns started.
 - 17:42 first rerun: eclipsed ethane and trans-H2O2 also changed: the cap test read a 2 pi re-read dihedral step as capped (pre-existing: dp re-read after symmetrising is not wrapped, B14); cap test now reads a wrapped copy (only parts beyond pi, so ordinary steps pass exactly).
-- 17:58 final rerun: benchmark 21/21, suite 54/57 identical (only the 3 CH3OH).
+- 17:58 rerun: benchmark 21/21, suite 54/57 identical (only the 3 CH3OH).
+- 18:12 verifier: A, B, C (test gap), D (end-to-end 2 pi case), E (pre-existing, into B14); A and B fixed; test_split_stall premise rebuilt (max_iter=17); 2628 tests pass.
+- 18:29 final code: benchmark 21/21, suite 54/57 identical, CH3OH unchanged from the previous version; committed 4415dd9.
+- 18:50 re-verify passed; the fallback-radius check added (mutant killed).
 ## Observations
 - My offline reach count used a proxy filter (|g_n| > 1e-4), not the rule; it missed the two 2 pi cases (L-19 outcome).
 - Stopping a background job: kill the job script's own process group (setsid), not the wrapper's; the first stop left xargs running and five quantum jobs overlapped for a few minutes.

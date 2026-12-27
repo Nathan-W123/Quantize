@@ -269,7 +269,9 @@ def test_after_a_cartesian_fallback_the_test_reads_the_fallback_step(monkeypatch
     real_fb = Q.MolecularOptimizer._cartesian_fallback_step
 
     def fb(self, *a, **k):
+        live = float(self.optimizer.trust_radius)
         out = real_fb(self, *a, **k)
+        assert out is None or out["trust_radius"] == live      # the radius it read
         fbs[len(self.history)] = out
         return out
     monkeypatch.setattr(Q.MolecularOptimizer, "_cartesian_fallback_step", fb)
