@@ -3129,3 +3129,11 @@
 - Decision: option 1: fit from where the multistart run would: a 1-start fit refits with components regained at its answer; multistart=False with several starts seeds from the probe's seeded start; ordinary runs bit-identical; regression test; verifier with mutation tests; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 06:44 UTC)
 - Revisit if: the user picks another option.
+
+### D-413 · T-197 outcome: quantize uncertainty's single fits get the refit and the probe's seed (B4(g)) (2026-12-27)
+- Decision: runner/run_from_config.refit_with_regained_components (cli.py calls it after opt.run(), before the Hessian refresh; bundle components_regained, and components_regained_refit_error + a warning when the refit fails and the first fit is kept); _ConfigRebuild (picklable) on the config-built optimizer; multistart=False seeds from the probe's seeded start k > 1. Commits 60d1a8f + the verifier follow-up.
+- Why: a 1-start preset from near-linear water fitted B, C only (105.0158 deg against the bent 105.0921); multistart=False fitted start 1 on a saddle though the probe had found the minimum from start 2.
+- Verified: verifier: 176-179 deg x null/auto/C2v with FAST_DEBUG -> 105.0921-105.0923 (pre 105.0158), widths equal to the bent start's (ratios 1.000; pre 1.3-2.5x off), every width computed from the refit; pyscf HF/6-31G water with the tilt: refit 108.2039 vs bent 108.2011; multistart=False planar NH3 -> C3v; ~30 configs bit-identical (bundle, stdout, every optimizer's coords); pickle/deepcopy round-trips exact, +2.1 kB. 6 surviving mutants (first opt kept downstream, refit after the refresh, seeding on the multistart path, refit without symmetry or workdir, warning not in the bundle) now caught; seeding message corrected (also seeds after a non-stationary start-1 probe). 1992 related tests pass.
+- Alternatives considered: re-sanitize the optimizer in place (many derived caches); refit inside MolecularOptimizer.run() (changes every caller).
+- Source: recommended (Q-289) and auto-picked; verified as above
+- Revisit if: exactly linear 1-start fits matter (B4(h)); FAST_DEBUG from a saddle should warn.

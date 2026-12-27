@@ -662,6 +662,7 @@ def _cmd_uncertainty(args) -> int:
     if _regained:
         summary_bundle["components_regained"] = _regained
     if _regain_error:
+        summary_bundle["components_regained_refit_error"] = _regain_error
         _msg = (f"the refit with the components the answer observes failed ({_regain_error}); "
                 f"the widths describe the fit without them")
         print(f"[uncertainty] warning: {_msg}", file=sys.stderr)

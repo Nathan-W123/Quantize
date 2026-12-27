@@ -65,8 +65,8 @@ def build_optimizer_from_config(
     result's geometry; the caller's own ``run()`` then converges from there,
     which is the point the uncertainty is meant to describe. Pass
     ``multistart=False`` to skip that and seed from the config geometry alone
-    (or, when it sits on or near a saddle, from the minimum it or a nudged
-    copy of it descends to),
+    (or, when it sits on or near a saddle or its descent reaches no minimum,
+    from the minimum it or a nudged copy of it descends to),
     which is much cheaper and gives a posterior around whatever local minimum
     that start reaches -- not the engine's answer.
 
@@ -151,9 +151,10 @@ def build_optimizer_from_config(
     else:
         # Start 1 is the config geometry unless the shared start symmetry
         # replaced it by the minimum its descent reached (B4(a)). When start
-        # 1's descent reached no minimum and a later start's did (a saddle at
-        # a separate correction level, B4(c)), that start holds the minimum
-        # and the fit starts there, as quantize run's best start would (B4(g)).
+        # 1's descent reached no minimum (a saddle, B4(c), or a stop short of
+        # a stationary point) and a later start's did, that start holds the
+        # minimum and the fit starts there, as quantize run's best start
+        # would (B4(g)).
         seeded = (_start_symmetry.get("seeded_start")
                   if isinstance(_start_symmetry, dict) else None)
         if isinstance(seeded, int) and 1 < seeded <= len(starts):
@@ -161,8 +162,8 @@ def build_optimizer_from_config(
         if verbose and len(starts) > 1:
             where = ("the minimum the config geometry descended to (it sat on or near a saddle)"
                      if seeded == 1 else
-                     f"the minimum reached from start {seeded} (the config geometry descended "
-                     f"to a saddle)" if isinstance(seeded, int) and 1 < seeded <= len(starts)
+                     f"the minimum reached from start {seeded} (the config geometry's descent "
+                     f"reached no minimum)" if isinstance(seeded, int) and 1 < seeded <= len(starts)
                      else "the config geometry")
             print(
                 f"[{name}] multistart skipped: seeding from {where}, so "
@@ -211,7 +212,8 @@ def refit_with_regained_components(opt, *, label: str = "uncertainty"):
     near-linear start drops A and never sees it again, however far the fit
     bends. quantize run refits such a start from its answer; with one start (a
     1-start preset) or ``multistart=False``, quantize uncertainty fitted the
-    trimmed data (water from 178 deg: 105.0006 deg against 105.092 deg; B4(g)).
+    trimmed data (water from 178 deg: 105.0158 deg against the bent answer
+    105.0921 deg through quantize uncertainty; B4(g)).
 
     Returns ``(optimizer, regained, error)``: the refitted and run optimizer
     and the components it regained, or ``opt`` itself with ``regained`` empty

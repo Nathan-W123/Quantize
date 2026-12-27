@@ -36,6 +36,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-194 · fit the start the probe followed from the minimum it reached (B4(a)): planar NH3 reaches the C3v pyramid · 2026-12-27 · done
 - T-195 · refit a start with the components its start geometry could not observe (B4(e)): linear water reaches the bent answer · 2026-12-27 · done
 - T-196 · the held-corrections probe passes over a saddle and tries the next start (B4(c)): planar NH3 at a separate correction level reaches the pyramid · 2026-12-27 · done
+- T-197 · quantize uncertainty's single fits refit with regained components and seed from the probe's start (B4(g)) · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -160,3 +161,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-196 --fixed--> C:multistart · 2026-12-27 (a saddle at a separate correction level was held)
 - D-411 --governs--> C:multistart · 2026-12-27
 - T-196 --taught--> L-21 · 2026-12-27
+- T-197 --decided--> D-412, D-413 · 2026-12-27
+- T-197 --touched--> C:cli-config, C:joint-optimizer · 2026-12-27
+- T-197 --fixed--> C:cli-config · 2026-12-27 (single-fit uncertainty missed B4(e) and B4(c))
+- D-413 --governs--> C:cli-config · 2026-12-27
+- T-197 --taught--> L-21 · 2026-12-27

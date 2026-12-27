@@ -606,26 +606,98 @@ def test_a_failed_one_start_refit_keeps_the_fit(tmp_path, monkeypatch):
     assert "the refit failed (RuntimeError: refit boom)" in out.getvalue()
 
 
-def test_quantize_uncertainty_with_one_start_reports_the_refit(tmp_path, monkeypatch, bent_answer):
+def _uncertainty_cli(tmp_path, monkeypatch, coords, *extra, fail_refit=False):
+    """quantize uncertainty on the analytic water config (1-start preset),
+    recording every optimizer built from the config and every one the CLI
+    computes the widths from."""
     import json
     import cli
+    import runner.run_from_config as RFC
+    from backend.quantize import MolecularOptimizer as MO
     monkeypatch.chdir(tmp_path)
-    cfg = _single_fit_cfg(tmp_path, NEAR_178)
+    cfg = _single_fit_cfg(tmp_path, coords)
     for k in ("_run_dir", "output"):
         cfg.pop(k, None)
     cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
-    path = tmp_path / "w178.yaml"
+    path = tmp_path / "w.yaml"
     path.write_text(yaml.safe_dump(cfg))
+    built, refreshed = [], []
+    real_call, real_refresh = RFC._ConfigRebuild.__call__, MO.refresh_hessian_at_answer
+
+    def call(self, at):
+        if fail_refit and built:
+            raise RuntimeError("refit boom")
+        opt = real_call(self, at)
+        built.append({"opt": opt, "kwargs": dict(self.kwargs)})
+        return opt
+
+    def refresh(self, *a, **k):
+        refreshed.append(self)
+        return real_refresh(self, *a, **k)
+
+    monkeypatch.setattr(RFC._ConfigRebuild, "__call__", call)
+    monkeypatch.setattr(MO, "refresh_hessian_at_answer", refresh)
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = cli.main(["uncertainty", str(path), "--mode", "bootstrap", "--samples", "4",
                          "--workers", "1", "--seed", "3", "--no-bootstrap-persist",
-                         "--no-laplace-persist", "--no-hessian-refresh"])
+                         "--no-laplace-persist", *extra])
     hits = list(tmp_path.rglob("uncertainty_run_summary.json"))
     assert len(hits) == 1, (code, err.getvalue()[-2000:])
     bundle = json.loads(hits[0].read_text(encoding="utf-8"))
-    assert bundle["components_regained"] == {"H2-16O": ["A"]}
-    assert "[uncertainty] the answer observes components dropped at the start" in out.getvalue()
+    return code, bundle, hits[0], built, refreshed, out.getvalue(), err.getvalue()
+
+
+def _bundle_angle(bundle):
+    return _angle(np.asarray(bundle["posterior_state"]["coords"], dtype=float).reshape(-1, 3))
+
+
+def test_quantize_uncertainty_with_one_start_reports_the_refit(tmp_path, monkeypatch, bent_answer):
+    code, bundle, where, built, refreshed, out, _ = _uncertainty_cli(tmp_path, monkeypatch, NEAR_178)
+    assert code == 0 and bundle["components_regained"] == {"H2-16O": ["A"]}
+    assert "components_regained_refit_error" not in bundle
+    assert "[uncertainty] the answer observes components dropped at the start" in out
+    first, refit = built[0], built[1]
+    # The widths describe the refit: its answer, and its Hessian refreshed there.
+    assert abs(_bundle_angle(bundle) - bent_answer[1]) < 0.002
+    assert refreshed and all(o is refit["opt"] for o in refreshed)
+    assert [list(map(int, i["component_indices"])) for i in refit["opt"].spectral.isotopologues] == [[0, 1, 2]]
+    # Built exactly as the first fit was: the same kwargs, the same objects.
+    assert first["kwargs"].keys() == refit["kwargs"].keys()
+    assert all(first["kwargs"][k] is refit["kwargs"][k] for k in first["kwargs"])
+    assert refit["opt"].workdir == first["opt"].workdir and str(where).startswith(str(first["opt"].workdir))
+
+
+def test_quantize_uncertainty_keeps_the_fit_when_the_refit_fails(tmp_path, monkeypatch):
+    code, bundle, _, built, _, _, err = _uncertainty_cli(tmp_path, monkeypatch, NEAR_178,
+                                                         "--no-hessian-refresh", fail_refit=True)
+    assert code == 0 and len(built) == 1
+    assert bundle["components_regained_refit_error"] == "RuntimeError: refit boom"
+    assert any("refit with the components the answer observes failed" in w for w in bundle["warnings"])
+    assert "refit with the components the answer observes failed" in err
+    kept = built[0]["opt"]                                             # the B, C fit kept
+    assert [list(map(int, i["component_indices"])) for i in kept.spectral.isotopologues] == [[1, 2]]
+    assert abs(_bundle_angle(bundle) - _angle(kept.coords)) < 1e-9
+    assert abs(_bundle_angle(bundle) - 105.092) > 0.05
+
+
+def test_the_multistart_path_seeds_from_the_selected_result(tmp_path, monkeypatch):
+    """The probe's seeded start is for the single fit only: with multistart,
+    the optimizer starts at the selected result whatever was seeded."""
+    import backend.multistart as MS
+    from runner.run_from_config import build_optimizer_from_config
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, _water(104.5), preset="BALANCED")
+    marks = [_water(100.0 + 2 * k) for k in range(3)]
+    best = _water(107.0)
+    monkeypatch.setattr(MS, "_shared_start_symmetry",
+                        lambda starts, *a, **k: ([m.copy() for m in marks],
+                                                 {"applied": False, "seeded_start": 2}))
+    monkeypatch.setattr(MS, "run_multistart", lambda **k: [{"coords": best.copy()}])
+    monkeypatch.setattr(MS, "select_best_result", lambda results, **k: results[0])
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = build_optimizer_from_config(cfg, multistart=True, verbose=True, refresh_hessian=False)
+    assert np.array_equal(opt.coords, best)
 
 
 @pytest.mark.parametrize("seeded, use", [(2, 1), (3, 2), (1, 0), (None, 0), (4, 0), (0, 0)])
@@ -651,4 +723,5 @@ def test_a_single_fit_starts_where_the_probe_seeded(tmp_path, monkeypatch, seede
         opt = build_optimizer_from_config(cfg, multistart=False, verbose=True, refresh_hessian=False)
     assert np.array_equal(opt.coords, marks[use])
     if use:
-        assert f"seeding from the minimum reached from start {seeded}" in out.getvalue()
+        assert (f"seeding from the minimum reached from start {seeded} (the config geometry's "
+                f"descent reached no minimum)") in out.getvalue()
