@@ -12,4 +12,5 @@ Request: Q-289 option 1 (auto-picked, D-412): B4(g): quantize uncertainty's sing
 ## Observations
 - The broad related suite (90 files) caught a defect the targeted tests missed: the bootstrap pickles the optimizer. Run it before the verifier, not only after.
 ## Pending question
+- Q-290 (asked 07:57 UTC, deadline 08:13 UTC, wake-up trig_01AAxgn55Hdd62GnxZHKGPUz): what's next? 1 (Recommended) B4(i) an answer on a saddle: check the curvature where the fit ends, warn in the summary and bundle; with a one-start preset step off downhill once and refit; verifier; 2 B4(h) make the linear-A drop independent of rounding; 3 worker timeout B11(d), opt-in, off by default; 4 done for now. Recommended: 1.
 ## Handoff
