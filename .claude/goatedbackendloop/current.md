@@ -21,9 +21,10 @@ Request: Q-295 option 1 (auto-picked, D-424): B13(b): why each Hessian-refresh p
 - 17:58 rerun: benchmark 21/21, suite 54/57 identical (only the 3 CH3OH).
 - 18:12 verifier: A, B, C (test gap), D (end-to-end 2 pi case), E (pre-existing, into B14); A and B fixed; test_split_stall premise rebuilt (max_iter=17); 2628 tests pass.
 - 18:29 final code: benchmark 21/21, suite 54/57 identical, CH3OH unchanged from the previous version; committed 4415dd9.
-- 18:50 re-verify passed; the fallback-radius check added (mutant killed).
+- 18:31 re-verify passed; the fallback-radius check added (mutant killed).
 ## Observations
 - My offline reach count used a proxy filter (|g_n| > 1e-4), not the rule; it missed the two 2 pi cases (L-19 outcome).
 - Stopping a background job: kill the job script's own process group (setsid), not the wrapper's; the first stop left xargs running and five quantum jobs overlapped for a few minutes.
 ## Pending question
+- Q-296 (asked 18:31 UTC, deadline 18:47 UTC, wake-up trig_01EDNRGc1hjzrzAHRBM5RmcS): what next? 1 (Recommended) B14: fix the unwrapped dihedral step under symmetry (measure its reach first) and align the bootstrap's _trust_limited; 2 B7: a timeout for Hessian workers; 3 Done for now. Not auto-pickable, offered as a note: growing the trust radius under repeated capped steps (changes every run). Recommended: 1.
 ## Handoff
