@@ -1498,6 +1498,32 @@ class SpectralEngine:
             return 1.0 / (1.0 + (a / c) ** 2)
         raise ValueError(f"Unknown robust_loss='{self.robust_loss}'. Use none|huber|cauchy.")
 
+    def rows_with_two_correction_sigmas(self):
+        """{isotopologue name: [component labels]} for rows that carry two
+        correction sigmas. The first comes from a correction this run applied
+        (apply_corrections_to_isotopologues marked the row in
+        vibrational_correction_rows, folded the sigma into sigma_constants and
+        wrote it to sigma_systematic_constants). The second is a correction
+        sigma not yet folded in: sigma_correction_constants, or a
+        RovibCorrection's. On such a row _effective_sigma adds the second
+        sigma on top of the first, and constant_error_parts takes the second
+        as the row's correction sigma, so the applied correction's sigma lands
+        in the independent part. It reads as a misconfiguration (B10 (b));
+        the engine reports it and changes nothing. Empty when there are none.
+        """
+        out = {}
+        for iso in self.isotopologues:
+            idx = np.asarray(iso["component_indices"], dtype=int)
+            marked = iso.get("vibrational_correction_rows")
+            if marked is None or len(marked) != idx.size:
+                continue
+            both = (np.asarray(marked, dtype=bool)
+                    & (np.asarray(self._correction_sigma(iso, idx.size), dtype=float) > 0.0))
+            if both.any():
+                out[str(iso.get("name", "iso"))] = [
+                    "ABC"[int(c)] if 0 <= int(c) < 3 else str(int(c)) for c in idx[both]]
+        return out
+
     def constant_error_parts(self):
         """Per stacked constant (isotopologue, then component_indices): the
         pieces of the constants' error model, from which both the fit's

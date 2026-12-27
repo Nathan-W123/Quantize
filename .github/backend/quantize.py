@@ -1132,6 +1132,9 @@ class MolecularOptimizer:
         self.spectral.correlated_weighting = (
             (self.systematic_isotopologue_correlation, self.systematic_component_correlation)
             if self.correlated_data_weighting else None)
+        # A correction_table applied above and a correction sigma stated in
+        # the input on the same rows (B10 (b)).
+        self._warn_two_correction_sigmas()
         if correlated_floor not in ("measurement", "total", "spread"):
             raise ValueError(f"correlated_floor must be 'measurement', 'total' or 'spread', "
                              f"got {correlated_floor!r}")
@@ -2511,6 +2514,29 @@ class MolecularOptimizer:
                 old_iso.pop("vibrational_correction_mhz", None)
             # A widening's record goes with the sigmas it widened, rewritten above.
             old_iso.pop("correction_spread_scale", None)
+        # The harmonic correction just applied and a correction sigma stated
+        # in the input on the same rows (B10 (b)).
+        self._warn_two_correction_sigmas()
+
+    def _warn_two_correction_sigmas(self):
+        """Print a [correction-warning] for rows that carry a correction sigma
+        stated in the input as well as the sigma of a correction this run
+        applied (SpectralEngine.rows_with_two_correction_sigmas). Printed once
+        per optimizer for each set of such rows; nothing is changed."""
+        both = self.spectral.rows_with_two_correction_sigmas()
+        if not both:
+            return
+        key = tuple(sorted((k, tuple(v)) for k, v in both.items()))
+        warned = self.__dict__.setdefault("_two_correction_sigmas_warned", set())
+        if key in warned:
+            return
+        warned.add(key)
+        rows = "; ".join(f"{k} {', '.join(v)}" for k, v in sorted(both.items()))
+        print(f"  [correction-warning] {rows}: these rows carry a correction sigma stated in the "
+              "input (sigma_correction_mhz, or a rovibrational correction's) and were also "
+              "corrected by this run's own vibrational correction. The weights add the stated "
+              "sigma on top of that correction's sigma, and the correlated error model uses the "
+              "stated sigma alone as the correction's. Give each row one correction sigma.")
 
     def components_regained(self, coords=None):
         """Components the sanitizer dropped at the start that it would keep at

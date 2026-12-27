@@ -1,16 +1,19 @@
 # Current task
-Task: T-210
+Task: T-211
 Status: done
-Request: Q-302 option 1 (auto-picked 22:45 UTC, D-438): measure how often the bootstrap check's "narrower" flag fires on heavy-tailed clouds whose widths are right. Measurement only.
+Request: Q-303 option 1 (auto-picked 23:04 UTC, D-440): warn when a row is both marked as corrected and carries a correction sigma stated in the input. Warning only.
 ## Brief
-- Monte Carlo on the check as it stands (bootstrap._cloud_check): mixtures with 3-5% of refits in a tail 5-7x wider, normalised so the true sd is the analytic width; Gaussian control; 20-200 refits; 1 and 9 coordinates.
+- Probe first whether a normal run hits it (it must not warn on every fit): in-process water run, count marked rows with a stated sigma.
+- SpectralEngine lists such rows; the optimizer prints one [correction-warning] per set, at both places marks are set.
 ## Graph
-- N1 · verify · measurement (dev/heavy_tail_cloud_check.py, 2000 clouds per cell) · after: none · done · handoff: misfires 6-35% of coordinates, 97-100% "narrower"; matches 2026-11-16; no code change (D-439)
+- N1 · build + verify · rows_with_two_correction_sigmas, _warn_two_correction_sigmas, 7 tests, 7 mutants, full suite · after: none · done · handoff: spectral.py, quantize.py; test_two_correction_sigmas.py; full suite 2660 passed, 8 skipped
 ## Progress
-- 22:45 Q-302 auto-picked (D-438).
-- 22:47 measured; no saved real run has 20+ refits, so real clouds' tails are unmeasured.
+- 23:04 Q-303 auto-picked (D-440).
+- Probe: default run 0 conflicts in 8298 marked rows; sigma_correction_mhz on H2-16O conflicts on every call.
+- 23:23 full test suite: 2660 passed, 8 skipped.
 ## Observations
-- The rate was already measured (2026-11-16) and quoted in the report; the re-measure confirmed it still holds after the check's later changes. Read a check's docstring for prior measurements before planning a new one.
+- A probe that patches a class saw nothing: the starts run in worker processes. Force one in-process worker (or capture at the fd) before reading a zero.
+- A "not in output" assertion passes on empty output: pair it with a premise that the output holds what the run prints.
 ## Pending question
-- Q-303 (asked 22:48 UTC, deadline 23:04 UTC, wake-up trig_019K7GwLge5vZm1nWr9K1gbM): what's next? 1 (Recommended) B10 correlated weighting (b): warn when a row is both marked correlated and carries an unfolded correction sigma (today the marking is silently dropped); warning only; 2 the narrower flag: assume a kurtosis floor on the narrow side, or demote narrow flags to a note (changes the check: the user's call); 3 B12: stop applying the placeholder BOB correction by default (the user's call); 4 done for now.
+- Q-304 (asked 23:24 UTC, deadline 23:40 UTC, wake-up trig_01RZBhSH1WmVes2QBQj2wUbk): what's next? 1 (Recommended) B4(h): an exactly linear start keeps A with a zero Jacobian row and a 1-start run stays at 180 deg (1e-9 A off, A is dropped and the fit bends); treat exact like near-linear; measure first, stop if any answer moves; 2 B10 (c): cache the error parts stacked rebuilds every call (residual-only +60% on cheap backends), bit-identical answers; 3 B12: stop applying the placeholder BOB correction by default (the user's call, never auto-picked); 4 done for now.
 ## Handoff

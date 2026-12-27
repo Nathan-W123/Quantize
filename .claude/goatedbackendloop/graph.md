@@ -30,6 +30,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-208 · B10: a rebuilt report.md is the one the run wrote · 2026-12-27 · done
 - T-209 · B10: a torsion run's report shows its LAM section · 2026-12-27 · done
 - T-210 · B10: the heavy-tail "narrower" flag re-measured, no change · 2026-12-27 · done
+- T-211 · B10 (b): warn on a row with two correction sigmas · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -136,4 +137,6 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-209 --decided--> D-436, D-437 · 2026-12-27
 - T-209 --touched--> C:cli-config · 2026-12-27
 - T-210 --decided--> D-438, D-439 · 2026-12-27
+- T-211 --decided--> D-440, D-441 · 2026-12-27
+- T-211 --touched--> C:correction-tables · 2026-12-27
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

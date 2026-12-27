@@ -3317,3 +3317,16 @@
 - Source: recommended (Q-302) and auto-picked (D-438)
 - Revisit if: a real run with 50+ refits shows kurtosis above about 6, or the user wants one of the fixes.
 
+### D-440 · Q-303: warn on a row with two correction sigmas (B10 (b)) (2026-12-27)
+- Decision: report rows that carry both a correction sigma stated in the input and the sigma of a correction this run applied. Warning only.
+- Alternatives considered: change the narrower check (the user's call); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-303, 23:04 UTC)
+- Revisit if: the user picks another option, or wants such rows refused or combined.
+
+### D-441 · T-211 outcome: the run prints a [correction-warning] for such rows; nothing else changes (2026-12-27)
+- Decision: SpectralEngine.rows_with_two_correction_sigmas() lists rows marked in vibrational_correction_rows that also have a correction sigma not yet folded in (sigma_correction_constants or a RovibCorrection's); MolecularOptimizer prints one warning per set of rows, after a correction table is applied at construction and after each harmonic correction.
+- Evidence: water fixture, one in-process worker: the default run marks 8298 rows over 2766 weighting calls, none conflicting, no warning. With sigma_correction_mhz [0.5, 0.5, 0.5] on H2-16O all 2714 calls see A, B, C conflicting. The weights add 0.5 MHz in quadrature to a folded sigma of about 35700 MHz on this surface (no visible change), but the correlated error model takes 0.5 as the correction's sigma, and the fit took 2714 calls against 2766.
+- Verified: 7 tests (both run paths, labels, a RovibCorrection's sigma, what the warning says the fit does, once per set of rows); 7 mutants, all killed after one survivor (the construction path untested) was closed; full suite 2660 passed, 8 skipped.
+- Source: recommended (Q-303) and auto-picked (D-440)
+- Revisit if: refusing or combining the two sigmas is wanted (the user's call).
+
