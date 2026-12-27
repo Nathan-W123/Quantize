@@ -1301,13 +1301,27 @@ class MolecularOptimizer:
         if isinstance(self.symmetry, str) or self.symmetry is None:
             if self.symmetry is not None:
                 from backend.symmetry import create_symmetry  # pylint: disable=import-outside-toplevel
+                _detected = str(self.symmetry).strip().lower() in ("", "auto")
                 self.symmetry = create_symmetry(
                     self.symmetry,
                     self.elems,
                     self.coords,
                 )
                 self.point_group = self.symmetry.point_group
-                if self.symmetry.point_group == "C1":
+                # A molecule whose data observe A is not linear (A is infinite
+                # for a linear one), so a detected linear group is the start's,
+                # not the molecule's: within the detection tolerance a nudged
+                # start of linear-started water (176 deg) reads as Cinf_v, and
+                # imposing it fixed the bend and made every step overshoot the
+                # trust radius (B4(d)). Such a start is fitted without a group.
+                # A group the user states is imposed as stated.
+                if (_detected and self.point_group in ("Cinf_v", "Dinf_h")
+                        and self._data_observe_a(self._raw_isotopologues)):
+                    print(f"[symmetry] {self.point_group} detected at the start geometry, but the "
+                          f"isotopologues observe A, so the molecule is not linear: no point "
+                          f"group imposed from this start.")
+                    self.point_group = "C1"
+                if self.point_group == "C1":
                     self.symmetry = None
         elif self.symmetry is not None:
             self.point_group = getattr(self.symmetry, "point_group", None)
@@ -2328,6 +2342,22 @@ class MolecularOptimizer:
                 old_iso.pop("vibrational_correction_mhz", None)
             # A widening's record goes with the sigmas it widened, rewritten above.
             old_iso.pop("correction_spread_scale", None)
+
+    @staticmethod
+    def _data_observe_a(isotopologues):
+        """True when any isotopologue carries a finite, positive A constant.
+
+        Components are read from ``component_indices`` (0 = A), or, without
+        them, positionally from ``obs_constants``.
+        """
+        for iso in isotopologues or ():
+            obs = np.asarray(iso.get("obs_constants", []), dtype=float).ravel()
+            idx = iso.get("component_indices")
+            idx = list(range(obs.size)) if idx is None else [int(c) for c in np.asarray(idx).ravel()]
+            for k, c in enumerate(idx):
+                if c == 0 and k < obs.size and np.isfinite(obs[k]) and obs[k] > 0.0:
+                    return True
+        return False
 
     @staticmethod
     def _component_positions(new_iso, old_iso):

@@ -1,4 +1,5 @@
-"""A linear start for a bent molecule, fitted with the Hessian-built (held) corrections.
+"""A linear start for a bent molecule, fitted with the Hessian-built (held) corrections (B4(b), T-191)
+and under symmetry auto (B4(d), T-192).
 
 At a linear geometry A is infinite, so the sanitizer drops it from the fit's
 copy of the isotopologue (B and C kept). Rebuilding the held corrections then
@@ -167,10 +168,91 @@ def test_every_rebuilt_vector_follows_the_fits_components(tmp_path, monkeypatch)
     assert trimmed_keys == set(_REBUILT_KEYS)   # every key was checked on a trimmed copy
 
 
-@pytest.mark.xfail(strict=True, reason="B4(d): with symmetry auto the nudged near-linear starts are "
-                   "fitted as built, yet every step is rejected (0.066 A against a 0.005 A trust "
-                   "radius), so no start leaves the linear region")
 def test_a_linear_start_with_auto_symmetry_fits_to_the_bent_answer(tmp_path, monkeypatch, bent_answer):
-    summary, _ = _run(tmp_path, monkeypatch, LINEAR, "auto")
-    _, ang = _geometry(summary)
-    assert abs(ang - bent_answer[1]) < 0.5
+    """B4(d): each nudged start (176 deg) read as Cinf_v within the detection
+    tolerance; imposing it fixed the bend and every step overshot the trust
+    radius, so the run ended near-linear. Water observes A, so no linear group
+    is imposed and the starts bend to the answer."""
+    summary, printed = _run(tmp_path, monkeypatch, LINEAR, "auto")
+    assert "the molecule is not linear: no point group imposed" in printed
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = bent_answer
+    assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
+    assert abs(ang - bang) < 0.5
+
+
+# --- which group a start gets under symmetry auto -------------------------------------
+
+MASSES_H2O = [15.9949146196, 1.00782503207, 1.00782503207]
+B0_H2O = [835840.29, 435351.72, 278138.70]
+
+
+def _water(deg, r1=0.958, r2=0.958):
+    th = np.radians(deg)
+    return np.array([[0.0, 0.0, 0.0],
+                     [r1 * np.sin(th / 2), r1 * np.cos(th / 2), 0.0],
+                     [-r2 * np.sin(th / 2), r2 * np.cos(th / 2), 0.0]])
+
+
+def _optimizer(coords, symmetry, components=(0, 1, 2)):
+    iso = {"name": "H2-16O", "masses": MASSES_H2O,
+           "obs_constants": [B0_H2O[c] for c in components],
+           "component_indices": list(components), "sigma_constants": [0.2] * len(components)}
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        opt = MolecularOptimizer(elems=["O", "H", "H"], coords=coords, isotopologues=[iso],
+                                 quantum_backend="analytic_water", use_autoconfig=False,
+                                 max_iter=1, quantum_prior_sigma_ang=0.02, symmetry=symmetry)
+    return opt, out.getvalue()
+
+
+def test_a_near_linear_start_of_a_molecule_observing_a_gets_no_group():
+    # the T-191 nudged start: 176.2 deg, O-H 0.914 / 0.996; detection alone gives Cinf_v
+    from backend.symmetry import detect_symmetry
+    x = _water(176.2, 0.914, 0.996)
+    assert detect_symmetry(["O", "H", "H"], x)[0] == "Cinf_v"
+    opt, printed = _optimizer(x, "auto")
+    assert opt.point_group == "C1" and opt.symmetry is None
+    assert "Cinf_v detected at the start geometry" in printed
+
+
+def test_an_exactly_linear_start_of_a_molecule_observing_a_gets_no_group():
+    opt, _ = _optimizer(_water(180.0), "auto")
+    assert opt.point_group == "C1" and opt.symmetry is None
+
+
+def test_a_bent_start_keeps_its_detected_group():
+    opt, printed = _optimizer(_water(104.5), "auto")
+    assert opt.point_group == "C2v" and opt.symmetry is not None
+    assert "no point group imposed" not in printed
+
+
+def test_a_linear_molecule_without_a_keeps_its_linear_group():
+    # B and C only, as a linear molecule's data are: nothing says it is bent
+    opt, _ = _optimizer(_water(180.0), "auto", components=(1, 2))
+    assert opt.point_group == "Dinf_h" and opt.symmetry is not None
+
+
+def test_a_stated_linear_group_is_imposed_as_stated():
+    opt, printed = _optimizer(_water(180.0), "Dinf_h")
+    assert opt.point_group == "Dinf_h" and opt.symmetry is not None
+    assert "no point group imposed" not in printed
+
+
+@pytest.mark.parametrize("iso, expected", [
+    ({"obs_constants": [1.0, 2.0, 3.0]}, True),                                   # positional A
+    ({"obs_constants": [2.0, 3.0], "component_indices": [1, 2]}, False),          # B, C only
+    ({"obs_constants": [3.0, 1.0], "component_indices": [2, 0]}, True),           # A second
+    ({"obs_constants": [np.inf, 2.0], "component_indices": [0, 1]}, False),       # infinite A
+    ({"obs_constants": [0.0, 2.0], "component_indices": [0, 1]}, False),          # zero A
+    ({"obs_constants": [np.nan, 2.0], "component_indices": [0, 1]}, False),       # missing A
+    ({"obs_constants": [2.0], "component_indices": [1]}, False),
+])
+def test_which_data_observe_a(iso, expected):
+    assert MolecularOptimizer._data_observe_a([iso]) is expected
+
+
+def test_any_isotopologue_observing_a_is_enough():
+    isos = [{"obs_constants": [2.0], "component_indices": [1]},
+            {"obs_constants": [5.0, 2.0], "component_indices": [0, 1]}]
+    assert MolecularOptimizer._data_observe_a(isos) is True
+    assert MolecularOptimizer._data_observe_a([]) is False
