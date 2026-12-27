@@ -2988,3 +2988,13 @@
 - Alternatives considered: make zero-centred BOB the default (user's call, never auto-picked); worker timeout B11(d); done for now.
 - Source: auto-picked, no answer in 15 min (deadline 00:22 UTC)
 - Revisit if: the user picks another option.
+
+### D-393 · T-188 outcome: the BOB placeholder is the only built-in shift on the default path (2026-12-27)
+- Decision: nothing further to measure; the audit's planned measurement nodes are dropped.
+- Target side, checked on the data: for all 22 molecules and arms A, B, C, every corrected target equals source B0 + its own vibrational delta + the electronic term from its computed g (+ the BOB term in A), to 2e-10 ppm (t188/complete.py, complete.out). Nothing else reaches the targets.
+- Prior side, from the code: theory minimum + bond-class offsets from data/bond_offsets_by_level.json (class means over the calibration pool; a class with no offset gets none). That is the method's fitted calibration, not a placeholder. Two notes: the default table leaves nothing out (calibration_left_out ""), so the nine pool molecules are scored in-sample for the tilt; and some classes are thin (B3LYP H-N from one molecule, isocyanic acid; C-Cl, C-N, H-O, O-O from two).
+- Off by default and so not on the path: planarity constraint, freq_scale (1.0), lam_freq_cm (0), CD from the Hessian, the defect bias floor.
+- New fact for B12: a run with no rovibrational_corrections block applies the BOB placeholder alone (water H2-16O A: vib none, BOB -13.647 MHz; t188/plain.py), because resolve_corrections runs whenever BOB params are present.
+- Built-in widths on the path (not shifts; inventory from the code, not measured): sigma_vib_fraction 0.1, sigma_elec_fraction 0.1, BOB sigma_u, the no-g electronic bound, DEFAULT_SIGMA_FLOOR_REL 1e-3, _OMITTED_CUBIC_SCALE 3, MULTIREFERENCE_SIGMA_SCALE 3, harmonic_sigma_fraction 0.02, cd_sigma_fraction 0.05, DEFAULT_PRIOR_SIGMA_ANG 0.020 (the best setup replaces it), isotopologue_correlation 0.99 (the best setup uses 1.0). See B7.
+- Source: assumption, unconfirmed (audit under D-392)
+- Revisit if: a new correction term is added to the default path.
