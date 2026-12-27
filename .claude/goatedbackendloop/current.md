@@ -17,4 +17,5 @@ Request: Q-291 option 1 (auto-picked, D-416): B4(j): a saddle the data make at a
 - Two mutants (read at 2h; no absolute floor) survived the first test set: a quartic-term test and a flat-mode test closed them.
 - The verifier built a symmetric-top true saddle (ClF3 D3h) my brief's "check the kink filter on symmetric tops" never covered: I had checked only that minima stay minima.
 ## Pending question
+- Q-292 (what's next after T-199): 1 (Recommended) B4(k) torsion refits that stop partway at the rank-N spectral floor; 2 B4(m) a downward kink at a quantum minimum (NH3 from a distorted pyramid; needs a depth threshold); 3 B11(d) a timeout for Hessian workers; 4 Done for now. Deadline 13:36 UTC, wake-up trig_01CiNxQjYRnfaVxkJpxQ2jFE.
 ## Handoff
