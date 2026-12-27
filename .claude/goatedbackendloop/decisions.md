@@ -2998,3 +2998,18 @@
 - Built-in widths on the path (not shifts; inventory from the code, not measured): sigma_vib_fraction 0.1, sigma_elec_fraction 0.1, BOB sigma_u, the no-g electronic bound, DEFAULT_SIGMA_FLOOR_REL 1e-3, _OMITTED_CUBIC_SCALE 3, MULTIREFERENCE_SIGMA_SCALE 3, harmonic_sigma_fraction 0.02, cd_sigma_fraction 0.05, DEFAULT_PRIOR_SIGMA_ANG 0.020 (the best setup replaces it), isotopologue_correlation 0.99 (the best setup uses 1.0). See B7.
 - Source: assumption, unconfirmed (audit under D-392)
 - Revisit if: a new correction term is added to the default path.
+
+### D-394 · Q-281: honest all-19 with the bond-offset table left out per molecule (2026-12-27)
+- Decision: option 1, measurement only.
+- Source: auto-picked, no answer in 15 min (deadline 00:43 UTC)
+- Revisit if: the user picks another option.
+
+### D-395 · T-189 reading rule: leave-one-out offsets (2026-12-27, before any result)
+- Scope found first: of the nine pool molecules in the 19, only four are in the shipped B3LYP offset table (water: H-O; ozone: O-O; chlorofluoromethane: C-Cl, C-F, C-H; vinyl_fluoride: C-C, C-F, C-H). The other fifteen are not members, so their leave-one-out table is the shipped one and arm D = arm C for them by construction (asserted, not run).
+- Arm D = arm C (D-390: zero-centred BOB, best setup) with the molecule's own bonds removed from every class mean it feeds, by the builder's own formula (scripts/build_bond_offset_table.py: class offset = mean over all member bonds) from the benchmark theory cache. Check first: the rebuild with nothing left out must reproduce the shipped b3lyp/6-31g(d) entry (each class's offset to 1e-12 A, n and members exactly), and the run must record the offsets it applied; for water only H-O may differ from the shipped table.
+- Metrics: honest all-19 = mean bond rms over the 19 with D for the four and C for the rest, against C's 0.7278 mA; per molecule D - C; max |z|, |z| > 3 count and pooled z rms over the 19.
+- Outcome cases (on all-19(D) - all-19(C)): > +0.005 mA -> F, the in-sample tilt flattered the all-19 figure; later rules use D's four as the all-19 baseline. |.| <= 0.005 -> N, negligible at the all-19 level. < -0.005 -> L, leaving the molecule out helps; reported. Any of the four with |z| > 3 in D is flagged.
+- The held-out ten are unchanged by construction; no default changes in any case.
+- Cost limit: 1 h on 2 lanes x 2 threads.
+- Source: assumption, unconfirmed (rule written by me under D-394, committed before any result)
+- Revisit if: the rebuild check fails.
