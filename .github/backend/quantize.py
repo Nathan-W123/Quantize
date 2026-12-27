@@ -2066,34 +2066,43 @@ class MolecularOptimizer:
     SADDLE_PROBE_ANG = 1e-3
 
     def answer_saddle(self, coords=None):
-        """Whether the answer is a saddle of the fit: the quantum surface curves
-        downward there outside the rigid motions (the test
-        _stationary_point_is_saddle applies to the correction level's
-        stationary point), read from the quantum Hessian the fit already
-        holds, and the fit's own objective (log_probability: the data, the
-        quantum prior as the fit weighted it, every other prior) curves
-        downward along that direction too. No quantum call.
+        """Whether the answer is a minimum of the fit, read along every internal
+        mode of the quantum Hessian the fit already holds there (rigid motions
+        projected out): the fit's own objective (log_probability: the data,
+        the quantum prior as the fit weighted it, every other prior) is probed
+        by a second difference along each. No quantum call.
 
-        A fit started on a saddle can stay there: planar NH3 is the inversion
-        saddle, the B and C it fits are even in the inversion, and the
-        gradient along it is zero by symmetry, so a one-start fit (FAST_DEBUG)
-        reported the planar saddle as its answer with no warning (B4(i)).
-        The quantum surface alone is not enough: an answer the data hold off
-        the quantum minimum is not stationary on it, and there its Cartesian
-        Hessian curves downward across a bond the data hold short (H2O2 and
-        CH3OH at HF/STO-3G with O-H 0.02-0.035 A short of the minimum:
-        -1.5e-3 to -2.1e-2) at an answer the fit's objective holds.
+        A fit started on a saddle can stay there. Planar NH3 is the inversion
+        saddle of the quantum surface, the B and C it fits are even in the
+        inversion, and the gradient along it is zero by symmetry, so a
+        one-start fit (FAST_DEBUG) reported the planar saddle as its answer
+        with no warning (B4(i)). The data can make one where the quantum
+        surface has none: planar H2CO fitted to A, B and C from a 35 deg
+        pyramid is a minimum of the quantum surface (+0.049 along the wag)
+        and a saddle of the fit (-0.30 along it), and every start of a
+        BALANCED run ended there (B4(j)). The quantum surface alone is no test
+        either: an answer the data hold off the quantum minimum is not
+        stationary on it, and its Cartesian Hessian curves downward across a
+        bond the data hold short (H2O2 and CH3OH at HF/STO-3G with O-H
+        0.02-0.035 A short: -1.5e-3 to -2.1e-2) where the objective curves
+        upward (+0.005 to +0.31).
 
-        Returns None when it cannot be told: no quantum model, a
+        A reading is kept only where the objective is smooth along the mode
+        (second differences over SADDLE_PROBE_ANG and twice it agree within
+        5%): a symmetric top's sorted rotational constants have a kink along
+        any mode that splits a degenerate pair, where a second difference
+        grows as 1/step and says nothing about curvature.
+
+        Returns None when it cannot be told: no quantum model or weight, a
         target-centred prior (its Hessian sits at the target), or no Hessian
         within orca_update_thresh (RMS) of the answer -- refresh_hessian_at_answer
         puts one there. Else {"saddle", "lowest_curvature_rel" (the quantum
         surface's lowest eigenvalue within the internal motions over its
-        largest |eigenvalue|), "objective_curvature_rel" (the fit's objective's
-        curvature along that direction over the quantum prior's largest, as the
-        fit weighted it; read only when the first is below -1e-4, else None),
-        "mode" (that direction, Cartesian, unit norm)}. A saddle has both below
-        -1e-4.
+        largest |eigenvalue|), "objective_curvature_rel" (the objective's
+        lowest smooth curvature over the quantum prior's largest, as the fit
+        weighted it; None when no mode reads smooth), "mode" (that mode, or
+        the quantum surface's softest when none does; Cartesian, unit norm)}.
+        A saddle -- not a minimum -- has the objective below -1e-4.
         """
         ref = getattr(self, "_hessian_ref_coords", None)
         quantum = getattr(self, "quantum", None)
@@ -2120,28 +2129,47 @@ class MolecularOptimizer:
         scale = float(np.max(np.abs(ev))) if ev.size else 0.0
         if scale <= 0.0:
             return None
+
+        def unit(k):
+            m = np.asarray(Q @ vec[:, k], dtype=float).reshape(ref.shape)
+            m = m / float(np.linalg.norm(m))
+            # A fixed sign, so runs repeat: the first of the largest components
+            # (to 1e-9: a symmetric mode has equal and opposite ones) positive.
+            mag = np.abs(m.ravel())
+            return -m if m.flat[int(np.flatnonzero(mag >= mag.max() - 1e-9)[0])] < 0.0 else m
+
         k = int(np.argmin(ev))
-        mode = np.asarray(Q @ vec[:, k], dtype=float).reshape(ref.shape)
-        mode = mode / float(np.linalg.norm(mode))
-        # A fixed sign, so runs repeat: the first of the largest components
-        # (to 1e-9: a symmetric mode has equal and opposite ones) positive.
-        mag = np.abs(mode.ravel())
-        if mode.flat[int(np.flatnonzero(mag >= mag.max() - 1e-9)[0])] < 0.0:
-            mode = -mode
         info = {"saddle": False, "lowest_curvature_rel": float(ev[k]) / scale,
-                "objective_curvature_rel": None, "mode": mode}
-        if not float(ev[k]) < -1e-4 * scale:
-            return info
-        from backend.quantum import ANG_TO_BOHR  # pylint: disable=import-outside-toplevel
-        h = float(self.SADDLE_PROBE_ANG)
-        lp0 = float(self.log_probability(x))
-        curv = -(float(self.log_probability(x + h * mode))
-                 + float(self.log_probability(x - h * mode)) - 2.0 * lp0) / (h * h)
-        weight = float(self.quantum_prior_weight())
-        if not (np.isfinite(curv) and weight > 0.0):
-            return None
-        info["objective_curvature_rel"] = curv / (weight * scale * ANG_TO_BOHR ** 2)
-        info["saddle"] = bool(info["objective_curvature_rel"] < -1e-4)
+                "objective_curvature_rel": None, "mode": unit(k)}
+        # The probe must leave nothing behind: log_probability fills the
+        # quantum weight's cache, which later reports would then read.
+        cache = getattr(self, "_quantum_prior_weight_cache", None)
+        try:
+            weight = float(self.quantum_prior_weight())
+            if not weight > 0.0:
+                return None
+            from backend.quantum import ANG_TO_BOHR  # pylint: disable=import-outside-toplevel
+            h = float(self.SADDLE_PROBE_ANG)
+            norm = weight * scale * ANG_TO_BOHR ** 2
+            lp0 = float(self.log_probability(x))
+            best = None
+            for j in range(vec.shape[1]):
+                m = unit(j)
+                c1, c2 = (-(float(self.log_probability(x + s * m))
+                            + float(self.log_probability(x - s * m)) - 2.0 * lp0) / (s * s)
+                          for s in (h, 2.0 * h))
+                if not (np.isfinite(c1) and np.isfinite(c2)):
+                    continue
+                if abs(c2 - c1) > 0.05 * max(abs(c1), abs(c2)) + 1e-6 * norm:
+                    continue                      # a kink, not a curvature
+                if best is None or c1 < best[0]:
+                    best = (c1, m)
+        finally:
+            self._quantum_prior_weight_cache = cache
+        if best is not None:
+            info["objective_curvature_rel"] = best[0] / norm
+            info["mode"] = best[1]
+            info["saddle"] = bool(info["objective_curvature_rel"] < -1e-4)
         return info
 
     def fit_objective(self, weight=None, coords=None):

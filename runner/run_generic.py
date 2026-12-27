@@ -2620,7 +2620,7 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
     if (best.get("answer_saddle") or {}).get("saddle"):
         _s = best["answer_saddle"]
         print(f"[{name}] warning: the selected answer is not a minimum of the fit: its "
-              f"objective curves downward along the quantum surface's softest direction "
+              f"objective curves downward along a mode of the quantum Hessian "
               f"({_s['objective_curvature_rel']:.2g} of the quantum prior's largest curvature)"
               + ("; the stated symmetry holds it there" if _stated_group(cfg.get("symmetry")) else
                  "; more starts (a preset with n_starts > 1) can leave it" if len(results) == 1

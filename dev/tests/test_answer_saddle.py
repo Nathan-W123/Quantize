@@ -1,20 +1,22 @@
-"""An answer that sits on a saddle of the fit (B4(i), T-198).
+"""An answer that is not a minimum of the fit (B4(i), T-198; B4(j), T-199).
 
 Planar NH3 is the inversion saddle at HF/STO-3G. The B and C it fits are even
 in the inversion and the gradient along it is zero by symmetry, so a run of
 one start (FAST_DEBUG) from the planar geometry stayed planar and reported
 the saddle as its answer with no warning (h 0.0, N-H 0.9719 under auto). The
-quantum Hessian the fit refreshes at its answer shows the saddle (lowest
-internal curvature -0.11 of the largest), and the fit's own objective curves
-downward along it too (-0.15); a run of one start now steps off it downhill
-once and refits (h 0.409, the pyramid), and an answer still on a saddle --
-held there by a stated group -- is reported.
+fit's own objective curves downward along the inversion (-0.15 of the
+quantum prior's largest curvature); a run of one start now steps off it
+downhill once and refits (h 0.409, the pyramid), and an answer still on a
+saddle -- held there by a stated group -- is reported.
 
-The quantum surface alone is not the test: an answer the data hold off the
-quantum minimum is not stationary on it, and its Cartesian Hessian curves
-downward across a bond the data hold short (H2O2 with O-H 0.035 A short:
--0.012) where the fit's objective curves upward (+0.16). Read alone it sent a
-one-start H2O2 fit off a minimum to a worse one (freq_rms 10845 -> 15264 MHz).
+The quantum surface is not the test: an answer the data hold off the quantum
+minimum is not stationary on it, and its Cartesian Hessian curves downward
+across a bond the data hold short (H2O2 with O-H 0.035 A short: -0.012) where
+the fit's objective curves upward (+0.16). Read alone it sent a one-start
+H2O2 fit off a minimum to a worse one (freq_rms 10845 -> 15264 MHz). And the
+data can make a saddle where the quantum surface has none: planar H2CO
+fitted to data from a 35 deg pyramid (+0.049 on the quantum surface along
+the wag, -0.30 on the objective), so the objective is read along every mode.
 """
 from __future__ import annotations
 
@@ -51,24 +53,26 @@ def _internal_basis(opt):
     return v[:, w > 0.5], P
 
 
-def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None, cubic=0.0, quartic=0.0):
+def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, at=None, cubic=0.0, quartic=0.0, kink=0.0):
     """An optimizer at water holding a quantum Hessian (Ha/bohr^2) with
     internal eigenvalues ``eig``, and a stand-in objective: the quantum prior
-    at weight ``alpha`` plus data curvature ``along`` the lowest direction,
-    and ``cubic`` and ``quartic`` terms along it (same units)."""
+    at weight ``alpha`` (whatever Hessian the optimizer holds when it is
+    read), plus data curvature ``along`` the mode of eigenvalue index ``at``
+    (default: the lowest), and ``cubic``, ``quartic`` and ``kink`` (|t|)
+    terms along that mode (same units)."""
     opt, _ = _optimizer(_water(deg), None)
     Q, _P = _internal_basis(opt)
-    H = Q @ np.diag(eig) @ Q.T if hess is None else np.asarray(hess, dtype=float)
-    v = Q[:, int(np.argmin(eig))] if hess is None else None
-    H_obj = H + (0.0 if v is None else along * np.outer(v, v))
+    H = Q @ np.diag(eig) @ Q.T
+    v = Q[:, int(np.argmin(eig)) if at is None else int(at)]
     x0, calls = opt.coords.copy(), []
 
     def log_probability(x, use_proxy=True):
         calls.append(np.asarray(x, dtype=float))
         d = (np.asarray(x, dtype=float) - x0).ravel()
-        t = 0.0 if v is None else float(v @ d)
-        return -alpha * ANG_TO_BOHR ** 2 * (0.5 * float(d @ H_obj @ d) + cubic * t ** 3
-                                             + quartic * t ** 4)
+        t = float(v @ d)
+        held = np.asarray(opt.quantum._hessian_bohr, dtype=float)
+        return -alpha * ANG_TO_BOHR ** 2 * (0.5 * float(d @ held @ d) + 0.5 * along * t * t
+                                             + cubic * t ** 3 + quartic * t ** 4 + kink * abs(t))
 
     opt._hessian_ref_coords = x0.copy()
     opt.quantum = types.SimpleNamespace(_hessian_bohr=H)
@@ -77,11 +81,12 @@ def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None, cubic=0.0, quart
     return opt, H, calls
 
 
-def test_a_positive_curvature_is_no_saddle_and_reads_no_objective():
+def test_a_minimum_of_the_quantum_surface_and_the_fit_is_no_saddle():
     opt, _, calls = _at_saddle([0.5, 0.3, 0.1])
     got = opt.answer_saddle()
     assert got["saddle"] is False and got["lowest_curvature_rel"] == pytest.approx(0.2)
-    assert got["objective_curvature_rel"] is None and calls == []
+    assert got["objective_curvature_rel"] == pytest.approx(0.2, rel=1e-6)
+    assert len(calls) == 1 + 4 * 3                       # the answer, then +-h and +-2h per mode
 
 
 def test_downward_curvature_the_data_do_not_hold_is_a_saddle_and_names_its_direction():
@@ -104,7 +109,58 @@ def test_downward_quantum_curvature_the_data_hold_is_no_saddle():
     assert got["saddle"] is False
 
 
-def test_the_objective_is_read_by_a_small_central_difference_at_the_answer_asked():
+@pytest.mark.parametrize("at, curv", [(None, 0.1), (1, 0.3), (0, 0.5)])
+def test_a_saddle_the_data_make_at_a_quantum_minimum_is_caught_along_its_own_mode(at, curv):
+    """The quantum surface curves upward along every mode; the data curve the
+    objective downward along one of them, the softest or not."""
+    opt, H, _ = _at_saddle([0.5, 0.3, 0.1], along=-0.6, at=at)
+    got = opt.answer_saddle()
+    assert got["lowest_curvature_rel"] == pytest.approx(0.2)
+    assert got["saddle"] is True
+    assert got["objective_curvature_rel"] == pytest.approx((curv - 0.6) / 0.5, rel=1e-6)
+    v = got["mode"].reshape(-1)
+    assert v @ H @ v == pytest.approx(curv)              # the data's mode, not the softest
+
+
+def test_a_kink_is_no_curvature():
+    """A symmetric top's sorted constants have a kink along a mode that splits
+    them: a second difference there grows as 1/step. It is skipped, downward
+    or not, and the other modes decide."""
+    for kink in (-50.0, 50.0):
+        opt, _, _ = _at_saddle([0.5, 0.3, 0.1], kink=kink)
+        got = opt.answer_saddle()
+        assert got["saddle"] is False
+        assert got["objective_curvature_rel"] == pytest.approx(0.6, rel=1e-6)   # the 0.3 mode
+
+
+def test_the_reading_is_the_smaller_steps_and_a_flat_mode_reads_flat():
+    """A quartic term adds 2 q h^2 to a second difference over h (8 q h^2 over
+    2h): the reading is over SADDLE_PROBE_ANG. Along a flat mode the two
+    differ by more than 5% of themselves, yet both are round-off small: that
+    mode reads flat rather than being skipped as a kink."""
+    h = 1e-3
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1], quartic=200.0)
+    got = opt.answer_saddle()
+    assert got["objective_curvature_rel"] == pytest.approx((-0.1 + 2 * 200.0 * h * h) / 0.5,
+                                                           abs=1e-6)
+    opt, _, _ = _at_saddle([0.5, 0.3, 0.0], quartic=0.05)
+    got = opt.answer_saddle()
+    assert got["saddle"] is False
+    assert got["objective_curvature_rel"] == pytest.approx(2 * 0.05 * h * h / 0.5, abs=1e-9)
+
+
+def test_no_smooth_mode_reads_nothing_and_keeps_the_softest():
+    opt, H, _ = _at_saddle([0.5, 0.3, -0.1])
+    x0 = opt.coords.copy()
+    opt.log_probability = lambda x, use_proxy=True: -50.0 * float(np.sum(np.abs(
+        (np.asarray(x, dtype=float) - x0).ravel())))   # a kink along every mode
+    got = opt.answer_saddle()
+    assert got["saddle"] is False and got["objective_curvature_rel"] is None
+    v = got["mode"].reshape(-1)
+    assert v @ H @ v == pytest.approx(-0.1)
+
+
+def test_the_objective_is_read_by_small_central_differences_at_the_answer_asked():
     """A cubic term cancels in a central difference and a quartic one is
     negligible over 1e-3 A; one-sided, or over a long step, they would not.
     The probe sits at the coordinates asked for."""
@@ -114,15 +170,9 @@ def test_the_objective_is_read_by_a_small_central_difference_at_the_answer_asked
     x1 = opt.coords + 1e-4 * got["mode"]
     calls.clear()
     opt.answer_saddle(x1)
-    assert len(calls) == 3 and np.allclose(calls[0], x1, atol=1e-12)
-    assert sorted(float(got["mode"].ravel() @ (c - x1).ravel()) for c in calls) == pytest.approx(
-        [-opt.SADDLE_PROBE_ANG, 0.0, opt.SADDLE_PROBE_ANG], abs=1e-12)
-
-
-def test_quantum_curvature_within_round_off_reads_no_objective():
-    opt, _, calls = _at_saddle([0.5, 0.3, -2.5e-5], along=-0.5)   # quantum -5e-5
-    got = opt.answer_saddle()
-    assert got["saddle"] is False and got["objective_curvature_rel"] is None and calls == []
+    assert np.allclose(calls[0], x1, atol=1e-12)
+    h = opt.SADDLE_PROBE_ANG
+    assert sorted({round(float(np.linalg.norm(c - x1)) / h, 9) for c in calls[1:]}) == [1.0, 2.0]
 
 
 def test_no_quantum_weight_tells_nothing():
@@ -131,12 +181,13 @@ def test_no_quantum_weight_tells_nothing():
 
 
 @pytest.mark.parametrize("eig, along, saddle", [
-    ([0.5, 0.3, -5e-4], 0.0, True),            # quantum -1e-3, objective -1e-3
+    ([0.5, 0.3, -5e-4], 0.0, True),            # objective -1e-3
     ([0.5, 0.3, -0.1], 0.0995, True),          # quantum -0.2, objective -1e-3
-    ([0.5, 0.3, -1e-6], 0.0, False),           # quantum -2e-6: round-off
+    ([0.5, 0.3, 5e-4], -1e-3, True),           # quantum +1e-3, objective -1e-3
+    ([0.5, 0.3, -1e-6], 0.0, False),           # objective -2e-6: round-off
     ([0.5, 0.3, -0.1], 0.1 - 1e-6, False),     # objective -2e-6: round-off
 ])
-def test_both_curvatures_must_fall_below_one_part_in_ten_thousand(eig, along, saddle):
+def test_the_objective_must_fall_below_one_part_in_ten_thousand(eig, along, saddle):
     opt, _, _ = _at_saddle(eig, along=along)
     assert opt.answer_saddle()["saddle"] is saddle
 
@@ -161,7 +212,8 @@ def test_rigid_motions_are_not_a_saddle():
     Q, P = _internal_basis(opt)
     H = Q @ np.diag([0.5, 0.3, 0.1]) @ Q.T - 5.0 * (np.eye(9) - P)
     opt.quantum._hessian_bohr = H
-    assert opt.answer_saddle()["saddle"] is False
+    got = opt.answer_saddle()
+    assert got["saddle"] is False and got["lowest_curvature_rel"] == pytest.approx(0.2)
 
 
 def test_an_unsymmetric_hessian_is_read_as_its_symmetric_part():
@@ -205,6 +257,7 @@ def test_a_symmetric_direction_keeps_its_sign_under_round_off():
         S = np.random.default_rng(seed).normal(size=(9, 9))
         opt.quantum._hessian_bohr = base + 1e-12 * (P @ (S + S.T) @ P)
         m = opt.answer_saddle()["mode"].ravel()
+        assert abs(m @ v) == pytest.approx(1.0)
         signs.add(int(np.sign(m @ v)))
     assert signs == {1} or signs == {-1}
 
@@ -424,7 +477,7 @@ def test_a_one_start_run_at_a_minimum_never_steps_off(tmp_path, monkeypatch):
     summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
     s = summary["best"]["answer_saddle"]
     assert s["saddle"] is False and s["lowest_curvature_rel"] > 0.05
-    assert s["objective_curvature_rel"] is None and s["step_off"] is None
+    assert s["objective_curvature_rel"] > 0.05 and s["step_off"] is None
     assert len(runs) == 1 and "stepping off" not in printed and "saddle" not in printed
 
 
@@ -541,6 +594,56 @@ def test_an_answer_the_data_hold_off_the_quantum_minimum_is_no_saddle(tmp_path, 
     assert "stepping off" not in printed and "not a minimum" not in printed
 
 
+#: H2CO at HF/STO-3G fitted to A, B and C of four isotopologues computed at a
+#: geometry pyramidalised by 35 deg, from the planar HF minimum (re-verifier,
+#: T-198): planar is a minimum of the quantum surface and a saddle of the fit.
+_H2CO_PYRAMID_DATA = {
+    "name": "h2co_pyr35", "coordinate_mode": "internal", "elements": ["C", "O", "H", "H"],
+    "geometry": {"method": "coords", "coords_angstrom": [[0.0, 0.0, 0.0], [-6.920735467046913e-21, 4.062866439225482e-20, 1.216720851043649], [4.9086531920521185e-06, 0.9264313224120744, -0.5956224214065015], [4.908653192044545e-06, -0.9264430642986144, -0.5956107386994413]]},
+    "symmetry": "auto",
+    "isotopologues": [
+        {"name": n, "masses": m, "components": ["A", "B", "C"], "obs_b0_mhz": b,
+         "alpha_mhz": [0.0, 0.0, 0.0], "sigma_mhz": [0.2, 0.2, 0.2]}
+        for n, m, b in [('H2CO', [12.0, 15.99491461956, 1.00782503207, 1.00782503207], [288908.6117498054, 37346.6133291173, 35830.90798339243]), ('H213CO', [13.00335483507, 15.99491461956, 1.00782503207, 1.00782503207], [286944.631315221, 36353.12523557921, 34944.34117090611]), ('D2CO', [12.0, 15.99491461956, 2.01410177812, 2.01410177812], [156165.38955674318, 30658.259481144425, 28252.522856009706]), ('H2C18O', [12.0, 17.99915961286, 1.00782503207, 1.00782503207], [288699.7393594167, 35554.673089079304, 34181.174639970784])]],
+    "quantum": {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"},
+    "rovibrational_corrections": {
+        "mode": "user_only", "harmonic_from_hessian": True, "harmonic_sigma_fraction": 0.02,
+        "anharmonic_from_hessian": False, "nonconvergent_policy": "warn"},
+    "preset": "FAST_DEBUG", "rng_seed": 17,
+}
+
+
+def test_a_saddle_the_data_make_at_a_quantum_minimum_is_stepped_off(tmp_path, monkeypatch):
+    """Planar H2CO is a minimum of the quantum surface (+0.049 along the wag)
+    and a saddle of the fit (-0.30 along it): one start steps off to the Cs
+    minimum the data describe (freq_rms 48327 -> 15721 MHz)."""
+    import copy
+    cfg, path = _planar(tmp_path, symmetry="auto", cfg=copy.deepcopy(_H2CO_PYRAMID_DATA))
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    best = summary["best"]
+    s = best["answer_saddle"]
+    assert detect_symmetry(cfg["elements"], np.asarray(fitted[0]))[0] == "C2v"
+    assert detect_symmetry(cfg["elements"], np.asarray(best["coords"]))[0] == "Cs"
+    assert s["step_off"] == "taken" and s["saddle"] is False and s["objective_change"] < -10.0
+    assert s["stepped_off_from"]["lowest_curvature_rel"] > 0.01
+    assert s["stepped_off_from"]["objective_curvature_rel"] < -0.1
+    assert best["freq_rms"] == pytest.approx(15720.9, abs=1.0)
+    assert "not a minimum" in printed
+
+
+def test_the_probe_leaves_the_quantum_weight_as_it_found_it():
+    opt, _ = _optimizer(_water(104.5), None)
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt.run()
+    opt._quantum_prior_weight_cache = None
+    got = opt.answer_saddle()
+    assert got is not None and got["objective_curvature_rel"] is not None
+    assert opt._quantum_prior_weight_cache is None
+    w = opt.quantum_prior_weight()
+    opt.answer_saddle()
+    assert opt._quantum_prior_weight_cache == w
+
+
 def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None, cfg=None, extra=()):
     import cli
     if refreshes is not None:
@@ -610,3 +713,14 @@ def test_quantize_uncertainty_reports_a_saddle_a_stated_group_holds(tmp_path, mo
     assert bundle["answer_saddle"]["step_off"] is None
     assert any("is not a minimum of the fit" in w for w in bundle["warnings"])
     assert "is not a minimum of the fit" in err
+
+
+def test_quantize_uncertainty_steps_off_a_saddle_the_data_make(tmp_path, monkeypatch):
+    import copy
+    code, bundle, _, _ = _uncertainty(tmp_path, monkeypatch, "auto",
+                                      cfg=copy.deepcopy(_H2CO_PYRAMID_DATA))
+    s = bundle["answer_saddle"]
+    assert code == 0 and s["step_off"] == "taken" and s["saddle"] is False
+    assert s["stepped_off_from"]["lowest_curvature_rel"] > 0.01
+    x = np.asarray(bundle["posterior_state"]["coords"], dtype=float).reshape(-1, 3)
+    assert detect_symmetry(["C", "O", "H", "H"], x)[0] == "Cs"

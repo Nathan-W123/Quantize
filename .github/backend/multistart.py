@@ -220,7 +220,7 @@ def _step_off_saddle(opt, saddle, build, *, refresh, prefix):
     """
     record = _saddle_record(saddle)
     print(f"{prefix} the answer is not a minimum of the fit: its objective curves downward "
-          f"along the quantum surface's softest direction ({saddle['objective_curvature_rel']:.2g} "
+          f"along a mode of the quantum Hessian ({saddle['objective_curvature_rel']:.2g} "
           f"of the quantum prior's largest curvature); stepping off downhill and refitting.")
     try:
         off = build(np.asarray(opt.coords, dtype=float) + opt.saddle_step(saddle))

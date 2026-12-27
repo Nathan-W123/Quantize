@@ -722,7 +722,7 @@ def _cmd_uncertainty(args) -> int:
                                            if k != "step_off_hessian_refresh"}
         if _saddle["saddle"]:
             _msg = (f"the answer is not a minimum of the fit (its objective curves downward "
-                    f"along the quantum surface's softest direction, "
+                    f"along a mode of the quantum Hessian, "
                     f"{_saddle['objective_curvature_rel']:.2g} of the quantum prior's largest "
                     f"curvature): the widths describe the curvature there, not at a minimum")
             print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
