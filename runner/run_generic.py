@@ -2625,6 +2625,10 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
               + ("; the stated symmetry holds it there" if _stated_group(cfg.get("symmetry")) else
                  "; more starts (a preset with n_starts > 1) can leave it" if len(results) == 1
                  else ""))
+    from backend.spectral.harmonic_alpha import modes_left_out_note
+    _left_out = modes_left_out_note(best.get("correction_modes_left_out"))
+    if _left_out:
+        print(f"[{name}] warning: for the selected answer, {_left_out}")
     _hr = best.get("hessian_refresh")
     if isinstance(_hr, dict) and "error" in _hr:
         print(f"[{name}] warning: the Hessian refresh at the answer failed ({_hr['error']}); "

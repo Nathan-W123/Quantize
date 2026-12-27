@@ -104,6 +104,11 @@ def _run_one_start(payload):
         if answer_saddle.get("stepped_off_from"):
             final_coords = np.asarray(opt.coords, dtype=float).copy()
             hessian_refresh = off_refresh
+    # What the corrections behind this start's targets leave out (D-421).
+    try:
+        modes_left_out = opt.correction_modes_left_out()
+    except Exception:  # a diagnostic must not lose the fit
+        modes_left_out = {}
     last = opt.history[-1] if opt.history else {}
     # The quantum energy at the start's last quantum point, not at
     # final_coords -- see select_best_result.
@@ -195,6 +200,7 @@ def _run_one_start(payload):
         "svd_summary": svd_summary,
         "hessian_refresh": hessian_refresh,
         "answer_saddle": answer_saddle,
+        "correction_modes_left_out": modes_left_out,
     }
 
 

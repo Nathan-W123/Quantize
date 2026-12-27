@@ -149,3 +149,81 @@ def test_the_summary_names_each_mode_the_corrections_leave_out(tmp_path, monkeyp
     (w,) = [w for w in b["warnings"] if "leave out" in w]
     assert "H2-16O's 12.3 cm-1 mode(s)" in w and "widths do not cover" in w
     assert w in err
+
+
+# ── Through `quantize run`: its results, its output and both reports ───────
+
+def test_the_note_names_each_mode_and_none_when_nothing_is_left_out():
+    assert HA.modes_left_out_note({}) is None and HA.modes_left_out_note(None) is None
+    note = HA.modes_left_out_note({"HOOH": [12.345, 50.0], "DOOD": [np.float32(7.0)]})
+    assert note.startswith("the vibrational corrections leave out HOOH's 12.3, 50.0 cm-1 "
+                           "mode(s); DOOD's 7.0 cm-1 mode(s): ")
+    assert note.endswith("the widths do not cover what those modes would add")
+
+
+def _quantize_run(tmp_path, leak=None, monkeypatch=None):
+    import copy
+
+    import yaml
+
+    from runner.run_generic import main as run_generic_main
+    from runner.usability import prepare_run_directory, validate_config
+
+    if leak is not None:
+        real = HA.build_correction_table_from_hessian
+
+        def leaky(*a, **k):
+            table, info = real(*a, **k)
+            return table, dict(info, mode_set_drops=leak)
+        monkeypatch.setattr(HA, "build_correction_table_from_hessian", leaky)
+    cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text(encoding="utf-8")))
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": True}
+    validate_config(cfg)
+    prepare_run_directory(cfg, CONFIG)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        result = run_generic_main(cfg, refresh_hessian=True)
+    return result, out.getvalue()
+
+
+def _reports(run_dir):
+    return ((run_dir / "report.md").read_text(encoding="utf-8"),
+            (run_dir / "report.html").read_text(encoding="utf-8"))
+
+
+def test_a_run_that_leaves_nothing_out_says_nothing(tmp_path):
+    result, printed = _quantize_run(tmp_path)
+    assert all(r["correction_modes_left_out"] == {} for r in result["results"])
+    md, html_ = _reports(Path(result["run_dir"]))
+    assert "leave out" not in printed and "leave out" not in md and "leave out" not in html_
+
+
+def test_a_run_names_the_modes_its_selected_answer_s_corrections_leave_out(tmp_path, monkeypatch):
+    from runner.usability import rebuild_report_from_run_dir
+
+    result, printed = _quantize_run(tmp_path, leak={"H2-16O": [12.3456]}, monkeypatch=monkeypatch)
+    assert all(r["correction_modes_left_out"] == {"H2-16O": [12.3456]} for r in result["results"])
+    assert result["best"]["correction_modes_left_out"] == {"H2-16O": [12.3456]}
+    line = next(l for l in printed.splitlines() if "leave out" in l)
+    assert "warning: for the selected answer, the vibrational corrections leave out H2-16O's 12.3" in line
+    run_dir = Path(result["run_dir"])
+    import html
+    md, html_ = _reports(run_dir)
+    want = "The vibrational corrections leave out H2-16O's 12.3 cm-1 mode(s)"
+    assert f"- Warning: {want}" in md
+    assert f"<strong>Warning:</strong> {html.escape(want)}" in html_
+    payload = json.loads((run_dir / "report_payload.json").read_text(encoding="utf-8"))
+    assert payload["best"]["correction_modes_left_out"] == {"H2-16O": [12.3456]}
+    (run_dir / "report.md").unlink()
+    rebuild_report_from_run_dir(run_dir)                      # a rebuilt report keeps it
+    assert "The vibrational corrections leave out H2-16O's 12.3" in _reports(run_dir)[0]
+
+
+def test_the_selected_start_s_own_record_is_the_one_reported(tmp_path, monkeypatch):
+    # Each start keeps what its own corrections leave out; the output and the
+    # report name the selected start's only.
+    from runner import usability as U
+    best = {"correction_modes_left_out": {"A": [1.0]}}
+    assert U._left_out_note(best).startswith("The vibrational corrections leave out A's 1.0")
+    assert U._left_out_note({"correction_modes_left_out": {}}) is None
+    assert U._left_out_note({}) is None

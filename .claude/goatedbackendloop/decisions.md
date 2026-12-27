@@ -3251,3 +3251,16 @@
 - Source: recommended (Q-297) and auto-picked (D-428)
 - Revisit if: quantize run's results or the report should carry it too.
 
+### D-430 · Q-298: quantize run's results and report record the modes left out too (B13(c)) (2026-12-27)
+- Decision: finish B13(c): each start's result carries the modes its corrections leave out; quantize run prints a warning for the selected answer; report.md, report.html and a rebuilt report carry it. No default change.
+- Why: T-205 put them in the uncertainty summary only; a quantize run reader saw them only in the log.
+- Alternatives considered: B12 stop applying the placeholder BOB correction by default; growing the trust radius under capped steps; both the user's call.
+- Source: auto-picked, no answer in 15 min (Q-298, 20:26 UTC)
+- Revisit if: the user picks another option.
+
+### D-431 · T-206 outcome: quantize run's results, output and reports name the modes the corrections leave out (2026-12-27)
+- Decision: one wording, harmonic_alpha.modes_left_out_note (None when nothing is left out), used by quantize uncertainty's warning, quantize run's line for the selected answer, and a "Warning:" line in report.md and report.html (from the selected start's correction_modes_left_out, which report_payload.json now carries so a rebuilt report keeps it). Each start's result records its own (a diagnostic that cannot fail the fit). Nothing is printed or written as a warning when nothing is left out; numbers do not move.
+- Verified: 4 more tests (two quantize run runs on the analytic water fixture, one with every build reporting a left-out mode: results, printed line, both reports, payload, rebuilt report); 10 mutants of the new wiring, all killed; the T-205 tests unchanged; full suite 2644 passed, 8 skipped. A mutation pass by me (report wiring, no number moves).
+- Source: recommended (Q-298) and auto-picked (D-430)
+- Revisit if: a soft-mode molecule's report should say how much the left-out modes might add (needs an estimate of their alpha: not available, the Hessian does not determine them).
+

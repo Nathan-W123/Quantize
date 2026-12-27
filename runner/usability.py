@@ -739,6 +739,14 @@ _INERTIAL_DEFECT_REL = 0.1
 _INERTIA_TO_MHZ = 505379.0084353526
 
 
+def _left_out_note(best: dict[str, Any]) -> str | None:
+    """The report's line for modes the selected start's corrections leave
+    out (backend.spectral.harmonic_alpha.modes_left_out_note), or None."""
+    from backend.spectral.harmonic_alpha import modes_left_out_note
+    note = modes_left_out_note(best.get("correction_modes_left_out"))
+    return None if note is None else note[0].upper() + note[1:]
+
+
 def _near_tie_note(best: dict[str, Any]) -> str | None:
     """The report's line for multistart starts near-tied with the selected one
     but far from it (backend.multistart.near_tied_starts), or None."""
@@ -2034,6 +2042,9 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     _near = _near_tie_note(best)
     if _near:
         lines.append(f"- Warning: {_near}")
+    _left = _left_out_note(best)
+    if _left:
+        lines.append(f"- Warning: {_left}")
     _off = result.get("bond_offsets") or {}
     if _off.get("applied") and _off.get("targets", "offsets") != "offsets":
         _ref = _off.get("reference") or {}
@@ -2281,6 +2292,8 @@ def write_html_report(path: Path, result: dict[str, Any], artifacts: dict[str, A
         + "</div>",
         *( [f"<div><strong>Warning:</strong> {html.escape(_near_tie_note(best))}</div>"]
            if _near_tie_note(best) else [] ),
+        *( [f"<div><strong>Warning:</strong> {html.escape(_left_out_note(best))}</div>"]
+           if _left_out_note(best) else [] ),
         f"<div><strong>Convergence score:</strong> {float(score.get('score', np.nan)):.1f} (measures agreement between starts, the fit to the data and convergence; not how well each coordinate is known)</div>",
         f"<div><strong>Constrained rank:</strong> {score.get('constrained_rank', 'n/a')}/{score.get('internal_dof', 'n/a')}</div>",
         "</div>",
@@ -2771,6 +2784,8 @@ def write_outputs(result: dict[str, Any]) -> dict[str, Path | list[Path]]:
             "history": list(result.get("best", {}).get("history", []) or []),
             # So a rebuilt report keeps the near-tie warning (D-70).
             "multistart_near_ties": list(result.get("best", {}).get("multistart_near_ties") or []),
+            # And the warning for modes its corrections leave out (D-421).
+            "correction_modes_left_out": dict(result.get("best", {}).get("correction_modes_left_out") or {}),
         },
         "score": result.get("score", {}),
         "residual_rows": rows,

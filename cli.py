@@ -757,12 +757,8 @@ def _cmd_uncertainty(args) -> int:
     _left_out = opt.correction_modes_left_out()
     summary_bundle["correction_modes_left_out"] = _left_out
     if _left_out:
-        _msg = ("the vibrational corrections leave out " + "; ".join(
-                    f"{n}'s {', '.join(f'{w:.1f}' for w in m)} cm-1 mode(s)"
-                    for n, m in _left_out.items())
-                + ": another isotopologue of the Hessian has no such mode only because the "
-                  "gradient leaks into the rotations off its stationary point; the widths "
-                  "do not cover what those modes would add")
+        from backend.spectral.harmonic_alpha import modes_left_out_note
+        _msg = modes_left_out_note(_left_out)
         print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
         summary_bundle["warnings"].append(_msg)
     if not args.no_laplace_persist:

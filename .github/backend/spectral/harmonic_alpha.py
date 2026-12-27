@@ -1324,6 +1324,20 @@ def _mode_count_without_leak(hess_bohr, coords_ang, masses, min_freq_cm, freq_sc
     return int(np.count_nonzero(omega >= min_freq_cm))
 
 
+def modes_left_out_note(left_out):
+    """The warning for modes a correction table leaves out (mode_set_drops,
+    D-421), or None when it leaves none out. ``left_out`` maps isotopologue
+    -> frequencies in cm-1."""
+    if not left_out:
+        return None
+    return ("the vibrational corrections leave out " + "; ".join(
+                f"{n}'s {', '.join(f'{float(w):.1f}' for w in m)} cm-1 mode(s)"
+                for n, m in left_out.items())
+            + ": another isotopologue of the Hessian has no such mode only because the "
+              "gradient leaks into the rotations off its stationary point; the widths "
+              "do not cover what those modes would add")
+
+
 def build_correction_table_from_hessian(
     hess_bohr: np.ndarray,
     coords_ang: np.ndarray,
