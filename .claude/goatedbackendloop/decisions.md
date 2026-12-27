@@ -3116,3 +3116,11 @@
 - Decision: option 1: reproduce (planar NH3, HF/6-31G corrections, STO-3G fit); fix in the engine (e.g. treat a saddle like no minimum and try the next start); ordinary runs bit-identical; regression test; independent verifier with mutation tests; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 05:55 UTC)
 - Revisit if: the user picks another option.
+
+### D-411 · T-196 outcome: the held-corrections probe passes over a saddle (B4(c)) (2026-12-27)
+- Decision: _shared_held_corrections keeps the first saddle as a fallback and tries the next start; the saddle is held only when no start reaches a minimum, or when a later start's probe raises (then a warning is printed). Commits 94b0a21 + the verifier follow-up.
+- Why: at a separate correction level the table is built at any stationary point, and from planar NH3 (HF/6-31G corrections, STO-3G fit) start 1 stopped on the D3h saddle; every fit stayed planar.
+- Verified: verifier: planar NH3 -> C3v (N-H 1.0333) with 11 seeds at HF/6-31G and 3 at HF/3-21G corrections (old: D3h); 51 runs bit-identical (NH3 probe reaching a minimum at once, fit-level corrections, analytic water); capture/table/Hessian are the used probe's own objects; all-saddle fallback matches a solo probe exactly; cost +1 correction-level optimisation and Hessian (cubic too, if anharmonic) per saddle passed over, only then. 7 mutants caught. 1574 related tests pass.
+- Alternatives considered: perturb the saddle and re-descend inside the probe (new geometry nobody asked for; the nudged starts already exist).
+- Source: recommended (Q-288) and auto-picked; verified as above
+- Revisit if: the wasted saddle table (cubic included) matters for cost; B4(g) multistart=False is taken up.

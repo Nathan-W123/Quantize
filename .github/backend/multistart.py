@@ -183,8 +183,12 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     instead of one per start (water at HF/6-31G, 3 starts: 25 Hessians against
     228 when they followed the fit). The starts are tried in order until one
     reaches a minimum: a symmetric start can stop on a saddle (planar NH3 at
-    HF/STO-3G) where a jittered one need not. When none does, every start
-    builds its corrections at its own Hessian instead, as before.
+    HF/STO-3G) where a jittered one need not. At a separate correction level,
+    where the table is built at any stationary point, a saddle is passed over
+    the same way and kept only when no start reaches a minimum, or when a
+    later start's probe fails (B4(c)). When no start reaches a stationary
+    point, every start builds its corrections at its own Hessian instead, as
+    before.
 
     The probe works in the run's own directory (multistart_runs/<job>/
     corrections), so a file-writing backend (ORCA) does not write to the
@@ -225,11 +229,23 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     # stopped on the D3h saddle from start 1, and every fit stayed planar).
     first_saddle = None
     for k, start in enumerate(starts):
-        probe = MolecularOptimizer(coords=np.asarray(start, dtype=float), elems=list(elems),
-                                   isotopologues=isotopologues, **probe_kw)
-        if probe._corr_backend is None:
-            return kwargs
-        if probe._correction_level_table() is not None:
+        try:
+            probe = MolecularOptimizer(coords=np.asarray(start, dtype=float), elems=list(elems),
+                                       isotopologues=isotopologues, **probe_kw)
+            if probe._corr_backend is None:
+                return kwargs
+            table = probe._correction_level_table()
+        except Exception as exc:
+            if first_saddle is None:
+                raise
+            # Looking past a saddle must not lose the run where taking the
+            # saddle would not have (an SCF that fails to converge from a
+            # later start): the saddle's table is kept.
+            print(f"[multistart] the held-corrections probe from start {k + 1} failed "
+                  f"({type(exc).__name__}: {exc}); keeping the saddle reached from start "
+                  f"{first_saddle[1] + 1}.")
+            return held(*first_saddle)
+        if table is not None:
             if not getattr(probe, "_corr_min_is_saddle", False):
                 return held(probe, k)
             if first_saddle is None:

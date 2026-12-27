@@ -533,6 +533,8 @@ class _FakeProbe:
 
     def _correction_level_table(self):
         what = _FakeProbe.plan[self.k]
+        if what == "raise":
+            raise RuntimeError("SCF not converged")
         if what is None:
             return None
         self._corr_min_is_saddle = what == "saddle"
@@ -574,6 +576,20 @@ def test_the_probe_prefers_a_minimum_to_a_saddle(plan, table, from_start, saddle
     stop = next((i for i, w in enumerate(plan) if w == "min"), len(plan) - 1)
     assert len(_FakeProbe.built) == stop + 1               # no start probed past the first minimum
     assert printed.count("is a saddle; trying start") == sum(w == "saddle" for w in plan[:stop])
+
+
+@pytest.mark.usefixtures("_in_tmp")
+def test_a_failed_probe_after_a_saddle_keeps_the_saddle(monkeypatch):
+    kw, capture, printed = _held_with(["saddle", "raise", "min"], monkeypatch)
+    assert kw["held_correction_table"][1] == "table 1"
+    assert capture["from_start"] == 1 and capture["min_is_saddle"] is True
+    assert "probe from start 2 failed (RuntimeError: SCF not converged); keeping the saddle" in printed
+
+
+@pytest.mark.usefixtures("_in_tmp")
+def test_a_failed_probe_with_no_saddle_behind_it_still_raises(monkeypatch):
+    with pytest.raises(RuntimeError, match="SCF not converged"):
+        _held_with(["raise", "min"], monkeypatch)
 
 
 @pytest.mark.usefixtures("_in_tmp")
