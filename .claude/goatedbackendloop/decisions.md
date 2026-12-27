@@ -3061,3 +3061,8 @@
 - No default changed.
 - Source: recommended (Q-283) and auto-picked; fix verified as above
 - Revisit if: B4(d) or (e) is fixed (the xfail flips).
+
+### D-402 · Q-284: fix B4(d), auto symmetry freezing a linear start's nudged starts (2026-12-27)
+- Decision: option 1: find why every step is rejected, fix in the engine on the branch; the strict xfail must flip to a pass; bent starts bit-identical; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 02:03 UTC)
+- Revisit if: the user picks another option.
