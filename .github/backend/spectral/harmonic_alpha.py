@@ -544,6 +544,7 @@ def compute_harmonic_alpha(
                 "near_degen_skips": 0,
                 "anharmonic_status": "no_modes",
                 "n_vib": 0,
+                "dropped_low_modes_cm": dropped_cm,
                 "warning": (
                     f"no vibrational modes above {min_freq_cm} cm-1; "
                     "alpha is undetermined, not zero"
@@ -1302,6 +1303,27 @@ def _cubic_reference_isotopologue(isotopologues):
                                 tuple(float(m) for m in iso["masses"])))
 
 
+def _mode_count_without_leak(hess_bohr, coords_ang, masses, min_freq_cm, freq_scale):
+    """How many modes pass min_freq_cm with the rigid block removed unweighted.
+
+    The projector is the same for every isotopologue (unit masses), so the
+    gradient's leak into the rotations is removed identically for all of them
+    and their counts can differ only by a frequency's mass shift across the
+    cutoff. Used only to tell such a shift from the leak; no correction is
+    built from it.
+    """
+    m = np.asarray(masses, dtype=float)
+    x = np.asarray(coords_ang, dtype=float)
+    omega, _ = _normal_modes(_project_rigid_mw(hess_bohr, x, np.ones(m.size)), m,
+                             n_rigid=_rigid_mode_count(x, m))
+    fs = np.atleast_1d(np.asarray(freq_scale, dtype=float))
+    if fs.size == 1:
+        omega = omega * float(fs[0])
+    elif fs.size == omega.size:
+        omega = omega * fs
+    return int(np.count_nonzero(omega >= min_freq_cm))
+
+
 def build_correction_table_from_hessian(
     hess_bohr: np.ndarray,
     coords_ang: np.ndarray,
@@ -1483,15 +1505,30 @@ def build_correction_table_from_hessian(
     # CH3OD's alpha_A at +7911 against -908 one Hessian earlier (sigma 15114):
     # the answer then moved 65 mA and the Hessian refresh did not settle.
     #
-    # A mode one isotopologue keeps and another does not is a mode this
-    # Hessian does not determine, so it is left out of all of them -- what is
-    # already done with a mode every isotopologue has imaginary. Where every
-    # isotopologue keeps the same number of modes (every table but such a
-    # case) nothing is recomputed and nothing changes. The extra modes are an
-    # isotopologue's lowest: the undetermined mode is the near-zero one.
+    # A mode one isotopologue keeps and another does not, BECAUSE of that
+    # leak, is a mode this Hessian does not determine, so it is left out of
+    # all of them -- what is already done with a mode every isotopologue has
+    # imaginary. The extra modes are an isotopologue's lowest: the
+    # undetermined mode is the near-zero one.
+    #
+    # The leak is told apart from the two honest ways the counts can differ,
+    # which keep their old treatment (T-201 verifier): a mode on either side
+    # of min_freq_cm by its mass shift (a 60 cm-1 torsion that is 44 cm-1 in
+    # the deuterated species, at a stationary point), and a geometry that
+    # rigid_mode_count calls linear for one isotopologue's principal axes and
+    # bent for another's (HCN bent 0.74 deg: DCN linear, its two bends kept).
+    # The test is that the counts agree once the rigid block is removed
+    # without mass weighting -- a projector every isotopologue shares, so
+    # Sylvester's law holds again. Each isotopologue's own rigid count and
+    # cutoff still apply there, so both honest differences survive it. Where
+    # every isotopologue keeps the same number of modes (every table but such
+    # a case) nothing is recomputed and nothing changes.
     n_kept = [int(r[3].get("n_vib", 0)) for r in results]
     mode_set_drops: dict = {}
-    if n_kept and min(n_kept) < max(n_kept):
+    if (n_kept and min(n_kept) < max(n_kept)
+            and len({_mode_count_without_leak(hess_bohr, coords_ang, m,
+                                              min_freq_cm, freq_scale)
+                     for _, m in species}) == 1):
         n_common = min(n_kept)
         for k, (name, masses) in enumerate(species):
             if n_kept[k] > n_common:

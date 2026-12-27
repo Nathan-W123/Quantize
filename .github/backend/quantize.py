@@ -2397,9 +2397,9 @@ class MolecularOptimizer:
             print(f"  [harmonic-alpha] {_iso_name}: left out its "
                   + ", ".join(f"{w:.1f}" for w in _modes)
                   + " cm-1 mode(s): another isotopologue of this Hessian has no "
-                  "such mode (below the cutoff or imaginary), so the Hessian "
-                  "does not determine it (off its stationary point the gradient "
-                  "leaks into the rotations).")
+                  "such mode (below the cutoff or imaginary) only because the "
+                  "gradient leaks into the rotations off the Hessian's "
+                  "stationary point, so the Hessian does not determine it.")
         _near_degen = _res_info.get("total_near_degen_skips", 0)
         if _near_degen > 0:
             print(
