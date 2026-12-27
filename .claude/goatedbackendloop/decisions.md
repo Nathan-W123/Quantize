@@ -3111,3 +3111,8 @@
 - Alternatives considered: rank starts on their common constants: would not change the pick (lowest energy within the gate); restore components mid-fit: changes the objective under the step-acceptance comparisons.
 - Source: recommended (Q-287) and auto-picked; verified as above
 - Revisit if: B4(g) (single-start quantize uncertainty) or B4(h) (A dropped by rounding) is taken up.
+
+### D-410 · Q-288: B4(c), a saddle the probe accepts at a separate correction level (2026-12-27)
+- Decision: option 1: reproduce (planar NH3, HF/6-31G corrections, STO-3G fit); fix in the engine (e.g. treat a saddle like no minimum and try the next start); ordinary runs bit-identical; regression test; independent verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 05:55 UTC)
+- Revisit if: the user picks another option.
