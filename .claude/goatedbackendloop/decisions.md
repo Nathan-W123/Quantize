@@ -3303,3 +3303,17 @@
 - Source: recommended (Q-301) and auto-picked (D-436)
 - Revisit if: torsion_summary gains fields the section should show.
 
+### D-438 · Q-302: measure the "narrower" flag on heavy-tailed clouds (B10) (2026-12-27)
+- Decision: measure how often the bootstrap cloud check flags heavy-tailed clouds whose widths are right, against the check as it stands. Measurement only.
+- Alternatives considered: warn on a row both marked correlated and carrying an unfolded sigma (B10 (b)); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-302, 22:45 UTC)
+- Revisit if: the user picks another option.
+
+### D-439 · T-210 outcome: the flag misfires as documented; every fix trades away the check's power (2026-12-27)
+- Decision: no code change. The check (bootstrap._cloud_check) is as its docstring and the report's caveat describe; a fix is the user's call.
+- Evidence: dev/heavy_tail_cloud_check.py, 2000 clouds per cell, seed 20261227, true mixture sd = analytic width = posterior width. Gaussian clouds: 0.3-0.5% of coordinates, 0.3-1.4% of nine-coordinate clouds flagged. 3-5% of refits in a tail 5-7x wider: 6-35% of single coordinates and 21-93% of nine-coordinate clouds flagged at 20-200 refits, 97-100% of flags "narrower"; worst near 50 refits (more refits reach the tails, fewer flags: at 200, 4-13% of coordinates). Matches the 2026-11-16 measurement (7-35%, 34-92%, 99%) the report's caveat quotes.
+- Why no fix here: the cloud cannot tell a heavy tail it has not sampled from a narrow cloud. An assumed kurtosis floor that covers these tails (excess 17-28) moves the narrow-side bar at nine coordinates from 0.56 to 0.11-0.17 at 20 refits and from 0.83 to 0.50-0.57 at 200, so a truly narrow cloud is seldom caught; demoting narrow flags from DEPARTS to a note changes what the check reports. Both change a check's default: the user's call.
+- Not measured: whether real clouds are this heavy-tailed. No saved run here has 20+ refits (the 379 saved checks are test runs with 3-4).
+- Source: recommended (Q-302) and auto-picked (D-438)
+- Revisit if: a real run with 50+ refits shows kurtosis above about 6, or the user wants one of the fixes.
+
