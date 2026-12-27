@@ -2393,6 +2393,13 @@ class MolecularOptimizer:
                     "  [anharmonic] rovibrational_corrections.nonconvergent_policy: drop "
                     "to exclude them."
                 )
+        for _iso_name, _modes in _res_info.get("mode_set_drops", {}).items():
+            print(f"  [harmonic-alpha] {_iso_name}: left out its "
+                  + ", ".join(f"{w:.1f}" for w in _modes)
+                  + " cm-1 mode(s): another isotopologue of this Hessian has no "
+                  "such mode (below the cutoff or imaginary), so the Hessian "
+                  "does not determine it (off its stationary point the gradient "
+                  "leaks into the rotations).")
         _near_degen = _res_info.get("total_near_degen_skips", 0)
         if _near_degen > 0:
             print(

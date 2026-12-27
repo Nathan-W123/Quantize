@@ -32,7 +32,7 @@ References:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -398,6 +398,7 @@ def compute_harmonic_alpha(
     coriolis_resonance_cm: float = _CORIOLIS_RESONANCE_CM,
     torsion_replacement: "TorsionReplacement | None" = None,
     harmonic_scheme: str = "watson",
+    drop_lowest: int = 0,
 ):
     """
     Compute summed alpha Σ_r α_r^K for each rotational component K.
@@ -461,6 +462,11 @@ def compute_harmonic_alpha(
                     diagnostic is clean -- the B3LYP-literature scale for VPT2
                     alphas, in place of the 100%-of-cubic floor that the
                     unvalidated Cartesian path earns.
+    drop_lowest   : leave out this many of the lowest modes that pass
+                    min_freq_cm, as if they had not. 0 leaves the analysis
+                    alone. build_correction_table_from_hessian sets it so that
+                    every isotopologue of one Hessian keeps the same modes; see
+                    there.
 
     Returns
     -------
@@ -504,6 +510,22 @@ def compute_harmonic_alpha(
             f"({omega_cm.size}), got {_fs.size}"
         )
     real_mask = omega_cm >= min_freq_cm
+    dropped_cm: list = []
+    if int(drop_lowest) > 0:
+        kept = np.flatnonzero(real_mask)
+        out = kept[np.argsort(omega_cm[kept], kind="stable")][:int(drop_lowest)]
+        dropped_cm = [float(omega_cm[k]) for k in sorted(out)]
+        if torsion_replacement is not None and torsion_replacement.mode_indices:
+            # Its indices count the modes that pass min_freq_cm, so they move
+            # down past the ones left out here; one left out is gone.
+            pos = {int(k): p for p, k in enumerate(kept)}
+            gone = sorted(pos[int(k)] for k in out)
+            torsion_replacement = replace(
+                torsion_replacement,
+                mode_indices=tuple(r - sum(g < r for g in gone)
+                                   for r in torsion_replacement.mode_indices
+                                   if r not in gone))
+        real_mask[out] = False
     omega_cm = omega_cm[real_mask]
     L_mw = L_mw[:, real_mask]
     n_vib = len(omega_cm)
@@ -937,6 +959,8 @@ def compute_harmonic_alpha(
             #: the surface went unstable in between, which is the signal that
             #: an off-minimum alpha should not be trusted.
             "n_vib": int(n_vib),
+            #: Modes left out by drop_lowest, in cm-1 (empty when it is 0).
+            "dropped_low_modes_cm": dropped_cm,
             "alpha_centrifugal_mhz": {
                 k: float(alpha_cent.sum(axis=1)[i]) for i, k in enumerate(labels)
             },
@@ -1422,27 +1446,61 @@ def build_correction_table_from_hessian(
         if mode_derivs is None:
             cubic_cart = cartesian_cubic_force_field(
                 hessian_fn, coords_ang, fd_delta_cubic)
+    alpha_kw = dict(
+        min_freq_cm=min_freq_cm,
+        fd_delta=fd_delta,
+        sigma_fraction=sigma_fraction,
+        cubic_cart=cubic_cart,
+        mode_derivs=mode_derivs,
+        linear_pair_coeff=linear_pair_coeff,
+        lam_freq_cm=lam_freq_cm,
+        torsion_replacement=torsion_replacement,
+        freq_scale=freq_scale,
+        harmonic_scheme=harmonic_scheme,
+    )
+    species = []
     for iso in isotopologues:
-        name = str(iso.get("name", "iso"))
         masses = iso.get("masses")
         masses = list(masses) if masses is not None else []
-        if not masses:
-            continue
-        alpha_sum, _, sigma, res_info = compute_harmonic_alpha(
-            hess_bohr,
-            coords_ang,
-            masses,
-            min_freq_cm=min_freq_cm,
-            fd_delta=fd_delta,
-            sigma_fraction=sigma_fraction,
-            cubic_cart=cubic_cart,
-            mode_derivs=mode_derivs,
-            linear_pair_coeff=linear_pair_coeff,
-            lam_freq_cm=lam_freq_cm,
-            torsion_replacement=torsion_replacement,
-            freq_scale=freq_scale,
-            harmonic_scheme=harmonic_scheme,
-        )
+        if masses:
+            species.append((str(iso.get("name", "iso")), masses))
+    results = [compute_harmonic_alpha(hess_bohr, coords_ang, masses, **alpha_kw)
+               for _, masses in species]
+    # ONE MODE SET FOR EVERY ISOTOPOLOGUE OF ONE HESSIAN.
+    #
+    # Mass-weighting cannot change how many of a Hessian's curvatures are
+    # positive (Sylvester's law of inertia), so wherever the rigid-body block
+    # is clean every isotopologue keeps the same modes. Off a stationary point
+    # it is not: the gradient leaks into the rotations (H R = L g), and the
+    # Eckart projection removes that leak with each isotopologue's own masses,
+    # which moves a soft mode by an amount that depends on them. Near a
+    # torsion's inflection point that decides the mode's sign. Eclipsed
+    # methanol's refit (T-201), at HCOH 32.8 deg: the torsion's true curvature
+    # is +0.0026 Eh/rad^2 (HF/STO-3G, a 1-deg energy scan; about 170 cm-1)
+    # with 0.0048 Eh/rad of gradient along it, and the projected Hessian gave
+    # CH3OH, 13CH3OH and CD3OH an imaginary torsion (-49, -50, -95 cm-1) but
+    # CH3OD a real 78.6 cm-1 one. Only CH3OD kept it, and its 1/omega put
+    # CH3OD's alpha_A at +7911 against -908 one Hessian earlier (sigma 15114):
+    # the answer then moved 65 mA and the Hessian refresh did not settle.
+    #
+    # A mode one isotopologue keeps and another does not is a mode this
+    # Hessian does not determine, so it is left out of all of them -- what is
+    # already done with a mode every isotopologue has imaginary. Where every
+    # isotopologue keeps the same number of modes (every table but such a
+    # case) nothing is recomputed and nothing changes. The extra modes are an
+    # isotopologue's lowest: the undetermined mode is the near-zero one.
+    n_kept = [int(r[3].get("n_vib", 0)) for r in results]
+    mode_set_drops: dict = {}
+    if n_kept and min(n_kept) < max(n_kept):
+        n_common = min(n_kept)
+        for k, (name, masses) in enumerate(species):
+            if n_kept[k] > n_common:
+                results[k] = compute_harmonic_alpha(
+                    hess_bohr, coords_ang, masses,
+                    drop_lowest=n_kept[k] - n_common, **alpha_kw)
+                mode_set_drops[name] = list(
+                    results[k][3].get("dropped_low_modes_cm", []))
+    for (name, _), (alpha_sum, _, sigma, res_info) in zip(species, results):
         total_near_degen_skips += res_info.get("near_degen_skips", 0)
         n_vib_seen.append(int(res_info.get("n_vib", 0)))
         lam_here = list(res_info.get("lam_modes_cm", []))
@@ -1513,6 +1571,10 @@ def build_correction_table_from_hessian(
         "nonconvergent": nonconvergent,
         "nonconvergent_policy": policy,
         "dropped_components": dropped,
+        #: Isotopologue -> the modes (cm-1) left out of it so that every
+        #: isotopologue of this Hessian keeps the same ones; empty when they
+        #: already did.
+        "mode_set_drops": mode_set_drops,
         "lam": lam_report,
         "lam_freq_cm": float(lam_freq_cm),
         "freq_scale": (float(np.atleast_1d(freq_scale)[0])
