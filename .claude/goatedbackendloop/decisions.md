@@ -3023,3 +3023,18 @@
 - No default changed.
 - Source: rule pre-registered (D-395), verdict as ruled
 - Revisit if: the offset table is regenerated or gains references in the thin classes.
+
+### D-397 · Q-282: held-out signed error by bond class (2026-12-27)
+- Decision: option 1, reading the stored outputs only; nothing fitted to the held-out set.
+- Source: auto-picked, no answer in 15 min (deadline 01:05 UTC)
+- Revisit if: the user picks another option.
+
+### D-398 · T-190 reading rule: a class bias in the held-out errors (2026-12-27, before the table is computed)
+- Disclosure: the hypothesis (ring C-C long, C-H short) came from looking at four held-out molecules' bond rows (cyclopropanone, pyridine, pyrimidine, aziridine) in T-189; the rule below is applied to all ten, and to sets outside them.
+- Data: arm C (D-390) stored outputs for the held-out ten; the four table members of the pool from arm D (D-396), the other five from C; the out-of-sample three from C. Unit: each distinct bond (its name) once per molecule, its signed error (fit minus reference, mA) and the fit's own sd. Class: the engine's bond_class of the two elements; C-C split into ring and chain by the reference geometry's bond graph (a bond is in a ring if its atoms stay connected without it).
+- Per class: molecules carrying it, distinct bonds, mean signed error, sd, mean z.
+- Bias (B) for a class over the held-out ten: carried by >= 3 molecules, AND |mean| >= 0.5 mA, AND the per-molecule class means share the mean's sign in >= 80% of those molecules.
+- Outcome cases: classes meeting B are reported with the same class's numbers in the pool and the out-of-sample three (same sign there = not a held-out artifact). Any fix must come from references outside the held-out ten (B5, B6 item 23), never from these numbers; no class meeting B -> the held-out bond errors show no class bias at this resolution.
+- No default changes, no fit.
+- Source: assumption, unconfirmed (rule written by me under D-397, committed before the table is computed)
+- Revisit if: the class assignment fails for any bond.
