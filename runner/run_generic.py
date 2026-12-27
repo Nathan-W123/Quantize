@@ -2605,6 +2605,21 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
                   f"start {r['idx']} (" + ", ".join(f"{n}: {', '.join(c)}"
                                                     for n, c in r["components_regained"].items()) + ")"
                   for r in _regained))
+    # A start that ended on a saddle of the quantum surface (B4(i)).
+    for r in results:
+        _s = r.get("answer_saddle") or {}
+        if _s.get("stepped_off_from"):
+            print(f"[{name}] start {r['idx']} ended on a saddle of the quantum surface; it stepped "
+                  f"off downhill and was refitted to a minimum")
+        elif _s.get("step_off"):
+            print(f"[{name}] start {r['idx']}: the step off a saddle was {_s['step_off']}")
+    if (best.get("answer_saddle") or {}).get("saddle"):
+        print(f"[{name}] warning: the selected answer sits on a saddle of the quantum surface "
+              f"(lowest curvature {best['answer_saddle']['lowest_curvature_rel']:.2g} of the "
+              f"largest): a stationary point held there by symmetry or the data, not a minimum"
+              + ("; the stated symmetry holds it there" if isinstance(cfg.get("symmetry"), str)
+                 and cfg["symmetry"].strip().lower() not in ("", "auto") else
+                 "; more starts (a preset with n_starts > 1) can leave it"))
     _hr = best.get("hessian_refresh")
     if isinstance(_hr, dict) and "error" in _hr:
         print(f"[{name}] warning: the Hessian refresh at the answer failed ({_hr['error']}); "

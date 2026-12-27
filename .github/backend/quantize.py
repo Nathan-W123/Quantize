@@ -2055,6 +2055,67 @@ class MolecularOptimizer:
         scale = float(np.max(np.abs(ev))) if ev.size else 0.0
         return bool(scale > 0.0 and float(ev.min()) < -1e-4 * scale)
 
+    #: How far a one-start fit steps off a saddle at its answer before it is
+    #: refitted (RMS over the Cartesian coordinates, Angstrom; B4(i)).
+    SADDLE_STEP_RMS_ANG = 0.05
+
+    def answer_saddle(self, coords=None):
+        """Whether the quantum surface curves downward at the answer, outside
+        the rigid motions (the test _stationary_point_is_saddle applies to
+        the correction level's stationary point), read from the quantum
+        Hessian the fit already holds: no quantum call.
+
+        A fit started on a saddle can stay there: planar NH3 is the inversion
+        saddle, the B and C it fits are even in the inversion, and the
+        gradient along it is zero by symmetry, so a one-start fit (FAST_DEBUG)
+        reported the planar saddle as its answer with no warning (B4(i)).
+
+        Returns None when it cannot be told: no quantum model, a
+        target-centred prior (its Hessian sits at the target), or no Hessian
+        within orca_update_thresh (RMS) of the answer -- refresh_hessian_at_answer
+        puts one there. Else {"saddle", "lowest_curvature_rel" (the lowest
+        eigenvalue within the internal motions over the largest |eigenvalue|;
+        a saddle below -1e-4), "mode" (its direction, Cartesian, unit norm)}.
+        """
+        ref = getattr(self, "_hessian_ref_coords", None)
+        quantum = getattr(self, "quantum", None)
+        hess = getattr(quantum, "_hessian_bohr", None) if quantum is not None else None
+        if (self.spectral_only or quantum is None or ref is None or hess is None
+                or self._target_prior_active()):
+            return None
+        ref = np.asarray(ref, dtype=float)
+        x = np.asarray(self.coords if coords is None else coords, dtype=float).reshape(ref.shape)
+        if float(np.sqrt(np.mean((x - ref) ** 2))) > float(self.orca_update_thresh):
+            return None
+        masses = self._rigid_ref_masses
+        if masses is None:
+            masses = np.ones(len(self.elems))
+        H = 0.5 * (np.asarray(hess, dtype=float) + np.asarray(hess, dtype=float).T)
+        P = self._rigid_mode_projector(ref, np.asarray(masses, dtype=float))
+        # The curvatures within the internal motions only: P H P has a zero
+        # for every rigid motion, which would read as a minimum's lowest.
+        w, basis = np.linalg.eigh(0.5 * (P + P.T))
+        Q = basis[:, w > 0.5]
+        if Q.shape[1] == 0:
+            return None
+        ev, vec = np.linalg.eigh(Q.T @ H @ Q)
+        scale = float(np.max(np.abs(ev))) if ev.size else 0.0
+        if scale <= 0.0:
+            return None
+        k = int(np.argmin(ev))
+        mode = np.asarray(Q @ vec[:, k], dtype=float).reshape(ref.shape)
+        mode = mode / float(np.linalg.norm(mode))
+        if mode.flat[int(np.argmax(np.abs(mode)))] < 0.0:   # a fixed sign: runs repeat
+            mode = -mode
+        return {"saddle": bool(float(ev[k]) < -1e-4 * scale),
+                "lowest_curvature_rel": float(ev[k]) / scale, "mode": mode}
+
+    def saddle_step(self, saddle):
+        """The displacement off a saddle along its downhill direction,
+        SADDLE_STEP_RMS_ANG RMS (answer_saddle's mode)."""
+        mode = np.asarray(saddle["mode"], dtype=float)
+        return mode * (float(self.SADDLE_STEP_RMS_ANG) / float(np.sqrt(np.mean(mode ** 2))))
+
     def held_assignment_stale(self, coords=None):
         """Whether the held table's species would take their corrections on
         other constants at ``coords`` (default: the current geometry) than the

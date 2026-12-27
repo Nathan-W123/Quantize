@@ -181,6 +181,11 @@ def build_optimizer_from_config(
     kwargs.setdefault("psi4_output_file", os.path.join(workdir, "psi4.out"))
 
     build = _ConfigRebuild(elems, isotopologues, kwargs)
+    # A single fit has no other start to escape a saddle by (B4(i)); a stated
+    # group would symmetrise a step off it straight back.
+    from backend.multistart import _stated_group
+    build.single_fit = not (multistart and len(starts) > 1)
+    build.stated_group = _stated_group(kwargs.get("symmetry"))
     opt = build(coords)
     # How to rebuild it at another geometry with everything else the same,
     # for refit_with_regained_components.
@@ -195,6 +200,7 @@ class _ConfigRebuild:
 
     def __init__(self, elems, isotopologues, kwargs):
         self.elems, self.isotopologues, self.kwargs = elems, isotopologues, kwargs
+        self.single_fit, self.stated_group = True, False
 
     def __call__(self, at):
         import numpy as np
@@ -286,3 +292,33 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def step_off_saddle(opt, *, refresh: bool = True, label: str = "uncertainty"):
+    """After the fit (and its Hessian refresh): whether the answer sits on a
+    saddle of the quantum surface, and, for a single fit built by
+    :func:`build_optimizer_from_config` without a stated point group, one step
+    off it downhill and a refit, as quantize run's one-start runs do (B4(i)).
+
+    Returns ``(optimizer, record)``: ``record`` is None when the curvature at
+    the answer cannot be told (MolecularOptimizer.answer_saddle), else
+    {"saddle", "lowest_curvature_rel", "stepped_off_from", "step_off"} for the
+    optimizer returned. The step-off is kept only when it ends lower in energy
+    and not on a saddle; a step-off that fails or is rejected keeps ``opt``
+    (backend.multistart._step_off_saddle, which quantize run's starts use).
+    """
+    info = opt.answer_saddle()
+    if info is None:
+        return opt, None
+    from backend.multistart import _step_off_saddle
+    rebuild = getattr(opt, "_config_rebuild", None)
+    if (not info["saddle"] or rebuild is None or not getattr(rebuild, "single_fit", False)
+            or getattr(rebuild, "stated_group", False)):
+        return opt, {"saddle": info["saddle"], "lowest_curvature_rel": info["lowest_curvature_rel"],
+                     "stepped_off_from": None, "step_off": None}
+    new, record, off_refresh = _step_off_saddle(opt, info, rebuild, refresh=refresh,
+                                                prefix=f"[{label}]")
+    if record.get("stepped_off_from"):
+        new._config_rebuild = rebuild
+        record["step_off_hessian_refresh"] = off_refresh
+    return new, record

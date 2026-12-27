@@ -84,6 +84,27 @@ def _run_one_start(payload):
         # and then a failure: everything below reads the optimizer, so the
         # reported coordinates have to be its own.
         final_coords = np.asarray(opt.coords, dtype=float).copy()
+    # Whether the answer sits on a saddle of the quantum surface, from the
+    # Hessian just refreshed there (B4(i)); a run of one start steps off it
+    # downhill once and refits, since no other start can escape it.
+    answer_saddle = None
+    try:
+        saddle = opt.answer_saddle(final_coords)
+    except Exception:  # a diagnostic must not lose the fit
+        saddle = None
+    if saddle is not None:
+        answer_saddle = {"saddle": saddle["saddle"],
+                         "lowest_curvature_rel": saddle["lowest_curvature_rel"],
+                         "stepped_off_from": None, "step_off": None}
+    if saddle is not None and saddle["saddle"] and payload.get("step_off_saddle"):
+        opt, answer_saddle, off_refresh = _step_off_saddle(
+            opt, saddle,
+            lambda at: MolecularOptimizer(coords=at, elems=elems, isotopologues=isotopologues,
+                                          **kwargs),
+            refresh=bool(payload.get("refresh_hessian")), prefix=f"[multistart] start {idx}:")
+        if answer_saddle.get("stepped_off_from"):
+            final_coords = np.asarray(opt.coords, dtype=float).copy()
+            hessian_refresh = off_refresh
     last = opt.history[-1] if opt.history else {}
     # The quantum energy at the start's last quantum point, not at
     # final_coords -- see select_best_result.
@@ -174,7 +195,56 @@ def _run_one_start(payload):
         "accept_rate": accept_rate,
         "svd_summary": svd_summary,
         "hessian_refresh": hessian_refresh,
+        "answer_saddle": answer_saddle,
     }
+
+
+def _step_off_saddle(opt, saddle, build, *, refresh, prefix):
+    """Step off a saddle at ``opt``'s answer downhill once and refit (B4(i)).
+
+    ``saddle`` is ``opt.answer_saddle()``; ``build(coords)`` makes a fresh
+    optimizer with the fit's own settings. The step-off is kept only when it
+    ends lower in quantum energy (its last quantum point against the fit's;
+    taken when either is unknown) and not on a saddle; otherwise, or when it
+    raises, ``opt`` is kept. Returns ``(optimizer, record, its Hessian
+    refresh or None)``; ``record`` is {"saddle", "lowest_curvature_rel",
+    "stepped_off_from", "step_off"} for the optimizer returned.
+    """
+    record = {"saddle": saddle["saddle"], "lowest_curvature_rel": saddle["lowest_curvature_rel"],
+              "stepped_off_from": None, "step_off": None}
+    print(f"{prefix} the answer sits on a saddle of the quantum surface (lowest curvature "
+          f"{saddle['lowest_curvature_rel']:.2g} of the largest); stepping off downhill and "
+          f"refitting.")
+    try:
+        off = build(np.asarray(opt.coords, dtype=float) + opt.saddle_step(saddle))
+        off.run()
+        off_refresh = off.refresh_hessian_at_answer() if refresh else None
+        off_saddle = off.answer_saddle()
+    except Exception as exc:  # a failed step-off must not lose the fit
+        record["step_off"] = f"failed ({type(exc).__name__}: {exc})"
+        print(f"{prefix} warning: the step off the saddle failed ({type(exc).__name__}: {exc}); "
+              f"keeping the saddle.")
+        return opt, record, None
+    e0 = (opt.history[-1] if opt.history else {}).get("energy")
+    e1 = (off.history[-1] if off.history else {}).get("energy")
+    again = bool((off_saddle or {}).get("saddle"))
+    if not again and (e0 is None or e1 is None or float(e1) < float(e0)):
+        return off, {"saddle": False if off_saddle is None else off_saddle["saddle"],
+                     "lowest_curvature_rel": (None if off_saddle is None
+                                              else off_saddle["lowest_curvature_rel"]),
+                     "stepped_off_from": {"lowest_curvature_rel": saddle["lowest_curvature_rel"]},
+                     "step_off": "taken"}, off_refresh
+    record["step_off"] = ("rejected: it ended on a saddle again" if again
+                          else "rejected: it ended higher in energy")
+    print(f"{prefix} the step off the saddle was {record['step_off']}; keeping the saddle.")
+    return opt, record, None
+
+
+def _stated_group(setting):
+    """Whether a symmetry setting states a point group (not None, "" or
+    "auto"): a stated group holds every fit in it, so a step off a saddle
+    outside it would be symmetrised straight back."""
+    return isinstance(setting, str) and setting.strip().lower() not in ("", "auto")
 
 
 def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None):
@@ -576,6 +646,8 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
             "isotopologues": isotopologues,
             "optimizer_kwargs": start_kwargs,
             "refresh_hessian": bool(refresh_hessian),
+            # One start has no other to escape a saddle by (B4(i)).
+            "step_off_saddle": len(starts) == 1 and not _stated_group(start_kwargs.get("symmetry")),
         }
         for i, c in enumerate(starts)
     ]

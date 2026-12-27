@@ -504,6 +504,7 @@ def _cmd_uncertainty(args) -> int:
     _started = time.time()
     from runner.run_from_config import (build_optimizer_from_config,
                                         refit_with_regained_components,
+                                        step_off_saddle,
                                         use_gauss_newton_curvature)
     from backend.uncertainty_v2 import (
         AdaptiveMetropolisV2,
@@ -668,12 +669,21 @@ def _cmd_uncertainty(args) -> int:
         print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
         summary_bundle["warnings"].append(_msg)
     _fit_end = (getattr(opt, "termination", None) or {}).get("reason")
+    refreshed = None
     if not args.no_hessian_refresh:
         # Every width below reads the quantum Hessian; the fit computes it on
         # its own schedule, usually at the start (4-20 mA from the answer on
         # nine HF/6-31G molecules, widths up to 7% off). One more Hessian at
         # the answer, then re-converge on it.
         refreshed = opt.refresh_hessian_at_answer()
+    # An answer on a saddle of the quantum surface, read from that Hessian: a
+    # single fit steps off it once and refits, with its own refresh, which is
+    # then the one reported (B4(i)); one still on a saddle is reported.
+    opt, _saddle = step_off_saddle(opt, refresh=not args.no_hessian_refresh)
+    if (_saddle or {}).get("stepped_off_from"):
+        refreshed = _saddle.get("step_off_hessian_refresh")
+        _fit_end = (getattr(opt, "termination", None) or {}).get("reason")
+    if not args.no_hessian_refresh:
         if refreshed is not None:
             age, after = refreshed["age_before_ang"], refreshed["age_after_ang"]
             ma = lambda v: "unknown" if v is None else f"{1e3 * v:.3g} mA"
@@ -707,6 +717,16 @@ def _cmd_uncertainty(args) -> int:
             summary_bundle["hessian_refresh"] = "not applicable (no quantum model)"
     else:
         summary_bundle["hessian_refresh"] = "skipped (--no-hessian-refresh)"
+    if _saddle is not None:
+        summary_bundle["answer_saddle"] = {k: v for k, v in _saddle.items()
+                                           if k != "step_off_hessian_refresh"}
+        if _saddle["saddle"]:
+            _msg = (f"the answer sits on a saddle of the quantum surface (lowest curvature "
+                    f"{_saddle['lowest_curvature_rel']:.2g} of the largest), held there by "
+                    f"symmetry or the data: the widths describe a stationary point that is not a "
+                    f"minimum")
+            print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
+            summary_bundle["warnings"].append(_msg)
     if _fit_end == "max_iter":
         # The widths below describe the curvature where the fit stopped.
         _msg = ("the fit stopped at max_iter before converging, so the widths describe "
