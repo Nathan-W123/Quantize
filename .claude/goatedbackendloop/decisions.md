@@ -3221,3 +3221,10 @@
 - Alternatives considered: let the trust radius grow under repeated accepted capped steps (changes every run: the user's call, left in B13); more refresh passes (a default); gate on |g_n| as well (a second threshold; the cap alone fixed the case and left every uncapped run identical).
 - Source: recommended (Q-295) and auto-picked (D-424)
 - Revisit if: a fit crawls at a tiny radius (e.g. the 1e-4 floor) to the 40-flat fallback where it used to stop early: the verifier saw none in 169 floor runs.
+
+### D-426 · Q-296: fix the unwrapped dihedral step under symmetry (B14) (2026-12-27)
+- Decision: wrap the dihedral parts of the internal step re-read after symmetrising (as _dp_realised does), so model_delta, the step-size convergence test and the history read the step taken; measure its reach on the 57-case suite and the benchmark before calling it done; align the bootstrap's _trust_limited with _step_at_trust_cap. No default change.
+- Why: a dihedral at +-180 deg that barely moved reads 2 pi; that step feeds acceptance (eclipsed ethane: 11 of 19 such rows refused) and convergence.
+- Alternatives considered: B7 a Hessian-worker timeout; growing the trust radius under capped steps (changes every run: the user's call).
+- Source: auto-picked, no answer in 15 min (Q-296, 18:47 UTC)
+- Revisit if: the user picks another option.

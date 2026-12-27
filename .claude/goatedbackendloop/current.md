@@ -1,30 +1,22 @@
 # Current task
-Task: T-203
-Status: done
-Request: Q-295 option 1 (auto-picked, D-424): B13(b): why each Hessian-refresh pass moves only about 1 deg through a torsion's inflection (eclipsed CH3OH); fix it if it is a defect; no default change.
+Task: T-204
+Status: building
+Request: Q-296 option 1 (auto-picked 18:47 UTC, D-426): B14: wrap the dihedral parts of the internal step re-read after symmetrising; measure its reach first; align the bootstrap's _trust_limited. No default change.
 ## Brief
-- Cause (from the T-201 run's history): every step of each refresh pass is cut to its trust radius (null part 2.1148e-3 at a radius of 2.1154e-3: 0.12 deg of HCOH, 0.78 mA Cartesian) with |g_n| ~2.8e-3, 28x conv_grad_null; the residual is flat; the plateau test reads step_norm < 1e-3 A as "geometry settled" and stops at iteration 11 (window 10 + 1): 11 x 0.12 deg = 1.3 deg per pass, printed "Converged to rank-11 spectral floor".
-- Two limits: (1) the plateau test calling a trust-capped drift settled (a false convergence: a defect); (2) the trust radius not growing under accepted capped steps (touches every run: the user's call, not changed).
-- Fix (1): an accepted step at its cap (whole step or null part >= 0.99 of its radius) is not settled; such a pass ends on the existing 40-flat fallback, convergence or max_iter.
-- Success: the three eclipsed-CH3OH runs move further per pass (and say why they stop); every other run bit-identical (the 57-case suite on HEAD + fix; the 21 benchmark molecules on their own engine 3ddb351 + fix, from the call cache); tests; independent verifier with mutants.
+- Defect: in internal mode with symmetry on, dp is re-read as q_trial - q_curr with no dihedral wrap (quantize.py ~4588), so a dihedral at +-180 deg that barely moved reads 2 pi. dp feeds model_delta (g.dp + dp.H.dp/2: the step ratio and acceptance), the step-size convergence test (null_ok), the history's dx_r / dx_n, and through the history the bootstrap's _trust_limited.
+- Fix: dp = _dihedral_steps_wrapped(q_trial - q_curr) at the source (T-203's helper: only parts beyond pi change, so every other step is bit-identical); the cap test then reads dx_r / dx_n directly. Bootstrap: a Cartesian-fallback row is a joint step, so no null clause for it (or under the preconditioner).
+- Rule (fixed before any result; commit time is its timestamp):
+  - R1 reach: every benchmark molecule (21, own engines) and every suite run (57) whose T-201/T-203 logs show no step part > 3 is bit-identical (coordinates, stdout, counts). Expected affected: ethane_ecl_BAL, h2o2_trans_dihT_FD only.
+  - R2 the defect is gone: no iteration row in any rerun shows |dx_r| or |dx_n| > 3.
+  - R3 affected runs, reported as is: refused steps, iterations, Hessians/gradients, final weighted rms and energy, answer change (max |dx| A, torsions). Kept if each affected run's final weighted rms and energy are both no worse than before by more than 1e-9 relative; if either is worse, the fix is not kept as is: find why (another basin, a stop rule) and report.
+  - R4: tests pass (full suite), independent verifier with mutants.
 ## Graph
-- N1 · plan · find the stop · after: none · done · handoff: above
-- N2 · build · fix + offline prediction · after: N1 · done · handoff: quantize.py plateau test; at every stored benchmark plateau stop the last step is not capped (42 checkable; 14 from a loop without the fields, steps >= 10x under their radii)
-- N3 · verify · reruns (benchmark 21 + suite 57) · after: N2 · done · handoff: final code: benchmark 21/21 identical (every call a cache hit); suite 54/57 identical, the 3 eclipsed-CH3OH runs reach staggered (HCOH -61.06/61.06/180), weighted rms 0.219 -> 0.080, E -1.45 mEh, not-a-minimum warning gone, 8 -> 10 Hessians, 9 -> 22 gradients
-- N4 · build · tests · after: N3 · done · handoff: dev/tests/test_plateau_capped_step.py (20 tests); 149 related pass
-- N5 · verify · independent verifier · after: N4 · done · handoff: 384-config grid, 32 mutants (30 killed, 1 equivalent, 1 gap); found A (fallback read the pre-autoconfig radius) and B (null clause on joint steps): fixed, tested
-- N6 · verify · re-verify of the A/B fixes · after: N5 · done · handoff: A, B, C verified; 2 survivors (the fallback's radius never checked against the one it read) closed; grid 366/384 identical, the other 18 stop later, none worse
+- N1 · plan · rule + brief · after: none · done
+- N2 · build · source wrap, cap test simplified, bootstrap aligned, tests · after: N1 · running
+- N3 · verify · reruns (benchmark 21 + suite 57) · after: N2 · pending
+- N4 · verify · independent verifier · after: N2 · pending
 ## Progress
-- 17:30 Q-295 auto-picked (D-424).
-- 17:35 fix written; reruns started.
-- 17:42 first rerun: eclipsed ethane and trans-H2O2 also changed: the cap test read a 2 pi re-read dihedral step as capped (pre-existing: dp re-read after symmetrising is not wrapped, B14); cap test now reads a wrapped copy (only parts beyond pi, so ordinary steps pass exactly).
-- 17:58 rerun: benchmark 21/21, suite 54/57 identical (only the 3 CH3OH).
-- 18:12 verifier: A, B, C (test gap), D (end-to-end 2 pi case), E (pre-existing, into B14); A and B fixed; test_split_stall premise rebuilt (max_iter=17); 2628 tests pass.
-- 18:29 final code: benchmark 21/21, suite 54/57 identical, CH3OH unchanged from the previous version; committed 4415dd9.
-- 18:31 re-verify passed; the fallback-radius check added (mutant killed).
+- 18:47 Q-296 auto-picked (D-426).
 ## Observations
-- My offline reach count used a proxy filter (|g_n| > 1e-4), not the rule; it missed the two 2 pi cases (L-19 outcome).
-- Stopping a background job: kill the job script's own process group (setsid), not the wrapper's; the first stop left xargs running and five quantum jobs overlapped for a few minutes.
 ## Pending question
-- Q-296 (asked 18:31 UTC, deadline 18:47 UTC, wake-up trig_01EDNRGc1hjzrzAHRBM5RmcS): what next? 1 (Recommended) B14: fix the unwrapped dihedral step under symmetry (measure its reach first) and align the bootstrap's _trust_limited; 2 B7: a timeout for Hessian workers; 3 Done for now. Not auto-pickable, offered as a note: growing the trust radius under repeated capped steps (changes every run). Recommended: 1.
 ## Handoff
