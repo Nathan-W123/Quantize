@@ -2292,30 +2292,68 @@ class MolecularOptimizer:
             old_iso = iso_by_name.get(name)
             if old_iso is None:
                 continue
-            old_iso["obs_constants"]   = new_iso["obs_constants"]
-            old_iso["alpha_constants"] = new_iso["alpha_constants"]
-            old_iso["sigma_constants"] = new_iso["sigma_constants"]
+            # The engine's copy may hold fewer components than the raw one:
+            # sanitize_isotopologues drops a component that is unstable at the
+            # start geometry (A at a linear start, where it is infinite). The
+            # rebuilt vectors cover the raw components, so take only the
+            # engine's own, in its order; writing them whole put three targets
+            # against two computed constants (B4(b), N78).
+            _new_n = np.asarray(new_iso["obs_constants"]).size
+            _take = self._component_positions(new_iso, old_iso)
+
+            def _aligned(v, dtype=float):
+                return np.asarray(v, dtype=dtype)[_take]
+
+            old_iso["obs_constants"]   = _aligned(new_iso["obs_constants"])
+            old_iso["alpha_constants"] = _aligned(new_iso["alpha_constants"])
+            old_iso["sigma_constants"] = _aligned(new_iso["sigma_constants"])
             # And the split of that sigma into model error and measurement, so
             # the reported covariance does not charge a gap just corrected away.
             for _key in ("sigma_measurement_constants", "sigma_systematic_constants"):
                 _v = new_iso.get(_key)
-                if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
-                    old_iso[_key] = np.asarray(_v, dtype=float)
+                if _v is not None and np.asarray(_v).size == _new_n:
+                    old_iso[_key] = _aligned(_v)
             # Which rows' systematic sigma is now a correction's: the rows the
             # fit's correlated weighting covers (D-292). Replaced each time,
             # so a row the new table no longer corrects is not left marked.
             _v = new_iso.get("vibrational_correction_rows")
-            if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
-                old_iso["vibrational_correction_rows"] = np.asarray(_v, dtype=bool)
+            if _v is not None and np.asarray(_v).size == _new_n:
+                old_iso["vibrational_correction_rows"] = _aligned(_v, dtype=bool)
             else:
                 old_iso.pop("vibrational_correction_rows", None)
             _v = new_iso.get("vibrational_correction_mhz")
-            if _v is not None and np.asarray(_v).size == np.asarray(new_iso["obs_constants"]).size:
-                old_iso["vibrational_correction_mhz"] = np.asarray(_v, dtype=float)
+            if _v is not None and np.asarray(_v).size == _new_n:
+                old_iso["vibrational_correction_mhz"] = _aligned(_v)
             else:
                 old_iso.pop("vibrational_correction_mhz", None)
             # A widening's record goes with the sigmas it widened, rewritten above.
             old_iso.pop("correction_spread_scale", None)
+
+    @staticmethod
+    def _component_positions(new_iso, old_iso):
+        """Positions in ``new_iso``'s component vectors of ``old_iso``'s components, in
+        ``old_iso``'s order.
+
+        ``new_iso`` is rebuilt from the raw isotopologue (every observed
+        component); ``old_iso`` is the engine's copy, which the sanitizer may
+        have trimmed. A component the engine holds and the rebuild lacks has
+        no value to take: refused rather than guessed.
+        """
+        n = np.asarray(new_iso["obs_constants"]).size
+        new_idx = [int(c) for c in np.asarray(new_iso.get("component_indices", range(n)), dtype=int)]
+        old_idx = [int(c) for c in np.asarray(old_iso.get("component_indices", new_idx), dtype=int)]
+        if len(new_idx) != n:
+            raise ValueError(
+                f"isotopologue {new_iso.get('name', 'iso')}: {n} corrected constants "
+                f"for {len(new_idx)} component indices")
+        pos = {c: k for k, c in enumerate(new_idx)}
+        missing = [c for c in old_idx if c not in pos]
+        if missing:
+            raise ValueError(
+                f"isotopologue {old_iso.get('name', 'iso')}: the fit holds component(s) "
+                f"{', '.join('ABC'[c] if 0 <= c < 3 else str(c) for c in missing)} that the "
+                f"rebuilt corrections do not cover")
+        return [pos[c] for c in old_idx]
 
     def _apply_harmonic_cd_corrections(self):
         """Attach harmonic CD predictions from the current Hessian to rovib_correction.pred_cd."""
