@@ -458,3 +458,56 @@ def test_a_bent_start_is_never_refitted(tmp_path, monkeypatch):
     summary, printed = _run(tmp_path, monkeypatch, None, "auto")
     assert not any(r.get("components_regained") for r in summary["results"])
     assert "refitted from their answers" not in printed
+
+
+def _angle(x):
+    x = np.asarray(x, dtype=float)
+    v1, v2 = x[1] - x[0], x[2] - x[0]
+    return float(np.degrees(np.arccos(v1 @ v2 / (np.linalg.norm(v1) * np.linalg.norm(v2)))))
+
+
+def test_a_refitted_start_reports_the_refit(tmp_path, monkeypatch):
+    """What a refitted start reports is the refit's (T-195 verifier): its constants,
+    its RMS, its last iteration; its start is still the start it was given; and the
+    refit is built with the first fit's kwargs, held correction table included."""
+    import backend.multistart as MS
+    real, built = MS.MolecularOptimizer, []
+
+    class Spy(real):
+        def __init__(self, *a, **k):
+            built.append({"coords": np.asarray(k["coords"], dtype=float).copy(),
+                          "held": k.get("held_correction_table"), "keys": sorted(k)})
+            super().__init__(*a, **k)
+
+    monkeypatch.setattr(MS, "MolecularOptimizer", Spy)
+    summary, _ = _run(tmp_path, monkeypatch, LINEAR, None)
+    refitted = [r for r in summary["results"] if r.get("components_regained")]
+    assert refitted
+    for r in refitted:
+        assert [list(map(int, i["component_indices"])) for i in r["spectral_isotopologues_snapshot"]] == [[0, 1, 2]]
+        assert r["freq_rms"] == r["history"][-1]["freq_rms"] > 400.0       # over A, B and C
+        assert _angle(r["start_coords"]) > 170.0                          # the given start
+        assert abs(_angle(r["coords"]) - 105.092) < 0.001
+        assert r["components_regained_error"] is None
+    refits = [b for b in built if _angle(b["coords"]) < 170.0 and b["held"] is not None]
+    firsts = [b for b in built if _angle(b["coords"]) > 170.0 and b["held"] is not None]
+    assert len(refits) == len(refitted) and firsts
+    assert all(b["held"] is firsts[0]["held"] and b["keys"] == firsts[0]["keys"] for b in refits)
+
+
+def test_a_failed_refit_keeps_the_fit(tmp_path, monkeypatch):
+    import backend.multistart as MS
+    real = MS.MolecularOptimizer
+
+    class Fails(real):
+        def __init__(self, *a, **k):
+            if _angle(k["coords"]) < 170.0 and k.get("held_correction_table") is not None:
+                raise RuntimeError("refit boom")
+            super().__init__(*a, **k)
+
+    monkeypatch.setattr(MS, "MolecularOptimizer", Fails)
+    summary, printed = _run(tmp_path, monkeypatch, LINEAR, None)
+    failed = [r for r in summary["results"] if r.get("components_regained_error")]
+    assert failed and all("refit boom" in r["components_regained_error"] for r in failed)
+    assert all(abs(_angle(r["coords"]) - 105.016) < 0.01 for r in failed)   # the B, C fit kept
+    assert "could not be refitted" in printed

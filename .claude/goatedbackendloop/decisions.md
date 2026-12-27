@@ -3103,3 +3103,11 @@
 - Decision: option 1: make the ranking compare like with like (and/or let a trimmed copy take A back once it bends); ordinary runs bit-identical; regression test; independent verifier with mutation tests; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 04:58 UTC)
 - Revisit if: the user picks another option.
+
+### D-409 · T-195 outcome: a start that regains components at its answer is refitted with them (B4(e)) (2026-12-27)
+- Decision: MolecularOptimizer.components_regained(coords) re-asks the sanitizer at another geometry; multistart._run_one_start refits a start once from its answer when it is non-empty (guarded: a failed refit keeps the first fit, recorded in components_regained_error); run_generic prints the refitted starts and any failed refit. Commits 5d16f9b + the verifier follow-up.
+- Why: the fit never saw a component dropped at its start again; water started linear ended at 105.016 deg on B, C and beat the start fitting A, B, C (gate over fewer constants, and lower energy, being less held by the data). Ranking like with like would not have changed the pick (the energy term).
+- Verified: verifier: linear water null/auto -> 105.0921 deg, r 0.958711 (bent start's answer); H2O+D2O, mixed ABC/BC, harmonic-only, 176-179 deg starts, quantize uncertainty with multistart all reach the bent-start answer; bent water (null/auto/C2v), both dev/configs, NH3 from planar (1 thread) and a tiny-target A bit-identical; refit kwargs are the first fit's objects, refresh runs on the refit, start_coords the original; components_regained right across 10 unit cases. Mutation: 14 mutants; 4 survivors (first fit's history/snapshot/RMS reported, refit without the held table, start_coords from the refit) and an unguarded refit now caught; 3 equivalent. 1567 related tests pass.
+- Alternatives considered: rank starts on their common constants: would not change the pick (lowest energy within the gate); restore components mid-fit: changes the objective under the step-acceptance comparisons.
+- Source: recommended (Q-287) and auto-picked; verified as above
+- Revisit if: B4(g) (single-start quantize uncertainty) or B4(h) (A dropped by rounding) is taken up.

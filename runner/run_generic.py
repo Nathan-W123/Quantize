@@ -2593,7 +2593,12 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         print(f"[{name}] {_note}")
     # Starts refitted with components their start geometry could not observe
     # (B4(e)); their own line is printed in a worker when starts run in parallel.
-    _regained = [r for r in results if r.get("components_regained")]
+    _regained = [r for r in results if r.get("components_regained")
+                 and not r.get("components_regained_error")]
+    for r in results:
+        if r.get("components_regained_error"):
+            print(f"[{name}] warning: start {r['idx']} could not be refitted with the components "
+                  f"its answer observes ({r['components_regained_error']}); its fit lacks them")
     if _regained:
         print(f"[{name}] refitted from their answers with components dropped at their start "
               f"geometry: " + "; ".join(

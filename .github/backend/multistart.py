@@ -55,13 +55,21 @@ def _run_one_start(payload):
     # start) and then left it is refitted once from its answer with them, so
     # every start fits the same data and is ranked on it (B4(e)).
     regained = opt.components_regained(final_coords)
+    regain_error = None
     if regained:
         what = "; ".join(f"{n}: {', '.join(c)}" for n, c in regained.items())
         print(f"[multistart] start {idx}: the answer observes components dropped at the start "
               f"({what}); refitting from the answer with them.")
-        opt = MolecularOptimizer(coords=np.asarray(final_coords, dtype=float).copy(), elems=elems,
-                                 isotopologues=isotopologues, **kwargs)
-        final_coords = opt.run()
+        try:
+            refit = MolecularOptimizer(coords=np.asarray(final_coords, dtype=float).copy(),
+                                       elems=elems, isotopologues=isotopologues, **kwargs)
+            refit_coords = refit.run()
+        except Exception as exc:  # a failed refit must not lose the fit
+            regain_error = f"{type(exc).__name__}: {exc}"
+            print(f"[multistart] start {idx}: the refit failed ({regain_error}); keeping the "
+                  f"fit without those components.")
+        else:
+            opt, final_coords = refit, refit_coords
     # One more quantum Hessian at the answer, and re-converge on it (D-146):
     # the fit computes its Hessian on its own schedule, usually near its
     # start, and the answer is fitted on that curvature and the quantum
@@ -158,6 +166,7 @@ def _run_one_start(payload):
         "spectral_isotopologues_snapshot": _spectral_isotopologue_snapshot(opt),
         "spectral_jacobian_at_answer": _j_answer,
         "components_regained": regained or None,
+        "components_regained_error": regain_error,
         "conformer_diagnostics": opt.spectral.conformer_diagnostics(),
         "conformer_summary": opt.conformer_summary,
         "n_iterations": n_iters,

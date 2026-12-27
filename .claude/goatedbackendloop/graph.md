@@ -34,6 +34,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-192 · no detected linear group on a molecule whose data observe A (B4(d)): linear water under auto reaches 105.016 deg · 2026-12-27 · done
 - T-193 · one linear-group rule for the fit and multistart's shared start symmetry (B4(f)), both callers pass isotopologues · 2026-12-27 · done
 - T-194 · fit the start the probe followed from the minimum it reached (B4(a)): planar NH3 reaches the C3v pyramid · 2026-12-27 · done
+- T-195 · refit a start with the components its start geometry could not observe (B4(e)): linear water reaches the bent answer · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -148,3 +149,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-194 --fixed--> C:multistart · 2026-12-27 (saddle starts never left the saddle)
 - D-407 --governs--> C:multistart · 2026-12-27
 - T-194 --taught--> L-21 · 2026-12-27
+- T-195 --decided--> D-408, D-409 · 2026-12-27
+- T-195 --touched--> C:multistart, C:joint-optimizer, C:cli-config · 2026-12-27
+- T-195 --fixed--> C:multistart · 2026-12-27 (trimmed starts fitted fewer constants and won)
+- D-409 --governs--> C:multistart · 2026-12-27
+- T-195 --taught--> L-21 · 2026-12-27
