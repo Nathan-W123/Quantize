@@ -351,7 +351,24 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     if len(starts) < 2 or setting is None:
         return starts, None
 
-    def as_built(reason):
+    def as_built(reason, seed_from=None):
+        # A start whose descent the probe followed to a minimum in another
+        # group than the start reads is fitted from that minimum (B4(a)): each
+        # fit detects its group from its own start, and a nudge of a few mA off
+        # a symmetric saddle still reads the saddle's plane (planar NH3's
+        # nudged starts read Cs and C3h, both holding the molecular plane), so
+        # no start left the saddle. Only for a detected group: a stated one is
+        # imposed whatever the start.
+        x_min = capture.get("min_coords") if capture else None
+        if (seed_from is not None and isinstance(setting, str)
+                and setting.strip().lower() in ("", "auto") and x_min is not None
+                and not capture.get("min_is_saddle") and 1 <= seed_from <= len(starts)
+                and np.shape(x_min) == starts[seed_from - 1].shape):
+            out = list(starts)
+            out[seed_from - 1] = np.asarray(x_min, dtype=float).copy()
+            print(f"[multistart] the nudged starts are fitted as built: {reason}; start "
+                  f"{seed_from} is fitted from the minimum its descent reached.")
+            return out, {"applied": False, "reason": reason, "seeded_start": int(seed_from)}
         print(f"[multistart] the nudged starts are fitted as built: {reason}.")
         return starts, {"applied": False, "reason": reason}
 
@@ -363,7 +380,8 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
         return as_built("no start was confirmed a minimum before the fits (no held "
                         "corrections at the theory minimum)")
     if capture.get("from_start") != 1:
-        return as_built(f"start 1 reached no minimum (start {capture.get('from_start')} did)")
+        return as_built(f"start 1 reached no minimum (start {capture.get('from_start')} did)",
+                        seed_from=capture.get("from_start"))
     if capture.get("min_is_saddle"):
         return as_built("the stationary point the correction level reached from start 1 "
                         "is a saddle")
@@ -373,7 +391,7 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
         return as_built("the point group is C1")
     if MolecularOptimizer._linear_group_ruled_out(setting, sym.point_group, isotopologues):
         return as_built(f"start 1 reads as {sym.point_group}, but the isotopologues observe A, "
-                        f"so the molecule is not linear")
+                        f"so the molecule is not linear", seed_from=1)
     x_min = capture.get("min_coords")
     if x_min is None or np.shape(x_min) != starts[0].shape:
         return as_built("the minimum reached from start 1 was not recorded")
@@ -381,7 +399,7 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     off = float(np.max(np.linalg.norm(sym.symmetrize(aligned) - aligned, axis=1)))
     if off > _start_group_min_tol():
         return as_built(f"the minimum reached from start 1 is {off:.3f} A off its point group "
-                        f"{sym.point_group} (start 1 is on or near a saddle)")
+                        f"{sym.point_group} (start 1 is on or near a saddle)", seed_from=1)
     out, info = symmetrize_starts(starts, elems, setting)
     print(f"[multistart] every start in {info['point_group']}, the first start's point group "
           f"(nudged starts projected onto it, largest move {info['max_move_ang']:.3f} A).")

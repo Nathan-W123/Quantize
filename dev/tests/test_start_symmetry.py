@@ -195,8 +195,63 @@ def test_a_minimum_outside_start_1s_group_keeps_the_nudged_starts():
     off[2, 2] += 0.3  # one H well out of the molecular plane (NH3's pyramid: ~0.3 A)
     out, info, printed = _run_helper(starts, elems, _reached(off))
     assert info["applied"] is False and "off its point group C2v" in info["reason"]
+    assert all(np.array_equal(a, b) for a, b in zip(out[1:], starts[1:]))
+    # start 1 is fitted from the minimum its descent reached (B4(a), T-194): from
+    # where it began its own C2v would hold it to the saddle's plane
+    assert info["seeded_start"] == 1 and np.array_equal(out[0], off)
+    assert "near a saddle" in printed and "start 1 is fitted from the minimum" in printed
+
+
+def _off_plane(starts):
+    off = starts[0].copy()
+    off[2, 2] += 0.3
+    return off
+
+
+def test_a_later_start_whose_descent_reached_the_minimum_is_fitted_from_it():
+    starts, elems = _formaldehyde_starts()
+    off = _off_plane(starts)
+    out, info, printed = _run_helper(starts, elems, _reached(off, from_start=2))
+    assert info["seeded_start"] == 2 and np.array_equal(out[1], off)
+    assert np.array_equal(out[0], starts[0]) and np.array_equal(out[2], starts[2])
+    assert "start 2 is fitted from the minimum" in printed
+
+
+@pytest.mark.parametrize("setting", ["auto", ""])
+def test_seeding_follows_a_detected_group(setting):
+    starts, elems = _formaldehyde_starts()
+    with contextlib.redirect_stdout(io.StringIO()):
+        out, info = _shared_start_symmetry(starts, elems, {"symmetry": setting}, _reached(_off_plane(starts)))
+    assert info["seeded_start"] == 1
+
+
+def test_a_stated_group_is_never_seeded():
+    starts, elems = _formaldehyde_starts()
+    out, info, printed = _run_helper(starts, elems, _reached(_off_plane(starts)), symmetry="C2v")
+    assert info["applied"] is False and "seeded_start" not in info
     assert all(np.array_equal(a, b) for a, b in zip(out, starts))
-    assert "near a saddle" in printed
+    assert "fitted from the minimum" not in printed
+
+
+def test_a_saddle_the_probe_stopped_on_is_never_seeded():
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, _reached(_off_plane(starts), from_start=2, min_is_saddle=True))
+    assert "seeded_start" not in info
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+def test_a_minimum_of_the_wrong_shape_is_never_seeded():
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, _reached(np.zeros((2, 3)), from_start=2))
+    assert "seeded_start" not in info
+    assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+def test_a_minimum_in_start_1s_group_is_imposed_not_seeded():
+    starts, elems = _formaldehyde_starts()
+    out, info, _ = _run_helper(starts, elems, _reached(starts[0]))
+    assert info["applied"] is True and "seeded_start" not in info
+    assert np.array_equal(out[0], starts[0])
 
 
 def test_a_minimum_off_its_group_by_optimiser_noise_still_counts():
@@ -342,6 +397,13 @@ def test_quantize_run_builds_the_nudged_starts_unchanged():
 _NH3_PLANAR = [[0.0, 0.0, 0.0], [1.01, 0.0, 0.0], [-0.505, 0.874686, 0.0], [-0.505, -0.874686, 0.0]]
 
 
+def _pyramid_height(x):
+    """Distance of N from the plane of the three H (A)."""
+    x = np.asarray(x, dtype=float)
+    n = np.cross(x[2] - x[1], x[3] - x[1])
+    return abs(float((x[0] - x[1]) @ (n / np.linalg.norm(n))))
+
+
 def _nh3_cfg(dz=0.0, **quantum):
     xyz = [list(r) for r in _NH3_PLANAR]
     for r in xyz[1:]:
@@ -391,8 +453,16 @@ def test_a_run_from_the_planar_nh3_saddle_keeps_its_way_off(tmp_path, monkeypatc
     assert "no minimum reached from start 1" in printed
     info = summary["start_symmetry"]
     assert info["applied"] is False and "start 1 reached no minimum" in info["reason"]
-    assert all(np.array_equal(a, b) for a, b in zip(fitted, _nudged(cfg)))
+    # start 2, whose descent reached the pyramid, is fitted from there (B4(a), T-194);
+    # the others as built. Before, each nudged start read a group holding the
+    # molecular plane (Cs, C3h) and every start ended planar.
+    nudged = _nudged(cfg)
+    assert info["seeded_start"] == 2
+    assert np.array_equal(fitted[0], nudged[0]) and np.array_equal(fitted[2], nudged[2])
+    assert detect_symmetry(cfg["elements"], fitted[1])[0] == "C3v"
     assert {detect_symmetry(cfg["elements"], x)[0] for x in fitted[1:]} != {"D3h"}
+    best = np.asarray(summary["best"]["coords"], dtype=float)
+    assert detect_symmetry(cfg["elements"], best)[0] == "C3v" and _pyramid_height(best) > 0.3
 
 
 def test_a_start_near_the_nh3_saddle_keeps_the_nudged_starts(tmp_path):
@@ -403,7 +473,9 @@ def test_a_start_near_the_nh3_saddle_keeps_the_nudged_starts(tmp_path):
     assert detect_symmetry(inputs["elems"], inputs["starts"][0])[0] == "D3h", "premise"
     assert capture["from_start"] == 1 and not capture["min_is_saddle"]
     assert info["applied"] is False and "off its point group D3h" in info["reason"]
-    assert all(np.array_equal(a, b) for a, b in zip(got, inputs["starts"]))
+    assert all(np.array_equal(a, b) for a, b in zip(got[1:], inputs["starts"][1:]))
+    assert info["seeded_start"] == 1 and np.array_equal(got[0], capture["min_coords"])
+    assert detect_symmetry(inputs["elems"], got[0])[0] == "C3v"
 
 
 def test_the_planar_nh3_saddle_at_a_separate_correction_level_is_caught(tmp_path):
