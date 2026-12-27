@@ -3047,3 +3047,8 @@
 - No default changed, nothing fitted.
 - Source: rule pre-registered (D-398), verdict as ruled
 - Revisit if: more held-out molecules with ring C-C bonds arrive (the 0.62 sign share rests on three near-zero molecules).
+
+### D-400 · Q-283: fix B4(b), the linear-start crash with held corrections (2026-12-27)
+- Decision: option 1: reproduce, fix in the engine on the branch, regression test, independent verifier that mutation-tests the new test; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 01:23 UTC)
+- Revisit if: the user picks another option.
