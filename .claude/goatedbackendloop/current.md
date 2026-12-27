@@ -1,6 +1,6 @@
 # Current task
 Task: T-202
-Status: building
+Status: done
 Request: Q-294 option 1 (auto-picked, D-422): how much does the rotation leak change the corrections at the benchmark molecules' answers? Evidence for B13(a); no default change.
 ## Brief
 - Arms, per molecule (22: the 19 + 3 of t165 arm A, B3LYP/6-31G(d), engine wt163/wt179), each rebuilt with the current build_correction_table_from_hessian on the recorded Hessian and geometry, harmonic + Coriolis only (the cubic is not recomputed: its displacements follow the modes, so a second arm needs new Hessians):
@@ -17,12 +17,16 @@ Request: Q-294 option 1 (auto-picked, D-422): how much does the rotation leak ch
 ## Graph
 - N1 · plan · arms, points, rule · after: none · done · handoff: above
 - N2 · build · capture 22 runs; analysis script · after: N1 · done (21; furan rerunning) · handoff: t202/spy.py, one.sh, analyse.py, result.json; 21 reruns identical to the stored runs (coords, every call a hit); furan left the cache (threaded B3LYP not bit-reproducible) and is recomputing
-- N3 · verify · independent check of the analysis (equivalence, arm definitions, rule application) · after: N2 · running
+- N3 · verify · independent check of the analysis (equivalence, arm definitions, rule application) · after: N2 · done · handoff: all checks pass except two defects: M2 from the wrong start in 8 of 21 (ids reused across starts) and a factor-2 yardstick (sigma is alpha/2's); both confirmed and corrected; verdicts as written unchanged; R2 in consistent units: small
 ## Progress
 - 16:38 Q-294 auto-picked (D-422).
 - 16:43 spy rerun of water matches the stored run exactly.
 - 16:57 n=21 as written: R0 pass (0.0 MHz); R1 AFFECTED on the 0.01 MHz clause (8 molecules 0.017-0.14 MHz; all <= 0.0012 sigma); R2 material (acrolein 1.36 sigma, D5 A 153 MHz, lowest mode 125 vs 108 cm-1; ketene 0.125, formic acid 0.119; the other 18 < 0.06); R3 no consistent direction (12 of 21). Extra M2b (the answer's own Hessian; the later Hessians are step-off explorations): same picture (1 >= 1 sigma, 3 >= 0.1, 12 of 21).
 ## Observations
-- "Last quantum point" in the rule assumed the last Hessian is at the answer; in these runs later ones are step-off explorations up to 44 mA away. Same verdicts either way, but a point definition should be checked against a capture before it is fixed.
+- "Last quantum point": I first read the far-off later Hessians as step-off explorations; the verifier showed they are other starts' answers, which my grouping by object id had merged (Python reuses ids). Same verdicts once corrected.
+- The yardstick slip (alpha vs the correction's sigma) would have shown in one look at the run log's delta and sigma_eff (L-22).
+- 17:12 verifier report: two defects confirmed and corrected (t202/analyse.py; first version kept as analyse_v1.py).
+- 17:13 furan interrupted: its rerun left the cache before its first table (16 new B3LYP calls in 29 min); not measured, n = 21. D-423.
 ## Pending question
+- Q-295 · what next? 1 (Recommended) B13(b) why each refresh pass stops about 1 deg on through a torsion's inflection (no default change); 2 B11(d) a Hessian-worker timeout; 3 done for now · deadline 17:30 UTC · wake-up trig_01AidTHvw8x75UWYCPp8av9Z
 ## Handoff
