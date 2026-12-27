@@ -3124,3 +3124,8 @@
 - Alternatives considered: perturb the saddle and re-descend inside the probe (new geometry nobody asked for; the nudged starts already exist).
 - Source: recommended (Q-288) and auto-picked; verified as above
 - Revisit if: the wasted saddle table (cubic included) matters for cost; B4(g) multistart=False is taken up.
+
+### D-412 · Q-289: B4(g), quantize uncertainty's single-fit paths (2026-12-27)
+- Decision: option 1: fit from where the multistart run would: a 1-start fit refits with components regained at its answer; multistart=False with several starts seeds from the probe's seeded start; ordinary runs bit-identical; regression test; verifier with mutation tests; no default change.
+- Source: auto-picked, no answer in 15 min (deadline 06:44 UTC)
+- Revisit if: the user picks another option.
