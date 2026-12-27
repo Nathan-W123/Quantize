@@ -222,7 +222,10 @@ class _ConfigRebuild:
         return self(at, _step_off_kwargs(self.kwargs, getattr(self, "dihedrals_auto", False)))
 
     def as_built(self, opt):
-        """This rebuild with the coordinate set ``opt`` settled on."""
+        """This rebuild with the coordinate set ``opt`` settled on (itself
+        unless the dihedrals were "auto")."""
+        if not getattr(self, "dihedrals_auto", False):
+            return self
         out = _ConfigRebuild(self.elems, self.isotopologues,
                              {**self.kwargs, "ic_use_dihedrals": bool(opt._ic_use_dihedrals)})
         out.single_fit, out.stated_group = self.single_fit, self.stated_group

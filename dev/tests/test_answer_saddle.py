@@ -862,6 +862,8 @@ def test_a_stepped_off_fit_rebuilds_with_the_coordinate_set_it_settled_on():
     assert out.kwargs == {"ic_use_dihedrals": True, "symmetry": None}
     assert rb.kwargs["ic_use_dihedrals"] is False
     assert (out.single_fit, out.stated_group, out.dihedrals_auto) == (False, True, False)
+    stated = _ConfigRebuild(["O", "H", "H"], [], {"ic_use_dihedrals": False})
+    assert stated.as_built(types.SimpleNamespace(_ic_use_dihedrals=True)) is stated
 
 
 def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None, cfg=None, extra=()):
