@@ -16,11 +16,13 @@ Request: Q-294 option 1 (auto-picked, D-422): how much does the rotation leak ch
 - Extra readings (lowest-mode shifts, |g| at each point) are labelled extra and do not change R1-R3.
 ## Graph
 - N1 · plan · arms, points, rule · after: none · done · handoff: above
-- N2 · build · capture 22 runs; analysis script · after: N1 · running
-- N3 · verify · independent check of the analysis (equivalence, arm definitions, rule application) · after: N2 · pending
+- N2 · build · capture 22 runs; analysis script · after: N1 · done (21; furan rerunning) · handoff: t202/spy.py, one.sh, analyse.py, result.json; 21 reruns identical to the stored runs (coords, every call a hit); furan left the cache (threaded B3LYP not bit-reproducible) and is recomputing
+- N3 · verify · independent check of the analysis (equivalence, arm definitions, rule application) · after: N2 · running
 ## Progress
 - 16:38 Q-294 auto-picked (D-422).
 - 16:43 spy rerun of water matches the stored run exactly.
+- 16:57 n=21 as written: R0 pass (0.0 MHz); R1 AFFECTED on the 0.01 MHz clause (8 molecules 0.017-0.14 MHz; all <= 0.0012 sigma); R2 material (acrolein 1.36 sigma, D5 A 153 MHz, lowest mode 125 vs 108 cm-1; ketene 0.125, formic acid 0.119; the other 18 < 0.06); R3 no consistent direction (12 of 21). Extra M2b (the answer's own Hessian; the later Hessians are step-off explorations): same picture (1 >= 1 sigma, 3 >= 0.1, 12 of 21).
 ## Observations
+- "Last quantum point" in the rule assumed the last Hessian is at the answer; in these runs later ones are step-off explorations up to 44 mA away. Same verdicts either way, but a point definition should be checked against a capture before it is fixed.
 ## Pending question
 ## Handoff
