@@ -676,7 +676,7 @@ def _cmd_uncertainty(args) -> int:
         # nine HF/6-31G molecules, widths up to 7% off). One more Hessian at
         # the answer, then re-converge on it.
         refreshed = opt.refresh_hessian_at_answer()
-    # An answer on a saddle of the quantum surface, read from that Hessian: a
+    # An answer on a saddle of the fit, read from that Hessian: a
     # single fit steps off it once and refits, with its own refresh, which is
     # then the one reported (B4(i)); one still on a saddle is reported.
     opt, _saddle = step_off_saddle(opt, refresh=not args.no_hessian_refresh)
@@ -721,10 +721,10 @@ def _cmd_uncertainty(args) -> int:
         summary_bundle["answer_saddle"] = {k: v for k, v in _saddle.items()
                                            if k != "step_off_hessian_refresh"}
         if _saddle["saddle"]:
-            _msg = (f"the answer sits on a saddle of the quantum surface (lowest curvature "
-                    f"{_saddle['lowest_curvature_rel']:.2g} of the largest), held there by "
-                    f"symmetry or the data: the widths describe a stationary point that is not a "
-                    f"minimum")
+            _msg = (f"the answer sits on a saddle of the fit (its objective curves downward "
+                    f"along the quantum surface's softest direction, "
+                    f"{_saddle['objective_curvature_rel']:.2g} of the quantum prior's largest "
+                    f"curvature): the widths describe a stationary point that is not a minimum")
             print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
             summary_bundle["warnings"].append(_msg)
     if _fit_end == "max_iter":

@@ -26,7 +26,8 @@ _ROOT = ensure_repo_paths(Path(__file__).resolve().parent.parent)
 
 from backend.conformers.conformer_generation import build_conformer_ensemble
 from backend.conformers.geometryguess import guess_geometry_molecular_input
-from backend.multistart import (near_tie_note, near_tied_starts, run_multistart, select_best_result,
+from backend.multistart import (_stated_group, near_tie_note, near_tied_starts, run_multistart,
+                                select_best_result,
                                 underconstrained_success_score)
 from backend.spectral.spectral import SpectralEngine
 from backend.spectral.spectral_model import normalize_spectral_model
@@ -2605,21 +2606,26 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
                   f"start {r['idx']} (" + ", ".join(f"{n}: {', '.join(c)}"
                                                     for n, c in r["components_regained"].items()) + ")"
                   for r in _regained))
-    # A start that ended on a saddle of the quantum surface (B4(i)).
+    # A start that ended on a saddle of the fit (B4(i)).
     for r in results:
         _s = r.get("answer_saddle") or {}
         if _s.get("stepped_off_from"):
-            print(f"[{name}] start {r['idx']} ended on a saddle of the quantum surface; it stepped "
-                  f"off downhill and was refitted to a minimum")
+            print(f"[{name}] start {r['idx']} ended on a saddle of the fit; it stepped off "
+                  f"downhill and the refit's answer is {-_s['objective_change']:.3g} lower in the "
+                  f"fit's objective")
+        elif str(_s.get("step_off") or "").startswith("failed"):
+            print(f"[{name}] start {r['idx']}: the step off a saddle {_s['step_off']}")
         elif _s.get("step_off"):
             print(f"[{name}] start {r['idx']}: the step off a saddle was {_s['step_off']}")
     if (best.get("answer_saddle") or {}).get("saddle"):
-        print(f"[{name}] warning: the selected answer sits on a saddle of the quantum surface "
-              f"(lowest curvature {best['answer_saddle']['lowest_curvature_rel']:.2g} of the "
-              f"largest): a stationary point held there by symmetry or the data, not a minimum"
-              + ("; the stated symmetry holds it there" if isinstance(cfg.get("symmetry"), str)
-                 and cfg["symmetry"].strip().lower() not in ("", "auto") else
-                 "; more starts (a preset with n_starts > 1) can leave it"))
+        _s = best["answer_saddle"]
+        print(f"[{name}] warning: the selected answer sits on a saddle of the fit (its objective "
+              f"curves downward along the quantum surface's softest direction, "
+              f"{_s['objective_curvature_rel']:.2g} of the quantum prior's largest curvature): "
+              f"not a minimum"
+              + ("; the stated symmetry holds it there" if _stated_group(cfg.get("symmetry")) else
+                 "; more starts (a preset with n_starts > 1) can leave it" if len(results) == 1
+                 else ""))
     _hr = best.get("hessian_refresh")
     if isinstance(_hr, dict) and "error" in _hr:
         print(f"[{name}] warning: the Hessian refresh at the answer failed ({_hr['error']}); "

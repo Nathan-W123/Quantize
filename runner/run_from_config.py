@@ -296,26 +296,25 @@ if __name__ == "__main__":
 
 def step_off_saddle(opt, *, refresh: bool = True, label: str = "uncertainty"):
     """After the fit (and its Hessian refresh): whether the answer sits on a
-    saddle of the quantum surface, and, for a single fit built by
+    saddle of the fit (MolecularOptimizer.answer_saddle), and, for a single fit built by
     :func:`build_optimizer_from_config` without a stated point group, one step
     off it downhill and a refit, as quantize run's one-start runs do (B4(i)).
 
     Returns ``(optimizer, record)``: ``record`` is None when the curvature at
     the answer cannot be told (MolecularOptimizer.answer_saddle), else
-    {"saddle", "lowest_curvature_rel", "stepped_off_from", "step_off"} for the
-    optimizer returned. The step-off is kept only when it ends lower in energy
-    and not on a saddle; a step-off that fails or is rejected keeps ``opt``
+    backend.multistart._saddle_record's for the optimizer returned. The
+    step-off is kept only when its answer is lower in the fit's own objective;
+    a step-off that fails or is rejected keeps ``opt``
     (backend.multistart._step_off_saddle, which quantize run's starts use).
     """
     info = opt.answer_saddle()
     if info is None:
         return opt, None
-    from backend.multistart import _step_off_saddle
+    from backend.multistart import _saddle_record, _step_off_saddle
     rebuild = getattr(opt, "_config_rebuild", None)
     if (not info["saddle"] or rebuild is None or not getattr(rebuild, "single_fit", False)
             or getattr(rebuild, "stated_group", False)):
-        return opt, {"saddle": info["saddle"], "lowest_curvature_rel": info["lowest_curvature_rel"],
-                     "stepped_off_from": None, "step_off": None}
+        return opt, _saddle_record(info)
     new, record, off_refresh = _step_off_saddle(opt, info, rebuild, refresh=refresh,
                                                 prefix=f"[{label}]")
     if record.get("stepped_off_from"):

@@ -1,13 +1,20 @@
-"""An answer that sits on a saddle of the quantum surface (B4(i), T-198).
+"""An answer that sits on a saddle of the fit (B4(i), T-198).
 
 Planar NH3 is the inversion saddle at HF/STO-3G. The B and C it fits are even
 in the inversion and the gradient along it is zero by symmetry, so a run of
 one start (FAST_DEBUG) from the planar geometry stayed planar and reported
 the saddle as its answer with no warning (h 0.0, N-H 0.9719 under auto). The
 quantum Hessian the fit refreshes at its answer shows the saddle (lowest
-internal curvature -0.11 of the largest); a run of one start now steps off it
-downhill once and refits (h 0.409, the pyramid), and an answer still on a
-saddle -- held there by a stated group -- is reported.
+internal curvature -0.11 of the largest), and the fit's own objective curves
+downward along it too (-0.15); a run of one start now steps off it downhill
+once and refits (h 0.409, the pyramid), and an answer still on a saddle --
+held there by a stated group -- is reported.
+
+The quantum surface alone is not the test: an answer the data hold off the
+quantum minimum is not stationary on it, and its Cartesian Hessian curves
+downward across a bond the data hold short (H2O2 with O-H 0.035 A short:
+-0.012) where the fit's objective curves upward (+0.16). Read alone it sent a
+one-start H2O2 fit off a minimum to a worse one (freq_rms 10845 -> 15264 MHz).
 """
 from __future__ import annotations
 
@@ -27,7 +34,8 @@ for p in (_ROOT, _ROOT / ".github"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from backend.multistart import _step_off_saddle  # noqa: E402
+from backend.multistart import _stated_group, _step_off_saddle  # noqa: E402
+from backend.quantum import ANG_TO_BOHR  # noqa: E402
 from backend.symmetry import detect_symmetry  # noqa: E402
 from dev.tests.test_linear_start import _optimizer, _water  # noqa: E402
 from dev.tests.test_start_symmetry import _nh3_cfg, _pyramid_height, _run  # noqa: E402
@@ -35,83 +43,171 @@ from dev.tests.test_start_symmetry import _nh3_cfg, _pyramid_height, _run  # noq
 
 # --- reading the curvature at the answer -----------------------------------------------
 
-def _with_hessian(hess, at=None):
-    """An optimizer holding a given quantum Hessian at its geometry (the
-    quantum object stands in for the one a fit creates)."""
-    opt, _ = _optimizer(_water(104.5), None)
-    opt._hessian_ref_coords = np.asarray(opt.coords if at is None else at, dtype=float).copy()
-    opt.quantum = types.SimpleNamespace(_hessian_bohr=np.asarray(hess, dtype=float))
-    return opt
-
-
-def _internal_hessian(opt, eig):
-    """A Hessian whose internal (non-rigid) eigenvalues are ``eig``."""
-    P = opt._rigid_mode_projector(opt.coords, np.asarray(opt._rigid_ref_masses
-                                                         if opt._rigid_ref_masses is not None
-                                                         else np.ones(3), dtype=float))
+def _internal_basis(opt):
+    masses = np.asarray(opt._rigid_ref_masses if opt._rigid_ref_masses is not None
+                        else np.ones(3), dtype=float)
+    P = opt._rigid_mode_projector(opt.coords, masses)
     w, v = np.linalg.eigh(P)
-    internal = v[:, w > 0.5]
-    return internal @ np.diag(eig) @ internal.T
+    return v[:, w > 0.5], P
 
 
-def test_a_positive_curvature_is_no_saddle():
-    opt = _with_hessian(np.zeros((9, 9)))
-    opt.quantum._hessian_bohr = _internal_hessian(opt, [0.5, 0.3, 0.1])
+def _at_saddle(eig, along=0.0, alpha=2.0, deg=104.5, hess=None):
+    """An optimizer at water holding a quantum Hessian (Ha/bohr^2) with
+    internal eigenvalues ``eig``, and a stand-in objective: the quantum prior
+    at weight ``alpha`` plus data curvature ``along`` the lowest direction."""
+    opt, _ = _optimizer(_water(deg), None)
+    Q, _P = _internal_basis(opt)
+    H = Q @ np.diag(eig) @ Q.T if hess is None else np.asarray(hess, dtype=float)
+    v = Q[:, int(np.argmin(eig))] if hess is None else None
+    H_obj = H + (0.0 if v is None else along * np.outer(v, v))
+    x0, calls = opt.coords.copy(), []
+
+    def log_probability(x, use_proxy=True):
+        calls.append(np.asarray(x, dtype=float))
+        d = (np.asarray(x, dtype=float) - x0).ravel()
+        return -0.5 * alpha * ANG_TO_BOHR ** 2 * float(d @ H_obj @ d)
+
+    opt._hessian_ref_coords = x0.copy()
+    opt.quantum = types.SimpleNamespace(_hessian_bohr=H)
+    opt.log_probability = log_probability
+    opt.quantum_prior_weight = lambda *a, **k: alpha
+    return opt, H, calls
+
+
+def test_a_positive_curvature_is_no_saddle_and_reads_no_objective():
+    opt, _, calls = _at_saddle([0.5, 0.3, 0.1])
     got = opt.answer_saddle()
     assert got["saddle"] is False and got["lowest_curvature_rel"] == pytest.approx(0.2)
+    assert got["objective_curvature_rel"] is None and calls == []
 
 
-def test_a_negative_internal_curvature_is_a_saddle_and_names_its_direction():
-    opt = _with_hessian(np.zeros((9, 9)))
-    H = _internal_hessian(opt, [0.5, 0.3, -0.1])
-    opt.quantum._hessian_bohr = H
+def test_downward_curvature_the_data_do_not_hold_is_a_saddle_and_names_its_direction():
+    opt, H, _ = _at_saddle([0.5, 0.3, -0.1])
     got = opt.answer_saddle()
     assert got["saddle"] is True and got["lowest_curvature_rel"] == pytest.approx(-0.2)
+    assert got["objective_curvature_rel"] == pytest.approx(-0.2, rel=1e-6)
     v = got["mode"].reshape(-1)
     assert np.linalg.norm(v) == pytest.approx(1.0) and v @ H @ v == pytest.approx(-0.1)
     step = opt.saddle_step(got)
     assert np.sqrt(np.mean(step ** 2)) == pytest.approx(opt.SADDLE_STEP_RMS_ANG)
 
 
-def test_round_off_below_the_tolerance_is_no_saddle():
-    opt = _with_hessian(np.zeros((9, 9)))
-    opt.quantum._hessian_bohr = _internal_hessian(opt, [0.5, 0.3, -1e-6])
-    assert opt.answer_saddle()["saddle"] is False
+def test_downward_quantum_curvature_the_data_hold_is_no_saddle():
+    """The data's curvature along the direction outweighs the quantum prior's."""
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1], along=0.3)
+    got = opt.answer_saddle()
+    assert got["lowest_curvature_rel"] == pytest.approx(-0.2)
+    assert got["objective_curvature_rel"] == pytest.approx(0.4, rel=1e-6)
+    assert got["saddle"] is False
+
+
+@pytest.mark.parametrize("eig, along, saddle", [
+    ([0.5, 0.3, -5e-4], 0.0, True),            # quantum -1e-3, objective -1e-3
+    ([0.5, 0.3, -0.1], 0.0995, True),          # quantum -0.2, objective -1e-3
+    ([0.5, 0.3, -1e-6], 0.0, False),           # quantum -2e-6: round-off
+    ([0.5, 0.3, -0.1], 0.1 - 1e-6, False),     # objective -2e-6: round-off
+])
+def test_both_curvatures_must_fall_below_one_part_in_ten_thousand(eig, along, saddle):
+    opt, _, _ = _at_saddle(eig, along=along)
+    assert opt.answer_saddle()["saddle"] is saddle
 
 
 def test_a_hessian_away_from_the_answer_tells_nothing():
-    opt = _with_hessian(np.zeros((9, 9)))
-    opt.quantum._hessian_bohr = _internal_hessian(opt, [0.5, 0.3, -0.1])
-    opt._hessian_ref_coords = opt.coords + 2.0 * float(opt.orca_update_thresh)
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1])
+    far = opt.coords + 2.0 * float(opt.orca_update_thresh)
+    assert opt.answer_saddle() is not None and opt.answer_saddle(far) is None
+    opt._hessian_ref_coords = far
     assert opt.answer_saddle() is None
 
 
 def test_a_target_centred_prior_tells_nothing(monkeypatch):
-    opt = _with_hessian(np.zeros((9, 9)))
-    opt.quantum._hessian_bohr = _internal_hessian(opt, [0.5, 0.3, -0.1])
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1])
     monkeypatch.setattr(type(opt), "_target_prior_active", lambda self: True)
     assert opt.answer_saddle() is None
 
 
 def test_rigid_motions_are_not_a_saddle():
     """Negative curvature only along translations and rotations is no saddle."""
-    opt = _with_hessian(np.zeros((9, 9)))
-    masses = np.asarray(opt._rigid_ref_masses if opt._rigid_ref_masses is not None else np.ones(3))
-    P = opt._rigid_mode_projector(opt.coords, masses)
-    rigid = np.eye(9) - P
-    opt.quantum._hessian_bohr = _internal_hessian(opt, [0.5, 0.3, 0.1]) - 5.0 * rigid
+    opt, _, _ = _at_saddle([0.5, 0.3, 0.1])
+    Q, P = _internal_basis(opt)
+    H = Q @ np.diag([0.5, 0.3, 0.1]) @ Q.T - 5.0 * (np.eye(9) - P)
+    opt.quantum._hessian_bohr = H
     assert opt.answer_saddle()["saddle"] is False
+
+
+def test_an_unsymmetric_hessian_is_read_as_its_symmetric_part():
+    opt, H, _ = _at_saddle([0.5, 0.3, -0.1])
+    want = opt.answer_saddle()
+    A = np.triu(np.full((9, 9), 0.3), 1)
+    opt.quantum._hessian_bohr = H + A - A.T
+    got = opt.answer_saddle()
+    assert got["lowest_curvature_rel"] == pytest.approx(want["lowest_curvature_rel"])
+    assert np.allclose(got["mode"], want["mode"])
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_the_step_direction_has_a_fixed_sign(seed):
+    """Its first largest component is positive, whatever sign eigh returns."""
+    opt, _, _ = _at_saddle([0.5, 0.3, -0.1])
+    Q, _P = _internal_basis(opt)
+    R = np.linalg.qr(np.random.default_rng(seed).normal(size=(3, 3)))[0]
+    opt.quantum._hessian_bohr = (Q @ R) @ np.diag([0.5, 0.3, -0.1]) @ (Q @ R).T
+    m = opt.answer_saddle()["mode"].ravel()
+    lead = int(np.flatnonzero(np.abs(m) >= np.abs(m).max() - 1e-9)[0])
+    assert m[lead] > 0.0
+
+
+def test_a_symmetric_direction_keeps_its_sign_under_round_off():
+    """Water's hydrogens moving apart along x (a symmetric internal motion,
+    O at rest) has equal and opposite largest components, so round-off in the
+    Hessian must not pick the sign (cis-planar H2O2 flipped its step in 3 of
+    12 draws at 1e-12)."""
+    opt, _, _ = _at_saddle([0.5, 0.3, 0.1])
+    Q, P = _internal_basis(opt)
+    u = np.zeros_like(opt.coords)
+    u[1, 0], u[2, 0] = 1.0, -1.0
+    v = P @ u.ravel()
+    v /= np.linalg.norm(v)
+    top = np.argsort(-np.abs(v))[:2]
+    assert abs(abs(v[top[0]]) - abs(v[top[1]])) < 1e-12 and v[top[0]] * v[top[1]] < 0
+    base = Q @ Q.T - 1.5 * np.outer(v, v)
+    signs = set()
+    for seed in range(12):
+        S = np.random.default_rng(seed).normal(size=(9, 9))
+        opt.quantum._hessian_bohr = base + 1e-12 * (P @ (S + S.T) @ P)
+        m = opt.answer_saddle()["mode"].ravel()
+        signs.add(int(np.sign(m @ v)))
+    assert signs == {1} or signs == {-1}
+
+
+def test_the_fits_objective_at_a_stated_weight():
+    """fit_objective is -log_probability at the fit's own weight, and moves by
+    the model energy times the change in weight at another."""
+    opt, _ = _optimizer(_water(104.5), None)
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt.run()
+    own, e = opt.quantum_prior_weight(), opt.quantum_prior_energy(opt.coords)
+    assert own > 0.0 and np.isfinite(e)
+    assert opt.fit_objective() == pytest.approx(-opt.log_probability(opt.coords), rel=1e-12)
+    assert opt.fit_objective(2.0 * own) - opt.fit_objective() == pytest.approx(own * e, rel=1e-9)
+    x = opt.coords + 1e-3
+    assert opt.fit_objective(coords=x) == pytest.approx(-opt.log_probability(x), rel=1e-12)
 
 
 # --- the step off, by itself ------------------------------------------------------------
 
 class _Fit:
-    def __init__(self, coords, energy=None, saddle=False, fail=False):
+    """A fit with an objective ``rest + weight * energy`` at its answer."""
+
+    def __init__(self, coords, rest=0.0, energy=-1.0, weight=1.0, saddle=False, fail=False,
+                 reading=True):
         self.coords = np.asarray(coords, dtype=float)
-        self.history = [] if energy is None else [{"energy": energy}]
-        self._saddle, self._fail, self.refreshed = saddle, fail, 0
+        self.rest, self.energy, self.weight = rest, energy, weight
+        self._saddle, self._fail, self._reading, self.refreshed, self.runs = (
+            saddle, fail, reading, 0, 0)
 
     def run(self):
+        self.runs += 1
         if self._fail:
             raise RuntimeError("SCF not converged")
         return self.coords
@@ -121,44 +217,66 @@ class _Fit:
         return {"passes": 1}
 
     def answer_saddle(self, coords=None):
+        if not self._reading:
+            return None
         return {"saddle": self._saddle, "lowest_curvature_rel": -0.1 if self._saddle else 0.05,
+                "objective_curvature_rel": -0.2 if self._saddle else None,
                 "mode": np.ones_like(self.coords) / np.sqrt(self.coords.size)}
 
     def saddle_step(self, saddle):
         return 0.1 * np.asarray(saddle["mode"])
 
+    def quantum_prior_weight(self):
+        return self.weight
 
-_SADDLE = {"saddle": True, "lowest_curvature_rel": -0.1, "mode": np.ones((3, 3)) / 3.0}
+    def fit_objective(self, weight=None, coords=None):
+        return self.rest + (self.weight if weight is None else weight) * self.energy
 
 
-@pytest.mark.parametrize("off, refresh, taken, why", [
-    (dict(energy=-2.0), True, True, "taken"),
-    (dict(energy=-2.0), False, True, "taken"),
-    (dict(energy=None), True, True, "taken"),                     # energies unknown: curvature decides
-    (dict(energy=-2.0, saddle=True), True, False, "rejected: it ended on a saddle again"),
-    (dict(energy=-0.5), True, False, "rejected: it ended higher in energy"),
-    (dict(energy=-1.0), True, False, "rejected: it ended higher in energy"),   # not lower
-    (dict(fail=True), True, False, "failed (RuntimeError: SCF not converged)"),
+_SADDLE = {"saddle": True, "lowest_curvature_rel": -0.1, "objective_curvature_rel": -0.2,
+           "mode": np.ones((3, 3)) / 3.0}
+
+
+@pytest.mark.parametrize("off, refresh, taken, why, saddle_after", [
+    (dict(rest=-1.0), True, True, "taken", False),
+    (dict(rest=-1.0), False, True, "taken", False),
+    (dict(rest=-1.0, saddle=True), True, True, "taken", True),       # lower, still a saddle
+    (dict(rest=-1.0, reading=False), True, True, "taken", None),     # no reading: unknown
+    (dict(rest=0.0), True, False, "rejected: its answer is no lower in the fit's objective", True),
+    (dict(rest=0.5), True, False, "rejected: its answer is no lower in the fit's objective", True),
+    # lower only at the step-off's own weight (3.0): compared at the fit's (1.0)
+    (dict(rest=0.5, energy=-1.2, weight=3.0), True, False,
+     "rejected: its answer is no lower in the fit's objective", True),
+    (dict(fail=True), True, False, "failed (RuntimeError: SCF not converged)", True),
 ])
-def test_the_step_off_is_kept_only_downhill_off_a_saddle(off, refresh, taken, why):
-    first = _Fit(np.zeros((3, 3)), energy=-1.0, saddle=True)
+def test_the_step_off_is_kept_only_when_it_lowers_the_fits_objective(off, refresh, taken, why,
+                                                                    saddle_after):
+    first = _Fit(np.zeros((3, 3)), rest=0.0, energy=-1.0, weight=1.0, saddle=True)
     built = []
 
     def build(at):
-        built.append(np.asarray(at, dtype=float))
-        return _Fit(at, **off)
+        built.append(_Fit(at, **off))
+        return built[-1]
 
     with contextlib.redirect_stdout(io.StringIO()) as out:
         got, record, ref = _step_off_saddle(first, _SADDLE, build, refresh=refresh, prefix="[t]")
-    assert np.allclose(built[0], first.coords + first.saddle_step(_SADDLE))
-    assert record["step_off"] == why
-    assert (got is not first) is taken
+    assert np.allclose(built[0].coords, first.coords + first.saddle_step(_SADDLE))
+    assert built[0].runs == 1 and first.runs == 0
+    assert record["step_off"] == why and record["saddle"] is saddle_after
+    assert (got is built[0]) is taken and (got is first) is not taken
     if taken:
-        assert record["saddle"] is False and record["stepped_off_from"] == {"lowest_curvature_rel": -0.1}
+        assert record["stepped_off_from"] == {"lowest_curvature_rel": -0.1,
+                                              "objective_curvature_rel": -0.2}
+        assert record["objective_change"] == pytest.approx(-1.0)
         assert got.refreshed == int(refresh) and (ref is not None) is refresh
     else:
-        assert record["saddle"] is True and record["stepped_off_from"] is None and ref is None
+        assert record["stepped_off_from"] is None and ref is None
         assert "keeping the saddle" in out.getvalue()
+
+
+def test_no_stated_group_for_auto_none_or_c1():
+    assert not any(_stated_group(s) for s in (None, "", "auto", " AUTO ", "C1", "c1"))
+    assert all(_stated_group(s) for s in ("D3h", "C3v", "Cs", "C2v"))
 
 
 class _Rebuild:
@@ -167,7 +285,7 @@ class _Rebuild:
 
     def __call__(self, at):
         self.built += 1
-        return _Fit(at, energy=-2.0)
+        return _Fit(at, rest=-1.0)
 
 
 @pytest.mark.parametrize("single_fit, stated_group, steps", [
@@ -175,7 +293,7 @@ class _Rebuild:
 def test_quantize_uncertainty_steps_off_only_a_single_fit_without_a_stated_group(
         single_fit, stated_group, steps):
     from runner.run_from_config import step_off_saddle
-    first = _Fit(np.zeros((3, 3)), energy=-1.0, saddle=True)
+    first = _Fit(np.zeros((3, 3)), saddle=True)
     first._config_rebuild = rb = _Rebuild(single_fit, stated_group)
     with contextlib.redirect_stdout(io.StringIO()):
         got, record = step_off_saddle(first, refresh=True)
@@ -187,46 +305,90 @@ def test_quantize_uncertainty_steps_off_only_a_single_fit_without_a_stated_group
 
 def test_quantize_uncertainty_without_a_curvature_reading_changes_nothing():
     from runner.run_from_config import step_off_saddle
-    first = _Fit(np.zeros((3, 3)), energy=-1.0, saddle=True)
-    first.answer_saddle = lambda coords=None: None
+    first = _Fit(np.zeros((3, 3)), saddle=True, reading=False)
     first._config_rebuild = rb = _Rebuild()
     assert step_off_saddle(first) == (first, None) and rb.built == 0
 
 
+@pytest.mark.parametrize("preset, symmetry, single_fit, stated", [
+    ("FAST_DEBUG", None, True, False), ("FAST_DEBUG", "C2v", True, True),
+    ("FAST_DEBUG", "C1", True, False), ("BALANCED", "auto", False, False)])
+def test_a_config_built_fit_knows_whether_it_may_step_off(tmp_path, monkeypatch, preset,
+                                                          symmetry, single_fit, stated):
+    from dev.tests.test_linear_start import _single_fit_cfg
+    from runner.run_from_config import build_optimizer_from_config
+    monkeypatch.chdir(tmp_path)
+    cfg = _single_fit_cfg(tmp_path, _water(104.5).tolist(), preset=preset, symmetry=symmetry)
+    with contextlib.redirect_stdout(io.StringIO()):
+        opt = build_optimizer_from_config(cfg, verbose=False, refresh_hessian=False)
+    rb = opt._config_rebuild
+    assert rb.single_fit is single_fit and rb.stated_group is stated
+
+
 # --- through quantize run and quantize uncertainty --------------------------------------
 
-def _planar(tmp_path, preset="FAST_DEBUG", symmetry="auto"):
+def _planar(tmp_path, preset="FAST_DEBUG", symmetry="auto", cfg=None):
     pytest.importorskip("pyscf")
-    cfg = _nh3_cfg()
+    cfg = _nh3_cfg() if cfg is None else cfg
     cfg["preset"], cfg["symmetry"] = preset, symmetry
     path = tmp_path / "nh3.yaml"
     path.write_text(yaml.safe_dump(cfg))
     return cfg, path
 
 
-@pytest.mark.parametrize("symmetry", ["auto", None])
-def test_a_one_start_run_from_the_planar_saddle_steps_off_to_the_pyramid(tmp_path, monkeypatch, symmetry):
+def _spy_refresh(monkeypatch, refreshes):
     from backend.quantize import MolecularOptimizer as MO
-    cfg, path = _planar(tmp_path, symmetry=symmetry)
-    refreshes, real = [], MO.refresh_hessian_at_answer
+    real = MO.refresh_hessian_at_answer
 
     def spy(self, *a, **k):
         got = real(self, *a, **k)
         refreshes.append(got)
         return got
     monkeypatch.setattr(MO, "refresh_hessian_at_answer", spy)
+
+
+@pytest.mark.parametrize("symmetry", ["auto", None, "C1"])
+def test_a_one_start_run_from_the_planar_saddle_steps_off_to_the_pyramid(tmp_path, monkeypatch, symmetry):
+    cfg, path = _planar(tmp_path, symmetry=symmetry)
+    refreshes = []
+    _spy_refresh(monkeypatch, refreshes)
     summary, fitted, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
     best = summary["best"]
     x = np.asarray(best["coords"], dtype=float)
     assert _pyramid_height(fitted[0]) == 0.0
     assert detect_symmetry(cfg["elements"], x)[0] == "C3v" and _pyramid_height(x) > 0.3
     s = best["answer_saddle"]
-    assert s["step_off"] == "taken" and s["saddle"] is False
+    assert s["step_off"] == "taken" and s["saddle"] is False and s["objective_change"] < -1.0
     assert s["stepped_off_from"]["lowest_curvature_rel"] < -0.05
+    assert s["stepped_off_from"]["objective_curvature_rel"] < -0.05
     assert best["hessian_refresh"] == refreshes[-1]                  # the step-off's own refresh
     assert len(refreshes) == 2 and refreshes[0] != refreshes[-1]
-    assert "stepped off downhill and was refitted to a minimum" in printed
+    assert "it stepped off downhill and the refit's answer is" in printed
     assert "warning: the selected answer sits on a saddle" not in printed
+
+
+def test_a_one_start_run_at_a_minimum_never_steps_off(tmp_path, monkeypatch):
+    from backend.quantize import MolecularOptimizer as MO
+    cfg, path = _planar(tmp_path, cfg=_nh3_cfg(0.38))
+    runs, real = [], MO.run
+    monkeypatch.setattr(MO, "run", lambda self, *a, **k: (runs.append(1), real(self, *a, **k))[1])
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    s = summary["best"]["answer_saddle"]
+    assert s["saddle"] is False and s["lowest_curvature_rel"] > 0.05
+    assert s["objective_curvature_rel"] is None and s["step_off"] is None
+    assert len(runs) == 1 and "stepping off" not in printed and "saddle" not in printed
+
+
+def test_a_failed_curvature_reading_keeps_the_fit(tmp_path, monkeypatch):
+    from backend.quantize import MolecularOptimizer as MO
+    cfg, path = _planar(tmp_path)
+
+    def boom(self, coords=None):
+        raise RuntimeError("no Hessian")
+    monkeypatch.setattr(MO, "answer_saddle", boom)
+    summary, _, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    assert summary["best"]["answer_saddle"] is None
+    assert _pyramid_height(summary["best"]["coords"]) == 0.0 and "stepping off" not in printed
 
 
 def test_a_stated_planar_group_keeps_the_saddle_and_says_so(tmp_path, monkeypatch):
@@ -235,8 +397,9 @@ def test_a_stated_planar_group_keeps_the_saddle_and_says_so(tmp_path, monkeypatc
     best = summary["best"]
     assert _pyramid_height(best["coords"]) < 1e-6
     assert best["answer_saddle"]["saddle"] is True and best["answer_saddle"]["step_off"] is None
-    assert "warning: the selected answer sits on a saddle of the quantum surface" in printed
-    assert "the stated symmetry holds it there" in printed
+    assert best["answer_saddle"]["objective_curvature_rel"] < -0.05
+    assert "warning: the selected answer sits on a saddle of the fit" in printed
+    assert "the stated symmetry holds it there" in printed and "more starts" not in printed
 
 
 def test_a_run_of_several_starts_never_steps_off(tmp_path, monkeypatch):
@@ -248,18 +411,11 @@ def test_a_run_of_several_starts_never_steps_off(tmp_path, monkeypatch):
     assert "stepping off" not in printed and "warning: the selected answer sits" not in printed
 
 
-def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None):
+def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None, cfg=None, extra=()):
     import cli
-    from backend.quantize import MolecularOptimizer as MO
     if refreshes is not None:
-        real = MO.refresh_hessian_at_answer
-
-        def spy(self, *a, **k):
-            got = real(self, *a, **k)
-            refreshes.append(got)
-            return got
-        monkeypatch.setattr(MO, "refresh_hessian_at_answer", spy)
-    cfg, path = _planar(tmp_path, symmetry=symmetry)
+        _spy_refresh(monkeypatch, refreshes)
+    cfg, path = _planar(tmp_path, symmetry=symmetry, cfg=cfg)
     cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
     path.write_text(yaml.safe_dump(cfg))
     monkeypatch.chdir(tmp_path)
@@ -267,7 +423,7 @@ def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = cli.main(["uncertainty", str(path), "--mode", "bootstrap", "--samples", "4",
                          "--workers", "1", "--seed", "3", "--no-bootstrap-persist",
-                         "--no-laplace-persist"])
+                         "--no-laplace-persist", *extra])
     hits = list(tmp_path.rglob("uncertainty_run_summary.json"))
     assert len(hits) == 1, (code, err.getvalue()[-2000:])
     return code, json.loads(hits[0].read_text(encoding="utf-8")), out.getvalue(), err.getvalue()
@@ -283,14 +439,44 @@ def test_quantize_uncertainty_with_one_start_steps_off_the_saddle(tmp_path, monk
     assert bundle["answer_saddle"]["saddle"] is False
     x = np.asarray(bundle["posterior_state"]["coords"], dtype=float).reshape(-1, 3)
     assert _pyramid_height(x) > 0.3                                  # the widths describe the pyramid
-    assert isinstance(bundle["hessian_refresh"], dict)               # the step-off's own refresh
     assert not any("saddle" in w for w in bundle["warnings"])
-    assert "[uncertainty] the answer sits on a saddle" in out
+    assert "[uncertainty] the answer sits on a saddle of the fit" in out
+
+
+def test_quantize_uncertainty_without_a_refresh_steps_off_and_cannot_tell_the_new_answer(
+        tmp_path, monkeypatch):
+    """At N-H 0.9719 the fit's own Hessian lies within reach of its planar
+    answer, so the saddle is read without a refresh; the step-off then has no
+    Hessian at its answer (saddle unknown), runs no refresh, and the fit-end
+    reported is the step-off's own."""
+    from backend.quantize import MolecularOptimizer as MO
+    cfg = _nh3_cfg()
+    r = 0.9719
+    cfg["geometry"]["coords_angstrom"] = [[0, 0, 0], [r, 0, 0], [-r / 2, r * 3 ** 0.5 / 2, 0],
+                                          [-r / 2, -r * 3 ** 0.5 / 2, 0]]
+    refreshes, runs, real = [], [], MO.run
+
+    def run(self, *a, **k):
+        got = real(self, *a, **k)
+        runs.append(1)
+        if len(runs) == 1:                     # the first fit reads as stopped at max_iter
+            self.termination = {**(getattr(self, "termination", None) or {}), "reason": "max_iter"}
+        return got
+    monkeypatch.setattr(MO, "run", run)
+    code, bundle, _, _ = _uncertainty(tmp_path, monkeypatch, "auto", refreshes, cfg=cfg,
+                                      extra=["--no-hessian-refresh"])
+    s = bundle["answer_saddle"]
+    assert code == 0 and s["step_off"] == "taken" and refreshes == []
+    assert len(runs) == 2 + 4                  # the fit, the step-off, 4 bootstrap refits
+    assert s["saddle"] is None and s["lowest_curvature_rel"] is None
+    x = np.asarray(bundle["posterior_state"]["coords"], dtype=float).reshape(-1, 3)
+    assert _pyramid_height(x) > 0.3
+    assert not any("max_iter" in w for w in bundle["warnings"])
 
 
 def test_quantize_uncertainty_reports_a_saddle_a_stated_group_holds(tmp_path, monkeypatch):
     code, bundle, _, err = _uncertainty(tmp_path, monkeypatch, "D3h")
     assert code == 0 and bundle["answer_saddle"]["saddle"] is True
     assert bundle["answer_saddle"]["step_off"] is None
-    assert any("sits on a saddle of the quantum surface" in w for w in bundle["warnings"])
-    assert "sits on a saddle of the quantum surface" in err
+    assert any("sits on a saddle of the fit" in w for w in bundle["warnings"])
+    assert "sits on a saddle of the fit" in err
