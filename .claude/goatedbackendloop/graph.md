@@ -1,47 +1,28 @@
 # goatedbackendloop context graph
-Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
+Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
 
 ## Components
-- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop), T-144, T-151, T-152, T-153, T-155, T-156, T-158, T-161, T-162
+- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop), T-144, T-151, T-152, T-153, T-155, T-156, T-158, T-161, T-162, T-191, T-192, T-193, T-195, T-197, T-198, T-199
 - C:quantum-prior · calibrated alpha_q on the rigid-projected Hessian, prior target, bond-width match · quantize.py (_project_quantum_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q) · history: T-06, T-82, T-85, T-86, T-98, T-100, T-101, T-104, T-106, T-107
 - C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part; Birge on correlated rows · quantize.py run(), SpectralEngine.scale_sigma · history: T-03, T-153, T-155, T-158
-- C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150, T-177
-- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158
+- C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150, T-177, T-188, T-189
+- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158, T-181, T-182, T-183, T-186, T-187, T-188
 - C:references · benchmark molecules, constants, r_e / r_e^SE references, calibration-only pool members · dev/monofluoro_references.py · history: T-02, T-07, T-09, T-10, T-75, T-77, T-88, T-90, T-92, T-94..T-96, T-145, T-160
-- C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159
-- C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158
+- C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159, T-189, T-190
+- C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158, T-181, T-182, T-183, T-188, T-193, T-194, T-195, T-197, T-198, T-199
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114, T-144, T-145, T-146, T-152, T-153, T-155, T-156, T-158, T-159, T-160, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-174
 - C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173, T-173, T-174
 - C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179, T-179
-- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179
-- C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146
+- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179, T-180
+- C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146, T-191, T-192, T-193, T-194, T-195, T-196, T-198, T-199
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
-- T-01 .. T-179 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26) · done
-- T-180 · one-part-off fits on the three out-of-sample molecules: the HF estimate and rho 1 cause benzene's regression and carry the gains (a trade); g inert · 2026-12-26 · done
-- T-181 · faster fits: opt-in parallel Hessian workers (correct, maleic -19%, HN3 -25%; V bar 0.75 not met) and cubic symmetry (correct, but engages on no real geometry) · 2026-12-26 · done
-- T-182 · cubic symmetry engages by symmetrising the reference (opt-in): maleic 13 of 21 minus steps skipped, 0.61 of the time with workers, but one bond error moved 0.0022 mA past a 0.0021 bar: reverted; worker clean-up kept · 2026-12-26 · done
-- T-183 · cubic_symmetry removed (option, code, tests); default path bit-identical to before over 10 model molecules; a config that sets it is refused · 2026-12-26 · done
-- T-184 · why the best setup hurts benzene: the deuterated-row correction error (D-327), trending with the number of D; a Laurie term explains a median 26% and is not identifiable on benzene · 2026-12-26 · done
-- T-185 · whose is the deuterated-row miss: about half ours, half the references' own residuals (acrolein, formic acid); no other level in reach beats ours on acrolein; the engine applies placeholder BOB by default · 2026-12-26 · done
-- T-186 · the built-in BOB placeholder off (measurement): held-out 0.688 -> 0.625 mA, all 19 0.767 -> 0.735, 17 of 19 better, z rms 1.04 -> 1.17; no default changed · 2026-12-26 · done
-- T-187 · zero-centred BOB (shift 0, width kept; measurement): held-out 0.624 mA, all 19 0.728, z rms 0.92, max |z| 3.8 (B 6.2); keeps B's gain, fixes its C-H z; no default changed · 2026-12-27 · done
-- T-188 · audit of the default path for placeholder shifts: BOB is the only one (targets = B0 + computed vib + computed elec to 2e-10 ppm on 22 x 3); a run with no corrections block applies BOB alone · 2026-12-27 · done
-- T-189 · leave-one-out bond offsets for the four table members of the 19: honest all-19 0.748 mA (in-sample 0.728); held-out unchanged; thin classes move 5-9 mA · 2026-12-27 · done
-- T-190 · held-out signed error by bond class: no class meets the bias rule; near misses ring C-C +0.60 mA (sign 5 of 8) and C-H -0.39 (9 of 10, mean z -0.83) · 2026-12-27 · done
-- T-191 · fixed the linear-start crash with held corrections (B4(b)): rebuilt vectors follow the fit's own components; found B4(d) (auto symmetry freezes nudged near-linear starts) · 2026-12-27 · done
-- T-192 · no detected linear group on a molecule whose data observe A (B4(d)): linear water under auto reaches 105.016 deg · 2026-12-27 · done
-- T-193 · one linear-group rule for the fit and multistart's shared start symmetry (B4(f)), both callers pass isotopologues · 2026-12-27 · done
-- T-194 · fit the start the probe followed from the minimum it reached (B4(a)): planar NH3 reaches the C3v pyramid · 2026-12-27 · done
-- T-195 · refit a start with the components its start geometry could not observe (B4(e)): linear water reaches the bent answer · 2026-12-27 · done
-- T-196 · the held-corrections probe passes over a saddle and tries the next start (B4(c)): planar NH3 at a separate correction level reaches the pyramid · 2026-12-27 · done
-- T-197 · quantize uncertainty's single fits refit with regained components and seed from the probe's start (B4(g)) · 2026-12-27 · done
-- T-198 · B4(i): an answer that is not a minimum of the fit is caught; one start steps off it · 2026-12-27 · done
-- T-199 · B4(j): the objective is read along every mode; saddles the data make are caught · 2026-12-27 · done
+- T-01 .. T-199 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26, T-180..T-199 on 2026-12-27) · done
 - T-200 · B4(k): a refit off a saddle decides its dihedrals again; torsion step-offs reach the minimum · 2026-12-27 · done
 - T-201 · B4(o): one mode set per Hessian where the rotation leak decides it; corrections stable across Hessians · 2026-12-27 · done
 - T-202 · B13(a) measured: the rotation leak moves default tables <= 0.0012 sigma, follow-the-fit ones 0.68 sigma only for a soft torsion · 2026-12-27 · done
+- T-203 · B13(b): a step at its trust radius no longer counts as settled; eclipsed CH3OH reaches staggered in the default passes; found B14 (unwrapped dihedral steps under symmetry) · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -101,87 +82,21 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - L-P60 --applies-to--> C:electronic-g · 2026-12-25
 - D-358 --governs--> C:electronic-g · 2026-12-25
 - D-364 --governs--> C:bond-offsets · 2026-12-25
-- T-180 --decided--> D-371, D-372, D-373 · 2026-12-26
-- T-180 --touched--> C:uncertainty · 2026-12-26 (measurement only)
-- T-181 --decided--> D-374, D-375, D-376 · 2026-12-26
-- T-181 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha cubic loop, pyscf_backend run_hessians + worker, usability/run_generic plumbing)
 - D-376 --governs--> C:correction-tables · 2026-12-26
-- T-182 --decided--> D-377, D-378, D-379 · 2026-12-26
-- T-182 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha symmetrisation, added then reverted; pyscf_backend run_hessians start-up clean-up, worker liveness check)
 - D-379 --governs--> C:correction-tables · 2026-12-26
-- T-182 --taught--> L-19, L-21, L-24 · 2026-12-26
-- T-183 --decided--> D-380 · 2026-12-26
-- T-183 --touched--> C:correction-tables, C:cli-config · 2026-12-26 (harmonic_alpha cubic loop, quantize, run_generic, usability)
-- T-184 --decided--> D-381, D-382 · 2026-12-26
-- T-184 --taught--> L-18 · 2026-12-26
-- T-185 --decided--> D-383, D-384, D-385 · 2026-12-26
 - D-385 --governs--> C:correction-tables · 2026-12-26 (BOB default noted, unchanged)
-- T-185 --taught--> L-22, L-24 · 2026-12-26
-- T-186 --decided--> D-386, D-387, D-388 · 2026-12-26
-- T-186 --touched--> C:correction-tables · 2026-12-26 (measurement only; BOB lives in correction_models.py)
 - D-388 --governs--> C:correction-tables, C:cli-config · 2026-12-26 (use_builtin_bob default: user decision)
-- T-186 --taught--> L-22, L-24 · 2026-12-26
-- T-187 --decided--> D-389, D-390, D-391 · 2026-12-27
-- T-187 --touched--> C:correction-tables · 2026-12-27 (measurement only; harness patch, no engine change)
 - D-391 --governs--> C:correction-tables, C:cli-config · 2026-12-27
-- T-187 --taught--> L-22, L-24 · 2026-12-27
-- T-188 --decided--> D-392, D-393 · 2026-12-27
-- T-188 --touched--> C:correction-tables, C:bond-offsets, C:cli-config · 2026-12-27 (read and checked only)
 - D-393 --governs--> C:correction-tables · 2026-12-27
-- T-188 --taught--> L-22 · 2026-12-27
-- T-189 --decided--> D-394, D-395, D-396 · 2026-12-27
-- T-189 --touched--> C:bond-offsets, C:benchmark · 2026-12-27 (measurement only; harness patch)
 - D-396 --governs--> C:benchmark · 2026-12-27
-- T-189 --taught--> L-22, L-24 · 2026-12-27
-- T-190 --decided--> D-397, D-398, D-399 · 2026-12-27
-- T-190 --touched--> C:benchmark · 2026-12-27 (reading only)
-- T-190 --taught--> L-24 · 2026-12-27
-- T-191 --decided--> D-400, D-401 · 2026-12-27
-- T-191 --touched--> C:joint-optimizer, C:multistart · 2026-12-27
-- T-191 --fixed--> C:joint-optimizer · 2026-12-27 (linear-start crash)
 - D-401 --governs--> C:joint-optimizer · 2026-12-27
-- T-191 --taught--> L-21 · 2026-12-27
-- T-192 --decided--> D-402, D-403 · 2026-12-27
-- T-192 --touched--> C:joint-optimizer, C:multistart · 2026-12-27
-- T-192 --fixed--> C:joint-optimizer · 2026-12-27 (auto symmetry at a linear start)
 - D-403 --governs--> C:joint-optimizer · 2026-12-27
-- T-192 --taught--> L-21 · 2026-12-27
-- T-193 --decided--> D-404, D-405 · 2026-12-27
-- T-193 --touched--> C:multistart, C:joint-optimizer, C:cli-config · 2026-12-27
-- T-193 --fixed--> C:multistart · 2026-12-27 (linear group projected onto every start)
 - D-405 --governs--> C:multistart · 2026-12-27
-- T-193 --taught--> L-21 · 2026-12-27
-- T-194 --decided--> D-406, D-407 · 2026-12-27
-- T-194 --touched--> C:multistart, C:cli-config · 2026-12-27
-- T-194 --fixed--> C:multistart · 2026-12-27 (saddle starts never left the saddle)
 - D-407 --governs--> C:multistart · 2026-12-27
-- T-194 --taught--> L-21 · 2026-12-27
-- T-195 --decided--> D-408, D-409 · 2026-12-27
-- T-195 --touched--> C:multistart, C:joint-optimizer, C:cli-config · 2026-12-27
-- T-195 --fixed--> C:multistart · 2026-12-27 (trimmed starts fitted fewer constants and won)
 - D-409 --governs--> C:multistart · 2026-12-27
-- T-195 --taught--> L-21 · 2026-12-27
-- T-196 --decided--> D-410, D-411 · 2026-12-27
-- T-196 --touched--> C:multistart · 2026-12-27
-- T-196 --fixed--> C:multistart · 2026-12-27 (a saddle at a separate correction level was held)
 - D-411 --governs--> C:multistart · 2026-12-27
-- T-196 --taught--> L-21 · 2026-12-27
-- T-197 --decided--> D-412, D-413 · 2026-12-27
-- T-197 --touched--> C:cli-config, C:joint-optimizer · 2026-12-27
-- T-197 --fixed--> C:cli-config · 2026-12-27 (single-fit uncertainty missed B4(e) and B4(c))
 - D-413 --governs--> C:cli-config · 2026-12-27
-- T-197 --taught--> L-21 · 2026-12-27
-- T-198 --decided--> D-414, D-415 · 2026-12-27
-- T-198 --touched--> C:multistart, C:joint-optimizer, C:cli-config · 2026-12-27
-- T-198 --fixed--> C:multistart · 2026-12-27 (a one-start fit reported a saddle as its answer)
-- T-198 --broke--> C:joint-optimizer · 2026-12-27 (b1579ea flagged minima the data hold off the quantum minimum; fixed in f2cf4a0)
 - D-415 --governs--> C:multistart, C:joint-optimizer · 2026-12-27
-- T-198 --taught--> L-21 · 2026-12-27
-- T-199 --decided--> D-416, D-417 · 2026-12-27
-- T-199 --touched--> C:joint-optimizer, C:multistart, C:cli-config · 2026-12-27
-- T-199 --fixed--> C:joint-optimizer · 2026-12-27 (H2CO from a 35 deg pyramid's data ended planar with no warning)
-- T-199 --broke--> C:joint-optimizer · 2026-12-27 (6ec1005 hid ClF3's e' saddle behind the kink filter; fixed in 0fec2dd)
-- T-199 --taught--> L-21 · 2026-12-27
 - T-200 --decided--> D-418, D-419 · 2026-12-27
 - T-200 --touched--> C:multistart, C:cli-config · 2026-12-27
 - T-200 --fixed--> C:multistart · 2026-12-27 (torsion refits off a saddle could not turn the torsion)
@@ -195,3 +110,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-202 --touched--> C:correction-tables, C:benchmark · 2026-12-27
 - T-202 --taught--> L-21, L-22, L-24 · 2026-12-27
 - D-423 --governs--> C:correction-tables · 2026-12-27
+- T-203 --decided--> D-424, D-425 · 2026-12-27
+- T-203 --touched--> C:joint-optimizer · 2026-12-27
+- T-203 --fixed--> C:joint-optimizer · 2026-12-27 (a refresh pass stopped as "converged" while every step sat at its trust radius)
+- T-203 --taught--> L-19, L-21 · 2026-12-27
+- D-425 --governs--> C:joint-optimizer · 2026-12-27

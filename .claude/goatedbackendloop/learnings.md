@@ -80,7 +80,7 @@ Sessions: 1 · Last consolidated: 2026-12-26
 
 ### L-19 · Measure the noise floor before setting a tolerance
 - Adjustment: measure the quantity on the real inputs it will see (all cached cases, cheapest first) and set the tolerance against that spread, or reuse the tolerance the code already reads the property with. Where a feature's benefit depends on a gate, count how often it passes on the real inputs at the production threshold before building. When a proxy gate needs a second retuning, measure the quantity it predicts and gate on that (merged L-03: 2026-11-13/16, three proxy rounds refuted, a bootstrap measured it).
-- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional · Outcomes: +T-155 (plateau tolerance checked on a real trace), -T-181 (a 1e-5 A symmetry gate never measured on minima symmetric only to 1e-5 .. 8e-5 A: it skipped 0 of 27), +T-182 (the measured floor caught a 0.00218 mA change at a 0.00211 bar)
+- Evidence: 2026-12-17 · T-146's 0.01 A check misfired on B3LYP ketene (0.015 A); four cached minima sat at 0.013-0.015. · Status: provisional · Outcomes: +T-155 (plateau tolerance checked on a real trace), -T-181 (a 1e-5 A symmetry gate never measured on minima symmetric only to 1e-5 .. 8e-5 A: it skipped 0 of 27), +T-182 (the measured floor caught a 0.00218 mA change at a 0.00211 bar), -T-203 (I counted a new stop rule's reach with a proxy filter, |g_n| > 1e-4, not the rule itself: it missed two suite runs where an unwrapped 2 pi step made the rule fire; count with the rule's own function on its own inputs)
 
 ### L-20 · Work out what a suspected artefact does in the reported coordinates before measuring it
 - Adjustment: write down what the term contributes in the output's coordinates and what it cancels; measure only what that leaves open.
@@ -120,4 +120,5 @@ Sessions: 1 · Last consolidated: 2026-12-26
 - 2026-12-26 (T-186): outcomes on L-22 (-), L-24 (+).
 - 2026-12-27 (T-201): L-28 added; L-21 outcome.
 - 2026-12-27 (T-202): outcomes on L-21, L-22, L-24; no new lesson.
+- 2026-12-27 (T-203): outcomes on L-19 (-), L-21; no new lesson.
 - 2026-12-26 (T-185): consolidated 125 -> ~105: L-03 into L-19, L-27 into L-17; L-21 and L-24 outcome lists compressed; T-185 outcomes on L-18, L-22, L-24; no new lesson.

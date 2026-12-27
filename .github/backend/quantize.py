@@ -3537,6 +3537,7 @@ class MolecularOptimizer:
         _U, _s, Vt, rank = opt.decompose(Jx)
         P_null = opt.null_projector(Vt, rank)
         return dict(accepted=bool(ok), trial=trial, dx=dx, step_ratio=rho,
+                    trust_radius=float(opt.trust_radius),     # the radius dx was cut to
                     dx_range_norm=float(np.linalg.norm(opt.range_projector(Vt, rank) @ dx)),
                     dx_null_norm=float(np.linalg.norm(P_null @ dx)),
                     g_null_norm=None if (self.spectral_only or gx is None)
@@ -4610,6 +4611,21 @@ class MolecularOptimizer:
             P_null = self.optimizer.null_projector(Vt, rank)
             dx_range_norm = float(np.linalg.norm(P_range @ dp))
             dx_null_norm = float(np.linalg.norm(P_null @ dp))
+            # The step's parts as the trust-cap test below reads them (T-203).
+            # A symmetrised internal step is re-read as q_trial - q_curr, where
+            # a dihedral at +-180 deg that barely moved reads 2 pi (eclipsed
+            # ethane: |dx_n| 8.886 = 2 pi sqrt 2 for a 6e-15 A step); wrapped
+            # here. A solved step is far inside pi, so the wrap leaves it alone.
+            _dp_cap = (self._dihedral_steps_wrapped(dp, _ic_coord_set)
+                       if self.coordinate_mode == "internal" else np.asarray(dp, dtype=float).ravel())
+            _cap_parts = (float(np.linalg.norm(P_range @ _dp_cap)), float(np.linalg.norm(P_null @ _dp_cap)))
+            # The radii the step was cut to: the joint step is cut as a whole
+            # only; the split step's null part also has its own cap, unless the
+            # preconditioner reshapes the step after that cut.
+            _cap_radii = (_trust_used,
+                          None if (self.optimizer.objective_mode == "joint"
+                                   or self.optimizer.use_internal_preconditioner)
+                          else _null_trust_used)
             g_null_norm = None if self.spectral_only else float(np.linalg.norm(P_null @ _ic_g))
             geometry_valid, guardrail_stats = self._geometry_validity(trial_coords)
             # Residuals only: the trial's Jacobian was built and discarded
@@ -4753,6 +4769,11 @@ class MolecularOptimizer:
                     prior_wrms_after = _fb["prior_wrms"]
                     geometry_valid, guardrail_stats = _fb["geometry_valid"], _fb["guardrail_stats"]
                     dx_range_norm, dx_null_norm = _fb["dx_range_norm"], _fb["dx_null_norm"]
+                    # Cartesian, nothing to wrap; a joint step cut to the radius
+                    # the fallback read, which autoconfig may have moved since
+                    # this iteration's step.
+                    _cap_parts = (dx_range_norm, dx_null_norm)
+                    _cap_radii = (_fb["trust_radius"], None)
                     g_null_norm = _fb["g_null_norm"]
                     _bt_err = None   # no back-transform: the step is Cartesian
                     _fb_used = True
@@ -4942,9 +4963,19 @@ class MolecularOptimizer:
             # within conv_freq, or under correlated weighting the weighted RMS within
             # conv_wrms_rel) AND the geometry has also settled (step_norm small).  Fall back after 40 flat iterations even
             # if geometry is still drifting (null-space oscillation without further progress).
+            #
+            # A STEP CUT SHORT BY ITS TRUST RADIUS HAS NOT SETTLED. An accepted step
+            # at its cap says how far the step was allowed to go, not that the
+            # geometry has stopped: eclipsed CH3OH's refit through its torsion's
+            # inflection took every step at the radius (2.1154e-3, the null part
+            # 2.1148e-3 of it: 0.12 deg of HCOH, 0.78 mA Cartesian, under the
+            # 1e-3 A bar) with |g_n| 28x conv_grad_null and the residual flat, so
+            # each Hessian-refresh pass "converged" at iteration 11, 1.3 deg on
+            # (T-203). Such a step leaves the pass to the 40-flat fallback.
+            _step_capped = self._step_at_trust_cap(accepted, *_cap_parts, *_cap_radii)
             if it >= _plateau_window:
                 freq_flat = self._plateau_flat(self.history[-_plateau_window:])
-                geom_flat = step_norm < 1e-3
+                geom_flat = step_norm < 1e-3 and not _step_capped
                 if freq_flat:
                     _plateau_count += 1
                 else:
@@ -4965,6 +4996,33 @@ class MolecularOptimizer:
             self.termination = {"reason": "max_iter", "iterations": len(self.history)}
 
         return self.coords.copy()
+
+    @staticmethod
+    def _dihedral_steps_wrapped(dq, coord_set):
+        """A copy of the internal step dq with each dihedral's part brought into
+        [-pi, pi]. A part already there is left exactly as it is."""
+        out = np.array(dq, dtype=float).ravel()
+        for k, ic in enumerate(coord_set.active_coords()):
+            if ic.kind == "dihedral" and abs(out[k]) > np.pi:
+                out[k] = (out[k] + np.pi) % (2.0 * np.pi) - np.pi
+        return out
+
+    @staticmethod
+    def _step_at_trust_cap(accepted, dx_range_norm, dx_null_norm, trust_radius, null_trust_radius=None):
+        """Whether an accepted step was cut to its trust radius (T-203).
+
+        The whole step is cut to trust_radius; a split step's null part also
+        to min(null_trust_radius, trust_radius) (SVD.step; None: no such cap,
+        as for the joint step). A step within 1% of a cap went as far as it
+        was allowed, so the plateau test does not read it as the geometry
+        having settled. A refused step moved nothing and is never capped.
+        """
+        if not accepted:
+            return False
+        if float(np.hypot(dx_range_norm, dx_null_norm)) >= 0.99 * float(trust_radius):
+            return True
+        return (null_trust_radius is not None
+                and float(dx_null_norm) >= 0.99 * min(float(null_trust_radius), float(trust_radius)))
 
     def _plateau_flat(self, recent):
         """Whether the plateau test's window of history entries is flat.

@@ -175,11 +175,14 @@ def test_with_the_data_reaching_every_direction_the_stall_reads_zero():
 
 
 def test_a_fit_that_ends_on_an_accepted_step_is_measured_from_its_last_record():
-    one = _split_water((2,))
+    # Stopped at 17, where the plateau rule stopped it before a step at its
+    # null cap stopped counting as settled (T-203); it now runs on to 19 and
+    # ends on a refused step.
+    one = _split_water((2,), max_iter=17)
     assert one.history[-1]["accepted"], "premise: the last step was accepted"
     assert not np.array_equal(one._last_split_step["coords"], one.coords), "premise: a step behind"
     widths, _atom, _n = one.split_stall()
-    assert widths < one.SPLIT_STALL_LIMIT            # measured 0.0185
+    assert widths < one.SPLIT_STALL_LIMIT            # measured 0.0158
     assert "null response" in one.split_inconsistency()
 
 

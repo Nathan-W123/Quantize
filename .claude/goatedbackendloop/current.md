@@ -10,12 +10,16 @@ Request: Q-295 option 1 (auto-picked, D-424): B13(b): why each Hessian-refresh p
 ## Graph
 - N1 · plan · find the stop · after: none · done · handoff: above
 - N2 · build · fix + offline prediction · after: N1 · done · handoff: quantize.py plateau test; at every stored benchmark plateau stop the last step is not capped (42 checkable; 14 from a loop without the fields, steps >= 10x under their radii)
-- N3 · verify · reruns (benchmark 21 + suite 57) · after: N2 · running
-- N4 · build · tests · after: N3 · pending
-- N5 · verify · independent verifier · after: N4 · pending
+- N3 · verify · reruns (benchmark 21 + suite 57) · after: N2 · done · handoff: final code: benchmark 21/21 identical (every call a cache hit); suite 54/57 identical, the 3 eclipsed-CH3OH runs reach staggered (HCOH -61.06/61.06/180), weighted rms 0.219 -> 0.080, E -1.45 mEh, not-a-minimum warning gone, 8 -> 10 Hessians, 9 -> 22 gradients
+- N4 · build · tests · after: N3 · done · handoff: dev/tests/test_plateau_capped_step.py (20 tests); 149 related pass
+- N5 · verify · independent verifier · after: N4 · running
 ## Progress
 - 17:30 Q-295 auto-picked (D-424).
 - 17:35 fix written; reruns started.
+- 17:42 first rerun: eclipsed ethane and trans-H2O2 also changed: the cap test read a 2 pi re-read dihedral step as capped (pre-existing: dp re-read after symmetrising is not wrapped, B14); cap test now reads a wrapped copy (only parts beyond pi, so ordinary steps pass exactly).
+- 17:58 final rerun: benchmark 21/21, suite 54/57 identical (only the 3 CH3OH).
 ## Observations
+- My offline reach count used a proxy filter (|g_n| > 1e-4), not the rule; it missed the two 2 pi cases (L-19 outcome).
+- Stopping a background job: kill the job script's own process group (setsid), not the wrapper's; the first stop left xargs running and five quantum jobs overlapped for a few minutes.
 ## Pending question
 ## Handoff
