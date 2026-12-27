@@ -3038,3 +3038,12 @@
 - No default changes, no fit.
 - Source: assumption, unconfirmed (rule written by me under D-397, committed before the table is computed)
 - Revisit if: the class assignment fails for any bond.
+
+### D-399 · T-190 outcome: no bond class meets the bias rule in the held-out errors (2026-12-27)
+- Decision: outcome "none" under D-398; nothing to fix from these numbers.
+- Near misses, reported not bent: ring C-C (8 molecules, 12 bonds) mean +0.60 mA passes the size bar but its sign is shared by 5 of 8 molecules (0.62 < 0.8: oxazole -0.01, furan -0.00, thiazole -0.14; cyclopropanone +1.68, pyrimidine +1.04). C-H (10 molecules, 25 bonds) is short in 9 of 10 (aziridine +1.13 the exception) but its mean -0.39 mA is under 0.5; its mean z -0.83, and -0.86 over the out-of-sample two (benzene, maleic anhydride), says the C-H rows sit low against their own widths. That is consistent with the deuterated-row correction error of D-327 (C-H bonds are set mostly by the D-substituted species), not a new finding.
+- Other classes (held-out): C-N +0.26 (6 molecules, all same sign), C-O -0.38 (4; cyclopropanone -1.39 carries it), C-S +0.22 (2), H-N -0.46 (2), N-N +0.43 (1). Pool and out-of-sample tables in t190/classes.json.
+- 94 distinct bonds over the 22 molecules, every one classified.
+- No default changed, nothing fitted.
+- Source: rule pre-registered (D-398), verdict as ruled
+- Revisit if: more held-out molecules with ring C-C bonds arrive (the 0.62 sign share rests on three near-zero molecules).

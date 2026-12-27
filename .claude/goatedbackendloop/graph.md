@@ -29,6 +29,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-187 · zero-centred BOB (shift 0, width kept; measurement): held-out 0.624 mA, all 19 0.728, z rms 0.92, max |z| 3.8 (B 6.2); keeps B's gain, fixes its C-H z; no default changed · 2026-12-27 · done
 - T-188 · audit of the default path for placeholder shifts: BOB is the only one (targets = B0 + computed vib + computed elec to 2e-10 ppm on 22 x 3); a run with no corrections block applies BOB alone · 2026-12-27 · done
 - T-189 · leave-one-out bond offsets for the four table members of the 19: honest all-19 0.748 mA (in-sample 0.728); held-out unchanged; thin classes move 5-9 mA · 2026-12-27 · done
+- T-190 · held-out signed error by bond class: no class meets the bias rule; near misses ring C-C +0.60 mA (sign 5 of 8) and C-H -0.39 (9 of 10, mean z -0.83) · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -120,3 +121,6 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-189 --touched--> C:bond-offsets, C:benchmark · 2026-12-27 (measurement only; harness patch)
 - D-396 --governs--> C:benchmark · 2026-12-27
 - T-189 --taught--> L-22, L-24 · 2026-12-27
+- T-190 --decided--> D-397, D-398, D-399 · 2026-12-27
+- T-190 --touched--> C:benchmark · 2026-12-27 (reading only)
+- T-190 --taught--> L-24 · 2026-12-27
