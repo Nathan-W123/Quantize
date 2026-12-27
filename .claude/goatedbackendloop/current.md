@@ -12,10 +12,11 @@ Request: Q-292 option 1 (auto-picked, D-418): B4(k): a refit started down a tors
 - 13:36 Q-292 auto-picked (D-418).
 - ~14:00 fix in the working tree: ethane -> staggered (60/60/180, objective -7.1 vs -0.6); H2O2 trans -> gauche 125.7 deg (truth 125.0, 147 -> 2.8 mA); no-chain step-offs (NH3, H2CO, BF3) bit-identical.
 - 14:07 dbb57dd pushed; verifier launched.
-- 14:58 verifier: no defect; as_built nit fixed; D-419.
+- 14:53 verifier: no defect; as_built nit fixed; D-419.
 ## Observations
 - B4(k)'s "stops on a slope" was a missing coordinate, not a convergence test: the iteration log's "[B-matrix] rank=17 of 24 DOF" line showed it at once.
 - H2O2 from cis reaches a local minimum at 67 deg (settled, +0.66, full rank) 227 mA from the data geometry; from trans it reaches the truth.
 - CH3OH eclipsed: the refit's 3 Hessian-refresh passes do not settle (last 0.065 A), so its answer's curvature reads None.
 ## Pending question
+- Q-293 (what's next after T-200): 1 (Recommended) B4(o) corrections that jump between Hessians near a torsion; 2 B4(m) a downward kink at a quantum minimum (needs a size cutoff: the user's call); 3 B11(d) a timeout for Hessian workers; 4 Done for now. Deadline 15:09 UTC, wake-up trig_01QQjKHCDD7mkFAxnrexZ6G4.
 ## Handoff
