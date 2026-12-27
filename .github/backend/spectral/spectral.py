@@ -328,6 +328,12 @@ def sanitize_isotopologues(
             jn = float(np.linalg.norm(j_full[comp])) if 0 <= comp < 3 else np.inf
             unstable = (not np.isfinite(calc)) or (not np.isfinite(jn))
             unstable = unstable or (jn > jacobian_row_norm_max)
+            # A moment of zero (a linear geometry's A) reads 0 from
+            # _rotational_constants, where the constant is infinite. Off the
+            # line, or on a line no axis lies along, round-off gives its row a
+            # norm past jacobian_row_norm_max; exactly on an axis the row is
+            # zero by symmetry, and A was kept against a computed 0 (B4(h)).
+            unstable = unstable or (0 <= comp < 3 and calc == 0.0)
             # Linear/near-linear A-like targets near zero are often ill-conditioned.
             unstable = unstable or (abs(target) < tiny_target_mhz and comp == 0)
             if unstable:

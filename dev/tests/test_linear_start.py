@@ -74,13 +74,15 @@ def test_a_rebuild_whose_indices_disagree_with_its_constants_is_refused():
 
 # --- through quantize run on the analytic water surface -------------------------------
 
-def _run(tmp_path, monkeypatch, coords, symmetry):
+def _run(tmp_path, monkeypatch, coords, symmetry, preset=None):
     import runner.run_generic as rg
     from runner.usability import prepare_run_directory, validate_config
     cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text()))
     cfg["rovibrational_corrections"]["harmonic_from_hessian"] = True
     cfg["rovibrational_corrections"]["anharmonic_from_hessian"] = True
     cfg["symmetry"] = symmetry
+    if preset is not None:
+        cfg["preset"] = preset
     if coords is not None:
         cfg["geometry"]["coords_angstrom"] = coords
     real_ms = rg.run_multistart
@@ -177,6 +179,39 @@ def test_a_linear_start_with_auto_symmetry_fits_to_the_bent_answer(tmp_path, mon
     assert "the molecule is not linear: no point group imposed" in printed
     (r1, r2), ang = _geometry(summary)
     (b1, b2), bang = bent_answer
+    assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
+    assert abs(ang - bang) < 0.5
+
+
+# --- an exactly linear start on an axis (B4(h), T-212) --------------------------------
+
+def _sanitized(coords):
+    from backend.spectral.spectral import sanitize_isotopologues
+    iso = {"name": "w", "masses": [15.99491461956, 1.00782503207, 1.00782503207],
+           "obs_constants": [835840.29, 435351.72, 278138.70],
+           "component_indices": [0, 1, 2], "sigma_constants": [1.0] * 3}
+    cleaned, _notes = sanitize_isotopologues([iso], np.asarray(coords, dtype=float))
+    return cleaned[0]["component_indices"]
+
+
+def test_a_linear_start_on_an_axis_drops_a_like_any_other_linear_start():
+    # On the y axis A's row is zero by symmetry and A was kept against a
+    # computed 0; 1e-9 A off the line it was dropped.
+    off = [[0.0, 0.0, 1e-9], [0.0, 0.97, 0.0], [0.0, -0.97, 0.0]]
+    assert list(_sanitized(off)) == [1, 2]                                  # premise
+    assert list(_sanitized(LINEAR)) == [1, 2]
+    assert list(_sanitized(_water(104.5))) == [0, 1, 2]
+
+
+def test_a_one_start_run_from_an_exact_linear_start_bends(tmp_path, monkeypatch):
+    # FAST_DEBUG fits one start: from LINEAR it stayed at 180 degrees
+    # (A held at a computed 0, rms 4.9e5).
+    bent, _ = _run(tmp_path / "bent", monkeypatch, None, None, preset="FAST_DEBUG")
+    summary, printed = _run(tmp_path / "lin", monkeypatch, LINEAR, None, preset="FAST_DEBUG")
+    assert "n_starts     : 1" in printed                                    # premise
+    assert "dropped unstable components A" in printed
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = _geometry(bent)
     assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
     assert abs(ang - bang) < 0.5
 

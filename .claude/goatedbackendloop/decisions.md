@@ -3330,3 +3330,17 @@
 - Source: recommended (Q-303) and auto-picked (D-440)
 - Revisit if: refusing or combining the two sigmas is wanted (the user's call).
 
+### D-442 · Q-304: B4(h), an exactly linear start keeps A (2026-12-27)
+- Decision: make the sanitizer treat an exactly linear start like a near-linear one; measure first, stop if any benchmark or suite answer moves.
+- Alternatives considered: cache the error parts (B10 (c)); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-304, 23:40 UTC)
+- Revisit if: the user picks another option.
+
+### D-443 · T-212 outcome: a component whose moment is zero is dropped at the start (2026-12-27)
+- Decision: sanitize_isotopologues drops a component whose computed constant is exactly 0 (the zero-moment sentinel of _rotational_constants: the constant is infinite, not 0). One condition, spectral.py.
+- Evidence: water's A at an exactly linear start on an axis was kept (its row zero by symmetry); on another line, or 1e-9 A off, it was dropped (row 2.5e12, 6.4e9). Water from LINEAR, symmetry none/auto, one in-process worker: FAST_DEBUG (1 start) 180 deg, r 0.8458, rms 4.9e5 -> 105.0600 deg, r 0.958656, A regained by refit (from the bent start FAST_DEBUG gives 105.0922, 0.958711: 0.03 deg off, rms 706 vs 649); BALANCED (3 starts) 105.0921 deg, rms identical before and after. No reference molecule (39, at their reference geometries) observes a constant whose moment is zero, so the benchmark's starts are not affected.
+- Verified: 2 tests (sanitizer drops A on the axis as off it, bent keeps A, B, C; one-start run bends to within 0.5 deg and 2 mA of the one-start bent answer), both fail without the change; 70 linear-start tests pass; full suite 2662 passed, 8 skipped.
+- Found, left (pre-existing, B4(e)): the fixture's stated C2v with a linear start fails in create_symmetry (unchanged by this).
+- Source: recommended (Q-304) and auto-picked (D-442)
+- Revisit if: a one-start linear run should reach the bent answer exactly (it stops 0.03 deg short under FAST_DEBUG).
+
