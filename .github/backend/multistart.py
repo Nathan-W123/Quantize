@@ -97,8 +97,9 @@ def _run_one_start(payload):
     if saddle is not None and saddle["saddle"] and payload.get("step_off_saddle"):
         opt, answer_saddle, off_refresh = _step_off_saddle(
             opt, saddle,
-            lambda at: MolecularOptimizer(coords=at, elems=elems, isotopologues=isotopologues,
-                                          **kwargs),
+            lambda at: MolecularOptimizer(
+                coords=at, elems=elems, isotopologues=isotopologues,
+                **_step_off_kwargs(kwargs, payload.get("dihedrals_auto", False))),
             refresh=bool(payload.get("refresh_hessian")), prefix=f"[multistart] start {idx}:")
         if answer_saddle.get("stepped_off_from"):
             final_coords = np.asarray(opt.coords, dtype=float).copy()
@@ -583,6 +584,32 @@ def _shared_dihedral_choice(starts, elems, isotopologues, kwargs):
     return {**kwargs, "ic_use_dihedrals": False}
 
 
+def _dihedrals_auto(kwargs):
+    """Whether an internal fit decides its dihedrals (ic_use_dihedrals="auto",
+    the constructor's default when absent)."""
+    mode = str(kwargs.get("coordinate_mode", "internal")).strip().lower()
+    dih = kwargs.get("ic_use_dihedrals", "auto")
+    return mode == "internal" and isinstance(dih, str) and dih.strip().lower() == "auto"
+
+
+def _step_off_kwargs(kwargs, dihedrals_auto):
+    """The keyword arguments of the refit off a saddle: the fit's own, except
+    that an "auto" setting the start resolved to bonds and angles alone is
+    decided again at the stepped-off geometry (B4(k)).
+
+    A start's coordinate set counts only the directions its point group lets
+    the fit move, and a step off a saddle leaves that group: eclipsed ethane
+    (D3h) has no torsion to reach, so its bonds and angles reach every
+    direction and it takes no dihedrals; stepped off along the torsion (D3),
+    its refit stepped in the same bonds and angles, which do not turn it, and
+    stopped where the step had put it (-11 deg from eclipsed, at the "spectral
+    floor": steps of 1e-16 A). A stated setting, and dihedrals already
+    chosen, are kept."""
+    if dihedrals_auto and kwargs.get("ic_use_dihedrals") is False:
+        return {**kwargs, "ic_use_dihedrals": "auto"}
+    return kwargs
+
+
 def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1, job_name="job",
                    refresh_hessian=False, bond_offsets="off", bond_targets="offsets"):
     """
@@ -637,6 +664,7 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held,
                                                     isotopologues=isotopologues)
     # The coordinate set is decided over the starts actually fitted.
+    dihedrals_auto = _dihedrals_auto(start_kwargs)
     start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
     start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held,
                                                           targets=bond_targets)
@@ -655,6 +683,7 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
             "refresh_hessian": bool(refresh_hessian),
             # One start has no other to escape a saddle by (B4(i)).
             "step_off_saddle": len(starts) == 1 and not _stated_group(start_kwargs.get("symmetry")),
+            "dihedrals_auto": dihedrals_auto,
         }
         for i, c in enumerate(starts)
     ]

@@ -124,6 +124,8 @@ def build_optimizer_from_config(
     # decided over the starts actually fitted.
     starts, _start_symmetry = _shared_start_symmetry(starts, elems, kwargs, _held,
                                                     isotopologues=isotopologues)
+    from backend.multistart import _dihedrals_auto
+    dihedrals_auto = _dihedrals_auto(kwargs)
     kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)
     # The same bond-class offset tilt quantize run fits on (page item 20,
     # D-273), so the widths this reports describe the same surface.
@@ -186,6 +188,7 @@ def build_optimizer_from_config(
     from backend.multistart import _stated_group
     build.single_fit = not (multistart and len(starts) > 1)
     build.stated_group = _stated_group(kwargs.get("symmetry"))
+    build.dihedrals_auto = dihedrals_auto
     opt = build(coords)
     # How to rebuild it at another geometry with everything else the same,
     # for refit_with_regained_components.
@@ -201,13 +204,29 @@ class _ConfigRebuild:
     def __init__(self, elems, isotopologues, kwargs):
         self.elems, self.isotopologues, self.kwargs = elems, isotopologues, kwargs
         self.single_fit, self.stated_group = True, False
+        # The configured dihedrals were "auto" (backend.multistart._step_off_kwargs).
+        self.dihedrals_auto = False
 
-    def __call__(self, at):
+    def __call__(self, at, kwargs=None):
         import numpy as np
 
         from backend.quantize import MolecularOptimizer
         return MolecularOptimizer(coords=np.asarray(at, dtype=float).copy(), elems=self.elems,
-                                  isotopologues=self.isotopologues, **self.kwargs)
+                                  isotopologues=self.isotopologues,
+                                  **(self.kwargs if kwargs is None else kwargs))
+
+    def step_off(self, at):
+        """The refit off a saddle at ``at``: an "auto" dihedral setting is
+        decided again there (backend.multistart._step_off_kwargs)."""
+        from backend.multistart import _step_off_kwargs
+        return self(at, _step_off_kwargs(self.kwargs, getattr(self, "dihedrals_auto", False)))
+
+    def as_built(self, opt):
+        """This rebuild with the coordinate set ``opt`` settled on."""
+        out = _ConfigRebuild(self.elems, self.isotopologues,
+                             {**self.kwargs, "ic_use_dihedrals": bool(opt._ic_use_dihedrals)})
+        out.single_fit, out.stated_group = self.single_fit, self.stated_group
+        return out
 
 
 def refit_with_regained_components(opt, *, label: str = "uncertainty"):
@@ -315,9 +334,10 @@ def step_off_saddle(opt, *, refresh: bool = True, label: str = "uncertainty"):
     if (not info["saddle"] or rebuild is None or not getattr(rebuild, "single_fit", False)
             or getattr(rebuild, "stated_group", False)):
         return opt, _saddle_record(info)
-    new, record, off_refresh = _step_off_saddle(opt, info, rebuild, refresh=refresh,
-                                                prefix=f"[{label}]")
+    new, record, off_refresh = _step_off_saddle(opt, info, getattr(rebuild, "step_off", rebuild),
+                                                refresh=refresh, prefix=f"[{label}]")
     if record.get("stepped_off_from"):
-        new._config_rebuild = rebuild
+        as_built = getattr(rebuild, "as_built", None)
+        new._config_rebuild = rebuild if as_built is None else as_built(new)
         record["step_off_hessian_refresh"] = off_refresh
     return new, record

@@ -476,6 +476,32 @@ def test_quantize_uncertainty_steps_off_only_a_single_fit_without_a_stated_group
         assert got._config_rebuild is rb and record["step_off_hessian_refresh"] == {"passes": 1}
 
 
+class _DecidingRebuild(_Rebuild):
+    """A rebuild with its own refit off a saddle (runner.run_from_config._ConfigRebuild)."""
+
+    def __init__(self):
+        super().__init__()
+        self.off, self.settled = 0, []
+
+    def step_off(self, at):
+        self.off += 1
+        return _Fit(at, rest=-1.0)
+
+    def as_built(self, opt):
+        self.settled.append(opt)
+        return "settled"
+
+
+def test_quantize_uncertainty_refits_off_a_saddle_with_the_rebuild_made_for_it():
+    from runner.run_from_config import step_off_saddle
+    first = _Fit(np.zeros((3, 3)), saddle=True)
+    first._config_rebuild = rb = _DecidingRebuild()
+    with contextlib.redirect_stdout(io.StringIO()):
+        got, record = step_off_saddle(first, refresh=True)
+    assert record["step_off"] == "taken" and (rb.off, rb.built) == (1, 0)
+    assert rb.settled == [got] and got._config_rebuild == "settled"
+
+
 def test_quantize_uncertainty_without_a_curvature_reading_changes_nothing():
     from runner.run_from_config import step_off_saddle
     first = _Fit(np.zeros((3, 3)), saddle=True, reading=False)
@@ -727,6 +753,115 @@ def test_the_probe_leaves_the_quantum_weight_as_it_found_it():
     w = opt.quantum_prior_weight()
     opt.answer_saddle()
     assert opt._quantum_prior_weight_cache == w
+
+
+#: Ethane at HF/STO-3G started eclipsed (D3h, the torsion's saddle) and fitted
+#: to A, B and C computed there, which do not change with the torsion
+#: (T-198 verifier): only the quantum prior tells eclipsed from staggered.
+_ETHANE_ECLIPSED = {
+    "name": "ethane_ecl", "coordinate_mode": "internal",
+    "elements": ["C", "C", "H", "H", "H", "H", "H", "H"],
+    "geometry": {"method": "coords", "coords_angstrom": [[0.0, 0.0, 0.0], [0.0, 0.0, 1.5376398234400923], [1.0157155146143693, 0.0, -0.3844402660049234], [-0.5078577573071844, 0.879635438674028, -0.3844402660049234], [-0.5078577573071851, -0.8796354386740277, -0.3844402660049234], [1.0157155146143693, 0.0, 1.9220800894450156], [-0.5078577573071844, 0.879635438674028, 1.9220800894450156], [-0.5078577573071851, -0.8796354386740277, 1.9220800894450156]]},
+    "symmetry": "auto",
+    "isotopologues": [
+        {"name": n, "masses": m, "components": ["A", "B", "C"], "obs_b0_mhz": b,
+         "alpha_mhz": [0.0, 0.0, 0.0], "sigma_mhz": [0.2, 0.2, 0.2]}
+        for n, m, b in [('C2H6', [12.0, 12.0, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207], [81009.62750753721, 19937.810617400726, 19937.810617400726]), ('13CCH6', [13.00335483507, 12.0, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207, 1.00782503207], [81009.62750753721, 19496.389824413844, 19496.38982441384]), ('C2D6', [12.0, 12.0, 2.01410177812, 2.01410177812, 2.01410177812, 2.01410177812, 2.01410177812, 2.01410177812], [40535.95072885047, 13848.894351439416, 13848.894351439414]), ('CH3CD3', [12.0, 12.0, 1.00782503207, 1.00782503207, 1.00782503207, 2.01410177812, 2.01410177812, 2.01410177812], [54034.08855929854, 16540.78746299008, 16540.787462990076])]],
+    "quantum": {"backend": "pyscf_hf", "method": "hf", "basis": "sto-3g"},
+    "rovibrational_corrections": {
+        "mode": "user_only", "harmonic_from_hessian": True, "harmonic_sigma_fraction": 0.02,
+        "anharmonic_from_hessian": False, "nonconvergent_policy": "warn"},
+    "preset": "FAST_DEBUG", "rng_seed": 17,
+}
+
+
+def _hcch(x):
+    """Ethane's three H-C-C-H dihedrals from the first carbon's first H (deg)."""
+    x = np.asarray(x, dtype=float)
+
+    def dih(a, b, c, d):
+        b1 = (x[c] - x[b]) / np.linalg.norm(x[c] - x[b])
+        v = (x[a] - x[b]) - ((x[a] - x[b]) @ b1) * b1
+        w = (x[d] - x[c]) - ((x[d] - x[c]) @ b1) * b1
+        return float(np.degrees(np.arctan2(np.cross(b1, v) @ w, v @ w)))
+    near = [h for h in range(2, 8) if np.linalg.norm(x[h] - x[1]) < 1.3]
+    return sorted(abs(dih(2, 0, 1, h)) for h in near)
+
+
+@pytest.mark.parametrize("kwargs, auto, want", [
+    ({"ic_use_dihedrals": False}, True, "auto"),           # resolved at the start: decide again
+    ({"ic_use_dihedrals": True}, True, True),              # dihedrals already chosen
+    ({"ic_use_dihedrals": False}, False, False),           # stated: kept
+    ({}, True, None),                                      # nothing resolved: left as given
+])
+def test_the_refit_off_a_saddle_decides_its_dihedrals_again(kwargs, auto, want):
+    from backend.multistart import _step_off_kwargs
+    got = _step_off_kwargs({"symmetry": "auto", **kwargs}, auto)
+    assert got.get("ic_use_dihedrals") == want and got["symmetry"] == "auto"
+
+
+@pytest.mark.parametrize("kwargs, auto", [
+    ({}, True), ({"ic_use_dihedrals": "auto"}, True), ({"ic_use_dihedrals": " AUTO "}, True),
+    ({"ic_use_dihedrals": False}, False), ({"ic_use_dihedrals": True}, False),
+    ({"coordinate_mode": "cartesian"}, False), ({"coordinate_mode": " Internal "}, True),
+])
+def test_whether_a_fit_decides_its_dihedrals(kwargs, auto):
+    from backend.multistart import _dihedrals_auto
+    assert _dihedrals_auto(kwargs) is auto
+
+
+def test_a_one_start_run_from_eclipsed_ethane_turns_to_staggered(tmp_path, monkeypatch):
+    """Eclipsed ethane (D3h) reaches every direction its group lets it move
+    in bonds and angles, so it takes no dihedrals; stepped off along the
+    torsion, the refit decides again and turns to staggered (it stopped 11 deg
+    from eclipsed, steps of 1e-16 A, without them)."""
+    import copy
+    cfg, path = _planar(tmp_path, cfg=copy.deepcopy(_ETHANE_ECLIPSED))
+    summary, fitted, printed = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    best = summary["best"]
+    s = best["answer_saddle"]
+    assert detect_symmetry(cfg["elements"], np.asarray(fitted[0]))[0] == "D3h"
+    assert s["step_off"] == "taken" and s["saddle"] is False and s["objective_change"] < -5.0
+    assert _hcch(best["coords"]) == pytest.approx([60.0, 60.0, 180.0], abs=0.5)
+    assert "[internal] dihedrals added" in printed
+
+
+def test_a_config_built_refit_off_a_saddle_decides_its_dihedrals_again(tmp_path, monkeypatch):
+    import copy
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import prepare_run_directory, validate_config
+    pytest.importorskip("pyscf")
+    monkeypatch.chdir(tmp_path)
+    twisted = np.asarray(_ETHANE_ECLIPSED["geometry"]["coords_angstrom"], dtype=float)
+    c, s_ = np.cos(np.radians(20.0)), np.sin(np.radians(20.0))
+    twisted[5:] = twisted[5:] @ np.array([[c, -s_, 0.0], [s_, c, 0.0], [0.0, 0.0, 1.0]]).T
+    got = {}
+    for stated in ("auto", False):
+        cfg = copy.deepcopy(_ETHANE_ECLIPSED)
+        cfg["internal_coordinates"] = {"use_dihedrals": stated}
+        cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+        path = tmp_path / "ethane.yaml"
+        path.write_text(yaml.safe_dump(cfg))
+        validate_config(cfg)
+        prepare_run_directory(cfg, path)
+        with contextlib.redirect_stdout(io.StringIO()):
+            opt = build_optimizer_from_config(cfg, verbose=False, refresh_hessian=False)
+            rb = opt._config_rebuild
+            got[stated] = (opt._ic_use_dihedrals, rb.dihedrals_auto,
+                           rb(twisted)._ic_use_dihedrals, rb.step_off(twisted))
+    assert got["auto"][:3] == (False, True, False)
+    assert got["auto"][3]._ic_use_dihedrals is True
+    assert got[False][:2] == (False, False) and got[False][3]._ic_use_dihedrals is False
+
+
+def test_a_stepped_off_fit_rebuilds_with_the_coordinate_set_it_settled_on():
+    from runner.run_from_config import _ConfigRebuild
+    rb = _ConfigRebuild(["O", "H", "H"], [], {"ic_use_dihedrals": False, "symmetry": None})
+    rb.single_fit, rb.stated_group, rb.dihedrals_auto = False, True, True
+    out = rb.as_built(types.SimpleNamespace(_ic_use_dihedrals=True))
+    assert out.kwargs == {"ic_use_dihedrals": True, "symmetry": None}
+    assert rb.kwargs["ic_use_dihedrals"] is False
+    assert (out.single_fit, out.stated_group, out.dihedrals_auto) == (False, True, False)
 
 
 def _uncertainty(tmp_path, monkeypatch, symmetry, refreshes=None, cfg=None, extra=()):
