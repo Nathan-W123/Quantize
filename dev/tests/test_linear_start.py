@@ -333,10 +333,22 @@ def test_the_probe_checks_come_first():
 
 
 def test_the_linear_rule_comes_before_the_distance_to_the_group():
-    # the probe minimum is bent (0.4 A off the line): the reason is the data, not a saddle
-    _, _, info, _ = _shared("auto", capture={"from_start": 1, "min_is_saddle": False,
-                                             "min_coords": _water(104.5, 0.97, 0.97)})
+    # the probe minimum is bent (0.4 A off the line): the reason is the data, not a saddle,
+    # and start 1 is fitted from that bent minimum (B4(a), T-194)
+    bent = _water(104.5, 0.97, 0.97)
+    starts, got, info, _ = _shared("auto", capture={"from_start": 1, "min_is_saddle": False,
+                                                    "min_coords": bent})
     assert "observe A" in info["reason"] and "saddle" not in info["reason"]
+    assert info["seeded_start"] == 1 and np.array_equal(got[0], bent)
+    assert all(np.array_equal(a, b) for a, b in zip(got[1:], starts[1:]))
+
+
+def test_a_linear_minimum_is_never_seeded():
+    # the probe minimum is itself on the line: seeding would put start 1 where the bend
+    # gradient is zero, so the starts stay as built (T-194 verifier)
+    starts, got, info, _ = _shared("auto")   # min_coords = start 1, exactly linear
+    assert "observe A" in info["reason"] and "seeded_start" not in info
+    assert all(np.array_equal(a, b) for a, b in zip(got, starts))
 
 
 # --- both callers hand the shared step their isotopologues ----------------------------

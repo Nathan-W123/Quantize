@@ -217,7 +217,7 @@ def test_a_later_start_whose_descent_reached_the_minimum_is_fitted_from_it():
     assert "start 2 is fitted from the minimum" in printed
 
 
-@pytest.mark.parametrize("setting", ["auto", ""])
+@pytest.mark.parametrize("setting", ["auto", "", "AUTO", " auto "])
 def test_seeding_follows_a_detected_group(setting):
     starts, elems = _formaldehyde_starts()
     with contextlib.redirect_stdout(io.StringIO()):
@@ -245,6 +245,17 @@ def test_a_minimum_of_the_wrong_shape_is_never_seeded():
     out, info, _ = _run_helper(starts, elems, _reached(np.zeros((2, 3)), from_start=2))
     assert "seeded_start" not in info
     assert all(np.array_equal(a, b) for a, b in zip(out, starts))
+
+
+def test_a_c1_start_is_never_seeded():
+    """Nothing holds a C1 start to a saddle's symmetry: its fits are left alone."""
+    starts, elems = _formaldehyde_starts()
+    c1 = [s + np.random.default_rng(3).normal(0.0, 0.2, size=s.shape) for s in starts]
+    assert detect_symmetry(elems, c1[0])[0] == "C1", "premise"
+    # start 1 reached a minimum elsewhere: in C1 nothing held it, so it is not replaced
+    out, info, _ = _run_helper(c1, elems, _reached(_off_plane(starts)))
+    assert info == {"applied": False, "reason": "the point group is C1"}
+    assert all(np.array_equal(a, b) for a, b in zip(out, c1))
 
 
 def test_a_minimum_in_start_1s_group_is_imposed_not_seeded():
@@ -442,9 +453,10 @@ def _probe(cfg, tmp_path):
 
 def test_a_run_from_the_planar_nh3_saddle_keeps_its_way_off(tmp_path, monkeypatch):
     """Start 1 is the D3h saddle: the probe reaches the minimum only from a
-    nudged start, and the starts are fitted as built, not held to D3h. (Where
-    the fits then go depends on each nudged start's own group at the 0.05 A
-    detection tolerance; here they read Cs and C3h.)"""
+    nudged start, and the starts are not held to D3h. Each nudged start reads
+    its own group at the 0.05 A detection tolerance, here Cs and C3h, both
+    holding the molecular plane, so the start whose descent reached the
+    pyramid is fitted from the pyramid (B4(a), T-194)."""
     pytest.importorskip("pyscf")
     cfg = _nh3_cfg()
     path = tmp_path / "nh3.yaml"

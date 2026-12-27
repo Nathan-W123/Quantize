@@ -64,7 +64,8 @@ def build_optimizer_from_config(
     the config asked for and seeds the returned optimizer at the selected
     result's geometry; the caller's own ``run()`` then converges from there,
     which is the point the uncertainty is meant to describe. Pass
-    ``multistart=False`` to skip that and seed from the config geometry alone,
+    ``multistart=False`` to skip that and seed from the config geometry alone
+    (or, when it sits on or near a saddle, from the minimum it descends to),
     which is much cheaper and gives a posterior around whatever local minimum
     that start reaches -- not the engine's answer.
 
@@ -145,8 +146,13 @@ def build_optimizer_from_config(
                 f"(select_best_result: energy within the spectral gate)"
             )
     elif verbose and len(starts) > 1:
+        # Start 1 is the config geometry unless the shared start symmetry
+        # replaced it by the minimum its descent reached (B4(a)).
+        seeded_1 = isinstance(_start_symmetry, dict) and _start_symmetry.get("seeded_start") == 1
+        where = ("the minimum the config geometry descended to (it sat on or near a saddle)"
+                 if seeded_1 else "the config geometry")
         print(
-            f"[{name}] multistart skipped: seeding from the config geometry, so "
+            f"[{name}] multistart skipped: seeding from {where}, so "
             f"this is a local minimum, not the {len(starts)}-start selection"
         )
 

@@ -335,7 +335,11 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     saddle (planar NH3, or NH3 0.02 A off planar), and a nudged start that
     lost the saddle's symmetry is the run's way off it; with no probe (no
     corrections built from Hessians) nothing says where the minimum is. In
-    those cases the nudged starts are fitted as built. Returns ``(starts,
+    those cases the nudged starts are fitted as built, except that under a
+    detected group the start whose descent the probe followed to a minimum
+    (not a saddle) is fitted from that minimum (``seeded_start``, B4(a)): from
+    where it began, its own detected group could hold it to the saddle's
+    symmetry. Returns ``(starts,
     info)``; ``info`` says what was done, or why not, for the run summary, and
     is None when no symmetry is imposed or the held table came from the
     caller (it decided).
@@ -390,8 +394,15 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     if sym.point_group == "C1":
         return as_built("the point group is C1")
     if MolecularOptimizer._linear_group_ruled_out(setting, sym.point_group, isotopologues):
+        # Seed start 1 only from a minimum off the line: a linear one would put
+        # it where the bend gradient is zero.
+        x_lin = capture.get("min_coords")
+        bent = False
+        if x_lin is not None and np.shape(x_lin) == starts[0].shape:
+            a = _kabsch_align(np.asarray(x_lin, dtype=float), starts[0])
+            bent = float(np.max(np.linalg.norm(sym.symmetrize(a) - a, axis=1))) > _start_group_min_tol()
         return as_built(f"start 1 reads as {sym.point_group}, but the isotopologues observe A, "
-                        f"so the molecule is not linear", seed_from=1)
+                        f"so the molecule is not linear", seed_from=1 if bent else None)
     x_min = capture.get("min_coords")
     if x_min is None or np.shape(x_min) != starts[0].shape:
         return as_built("the minimum reached from start 1 was not recorded")
