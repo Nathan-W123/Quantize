@@ -2981,3 +2981,10 @@
 - No default changed. Making C (or B) the default is the user's call; both are offered, never Recommended.
 - Source: rule pre-registered (D-390), verdict as ruled
 - Revisit if: the user picks a default, or molecule-specific BOB values become available.
+
+### D-392 · Q-280: audit the default path for other placeholder shifts (2026-12-27)
+- Decision: option 1, list every built-in value the default path applies as a fixed-sign shift without molecule-specific data, with its size on the 19; measure any found with a rule written before results; no default change.
+- Why: T-185..T-187 found one such value (the BOB placeholder) costing 9% held-out accuracy; a cheap read finds whether others exist.
+- Alternatives considered: make zero-centred BOB the default (user's call, never auto-picked); worker timeout B11(d); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 00:22 UTC)
+- Revisit if: the user picks another option.

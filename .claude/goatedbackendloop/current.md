@@ -1,19 +1,18 @@
 # Current task
-Task: T-187
-Status: done
-Request: Q-279 option 1 (auto-picked, D-389): measure a zero-centred BOB (no shift, width kept) against on (A) and off (B) on the 19; measurement only; rule before results (D-390).
+Task: T-188
+Status: building
+Request: Q-280 option 1 (auto-picked, D-392): audit the default path for other placeholder shifts (fixed-sign built-in values applied without molecule-specific data); size each on the 19; measure any found, rule first; no default change.
 ## Brief
-- Arm C by harness patch QBOB0=1 in t165/qeng13.py; lane t186/lane.sh arm z0; score t187/score.py by D-390.
+- What counts: a built-in number on the default path (runner defaults + best setup) that moves a target, prior or correction in a fixed direction and is not computed for the molecule nor taken from its data. Widths (sigmas) alone do not count; they are listed separately if they look like placeholders.
+- Out of scope: the method's own fitted parts (bond-class offsets fitted from the reference pool; the D-29 electronic configurations; anything the user decided).
+- Success: a complete list with file:line, what it shifts, its size on the 19 (from stored outputs where possible), and for each a measurement plan or a reason none is needed.
 ## Graph
-- N1 · build · QBOB0 patch, lane arm z0 · after: none · done · handoff: t165/qeng13.py QBOB0; t186/lane.sh arm z0; t187/score.py written before any C result
-- N2 · verify · water: C's obs - delta = B's, C's sigmas = A's, zeroed calls > 0 · after: N1 · done · handoff: exact on both; 78 calls zeroed
-- N3 · build · C on the 19 (+ three out-of-sample) · after: N2 · done · handoff: all 21 finished 00:04:43 UTC (furan 4384 s, cubic recomputed again)
-- N4 · verify · score by D-390 · after: N3 · done · handoff: G and Z (D-391): held-out 0.6237, all 19 0.7278, z rms 0.919, max |z| 3.81
+- N1 · explore · trace the default path; list candidate built-in shifts · after: none · running
+- N2 · verify · size each on stored outputs; drop what is not a shift · after: N1 · pending
+- N3 · plan · rule for any measurement (before results) · after: N2 · pending
+- N4 · build/verify · measure, score · after: N3 · pending
 ## Progress
-- 22:50 Q-279 auto-picked (D-389); D-390 committed 22:51:06 (6116e61) before any run.
-- 22:51 water check passed; the other 21 started. 00:04:43 last run done; scored: G and Z (D-391).
+- 00:22 Q-280 auto-picked (D-392).
 ## Observations
-- Furan's cubic missed the cache a second time (bit-level coordinate difference); harness cost only, about 73 min.
 ## Pending question
-- Q-280 (asked 00:06 UTC, deadline 00:22 UTC, wake-up trig_01AjdMXFzAHerGHSWtpfPtzP): what's next? 1 (Recommended) audit the default path for other placeholder shifts, measure any found (rule first, no default change); 2 make zero-centred BOB the default (default change: user's call only); 3 worker timeout B11(d); 4 done for now. Recommended: 1.
 ## Handoff
