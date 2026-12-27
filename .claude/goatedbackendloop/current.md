@@ -27,4 +27,5 @@ Request: Q-296 option 1 (auto-picked 18:47 UTC, D-426): B14: wrap the dihedral p
 - B14's "11 of 19 refused" was correlation: the joint step test reads _dp_realised (wrapped); I had not checked which readers see dp before stating the impact (L-20 outcome).
 - A test that calls a spied function while iterating over the spy's own list grows the list under the loop: call the real function captured before patching.
 ## Pending question
+- Q-297 (asked 19:34 UTC, deadline 19:49 UTC, wake-up trig_01WH7169R5NTzKv8hfofuLpN): what's next? 1 (Recommended) B13(c): record the modes left out of the corrections in the uncertainty bundle; 2 let the trust radius grow under repeated capped steps (changes every run: the user's call, never auto-picked); 3 B4(m) read a downward kink at a quantum minimum (needs a depth threshold: the user's call, never auto-picked); 4 done for now.
 ## Handoff
