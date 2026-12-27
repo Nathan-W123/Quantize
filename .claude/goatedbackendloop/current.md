@@ -13,4 +13,5 @@ Request: Q-284 option 1 (auto-picked, D-402): fix B4(d): with symmetry auto, a l
 ## Observations
 - Verifier's construction scan (2184 cases, pre vs post) gave a stronger no-change proof than end-to-end runs alone: it showed the change touched exactly the intended set.
 ## Pending question
+- Q-285 (asked 02:31 UTC, deadline 02:46 UTC, wake-up trig_01WNcapopJQ6gsu4FqZbg68P): what's next? 1 (Recommended) fix B4(f), multistart's shared start symmetry has no A check (same rule; bent starts bit-identical; verifier); 2 worker timeout B11(d) as an opt-in setting, off by default; 3 make zero-centred BOB the default (user's call only); 4 done for now. Recommended: 1.
 ## Handoff
