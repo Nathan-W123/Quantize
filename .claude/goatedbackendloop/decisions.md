@@ -3079,3 +3079,9 @@
 - Decision: option 1: apply the same linear-group rule in multistart's shared start symmetry; bent starts bit-identical; independent verifier with mutation tests; no default change.
 - Source: auto-picked, no answer in 15 min (deadline 02:46 UTC)
 - Revisit if: the user picks another option.
+
+### D-405 · T-193 outcome: one linear-group rule for the fit and the shared start symmetry (B4(f)) (2026-12-27)
+- Decision: MolecularOptimizer._linear_group_ruled_out(setting, group, isotopologues) decides for both the fit and multistart._shared_start_symmetry; both callers of the shared step (run_multistart, and quantize uncertainty's build_optimizer_from_config) pass their isotopologues. Commits 04c5086 + the uncertainty-path fix.
+- Verified: verifier on 04c5086: __init__ byte-identical over 624 constructions; 31 water runs coordinate-identical (only the near-linear reason text changes, as intended); full suite 2429 passed. A constructed case (linear theory minimum, A-observing data) shows the change: before, starts 2-3 were projected to exactly 180 deg and stayed pinned; after, they keep their nudges. Verifier found the uncertainty path (runner/run_from_config.py) still called the shared step without isotopologues, so it still projected every start (175.4/174.1 -> 180 deg): fixed, and its reproduction now keeps 177/175.4/174.1 deg. 4 surviving mutants (run_multistart wiring, check order x2, padded "auto") plus the uncertainty wiring are now caught by new tests (43 in test_linear_start.py); 1511 related tests pass.
+- Source: recommended (Q-285) and auto-picked; verified as above
+- Revisit if: another caller of _shared_start_symmetry appears (it must pass isotopologues).

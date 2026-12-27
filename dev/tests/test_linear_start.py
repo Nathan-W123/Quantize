@@ -215,7 +215,7 @@ def test_a_near_linear_start_of_a_molecule_observing_a_gets_no_group():
     assert "Cinf_v detected at the start geometry" in printed
 
 
-@pytest.mark.parametrize("setting", ["auto", "AUTO", ""])
+@pytest.mark.parametrize("setting", ["auto", "AUTO", "", " auto "])
 def test_an_exactly_linear_start_of_a_molecule_observing_a_gets_no_group(setting):
     # "" asks for detection too (create_symmetry), so it gets the same check
     opt, _ = _optimizer(_water(180.0), setting)
@@ -262,18 +262,19 @@ def test_any_isotopologue_observing_a_is_enough():
 
 # --- the shared start symmetry (multistart) gets the same rule (B4(f), T-193) ----------
 
-def _shared(setting, components=(0, 1, 2), with_isos=True):
+def _shared(setting, components=(0, 1, 2), with_isos=True, capture=None, **kw):
     from backend.multistart import _shared_start_symmetry
     x1 = _water(180.0, 0.97, 0.97)
     rng = np.random.default_rng(5)
     starts = [x1, x1 + rng.normal(0.0, 0.03, x1.shape), x1 + rng.normal(0.0, 0.03, x1.shape)]
     # the probe reached a minimum from start 1 that sits on start 1's linear group,
     # so before the rule every nudged start was projected onto the line
-    capture = {"from_start": 1, "min_is_saddle": False, "min_coords": x1.copy()}
+    if capture is None:
+        capture = {"from_start": 1, "min_is_saddle": False, "min_coords": x1.copy()}
     isos = [{"name": "H2-16O", "obs_constants": [B0_H2O[c] for c in components],
              "component_indices": list(components)}]
     with contextlib.redirect_stdout(io.StringIO()) as out:
-        got, info = _shared_start_symmetry(starts, ["O", "H", "H"], {"symmetry": setting}, capture,
+        got, info = _shared_start_symmetry(starts, ["O", "H", "H"], {"symmetry": setting, **kw}, capture,
                                            **({"isotopologues": isos} if with_isos else {}))
     return starts, got, info, out.getvalue()
 
@@ -311,10 +312,75 @@ def test_the_shared_start_symmetry_without_isotopologues_is_unchanged():
 
 @pytest.mark.parametrize("setting, group, comps, expected", [
     ("auto", "Dinf_h", (0, 1, 2), True), ("", "Cinf_v", (0, 1, 2), True),
-    ("AUTO", "Cinf_v", (0, 1, 2), True), ("auto", "C2v", (0, 1, 2), False),
+    ("AUTO", "Cinf_v", (0, 1, 2), True), (" auto ", "Dinf_h", (0, 1, 2), True),
+    ("auto", "C2v", (0, 1, 2), False),
     ("auto", "Dinf_h", (1, 2), False), ("Dinf_h", "Dinf_h", (0, 1, 2), False),
     (None, "Dinf_h", (0, 1, 2), False),
 ])
 def test_when_a_linear_group_is_ruled_out(setting, group, comps, expected):
     isos = [{"obs_constants": [B0_H2O[c] for c in comps], "component_indices": list(comps)}]
     assert MolecularOptimizer._linear_group_ruled_out(setting, group, isos) is expected
+
+
+def test_the_probe_checks_come_first():
+    # start 1 reached no minimum: that reason, as before the rule, and nothing imposed
+    _, _, info, _ = _shared("auto", capture={"from_start": 2})
+    assert info == {"applied": False, "reason": "start 1 reached no minimum (start 2 did)"}
+    # a held table the caller built: the caller decided, nothing said (quantize uncertainty's
+    # second pass through run_multistart)
+    _, got, info, printed = _shared("auto", capture={}, held_correction_table=object())
+    assert info is None and printed == ""
+
+
+def test_the_linear_rule_comes_before_the_distance_to_the_group():
+    # the probe minimum is bent (0.4 A off the line): the reason is the data, not a saddle
+    _, _, info, _ = _shared("auto", capture={"from_start": 1, "min_is_saddle": False,
+                                             "min_coords": _water(104.5, 0.97, 0.97)})
+    assert "observe A" in info["reason"] and "saddle" not in info["reason"]
+
+
+# --- both callers hand the shared step their isotopologues ----------------------------
+
+def _spy_shared(monkeypatch):
+    import backend.multistart as MS
+    real, seen = MS._shared_start_symmetry, []
+
+    def spy(starts, elems, kwargs, capture, **kw):
+        out = real(starts, elems, kwargs, capture, **kw)
+        seen.append({"isotopologues": kw.get("isotopologues"), "info": out[1]})
+        return out
+
+    monkeypatch.setattr(MS, "_shared_start_symmetry", spy)
+    return seen
+
+
+NEAR_LINEAR = _water(177.0, 0.97, 0.97).tolist()
+
+
+def test_quantize_run_hands_the_shared_step_its_isotopologues(tmp_path, monkeypatch):
+    seen = _spy_shared(monkeypatch)
+    _, printed = _run(tmp_path, monkeypatch, NEAR_LINEAR, "auto")
+    assert len(seen) == 1 and seen[0]["isotopologues"]
+    assert seen[0]["info"]["applied"] is False and "observe A" in seen[0]["info"]["reason"]
+    assert "start 1 reads as Dinf_h, but the isotopologues observe A" in printed
+
+
+def test_quantize_uncertainty_hands_the_shared_step_its_isotopologues(tmp_path, monkeypatch):
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import prepare_run_directory, validate_config
+    import backend.multistart as MS
+    seen = _spy_shared(monkeypatch)
+    real_ms = MS.run_multistart
+    monkeypatch.setattr(MS, "run_multistart", lambda *a, **k: real_ms(*a, **{**k, "max_workers": 1}))
+    cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text()))
+    cfg["rovibrational_corrections"]["harmonic_from_hessian"] = True
+    cfg["rovibrational_corrections"]["anharmonic_from_hessian"] = True
+    cfg["symmetry"] = "auto"
+    cfg["geometry"]["coords_angstrom"] = NEAR_LINEAR
+    cfg["output"] = {"root": str(tmp_path / "runs"), "artifacts": False}
+    validate_config(cfg)
+    prepare_run_directory(cfg, CONFIG)
+    with contextlib.redirect_stdout(io.StringIO()):
+        build_optimizer_from_config(cfg, multistart=True, verbose=False, refresh_hessian=False)
+    assert seen and all(c["isotopologues"] for c in seen)
+    assert seen[0]["info"]["applied"] is False and "observe A" in seen[0]["info"]["reason"]

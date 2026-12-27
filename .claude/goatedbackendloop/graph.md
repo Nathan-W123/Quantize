@@ -32,6 +32,7 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-190 · held-out signed error by bond class: no class meets the bias rule; near misses ring C-C +0.60 mA (sign 5 of 8) and C-H -0.39 (9 of 10, mean z -0.83) · 2026-12-27 · done
 - T-191 · fixed the linear-start crash with held corrections (B4(b)): rebuilt vectors follow the fit's own components; found B4(d) (auto symmetry freezes nudged near-linear starts) · 2026-12-27 · done
 - T-192 · no detected linear group on a molecule whose data observe A (B4(d)): linear water under auto reaches 105.016 deg · 2026-12-27 · done
+- T-193 · one linear-group rule for the fit and multistart's shared start symmetry (B4(f)), both callers pass isotopologues · 2026-12-27 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -136,3 +137,8 @@ Started 2026-11-20. Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into
 - T-192 --fixed--> C:joint-optimizer · 2026-12-27 (auto symmetry at a linear start)
 - D-403 --governs--> C:joint-optimizer · 2026-12-27
 - T-192 --taught--> L-21 · 2026-12-27
+- T-193 --decided--> D-404, D-405 · 2026-12-27
+- T-193 --touched--> C:multistart, C:joint-optimizer, C:cli-config · 2026-12-27
+- T-193 --fixed--> C:multistart · 2026-12-27 (linear group projected onto every start)
+- D-405 --governs--> C:multistart · 2026-12-27
+- T-193 --taught--> L-21 · 2026-12-27

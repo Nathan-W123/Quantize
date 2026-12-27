@@ -118,7 +118,8 @@ def build_optimizer_from_config(
     # Every start in the first start's point group when it is a minimum, as
     # quantize run does (page item 25, D-277); the coordinate set is then
     # decided over the starts actually fitted.
-    starts, _start_symmetry = _shared_start_symmetry(starts, elems, kwargs, _held)
+    starts, _start_symmetry = _shared_start_symmetry(starts, elems, kwargs, _held,
+                                                    isotopologues=isotopologues)
     kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)
     # The same bond-class offset tilt quantize run fits on (page item 20,
     # D-273), so the widths this reports describe the same surface.
