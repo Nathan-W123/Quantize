@@ -203,28 +203,46 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     os.makedirs(probe_dir, exist_ok=True)
     probe_kw["workdir"] = probe_dir
     probe_kw.setdefault("psi4_output_file", os.path.join(probe_dir, "psi4.out"))
+    def held(probe, k):
+        if capture is not None:
+            # What the bond-offset tilt starts from (_shared_bond_offset_tilt):
+            # the real fit-level backend, its minimum and the Hessian there.
+            capture["backend"] = probe._corr_backend
+            capture["corr_at_fit_level"] = bool(getattr(probe, "_corr_at_fit_level", False))
+            capture["min_coords"] = np.asarray(probe._corr_table[0], dtype=float)
+            capture["min_hessian_bohr"] = getattr(probe, "_corr_min_hessian_bohr", None)
+            # Which start reached it, and whether it is a minimum at a
+            # separate correction level too: _shared_start_symmetry takes
+            # the run's point group from the first start only when it did.
+            capture["from_start"] = k + 1
+            capture["min_is_saddle"] = bool(getattr(probe, "_corr_min_is_saddle", False))
+        return {**kwargs, "held_correction_table": probe._corr_table}
+
+    # A saddle (at a separate correction level, where the table is built at
+    # any stationary point) is the fallback, not the answer: the next start is
+    # tried, as after no minimum, and the first saddle is kept only when no
+    # start reaches a minimum (B4(c): planar NH3 with HF/6-31G corrections
+    # stopped on the D3h saddle from start 1, and every fit stayed planar).
+    first_saddle = None
     for k, start in enumerate(starts):
         probe = MolecularOptimizer(coords=np.asarray(start, dtype=float), elems=list(elems),
                                    isotopologues=isotopologues, **probe_kw)
         if probe._corr_backend is None:
             return kwargs
         if probe._correction_level_table() is not None:
-            if capture is not None:
-                # What the bond-offset tilt starts from (_shared_bond_offset_tilt):
-                # the real fit-level backend, its minimum and the Hessian there.
-                capture["backend"] = probe._corr_backend
-                capture["corr_at_fit_level"] = bool(getattr(probe, "_corr_at_fit_level", False))
-                capture["min_coords"] = np.asarray(probe._corr_table[0], dtype=float)
-                capture["min_hessian_bohr"] = getattr(probe, "_corr_min_hessian_bohr", None)
-                # Which start reached it, and whether it is a minimum at a
-                # separate correction level too: _shared_start_symmetry takes
-                # the run's point group from the first start only when it did.
-                capture["from_start"] = k + 1
-                capture["min_is_saddle"] = bool(getattr(probe, "_corr_min_is_saddle", False))
-            return {**kwargs, "held_correction_table": probe._corr_table}
+            if not getattr(probe, "_corr_min_is_saddle", False):
+                return held(probe, k)
+            if first_saddle is None:
+                first_saddle = (probe, k)
+            if k + 1 < len(starts):
+                print(f"[multistart] the stationary point reached from start {k + 1} for the "
+                      f"held corrections is a saddle; trying start {k + 2}.")
+            continue
         if k + 1 < len(starts):
             print(f"[multistart] no minimum reached from start {k + 1} for the held "
                   f"corrections; trying start {k + 2}.")
+    if first_saddle is not None:
+        return held(*first_saddle)
     return {**kwargs, "corrections_at_theory_minimum": False}
 
 

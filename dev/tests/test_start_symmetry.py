@@ -491,16 +491,96 @@ def test_a_start_near_the_nh3_saddle_keeps_the_nudged_starts(tmp_path):
 
 
 def test_the_planar_nh3_saddle_at_a_separate_correction_level_is_caught(tmp_path):
-    """At a separate correction level the probe builds its corrections at the
-    planar saddle (as before); the saddle is now recorded, so the starts are
-    not held to D3h."""
+    """At a separate correction level the probe stops on the planar saddle
+    from start 1. Before B4(c) it built the held corrections there and the run
+    stayed planar; now the saddle is the fallback and start 2 is tried, which
+    reaches the pyramid, and start 2 is fitted from it (T-196)."""
     pytest.importorskip("pyscf")
     cfg = _nh3_cfg()
     cfg["rovibrational_corrections"].update({"correction_method": "hf", "correction_basis": "6-31g"})
-    inputs, capture, got, info, _ = _probe(cfg, tmp_path)
-    assert capture["from_start"] == 1 and capture["min_is_saddle"]
-    assert info["applied"] is False and "is a saddle" in info["reason"]
-    assert all(np.array_equal(a, b) for a, b in zip(got, inputs["starts"]))
+    inputs, capture, got, info, printed = _probe(cfg, tmp_path)
+    assert "from start 1 for the held corrections is a saddle; trying start 2" in printed
+    assert capture["from_start"] == 2 and not capture["min_is_saddle"]
+    assert detect_symmetry(inputs["elems"], capture["min_coords"])[0] == "C3v"
+    assert info["applied"] is False and info["seeded_start"] == 2
+    assert np.array_equal(got[1], capture["min_coords"])
+    assert np.array_equal(got[0], inputs["starts"][0]) and np.array_equal(got[2], inputs["starts"][2])
+
+
+def test_a_run_from_the_planar_nh3_saddle_at_a_separate_correction_level_reaches_the_pyramid(
+        tmp_path, monkeypatch):
+    pytest.importorskip("pyscf")
+    cfg = _nh3_cfg()
+    cfg["rovibrational_corrections"].update({"correction_method": "hf", "correction_basis": "6-31g"})
+    path = tmp_path / "nh3.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    summary, _, _ = _run(cfg, tmp_path, monkeypatch, config_path=path)
+    best = np.asarray(summary["best"]["coords"], dtype=float)
+    assert detect_symmetry(cfg["elements"], best)[0] == "C3v" and _pyramid_height(best) > 0.3
+
+
+class _FakeProbe:
+    """Stands in for MolecularOptimizer in _shared_held_corrections: start k
+    reaches what ``plan[k]`` says ("min", "saddle" or None for nothing)."""
+    plan, built = [], []
+
+    def __init__(self, coords, **_):
+        self.k = len(_FakeProbe.built)
+        _FakeProbe.built.append(np.asarray(coords, dtype=float))
+        self._corr_backend = object()
+        self._corr_at_fit_level = False
+        self._corr_min_hessian_bohr = None
+
+    def _correction_level_table(self):
+        what = _FakeProbe.plan[self.k]
+        if what is None:
+            return None
+        self._corr_min_is_saddle = what == "saddle"
+        self._corr_table = (_FakeProbe.built[self.k] + 0.1 * (self.k + 1), f"table {self.k + 1}")
+        return self._corr_table
+
+
+def _held_with(plan, monkeypatch):
+    import backend.multistart as MS
+    _FakeProbe.plan, _FakeProbe.built = list(plan), []
+    monkeypatch.setattr(MS, "MolecularOptimizer", _FakeProbe)
+    starts = [np.full((2, 3), float(i)) for i in range(len(plan))]
+    capture = {}
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        kw = MS._shared_held_corrections(starts, ["O", "O"], [], {"harmonic_from_hessian": True,
+                                                              "base_workdir": "unused-probe-dir"},
+                                         capture=capture)
+    return kw, capture, out.getvalue()
+
+
+@pytest.fixture
+def _in_tmp(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+
+@pytest.mark.usefixtures("_in_tmp")
+@pytest.mark.parametrize("plan, table, from_start, saddle", [
+    (["min", "min", "min"], "table 1", 1, False),          # the ordinary run: start 1, nothing else probed
+    (["saddle", "min", "min"], "table 2", 2, False),       # a saddle is passed over
+    ([None, "saddle", "min"], "table 3", 3, False),
+    (["saddle", "saddle", "saddle"], "table 1", 1, True),  # no minimum anywhere: the first saddle
+    ([None, "saddle", None], "table 2", 2, True),
+])
+def test_the_probe_prefers_a_minimum_to_a_saddle(plan, table, from_start, saddle, monkeypatch):
+    kw, capture, printed = _held_with(plan, monkeypatch)
+    assert kw["held_correction_table"][1] == table
+    assert capture["from_start"] == from_start and capture["min_is_saddle"] is saddle
+    assert np.array_equal(capture["min_coords"], kw["held_correction_table"][0])
+    stop = next((i for i, w in enumerate(plan) if w == "min"), len(plan) - 1)
+    assert len(_FakeProbe.built) == stop + 1               # no start probed past the first minimum
+    assert printed.count("is a saddle; trying start") == sum(w == "saddle" for w in plan[:stop])
+
+
+@pytest.mark.usefixtures("_in_tmp")
+def test_no_stationary_point_anywhere_builds_no_table(monkeypatch):
+    kw, capture, _ = _held_with([None, None], monkeypatch)
+    assert "held_correction_table" not in kw and kw["corrections_at_theory_minimum"] is False
+    assert capture == {}
 
 
 def test_a_start_at_the_nh3_minimum_takes_its_group(tmp_path):
