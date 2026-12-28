@@ -384,3 +384,19 @@ def test_small_distances_print_in_exponent_form():
     assert usability._ang(1.25e-4) == "1.25e-04" and usability._ang(0.0599) == "0.0599"
     assert usability._ang(1e-3) == "0.001"
 
+
+
+def test_a_wrong_frame_is_named_just_over_the_tolerance(monkeypatch):
+    _script(monkeypatch, 5e-4, rotations=[0.0] + [5e-4] * 11)
+    _, warnings = stated_group_check(_water())
+    assert warnings[0].startswith("[config-warning] C2v was placed on the given coordinates in a "
+                                  "frame they sit 5.00e-04 A off, although they are in C2v")
+
+
+def test_refusals_only_after_projection_still_warn(monkeypatch):
+    _script(monkeypatch, 0.0, built=[0.03] * 12, projected=["refuse"])
+    _, warnings = stated_group_check(_water())
+    assert len(warnings) == 1
+    assert ("(0.03 A per coordinate), projected onto the C2v placed on the coordinates it was "
+            "refused in 1. ") in warnings[0]
+    assert "as built it was" not in warnings[0]

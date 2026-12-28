@@ -8,10 +8,14 @@ Request: Q-319 option 1 (auto-picked 11:30 UTC, D-463): quantize validate places
 ## Graph
 - N1 · build · check + CLI + 18 tests + README · after: none · done · handoff: 9858714; 33 pass with the T-224 tests; every tracked config validates with identical output old vs new (15 configs, 0 diffs); CH4 C3v right orientation: refused in 10 of 12 rotations, misplaced in 1 (0.036 A)
 - N2 · verify · full suite · after: N1 · done · handoff: 2793 passed, 8 skipped, 0 failed (9858714)
-- N3 · verify · independent verifier with mutation pass (L-21) · after: N1 · running
+- N3 · verify · independent verifier with mutation pass (L-21) · after: N1 · done · handoff: criteria 2, 4-6 hold; D1 'H ' symbols refused falsely; D2 a 24-atom Cs config took 6 min (detect_symmetry per refused copy); D3 nudged-start failures missed (staggered ethane C3v); D4 'give coordinates in C3v' for exact-Td CH4; D5 1.00e-4 printed as 0.0001; 13 of 45 mutants survived
+- N4 · build · fixes: run's reading of symbols/method/SMILES, explain=False, 12 nudged copies (as built and projected), wrong-frame message, exponent form, 15 tests · after: N3 · done · handoff: b941101; every config identical old vs new; 32 full-group cases x 20 orientations silent except CH2F2 C2v, whose BALANCED runs fail 2/2 (real); slow case 0.34 s; 30 mutants, 28 killed, 2 equivalent (raw vs centred rotation, nudge seed)
+- N5 · verify · full suite on b941101 · after: N4 · running
 ## Progress
 - 11:30 Q-319 auto-picked (D-463).
 ## Observations
+- The verifier's D3 was the important one: my check tested orientations, the run fails on nudges. CH2F2 C2v then turned up as a real failure of a full group.
+- A mutant sweep run with a broken new test reported every mutant killed; caught only because two equivalent mutants came back killed.
 - Two of my test expectations were wrong (water off 0.0065 not 0.005; a rotated CH4 copy is not placed like another orientation, since a spherical top's free directions follow 1e-16 noise); the code was right.
 ## Pending question
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?

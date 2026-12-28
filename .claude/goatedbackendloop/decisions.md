@@ -3476,3 +3476,11 @@
 - Alternatives considered: score pyridazine on its full-data-set structure, or with a looser bar for it alone (changes what counts as held out: the user's call); 1H-1,2,3-triazole (needs the AIP supplement, which the user could supply); glycolaldehyde (O-H r_e^SE differs 2.5 mA between methods).
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user loosens the bar or supplies triazole's supplement; a new r_e^SE inside the bar is published.
+
+### D-463 · T-227: quantize validate places a stated group as the run will (2026-12-28)
+- Decision: Q-319 option 1 (auto-picked, no answer in 15 min). runner/usability.stated_group_check, called only by `quantize validate` (validate_config, which every run calls, does not), for generalized configs with geometry.method coords: the run's "Symmetry error" and exit 1 when the group cannot be placed on the given coordinates; [config-warning] lines when the coordinates sit > 1e-4 A off the placed group (naming a wrong frame when a rotation places them on it), or when the group is refused or misplaced on any of 12 seeded rotations or 12 copies nudged as the run nudges its later starts (0.03 A, as built and projected). create_symmetry gains explain=False (no detect_symmetry) for the copies. Every tracked config validates with identical output; no run, answer or default changes.
+- Why: validate said "Config OK" for stated groups the run then refused (T-224) or lost at a later start (D-459).
+- Found on the way: nudged starts, not orientation, are what fail. Staggered ethane stated C3v, a random 24-atom C2v molecule and CH2F2 stated C2v (a full group of an asymmetric top) place in every rotation, yet every BALANCED run tried without held corrections failed at a later start (ethane 1/1 by the verifier, the 24-atom molecule 3/3, CH2F2 2/2). D-459's "full groups always place" holds for orientations, not for nudges.
+- Alternatives considered: rotations only (missed those); check inside validate_config (would change every run's status: refused); test nudges only (rotations also catch the wrong-frame case and exact symmetric tops).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the run starts projecting nudged starts onto a stated group whatever the probe says (B14), which would remove the as-built failures.

@@ -47,6 +47,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-224 · a stated group that cannot be placed says why (run, uncertainty, legacy runner), no traceback · 2026-12-28 · done
 - T-225 · B14 measured: projecting start 1 moves no benchmark answer; detect_symmetry's frame can be tilted 0.5-0.9 deg (answers move <= 0.074 mA) · 2026-12-28 · done
 - T-226 · pyridazine as a held-out molecule: stopped, its recommended r_e^SE fails the bar (D-226) · 2026-12-28 · blocked
+- T-227 · quantize validate places a stated group on the config's coordinates, rotations and nudged copies, as the run will · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -197,4 +198,9 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-226 --decided--> D-462 · 2026-12-28
 - D-462 --governs--> C:validation · 2026-12-28
 - T-226 --taught--> L-29 · 2026-12-28
+- T-227 --touched--> C:cli-config · 2026-12-28
+- T-227 --touched--> C:symmetry · 2026-12-28
+- T-227 --decided--> D-463 · 2026-12-28
+- D-463 --governs--> C:cli-config · 2026-12-28
+- T-227 --taught--> L-21 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27
