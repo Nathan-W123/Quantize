@@ -14,5 +14,6 @@ Request: Q-313 option 1 (auto-picked 07:47 UTC, D-457): does B4(q) (today's tilt
 - Measuring B4(q)'s premise end to end exposed a larger defect (B14) than the one asked about; the comparison alone (8/8 identical) would have closed B4(q) without seeing it.
 - The reproduction script first found no answers: the engine lower-cases run folder names; checking it against the harness's own seeds before committing caught it (L-22).
 ## Pending question
+- Q-314 (asked 08:04 UTC): what's next? 1. flag B14: an answer outside its stated group is said to be, not presented as converged; no answer, default or exit status changes (Recommended); 2. fix B14: project start 1 onto a stated group (reverses D-277 for stated groups, moves off-group starts: the user's call; lean yes); 3. B12 the Born-Oppenheimer placeholder default (the user's call; lean zero-centred); 4. Done for now. Deadline 08:20 UTC, wake-up trig_017qc1us4wZJbpoBFjo3nG1N.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
