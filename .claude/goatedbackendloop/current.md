@@ -15,5 +15,6 @@ Request: Q-315 option 1 (auto-picked 09:15 UTC, D-459): does a stated group get 
 - I first reported '7 of 7' BALANCED crashes; recounting from the logs gave 6 of 6 (L-22: count from the source).
 - A heredoc piped to python with "< /dev/null" after it gives python an empty script, silently: put the script in a file when stdin must be /dev/null.
 ## Pending question
+- Q-316 (asked 09:26 UTC): what's next? 1. a clear message instead of the raw permutation traceback when a stated group cannot be placed (no answer/default/exit change for working runs) (Recommended); 2. place stated groups in the detection frame (fixes the crashes; moves answers of runs that work today: the user's call); 3. fix B14 (project off-group starts; the user's call); 4. Done for now. Deadline 09:42 UTC, wake-up trig_01EZWezPKVfpfxxZaFKtYhBP.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
