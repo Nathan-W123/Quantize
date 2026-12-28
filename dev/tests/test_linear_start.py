@@ -246,7 +246,25 @@ def test_an_exact_linear_start_with_a_stated_c2v_has_its_axis_across_the_line():
     bent = SY.create_symmetry("C2v", ["O", "H", "H"], _water(104.5))
     assert _groups(bent) == [[0], [1, 2]]
     assert SY._across_the_line(_water(104.5), "C2v") is None                # bent: the usual axis
+    assert SY._across_the_line(_water(179.9), "C2v") is None                # near-linear: the usual axis
     assert SY._across_the_line(np.asarray(LINEAR), "C2h") is None           # planar groups: as before
+
+
+def test_a_linear_molecule_whose_group_exchanges_nothing_across_the_line_is_as_before():
+    # Across the line nothing maps (HCN stated C2v, linear water stated C3v):
+    # the usual axis, along the line, as before (verifier, T-214).
+    import backend.symmetry as SY
+    hcn = np.array([[0.0, 0.0, -1.066], [0.0, 0.0, 0.0], [0.0, 0.0, 1.156]])
+    assert _groups(SY.create_symmetry("C2v", ["H", "C", "N"], hcn)) == [[0], [1], [2]]
+    assert _groups(SY.create_symmetry("C3v", ["O", "H", "H"], np.asarray(LINEAR))) == [[0], [1], [2]]
+
+
+def test_a_bent_start_the_group_does_not_fit_is_still_refused():
+    # The retry is for near-linear starts: bonds 0.4 A apart at 104.5 deg
+    # were refused and are not projected onto C2v.
+    import backend.symmetry as SY
+    with pytest.raises(ValueError, match="Atom permutation detection failed"):
+        SY.create_symmetry("C2v", ["O", "H", "H"], _water(104.5, r1=0.758, r2=1.158))
 
 
 def test_a_three_start_run_from_a_linear_start_with_a_stated_c2v_fits(tmp_path, monkeypatch, bent_answer):
@@ -254,6 +272,8 @@ def test_a_three_start_run_from_a_linear_start_with_a_stated_c2v_fits(tmp_path, 
     # detection failed").
     summary, printed = _run(tmp_path, monkeypatch, LINEAR, "C2v")
     assert "symmetry     : C2v" in printed                                  # premise
+    assert [list(i["component_indices"]) for i in
+            summary["best"]["spectral_isotopologues_snapshot"]] == [[0, 1, 2]]   # A fitted
     (r1, r2), ang = _geometry(summary)
     (b1, b2), bang = bent_answer
     assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
@@ -266,6 +286,12 @@ def test_a_one_start_run_from_a_linear_start_with_a_stated_c2v_regains_a(tmp_pat
     bent, _ = _run(tmp_path / "bent", monkeypatch, None, "C2v", preset="FAST_DEBUG")
     summary, printed = _run(tmp_path / "lin", monkeypatch, LINEAR, "C2v", preset="FAST_DEBUG")
     assert "after the Hessian refresh the answer observes components dropped" in printed
+    best = summary["best"]
+    assert [list(i["component_indices"]) for i in
+            best["spectral_isotopologues_snapshot"]] == [[0, 1, 2]]             # the refit is kept
+    assert best["components_regained"] == {"H2-16O": ["A"]}
+    refresh = best["hessian_refresh"]                                        # the refit's own refresh
+    assert refresh["settled"] and refresh["moved_ang"] < 1e-3
     (r1, r2), ang = _geometry(summary)
     (b1, b2), bang = _geometry(bent)
     assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
@@ -584,6 +610,26 @@ def test_a_refitted_start_reports_the_refit(tmp_path, monkeypatch):
     firsts = [b for b in built if _angle(b["coords"]) > 170.0 and b["held"] is not None]
     assert len(refits) == len(refitted) and firsts
     assert all(b["held"] is firsts[0]["held"] and b["keys"] == firsts[0]["keys"] for b in refits)
+
+
+def test_a_failed_late_refit_keeps_the_fit_and_is_recorded(tmp_path, monkeypatch):
+    # The refit after the Hessian refresh (a linear start, stated C2v, one start).
+    import backend.multistart as MS
+    real = MS.MolecularOptimizer
+
+    class Fails(real):
+        def __init__(self, *a, **k):
+            if _angle(k["coords"]) < 170.0:    # only the refit starts bent here
+                raise RuntimeError("late refit boom")
+            super().__init__(*a, **k)
+
+    monkeypatch.setattr(MS, "MolecularOptimizer", Fails)
+    summary, printed = _run(tmp_path, monkeypatch, LINEAR, "C2v", preset="FAST_DEBUG")
+    assert "after the Hessian refresh the answer observes components dropped" in printed
+    (r,) = summary["results"]
+    assert "late refit boom" in r["components_regained_error"]
+    assert r["components_regained"] == {"H2-16O": ["A"]}     # as the first refit records it
+    assert "could not be refitted" in printed
 
 
 def test_a_failed_refit_keeps_the_fit(tmp_path, monkeypatch):

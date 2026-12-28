@@ -90,11 +90,17 @@ def _run_one_start(payload):
         # degrees, fitted without A (B4(e), T-214). Asked again once here;
         # a start refitted above is not refitted twice.
         if not regained:
-            late = opt.components_regained(final_coords)
+            try:
+                late = opt.components_regained(final_coords)
+            except Exception:  # a diagnostic must not lose the fit (a failed refresh's coords)
+                late = {}
             if late:
                 what = "; ".join(f"{n}: {', '.join(c)}" for n, c in late.items())
                 print(f"[multistart] start {idx}: after the Hessian refresh the answer observes "
                       f"components dropped at the start ({what}); refitting from it with them.")
+                # Recorded as the refit above records it: what was regained,
+                # with regain_error if the refit fails.
+                regained = late
                 try:
                     refit = MolecularOptimizer(coords=final_coords.copy(), elems=elems,
                                                isotopologues=isotopologues, **kwargs)
@@ -104,7 +110,7 @@ def _run_one_start(payload):
                     print(f"[multistart] start {idx}: the refit failed ({regain_error}); "
                           f"keeping the fit without those components.")
                 else:
-                    opt, regained = refit, late
+                    opt = refit
                     try:
                         hessian_refresh = opt.refresh_hessian_at_answer()
                     except Exception as exc:  # a failed refresh must not lose the fit

@@ -207,8 +207,11 @@ def _across_the_line(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
 
 def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
     """The apex-to-base vector (_topological_axis, unnormalised) less its part
-    along the largest spread, for a non-planar group; None when that leaves
-    nothing (or there is no apex)."""
+    along the largest spread, for a non-planar group, where that vector lies
+    mostly along the largest spread (a near-linear start: water at 176 deg
+    with bonds 0.914 and 0.996 A, cos 0.73); None otherwise, when that leaves
+    nothing, or with no apex. A bent start whose orientation fails (bonds
+    0.4 A apart) is refused as before rather than projected onto the group."""
     if pg in _PLANAR_PG:
         return None
     from collections import Counter
@@ -220,6 +223,9 @@ def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.
     t = c[mask].mean(axis=0) - c[~mask].mean(axis=0)
     _, evecs = np.linalg.eigh(c.T @ c)
     u = evecs[:, 2]
+    t_norm = float(np.linalg.norm(t))
+    if t_norm < 1e-6 or abs(float(np.dot(t, u))) <= 0.5 * t_norm:
+        return None
     t = t - np.dot(t, u) * u
     n = float(np.linalg.norm(t))
     return None if n < 1e-6 else t / n
@@ -728,26 +734,42 @@ class PointGroupSymmetry:
             R_orient = np.asarray(orientation, dtype=float)
             coords_std = (coords - coords.mean(axis=0)) @ R_orient.T
         elif auto_orient:
-            coords_std, R_orient = _orient_to_standard(
-                self.elements, coords, pg, z_vec=_across_the_line(coords, pg))
+            coords_std, R_orient = _orient_to_standard(self.elements, coords, pg)
         else:
             coords_std = coords - coords.mean(axis=0)
             R_orient = np.eye(3)
 
-        try:
-            perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
-        except ValueError:
-            # A near-linear start (B4(e)): the apex-to-base vector is mostly
-            # along the line, set there by unequal bonds rather than the bend,
-            # so the axis it gives is wrong. Its part across the line is the
-            # bend's direction; retry once with it. Only reached where the
-            # orientation above failed.
-            z_bend = _bend_axis(self.elements, coords, pg) if (
-                orientation is None and auto_orient) else None
-            if z_bend is None:
-                raise
-            coords_std, R_orient = _orient_to_standard(self.elements, coords, pg, z_vec=z_bend)
-            perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
+        perms = None
+        z_across = (_across_the_line(coords, pg) if (orientation is None and auto_orient)
+                    else None)
+        if z_across is not None:
+            # A group that exchanges nothing across the line (HCN or linear
+            # water stated C3v) keeps the usual axis below, as before.
+            across_std, across_R = _orient_to_standard(self.elements, coords, pg, z_vec=z_across)
+            try:
+                perms = _find_permutations(raw_ops, across_std, self.elements, self.tol)
+            except ValueError:
+                perms = None
+            else:
+                coords_std, R_orient = across_std, across_R
+        if perms is None:
+            try:
+                perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
+            except ValueError:
+                # A near-linear start (B4(e)): the apex-to-base vector is
+                # mostly along the line, set there by unequal bonds rather
+                # than the bend, so the axis it gives is wrong. Its part
+                # across the line is the bend's direction; retry once with it.
+                # Only reached where the orientation above failed, and only
+                # for such a start (_bend_axis): any other start that fails
+                # here is refused as before.
+                z_bend = _bend_axis(self.elements, coords, pg) if (
+                    orientation is None and auto_orient) else None
+                if z_bend is None:
+                    raise
+                coords_std, R_orient = _orient_to_standard(self.elements, coords, pg,
+                                                           z_vec=z_bend)
+                perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
 
         # Projection in standard frame, then rotate to lab frame
         P_std = sum(_superop(R_op, perm) for R_op, perm in zip(raw_ops, perms))

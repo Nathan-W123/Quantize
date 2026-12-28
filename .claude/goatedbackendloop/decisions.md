@@ -3362,3 +3362,11 @@
 - Source: auto-picked, no answer in 15 min (Q-306, 00:31 UTC)
 - Revisit if: the user picks another option.
 
+### D-447 · T-214 outcome: a linear start with a stated C2v fits to the bent answer (2026-12-28)
+- Decision: symmetry.py: at an exactly linear geometry a stated non-linear, non-planar group tries an axis across the line first and keeps the usual one if that fails (_across_the_line); where the usual orientation fails on a near-linear start (apex-to-base vector mostly along the line), retry once with its part across the line (_bend_axis); other failures are refused as before. multistart.py: components_regained is asked once more after the Hessian refresh (guarded), and a start not yet refitted is refitted once and refreshed again; recorded like the first refit (components_regained, components_regained_error).
+- Evidence: water from LINEAR, stated C2v: BALANCED crashed in create_symmetry (a jittered start: 176 deg, bonds 0.914/0.996 A) -> 105.0921 deg, 0.958711 A, A fitted; FAST_DEBUG 180 deg -> 105.0599 (as under none, 105.0600). A 12-run matrix ({FAST_DEBUG, BALANCED} x {none, auto, C2v} x {linear, bent}): every cell measured before is identical to the last digit.
+- Verified: independent verifier (14 mutants: 7 killed, 5 meaningful survivors, 2 equivalent). It found a new crash path, confirmed here: linear HCN stated C2v and linear water stated C3v raised. Fixed with the fallback. Also fixed: the retry now runs only on near-linear starts (a bent start with bonds 0.4 A apart is refused as before), the late check is guarded, and a failed late refit is recorded. All 5 survivors and 3 new mutants are now killed. 10 tests in test_linear_start.py (77 pass); full suite 2669 passed, 8 skipped.
+- Found, left (not a regression): 71 of 2000 jittered near-linear starts (verifier) still get the usual axis close enough to the line that every atom maps to itself, so the projection holds them at 180 deg; a 1-start run from one stays there (BALANCED picks another start).
+- Source: recommended (Q-306) and auto-picked (D-446)
+- Revisit if: such a start matters (treat "every atom its own image under a 2-fold or higher rotation" as a failed orientation).
+
