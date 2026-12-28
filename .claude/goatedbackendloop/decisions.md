@@ -3432,3 +3432,11 @@
 - Source: recommended (Q-312) and auto-picked, no answer in 15 min
 - Revisit if: the user wants run_dir to mean a fresh folder per uncertainty run.
 
+### D-457 · T-221 outcome: B4(q) changes no answer; a stated group never projects start 1 (B14) (2026-12-28)
+- Decision: Q-313 option 1 (auto-picked, no answer in 15 min). Measurement only; no code or default changes. B4(q) closed: re-deriving today's axis from the pairing (scratch prototype) changes the start projection of 150-399 of 400 jittered NH3 starts per height (moves median 0.06-0.14 -> 0.04 A), but the final structures of the 8 most-changed starts are identical in both trees, as they must be: the fit's subspace is C3v about some axis and rotational constants do not depend on orientation.
+- Found (B14): under a stated group, start 1 is fitted as given (symmetrize_starts, D-277: "start 1 untouched", decided for a detected group, which is within 0.05 A of the start). From a start off the group, each projected trial jumps by the off-group distance, every step is rejected (0/42 accepted), and the run reports the given start, outside the stated group, as "Converged" (score 65/100), spectral RMS 3.7-37 GHz. Synthetic NH3, 8 seeds per jitter level: with no Hessian corrections 1-4 of 8 from 0.01 A jitter up (smallest failing start 0.042 A off), in FAST_DEBUG and BALANCED alike (the nudged starts are then fitted unprojected); with Hessian corrections 0/48 BALANCED, 1/48 FAST_DEBUG (0.276 A off). dev/stated_group_start.py reproduces.
+- Why: B4(q)'s premise was "tilted fits"; only an end-to-end fit tests whether a tilt reaches the answer.
+- Alternatives considered: shipping the pairing axis (changes no answer, moves accepted starts: dropped).
+- Source: recommended (Q-313) and auto-picked, no answer in 15 min
+- Revisit if: a converged answer is found that depends on the frame (it would mean the subspace is not the group's).
+

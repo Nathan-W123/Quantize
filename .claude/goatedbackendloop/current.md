@@ -1,16 +1,18 @@
 # Current task
-Task: T-220
+Task: T-221
 Status: done
-Request: Q-312 option 1 (auto-picked 06:58 UTC, D-456): quantize uncertainty also respects a stated output.run_dir.
+Request: Q-313 option 1 (auto-picked 07:47 UTC, D-457): does B4(q) (today's tilted axis for nearly flat AB3 under C3v) change any final answer? Measurement only.
 ## Brief
-- quantize run puts output.run_dir before output.root; the uncertainty command now does the same: <run_dir>/single/<name>, starts under <run_dir>/multistart_runs/<name>; reused by later runs (run refuses an existing run_dir; this keeps one folder per config, as under a root). A blank or non-text run_dir is refused by validation (T-219) and its refusal lands where the root would run.
+- No NH3 constants in the repo: synthetic rigid constants from r 1.0110 A, HNH 106.7 deg (14NH3, 15NH3, ND3: B, C; NH2D: A, B, C); pyscf HF/cc-pVDZ; stated C3v. Today's tree vs a scratch prototype re-deriving the usual axis from the pairing (not shipped).
 ## Graph
-- N1 · build · cli._stated_output_root, README, 8 tests · after: none · done
-- N2 · verify · 4 new tests fail on old code; 6 mutants killed; full suite · after: N1 · done · handoff: suite 2746 passed, 8 skipped
+- N1 · explore · projection moves today vs prototype on 1600 jittered starts · after: none · done · handoff: the prototype changes 150-399 of 400 per height, not only flat ones; moves median 0.06-0.14 -> 0.04 A
+- N2 · verify · fit the 8 most-changed starts in both trees · after: N1 · done · handoff: identical final structures in all 8 (B4(q) changes no answer; constants are rotation-invariant, so a converged C3v answer cannot depend on the frame's tilt); 6 of 8 answers outside C3v in both trees
+- N3 · explore · the new defect: threshold sweep, 4 settings x 48 fits · after: N2 · done · handoff: start 1 is never projected under a stated group; failures from 0.042 A off; dev/stated_group_start.py reproduces
 ## Progress
-- 06:58 Q-312 auto-picked (D-456).
+- 07:47 Q-313 auto-picked (D-457).
 ## Observations
+- Measuring B4(q)'s premise end to end exposed a larger defect (B14) than the one asked about; the comparison alone (8/8 identical) would have closed B4(q) without seeing it.
+- The reproduction script first found no answers: the engine lower-cases run folder names; checking it against the harness's own seeds before committing caught it (L-22).
 ## Pending question
-- Q-313 (asked 07:31 UTC): what's next? 1. measure whether B4(q) changes any final answer (flat NH3 under C3v, today's axis vs a scratch prototype of the pairing axis; measurement only) (Recommended); 2. B12 the Born-Oppenheimer placeholder default: zero-centred (lean) or off (the user's call, never auto-picked); 3. Done for now. Deadline 07:47 UTC, wake-up trig_01RgGpShU272RkcCuNLbwLwW.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
