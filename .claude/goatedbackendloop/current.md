@@ -11,6 +11,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · pending
 ## Progress
+- 19:27 UTC: Q-324 auto-picked option 1 (D-468): keep running; 2-hourly background waits.
 - 19:10 UTC: done water x4, aziridine x3, acrolein x3, oxazole A (2.007, 65 min); pyridine A (2 h 19 min so far) and B running. Old-engine fresh fits at this setup (t155/t163/t165 out*): pyridine 19616 s, pyrimidine 9008, thiazole 8676, furan 7770, cyclopropanone 7061, oxazole 5861, acrolein 5752, triazole 5590: ~21 h per arm for the held-out ten; A and B both fresh (C replays B) -> ~20 h on 2 lanes, 4x D-467's 5 h. My 5 h came from T-187's cached replays, not fresh fits.
 - 17:10 UTC: done water x4, aziridine A/B/C (1.282 / 1.290 / 1.290), acrolein A/B/C (1.913 / 1.908 / 1.908); pyridine A and oxazole A running.
 - 16:40 UTC: aziridine A done in 32 min; B diverges from A at once (fresh Hessians, ~1.4 min each at OMP 2), so the shared cache saves little. Projection: held-out ten x 3 ~10-12 h on 2 lanes, past D-467's 5 h; by its cost clause the held-out ten give the verdict, the rest reported when done. 4 lanes x OMP 1 judged not worth a restart (~1.2x at best).
@@ -19,7 +20,6 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - Under the engine default (floor "measurement") C = B: every row's measurement part plus the BOB width is at most 0.099 of the 0.1% relative floor (t231/bobsize2.py, all 22 molecules), so the floor sets each weight in both arms; aziridine and acrolein C equal B to 16 digits (max|z|), water to 1e-13; C replays B's path from the shared cache in minutes. D-391's width gain lived in the harness's ldiff/total weighting. T-231 reduces to A vs B; C stays as the measured check.
 - Monitor pipes must not end in `cut` (it buffers): the first two 30-min watches delivered nothing while 6 jobs finished.
 ## Pending question
-- Q-324 (asked 19:11 UTC, deadline 19:27, trig_01TcDXqymN13MEMW4Pr4qmEn): T-231 costs ~20 h for the held-out ten (4x the rule's 5 h). 1 (Recommended) keep running as D-467's cost clause says, check every 2 h; 2 pause now, cache kept, report partial (trade of evidence for time, never auto-picked); 3 something else.
 - Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
 
 ## Handoff

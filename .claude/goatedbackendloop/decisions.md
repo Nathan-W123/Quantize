@@ -3529,3 +3529,10 @@
 - Source: assumption, unconfirmed (rule written by me under Q-323's auto-pick, committed before any result)
 - Revisit if: the control does not reproduce, or an engagement check fails.
 
+### D-468 · Q-324: keep T-231 running past its cost estimate (2026-12-28)
+- Decision: option 1 (auto-picked, no answer in 15 min, deadline 19:27 UTC). The held-out ten run to completion (~20 h on 2 lanes, fresh fits for arms A and B; C replays B), then the pool nine and the out-of-sample three; checks every 2 h by a background wait; verdict by D-467 when the held-out ten are done.
+- Why: D-467's cost clause already says the held-out ten give the verdict past 5 h; the overrun came from my estimate (T-187's cached replays, not fresh fits). Pausing trades evidence for time and is the user's call.
+- Alternatives considered: pause now with the quantum cache kept and report partial (never auto-picked).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user asks to pause or redirect.
+
