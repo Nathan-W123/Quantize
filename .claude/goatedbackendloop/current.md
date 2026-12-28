@@ -14,5 +14,6 @@ Request: Q-309 option 1 (auto-picked 04:57 UTC, D-452): do real bootstrap clouds
 - quantize uncertainty writes under the project's output/trials/single/<name> whatever output.root says (git-ignored); moved each run to the scratchpad.
 - A unit slip (bonds in mA against an analytic column in A) gave ratio 1156; checking my ratio against the engine's own printed ratio caught it before any conclusion (L-22).
 ## Pending question
+- Q-310 (asked 05:14 UTC): what's next? 1. quantize uncertainty honours output.root (it writes under output/trials/single/<name>; no output.root keeps today's place) (Recommended); 2. B4(q) re-derive the usual axis from the pairing (moves starts that fit today: the user's call); 3. B12 the placeholder BOB default: off or zero-centred (the user's call); 4. Done for now. Deadline 05:30 UTC, wake-up trig_01VBigXtpj2umE1dzAp67CDs.
 - Q-308b (asked 03:11 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) outside the project?
 ## Handoff
