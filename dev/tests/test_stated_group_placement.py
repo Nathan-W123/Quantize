@@ -226,3 +226,28 @@ def test_uncertainty_prints_the_reason_and_writes_its_bundle(tmp_path, monkeypat
     bundle = json.loads(hits[0].read_text(encoding="utf-8"))
     assert bundle["exit_status"] == 1
     assert bundle["symmetry_error"].startswith("the stated point group C3v could not be placed")
+
+
+def _refused_or_none(seed):
+    try:
+        _quiet(create_symmetry, "C3v", CH4, oriented(td(1.10), seed))
+    except StatedGroupPlacementError as exc:
+        return exc
+    return None
+
+
+def test_explain_false_refuses_without_building_the_message(monkeypatch):
+    """quantize validate counts refusals on many copies (T-227): explain=False
+    raises the same type with the matcher's text and never runs detection."""
+    import backend.symmetry as symmetry
+    x = next(oriented(td(1.10), s) for s in range(200)
+             if isinstance(_refused_or_none(s), StatedGroupPlacementError))
+    calls = []
+    real = symmetry.detect_symmetry
+    monkeypatch.setattr(symmetry, "detect_symmetry", lambda *a, **k: calls.append(1) or real(*a, **k))
+    with pytest.raises(StatedGroupPlacementError) as info:
+        _quiet(create_symmetry, "C3v", CH4, x, explain=False)
+    assert str(info.value).startswith("Atom permutation detection failed")
+    assert str(info.value) == str(info.value.__cause__)
+    assert calls == []
+

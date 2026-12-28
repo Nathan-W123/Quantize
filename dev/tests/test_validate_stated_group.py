@@ -115,34 +115,7 @@ def test_a_group_placed_in_only_some_orientations_warns(tmp_path, monkeypatch):
     assert "each multistart start is placed afresh" in line
     assert line.endswith("`symmetry: auto` keeps the frame detection finds.")
     assert "The coordinates sit" not in out          # the start itself is in C3v
-
-
-def test_a_misplacing_rotation_is_named_with_its_distance(monkeypatch):
-    """A rotation whose copy C3v is placed on in a frame the copy sits off
-    (T-223's "wrong" frames). Found by trying rotations of the right start
-    itself: a spherical top's free directions follow 1e-16 noise, so a
-    rotated copy is not placed the way another orientation was."""
-    from scipy.spatial.transform import Rotation
-    _, x = _ch4("right")
-    c = x - x.mean(axis=0)
-    for seed in range(400):
-        rot = Rotation.random(random_state=1000 + seed).as_matrix()
-        y = c @ rot.T
-        try:
-            g = _quiet(create_symmetry, "C3v", CH4, y)
-        except StatedGroupPlacementError:
-            continue
-        off = float(np.max(np.linalg.norm(g.symmetrize(y) - y, axis=1)))
-        if off > 0.01:
-            break
-    else:
-        raise AssertionError("no misplacing rotation in 400")
-    monkeypatch.setattr(usability, "_rotations", lambda n: [rot])
-    error, warnings = stated_group_check(_methane(x))
-    assert error is None and len(warnings) == 1
-    assert (f"it was placed in a frame the coordinates sit up to {off:.3g} A off in 1. "
-            in warnings[0])
-    assert "refused in" not in warnings[0]
+    assert "although they are in" not in out
 
 
 def test_coordinates_off_their_group_warn_with_the_distance(tmp_path, monkeypatch):
@@ -154,8 +127,11 @@ def test_coordinates_off_their_group_warn_with_the_distance(tmp_path, monkeypatc
     off = float(line.split("sit ")[1].split(" A")[0])
     assert 0.004 < off < 0.01                        # about half the move: the centre and
                                                      # the frame follow the moved atom
+    assert ("allows in the frame the placement found: either they are not in C2v, or the "
+            "placement put C2v in a wrong frame.") in line
     assert "Start 1 is fitted as given, not projected onto C2v" in line
-    assert "rotations of them" not in out            # an honest start is not "misplaced"
+    assert line.endswith("Use `symmetry: auto`, or give coordinates in C2v.")
+    assert "rotations of them" not in out and "nudged" not in out
 
 
 def test_the_off_group_tolerance_is_the_runs(monkeypatch):
@@ -169,11 +145,18 @@ def test_the_off_group_tolerance_is_the_runs(monkeypatch):
     assert stated_group_check(_water(large)) == (None, [])
 
 
+def _no_method(**geometry):
+    cfg = _water(**geometry)
+    cfg["geometry"].pop("method")
+    return cfg
+
+
 @pytest.mark.parametrize("cfg", [
-    _water(sym="auto"), _water(sym="AUTO"), _water(sym=None), _water(sym=""),
+    _water(sym="auto"), _water(sym="AUTO"), _water(sym=" Auto "), _water(sym=None), _water(sym=""),
     _water(smiles="O"), _water(method="bonds", bonds=[[0, 1], [0, 2]]),
-    _water(method="pubchem", identifier="water"),
-], ids=["auto", "AUTO", "absent", "blank", "smiles", "bonds", "pubchem"])
+    _water(method="pubchem", identifier="water"), _no_method(bonds=[[0, 1], [0, 2]]),
+], ids=["auto", "AUTO", "spaced-auto", "absent", "blank", "smiles", "bonds", "pubchem",
+        "no-method"])
 def test_auto_and_geometries_built_at_run_time_are_not_checked(cfg, monkeypatch):
     def boom(*a, **k):
         raise AssertionError("create_symmetry called")
@@ -229,3 +212,175 @@ def test_the_rotations_are_fixed_and_proper():
         assert np.array_equal(q, r)
         assert np.allclose(q @ q.T, np.eye(3)) and np.isclose(np.linalg.det(q), 1.0)
     assert len({np.round(q, 6).tobytes() for q in a}) == 12
+
+
+# --- read as the run reads the config ---------------------------------------
+
+def test_symbols_method_and_smiles_are_read_as_the_run_reads_them(tmp_path, monkeypatch):
+    """The run strips element symbols, strips and lower-cases the method and
+    ignores a blank SMILES (run_generic._build_geometry)."""
+    cfg = _water()
+    cfg["elements"] = ["O", "H ", " H"]
+    code, out, err = _validate(cfg, tmp_path, monkeypatch)
+    assert code == 0 and "Config OK" in out and err == ""
+    w = np.array(BASE["geometry"]["coords_angstrom"], float)
+    w[1, 1] += 0.01
+    for geometry in ({"method": " Coords "}, {"smiles": "  "}):
+        _, warnings = stated_group_check(_water(w, **geometry))
+        assert any("The coordinates sit" in line for line in warnings), geometry
+
+
+# --- the run's nudged starts -------------------------------------------------
+
+def test_a_group_lost_on_the_runs_nudged_starts_warns(tmp_path, monkeypatch):
+    """Staggered ethane (D3d) stated C3v: placed in every rotation, refused on
+    every start nudged as the run nudges them; a BALANCED run with no held
+    corrections then fails at a later start (T-227 verifier)."""
+    import math
+    cc, ch, ang = 1.535, 1.094, math.radians(111.2)
+    r, z = ch * math.sin(ang), cc / 2 + ch * math.cos(math.pi - ang)
+    ring = lambda zz, ph: [[r * math.cos(ph + 2 * math.pi * k / 3),
+                            r * math.sin(ph + 2 * math.pi * k / 3), zz] for k in range(3)]
+    x = np.array([[0, 0, cc / 2], [0, 0, -cc / 2]] + ring(z, 0.0) + ring(-z, math.pi / 3))
+    cfg = copy.deepcopy(BASE)
+    cfg.update(name="ethane", elements=["C", "C"] + ["H"] * 6, symmetry="C3v")
+    cfg["geometry"] = {"method": "coords", "coords_angstrom": x.tolist()}
+    m = [12.0, 12.0] + [1.00782503207] * 6
+    cfg["isotopologues"] = [{"name": "C2H6", "masses": m, "components": ["B"],
+                             "obs_b0_mhz": [19913.0], "alpha_mhz": [0.0], "sigma_mhz": [0.5]}]
+    code, out, _ = _validate(cfg, tmp_path, monkeypatch)
+    assert code == 0 and "Config OK" in out
+    line = next(s for s in out.splitlines() if "nudged" in s)
+    assert line.startswith("[config-warning] Of 12 copies of the coordinates nudged as the run "
+                           "nudges its later starts (0.03 A per coordinate), as built it was "
+                           "refused in 12.")
+    assert "rotations of them" not in out and "The coordinates sit" not in out
+
+
+def test_the_nudges_are_the_runs_size_and_fixed():
+    a, b = usability._nudges(12, (5, 3)), usability._nudges(12, (5, 3))
+    assert all(np.array_equal(p, q) for p, q in zip(a, b))
+    sd = float(np.std(np.concatenate([d.ravel() for d in a])))
+    assert usability.STATED_GROUP_NUDGE_ANG == 0.03 and 0.024 < sd < 0.036
+
+
+# --- the wrong-frame case (exact coordinates, misplaced group) ----------------
+
+def test_coordinates_in_the_group_placed_in_a_wrong_frame_are_told_so():
+    """Exact-Td CH4 stated C3v in an orientation where the rule misplaces C3v:
+    the coordinates are in C3v, so the advice is not to give them in C3v."""
+    _, x = _ch4("wrong")
+    error, warnings = stated_group_check(_methane(x))
+    assert error is None
+    first = warnings[0]
+    assert first.startswith("[config-warning] C3v was placed on the given coordinates in a frame "
+                            "they sit ")
+    assert "although they are in C3v (in " in first and "Give coordinates" not in first
+    assert not any("The coordinates sit" in w for w in warnings)
+
+
+# --- the counting rules, with scripted placements ----------------------------
+
+class _Placed:
+    def __init__(self, off):
+        self.off = off
+        self.point_group = "C2v"
+
+    def symmetrize(self, coords):
+        out = np.array(coords, dtype=float)
+        out[0, 0] += self.off
+        return out
+
+
+def _script(monkeypatch, given, rotations=(), built=(), projected=()):
+    """create_symmetry answers in order: the given coordinates, the 12
+    rotations, the 12 nudged copies as built, then projected. Each answer is
+    an offset (placed, the copy sits that far off), "refuse" or "boom"."""
+    pad = lambda seq: list(seq) + [0.0] * (12 - len(seq))
+    plan = [given] + pad(rotations) + pad(built) + pad(projected)
+    calls = []
+
+    def fake(label, elements, coords, tol=0.5, auto_orient=True, explain=True):
+        calls.append(explain)
+        what = plan[len(calls) - 1]
+        if what == "refuse":
+            raise StatedGroupPlacementError("Atom permutation detection failed (scripted)")
+        if what == "boom":
+            raise RuntimeError("scripted")
+        return _Placed(what)
+    monkeypatch.setattr(symmetry, "create_symmetry", fake)
+    return calls
+
+
+def test_only_the_given_coordinates_build_the_full_message(monkeypatch):
+    calls = _script(monkeypatch, 0.0)
+    assert stated_group_check(_water()) == (None, [])
+    assert calls == [True] + [False] * 36
+
+
+def test_a_copy_is_misplaced_beyond_twice_the_starts_own_offset(monkeypatch):
+    _script(monkeypatch, 0.01, rotations=[0.015] * 12)          # under 2 x 0.01 + 1e-4
+    _, warnings = stated_group_check(_water())
+    assert len(warnings) == 1 and "The coordinates sit 0.01 A" in warnings[0]
+    _script(monkeypatch, 0.01, rotations=[0.0202])               # over it
+    _, warnings = stated_group_check(_water())
+    assert ("it was placed in a frame the copy sits up to 0.0202 A off in 1. "
+            in warnings[1])
+
+
+def test_a_copy_off_by_more_than_the_tolerance_is_misplaced(monkeypatch):
+    _script(monkeypatch, 0.0, rotations=[5e-4])
+    _, warnings = stated_group_check(_water())
+    assert warnings == [
+        "[config-warning] C2v was placed on the given coordinates, but of 12 rotations of them it "
+        "was placed in a frame the copy sits up to 5.00e-04 A off in 1. The placement follows the "
+        "spread of the coordinates, which leaves a direction free here, and each multistart start "
+        "is placed afresh, so a later start can fail or be held to a misplaced C2v. "
+        "`symmetry: auto` keeps the frame detection finds."]
+    _script(monkeypatch, 0.0, rotations=[5e-5])
+    assert stated_group_check(_water()) == (None, [])
+
+
+def test_the_counts_and_the_largest_offset_are_reported(monkeypatch):
+    _script(monkeypatch, 0.0, rotations=["refuse", 0.03, "refuse", 0.05, 0.02, "refuse"])
+    _, warnings = stated_group_check(_water())
+    assert ("it was refused in 3 and placed in a frame the copy sits up to 0.05 A off in 3. "
+            in warnings[0])
+
+
+def test_a_copy_that_breaks_otherwise_is_not_counted(monkeypatch):
+    _script(monkeypatch, 0.0, rotations=["boom"], built=["boom"], projected=["boom"])
+    assert stated_group_check(_water()) == (None, [])
+
+
+def test_nudged_copies_count_refusals_as_built_and_misplacement_projected(monkeypatch):
+    _script(monkeypatch, 0.0, built=["refuse"] * 4 + [0.03] * 8,
+            projected=["refuse", "refuse", 0.04])
+    _, warnings = stated_group_check(_water())
+    assert warnings == [
+        "[config-warning] Of 12 copies of the coordinates nudged as the run nudges its later "
+        "starts (0.03 A per coordinate), as built it was refused in 4; projected onto the C2v "
+        "placed on the coordinates it was refused in 2 and placed in a frame the copy sits up to "
+        "0.04 A off in 1. A run with more than one start (the BALANCED and STRICT presets) places "
+        "C2v afresh on each, fitting the nudged starts as built unless its correction probe finds "
+        "start 1 leads to a minimum in C2v, so a later start can fail. `symmetry: auto` keeps the "
+        "frame detection finds."]
+
+
+def test_a_wrong_frame_needs_a_rotation_that_places_on_the_group(monkeypatch):
+    _script(monkeypatch, 0.06, rotations=[0.0] + [0.06] * 11)
+    _, warnings = stated_group_check(_water())
+    assert warnings[0] == (
+        "[config-warning] C2v was placed on the given coordinates in a frame they sit 0.06 A off, "
+        "although they are in C2v (in 1 of 12 rotations of them it was placed with them on it): "
+        "the placement put the group in a wrong frame, and start 1, fitted as given, then starts "
+        "outside the group its fit is held to. `symmetry: auto` keeps the frame detection finds.")
+    _script(monkeypatch, 0.06, rotations=[2e-4] + [0.06] * 11)    # not on it: over 1e-4
+    _, warnings = stated_group_check(_water())
+    assert warnings[0].startswith("[config-warning] The coordinates sit 0.06 A")
+
+
+def test_small_distances_print_in_exponent_form():
+    assert usability._ang(1.25e-4) == "1.25e-04" and usability._ang(0.0599) == "0.0599"
+    assert usability._ang(1e-3) == "0.001"
+

@@ -796,9 +796,14 @@ def structure_inertial_defect(coords_ang, masses) -> float:
     return float(i_c - i_a - i_b)
 
 
-#: Rotations of a config's coordinates that ``quantize validate`` places a
-#: stated point group on (T-227). Fixed and seeded, so a verdict repeats.
+#: Rotations of a config's coordinates, and nudged copies of them, that
+#: ``quantize validate`` places a stated point group on (T-227). Fixed and
+#: seeded, so a verdict repeats.
 STATED_GROUP_ROTATIONS = 12
+STATED_GROUP_NUDGES = 12
+#: The run's nudge of its later starts: every coordinate N(0, 0.03 A)
+#: (multistart.symmetrize_starts).
+STATED_GROUP_NUDGE_ANG = 0.03
 
 
 def _rotations(n: int, seed: int = 0) -> list[np.ndarray]:
@@ -814,6 +819,18 @@ def _rotations(n: int, seed: int = 0) -> list[np.ndarray]:
     return out
 
 
+def _nudges(n: int, shape: tuple[int, ...], seed: int = 1) -> list[np.ndarray]:
+    """n displacements as the run nudges its later starts, from a fixed seed."""
+    rng = np.random.default_rng(seed)
+    return [rng.normal(0.0, STATED_GROUP_NUDGE_ANG, size=shape) for _ in range(n)]
+
+
+def _ang(value: float) -> str:
+    """A distance for a warning: three figures, in exponent form below
+    1 mA so that a value just over the 1e-4 A tolerance does not print as it."""
+    return f"{value:.3g}" if value >= 1e-3 else f"{value:.2e}"
+
+
 def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
     """Place a stated point group on the config's own coordinates, as
     ``quantize run`` will, before any quantum work (T-227).
@@ -825,79 +842,136 @@ def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
     - coordinates more than OUTSIDE_GROUP_TOL_ANG from the nearest structure
       the placed group allows. Start 1 is fitted as given, not projected onto
       a stated group (D-277), and a fit from a start outside its group can end
-      there (B14; the run flags it, T-222);
+      there (B14; the run flags it, T-222). When a rotation of the same
+      coordinates is placed with them on the group, they are in it and the
+      placement put the group in a wrong frame, and the warning says that
+      instead;
     - rotations of the coordinates in which the group is refused, or placed
       in a frame the coordinates sit off. The placement follows the spread of
       the coordinates, which leaves a direction free for a group smaller than
-      a symmetric or spherical top's own, and each multistart start is placed
-      afresh, so a run whose first start places can fail at a later one
-      (D-459: every BALANCED CH4 run with a stated group).
+      a symmetric or spherical top's own (D-459: every BALANCED CH4 run with a
+      stated group failed);
+    - copies nudged as the run nudges its later starts (N(0, 0.03 A) per
+      coordinate), as built and projected onto the group placed on the
+      coordinates, in which the group is refused or misplaced. The run fits
+      its nudged starts as built unless its correction probe finds that
+      start 1 leads to a minimum in its group (multistart
+      _shared_start_symmetry), and places the group on each afresh, so a run
+      with more than one start can fail at a later one (staggered ethane
+      stated C3v: every nudged copy refused, every rotation placed).
 
-    Only generalized configs with ``geometry.method: coords`` are checked:
-    SMILES, bonds and PubChem geometries are built at run time (PubChem over
-    the network). ``symmetry: auto`` (or none) is never refused (T-223) and is
-    not checked. Nothing here changes a run: ``validate_config`` does not call
-    it.
+    Only generalized configs with ``geometry.method: coords`` (and no SMILES)
+    are checked, read as the run reads them (symbols, method and SMILES
+    stripped): SMILES, bonds and PubChem geometries are built at run time
+    (PubChem over the network). ``symmetry: auto`` (or none) is never refused
+    (T-223) and is not checked. Only the refusal at the given coordinates
+    builds the run's full message; the copies count refusals only (each
+    message runs detect_symmetry). Nothing here changes a run:
+    ``validate_config`` does not call it.
     """
     sym = cfg.get("symmetry")
-    if sym in (None, "") or str(sym).strip().lower() == "auto" or "elements" not in cfg:
+    if sym in (None, "") or str(sym).strip().lower() in ("", "auto") or "elements" not in cfg:
         return None, []
     geometry = cfg.get("geometry") if isinstance(cfg.get("geometry"), dict) else {}
-    if geometry.get("smiles") or str(geometry.get("method", "bonds")).strip().lower() != "coords":
+    if (str(geometry.get("smiles", "") or "").strip()
+            or str(geometry.get("method", "bonds")).strip().lower() != "coords"):
         return None, []
-    from backend.multistart import OUTSIDE_GROUP_TOL_ANG
+    import contextlib
+    import io
+
+    from backend.multistart import OUTSIDE_GROUP_TOL_ANG as tol
     from backend.symmetry import StatedGroupPlacementError, _normalize_pg, create_symmetry
 
-    elements = [str(e) for e in cfg["elements"]]
+    elements = [str(e).strip() for e in cfg["elements"]]
     x = np.asarray(geometry.get("coords_angstrom"), dtype=float)
-    pg = _normalize_pg(str(sym).strip())
+    label = str(sym).strip()
+    pg = _normalize_pg(label)
 
-    def place(coords):
-        import contextlib
-        import io
+    def place(coords, explain=False):
         with contextlib.redirect_stdout(io.StringIO()):
-            g = create_symmetry(str(sym).strip(), elements, coords)
-        return float(np.max(np.linalg.norm(np.asarray(g.symmetrize(coords)) - coords, axis=1)))
+            g = create_symmetry(label, elements, coords, explain=explain)
+        off = float(np.max(np.linalg.norm(np.asarray(g.symmetrize(coords)) - coords, axis=1)))
+        return g, off
 
     try:
-        off = place(x)
+        group, off = place(x, explain=True)
     except StatedGroupPlacementError as exc:
         return str(exc), []
     except Exception as exc:  # pylint: disable=broad-except -- a check must not crash validate
         return None, [f"[config-warning] The stated point group {pg} could not be checked on "
                       f"the coordinates ({type(exc).__name__}: {exc})."]
-    warnings: list[str] = []
-    if off > OUTSIDE_GROUP_TOL_ANG:
-        warnings.append(
-            f"[config-warning] The coordinates sit {off:.3g} A from the nearest structure the "
-            f"stated {pg} allows. Start 1 is fitted as given, not projected onto {pg}, and a fit "
-            f"from a start outside its group can end there (the run says so if it does). Give "
-            f"coordinates in {pg}, or use `symmetry: auto`.")
-    refused, misplaced, worst = 0, 0, 0.0
-    centred = x - x.mean(axis=0)
-    for rot in _rotations(STATED_GROUP_ROTATIONS):
-        try:
-            off_r = place(centred @ rot.T)
-        except StatedGroupPlacementError:
-            refused += 1
-            continue
-        except Exception:  # pylint: disable=broad-except
-            continue
-        if off_r > 2.0 * off + OUTSIDE_GROUP_TOL_ANG:
-            misplaced += 1
-            worst = max(worst, off_r)
-    if refused or misplaced:
-        what = []
+
+    def tally(copies):
+        """(refused, misplaced, worst off of a misplaced copy, on the group)."""
+        refused = misplaced = on = 0
+        worst = 0.0
+        for c in copies:
+            try:
+                _, off_c = place(c)
+            except StatedGroupPlacementError:
+                refused += 1
+                continue
+            except Exception:  # pylint: disable=broad-except
+                continue
+            on += off_c <= tol
+            if off_c > 2.0 * off + tol:
+                misplaced += 1
+                worst = max(worst, off_c)
+        return refused, misplaced, worst, on
+
+    def what(refused, misplaced, worst):
+        parts = []
         if refused:
-            what.append(f"refused in {refused}")
+            parts.append(f"refused in {refused}")
         if misplaced:
-            what.append(f"placed in a frame the coordinates sit up to {worst:.3g} A off in {misplaced}")
+            parts.append(f"placed in a frame the copy sits up to {_ang(worst)} A off in {misplaced}")
+        return " and ".join(parts)
+
+    centred = x - x.mean(axis=0)
+    r_ref, r_mis, r_worst, r_on = tally(centred @ rot.T for rot in _rotations(STATED_GROUP_ROTATIONS))
+    nudges = _nudges(STATED_GROUP_NUDGES, x.shape)
+    b_ref, b_mis, b_worst, _ = tally(x + d for d in nudges)
+    # As built a nudged copy sits ~0.03 A off any group: only refusals count.
+    b_mis, b_worst = 0, 0.0
+    p_ref, p_mis, p_worst, _ = tally(np.asarray(group.symmetrize(x + d)) for d in nudges)
+
+    warnings: list[str] = []
+    if off > tol and r_on:
+        warnings.append(
+            f"[config-warning] {pg} was placed on the given coordinates in a frame they sit "
+            f"{_ang(off)} A off, although they are in {pg} (in {r_on} of "
+            f"{STATED_GROUP_ROTATIONS} rotations of them it was placed with them on it): the "
+            f"placement put the group in a wrong frame, and start 1, fitted as given, then "
+            f"starts outside the group its fit is held to. `symmetry: auto` keeps the frame "
+            f"detection finds.")
+    elif off > tol:
+        warnings.append(
+            f"[config-warning] The coordinates sit {_ang(off)} A from the nearest structure the "
+            f"stated {pg} allows in the frame the placement found: either they are not in {pg}, "
+            f"or the placement put {pg} in a wrong frame. Start 1 is fitted as given, not "
+            f"projected onto {pg}, and a fit from a start outside its group can end there (the "
+            f"run says so if it does). Use `symmetry: auto`, or give coordinates in {pg}.")
+    if r_ref or r_mis:
         warnings.append(
             f"[config-warning] {pg} was placed on the given coordinates, but of "
-            f"{STATED_GROUP_ROTATIONS} rotations of them it was {' and '.join(what)}. The "
-            f"placement follows the spread of the coordinates, which leaves a direction free "
-            f"here, and each multistart start is placed afresh, so a later start can fail or be "
-            f"held to a misplaced {pg}. `symmetry: auto` keeps the frame detection finds.")
+            f"{STATED_GROUP_ROTATIONS} rotations of them it was {what(r_ref, r_mis, r_worst)}. "
+            f"The placement follows the spread of the coordinates, which leaves a direction "
+            f"free here, and each multistart start is placed afresh, so a later start can fail "
+            f"or be held to a misplaced {pg}. `symmetry: auto` keeps the frame detection finds.")
+    if b_ref or p_ref or p_mis:
+        said = []
+        if b_ref:
+            said.append(f"as built it was {what(b_ref, b_mis, b_worst)}")
+        if p_ref or p_mis:
+            said.append(f"projected onto the {pg} placed on the coordinates it was "
+                        f"{what(p_ref, p_mis, p_worst)}")
+        warnings.append(
+            f"[config-warning] Of {STATED_GROUP_NUDGES} copies of the coordinates nudged as the "
+            f"run nudges its later starts ({STATED_GROUP_NUDGE_ANG} A per coordinate), "
+            f"{'; '.join(said)}. A run with more than one start (the BALANCED and STRICT "
+            f"presets) places {pg} afresh on each, fitting the nudged starts as built unless its "
+            f"correction probe finds start 1 leads to a minimum in {pg}, so a later start can "
+            f"fail. `symmetry: auto` keeps the frame detection finds.")
     return None, warnings
 
 

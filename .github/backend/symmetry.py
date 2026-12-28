@@ -720,6 +720,7 @@ def create_symmetry(
     coords,
     tol: float = 0.5,
     auto_orient: bool = True,
+    explain: bool = True,
 ) -> "PointGroupSymmetry":
     """
     Create a PointGroupSymmetry instance from explicit or inferred group.
@@ -727,6 +728,12 @@ def create_symmetry(
     point_group:
       - None, "", or "auto" => detect the group from the geometry.
       - otherwise            => use the provided group label directly.
+
+    A stated group that cannot be placed raises StatedGroupPlacementError
+    with the reasons (``_placement_message``, which runs detect_symmetry:
+    up to tens of seconds on a 20-30 atom molecule). ``explain=False`` raises
+    it with the matcher's own text instead, for a caller that only counts
+    refusals (``quantize validate``'s rotations, T-227).
 
     When the group is detected, the orientation found during detection is passed
     straight through rather than re-derived by the PCA heuristics in
@@ -742,6 +749,8 @@ def create_symmetry(
     except ValueError as exc:
         if not str(exc).startswith("Atom permutation detection failed"):
             raise
+        if not explain:
+            raise StatedGroupPlacementError(str(exc)) from exc
         raise StatedGroupPlacementError(
             _placement_message(_normalize_pg(str(pg)), elements, np.asarray(coords, dtype=float),
                                exc, auto_orient=auto_orient)) from exc

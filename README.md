@@ -1247,9 +1247,15 @@ with `symmetry_error`). `symmetry: auto` keeps the frame detection finds.
 coordinates (`geometry.method: coords`; SMILES, bonds and PubChem geometries
 are built at run time and are not checked): it stops with the same message
 and exit 1 when the group cannot be placed, and warns when the coordinates
-sit more than 1e-4 A off the group (start 1 is fitted as given) or when, of
-12 fixed rotations of them, the group is refused or misplaced in any (a later
-multistart start can then fail). Runs are unchanged (T-227).
+sit more than 1e-4 A off the group (start 1 is fitted as given; it says when
+they are in the group and the placement chose a wrong frame), or when the
+group is refused or misplaced on any of 12 fixed rotations of them or of 12
+copies nudged as the run nudges its later starts (0.03 A per coordinate, as
+built and projected). A run with more than one start places the group
+afresh on each nudged start, and fits them as built unless its correction
+probe confirms a minimum, so such a run can fail at a later start: staggered
+ethane stated C3v, and CH$_2$F$_2$ stated C2v (a full group), failed in each
+BALANCED run tried without held corrections. Runs are unchanged (T-227).
 
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.
