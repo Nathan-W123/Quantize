@@ -16,5 +16,6 @@ Request: Q-308 option 1 (auto-picked 03:27 UTC, D-450): jittered near-planar AB3
 ## Observations
 - The starts the usual axis accepts for flat NH3 move a median 0.2 A when projected (a tilted axis); the retry's own fits move 0.04 A. Not changed here (it would move accepted starts); a follow-up for the user.
 ## Pending question
+- Q-309 (asked 04:42 UTC): what's next? 1. measure real bootstrap clouds' tails (water HF, ~40 refits; does the narrower flag misfire on a real run?), measurement only (Recommended); 2. B4(q) re-derive the axis from the pairing for starts the usual axis fits (moves starts that fit today: the user's call); 3. B12 the placeholder BOB default: off or zero-centred (the user's call); 4. Done for now. Deadline 04:57 UTC, wake-up trig_01RSSzPWddCjEza9LQP1X9t4.
 - Q-308b (asked 03:11 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) outside the project?
 ## Handoff
