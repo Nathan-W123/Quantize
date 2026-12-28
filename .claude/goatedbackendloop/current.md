@@ -1,22 +1,17 @@
 # Current task
-Task: T-214
-Status: done
-Request: Q-306 option 1 (auto-picked 00:31 UTC, D-446): water started linear with a stated C2v crashes the 3-start run (create_symmetry) and leaves the 1-start run at 180 deg. Make it fit, else refuse clearly.
+Task: T-215
+Status: verifying
+Request: Q-307 option 1 (auto-picked 01:37 UTC, D-448): near-linear starts under a stated group held at 180 deg by the usual axis (B4(o)).
 ## Brief
-- Cause 1: a jittered 176 deg start with bonds 0.914/0.996 A: the apex-to-base vector is mostly along the line (unequal bonds), so the C2 axis is wrong and permutations fail. Retry once with its part across the line, only for such near-linear starts.
-- Cause 2: at exactly linear, the usual axis (largest spread) is the line: every atom on the axis, the projection keeps it straight. A stated non-linear, non-planar group tries an axis across the line first, keeping the usual one if that fails.
-- Cause 3: the first fit ends still linear, nothing regained; the Hessian refresh bends it, fitted without A. Ask components_regained once more after the refresh.
+- Held case: the usual axis close to the line, C2 maps every atom onto itself (all on its axis), the projection holds the molecule straight. New _on_a_rotation_axis; then try the bend axis, keep the usual one if that fails.
+- Found on the way: T-214's near-linear gate (apex-to-base vector cos > 0.5) refused 446 of 2000 jittered starts (164-179 deg), which still raised. Gate now on spread: second spread below 1e-2 of the largest (about 160 deg); 104.5 and 150 deg starts the group does not fit are still refused.
 ## Graph
-- N1 · build · symmetry.py (_across_the_line, _bend_axis, retry), multistart.py (late regain) · after: none · done · handoff: 12-run matrix, every cell measured before identical
-- N2 · verify · tests, full suite, independent verifier · after: N1 · done · handoff: verifier found a new crash path (HCN stated C2v), scope wider than meant, a recording gap, an unguarded call; 5 meaningful survivors in 14 mutants
-- N3 · build · fix the verifier's findings 1, 2, 4, 5; tests for each survivor · after: N2 · done · handoff: all 5 survivors and 3 new mutants killed; matrix unchanged
+- N1 · build · symmetry.py (_on_a_rotation_axis, held retry, spread gate) · after: none · done · handoff: sweep 2000/2000 bend kept (T-214: 446 raise, 71 held); seed-53 one-start run 180 -> 105.0917 deg, A fitted; 12-run matrix and the 36-case geometry sweep identical
+- N2 · verify · 5 tests (T-214's code fails 4), 8 mutants (7 killed, 1 equivalent), full suite, independent verifier · after: N1 · running
 ## Progress
-- 00:31 Q-306 auto-picked (D-446).
-- First fix committed 27019c3 (suite 2666 passed).
-- 01:21 full suite 2669 passed, 8 skipped.
-- Verifier fixes: fallback to the usual axis, near-linear gate, guarded late check, late refit recorded like the first. 10 C2v-section tests; test_linear_start.py 77 pass.
+- 01:37 Q-307 auto-picked (D-448).
+- 02:04 full suite 2674 passed, 8 skipped. Verifier running.
 ## Observations
-- The verifier's geometry sweep (HCN, OCS, CO2 under groups they don't have) found a crash my 12-run matrix could not: the matrix only covered water. A sweep over molecules, not only settings, belongs in the brief for symmetry changes.
+- The 2000-start sweep, rerun on the shipped T-214 code, showed 446 crashes that T-214's own verification missed: the verifier's sweep ran on the first version, before the scope gate was added. A sweep re-run after each fix to the fix would have caught it (L-21: re-verify a redesign).
 ## Pending question
-- Q-307 (asked 01:22 UTC): what's next? 1. B4(o) near-linear starts held at 180 deg under a stated group (Recommended); 2. B10 hygiene: the 13 optimizer settings nothing passes; 3. B12 the placeholder BOB default (the user's call, never auto-picked); 4. Done for now. Deadline 01:37 UTC, wake-up trig_01DA8xsXtphYi4fprj9PXDtY.
 ## Handoff

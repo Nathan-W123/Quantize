@@ -205,13 +205,26 @@ def _across_the_line(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
     return v / float(np.linalg.norm(v))
 
 
+def _on_a_rotation_axis(raw_ops, perms) -> bool:
+    """Whether a proper rotation of the group maps every atom onto itself,
+    which puts every atom on its axis: the projection then holds the
+    molecule straight."""
+    ident = np.eye(3)
+    return any(np.linalg.det(R) > 0 and not np.allclose(R, ident)
+               and list(perm) == list(range(len(perm)))
+               for R, perm in zip(raw_ops, perms))
+
+
 def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
     """The apex-to-base vector (_topological_axis, unnormalised) less its part
-    along the largest spread, for a non-planar group, where that vector lies
-    mostly along the largest spread (a near-linear start: water at 176 deg
-    with bonds 0.914 and 0.996 A, cos 0.73); None otherwise, when that leaves
-    nothing, or with no apex. A bent start whose orientation fails (bonds
-    0.4 A apart) is refused as before rather than projected onto the group."""
+    along the largest spread, for a non-planar group at a near-linear
+    geometry (the second spread below 1e-2 of the largest: water bent to
+    about 160 deg; the run's jittered starts from a straight one reach 164,
+    0.0067); None otherwise, when that leaves nothing, or with no apex. A bent
+    start whose orientation fails (bonds 0.4 A apart at 104.5 deg, or 150 deg)
+    is refused as before rather than projected onto the group. (T-215: a gate
+    on the vector lying mostly along the line refused 446 of 2000 jittered
+    starts, between 164 and 179 deg.)"""
     if pg in _PLANAR_PG:
         return None
     from collections import Counter
@@ -221,10 +234,8 @@ def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.
     c = coords - coords.mean(axis=0)
     mask = np.array([counts[e] == min(counts.values()) for e in elements])
     t = c[mask].mean(axis=0) - c[~mask].mean(axis=0)
-    _, evecs = np.linalg.eigh(c.T @ c)
-    u = evecs[:, 2]
-    t_norm = float(np.linalg.norm(t))
-    if t_norm < 1e-6 or abs(float(np.dot(t, u))) <= 0.5 * t_norm:
+    u = _line_axis(coords, rel_tol=1e-2)
+    if u is None:
         return None
     t = t - np.dot(t, u) * u
     n = float(np.linalg.norm(t))
@@ -770,6 +781,26 @@ class PointGroupSymmetry:
                 coords_std, R_orient = _orient_to_standard(self.elements, coords, pg,
                                                            z_vec=z_bend)
                 perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
+            else:
+                # The same near-linear start with the usual axis close enough
+                # to the line that a rotation maps every atom onto itself
+                # (B4(o)): every atom is on its axis, and the projection holds
+                # the molecule straight. The bend axis instead, where it
+                # exchanges atoms; otherwise as before. Never reached by a
+                # bent molecule (some atom is off every rotation axis).
+                z_bend = _bend_axis(self.elements, coords, pg) if (
+                    orientation is None and auto_orient
+                    and _on_a_rotation_axis(raw_ops, perms)) else None
+                if z_bend is not None:
+                    bend_std, bend_R = _orient_to_standard(self.elements, coords, pg,
+                                                           z_vec=z_bend)
+                    try:
+                        bend_perms = _find_permutations(raw_ops, bend_std, self.elements,
+                                                        self.tol)
+                    except ValueError:
+                        bend_perms = None
+                    if bend_perms is not None and not _on_a_rotation_axis(raw_ops, bend_perms):
+                        coords_std, R_orient, perms = bend_std, bend_R, bend_perms
 
         # Projection in standard frame, then rotate to lab frame
         P_std = sum(_superop(R_op, perm) for R_op, perm in zip(raw_ops, perms))

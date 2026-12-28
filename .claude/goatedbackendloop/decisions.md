@@ -3370,3 +3370,9 @@
 - Source: recommended (Q-306) and auto-picked (D-446)
 - Revisit if: such a start matters (treat "every atom its own image under a 2-fold or higher rotation" as a failed orientation).
 
+### D-448 · Q-307: near-linear starts held at 180 deg under a stated group (B4(o)) (2026-12-28)
+- Decision: treat "a proper rotation maps every atom onto itself" after the usual orientation as a failed orientation; try the bend axis, keep the usual one if that fails; no default change.
+- Alternatives considered: B10 hygiene (13 optimizer settings nothing passes); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-307, 01:37 UTC)
+- Revisit if: the user picks another option.
+

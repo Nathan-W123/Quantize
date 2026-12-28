@@ -259,12 +259,66 @@ def test_a_linear_molecule_whose_group_exchanges_nothing_across_the_line_is_as_b
     assert _groups(SY.create_symmetry("C3v", ["O", "H", "H"], np.asarray(LINEAR))) == [[0], [1], [2]]
 
 
-def test_a_bent_start_the_group_does_not_fit_is_still_refused():
-    # The retry is for near-linear starts: bonds 0.4 A apart at 104.5 deg
-    # were refused and are not projected onto C2v.
+@pytest.mark.parametrize("deg,d", [(104.5, 0.2), (150.0, 0.1)])
+def test_a_bent_start_the_group_does_not_fit_is_still_refused(deg, d):
+    # The retry is for near-linear starts (about 160 deg and up): these were
+    # refused and are not projected onto C2v.
     import backend.symmetry as SY
     with pytest.raises(ValueError, match="Atom permutation detection failed"):
-        SY.create_symmetry("C2v", ["O", "H", "H"], _water(104.5, r1=0.758, r2=1.158))
+        SY.create_symmetry("C2v", ["O", "H", "H"], _water(deg, r1=0.958 - d, r2=0.958 + d))
+
+
+# A jittered start (seed 53 of the sweep below): 179.5 deg, bonds 0.961 and
+# 0.908 A. The usual axis is close enough to the line that C2 maps every atom
+# onto itself, and the projection held it straight (B4(o), T-215).
+HELD = [[0.00314, -0.024196, 0.026759], [-0.027857, 0.93593, 0.015404],
+        [0.039572, -0.931725, 0.040668]]
+
+
+def test_a_near_linear_start_held_on_the_axis_gets_its_bend_axis():
+    import backend.symmetry as SY
+    x = np.asarray(HELD)
+    assert _angle(x) > 179.0                                                # premise
+    sym = SY.create_symmetry("C2v", ["O", "H", "H"], x)
+    assert _groups(sym) == [[0], [1, 2]]
+    assert _angle(sym.symmetrize(x)) < 179.9                                # the bend kept
+
+
+def test_every_jittered_start_from_a_linear_one_keeps_its_bend_under_c2v():
+    # As a run's starts are made (LINEAR + N(0, 0.03 A)): 164-180 deg, bonds
+    # up to 0.12 A apart. Before T-214 1384 of 2000 raised; after it 446
+    # still raised (a gate on the apex-to-base direction) and 71 were held
+    # straight.
+    import backend.symmetry as SY
+    for seed in range(300):
+        x = np.asarray(LINEAR) + np.random.default_rng(seed).normal(0, 0.03, size=(3, 3))
+        sym = SY.create_symmetry("C2v", ["O", "H", "H"], x)
+        assert _groups(sym) == [[0], [1, 2]], seed
+        assert _angle(sym.symmetrize(x)) < 179.999, seed
+
+
+def test_a_mirror_that_fixes_every_atom_is_not_an_axis():
+    # A planar molecule's own plane fixes every atom; only a rotation that
+    # does puts them all on a line.
+    import backend.symmetry as SY
+    ops = SY._GROUP_OPS["C2v"]
+    x, _ = SY._orient_to_standard(["O", "H", "H"], _water(104.5), "C2v")
+    perms = SY._find_permutations(ops, x, ["O", "H", "H"], 0.5)
+    assert any(list(p) == [0, 1, 2] for R, p in zip(ops, perms)
+               if np.linalg.det(R) < 0)                                     # premise
+    assert not SY._on_a_rotation_axis(ops, perms)
+    held, _ = SY._orient_to_standard(["O", "H", "H"], np.asarray(HELD), "C2v")
+    assert SY._on_a_rotation_axis(ops, SY._find_permutations(ops, held, ["O", "H", "H"], 0.5))
+
+
+def test_a_one_start_run_from_a_start_held_on_the_axis_bends(tmp_path, monkeypatch, bent_answer):
+    summary, _ = _run(tmp_path, monkeypatch, HELD, "C2v", preset="FAST_DEBUG")
+    assert [list(i["component_indices"]) for i in
+            summary["best"]["spectral_isotopologues_snapshot"]] == [[0, 1, 2]]
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = bent_answer
+    assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
+    assert abs(ang - bang) < 0.5
 
 
 def test_a_three_start_run_from_a_linear_start_with_a_stated_c2v_fits(tmp_path, monkeypatch, bent_answer):
