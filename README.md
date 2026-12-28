@@ -520,6 +520,15 @@ whenever $g < 0$ (as for OCS), so that path reports 100% uncertainty.
 
 **$\Delta_\mathrm{BOB}$** uses per-element Watson u-parameters. The built-ins are
 order-of-magnitude estimates; supply `bob_params` for sub-milliångström work.
+`rovibrational_corrections.use_builtin_bob` takes `true` (the default: the
+built-ins shift each constant and widen it by the same amount), `false` (no
+built-ins), or `zero_centred` (T-230): the built-ins shift nothing and keep
+their width, an "unknown size, unknown sign" bound like the electronic term
+without a computed g. Values you supply in `bob_params` keep their shift.
+Measured on the 19 benchmark molecules (D-391; the default is unchanged):
+held-out ten mean bond error 0.688 mÅ (default), 0.625 (`false`), 0.624
+(`zero_centred`); pooled bond z rms 1.04, 1.17, 0.92; `zero_centred` was
+better than the default on 17 of 19.
 
 See [`configs/example_water_semi_experimental.yaml`](configs/example_water_semi_experimental.yaml)
 for a complete worked example, and `dev/tests/test_alpha_against_experiment.py`

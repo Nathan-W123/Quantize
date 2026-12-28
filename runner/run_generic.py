@@ -1987,6 +1987,17 @@ def _optimizer_value(key: str, value: Any) -> Any:
     return value
 
 
+def bob_zero_centred_setting(value) -> bool:
+    """Whether ``rovibrational_corrections.use_builtin_bob`` asks for the
+    zero-centred built-in BOB placeholders (T-230): the word zero_centred
+    (any case; zero-centred, zero_centered and zero-centered too). Any other
+    value keeps its truth value (true, the default, or false)."""
+    if not isinstance(value, str):
+        return False
+    word = value.strip().lower().replace("-", "_").replace("centered", "centred")
+    return word == "zero_centred"
+
+
 def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, Any]:
     """Translate a config dict into everything a run needs, without running one.
 
@@ -2064,10 +2075,15 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     )
     # Fall back to built-in literature estimates when user supplies nothing.
     # Explicit user values always take priority element-by-element.
-    _use_builtin_bob = bool(_rc_block.get("use_builtin_bob", True))
+    # use_builtin_bob: true (the default), false, or zero_centred: the
+    # built-in placeholders shift nothing and keep their width (T-230, D-391).
+    _bob_setting = _rc_block.get("use_builtin_bob", True)
+    _bob_zero_centred = bob_zero_centred_setting(_bob_setting)
+    _use_builtin_bob = _bob_zero_centred or bool(_bob_setting)
     if _use_builtin_bob:
         from backend.spectral.correction_models import get_builtin_bob_params
-        correction_bob_params = get_builtin_bob_params(elems, _user_bob_params)
+        correction_bob_params = get_builtin_bob_params(elems, _user_bob_params,
+                                                       zero_centred=_bob_zero_centred)
     else:
         correction_bob_params = _user_bob_params
     use_orca_rovib = bool(

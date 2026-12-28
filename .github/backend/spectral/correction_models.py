@@ -55,6 +55,10 @@ M_ELECTRON_AMU: float = 5.48579909070e-4
 #: Elements already warned about, so the notice appears once per run.
 _warned_builtin_bob: set = set()
 
+#: Element-level marker get_builtin_bob_params(zero_centred=True) puts on a
+#: built-in entry: bob_delta_b carries its sigma and adds no value (T-230).
+_ZERO_CENTRED = "_zero_centred"
+
 _BOB_BUILTIN: dict = {
     # Hydrogen — large BOB due to low mass; varies 0.01-0.03 in hydrides
     "H": {
@@ -149,9 +153,20 @@ def get_builtin_bob_params(
     elems: list,
     user_params: Optional[dict] = None,
     warn: bool = True,
+    zero_centred: bool = False,
 ) -> dict:
     """
     Return a BOB parameter dict for the given element list.
+
+    ``zero_centred`` (config ``rovibrational_corrections.use_builtin_bob:
+    zero_centred``, T-230): the built-in entries shift nothing and keep their
+    width, so a placeholder whose sign and size are unknown bounds the
+    constants instead of moving them, as the engine treats the electronic term
+    without a computed g. Each built-in element entry is marked
+    ``_ZERO_CENTRED``; bob_delta_b then adds its sigma and no value. Measured
+    on the 19 benchmark molecules (D-391, arm C): held-out ten bond rms
+    0.6879 -> 0.6237 mA, pooled z rms 1.043 -> 0.919, 17 of 19 better.
+    User-supplied entries are measured values and keep their shift.
 
     Emits a one-time warning per element when a built-in is used, because
     the built-ins are order-of-magnitude placeholders (sigma_u = u), not
@@ -184,7 +199,8 @@ def get_builtin_bob_params(
         if user_params and e in user_params:
             result[e] = user_params[e]
         elif e in _BOB_BUILTIN:
-            result[e] = _BOB_BUILTIN[e]
+            result[e] = ({**_BOB_BUILTIN[e], _ZERO_CENTRED: True} if zero_centred
+                         else _BOB_BUILTIN[e])
             builtin_used.append(e)
     # merge any user_params entries for elements not in elems (pass-through)
     if user_params:
@@ -196,7 +212,9 @@ def get_builtin_bob_params(
             f"  [BOB] Using built-in literature u-parameter estimates for: "
             f"{', '.join(sorted(set(builtin_used)))}.\n"
             "  [BOB] These carry 100% sigma_u and are order-of-magnitude only.\n"
-            "  [BOB] Supply molecule-specific bob_params in the YAML for sub-mÅ accuracy."
+            + ("  [BOB] Zero-centred: they shift no constant; only their width is carried.\n"
+               if zero_centred else "")
+            + "  [BOB] Supply molecule-specific bob_params in the YAML for sub-mÅ accuracy."
         )
     return result
 
@@ -456,7 +474,10 @@ def bob_delta_b(
           - float  : the dimensionless u-value (sigma unknown)
           - dict   : {"u": float, "sigma_u": float | None}
 
-        Elements not present in bob_params contribute zero.
+        Elements not present in bob_params contribute zero. An element entry
+        marked ``_ZERO_CENTRED`` (built-ins under ``use_builtin_bob:
+        zero_centred``) contributes its sigma and no value: the sigma, and the
+        bound on an axis it has no value for, are those of its u-values.
     b_obs_mhz : float
         The observed rotational constant this correction applies to, in MHz.
         The u-values are relative, so the correction is proportional to it.
@@ -519,7 +540,8 @@ def bob_delta_b(
             u = float(comp_entry)
             sigma_u = None
 
-        total_delta -= scale * u * b_obs   # subtracted per r_e^SE formula
+        if not elem_params.get(_ZERO_CENTRED, False):
+            total_delta -= scale * u * b_obs   # subtracted per r_e^SE formula
 
         if sigma_u is not None:
             sigma_sq += (scale * float(sigma_u) * b_obs) ** 2
