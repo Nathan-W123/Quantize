@@ -975,3 +975,58 @@ def test_a_single_fit_starts_where_the_probe_seeded(tmp_path, monkeypatch, seede
     if use:
         assert (f"seeding from the minimum reached from start {seeded} (the config geometry's "
                 f"descent reached no minimum)") in out.getvalue()
+
+
+# --- a flat AB3 start with a stated C3v (B4(p), T-216) ----------------------------------
+
+def _nh3(h, r=1.0):
+    rho = np.sqrt(r * r - h * h)
+    return np.array([[0.0, 0.0, h]] + [[rho * np.cos(a), rho * np.sin(a), 0.0]
+                                        for a in np.radians([0.0, 120.0, 240.0])])
+
+
+def test_an_exactly_flat_ab3_with_a_stated_c3v_gets_its_axis_from_the_thinnest_direction():
+    # The apex sits on the base's centroid: no apex-to-base vector, and the
+    # fallback (the largest spread) lies in the plane, where nothing maps.
+    import backend.symmetry as SY
+    x = _nh3(0.0)
+    for pg in ("C3v", "C3"):
+        sym = SY.create_symmetry(pg, ["N", "H", "H", "H"], x)
+        assert _groups(sym) == [[0], [1, 2, 3]]
+        assert np.abs(sym.symmetrize(x) - x).max() < 1e-9                  # already symmetric
+
+
+@pytest.mark.parametrize("h", [0.0, 0.05, 0.1, 0.2])
+def test_jittered_nearly_flat_ab3_starts_with_a_stated_c3v_fit(h):
+    # 950 of 1001 refused at h = 0 before (the apex-to-base vector is mostly
+    # the jitter), 634 at 0.1, 195 at 0.2.
+    import backend.symmetry as SY
+    for seed in range(150):
+        x = _nh3(h) + np.random.default_rng(seed).normal(0, 0.03, size=(4, 3))
+        for pg in ("C3v", "C3"):
+            sym = SY.create_symmetry(pg, ["N", "H", "H", "H"], x)
+            assert _groups(sym) == [[0], [1, 2, 3]], (seed, pg)
+
+
+def test_the_thinnest_axis_is_only_for_non_planar_groups_with_a_three_fold_axis():
+    import backend.symmetry as SY
+    x = _nh3(0.1)
+    assert SY._flat_axis(x, "C3v") is not None and SY._flat_axis(x, "C6v") is not None
+    for pg in ("C2v", "C2", "Cs", "D3h", "C3h"):                          # 2-fold; planar
+        assert SY._flat_axis(x, pg) is None, pg
+
+
+def test_a_start_no_retry_fits_is_refused_with_its_first_error(monkeypatch):
+    # Bent water under C3v: the usual axis fails, it is not near-linear, and
+    # the thinnest axis (its plane's normal) fails too.
+    import backend.symmetry as SY
+    x = _water(104.5)
+    with monkeypatch.context() as m:
+        m.setattr(SY, "_bend_axis", lambda *a, **k: None)
+        m.setattr(SY, "_flat_axis", lambda *a, **k: None)
+        with pytest.raises(ValueError) as first:
+            SY.create_symmetry("C3v", ["O", "H", "H"], x)
+    assert SY._flat_axis(x, "C3v") is not None                              # premise: it is tried
+    with pytest.raises(ValueError) as refused:
+        SY.create_symmetry("C3v", ["O", "H", "H"], x)
+    assert str(refused.value) == str(first.value)

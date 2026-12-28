@@ -3384,3 +3384,9 @@
 - Source: recommended (Q-307) and auto-picked (D-448)
 - Revisit if: a flat AB3 start under C3v matters (the apex-to-base axis is noise there: try the smallest-spread axis, B4(p)).
 
+### D-450 · Q-308: flat AB3 starts under a stated C3v (B4(p)) (2026-12-28)
+- Decision: when the usual orientation fails for a non-planar group with a 3-fold or higher axis, try the thinnest direction; keep the refusal (first error) if that fails too; no default change.
+- Alternatives considered: B10 hygiene (13 optimizer settings nothing passes); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-308, 03:27 UTC)
+- Revisit if: the user picks another option.
+

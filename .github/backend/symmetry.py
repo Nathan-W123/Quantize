@@ -205,6 +205,18 @@ def _across_the_line(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
     return v / float(np.linalg.norm(v))
 
 
+def _flat_axis(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
+    """The thinnest direction (smallest spread), for a non-planar group with
+    a 3-fold or higher axis (C3v, C3, C4v, C6v, ...), where a flat or nearly
+    flat start's own 3-fold axis lies; None for others (planar groups already
+    take this axis; a 2-fold axis lies in the plane of a flat molecule)."""
+    if pg in _PLANAR_PG or _principal_order(pg) < 3:
+        return None
+    c = coords - coords.mean(axis=0)
+    _, evecs = np.linalg.eigh(c.T @ c)
+    return evecs[:, 0]
+
+
 def _on_a_rotation_axis(raw_ops, perms) -> bool:
     """Whether a proper rotation of the group maps every atom onto itself,
     which puts every atom on its axis: the projection then holds the
@@ -771,20 +783,31 @@ class PointGroupSymmetry:
             try:
                 perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
             except ValueError:
-                # A near-linear start (B4(e)): the apex-to-base vector is
-                # mostly along the line, set there by unequal bonds rather
-                # than the bend, so the axis it gives is wrong. Its part
-                # across the line is the bend's direction; retry once with it.
-                # Only reached where the orientation above failed, and only
-                # for such a start (_bend_axis): any other start that fails
-                # here is refused as before.
-                z_bend = _bend_axis(self.elements, coords, pg) if (
-                    orientation is None and auto_orient) else None
-                if z_bend is None:
+                # Only reached where the orientation above failed; a start
+                # neither retry fits is refused with the first error.
+                # - A near-linear start (B4(e)): the apex-to-base vector is
+                #   mostly along the line, set there by unequal bonds rather
+                #   than the bend, so the axis it gives is wrong. Its part
+                #   across the line is the bend's direction (_bend_axis).
+                # - A near-planar AB3 under C3v (B4(p)): the apex sits near
+                #   the base's centroid, and the apex-to-base vector is mostly
+                #   the start's jitter (flat NH3: 950 of 1001 jittered starts
+                #   refused). The 3-fold axis is the thinnest direction
+                #   (_flat_axis).
+                retry = orientation is None and auto_orient
+                tried = [z for z in ((_bend_axis(self.elements, coords, pg),
+                                      _flat_axis(coords, pg)) if retry else ())
+                         if z is not None]
+                for z_try in tried:
+                    try_std, try_R = _orient_to_standard(self.elements, coords, pg, z_vec=z_try)
+                    try:
+                        perms = _find_permutations(raw_ops, try_std, self.elements, self.tol)
+                    except ValueError:
+                        continue
+                    coords_std, R_orient = try_std, try_R
+                    break
+                if perms is None:
                     raise
-                coords_std, R_orient = _orient_to_standard(self.elements, coords, pg,
-                                                           z_vec=z_bend)
-                perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
             else:
                 # The same near-linear start with the usual axis close enough
                 # to the line that a rotation maps every atom onto itself
