@@ -1309,7 +1309,11 @@ refused before anything past the base fit ran; 3 interval reported but a
 requested part produced nothing usable (a bootstrap refused after the fit or
 left with too few usable refits, or refused MCMC chains; the bundle says which).
 
-Outputs are written under the run workdir, including:
+Outputs are written under the run workdir, `<root>/single/<name>` (the
+starts under `<root>/multistart_runs/<name>`), where `<root>` is the config's
+`output.root` as `run` reads it (user-expanded, relative to the working
+directory) and `output/trials` when the config states none. A later run of
+the same config replaces the last one's bundle. It includes:
 
 - `uncertainty_v2/posterior_laplace_summary.json`
 - `bootstrap_v2/bootstrap_summary.json` (unless `--no-bootstrap-persist`)

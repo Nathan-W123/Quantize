@@ -1,19 +1,19 @@
 # Current task
-Task: T-217
-Status: done
-Request: Q-309 option 1 (auto-picked 04:57 UTC, D-452): do real bootstrap clouds have heavy tails, and does the "narrower" flag misfire on a real run (B10, T-210)? Measurement only.
+Task: T-218
+Status: verifying
+Request: Q-310 option 1 (auto-picked 05:30 UTC, D-454): quantize uncertainty honours a config's stated output.root; a config that states none keeps output/trials.
 ## Brief
-- T-210 (D-439): on simulated clouds with 3-5% of refits in a 5-7x wider tail, the check flags 6-35% of coordinates, 97-100% as narrower; no saved real run had >= 20 refits.
-- Here: configs/example_water_semi_experimental.yaml copied to the scratchpad with pyscf HF/cc-pVDZ (ORCA is not installed); quantize uncertainty --mode bootstrap --samples 40 (error-model), then rto if time allows. Refits are held on the base's model, so only the base fit costs quantum time.
+- Outcome: `quantize uncertainty cfg` with `output: {root: R}` writes its fit, starts and bundle under R/single/<name> and R/multistart_runs/<name>, as quantize run writes under R. No root stated: output/trials, as today.
+- Approach: cli.py reads the stated root from the raw file (normalization fills in a default root, so the normalized config cannot tell stated from none) and sets `_run_dir` on a copy; config_workdir and build_run_inputs already take the base from it. One switch moves both folders and keeps the stale-bundle path equal to the fit's (config and usage errors replace the last bundle in the same folder).
+- Trade-off: 10 of 13 shipped configs state root output/runs, so their uncertainty runs move from output/trials to output/runs/single/<name>. Assumption: the fixed `<root>/single/<name>` layout (later runs replace the bundle), not run's timestamped folder, because it keeps the stale-bundle rules unchanged.
+- Success: the 11 tests in dev/tests/test_uncertainty_output_root.py; 7 fail on the old code; full suite green; verifier finds no break.
 ## Graph
-- N1 · build · run the bootstraps · after: none · done · handoff: water em40, water em200 / rto200, FCHO em200 / rto200 (formaldehyde's config looks the molecule up on PubChem, which answered 503; FCHO built from the reference set instead)
-- N2 · verify · read kurtosis, flags, the refits' distribution; compare with T-210's bars · after: N1 · done · handoff: kurtosis 2.5-4.0, 20-refit flag rate 0.3-1.1% (Gaussian rate 0.3-1.4%); dev/real_cloud_tails.py reproduces configs and numbers
+- N1 · build · helpers and both call sites in cli.py; README · after: none · done · handoff: 29 lines in cli.py; README says where the workdir is
+- N2 · verify · 11 new tests (7 fail on old code); full suite; independent verifier with a mutation pass · after: N1 · running
 ## Progress
-- 04:57 Q-309 auto-picked (D-452).
+- 05:30 Q-310 auto-picked (D-454).
 ## Observations
-- quantize uncertainty writes under the project's output/trials/single/<name> whatever output.root says (git-ignored); moved each run to the scratchpad.
-- A unit slip (bonds in mA against an analytic column in A) gave ratio 1156; checking my ratio against the engine's own printed ratio caught it before any conclusion (L-22).
+- T-217 left its runs' multistart_runs/<name> folders under output/trials (I moved only single/<name>); moved to the scratchpad at T-218's start.
 ## Pending question
-- Q-310 (asked 05:14 UTC): what's next? 1. quantize uncertainty honours output.root (it writes under output/trials/single/<name>; no output.root keeps today's place) (Recommended); 2. B4(q) re-derive the usual axis from the pairing (moves starts that fit today: the user's call); 3. B12 the placeholder BOB default: off or zero-centred (the user's call); 4. Done for now. Deadline 05:30 UTC, wake-up trig_01VBigXtpj2umE1dzAp67CDs.
 - Q-308b (asked 03:11 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) outside the project?
 ## Handoff

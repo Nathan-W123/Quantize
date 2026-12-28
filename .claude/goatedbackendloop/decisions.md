@@ -3411,3 +3411,10 @@
 - Source: recommended (Q-309) and auto-picked (D-452)
 - Revisit if: a larger or flexible molecule's cloud shows kurtosis well above 4 or tail shares above 2%.
 
+### D-454 · T-218: quantize uncertainty writes under a stated output.root (2026-12-28)
+- Decision: Q-310 option 1. A config file that states output.root gets its uncertainty fit, starts and bundle under <root>/single/<name> and <root>/multistart_runs/<name>; one that states none keeps output/trials. Read from the raw file, since normalization fills in a default root.
+- Why: quantize run honours output.root and the uncertainty command ignored it, so its runs landed in a folder the config never named (seen in T-217).
+- Alternatives considered: run's timestamped folder per run (changes the stale-bundle rules: assumption, unconfirmed, that the fixed folder is wanted); honouring the normalized root (moves configs that state none: a default change, the user's call); output.run_dir left as it is (run treats it as a fresh folder).
+- Source: recommended (Q-310) and auto-picked, no answer in 15 min; the layout an assumption, unconfirmed
+- Revisit if: the user wants a timestamped folder per uncertainty run, or wants configs without a root moved too.
+

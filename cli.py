@@ -436,6 +436,33 @@ def _raw_config_mapping(path):
     return data if isinstance(data, dict) else None
 
 
+def _stated_output_root(raw):
+    """The ``output.root`` a config file states (as ``quantize run`` reads
+    it: user-expanded, relative to the working directory), or None when the
+    file states none. Read from the raw mapping because normalization fills
+    in the default root, so the normalized config cannot tell a stated root
+    from none; a config that states none keeps the place it always had."""
+    output = (raw or {}).get("output")
+    root = output.get("root") if isinstance(output, dict) else None
+    if root is None or not str(root).strip():
+        return None
+    return str(Path(str(root)).expanduser().resolve())
+
+
+def _placed_under_stated_root(cfg, raw):
+    """``cfg`` with its single-fit workdir under the config's stated
+    ``output.root`` (``<root>/single/<name>``, its starts under
+    ``<root>/multistart_runs/<name>``), as the config asks: the uncertainty
+    command used to write under ``output/trials`` whatever the root said.
+    A config that states no root is returned unchanged."""
+    root = _stated_output_root(raw)
+    if root is None:
+        return cfg
+    placed = dict(cfg)
+    placed["_run_dir"] = root
+    return placed
+
+
 def _write_bundle(opt, summary_bundle):
     """Write the run bundle under an optimizer's workdir (or a workdir path)."""
     import os
@@ -539,7 +566,7 @@ def _cmd_uncertainty(args) -> int:
         raw = _raw_config_mapping(args.config)
         if raw is not None:
             try:
-                where = config_workdir(raw)
+                where = config_workdir(_placed_under_stated_root(raw, raw))
             except Exception:
                 where = None
             if where is not None:
@@ -551,6 +578,7 @@ def _cmd_uncertainty(args) -> int:
                         "config_error": f"config: {exc}", "exit_status": 2},
                         where, _started, args)))
         return 2
+    cfg = _placed_under_stated_root(cfg, _raw_config_mapping(args.config))
     workdir = config_workdir(cfg)
     _stale = os.path.join(workdir, "uncertainty_v2", "uncertainty_run_summary.json")
     if os.path.isfile(_stale):
