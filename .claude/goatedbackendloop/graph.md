@@ -46,6 +46,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-223 · B4(r) measured: a wrong stated-group frame changes no answer; stated subgroups of symmetric/spherical tops crash under BALANCED · 2026-12-28 · done
 - T-224 · a stated group that cannot be placed says why (run, uncertainty, legacy runner), no traceback · 2026-12-28 · done
 - T-225 · B14 measured: projecting start 1 moves no benchmark answer; detect_symmetry's frame can be tilted 0.5-0.9 deg (answers move <= 0.074 mA) · 2026-12-28 · done
+- T-226 · pyridazine as a held-out molecule: stopped, its recommended r_e^SE fails the bar (D-226) · 2026-12-28 · blocked
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -192,4 +193,8 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - D-461 --governs--> C:symmetry · 2026-12-28
 - T-225 --taught--> L-P61 · 2026-12-28
 - L-P61 --applies-to--> C:symmetry · 2026-12-28
+- T-226 --touched--> C:validation · 2026-12-28
+- T-226 --decided--> D-462 · 2026-12-28
+- D-462 --governs--> C:validation · 2026-12-28
+- T-226 --taught--> L-29 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

@@ -3469,3 +3469,10 @@
 - Alternatives considered: running the full benchmark with projected starts (pointless: the harness never projects); fixing the frame choice (drop seeds shorter than a fraction of the tolerance, or keep the frame with the smallest residual): it moves answers of runs that work today, by <= 0.074 mA here, so it is the user's call and low value (B4(s)).
 - Source: auto-picked, no answer in 15 min
 - Revisit if: a molecule's fit with a tilted frame differs by more than its reference uncertainty, or the tilt is shown to cost iterations beyond ketene's one case.
+
+### D-462 · T-226: pyridazine not added; it fails the held-out bar (2026-12-28)
+- Decision: Q-318 option 1 (auto-picked, no answer in 15 min) stopped before any transcription. The records already settle it: D-226 found Owen et al. 2021's recommended r_e^SE misses the held-out bar (<= 0.5 mA at 1 sigma on every bond) and only a non-recommended subset (the full data set) passes; T-178 (D-366, commit 9a9d3f7) dropped it for the same reason. Taking the passing subset would pick the reference to fit the test. Nothing added; no code, default or answer change.
+- Why: the deadline task said to stop if the data could not be used; the bar is what keeps the held-out set comparable (all 19 entries meet it).
+- Alternatives considered: score pyridazine on its full-data-set structure, or with a looser bar for it alone (changes what counts as held out: the user's call); 1H-1,2,3-triazole (needs the AIP supplement, which the user could supply); glycolaldehyde (O-H r_e^SE differs 2.5 mA between methods).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user loosens the bar or supplies triazole's supplement; a new r_e^SE inside the bar is published.

@@ -106,6 +106,14 @@ Sessions: 1 · Last consolidated: 2026-12-27
 - Adjustment: when a fix acts only in the cases a check flags, make the check test the mechanism the fix is for (here: the counts agree once the suspected leak is removed), and list the honest ways the symptom can arise before shipping; each needs a test that the fix leaves it alone.
 - Evidence: 2026-12-27 · T-201: gated on "isotopologues keep different mode counts", the rule also fired on a mass shift across the cutoff at a stationary point and on a linear/bent split, and blamed the leak; re-gated on the leak, both kept their old treatment. · Status: provisional · Outcomes: none yet
 
+### L-29 · Check a backlog candidate's history before offering it as Recommended
+- Observation: Q-318 recommended adding pyridazine from a backlog line that only listed it as "second tier"; the decisions record had already ruled it out twice (fails the held-out bar), so the auto-picked task stopped in minutes.
+- Evidence: 2026-12-28 · T-226, D-462 (D-226, D-366 already said why)
+- Adjustment: before marking an option Recommended, grep decisions.md (and the commit log) for its name and read why it was parked; offer it only if that reason no longer holds.
+- Scope: workflow
+- Status: provisional
+- Outcomes:
+
 ## Retired
 - L-23 (test a new mode through the production path; runs say whether it was on): merged into L-04, 2026-12-18.
 - L-25 (test a watch on a known match before trusting its silence): merged into L-14, 2026-12-24.
