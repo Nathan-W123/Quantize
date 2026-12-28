@@ -3510,3 +3510,22 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks a BOB default (B12), or measured u-values replace the placeholders.
 
+### D-467 · T-231 reading rule: the BOB settings under the engine's default setup (2026-12-28, before any result)
+- Source of the task: Q-323 option 1, auto-picked, no answer in 15 min (deadline 15:34 UTC).
+- Arms, all on the engine at 66bfb74 (worktree wt231), harness t165/qeng16.py mode meas (model_error correlated_weighting true, correlated_floor "measurement" = the engine default; rho 0.99 default; no electronic term; BALANCED; harmonic and anharmonic corrections from the Hessian; B3LYP/6-31G(d) start and prior as every T-15x+ run): A = use_builtin_bob default (true); B = false; C = zero_centred (the T-230 opt-in). Tags _t231a/_t231b/_t231c. One quantum cache per molecule shared by the three arms (geometry-only results), seeded from every stored cache of that molecule.
+- Control first: water A run twice (_t231a, _t231actl) must give identical bond_err_ma; else the difference sets the noise and the 0.005 mA bars below are raised to 2x it.
+- Engagement: every C log prints "Zero-centred"; no B log prints a "[BOB]" built-in notice; every A log prints one and no "Zero-centred". A failed check voids that molecule's arms.
+- Population and metrics as D-387: the 19 (held-out ten: aziridine, acrolein, pyridine, oxazole, furan, cyclopropanone, triazole_124, pyrimidine, thiazole, thiophene; plus the nine pool members); mean per-molecule bond rms over the held-out ten and over all 19; pooled bond z rms, |z| > 3 count, max |z| over the 19. Benzene, maleic anhydride, HN3 reported separately.
+- Outcome cases (dC = C - A):
+  - H (D-391 holds under the default): dC(held-out ten) <= -0.005 mA AND dC(all 19) <= +0.002 AND C's z rms in 0.6..1.2 AND C's |z| > 3 count <= A's.
+  - T trade: the two accuracy clauses hold, a z clause fails. Flagged.
+  - N no measurable effect: |dC(held-out ten)| < 0.005 AND |dC(all 19)| < 0.005.
+  - W hurts: dC(held-out ten) >= +0.005.
+  - Anything else: reported as measured, no recommendation.
+  - Also reported: B against A by D-387's H clauses, dC-B (|dC-B| < 0.005 = equally accurate), per molecule, OOS three.
+- Each clause can fail at n = 10 / 19.
+- No default changes in any case; making C (or B) the default stays the user's call, never Recommended.
+- Cost limit: if the 19 x 3 project past 5 h on 2 lanes x 2 threads, the held-out ten (queued first) give the verdict on their clauses alone and the rest is reported when done.
+- Source: assumption, unconfirmed (rule written by me under Q-323's auto-pick, committed before any result)
+- Revisit if: the control does not reproduce, or an engagement check fails.
+
