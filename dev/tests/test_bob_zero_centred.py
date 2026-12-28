@@ -161,7 +161,10 @@ def test_false_still_turns_them_off():
 
 def _cfg(setting):
     cfg = yaml.safe_load(CONFIG.read_text())
-    cfg.setdefault("rovibrational_corrections", {})["use_builtin_bob"] = setting
+    rc = cfg.setdefault("rovibrational_corrections", {})
+    rc.pop("use_builtin_bob", None)
+    if setting is not ...:
+        rc["use_builtin_bob"] = setting
     return cfg
 
 
@@ -173,7 +176,7 @@ def test_validate_refuses_a_word_it_would_misread(setting):
         validate_config(_cfg(setting))
 
 
-@pytest.mark.parametrize("setting", ["zero_centred", True, False])
+@pytest.mark.parametrize("setting", [..., "zero_centred", True, False])
 def test_validate_accepts_the_three_settings(setting):
     import dev.analytic_water_backend  # noqa: F401
     from runner.usability import validate_config
