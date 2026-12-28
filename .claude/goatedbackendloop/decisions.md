@@ -3398,3 +3398,16 @@
 - Source: recommended (Q-308) and auto-picked (D-450)
 - Revisit if: B4(q) is picked.
 
+### D-452 · Q-309: measure real bootstrap clouds' tails (2026-12-28)
+- Decision: run water at HF with a ~40-refit bootstrap; read each coordinate's kurtosis and whether the cloud check's "narrower" flag fires; measurement only.
+- Alternatives considered: B4(q) re-derive the usual axis from the pairing (moves starts that fit today: the user's call); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-309, 04:57 UTC)
+- Revisit if: the user picks another option.
+
+### D-453 · T-217 outcome: real bootstrap clouds are not heavy-tailed; the "narrower" flag does not misfire on them (2026-12-28)
+- Decision: no change to the cloud check. Measured four real 200-refit clouds (pyscf HF/cc-pVDZ): water C2v and formyl fluoride Cs (dev.monofluoro_references, measurement widths), each with error-model and rto. Kurtosis 2.5-4.0; 0-1.0% of refits beyond 3 sd (Gaussian 0.27%). The check on 4000 random 20-refit subsets flags 0.3% (water, both), 1.1% (FCHO error-model), 0.7% (FCHO rto) of clouds, all as narrower; at 40 refits 0.1-0.4%. Its own Gaussian rate at 20 refits was 0.3-1.4% (T-210); the heavy-tail simulation 21-93%. dev/real_cloud_tails.py makes the configs and reproduces every number.
+- Why: the T-210 concern (heavy tails read as "narrower") has not been seen on real runs, so neither of its fixes (a kurtosis floor; demoting the flag) is needed on this evidence.
+- Limits: refits hold the base's quadratic model, so a cloud cannot carry tails from the quantum surface's anharmonicity; two small rigid molecules, one method.
+- Source: recommended (Q-309) and auto-picked (D-452)
+- Revisit if: a larger or flexible molecule's cloud shows kurtosis well above 4 or tail shares above 2%.
+
