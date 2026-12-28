@@ -164,7 +164,8 @@ def get_builtin_bob_params(
     constants instead of moving them, as the engine treats the electronic term
     without a computed g. Each built-in element entry is marked
     ``_ZERO_CENTRED``; bob_delta_b then adds its sigma and no value. Measured
-    on the 19 benchmark molecules (D-391, arm C): held-out ten bond rms
+    on the 19 benchmark molecules with the harness's best setup (D-391, arm
+    C; its weighting prototype is not in the engine): held-out ten bond rms
     0.6879 -> 0.6237 mA, pooled z rms 1.043 -> 0.919, 17 of 19 better.
     User-supplied entries are measured values and keep their shift.
 

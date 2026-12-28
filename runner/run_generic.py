@@ -53,7 +53,7 @@ from backend.torsion.torsion_average import (
 )
 from backend.torsion.hindered_rotor import HinderedRotorModel
 from runner.run_settings import BASE_SETTINGS, GLOBAL_PRESETS
-from runner.usability import write_outputs
+from runner.usability import bob_zero_centred_setting, write_outputs
 
 _COMPONENT_MAP = {"A": 0, "B": 1, "C": 2}
 _MHZ_PER_CM1 = 29979.2458
@@ -1986,16 +1986,6 @@ def _optimizer_value(key: str, value: Any) -> Any:
         return str(value).strip().lower()
     return value
 
-
-def bob_zero_centred_setting(value) -> bool:
-    """Whether ``rovibrational_corrections.use_builtin_bob`` asks for the
-    zero-centred built-in BOB placeholders (T-230): the word zero_centred
-    (any case; zero-centred, zero_centered and zero-centered too). Any other
-    value keeps its truth value (true, the default, or false)."""
-    if not isinstance(value, str):
-        return False
-    word = value.strip().lower().replace("-", "_").replace("centered", "centred")
-    return word == "zero_centred"
 
 
 def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, Any]:

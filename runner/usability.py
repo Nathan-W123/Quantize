@@ -168,6 +168,25 @@ def cd_model_sigma_problem(block: Any, where: str) -> str | None:
     return None
 
 
+def bob_zero_centred_setting(value) -> bool:
+    """Whether ``rovibrational_corrections.use_builtin_bob`` asks for the
+    zero-centred built-in BOB placeholders (T-230): the word zero_centred, in
+    any case, with ``_``, ``-`` or a space, spelled centred or centered.
+    true, false and other non-text values keep their truth value as before.
+    Any other word raises ConfigError: YAML reads ``"false"`` or a misspelled
+    zero_centred as text, and text used to count as true, so the shifted
+    placeholders ran without a word."""
+    if not isinstance(value, str):
+        return False
+    word = re.sub(r"[\s_-]+", "_", value.strip().lower()).replace("centered", "centred")
+    if word == "zero_centred":
+        return True
+    raise ConfigError(
+        "'rovibrational_corrections.use_builtin_bob' must be true, false or "
+        f"zero_centred, not the text {value!r} (unquoted true/false in YAML)."
+    )
+
+
 def validate_config(cfg: dict[str, Any]) -> None:
     """Validate supported legacy and generalized config shapes with clear errors."""
     if not isinstance(cfg, dict):
@@ -1086,6 +1105,8 @@ def _validate_rovibrational_corrections_block(cfg: dict[str, Any]) -> None:
         raise ConfigError(
             "'rovibrational_corrections.electronic_correction' must be true or false."
         )
+
+    bob_zero_centred_setting(rc.get("use_builtin_bob", True))   # raises on an unknown word (T-230)
 
     bob = rc.get("bob_params")
     if bob is not None and not isinstance(bob, dict):

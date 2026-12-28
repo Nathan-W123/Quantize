@@ -27,7 +27,7 @@ sys.path.insert(0, str(_ROOT))
 import backend.spectral.correction_models as CM  # noqa: E402
 from backend.spectral.correction_models import bob_delta_b, get_builtin_bob_params  # noqa: E402
 from backend.spectral.rovib_corrections import resolve_corrections  # noqa: E402
-from runner.run_generic import bob_zero_centred_setting  # noqa: E402
+from runner.usability import ConfigError, bob_zero_centred_setting  # noqa: E402
 
 WATER = ["O", "H", "H"]
 _ISOS = [
@@ -47,14 +47,25 @@ def _params(elems, user=None, **kw):
 
 
 @pytest.mark.parametrize("value", ["zero_centred", "Zero_Centred", " zero-centred ",
-                                   "zero_centered", "ZERO-CENTERED"])
+                                   "zero_centered", "ZERO-CENTERED", "zero centred",
+                                   "zero  centered", "zero_-centred"])
 def test_the_word_zero_centred_asks_for_it(value):
     assert bob_zero_centred_setting(value) is True
 
 
-@pytest.mark.parametrize("value", [True, False, None, 1, 0, "yes", "false", "zero", "centred", ""])
-def test_anything_else_keeps_its_truth_value(value):
+@pytest.mark.parametrize("value", [True, False, None, 1, 0, 1.0, [], {}])
+def test_values_that_are_not_text_keep_their_truth_value(value):
     assert bob_zero_centred_setting(value) is False
+
+
+@pytest.mark.parametrize("value", ["false", "true", "yes", "no", "off", "zero", "centred",
+                                   "", " ", "zerocentred", "zero_centred_", "zero-centring",
+                                   "zero_centre", "x_zero_centred"])
+def test_any_other_text_is_refused(value):
+    """YAML reads a quoted "false" or a misspelling as text, and text used to
+    count as true: the shifted placeholders ran without a word (T-230 D1)."""
+    with pytest.raises(ConfigError, match=r"use_builtin_bob' must be true, false or zero_centred, not the text"):
+        bob_zero_centred_setting(value)
 
 
 def test_only_the_built_in_entries_are_marked():
@@ -146,3 +157,29 @@ def test_the_default_is_unchanged(setting):
 
 def test_false_still_turns_them_off():
     assert _bob_kwargs(False) is None
+
+
+def _cfg(setting):
+    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg.setdefault("rovibrational_corrections", {})["use_builtin_bob"] = setting
+    return cfg
+
+
+@pytest.mark.parametrize("setting", ["zero centrd", "zerocentred", "false"])
+def test_validate_refuses_a_word_it_would_misread(setting):
+    import dev.analytic_water_backend  # noqa: F401
+    from runner.usability import validate_config
+    with pytest.raises(ConfigError, match="use_builtin_bob"):
+        validate_config(_cfg(setting))
+
+
+@pytest.mark.parametrize("setting", ["zero_centred", True, False])
+def test_validate_accepts_the_three_settings(setting):
+    import dev.analytic_water_backend  # noqa: F401
+    from runner.usability import validate_config
+    validate_config(_cfg(setting))
+
+
+def test_the_run_refuses_it_without_validate():
+    with pytest.raises(ConfigError, match="use_builtin_bob"):
+        _bob_kwargs("zerocentred")
