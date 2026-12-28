@@ -259,10 +259,11 @@ def test_a_linear_molecule_whose_group_exchanges_nothing_across_the_line_is_as_b
     assert _groups(SY.create_symmetry("C3v", ["O", "H", "H"], np.asarray(LINEAR))) == [[0], [1], [2]]
 
 
-@pytest.mark.parametrize("deg,d", [(104.5, 0.2), (150.0, 0.1)])
+@pytest.mark.parametrize("deg,d", [(104.5, 0.2), (104.5, 0.24), (150.0, 0.1), (150.0, 0.2),
+                                   (155.0, 0.1)])
 def test_a_bent_start_the_group_does_not_fit_is_still_refused(deg, d):
-    # The retry is for near-linear starts (about 160 deg and up): these were
-    # refused and are not projected onto C2v.
+    # The retry is for near-linear starts (about 157 deg and up): these were
+    # refused before T-214 and are not projected onto C2v.
     import backend.symmetry as SY
     with pytest.raises(ValueError, match="Atom permutation detection failed"):
         SY.create_symmetry("C2v", ["O", "H", "H"], _water(deg, r1=0.958 - d, r2=0.958 + d))
@@ -284,6 +285,63 @@ def test_a_near_linear_start_held_on_the_axis_gets_its_bend_axis():
     assert _angle(sym.symmetrize(x)) < 179.9                                # the bend kept
 
 
+@pytest.mark.parametrize("which", ["seed 11821", "157 deg"])
+def test_the_near_linear_edge_is_fitted(which):
+    # The tail of a run's own jitter (1 in 20000 at 0.03 A, 158.5 deg):
+    # spread ratio 0.012.
+    import backend.symmetry as SY
+    x = (np.asarray(LINEAR) + np.random.default_rng(11821).normal(0, 0.03, size=(3, 3))
+         if which == "seed 11821" else _water(157.0, r1=0.858, r2=1.058))
+    assert _groups(SY.create_symmetry("C2v", ["O", "H", "H"], x)) == [[0], [1, 2]]
+
+
+def test_a_start_the_usual_axis_fits_does_not_try_the_bend_axis(monkeypatch):
+    # Seed 1 of the sweep: fitted and not held by the usual axis, so its
+    # projection is the one it had before T-214.
+    import backend.symmetry as SY
+    calls = []
+    real = SY._bend_axis
+    monkeypatch.setattr(SY, "_bend_axis", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    x = np.asarray(LINEAR) + np.random.default_rng(1).normal(0, 0.03, size=(3, 3))
+    assert _groups(SY.create_symmetry("C2v", ["O", "H", "H"], x)) == [[0], [1, 2]]
+    assert calls == []
+
+
+@pytest.mark.parametrize("seed", [15, 18, 53])
+def test_a_jittered_linear_start_under_a_group_that_fits_no_bend_is_as_before(seed):
+    # Under C3v nothing is exchanged across the line: the bend frame fails,
+    # is caught, and the usual (held) frame is kept.
+    import backend.symmetry as SY
+    x = np.asarray(LINEAR) + np.random.default_rng(seed).normal(0, 0.03, size=(3, 3))
+    assert _groups(SY.create_symmetry("C3v", ["O", "H", "H"], x)) == [[0], [1], [2]]
+
+
+def test_a_near_linear_molecule_with_no_apex_pairs_its_ends():
+    # HCCH (two of each element) has no apex to take the bend from; the
+    # second spread instead. Held straight before T-215; HCN, whose ends the
+    # group cannot exchange, as before.
+    import backend.symmetry as SY
+    base = np.array([[0.0, 0.0, -1.66], [0.0, 0.0, -0.6], [0.0, 0.0, 0.6], [0.0, 0.0, 1.66]])
+    for seed in range(50):
+        x = base + np.random.default_rng(seed).normal(0, 0.03, size=(4, 3))
+        for pg in ("C2v", "C2"):
+            assert _groups(SY.create_symmetry(pg, ["H", "C", "C", "H"], x)) == [[0, 3], [1, 2]], (seed, pg)
+    hcn = np.array([[0.01, 0.0, -1.066], [0.0, 0.003, 0.0], [0.0, 0.0, 1.156]])
+    assert _groups(SY.create_symmetry("C2v", ["H", "C", "N"], hcn)) == [[0], [1], [2]]
+
+
+def test_a_near_linear_molecule_with_no_apex_keeps_its_own_bend():
+    # Cis-bent HCCH, both H 0.1 A to one side, in a plane: the bend is the
+    # second spread. About the plane's normal (the smallest) the C2 maps each
+    # H onto the other's mirror image and averages the bend away.
+    import backend.symmetry as SY
+    x = np.array([[-1.66, 0.1, 0.0], [-0.6, 0.0, 0.0], [0.6, 0.0, 0.0], [1.66, 0.1, 0.0]])
+    sym = SY.create_symmetry("C2v", ["H", "C", "C", "H"], x)
+    assert _groups(sym) == [[0, 3], [1, 2]]
+    y = sym.symmetrize(x)
+    assert abs((y[0] - y[1])[1] - 0.1) < 0.01 and abs((y[3] - y[2])[1] - 0.1) < 0.01
+
+
 def test_every_jittered_start_from_a_linear_one_keeps_its_bend_under_c2v():
     # As a run's starts are made (LINEAR + N(0, 0.03 A)): 164-180 deg, bonds
     # up to 0.12 A apart. Before T-214 1384 of 2000 raised; after it 446
@@ -295,6 +353,7 @@ def test_every_jittered_start_from_a_linear_one_keeps_its_bend_under_c2v():
         sym = SY.create_symmetry("C2v", ["O", "H", "H"], x)
         assert _groups(sym) == [[0], [1, 2]], seed
         assert _angle(sym.symmetrize(x)) < 179.999, seed
+        assert abs(_angle(sym.symmetrize(x)) - _angle(x)) < 1.0, seed        # the start's own bend
 
 
 def test_a_mirror_that_fixes_every_atom_is_not_an_axis():

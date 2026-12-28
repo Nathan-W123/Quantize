@@ -216,27 +216,31 @@ def _on_a_rotation_axis(raw_ops, perms) -> bool:
 
 
 def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
-    """The apex-to-base vector (_topological_axis, unnormalised) less its part
-    along the largest spread, for a non-planar group at a near-linear
-    geometry (the second spread below 1e-2 of the largest: water bent to
-    about 160 deg; the run's jittered starts from a straight one reach 164,
-    0.0067); None otherwise, when that leaves nothing, or with no apex. A bent
-    start whose orientation fails (bonds 0.4 A apart at 104.5 deg, or 150 deg)
-    is refused as before rather than projected onto the group. (T-215: a gate
-    on the vector lying mostly along the line refused 446 of 2000 jittered
-    starts, between 164 and 179 deg.)"""
+    """For a non-planar group at a near-linear geometry, the direction of
+    the bend: the apex-to-base vector (_topological_axis, unnormalised) less
+    its part along the line, or, with no apex (HCCH: two of each element),
+    the second spread. None otherwise, or when that leaves nothing.
+
+    Near-linear: the second spread below 1.5e-2 of the largest (water bent to
+    about 157 deg). A run's jittered starts from a straight one (0.03 A)
+    reach 0.012 (158.5 deg, 1 in 20000 starts); bent starts whose usual
+    orientation fails (104.5 deg with bonds 0.4-0.5 A apart, 150 and 155 deg)
+    are refused, as before T-214, rather than projected onto the group.
+    (T-215: a gate on the apex-to-base vector lying mostly along the line
+    refused 446 of 2000 jittered starts, 164-179 deg.)"""
     if pg in _PLANAR_PG:
+        return None
+    u = _line_axis(coords, rel_tol=1.5e-2)
+    if u is None:
         return None
     from collections import Counter
     counts = Counter(elements)
-    if len(counts) < 2 or min(counts.values()) == max(counts.values()):
-        return None
     c = coords - coords.mean(axis=0)
+    if len(counts) < 2 or min(counts.values()) == max(counts.values()):
+        _, evecs = np.linalg.eigh(c.T @ c)
+        return evecs[:, 1]
     mask = np.array([counts[e] == min(counts.values()) for e in elements])
     t = c[mask].mean(axis=0) - c[~mask].mean(axis=0)
-    u = _line_axis(coords, rel_tol=1e-2)
-    if u is None:
-        return None
     t = t - np.dot(t, u) * u
     n = float(np.linalg.norm(t))
     return None if n < 1e-6 else t / n
@@ -786,8 +790,9 @@ class PointGroupSymmetry:
                 # to the line that a rotation maps every atom onto itself
                 # (B4(o)): every atom is on its axis, and the projection holds
                 # the molecule straight. The bend axis instead, where it
-                # exchanges atoms; otherwise as before. Never reached by a
-                # bent molecule (some atom is off every rotation axis).
+                # exchanges atoms; otherwise as before. A bent start can
+                # reach here within the tolerance (a chain with atoms 0.25 A
+                # off the axis); _bend_axis refuses it (not near-linear).
                 z_bend = _bend_axis(self.elements, coords, pg) if (
                     orientation is None and auto_orient
                     and _on_a_rotation_axis(raw_ops, perms)) else None

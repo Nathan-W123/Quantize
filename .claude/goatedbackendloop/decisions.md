@@ -3376,3 +3376,11 @@
 - Source: auto-picked, no answer in 15 min (Q-307, 01:37 UTC)
 - Revisit if: the user picks another option.
 
+### D-449 · T-215 outcome: near-linear starts under a stated group keep their bend (2026-12-28)
+- Decision: symmetry.py: when the usual orientation succeeds but a proper rotation maps every atom onto itself (_on_a_rotation_axis), try the bend axis and keep the usual one if that fails or also holds. _bend_axis gates on near-linear spread (second below 1.5e-2 of the largest, about 157 deg for water; replaces T-214's cos > 0.5 gate on the apex-to-base vector), and with no apex (HCCH) takes the second spread.
+- Evidence: 2000 jittered water starts under C2v: T-214 446 raise + 71 held straight -> 2000 keep their bend (verifier: 0 of 20000 raise at 0.03 A). Seed-53 one-start run 180 -> 105.0917 deg, A fitted. Jittered HCCH under C2v/C2: held -> ends paired (400/400). 12-run water matrix and 36-case geometry sweep identical; verifier: 2412 bent-molecule projections, Cinf_v/Dinf_h and 600 auto cases identical.
+- Accepted (verifier findings 1, 2): bent starts with very unequal bonds under C2v, and near-planar AB3 under C3v, that T-214's cos gate had let through are refused again, as before T-214 (40afe19).
+- Verified: own mutants 8 (7 killed, 1 equivalent); verifier 11 (5 meaningful survivors); all closed with tests, plus 2 new mutants killed. 93 tests pass in test_linear_start.py; full suite 2685 passed, 8 skipped.
+- Source: recommended (Q-307) and auto-picked (D-448)
+- Revisit if: a flat AB3 start under C3v matters (the apex-to-base axis is noise there: try the smallest-spread axis, B4(p)).
+
