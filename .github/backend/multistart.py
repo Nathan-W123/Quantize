@@ -84,6 +84,32 @@ def _run_one_start(payload):
         # and then a failure: everything below reads the optimizer, so the
         # reported coordinates have to be its own.
         final_coords = np.asarray(opt.coords, dtype=float).copy()
+        # The refresh can be what bends a start out of the line: water
+        # started exactly linear under a stated C2v ended its first fit
+        # still linear (nothing regained) and the passes took it to 105
+        # degrees, fitted without A (B4(e), T-214). Asked again once here;
+        # a start refitted above is not refitted twice.
+        if not regained:
+            late = opt.components_regained(final_coords)
+            if late:
+                what = "; ".join(f"{n}: {', '.join(c)}" for n, c in late.items())
+                print(f"[multistart] start {idx}: after the Hessian refresh the answer observes "
+                      f"components dropped at the start ({what}); refitting from it with them.")
+                try:
+                    refit = MolecularOptimizer(coords=final_coords.copy(), elems=elems,
+                                               isotopologues=isotopologues, **kwargs)
+                    refit.run()
+                except Exception as exc:  # a failed refit must not lose the fit
+                    regain_error = f"{type(exc).__name__}: {exc}"
+                    print(f"[multistart] start {idx}: the refit failed ({regain_error}); "
+                          f"keeping the fit without those components.")
+                else:
+                    opt, regained = refit, late
+                    try:
+                        hessian_refresh = opt.refresh_hessian_at_answer()
+                    except Exception as exc:  # a failed refresh must not lose the fit
+                        hessian_refresh = {"error": f"{type(exc).__name__}: {exc}"}
+                    final_coords = np.asarray(opt.coords, dtype=float).copy()
     # Whether the answer is a saddle of the fit, read from the Hessian just
     # refreshed there (B4(i)); a run of one start steps off it downhill once
     # and refits, since no other start can escape it.

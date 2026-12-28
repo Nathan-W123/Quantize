@@ -216,6 +216,62 @@ def test_a_one_start_run_from_an_exact_linear_start_bends(tmp_path, monkeypatch)
     assert abs(ang - bang) < 0.5
 
 
+# --- a linear start with a stated C2v (B4(e) leftover, T-214) -------------------------
+
+# One of BALANCED's jittered starts from LINEAR (seed 17): 176 degrees, bonds
+# 0.914 and 0.996 A. The apex-to-base vector is mostly along the line here.
+JITTERED = [[0.0, 0.0, 0.0], [-3.78073e-02, 9.13161e-01, 5.59149e-04],
+            [-2.43170e-02, -9.96165e-01, -6.65909e-03]]
+
+
+def _groups(sym):
+    return sorted(sorted(int(i) for i in g) for g in sym._equiv)
+
+
+def test_a_near_linear_start_with_a_stated_c2v_gets_its_bend_axis():
+    import backend.symmetry as SY
+    z = SY._topological_axis(["O", "H", "H"], np.asarray(JITTERED) - np.mean(JITTERED, axis=0))
+    line = np.asarray(JITTERED[1]) - np.asarray(JITTERED[2])
+    assert abs(z @ line) / np.linalg.norm(line) > 0.5                       # premise: along the line
+    sym = SY.create_symmetry("C2v", ["O", "H", "H"], np.asarray(JITTERED))
+    assert _groups(sym) == [[0], [1, 2]]                                    # the two H exchanged
+
+
+def test_an_exact_linear_start_with_a_stated_c2v_has_its_axis_across_the_line():
+    # Along the line every atom sits on the axis and is its own image, so
+    # the projection kept the molecule straight.
+    import backend.symmetry as SY
+    sym = SY.create_symmetry("C2v", ["O", "H", "H"], np.asarray(LINEAR))
+    assert _groups(sym) == [[0], [1, 2]]
+    bent = SY.create_symmetry("C2v", ["O", "H", "H"], _water(104.5))
+    assert _groups(bent) == [[0], [1, 2]]
+    assert SY._across_the_line(_water(104.5), "C2v") is None                # bent: the usual axis
+    assert SY._across_the_line(np.asarray(LINEAR), "C2h") is None           # planar groups: as before
+
+
+def test_a_three_start_run_from_a_linear_start_with_a_stated_c2v_fits(tmp_path, monkeypatch, bent_answer):
+    # It stopped in create_symmetry on a jittered start ("Atom permutation
+    # detection failed").
+    summary, printed = _run(tmp_path, monkeypatch, LINEAR, "C2v")
+    assert "symmetry     : C2v" in printed                                  # premise
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = bent_answer
+    assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
+    assert abs(ang - bang) < 0.5
+
+
+def test_a_one_start_run_from_a_linear_start_with_a_stated_c2v_regains_a(tmp_path, monkeypatch):
+    # Its first fit ends still linear (nothing regained); the Hessian
+    # refresh bends it, and it was reported fitted without A.
+    bent, _ = _run(tmp_path / "bent", monkeypatch, None, "C2v", preset="FAST_DEBUG")
+    summary, printed = _run(tmp_path / "lin", monkeypatch, LINEAR, "C2v", preset="FAST_DEBUG")
+    assert "after the Hessian refresh the answer observes components dropped" in printed
+    (r1, r2), ang = _geometry(summary)
+    (b1, b2), bang = _geometry(bent)
+    assert abs(r1 - b1) < 2e-3 and abs(r2 - b2) < 2e-3
+    assert abs(ang - bang) < 0.5
+
+
 # --- which group a start gets under symmetry auto -------------------------------------
 
 MASSES_H2O = [15.9949146196, 1.00782503207, 1.00782503207]

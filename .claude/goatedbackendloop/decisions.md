@@ -3356,3 +3356,9 @@
 - Source: auto-picked (D-444); stopped on the measurement
 - Revisit if: spectral-only (backend none) loops become a supported workload, or the suite's run time matters.
 
+### D-446 · Q-306: a linear start with a stated C2v (B4(e) leftover) (2026-12-28)
+- Decision: reproduce; make it fit to the bent answer, or refuse clearly if that would move another answer; no default change.
+- Alternatives considered: build the error-parts cache anyway (the user's call); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-306, 00:31 UTC)
+- Revisit if: the user picks another option.
+

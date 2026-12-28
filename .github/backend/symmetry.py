@@ -176,10 +176,60 @@ def _topological_axis(elements: List[str], c: np.ndarray) -> Optional[np.ndarray
     return axis / norm
 
 
+def _line_axis(coords: np.ndarray, rel_tol: float = 1e-12) -> Optional[np.ndarray]:
+    """The molecular line's direction when every atom lies on it (the two
+    smaller spreads below rel_tol of the largest), else None."""
+    c = coords - coords.mean(axis=0)
+    w, evecs = np.linalg.eigh(c.T @ c)
+    if w[2] <= 0.0 or w[1] > rel_tol * w[2]:
+        return None
+    return evecs[:, 2]
+
+
+def _across_the_line(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
+    """For a stated non-linear, non-planar group at an exactly linear
+    geometry, a principal axis across the line, else None (the usual choice).
+
+    On the line the usual choice (the largest spread) puts the principal axis
+    along it: every atom then sits on the axis, the projection keeps them
+    there, and a bent molecule stated C2v never leaves 180 degrees (B4(e)).
+    Across the line the atoms the group exchanges are exchanged, and the bend
+    is in the symmetric subspace. Every direction across is equivalent."""
+    if pg in _PLANAR_PG:
+        return None
+    u = _line_axis(coords)
+    if u is None:
+        return None
+    ref = np.array([1., 0., 0.]) if abs(u[0]) < 0.9 else np.array([0., 1., 0.])
+    v = ref - np.dot(ref, u) * u
+    return v / float(np.linalg.norm(v))
+
+
+def _bend_axis(elements: List[str], coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
+    """The apex-to-base vector (_topological_axis, unnormalised) less its part
+    along the largest spread, for a non-planar group; None when that leaves
+    nothing (or there is no apex)."""
+    if pg in _PLANAR_PG:
+        return None
+    from collections import Counter
+    counts = Counter(elements)
+    if len(counts) < 2 or min(counts.values()) == max(counts.values()):
+        return None
+    c = coords - coords.mean(axis=0)
+    mask = np.array([counts[e] == min(counts.values()) for e in elements])
+    t = c[mask].mean(axis=0) - c[~mask].mean(axis=0)
+    _, evecs = np.linalg.eigh(c.T @ c)
+    u = evecs[:, 2]
+    t = t - np.dot(t, u) * u
+    n = float(np.linalg.norm(t))
+    return None if n < 1e-6 else t / n
+
+
 def _orient_to_standard(
     elements: List[str],
     coords: np.ndarray,
     pg: str,
+    z_vec: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Centre the molecule and rotate so the principal symmetry axis → z.
@@ -201,7 +251,9 @@ def _orient_to_standard(
     c = coords - centroid
     _, evecs = np.linalg.eigh(c.T @ c)   # eigenvalues ascending
 
-    if pg in _PLANAR_PG:
+    if z_vec is not None:
+        z_vec = np.asarray(z_vec, dtype=float) / float(np.linalg.norm(z_vec))
+    elif pg in _PLANAR_PG:
         # Normal to molecular plane = axis of minimum spread
         z_vec = evecs[:, 0]
     else:
@@ -676,12 +728,26 @@ class PointGroupSymmetry:
             R_orient = np.asarray(orientation, dtype=float)
             coords_std = (coords - coords.mean(axis=0)) @ R_orient.T
         elif auto_orient:
-            coords_std, R_orient = _orient_to_standard(self.elements, coords, pg)
+            coords_std, R_orient = _orient_to_standard(
+                self.elements, coords, pg, z_vec=_across_the_line(coords, pg))
         else:
             coords_std = coords - coords.mean(axis=0)
             R_orient = np.eye(3)
 
-        perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
+        try:
+            perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
+        except ValueError:
+            # A near-linear start (B4(e)): the apex-to-base vector is mostly
+            # along the line, set there by unequal bonds rather than the bend,
+            # so the axis it gives is wrong. Its part across the line is the
+            # bend's direction; retry once with it. Only reached where the
+            # orientation above failed.
+            z_bend = _bend_axis(self.elements, coords, pg) if (
+                orientation is None and auto_orient) else None
+            if z_bend is None:
+                raise
+            coords_std, R_orient = _orient_to_standard(self.elements, coords, pg, z_vec=z_bend)
+            perms = _find_permutations(raw_ops, coords_std, self.elements, self.tol)
 
         # Projection in standard frame, then rotate to lab frame
         P_std = sum(_superop(R_op, perm) for R_op, perm in zip(raw_ops, perms))
