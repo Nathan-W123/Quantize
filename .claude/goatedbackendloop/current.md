@@ -11,6 +11,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · pending
 ## Progress
+- 16:40 UTC: aziridine A done in 32 min; B diverges from A at once (fresh Hessians, ~1.4 min each at OMP 2), so the shared cache saves little. Projection: held-out ten x 3 ~10-12 h on 2 lanes, past D-467's 5 h; by its cost clause the held-out ten give the verdict, the rest reported when done. 4 lanes x OMP 1 judged not worth a restart (~1.2x at best).
 - 15:40 UTC: t231/score.py written (D-467 cases) before any held-out result; water rows only so far.
 ## Observations
 ## Pending question
