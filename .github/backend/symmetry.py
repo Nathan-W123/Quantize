@@ -217,6 +217,27 @@ def _flat_axis(coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
     return evecs[:, 0]
 
 
+def _axis_from_pairing(raw_ops, perms, coords: np.ndarray, pg: str) -> Optional[np.ndarray]:
+    """The axis of the rotation that best carries each atom onto its image
+    under the group's principal C_n (the pairing found), by a least-squares
+    (Kabsch) fit to the centred start; None without such an operation."""
+    order = _principal_order(pg)
+    if order < 2:
+        return None
+    k = next((k for k, R in enumerate(raw_ops) if np.allclose(R, _Cn_z(order))), None)
+    if k is None:
+        return None
+    c = coords - coords.mean(axis=0)
+    H = c.T @ c[list(perms[k])]
+    U, _, Vt = np.linalg.svd(H)
+    D = np.diag([1.0, 1.0, float(np.sign(np.linalg.det(Vt.T @ U.T)))])
+    rot = Vt.T @ D @ U.T
+    w, v = np.linalg.eig(rot)
+    axis = np.real(v[:, int(np.argmin(np.abs(w - 1.0)))])
+    n = float(np.linalg.norm(axis))
+    return None if n < 1e-12 else axis / n
+
+
 def _on_a_rotation_axis(raw_ops, perms) -> bool:
     """Whether a proper rotation of the group maps every atom onto itself,
     which puts every atom on its axis: the projection then holds the
@@ -794,17 +815,36 @@ class PointGroupSymmetry:
                 #   the start's jitter (flat NH3: 950 of 1001 jittered starts
                 #   refused). The 3-fold axis is the thinnest direction
                 #   (_flat_axis).
+                #   The thinnest direction of a near-symmetric top (CH4, P4,
+                #   SF6, cyclopropane stated C3v) can be 5-15 deg off its
+                #   3-fold axis; the axis is then re-derived from the pairing
+                #   the 3-fold rotation found (_axis_from_pairing), which
+                #   brings the projection's moves from 0.2-0.27 A to the
+                #   start's own distance from the group (T-216 verifier).
                 retry = orientation is None and auto_orient
-                tried = [z for z in ((_bend_axis(self.elements, coords, pg),
-                                      _flat_axis(coords, pg)) if retry else ())
-                         if z is not None]
-                for z_try in tried:
+                tried = [(z, refine) for z, refine in (
+                    ((_bend_axis(self.elements, coords, pg), False),
+                     (_flat_axis(coords, pg), True)) if retry else ())
+                    if z is not None]
+                for z_try, refine in tried:
                     try_std, try_R = _orient_to_standard(self.elements, coords, pg, z_vec=z_try)
                     try:
                         perms = _find_permutations(raw_ops, try_std, self.elements, self.tol)
                     except ValueError:
                         continue
                     coords_std, R_orient = try_std, try_R
+                    z_pair = _axis_from_pairing(raw_ops, perms, coords, pg) if refine else None
+                    if z_pair is not None:
+                        pair_std, pair_R = _orient_to_standard(self.elements, coords, pg,
+                                                               z_vec=z_pair)
+                        try:
+                            pair_perms = _find_permutations(raw_ops, pair_std, self.elements,
+                                                            self.tol)
+                        except ValueError:
+                            pair_perms = None
+                        if (pair_perms is not None and _equiv_groups(self.n_atoms, pair_perms)
+                                == _equiv_groups(self.n_atoms, perms)):
+                            coords_std, R_orient, perms = pair_std, pair_R, pair_perms
                     break
                 if perms is None:
                     raise

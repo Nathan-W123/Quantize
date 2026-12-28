@@ -3390,3 +3390,11 @@
 - Source: auto-picked, no answer in 15 min (Q-308, 03:27 UTC)
 - Revisit if: the user picks another option.
 
+### D-451 · T-216 outcome: flat AB3 starts under a stated C3v fit (2026-12-28)
+- Decision: symmetry.py: where the usual orientation fails, a non-planar group with a 3-fold or higher axis also tries the thinnest direction (_flat_axis), after the near-linear bend axis; its frame is then re-derived from the principal C_n's own pairing (_axis_from_pairing, a Kabsch fit) and kept if the pairing is the same. A start neither retry fits is refused with its first error.
+- Evidence: jittered NH3 (N-H 1.0 A, 0.03 A) under C3v and C3: refused 950/867/634/195/2 of 1001 at heights 0/0.05/0.1/0.2/0.38 A -> 0; starts that fitted before bit-identical; new fits move a median 0.04 A. 20000 random cases: 67 change, all refused -> fitted; 2412 bent-molecule cases: 203, all refused -> fitted (benzene stated C6v 201, NH3 2). Water and geometry sweeps identical.
+- Verified: verifier (10 mutants, 1 meaningful survivor; F1: near-symmetric tops CH4, SF6, P4, cyclopropane stated C3v fitted with a 5-15 deg tilted axis, moves 0.23-0.27 A). Fixed by the pairing refinement (thinnest-direction retry only, so T-214 / T-215 bend frames are unchanged): CH4 0.254 -> 0.054 A, SF6 0.234 -> 0.053, P4 0.229 -> 0.031, cyclopropane median 0.118 -> 0.062. Own mutants 15 (12 killed; retry order, the API gate before its test, and the same-pairing guard equivalent: 0 of 20000 cases differ without it). Full suite 2696 passed, 8 skipped.
+- Left: the usual axis's own fits of flat NH3 are tilted (moves median 0.2 A where the retry's are 0.04); changing them would move accepted starts (backlog B4(q)).
+- Source: recommended (Q-308) and auto-picked (D-450)
+- Revisit if: B4(q) is picked.
+

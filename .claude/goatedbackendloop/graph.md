@@ -35,6 +35,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-213 · B10 (c): error-parts cache measured, not built · 2026-12-28 · done
 - T-214 · B4(e) leftover: a linear start with a stated C2v fits · 2026-12-28 · done
 - T-215 · B4(o): near-linear starts under a stated group keep their bend · 2026-12-28 · done
+- T-216 · B4(p): flat AB3 starts under a stated C3v fit · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -147,4 +148,5 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-213 --decided--> D-444, D-445 · 2026-12-28
 - T-214 --decided--> D-446, D-447 · 2026-12-28
 - T-215 --decided--> D-448, D-449 · 2026-12-28
+- T-216 --decided--> D-450, D-451 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

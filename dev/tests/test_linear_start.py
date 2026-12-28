@@ -1002,7 +1002,9 @@ def test_jittered_nearly_flat_ab3_starts_with_a_stated_c3v_fit(h):
     # the jitter), 634 at 0.1, 195 at 0.2.
     import backend.symmetry as SY
     for seed in range(150):
-        x = _nh3(h) + np.random.default_rng(seed).normal(0, 0.03, size=(4, 3))
+        rng = np.random.default_rng(seed)
+        q, _ = np.linalg.qr(rng.normal(size=(3, 3)))                       # anywhere, any way round
+        x = (_nh3(h) + rng.normal(0, 0.03, size=(4, 3))) @ q.T + rng.normal(0, 3.0, size=3)
         for pg in ("C3v", "C3"):
             sym = SY.create_symmetry(pg, ["N", "H", "H", "H"], x)
             assert _groups(sym) == [[0], [1, 2, 3]], (seed, pg)
@@ -1030,3 +1032,59 @@ def test_a_start_no_retry_fits_is_refused_with_its_first_error(monkeypatch):
     with pytest.raises(ValueError) as refused:
         SY.create_symmetry("C3v", ["O", "H", "H"], x)
     assert str(refused.value) == str(first.value)
+
+
+def test_a_near_symmetric_top_gets_its_axis_from_the_pairing():
+    # CH4 and P4 stated C3v (T-216 verifier): the thinnest direction is 5-15
+    # deg off the 3-fold axis (the spreads nearly equal), and the projection
+    # moved atoms 0.25 and 0.23 A; from the 3-fold rotation's own pairing
+    # 0.054 and 0.031 (the starts' distance from the group: 0.04, 0.03).
+    import backend.symmetry as SY
+    ch4 = np.array([[0.216969, 0.618423, -0.556381], [-0.094351, 1.542955, -1.188625],
+                    [0.032985, -0.211919, -1.121283], [-0.264787, 0.668242, 0.362983],
+                    [1.324487, 0.718718, -0.428747]])
+    p4 = np.array([[-0.972204, 0.232092, -0.943296], [0.66141, 0.799329, 0.575619],
+                   [1.291467, 0.219553, -1.538831], [0.485569, -1.30085, -0.123094]])
+    for el, x, groups in ((["C", "H", "H", "H", "H"], ch4, [[0], [1, 3, 4], [2]]),
+                          (["P"] * 4, p4, [[0, 1, 2], [3]])):
+        sym = SY.create_symmetry("C3v", el, x)
+        assert _groups(sym) == groups
+        assert np.linalg.norm(sym.symmetrize(x) - x, axis=1).max() < 0.08
+
+
+def test_the_bend_retry_keeps_its_own_frame(monkeypatch):
+    # The pairing refinement is for the thinnest-direction retry only: the
+    # near-linear bend frames of T-214 / T-215 are left as they were.
+    import backend.symmetry as SY
+    calls = []
+    real = SY._axis_from_pairing
+    monkeypatch.setattr(SY, "_axis_from_pairing", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    assert _groups(SY.create_symmetry("C2v", ["O", "H", "H"], np.asarray(JITTERED))) == [[0], [1, 2]]
+    assert calls == []
+
+
+def test_a_stated_frame_is_never_re_oriented():
+    # auto_orient=False (or a given orientation) is the caller's frame: a
+    # flat NH3 turned away from it is refused, not re-oriented.
+    import backend.symmetry as SY
+    q, _ = np.linalg.qr(np.random.default_rng(3).normal(size=(3, 3)))
+    x = _nh3(0.0) @ q.T
+    assert _groups(SY.create_symmetry("C3v", ["N", "H", "H", "H"], x)) == [[0], [1, 2, 3]]   # premise
+    with pytest.raises(ValueError, match="Atom permutation detection failed"):
+        SY.create_symmetry("C3v", ["N", "H", "H", "H"], x, auto_orient=False)
+
+
+def test_a_near_linear_start_whose_bend_retry_fails_is_refused_with_its_first_error(monkeypatch):
+    # T-216 verifier: before, the bend frame's own error was raised.
+    import backend.symmetry as SY
+    x = np.array([[-0.005529, 0.014049, -0.015156], [-0.867968, -0.466486, 0.731532],
+                  [1.471776, 0.046437, -1.327917]])
+    assert SY._bend_axis(["O", "H", "H"], x, "C2v") is not None                  # premise: tried
+    with monkeypatch.context() as m:
+        m.setattr(SY, "_bend_axis", lambda *a, **k: None)
+        with pytest.raises(ValueError) as first:
+            SY.create_symmetry("C2v", ["O", "H", "H"], x)
+    with pytest.raises(ValueError) as refused:
+        SY.create_symmetry("C2v", ["O", "H", "H"], x)
+    assert str(refused.value) == str(first.value)
+
