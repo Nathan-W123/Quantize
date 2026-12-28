@@ -671,6 +671,38 @@ def detect_symmetry(elements: List[str], coords,
     return "C1", np.eye(3)
 
 
+class StatedGroupPlacementError(ValueError):
+    """A stated point group could not be placed on a geometry (T-224).
+
+    A stated group is oriented by the molecule's principal axes of inertia
+    (``_orient_to_standard``), which leave a direction free for a symmetric
+    or spherical top; a group smaller than the molecule's own symmetry along
+    that direction (any C3v, C2v or Cs of CH4; Cs of NH3; C2v of BF3) is then
+    refused in most orientations (dev/stated_subgroup_frames.py). A
+    ValueError, so every handler that caught the refusal still does.
+    """
+
+
+def _placement_message(pg, elements, coords, exc) -> str:
+    found = re.search(r"Unmatched atom indices: \[([^\]]*)\]", str(exc))
+    atoms = [int(k) + 1 for k in re.findall(r"\d+", found.group(1))] if found else []
+    try:
+        detected = detect_symmetry(elements, coords)[0]
+    except Exception:  # the message must not fail
+        detected = None
+    return (f"the stated point group {pg} could not be placed on this geometry: in the "
+            f"orientation built from its principal axes of inertia, "
+            f"{'atoms ' + ', '.join(map(str, atoms)) if atoms else 'some atoms'} (counting from 1) "
+            f"have no partner under the group's operations. Either the geometry does not have "
+            f"{pg} symmetry, or {pg} is smaller than the molecule's own symmetry and the principal "
+            f"axes do not fix its direction, as for a symmetric or spherical top (any C3v, C2v or "
+            f"Cs of CH4; Cs of NH3; C2v of BF3); each multistart start is placed afresh, so a run "
+            f"can also fail at a later start."
+            + (f" The geometry being placed reads as {detected}." if detected else "")
+            # Not "state the detected group": CH4 reads as C3v, which fails too.
+            + " Use `symmetry: auto`, which keeps the frame detection finds.")
+
+
 def create_symmetry(
     point_group: Optional[str],
     elements: List[str],
@@ -694,7 +726,14 @@ def create_symmetry(
     if pg is None or str(pg).strip() == "" or str(pg).strip().lower() == "auto":
         pg, R = detect_symmetry(elements, coords)
         return PointGroupSymmetry(pg, elements, coords, tol=tol, orientation=R)
-    return PointGroupSymmetry(str(pg), elements, coords, tol=tol, auto_orient=auto_orient)
+    try:
+        return PointGroupSymmetry(str(pg), elements, coords, tol=tol, auto_orient=auto_orient)
+    except ValueError as exc:
+        if not str(exc).startswith("Atom permutation detection failed"):
+            raise
+        raise StatedGroupPlacementError(
+            _placement_message(_normalize_pg(str(pg)), elements, np.asarray(coords, dtype=float),
+                               exc)) from exc
 
 
 # ── main class ────────────────────────────────────────────────────────────────

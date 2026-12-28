@@ -37,6 +37,7 @@ from dev.benchmarks.lam_suite import (
     write_result as write_lam_result,
 )
 from runner.run_from_config import main as run_from_config_main
+from backend.symmetry import StatedGroupPlacementError
 from runner.usability import ConfigError, load_config, rebuild_report_from_run_dir, validate_config
 
 
@@ -680,6 +681,13 @@ def _cmd_uncertainty(args) -> int:
         opt = build_optimizer_from_config(cfg, refresh_hessian=not args.no_hessian_refresh)
     except ConfigError as exc:   # the translation's; the starts' fits raise their own
         return _refuse(f"config: {exc}", "config_error")
+    except StatedGroupPlacementError as exc:
+        # It used to end in a traceback (exit 1) with no bundle (T-224).
+        print(f"Symmetry error: {exc}", file=sys.stderr)
+        summary_bundle["symmetry_error"] = str(exc)
+        summary_bundle["exit_status"] = 1
+        print(f"\n[uncertainty] Summary written: {_emit(workdir)}")
+        return 1
     if boot_cfg is not None:
         # What can be known before the fit is checked before the fit: rto on
         # a spectral-only config used to fail with a traceback after it.
@@ -1346,6 +1354,10 @@ def main(argv: list[str] | None = None) -> int:
                         + (["--no-exact-curvature"] if args.no_exact_curvature else []))
             run_from_config_main()
             return 0
+        except StatedGroupPlacementError as exc:
+            # The same exit status as the traceback it replaces (T-224).
+            print(f"Symmetry error: {exc}", file=sys.stderr)
+            return 1
         except SystemExit as exc:
             if isinstance(exc.code, str):
                 # "Config error: ..." -- the message was dropped and the code

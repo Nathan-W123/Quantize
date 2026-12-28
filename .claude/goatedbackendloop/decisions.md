@@ -3455,3 +3455,10 @@
 - Source: recommended (Q-315) and auto-picked, no answer in 15 min
 - Revisit if: Td/Oh support lands, or stated groups are placed in the detection frame.
 
+### D-460 · T-224: a stated group that cannot be placed says why (2026-12-28)
+- Decision: Q-316 option 1 (auto-picked, no answer in 15 min). create_symmetry's stated branch turns the permutation-matching ValueError into StatedGroupPlacementError (a ValueError) with a message naming the two causes, the 1-based unmatched atoms, the geometry's detected group and the fix (`symmetry: auto`); `run` and `uncertainty` print it without a traceback and exit 1, as the traceback did; `uncertainty` also writes its bundle (symmetry_error). Placement itself is unchanged.
+- Why: D-459: under BALANCED every CH4 stated-group run failed with a traceback advising "increase tol", which no config can do.
+- Alternatives considered: placing stated groups in the detection frame (fixes the failures, moves answers of runs that work today: the user's call); exit 2 as a config error (changes the status scripts see: not taken).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: stated groups are placed in the detection frame (the message's second cause then goes).
+

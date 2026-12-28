@@ -1230,6 +1230,19 @@ in the uncertainty bundle. Nothing else changes: give a start in the group. An a
 orientation); every accepted step is projected, so any answer the fit
 reached is inside it.
 
+A stated group is placed by the molecule's principal axes of inertia, which
+do not fix the direction of a group smaller than a symmetric or spherical
+top's own: any stated group of CH$_4$ (Td is not supported), Cs of NH$_3$ or
+C2v of BF$_3$ is refused in most orientations, and under BALANCED every CH$_4$
+run with a stated group failed, since each start is placed afresh; a full
+group (water C2v, NH$_3$ C3v, benzene D6h, every stated group in the shipped
+configs) was placed in all 20 orientations tried (D-459,
+`dev/stated_subgroup_frames.py`). Such a refusal used to end in a
+permutation traceback advising "increase tol"; `run` and `uncertainty` now
+print "Symmetry error: the stated point group ... could not be placed ...
+Use `symmetry: auto`" (exit 1, as before; `uncertainty` writes its bundle
+with `symmetry_error`). `symmetry: auto` keeps the frame detection finds.
+
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.
 
