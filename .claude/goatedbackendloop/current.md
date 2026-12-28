@@ -16,4 +16,5 @@ Request: Q-307 option 1 (auto-picked 01:37 UTC, D-448): near-linear starts under
 ## Observations
 - The 2000-start sweep, rerun on the shipped T-214 code, showed 446 crashes that T-214's own verification missed: the verifier's sweep ran on the first version, before the scope gate was added. A sweep re-run after each fix to the fix would have caught it (L-21: re-verify a redesign).
 ## Pending question
+- Q-308 (asked 03:11 UTC): what's next? 1. B4(p) flat AB3 starts under a stated C3v refused (Recommended); 2. B10 hygiene: the 13 optimizer settings nothing passes; 3. B12 the placeholder BOB default (the user's call, never auto-picked); 4. Done for now. Deadline 03:27 UTC, wake-up trig_01KAVgwZLaPMnKZkF4h1DU6F.
 ## Handoff
