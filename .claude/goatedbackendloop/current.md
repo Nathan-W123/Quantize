@@ -11,5 +11,6 @@ Request: Q-312 option 1 (auto-picked 06:58 UTC, D-456): quantize uncertainty als
 - 06:58 Q-312 auto-picked (D-456).
 ## Observations
 ## Pending question
+- Q-313 (asked 07:31 UTC): what's next? 1. measure whether B4(q) changes any final answer (flat NH3 under C3v, today's axis vs a scratch prototype of the pairing axis; measurement only) (Recommended); 2. B12 the Born-Oppenheimer placeholder default: zero-centred (lean) or off (the user's call, never auto-picked); 3. Done for now. Deadline 07:47 UTC, wake-up trig_01RgGpShU272RkcCuNLbwLwW.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
