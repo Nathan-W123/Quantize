@@ -1,23 +1,24 @@
 # Current task
-Task: T-227
-Status: done
-Request: Q-319 option 1 (auto-picked 11:30 UTC, D-463): quantize validate places a stated point group on the config's own coordinates (and 12 fixed rotations of them) and refuses or warns as quantize run would; SMILES/bonds/PubChem left alone; no answer or default change.
+Task: T-228
+Status: verifying
+Request: Q-320 option 1 (auto-picked 12:54 UTC): under a stated point group, a nudged multistart start the group cannot be placed on is fitted projected onto start 1's group instead of ending the run.
 ## Brief
-- runner/usability.py stated_group_check(cfg) -> (error, warnings); cli validate prints "Symmetry error: ..." on stderr and exits 1 (the run's status) on a refusal at the given coordinates; [config-warning] lines when the coordinates sit > OUTSIDE_GROUP_TOL_ANG (1e-4 A) off the placed group, or when any of 12 seeded rotations is refused or misplaced (off > 2*off_given + tol).
-- validate_config (called by every run) does not call it, so runs are unchanged.
+- Outcome: BALANCED/STRICT runs that today end with "Symmetry error" at a later start (CH2F2 C2v, CH4 C3v, staggered ethane C3v, a 24-atom C2v molecule) run to an answer. Runs that work today are unchanged: only a start the fit would raise on is changed.
+- Approach: in run_multistart, after _shared_start_symmetry, when the setting states a group and the nudged starts were not already projected: place the group on each nudged start as its fit will (create_symmetry(label, elems, start), explain=False); a start refused there is replaced by its projection onto start 1's placed group, with a [multistart] line and start_symmetry["projected_starts"]. Start 1 refused: unchanged (its fit raises the full message, as now). run_from_config's multistart path goes through run_multistart.
+- Why not in _shared_start_symmetry: run_from_config calls it for single fits too, where the nudged starts are never fitted.
+- Trade: none in accuracy; a placement per nudged start (ms; refusals are cheap with explain=False).
+- validate (T-227): the nudged-copy warning now counts only projected copies (as-built refusals are handled); wording follows.
+- Success: the four failing configs run under BALANCED (backend none); every tracked config's validate output unchanged except where the as-built-only warning goes; tests (unit + run_multistart integration) with mutation sweep; full suite green.
 ## Graph
-- N1 · build · check + CLI + 18 tests + README · after: none · done · handoff: 9858714; 33 pass with the T-224 tests; every tracked config validates with identical output old vs new (15 configs, 0 diffs); CH4 C3v right orientation: refused in 10 of 12 rotations, misplaced in 1 (0.036 A)
-- N2 · verify · full suite · after: N1 · done · handoff: 2793 passed, 8 skipped, 0 failed (9858714)
-- N3 · verify · independent verifier with mutation pass (L-21) · after: N1 · done · handoff: criteria 2, 4-6 hold; D1 'H ' symbols refused falsely; D2 a 24-atom Cs config took 6 min (detect_symmetry per refused copy); D3 nudged-start failures missed (staggered ethane C3v); D4 'give coordinates in C3v' for exact-Td CH4; D5 1.00e-4 printed as 0.0001; 13 of 45 mutants survived
-- N4 · build · fixes: run's reading of symbols/method/SMILES, explain=False, 12 nudged copies (as built and projected), wrong-frame message, exponent form, 15 tests · after: N3 · done · handoff: b941101; every config identical old vs new; 32 full-group cases x 20 orientations silent except CH2F2 C2v, whose BALANCED runs fail 2/2 (real); slow case 0.34 s; 30 mutants, 28 killed, 2 equivalent (raw vs centred rotation, nudge seed)
-- N5 · verify · full suite on b941101 · after: N4 · done · handoff: 2807 passed, 8 skipped, 0 failed; the two tests added after it pass (49 with the T-224 file)
+- N1 · build · fallback in run_multistart + validate wording + tests · after: none · done · handoff: eb3c393; ethane C3v, CH2F2 C2v, rand24 C2v, CH4 C3v (two orientations) BALANCED backend-none runs all exit 0 now (were exit 1); validate silent on CH2F2/ethane/rand24; 144 targeted tests pass
+- N2 · verify · full suite (background) · after: N1 · running
+- N3 · verify · independent verifier with mutation pass (L-21) · after: N1 · running
+- N4 · build · fixes from N3, sweeps rerun · after: N3 · pending
 ## Progress
-- 11:30 Q-319 auto-picked (D-463).
 ## Observations
-- The verifier's D3 was the important one: my check tested orientations, the run fails on nudges. CH2F2 C2v then turned up as a real failure of a full group.
-- A mutant sweep run with a broken new test reported every mutant killed; caught only because two equivalent mutants came back killed.
-- Two of my test expectations were wrong (water off 0.0065 not 0.005; a rotated CH4 copy is not placed like another orientation, since a spherical top's free directions follow 1e-16 noise); the code was right.
+- L-29 applied before building: D-279 (as-built nudged starts keep a saddle escape) checked; under a stated group every fit is held to the group anyway, so projecting only refused starts loses no escape.
+- The spectral-only repro configs underdetermine the structure (ethane C-C 2.2 A): they show the runs finish, not that the projected starts are accurate.
+
 ## Pending question
-- Q-320 (asked 12:38 UTC): what's next? 1. a stated group refused on a nudged start: fit that start projected onto start 1's group instead of ending the run (Recommended; only failing runs change); 2. project every nudged start onto a stated group (the user's call: moves working runs); 3. fix detect_symmetry's frame choice (the user's call); 4. Done for now. Deadline 12:54 UTC, wake-up trig_01Np3Hf9wPbJo2nEN2dBnssM.
-- Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
+
 ## Handoff
