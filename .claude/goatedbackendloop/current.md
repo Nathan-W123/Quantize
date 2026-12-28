@@ -12,6 +12,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N3 · verify · score by the rule; engagement checks · after: N2 · pending
 ## Progress
 - 19:27 UTC: Q-324 auto-picked option 1 (D-468): keep running; 2-hourly background waits.
+- 21:23 UTC: 12 of 30 held-out arm outputs done. pyridine A/B/C 1.380 / 1.373 / 1.373; oxazole A/B/C 2.007 / 2.013 / 2.013 (C max|z| differs from B at the 7th digit, the first C that is not bit-equal to B). furan A and cyclopropanone A running.
 - 19:10 UTC: done water x4, aziridine x3, acrolein x3, oxazole A (2.007, 65 min); pyridine A (2 h 19 min so far) and B running. Old-engine fresh fits at this setup (t155/t163/t165 out*): pyridine 19616 s, pyrimidine 9008, thiazole 8676, furan 7770, cyclopropanone 7061, oxazole 5861, acrolein 5752, triazole 5590: ~21 h per arm for the held-out ten; A and B both fresh (C replays B) -> ~20 h on 2 lanes, 4x D-467's 5 h. My 5 h came from T-187's cached replays, not fresh fits.
 - 17:10 UTC: done water x4, aziridine A/B/C (1.282 / 1.290 / 1.290), acrolein A/B/C (1.913 / 1.908 / 1.908); pyridine A and oxazole A running.
 - 16:40 UTC: aziridine A done in 32 min; B diverges from A at once (fresh Hessians, ~1.4 min each at OMP 2), so the shared cache saves little. Projection: held-out ten x 3 ~10-12 h on 2 lanes, past D-467's 5 h; by its cost clause the held-out ten give the verdict, the rest reported when done. 4 lanes x OMP 1 judged not worth a restart (~1.2x at best).
