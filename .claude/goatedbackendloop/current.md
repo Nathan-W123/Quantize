@@ -1,19 +1,23 @@
 # Current task
-Task: T-229
+Task: T-230
 Status: done
-Request: Q-321 option 1 (auto-picked 14:03 UTC): the legacy water runner (molecule_runners/run_water.py) prints the outside-group warning run_multistart already records, as quantize run does since T-222.
+Request: Q-322 option 1 (auto-picked 14:33 UTC): opt-in rovibrational_corrections.use_builtin_bob: zero_centred (D-391 arm C); default unchanged.
 ## Brief
-- Outcome: when the selected answer sits outside the C2v its fit was held to, the runner prints quantize run's sentence ("[water] warning: the answer is outside the point group ..."). No answer, default or exit status changes.
-- Approach: after select_best_result, print outside_group_note(best["outside_group"]) when set; the selected answer only, as quantize run.
-- Success: a test drives main() with recorded results (warned once, before the summary; not for an unselected start); mutation pass; full suite green.
+- Outcome: a config can ask for the built-in BOB placeholders to shift nothing and keep their width (arm C), which D-391 measured as the most accurate of three arms; the default (true) and false unchanged.
+- Approach: get_builtin_bob_params(zero_centred=True) marks built-in element entries (_zero_centred); bob_delta_b skips their value, keeps sigma and the unknown-axis bound. User bob_params keep their shift. run_generic parses zero_centred (spellings) via bob_zero_centred_setting.
+- Success: through the benchmark harness, molecules reproduce T-187's stored arm-C outputs exactly; tests; verifier mutation pass; full suite green.
 ## Graph
-- N1 · build · print + test · after: none · done · handoff: 4-line change; 3 tests; 5 mutants, all killed (no print, last start, any start, no prefix, after the summary)
-- N2 · verify · full suite · after: N1 · done · handoff: 2837 passed, 8 skipped, 0 failed
+- N1 · build · opt-in + tests + README · after: none · done · handoff: 3767ea5; 83 tests pass; ketene and pyridine reproduce T-187 arm C exactly (bonds, z, widths, coords), opt-in == old patch bit for bit on ketene
+- N2 · verify · full suite · after: N1 · done · handoff: 3767ea5: 2867 passed, 8 skipped
+- N3 · verify · independent verifier with mutation pass (L-21) · after: N1 · done · handoff: 0 diffs in 6362 rows vs the patch; default/false identical in 270 cases; D1 (unknown text read as true) fixed in 33c4a47; README wording fixed; 34 mutants 28 killed 5 equivalent 1 gap closed; fix: 9 mutants all killed (cd8ff2d); full suite 2890 passed
 ## Progress
+- Done: 3767ea5 (opt-in), 33c4a47 (refuse unknown text, README), cd8ff2d (key-absent test). D-466.
 ## Observations
-- A 4-line wiring change: mutation pass done inline instead of an independent verifier (the skill's "beyond a small fix" rule).
-- Not run end to end: the runner needs ORCA (USE_QUANTUM_PRIOR=True); the wiring is tested with recorded results.
+- Furan did not replay from T-187's cache: the current engine takes a different path there than T-187's engine (wt163) and computes fresh Hessians, so its run hit the 1700 s limit; ketene and pyridine replay exactly.
+- L-29 applied: D-391 offers C only as a default option (never Recommended); no opt-in existed (harness patch QBOB0 only).
+- The harness (t165/qeng15.py = qeng14 + QBOBZC) replays T-187 from its quantum cache in seconds per molecule: a cheap exact check of an engine opt-in against a stored measurement.
 ## Pending question
-- Q-322 (asked 14:17 UTC): what's next? 1. opt-in rovibrational_corrections.use_builtin_bob: zero_centred (D-391 arm C; default unchanged) (Recommended; checked: D-391 offers C only as a default choice, no opt-in exists, only the harness patch QBOB0); 2. make zero-centred BOB the default (the user's call); 3. project every nudged start, or detection-frame placement (the user's call); 4. Done for now. Deadline 14:33 UTC, wake-up trig_017ccJ3zQCTKbNNhVagz3nNU. Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
+- Q-323 (asked 15:18 UTC, deadline 15:34, trig_01HCXFujpssCfzeHpQYsyKpL): what next? 1 (Recommended) measure default / false / zero_centred BOB under the engine's own default setup on the 19 (measurement only); 2 make zero_centred the default (user's call, never auto-picked); 3 done for now.
+- Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
 
 ## Handoff

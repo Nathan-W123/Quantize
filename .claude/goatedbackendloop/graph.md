@@ -6,7 +6,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - C:quantum-prior · calibrated alpha_q on the rigid-projected Hessian, prior target, bond-width match · quantize.py (_project_quantum_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q) · history: T-06, T-82, T-85, T-86, T-98, T-100, T-101, T-104, T-106, T-107
 - C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part; Birge on correlated rows · quantize.py run(), SpectralEngine.scale_sigma · history: T-03, T-153, T-155, T-158
 - C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150, T-177, T-188, T-189
-- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158, T-181, T-182, T-183, T-186, T-187, T-188
+- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158, T-181, T-182, T-183, T-186, T-187, T-188, T-230
 - C:references · benchmark molecules, constants, r_e / r_e^SE references, calibration-only pool members · dev/monofluoro_references.py · history: T-02, T-07, T-09, T-10, T-75, T-77, T-88, T-90, T-92, T-94..T-96, T-145, T-160
 - C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159, T-189, T-190
 - C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158, T-181, T-182, T-183, T-188, T-193, T-194, T-195, T-197, T-198, T-199
@@ -50,6 +50,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-227 · quantize validate places a stated group on the config's coordinates, rotations and nudged copies, as the run will · 2026-12-28 · done
 - T-228 · a nudged start a stated group cannot be placed on is taken from its projection onto start 1's group · 2026-12-28 · done
 - T-229 · the legacy water runner prints the outside-group warning · 2026-12-28 · done
+- T-230 · opt-in use_builtin_bob: zero_centred (D-391 arm C); unknown text refused · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -212,5 +213,8 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-228 --taught--> L-21 · 2026-12-28
 - T-229 --touched--> C:cli-config · 2026-12-28
 - T-229 --decided--> D-465 · 2026-12-28
+- T-230 --touched--> C:correction-tables, C:cli-config · 2026-12-28
+- T-230 --decided--> D-466 · 2026-12-28
+- D-466 --governs--> C:correction-tables, C:cli-config · 2026-12-28
 - D-465 --governs--> C:cli-config · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

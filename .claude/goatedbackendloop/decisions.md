@@ -3500,3 +3500,13 @@
 - Alternatives considered: zero-centred BOB default (D-391) and projecting every nudged start: the user's calls.
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the legacy runners are retired.
+
+### D-466 · T-230: opt-in zero-centred built-in BOB, use_builtin_bob: zero_centred (2026-12-28)
+- Decision: Q-322 option 1 (auto-picked, no answer in 15 min). rovibrational_corrections.use_builtin_bob takes true (default, unchanged), false (unchanged) or zero_centred (with _, - or spaces; centred or centered): get_builtin_bob_params(zero_centred=True) marks built-in element entries (_zero_centred) and bob_delta_b adds their sigma, including the unknown-axis bound, and no value: D-391's arm C. User bob_params keep their shift. Any other text is refused with ConfigError in validate and in the run (it used to count as true, so a quoted "false" or a typo ran the shifted default silently); non-text values keep their old truth value.
+- Why: D-391 measured arm C as the best of three (held-out ten 0.6879 -> 0.6237 mA, z rms 1.043 -> 0.919, 17 of 19 better) but it existed only as a harness patch; the default stays the user's call (B12).
+- Verified: harness replay on the current engine (t165/qeng15.py, QBOBZC=1): ketene and pyridine equal T-187's stored arm-C outputs bit for bit; the opt-in equals the QBOB0 patch on ketene. Furan could not replay (the current engine's path differs from wt163's there; fresh Hessians hit the 1700 s limit). Verifier on 3767ea5: 0 differing rows in 6362 (1363 random scenarios) against the patch without user params; default and false identical old vs new in 270 cases and end to end; the marker breaks no reader; 34 mutants, 28 killed, 5 equivalent, 1 test gap (closed). Fixes 33c4a47 and cd8ff2d: 9 mutants of the text check, all killed. Full suite 2867 passed at 3767ea5.
+- Alternatives considered: zero-centred as the default (D-391 option; a default change, the user's call); reading "false" text as false (changes what an existing config does without telling; refusing names it instead).
+- Limits: D-391's numbers come from the harness's best setup (B3LYP/6-31G(d), computed g, the ldiff weighting prototype not in the engine); the gain under the engine's own weighting is unmeasured. A config that lists the placeholders in bob_params itself (configs/example_water_semi_experimental.yaml) is not changed by zero_centred.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks a BOB default (B12), or measured u-values replace the placeholders.
+
