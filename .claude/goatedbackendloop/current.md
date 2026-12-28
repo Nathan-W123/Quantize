@@ -7,10 +7,11 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - Approach: harness t165/qeng16.py (= qeng15 + QCDIR shared per-molecule quantum cache + per-process temp names + records QBOBZC) in mode meas (correlated weighting, floor "measurement", rho 0.99 engine default, no electronic term, BALANCED, B3LYP/6-31G(d)), engine pinned at worktree wt231 = 66bfb74. Arms A (nothing), B (QNOBOB=1), C (QBOBZC=1). 2 lanes x OMP 2; held-out ten first, then pool nine, then the out-of-sample three.
 - Success: rule D-467 committed before any result; control (water A twice) identical; engagement checks pass; verdict as ruled.
 ## Graph
-- N1 · plan · rule D-467 + harness + lanes · after: none · running
-- N2 · build · control and runs · after: N1 · pending
+- N1 · plan · rule D-467 + harness + lanes · after: none · done · handoff: D-467 committed 2402449 before any run; t165/qeng16.py; t231/lane.sh, jobs.txt (67); engine wt231 = 66bfb74; shared caches qcache/b3lyp_<k>_t231pool seeded from every stored b3lyp_<k>_e6_* cache
+- N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · pending
 ## Progress
+- 15:40 UTC: t231/score.py written (D-467 cases) before any held-out result; water rows only so far.
 ## Observations
 ## Pending question
 - Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
