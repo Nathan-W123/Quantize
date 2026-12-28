@@ -683,21 +683,24 @@ class StatedGroupPlacementError(ValueError):
     """
 
 
-def _placement_message(pg, elements, coords, exc) -> str:
+def _placement_message(pg, elements, coords, exc, auto_orient=True) -> str:
     found = re.search(r"Unmatched atom indices: \[([^\]]*)\]", str(exc))
     atoms = [int(k) + 1 for k in re.findall(r"\d+", found.group(1))] if found else []
     try:
         detected = detect_symmetry(elements, coords)[0]
     except Exception:  # the message must not fail
         detected = None
-    return (f"the stated point group {pg} could not be placed on this geometry: in the "
-            f"orientation built from its principal axes of inertia, "
+    where = ("orientation built from its principal axes of inertia" if auto_orient else
+             "frame it was given (not re-oriented)")
+    why = (f"{pg} is smaller than the molecule's own symmetry and the principal axes do not fix "
+           f"its direction, as for a symmetric or spherical top (any C3v, C2v or Cs of CH4; Cs of "
+           f"NH3; C2v of BF3); each multistart start is placed afresh, so a run can also fail at a "
+           f"later start" if auto_orient else
+           f"the geometry is turned away from the frame's {pg} elements")
+    return (f"the stated point group {pg} could not be placed on this geometry: in the {where}, "
             f"{'atoms ' + ', '.join(map(str, atoms)) if atoms else 'some atoms'} (counting from 1) "
             f"have no partner under the group's operations. Either the geometry does not have "
-            f"{pg} symmetry, or {pg} is smaller than the molecule's own symmetry and the principal "
-            f"axes do not fix its direction, as for a symmetric or spherical top (any C3v, C2v or "
-            f"Cs of CH4; Cs of NH3; C2v of BF3); each multistart start is placed afresh, so a run "
-            f"can also fail at a later start."
+            f"{pg} symmetry, or {why}."
             + (f" The geometry being placed reads as {detected}." if detected else "")
             # Not "state the detected group": CH4 reads as C3v, which fails too.
             + " Use `symmetry: auto`, which keeps the frame detection finds.")
@@ -733,7 +736,7 @@ def create_symmetry(
             raise
         raise StatedGroupPlacementError(
             _placement_message(_normalize_pg(str(pg)), elements, np.asarray(coords, dtype=float),
-                               exc)) from exc
+                               exc, auto_orient=auto_orient)) from exc
 
 
 # ── main class ────────────────────────────────────────────────────────────────

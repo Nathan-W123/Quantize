@@ -265,8 +265,11 @@ def test_a_bent_start_the_group_does_not_fit_is_still_refused(deg, d):
     # The retry is for near-linear starts (about 157 deg and up): these were
     # refused before T-214 and are not projected onto C2v.
     import backend.symmetry as SY
-    with pytest.raises(ValueError, match="Atom permutation detection failed"):
+    # Since T-224 the refusal says why (StatedGroupPlacementError, a
+    # ValueError); the permutation failure is its cause.
+    with pytest.raises(SY.StatedGroupPlacementError) as info:
         SY.create_symmetry("C2v", ["O", "H", "H"], _water(deg, r1=0.958 - d, r2=0.958 + d))
+    assert str(info.value.__cause__).startswith("Atom permutation detection failed")
 
 
 # A jittered start (seed 53 of the sweep below): 179.5 deg, bonds 0.961 and
@@ -1070,8 +1073,10 @@ def test_a_stated_frame_is_never_re_oriented():
     q, _ = np.linalg.qr(np.random.default_rng(3).normal(size=(3, 3)))
     x = _nh3(0.0) @ q.T
     assert _groups(SY.create_symmetry("C3v", ["N", "H", "H", "H"], x)) == [[0], [1, 2, 3]]   # premise
-    with pytest.raises(ValueError, match="Atom permutation detection failed"):
+    with pytest.raises(SY.StatedGroupPlacementError) as info:
         SY.create_symmetry("C3v", ["N", "H", "H", "H"], x, auto_orient=False)
+    assert str(info.value.__cause__).startswith("Atom permutation detection failed")
+    assert "in the frame it was given (not re-oriented)" in str(info.value)
 
 
 def test_a_near_linear_start_whose_bend_retry_fails_is_refused_with_its_first_error(monkeypatch):

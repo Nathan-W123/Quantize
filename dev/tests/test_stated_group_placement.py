@@ -65,6 +65,14 @@ def test_a_geometry_without_the_stated_symmetry_says_so():
     assert "reads as C2v" in msg
 
 
+def test_a_given_frame_is_named_as_given():
+    with pytest.raises(StatedGroupPlacementError) as info:
+        _quiet(create_symmetry, "C3v", ["O", "H", "H"], WATER, auto_orient=False)
+    msg = str(info.value)
+    assert "in the frame it was given (not re-oriented)" in msg
+    assert "principal axes" not in msg
+
+
 def test_an_unsupported_label_is_still_its_own_error():
     with pytest.raises(ValueError) as info:
         _quiet(create_symmetry, "Q9z", ["O", "H", "H"], WATER)
