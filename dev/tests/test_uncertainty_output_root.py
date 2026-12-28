@@ -269,3 +269,56 @@ def test_quantize_run_with_a_null_root_writes_under_the_default_root(tmp_path, m
 def test_a_stated_root_is_unchanged_by_normalization():
     from runner.config_schema import normalize_config
     assert normalize_config(dict(BASE, output={"root": "elsewhere"}))["output"]["root"] == "elsewhere"
+
+
+# ── output.run_dir, which quantize run puts before the root (T-220) ─────────
+
+@pytest.mark.parametrize("output, where", [
+    ({"run_dir": "rd"}, "rd"),
+    ({"root": "elsewhere/out", "run_dir": "rd"}, "rd"),
+    ({"root": "elsewhere/out", "run_dir": None}, "elsewhere/out"),
+], ids=["run_dir-alone", "run_dir-before-root", "run_dir-null"])
+def test_a_stated_run_dir_comes_before_the_root(output, where, tmp_path, monkeypatch):
+    path = _config(tmp_path, dict(output, artifacts=True))
+    code, err = _uncertainty(path, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    assert _bundles(tmp_path) == [f"{where}/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    assert (tmp_path / where / "multistart_runs" / NAME).is_dir()
+    assert not (tmp_path / "output").exists()
+
+
+def test_a_run_dir_is_reused_by_a_later_run(tmp_path, monkeypatch):
+    """quantize run refuses a run_dir that exists (a fresh folder per run);
+    the uncertainty command keeps one folder per config and replaces its
+    bundle, as it does under a root."""
+    path = _config(tmp_path, {"run_dir": "rd", "artifacts": True})
+    for _ in range(2):
+        code, err = _uncertainty(path, tmp_path, monkeypatch)
+        assert code == 0, err[-2000:]
+    assert _bundles(tmp_path) == [f"rd/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+
+
+@pytest.mark.parametrize("run_dir", ["", "   ", 5], ids=["empty", "spaces", "number"])
+def test_a_refused_run_dir_is_refused_where_the_root_ran(run_dir, tmp_path, monkeypatch):
+    """A blank or non-text run_dir is refused by validate_config; the
+    refusal replaces the bundle the root's last success left, not one in a
+    folder the bad value names."""
+    good = _config(tmp_path, {"root": "elsewhere/out", "artifacts": True})
+    code, err = _uncertainty(good, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    bad = _config(tmp_path, {"root": "elsewhere/out", "run_dir": run_dir, "artifacts": True})
+    code, err = _uncertainty(bad, tmp_path, monkeypatch)
+    assert code == 2 and "output.run_dir" in err
+    hits = _bundles(tmp_path)
+    assert hits == [f"elsewhere/out/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    assert json.loads((tmp_path / hits[0]).read_text(encoding="utf-8"))["exit_status"] == 2
+
+
+def test_a_run_dir_is_read_as_quantize_run_reads_it(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    path = _config(tmp_path, {"run_dir": "~/rd", "artifacts": True})
+    code, err = _uncertainty(path, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    assert _bundles(tmp_path) == [f"home/rd/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]

@@ -3425,3 +3425,10 @@
 - Source: recommended (Q-311) and auto-picked, no answer in 15 min
 - Revisit if: a config needs a numeric folder name (quote it).
 
+### D-456 · T-220: quantize uncertainty puts a stated output.run_dir before the root (2026-12-28)
+- Decision: Q-312 option 1. A config that states output.run_dir gets its uncertainty fit, starts and bundle under <run_dir>/single/<name> and <run_dir>/multistart_runs/<name>, before any root, as quantize run puts run_dir first. Later runs reuse the folder and replace the bundle (run refuses an existing run_dir).
+- Why: the last output-section mismatch between the two commands (T-218 verifier).
+- Alternatives considered: refusing an existing run_dir as run does (a second uncertainty run of a config would fail); ignoring run_dir (the mismatch).
+- Source: recommended (Q-312) and auto-picked, no answer in 15 min
+- Revisit if: the user wants run_dir to mean a fresh folder per uncertainty run.
+

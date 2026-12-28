@@ -437,27 +437,32 @@ def _raw_config_mapping(path):
 
 
 def _stated_output_root(raw):
-    """The ``output.root`` a config file states (as ``quantize run`` reads
-    it: user-expanded, relative to the working directory), or None when the
-    file states none. Read from the raw mapping because normalization fills
-    in the default root, so the normalized config cannot tell a stated root
-    from none; a config that states none keeps the place it always had."""
+    """The folder a config file names for its output (as ``quantize run``
+    reads it: user-expanded, relative to the working directory): its
+    ``output.run_dir`` when it states one, which ``quantize run`` also puts
+    first, else its ``output.root``; None when it states neither. Read from
+    the raw mapping because normalization fills in the default root, so the
+    normalized config cannot tell a stated root from none; a config that
+    states neither keeps the place it always had."""
     output = (raw or {}).get("output")
-    root = output.get("root") if isinstance(output, dict) else None
-    # A root that is not a path is refused by validate_config, and its
-    # refusal goes where a config without one runs, not into a folder named
-    # by the number.
-    if not isinstance(root, (str, os.PathLike)) or not root or not str(root).strip():
+    if not isinstance(output, dict):
         return None
-    return str(Path(str(root)).expanduser().resolve())
+    for key in ("run_dir", "root"):
+        value = output.get(key)
+        # A value that is not a path is refused by validate_config, and its
+        # refusal goes where the config would run without it, not into a
+        # folder named by the number.
+        if isinstance(value, (str, os.PathLike)) and value and str(value).strip():
+            return str(Path(str(value)).expanduser().resolve())
+    return None
 
 
 def _placed_under_stated_root(cfg, raw):
-    """``cfg`` with its single-fit workdir under the config's stated
-    ``output.root`` (``<root>/single/<name>``, its starts under
-    ``<root>/multistart_runs/<name>``), as the config asks: the uncertainty
-    command used to write under ``output/trials`` whatever the root said.
-    A config that states no root is returned unchanged."""
+    """``cfg`` with its single-fit workdir under the folder the config
+    names (``_stated_output_root``: ``<folder>/single/<name>``, its starts
+    under ``<folder>/multistart_runs/<name>``), as the config asks: the
+    uncertainty command used to write under ``output/trials`` whatever the
+    output section said. A config that names none is returned unchanged."""
     root = _stated_output_root(raw)
     if root is None:
         return cfg

@@ -39,6 +39,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-217 · B10: real bootstrap clouds' tails measured, no change · 2026-12-28 · done
 - T-218 · quantize uncertainty writes under a stated output.root · 2026-12-28 · done
 - T-219 · null output root is no root; non-text roots refused · 2026-12-28 · done
+- T-220 · quantize uncertainty puts a stated output.run_dir first · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -159,4 +160,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-219 --fixed--> C:cli-config · 2026-12-28
 - T-219 --decided--> D-455 · 2026-12-28
 - D-455 --governs--> C:cli-config · 2026-12-28
+- T-220 --touched--> C:cli-config · 2026-12-28
+- T-220 --decided--> D-456 · 2026-12-28
+- D-456 --governs--> C:cli-config · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27
