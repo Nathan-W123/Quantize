@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import os
 import json
 import re
 import shutil
@@ -190,7 +191,16 @@ def validate_config(cfg: dict[str, Any]) -> None:
 
     output = _expect_mapping(cfg, "output")
     for key in ("root", "run_dir"):
-        if key in output and output[key] is not None and not str(output[key]).strip():
+        value = output.get(key)
+        if value is None:
+            continue
+        # A number, a boolean or a list used to pass and name a folder by its
+        # str(): YAML reads `root: 2024_01` as the integer 202401.
+        if not isinstance(value, (str, os.PathLike)):
+            raise ConfigError(
+                f"'output.{key}' must be a folder path written as text, not "
+                f"{type(value).__name__} {value!r} (in YAML, put it in quotes).")
+        if not str(value).strip():
             raise ConfigError(f"'output.{key}' cannot be blank.")
 
     if has_molecule:

@@ -23,7 +23,10 @@ def normalize_config(cfg: dict[str, Any]) -> dict[str, Any]:
     c.setdefault("write_xyz", False)
 
     output = c.setdefault("output", {}) or {}
-    output.setdefault("root", str(OUTPUT_RUNS_DIR))
+    # A root of null is no root: setdefault kept the None, and quantize run
+    # then wrote into a folder named "None".
+    if output.get("root") is None:
+        output["root"] = str(OUTPUT_RUNS_DIR)
     output.setdefault("artifacts", True)
     c["output"] = output
 

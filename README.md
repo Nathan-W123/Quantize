@@ -1312,8 +1312,10 @@ left with too few usable refits, or refused MCMC chains; the bundle says which).
 Outputs are written under the run workdir, `<root>/single/<name>` (the
 starts under `<root>/multistart_runs/<name>`), where `<root>` is the config's
 `output.root` as `run` reads it (user-expanded, relative to the working
-directory) and `output/trials` when the config states none. A later run of
-the same config replaces the last one's bundle. It includes:
+directory) and `output/trials` when the config states none (`root: null` is
+none). `validate` refuses an `output.root` or `output.run_dir` that is not
+text: YAML reads `root: 2024_01` as the number 202401, so quote such a path.
+A later run of the same config replaces the last one's bundle. It includes:
 
 - `uncertainty_v2/posterior_laplace_summary.json`
 - `bootstrap_v2/bootstrap_summary.json` (unless `--no-bootstrap-persist`)

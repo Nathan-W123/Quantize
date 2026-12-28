@@ -3418,3 +3418,10 @@
 - Source: recommended (Q-310) and auto-picked, no answer in 15 min; the layout an assumption, unconfirmed
 - Revisit if: the user wants a timestamped folder per uncertainty run, or wants configs without a root moved too.
 
+### D-455 · T-219: a null output root is no root; a root that is not text is refused (2026-12-28)
+- Decision: Q-311 option 1. normalize_config replaces a null output.root with the default root (it kept the None, and quantize run wrote into a folder named None); validate_config refuses an output.root or output.run_dir that is not a str or path, saying to quote it; quantize uncertainty treats such a root as unstated, so the refusal bundle lands in output/trials.
+- Why: both were silent wrong folders (T-218's verifier); YAML reads `root: 2024_01` as the integer 202401.
+- Alternatives considered: refusing a null root (null reads naturally as "not set"); coercing numbers with str() (keeps the silent 202401).
+- Source: recommended (Q-311) and auto-picked, no answer in 15 min
+- Revisit if: a config needs a numeric folder name (quote it).
+

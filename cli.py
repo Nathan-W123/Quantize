@@ -444,7 +444,10 @@ def _stated_output_root(raw):
     from none; a config that states none keeps the place it always had."""
     output = (raw or {}).get("output")
     root = output.get("root") if isinstance(output, dict) else None
-    if root is None or not str(root).strip():
+    # A root that is not a path is refused by validate_config, and its
+    # refusal goes where a config without one runs, not into a folder named
+    # by the number.
+    if not isinstance(root, (str, os.PathLike)) or not root or not str(root).strip():
         return None
     return str(Path(str(root)).expanduser().resolve())
 

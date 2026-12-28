@@ -191,14 +191,16 @@ def test_an_output_that_is_not_a_mapping_is_refused_where_it_would_run(tmp_path,
     assert bundle["exit_status"] == 2 and bundle["config_error"].startswith("config:")
 
 
-@pytest.mark.parametrize("root", [0, 5], ids=["zero", "five"])
-def test_a_root_that_is_not_a_string_is_read_as_quantize_run_reads_it(root, tmp_path, monkeypatch):
-    """quantize run takes str(root) (prepare_run_directory); so does this.
-    That validation lets a number through is a separate gap (backlog)."""
+@pytest.mark.parametrize("root", [0, 5, False], ids=["zero", "five", "false"])
+def test_a_root_that_is_not_text_is_refused_where_a_config_without_one_runs(root, tmp_path, monkeypatch):
+    """It used to pass validation and name a folder by its str() (T-218's
+    verifier); now validate_config refuses it, and the refusal's bundle goes
+    where a config that states no root runs, not into a folder it names."""
     path = _config(tmp_path, {"root": root, "artifacts": True})
     code, err = _uncertainty(path, tmp_path, monkeypatch)
-    assert code == 0, err[-2000:]
-    assert _bundles(tmp_path) == [f"{root}/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    assert code == 2 and "'output.root' must be a folder path written as text" in err
+    assert _bundles(tmp_path) == [f"output/trials/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    assert not (tmp_path / str(root)).exists()
 
 
 def test_a_root_through_a_link_resolves_as_the_filesystem_does(tmp_path, monkeypatch):
@@ -210,3 +212,60 @@ def test_a_root_through_a_link_resolves_as_the_filesystem_does(tmp_path, monkeyp
     code, err = _uncertainty(path, tmp_path, monkeypatch)
     assert code == 0, err[-2000:]
     assert _bundles(tmp_path) == [f"elsewhere/out/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+
+
+# ── The config's output section, for every command (T-219) ──────────────────
+
+@pytest.mark.parametrize("key", ["root", "run_dir"])
+@pytest.mark.parametrize("value", [5, 0, True, False, 2.5, ["a", "b"], {"a": 1}],
+                         ids=["5", "0", "true", "false", "2.5", "list", "dict"])
+def test_validation_refuses_an_output_path_that_is_not_text(key, value):
+    from runner.usability import ConfigError, validate_config
+    from runner.config_schema import normalize_config
+    cfg = normalize_config(dict(BASE, output={"root": "output/runs", key: value}))
+    with pytest.raises(ConfigError, match=rf"'output\.{key}' must be a folder path written as text"):
+        validate_config(cfg)
+
+
+@pytest.mark.parametrize("value", ["output/runs", "~/q", Path("a/b")], ids=["text", "home", "path"])
+def test_validation_keeps_an_output_path_written_as_text(value):
+    from runner.usability import validate_config
+    from runner.config_schema import normalize_config
+    validate_config(normalize_config(dict(BASE, output={"root": value, "run_dir": value})))
+
+
+def test_a_yaml_root_that_reads_as_a_number_is_refused(tmp_path):
+    """The case that bites: YAML reads 2024_01 as the integer 202401."""
+    from runner.usability import ConfigError, load_config, validate_config
+    path = tmp_path / "c.yaml"
+    path.write_text(yaml.safe_dump(dict(BASE, output=None)).replace("output: null", "output:\n  root: 2024_01"),
+                    encoding="utf-8")
+    cfg = load_config(path)
+    assert cfg["output"]["root"] == 202401
+    with pytest.raises(ConfigError, match="202401"):
+        validate_config(cfg)
+
+
+@pytest.mark.parametrize("output", [{"root": None}, {"root": None, "artifacts": False}, None, {}],
+                         ids=["root-null", "root-null-artifacts", "output-null", "empty"])
+def test_a_null_root_is_no_root(output):
+    from paths import OUTPUT_RUNS_DIR
+    from runner.config_schema import normalize_config
+    assert normalize_config(dict(BASE, output=output))["output"]["root"] == str(OUTPUT_RUNS_DIR)
+
+
+def test_quantize_run_with_a_null_root_writes_under_the_default_root(tmp_path, monkeypatch):
+    """It wrote into a folder named None."""
+    path = _config(tmp_path, {"root": None, "artifacts": True})
+    monkeypatch.chdir(tmp_path)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        code = cli.main(["run", str(path)])
+    assert code in (0, None)
+    assert not (tmp_path / "None").exists()
+    runs = [p.name for p in (tmp_path / "output" / "runs").iterdir()]
+    assert len(runs) == 1 and runs[0].endswith(NAME), runs
+
+
+def test_a_stated_root_is_unchanged_by_normalization():
+    from runner.config_schema import normalize_config
+    assert normalize_config(dict(BASE, output={"root": "elsewhere"}))["output"]["root"] == "elsewhere"
