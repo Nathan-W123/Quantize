@@ -41,6 +41,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-219 · null output root is no root; non-text roots refused · 2026-12-28 · done
 - T-220 · quantize uncertainty puts a stated output.run_dir first · 2026-12-28 · done
 - T-221 · B4(q) measured (no answer changes, closed); B14 found: a stated group never projects start 1 · 2026-12-28 · done
+- T-222 · a run says when its answer is outside its stated point group (B14 flagged, not fixed) · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -167,4 +168,9 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-221 --touched--> C:multistart · 2026-12-28
 - T-221 --decided--> D-457 · 2026-12-28
 - D-457 --governs--> C:multistart · 2026-12-28
+- T-222 --touched--> C:multistart · 2026-12-28
+- T-222 --touched--> C:cli-config · 2026-12-28
+- T-222 --decided--> D-458 · 2026-12-28
+- D-458 --governs--> C:multistart · 2026-12-28
+- T-222 --taught--> L-21 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

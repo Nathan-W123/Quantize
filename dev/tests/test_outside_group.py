@@ -63,6 +63,22 @@ def test_an_answer_off_the_group_is_recorded_with_its_distance_and_steps():
     assert off > 0.03
 
 
+def test_the_tolerance_is_a_tenth_of_a_milliangstrom():
+    assert OUTSIDE_GROUP_TOL_ANG == 1e-4
+    sym = create_symmetry("C2v", EL, ON)
+    for d, recorded in ((1.0e-4, False), (4.0e-4, True)):   # one H moved by d: d/2 off
+        x = ON.copy()
+        x[1, 1] += d
+        assert (outside_group_record(sym, x) is not None) == recorded
+
+
+def test_non_finite_coords_are_no_record():
+    sym = create_symmetry("C2v", EL, ON)
+    x = ON.copy()
+    x[1, 1] = np.nan
+    assert outside_group_record(sym, x) is None
+
+
 def test_the_tolerance_is_an_atom_s_distance_from_the_group():
     sym = create_symmetry("C2v", EL, ON)
     # Moving one H by d puts it d/2 from the group: the projection shares
@@ -87,7 +103,7 @@ def test_the_note_says_when_no_step_was_accepted():
     rec = {"point_group": "C3v", "max_atom_off_ang": 0.0424, "n_accepted": 0, "n_iterations": 42}
     note = outside_group_note(rec)
     assert note.startswith("the answer is outside the point group its fit was held to (C3v)")
-    assert "0.0424 A from the nearest C3v structure" in note
+    assert "0.0424 A from the nearest structure its C3v constraint allows" in note
     assert "accepted none of its 42 steps, so it is the start as given, not a fit" in note
     assert note.endswith("Give a start in C3v.")
     assert "accepted none" not in outside_group_note(dict(rec, n_accepted=3))
@@ -141,6 +157,33 @@ def test_a_run_off_its_stated_group_says_so_everywhere(tmp_path, monkeypatch):
         encoding="utf-8")
 
 
+def test_a_converged_fit_from_off_the_group_says_nothing(tmp_path, monkeypatch):
+    # 0.97/0.95 is 0.016 A off C2v, but its fit accepts steps (each projected):
+    # the record is the answer's, not the start's (T-222 verifier).
+    code, out = _main(["run", str(_config(tmp_path, _water(0.97, 0.95), "wconv"))],
+                      tmp_path, monkeypatch)
+    assert code in (0, None)
+    assert "outside the point group" not in out
+    run = _run_dir(tmp_path, "wconv")
+    assert json.loads((run / "report_payload.json").read_text(encoding="utf-8"))["best"][
+        "outside_group"] is None
+
+
+def test_only_the_selected_answer_is_warned_about(tmp_path, monkeypatch):
+    # BALANCED from 1.00/0.92: start 1 fails as given, a nudged start that
+    # accepts steps is selected (T-222 verifier, seed 17).
+    path = _config(tmp_path, OFF, "wbal")
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cfg.update(preset="BALANCED", rng_seed=17)
+    path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    code, out = _main(["run", str(path)], tmp_path, monkeypatch)
+    assert code in (0, None)
+    run = _run_dir(tmp_path, "wbal")
+    best = json.loads((run / "report_payload.json").read_text(encoding="utf-8"))["best"]
+    assert best["idx"] != 1 and best["outside_group"] is None
+    assert "outside the point group" not in out
+
+
 def test_a_run_in_its_stated_group_says_nothing(tmp_path, monkeypatch):
     code, out = _main(["run", str(_config(tmp_path, ON, "won"))], tmp_path, monkeypatch)
     assert code in (0, None)
@@ -171,6 +214,7 @@ def test_the_uncertainty_bundle_says_so(start, flagged, tmp_path, monkeypatch):
     if flagged:
         assert b["outside_group"]["point_group"] == "C2v"
         assert len(msgs) == 1 and msgs[0].endswith("The widths describe that start.")
+        assert "accepted none of its" in msgs[0]
         assert "[uncertainty] warning: the answer is outside the point group" in out
     else:
         assert b["outside_group"] is None and not msgs

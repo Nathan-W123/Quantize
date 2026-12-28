@@ -252,7 +252,8 @@ def outside_group_record(symmetry, coords, history=None):
     The fit projects each trial step onto the group, not its start: under a
     stated group start 1 is fitted as given (symmetrize_starts, D-277). From a
     start off the group every projected step can be rejected, and the fit
-    then ends where it began, outside the group it was told to hold. Returns
+    then ends where it began, outside the group it was told to hold (so can a
+    nudged start fitted as built). Returns
     ``{"point_group", "max_atom_off_ang", "n_accepted", "n_iterations"}``.
     """
     if symmetry is None:
@@ -275,8 +276,12 @@ def outside_group_note(record):
     """The sentence a run, its report and the uncertainty bundle print for
     an outside_group_record."""
     pg = record.get("point_group", "?")
+    # The distance is to the fit's own projection (its frame is fixed), so it
+    # can exceed the distance to the nearest structure in the group in any
+    # orientation (0.065 vs 0.027 A for water 1.00/0.92 A, T-222).
     note = (f"the answer is outside the point group its fit was held to ({pg}): an atom sits "
-            f"{float(record['max_atom_off_ang']):.3g} A from the nearest {pg} structure")
+            f"{float(record['max_atom_off_ang']):.3g} A from the nearest structure its {pg} "
+            f"constraint allows")
     if record.get("n_iterations") and not record.get("n_accepted"):
         note += (f", and the fit accepted none of its {record['n_iterations']} steps, so it is "
                  f"the start as given, not a fit")
