@@ -11,9 +11,12 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · pending
 ## Progress
+- 17:10 UTC: done water x4, aziridine A/B/C (1.282 / 1.290 / 1.290), acrolein A/B/C (1.913 / 1.908 / 1.908); pyridine A and oxazole A running.
 - 16:40 UTC: aziridine A done in 32 min; B diverges from A at once (fresh Hessians, ~1.4 min each at OMP 2), so the shared cache saves little. Projection: held-out ten x 3 ~10-12 h on 2 lanes, past D-467's 5 h; by its cost clause the held-out ten give the verdict, the rest reported when done. 4 lanes x OMP 1 judged not worth a restart (~1.2x at best).
 - 15:40 UTC: t231/score.py written (D-467 cases) before any held-out result; water rows only so far.
 ## Observations
+- Under the engine default (floor "measurement") C = B: every row's measurement part plus the BOB width is at most 0.099 of the 0.1% relative floor (t231/bobsize2.py, all 22 molecules), so the floor sets each weight in both arms; aziridine and acrolein C equal B to 16 digits (max|z|), water to 1e-13; C replays B's path from the shared cache in minutes. D-391's width gain lived in the harness's ldiff/total weighting. T-231 reduces to A vs B; C stays as the measured check.
+- Monitor pipes must not end in `cut` (it buffers): the first two 30-min watches delivered nothing while 6 jobs finished.
 ## Pending question
 - Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
 
