@@ -852,13 +852,16 @@ def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
       a symmetric or spherical top's own (D-459: every BALANCED CH4 run with a
       stated group failed);
     - copies nudged as the run nudges its later starts (N(0, 0.03 A) per
-      coordinate), as built and projected onto the group placed on the
-      coordinates, in which the group is refused or misplaced. The run fits
-      its nudged starts as built unless its correction probe finds that
-      start 1 leads to a minimum in its group (multistart
-      _shared_start_symmetry), and places the group on each afresh, so a run
-      with more than one start can fail at a later one (staggered ethane
-      stated C3v: every nudged copy refused, every rotation placed).
+      coordinate) and projected onto the group placed on the coordinates, in
+      which the group is refused or misplaced. A run fits a nudged start from
+      that projection when its correction probe finds start 1 leads to a
+      minimum in its group (multistart _shared_start_symmetry) or when the
+      group cannot be placed on the start as built
+      (_place_stated_group_on_nudged_starts, T-228), and places the group on
+      it afresh, so such a start can fail or be held to a misplaced group.
+      Refusals as built are not counted: the run projects those starts
+      (staggered ethane stated C3v: every nudged copy refused as built, every
+      projection placed, and the run completes).
 
     Only generalized configs with ``geometry.method: coords`` (and no SMILES)
     are checked, read as the run reads them (symbols, method and SMILES
@@ -930,9 +933,6 @@ def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
     centred = x - x.mean(axis=0)
     r_ref, r_mis, r_worst, r_on = tally(centred @ rot.T for rot in _rotations(STATED_GROUP_ROTATIONS))
     nudges = _nudges(STATED_GROUP_NUDGES, x.shape)
-    b_ref, b_mis, b_worst, _ = tally(x + d for d in nudges)
-    # As built a nudged copy sits ~0.03 A off any group: only refusals count.
-    b_mis, b_worst = 0, 0.0
     p_ref, p_mis, p_worst, _ = tally(np.asarray(group.symmetrize(x + d)) for d in nudges)
 
     warnings: list[str] = []
@@ -956,22 +956,19 @@ def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
             f"[config-warning] {pg} was placed on the given coordinates, but of "
             f"{STATED_GROUP_ROTATIONS} rotations of them it was {what(r_ref, r_mis, r_worst)}. "
             f"The placement follows the spread of the coordinates, which leaves a direction "
-            f"free here, and each multistart start is placed afresh, so a later start can fail "
-            f"or be held to a misplaced {pg}. `symmetry: auto` keeps the frame detection finds.")
-    if b_ref or p_ref or p_mis:
-        said = []
-        if b_ref:
-            said.append(f"as built it was {what(b_ref, b_mis, b_worst)}")
-        if p_ref or p_mis:
-            said.append(f"projected onto the {pg} placed on the coordinates it was "
-                        f"{what(p_ref, p_mis, p_worst)}")
+            f"free here, and each multistart start is placed afresh, so a later start can be "
+            f"held to a misplaced {pg} (one it cannot be placed on is fitted from its projection "
+            f"onto start 1's {pg}). `symmetry: auto` keeps the frame detection finds.")
+    if p_ref or p_mis:
         warnings.append(
             f"[config-warning] Of {STATED_GROUP_NUDGES} copies of the coordinates nudged as the "
-            f"run nudges its later starts ({STATED_GROUP_NUDGE_ANG} A per coordinate), "
-            f"{'; '.join(said)}. A run with more than one start (the BALANCED and STRICT "
-            f"presets) places {pg} afresh on each, fitting the nudged starts as built unless its "
-            f"correction probe finds start 1 leads to a minimum in {pg}, so a later start can "
-            f"fail. `symmetry: auto` keeps the frame detection finds.")
+            f"run nudges its later starts ({STATED_GROUP_NUDGE_ANG} A per coordinate) and "
+            f"projected onto the {pg} placed on the coordinates, it was "
+            f"{what(p_ref, p_mis, p_worst)}. A run with more than one start (the BALANCED and "
+            f"STRICT presets) fits a nudged start from such a projection when its correction "
+            f"probe finds start 1 leads to a minimum in {pg}, or when {pg} cannot be placed on "
+            f"the start as built, and places {pg} on it afresh, so a later start can fail or be "
+            f"held to a misplaced {pg}. `symmetry: auto` keeps the frame detection finds.")
     return None, warnings
 
 

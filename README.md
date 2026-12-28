@@ -1250,12 +1250,15 @@ and exit 1 when the group cannot be placed, and warns when the coordinates
 sit more than 1e-4 A off the group (start 1 is fitted as given; it says when
 they are in the group and the placement chose a wrong frame), or when the
 group is refused or misplaced on any of 12 fixed rotations of them or of 12
-copies nudged as the run nudges its later starts (0.03 A per coordinate, as
-built and projected). A run with more than one start places the group
-afresh on each nudged start, and fits them as built unless its correction
-probe confirms a minimum, so such a run can fail at a later start: staggered
-ethane stated C3v, and CH$_2$F$_2$ stated C2v (a full group), failed in each
-BALANCED run tried without held corrections. Runs are unchanged (T-227).
+copies nudged as the run nudges its later starts (0.03 A per coordinate)
+and projected onto the group (T-227). A run with more than one start places
+the group afresh on each nudged start; where it cannot be placed on a nudged
+start as built, the run now fits that start from its projection onto start
+1's group instead of stopping with "Symmetry error" (T-228). Staggered
+ethane stated C3v, CH$_2$F$_2$ stated C2v (a full group), CH$_4$ stated C3v
+and a 24-atom C2v molecule failed every BALANCED run tried without held
+corrections and now complete; runs that worked are unchanged, since only a
+start the fit would have refused is touched.
 
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.

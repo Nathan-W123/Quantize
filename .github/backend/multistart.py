@@ -640,6 +640,61 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     return out, {"applied": True, **info}
 
 
+def _place_stated_group_on_nudged_starts(starts, elems, setting, info):
+    """A nudged start a stated point group cannot be placed on is fitted from
+    its projection onto start 1's placed group (T-228).
+
+    Each fit places a stated group afresh on its own start
+    (create_symmetry(label, elems, start), with the principal axes of the
+    coordinate spread), and a start nudged by 0.03 A can be refused where
+    start 1 was not: CH2F2 stated C2v (a full group), staggered ethane C3v,
+    CH4 C3v and a 24-atom C2v molecule ended BALANCED runs with "Symmetry
+    error" at a later start (T-227). Such a start is replaced, before any fit,
+    by its projection onto the group placed on start 1, which a fit places
+    again without trouble in those cases. Every other start is left as built,
+    so a run that works today is unchanged: only a start whose fit would have
+    raised is touched. Nothing is done when the nudged starts were already
+    projected (``info["applied"]``), for a detected group, or when start 1
+    itself is refused (its fit gives the full message, as before).
+
+    Returns ``(starts, info)``; ``info`` gains ``projected_starts`` (1-based),
+    ``point_group`` and ``max_move_ang`` when a start was projected.
+    """
+    if len(starts) < 2 or not _stated_group(setting) or (isinstance(info, dict) and info.get("applied")):
+        return starts, info
+    import contextlib
+    import io
+    from backend.symmetry import StatedGroupPlacementError, create_symmetry
+    refused = []
+    for k in range(1, len(starts)):
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                create_symmetry(setting, list(elems), starts[k], explain=False)
+        except StatedGroupPlacementError:
+            refused.append(k)
+        except Exception:  # pylint: disable=broad-except -- the start's fit raises it, as before
+            continue
+    if not refused:
+        return starts, info
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            sym = create_symmetry(setting, list(elems), starts[0], explain=False)
+    except StatedGroupPlacementError:
+        return starts, info
+    out = list(starts)
+    for k in refused:
+        out[k] = np.asarray(sym.symmetrize(starts[k]), dtype=float)
+    moved = max(float(np.max(np.linalg.norm(out[k] - starts[k], axis=1))) for k in refused)
+    which = ", ".join(str(k + 1) for k in refused)
+    print(f"[multistart] the stated point group {sym.point_group} could not be placed on nudged "
+          f"start{'s' if len(refused) > 1 else ''} {which}: fitted from {'their' if len(refused) > 1 else 'its'} "
+          f"projection onto start 1's {sym.point_group} (largest move {moved:.3f} A).")
+    out_info = dict(info) if isinstance(info, dict) else {"applied": False}
+    out_info.update(projected_starts=[k + 1 for k in refused], point_group=sym.point_group,
+                    max_move_ang=moved)
+    return out, out_info
+
+
 def _shared_dihedral_choice(starts, elems, isotopologues, kwargs):
     """Resolve ic_use_dihedrals="auto" once for every start: dihedrals for all
     of them when any one start's bonds and angles miss a direction dihedrals
@@ -753,6 +808,8 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     start_kwargs = _shared_held_corrections(starts, elems, isotopologues, start_kwargs, capture=_held)
     starts, start_symmetry = _shared_start_symmetry(starts, elems, start_kwargs, _held,
                                                     isotopologues=isotopologues)
+    starts, start_symmetry = _place_stated_group_on_nudged_starts(
+        starts, elems, start_kwargs.get("symmetry", "auto"), start_symmetry)
     # The coordinate set is decided over the starts actually fitted.
     dihedrals_auto = _dihedrals_auto(start_kwargs)
     start_kwargs = _shared_dihedral_choice(starts, elems, isotopologues, start_kwargs)
