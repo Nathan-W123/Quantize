@@ -37,6 +37,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-215 · B4(o): near-linear starts under a stated group keep their bend · 2026-12-28 · done
 - T-216 · B4(p): flat AB3 starts under a stated C3v fit · 2026-12-28 · done
 - T-217 · B10: real bootstrap clouds' tails measured, no change · 2026-12-28 · done
+- T-218 · quantize uncertainty writes under a stated output.root · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -151,4 +152,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-215 --decided--> D-448, D-449 · 2026-12-28
 - T-216 --decided--> D-450, D-451 · 2026-12-28
 - T-217 --decided--> D-452, D-453 · 2026-12-28
+- T-218 --touched--> C:cli-config · 2026-12-28
+- T-218 --decided--> D-454 · 2026-12-28
+- D-454 --governs--> C:cli-config · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

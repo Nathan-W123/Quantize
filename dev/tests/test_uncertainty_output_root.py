@@ -152,3 +152,61 @@ def test_placing_leaves_the_loaded_config_alone(tmp_path):
     placed = cli._placed_under_stated_root(cfg, cli._raw_config_mapping(path))
     assert "_run_dir" not in cfg and "_run_dir" in placed
     assert cli._placed_under_stated_root(cfg, None) is cfg
+
+
+def _success_then(path_bad, tmp_path, monkeypatch, output_good=_ABSENT):
+    """A success with no root stated, then ``path_bad``'s run in the same
+    folder; returns the bad run's exit code and the bundles left."""
+    good = _config(tmp_path, output_good)
+    code, err = _uncertainty(good, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    code, _ = _uncertainty(path_bad, tmp_path, monkeypatch)
+    return code, _bundles(tmp_path)
+
+
+@pytest.mark.parametrize("root", ["", "   "], ids=["empty", "spaces"])
+def test_a_blank_root_is_refused_where_a_config_without_one_ran(root, tmp_path, monkeypatch):
+    """validate_config refuses a blank root; the refusal must replace the
+    last success's bundle, which sat under output/trials, not start a folder
+    named by the blank."""
+    bad = tmp_path / "bad.yaml"
+    cfg = dict(BASE)
+    cfg["output"] = {"root": root, "artifacts": True}
+    bad.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    code, hits = _success_then(bad, tmp_path, monkeypatch)
+    assert code == 2
+    assert hits == [f"output/trials/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    assert json.loads((tmp_path / hits[0]).read_text(encoding="utf-8"))["exit_status"] == 2
+
+
+def test_an_output_that_is_not_a_mapping_is_refused_where_it_would_run(tmp_path, monkeypatch):
+    bad = tmp_path / "bad.yaml"
+    cfg = dict(BASE)
+    cfg["output"] = "foo"
+    bad.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    code, hits = _success_then(bad, tmp_path, monkeypatch)
+    assert code == 2
+    assert hits == [f"output/trials/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+    bundle = json.loads((tmp_path / hits[0]).read_text(encoding="utf-8"))
+    assert bundle["exit_status"] == 2 and bundle["config_error"].startswith("config:")
+
+
+@pytest.mark.parametrize("root", [0, 5], ids=["zero", "five"])
+def test_a_root_that_is_not_a_string_is_read_as_quantize_run_reads_it(root, tmp_path, monkeypatch):
+    """quantize run takes str(root) (prepare_run_directory); so does this.
+    That validation lets a number through is a separate gap (backlog)."""
+    path = _config(tmp_path, {"root": root, "artifacts": True})
+    code, err = _uncertainty(path, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    assert _bundles(tmp_path) == [f"{root}/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
+
+
+def test_a_root_through_a_link_resolves_as_the_filesystem_does(tmp_path, monkeypatch):
+    """link/../out names the folder beside the link's target, as quantize
+    run's open() reads it, not a folder beside the link."""
+    (tmp_path / "elsewhere" / "tgt").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "elsewhere" / "tgt")
+    path = _config(tmp_path, {"root": "link/../out", "artifacts": True})
+    code, err = _uncertainty(path, tmp_path, monkeypatch)
+    assert code == 0, err[-2000:]
+    assert _bundles(tmp_path) == [f"elsewhere/out/single/{NAME}/uncertainty_v2/uncertainty_run_summary.json"]
