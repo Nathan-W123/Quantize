@@ -45,6 +45,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-222 · a run says when its answer is outside its stated point group (B14 flagged, not fixed) · 2026-12-28 · done
 - T-223 · B4(r) measured: a wrong stated-group frame changes no answer; stated subgroups of symmetric/spherical tops crash under BALANCED · 2026-12-28 · done
 - T-224 · a stated group that cannot be placed says why (run, uncertainty, legacy runner), no traceback · 2026-12-28 · done
+- T-225 · B14 measured: projecting start 1 moves no benchmark answer; detect_symmetry's frame can be tilted 0.5-0.9 deg (answers move <= 0.074 mA) · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -185,4 +186,10 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-224 --decided--> D-460 · 2026-12-28
 - D-460 --governs--> C:symmetry · 2026-12-28
 - T-224 --taught--> L-21 · 2026-12-28
+- T-225 --touched--> C:symmetry · 2026-12-28
+- T-225 --touched--> C:benchmark · 2026-12-28
+- T-225 --decided--> D-461 · 2026-12-28
+- D-461 --governs--> C:symmetry · 2026-12-28
+- T-225 --taught--> L-P61 · 2026-12-28
+- L-P61 --applies-to--> C:symmetry · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

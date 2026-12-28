@@ -76,3 +76,11 @@ Format: adjustment, then one line of evidence · status · outcomes.
 
 ## Retired
 - Retired or merged (details in git history of this file): L-08 -> L-07 (11-20); 2026-12-18: L-27 -> L-P32, L-28 -> L-P04, L-29 -> L-P16, L-30/L-33/L-44 -> L-P15, L-11/L-31/L-36/L-42 -> L-P25, L-39/L-46 -> L-P38, L-41 -> L-P34, L-48 -> L-P22, L-52 -> L-P03, L-P35 -> L-P43, L-P06 retired, L-18 covered by workflow L-13 (its yardstick rule kept there); L-P54 retired (an early stop, replaced by L-P55); 2026-12-25: L-P56 -> L-P12, L-P23 -> L-P16, L-P53 -> L-P32, L-P55 -> L-P22, L-P51 -> L-P03.
+
+### L-P61 · Read a Cartesian residual in a rotation-free measure before blaming the geometry
+- Observation: T-225's per-atom projection moves (0.014 A) said four theory minima were far off their group; their interatomic distances changed only 0.1-0.24 mA, and a refined frame brought the moves to 0.005-0.023 mA: the frame was tilted, not the geometry.
+- Evidence: 2026-12-28 · dev/start_group_offsets.py frames; D-461
+- Adjustment: when a symmetry or alignment residual is in Cartesian coordinates, print a rotation-invariant one beside it (largest interatomic-distance change) and, if they disagree, refine the frame before drawing a conclusion.
+- Scope: project
+- Status: provisional
+- Outcomes:

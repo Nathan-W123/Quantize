@@ -3462,3 +3462,10 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: stated groups are placed in the detection frame (the message's second cause then goes).
 
+
+### D-461 · T-225: projecting start 1 moves no benchmark answer; the detected frame can be tilted (2026-12-28)
+- Decision: Q-317 option 1 (auto-picked, no answer in 15 min). Measurement only (dev/start_group_offsets.py); no code, default or answer change. Result: the B14 fix cannot move a benchmark row, since scripts/accuracy_upgrades_benchmark.py and scripts/monofluoro_benchmark.py build MolecularOptimizer directly (no run_multistart, so symmetrize_starts never runs), and the four shipped configs that give coordinates are exactly symmetric. Projecting a cached theory minimum before the fit moves the answer 0.0007 mA (formaldehyde HF), 0.0001 (cyclopropanone HF), 0.074 (ketene B3LYP, a different path). Found on the way: detect_symmetry takes the first candidate frame that passes at 0.05 A, and an on-axis atom's noise can set the in-plane direction (formaldehyde HF: O 4e-5 A off the C2 axis gives x 0.88 deg out of the plane). 4 of 54 cached starts have frames 0.5-0.9 deg from the best; the projection then distorts them 0.10-0.24 mA, against <= 0.03 in the best frame. Fits in the detected vs best frame: formaldehyde HF 0.0007 mA, B3LYP 0.0001, ketene B3LYP 0.074 (18 iterations vs 11). The prior Kabsch-aligns its target, so a rotated group costs nothing once the fit moves.
+- Why: Q-317 asked what the B14 fix would move before deciding it.
+- Alternatives considered: running the full benchmark with projected starts (pointless: the harness never projects); fixing the frame choice (drop seeds shorter than a fraction of the tolerance, or keep the frame with the smallest residual): it moves answers of runs that work today, by <= 0.074 mA here, so it is the user's call and low value (B4(s)).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: a molecule's fit with a tilted frame differs by more than its reference uncertainty, or the tilt is shown to cost iterations beyond ketene's one case.
