@@ -85,8 +85,8 @@ def test_a_refused_nudged_start_is_fitted_from_its_projection_onto_start_1s_grou
     assert info == {"applied": False, "projected_starts": [2, 3], "point_group": "C3v",
                     "max_move_ang": moved}
     assert printed == (f"[multistart] the stated point group C3v could not be placed on nudged "
-                       f"starts 2, 3: fitted from their projection onto start 1's C3v (largest "
-                       f"move {moved:.3f} A).\n")
+                       f"starts 2, 3 as built, so those are taken from their projection onto "
+                       f"start 1's C3v instead (largest move {moved:.3f} A).\n")
 
 
 def test_only_the_refused_starts_move():
@@ -95,10 +95,14 @@ def test_only_the_refused_starts_move():
     starts[2] = np.asarray(create_symmetry("C3v", ETHANE, starts[0]).symmetrize(starts[2]))
     starts[2] = starts[2] + 1e-6 * np.arange(starts[2].size).reshape(starts[2].shape)
     assert not _refused("C3v", ETHANE, starts[2]), "premise"
-    out, info, printed = _call(starts, ETHANE, "C3v", {"applied": False, "reason": "why"})
+    given = {"applied": False, "reason": "why"}
+    out, info, printed = _call(starts, ETHANE, "C3v", given)
     assert np.array_equal(out[2], starts[2]) and not np.array_equal(out[1], starts[1])
     assert info["projected_starts"] == [2] and info["reason"] == "why"
-    assert "nudged start 2: fitted from its projection onto start 1's C3v" in printed
+    assert given == {"applied": False, "reason": "why"}          # the caller's dict is kept
+    assert ("nudged start 2 as built, so it is taken from its projection onto start 1's C3v "
+            "instead") in printed
+    assert "refused_after_projection" not in info
 
 
 def test_starts_the_group_places_on_are_returned_untouched():
@@ -107,6 +111,8 @@ def test_starts_the_group_places_on_are_returned_untouched():
     info = {"applied": False, "reason": "why"}
     out, got, printed = _call(starts, WATER, "C2v", info)
     assert out is starts and got is info and printed == ""
+    out, got, printed = _call(starts, WATER, "C2v", None)
+    assert out is starts and got is None and printed == ""
 
 
 def _refuse_everything(monkeypatch):
@@ -164,7 +170,8 @@ def test_a_start_that_fails_otherwise_is_left_to_its_fit(monkeypatch):
     assert np.array_equal(out[1], starts[1]) and info["projected_starts"] == [3]
 
 
-def test_the_run_completes_where_it_ended_with_a_symmetry_error(tmp_path, monkeypatch):
+@pytest.mark.parametrize("dihedrals", [False, "default"])
+def test_the_run_completes_where_it_ended_with_a_symmetry_error(dihedrals, tmp_path, monkeypatch):
     """quantize run (BALANCED, no quantum backend) on staggered ethane stated
     C3v: T-227's runs exited 1 at start 2; every start is now fitted, the
     refused ones from their projection, and the summary says which."""
@@ -175,13 +182,14 @@ def test_the_run_completes_where_it_ended_with_a_symmetry_error(tmp_path, monkey
         "name": "ethane_stated_c3v", "preset": "BALANCED", "rng_seed": 17, "symmetry": "C3v",
         "elements": ETHANE, "coordinate_mode": "internal",
         "geometry": {"method": "coords", "coords_angstrom": staggered_ethane().tolist()},
-        "internal_coordinates": {"use_dihedrals": False},
         "isotopologues": [{"name": "parent", "masses": [12.0, 12.0] + [1.00782503207] * 6,
                            "components": ["B"], "obs_b0_mhz": [19913.0], "alpha_mhz": [0.0],
                            "sigma_mhz": [0.5]}],
         "quantum": {"backend": "none"}, "rovibrational_corrections": {"mode": "none"},
         "output": {"root": str(tmp_path / "runs"), "artifacts": False},
     }
+    if dihedrals is False:                       # the default ("auto") probes every start
+        cfg["internal_coordinates"] = {"use_dihedrals": False}
     path = tmp_path / "ethane.yaml"
     path.write_text(yaml.safe_dump(cfg))
     real_ms, real_one = rg.run_multistart, ms._run_one_start
@@ -201,3 +209,105 @@ def test_the_run_completes_where_it_ended_with_a_symmetry_error(tmp_path, monkey
     info = summary["start_symmetry"]
     assert info["projected_starts"] and info["point_group"] == "C3v"
     assert "could not be placed on nudged start" in out.getvalue()
+    assert "either" not in out.getvalue()
+
+
+def test_a_projection_the_group_refuses_too_is_said_so(monkeypatch):
+    """CH4 stated Cs is refused on most projections too: the run still stops
+    at that start, and says why first."""
+    starts = _ethane_starts()
+    monkeypatch.setattr(ms, "_stated_group_refuses",
+                        lambda start, elems, setting: not np.array_equal(start, starts[0]))
+    out, info, printed = _call(starts, ETHANE, "C3v")
+    assert info["projected_starts"] == [2, 3] and info["refused_after_projection"] == [2, 3]
+    assert printed.splitlines()[1] == (
+        "[multistart] C3v could not be placed on the projection of starts 2, 3 either: a fit "
+        "from it stops with a Symmetry error. `symmetry: auto`, or a preset with one start "
+        "(FAST_DEBUG), avoids that.")
+    monkeypatch.setattr(ms, "_stated_group_refuses",
+                        lambda start, elems, setting: np.array_equal(start, starts[1]))
+    _, info, printed = _call(starts, ETHANE, "C3v")
+    assert "refused_after_projection" not in info and "either" not in printed
+
+
+# --- the held corrections' probe ---------------------------------------------
+
+def test_the_probe_descends_from_a_refused_starts_projection():
+    starts = _ethane_starts()
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        got = ms._probe_start(starts, 1, ETHANE, "C3v")
+    sym = create_symmetry("C3v", ETHANE, starts[0])
+    assert np.allclose(got, sym.symmetrize(starts[1]), atol=1e-12)
+    assert out.getvalue() == ("[multistart] the held-corrections probe from start 2 descends from "
+                              "its projection onto start 1's C3v (the stated group could not be "
+                              "placed on start 2 as built).\n")
+
+
+@pytest.mark.parametrize("k, setting", [(0, "C3v"), (1, "auto"), (1, None), (1, "C1")])
+def test_the_probe_takes_start_1_and_unstated_groups_as_built(k, setting):
+    starts = _ethane_starts()
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        got = ms._probe_start(starts, k, ETHANE, setting)
+    assert np.array_equal(got, starts[k]) and out.getvalue() == ""
+
+
+def test_the_probe_takes_a_placed_start_or_a_refused_start_1_as_built(monkeypatch):
+    starts = _run_starts(WATER_X, 42)
+    assert np.array_equal(ms._probe_start(starts, 1, WATER, "C2v"), starts[1])
+    _refuse_everything(monkeypatch)
+    starts = _run_starts(staggered_ethane(), 17)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        got = ms._probe_start(starts, 1, ETHANE, "C3v")
+    assert np.array_equal(got, starts[1]) and out.getvalue() == ""
+
+
+def test_the_held_corrections_probe_builds_from_it(tmp_path, monkeypatch):
+    """When start 1 reaches no minimum the probe tries start 2; under a stated
+    group it used to build start 2 as built and stop the run (T-228
+    verifier)."""
+    starts = _ethane_starts()
+    built = []
+
+    class Stop(Exception):
+        pass
+
+    class Probe:
+        def __init__(self, coords, elems, isotopologues, **kw):
+            built.append(np.asarray(coords, dtype=float).copy())
+            self._corr_backend = object()
+
+        def _correction_level_table(self):
+            if len(built) == 1:
+                return None
+            raise Stop
+    monkeypatch.setattr(ms, "MolecularOptimizer", Probe)
+    kw = {"symmetry": "C3v", "harmonic_from_hessian": True, "base_workdir": str(tmp_path)}
+    with contextlib.redirect_stdout(io.StringIO()), pytest.raises(Stop):
+        ms._shared_held_corrections(starts, ETHANE, [], kw)
+    sym = create_symmetry("C3v", ETHANE, starts[0])
+    assert np.array_equal(built[0], starts[0])
+    assert np.allclose(built[1], sym.symmetrize(starts[1]), atol=1e-12)
+
+
+# --- quantize uncertainty's builder ------------------------------------------
+
+def test_the_uncertainty_builder_takes_the_projection_before_the_dihedral_choice(tmp_path):
+    """build_optimizer_from_config decides the dihedrals over every start
+    before any fit; with use_dihedrals left at "auto" that built a refused
+    nudged start and stopped quantize uncertainty (T-228 verifier)."""
+    from runner.run_from_config import build_optimizer_from_config
+    cfg = {
+        "name": "ethane_stated_c3v", "preset": "BALANCED", "rng_seed": 17, "symmetry": "C3v",
+        "elements": ETHANE, "coordinate_mode": "internal",
+        "geometry": {"method": "coords", "coords_angstrom": staggered_ethane().tolist()},
+        "isotopologues": [{"name": "parent", "masses": [12.0, 12.0] + [1.00782503207] * 6,
+                           "components": ["B"], "obs_b0_mhz": [19913.0], "alpha_mhz": [0.0],
+                           "sigma_mhz": [0.5]}],
+        "quantum": {"backend": "none"}, "rovibrational_corrections": {"mode": "none"},
+        "output": {"root": str(tmp_path / "runs"), "artifacts": False},
+    }
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        opt = build_optimizer_from_config(cfg, multistart=False, verbose=False)
+    assert np.allclose(opt.coords, staggered_ethane())
+    assert "could not be placed on nudged starts 2, 3 as built" in out.getvalue()
+

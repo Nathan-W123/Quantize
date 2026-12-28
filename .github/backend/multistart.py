@@ -1,3 +1,5 @@
+import contextlib
+import io
 import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -398,8 +400,8 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     first_saddle = None
     for k, start in enumerate(starts):
         try:
-            probe = MolecularOptimizer(coords=np.asarray(start, dtype=float), elems=list(elems),
-                                       isotopologues=isotopologues, **probe_kw)
+            probe = MolecularOptimizer(coords=_probe_start(starts, k, elems, kwargs.get("symmetry", "auto")),
+                                       elems=list(elems), isotopologues=isotopologues, **probe_kw)
             if probe._corr_backend is None:
                 return kwargs
             table = probe._correction_level_table()
@@ -640,8 +642,53 @@ def _shared_start_symmetry(starts, elems, kwargs, capture, isotopologues=None):
     return out, {"applied": True, **info}
 
 
+def _stated_group_refuses(start, elems, setting):
+    """Whether a fit from ``start`` would stop because the stated group
+    ``setting`` cannot be placed on it: the placement every fit makes
+    (MolecularOptimizer: create_symmetry(label, elems, coords)), without the
+    full message (explain=False). Any other failure is left to the fit."""
+    from backend.symmetry import StatedGroupPlacementError, create_symmetry
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            create_symmetry(setting, list(elems), start, explain=False)
+    except StatedGroupPlacementError:
+        return True
+    except Exception:  # pylint: disable=broad-except -- the start's fit raises it, as before
+        return False
+    return False
+
+
+def _start_1_group(starts, elems, setting):
+    """The stated group placed on start 1, or None when it cannot be (start
+    1's fit then stops with the full message, as before)."""
+    from backend.symmetry import StatedGroupPlacementError, create_symmetry
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return create_symmetry(setting, list(elems), starts[0], explain=False)
+    except StatedGroupPlacementError:
+        return None
+
+
+def _probe_start(starts, k, elems, setting):
+    """The geometry the held corrections' probe descends from for start k+1:
+    the start, or, when a stated group cannot be placed on a nudged start
+    but can on start 1, its projection onto start 1's group (T-228). The
+    probe tries a nudged start only when start 1 reached no minimum, and
+    building it there used to stop the run."""
+    start = np.asarray(starts[k], dtype=float)
+    if k == 0 or not _stated_group(setting) or not _stated_group_refuses(start, elems, setting):
+        return start
+    sym = _start_1_group(starts, elems, setting)
+    if sym is None:
+        return start
+    print(f"[multistart] the held-corrections probe from start {k + 1} descends from its "
+          f"projection onto start 1's {sym.point_group} (the stated group could not be placed "
+          f"on start {k + 1} as built).")
+    return np.asarray(sym.symmetrize(start), dtype=float)
+
+
 def _place_stated_group_on_nudged_starts(starts, elems, setting, info):
-    """A nudged start a stated point group cannot be placed on is fitted from
+    """A nudged start a stated point group cannot be placed on is replaced by
     its projection onto start 1's placed group (T-228).
 
     Each fit places a stated group afresh on its own start
@@ -649,49 +696,49 @@ def _place_stated_group_on_nudged_starts(starts, elems, setting, info):
     coordinate spread), and a start nudged by 0.03 A can be refused where
     start 1 was not: CH2F2 stated C2v (a full group), staggered ethane C3v,
     CH4 C3v and a 24-atom C2v molecule ended BALANCED runs with "Symmetry
-    error" at a later start (T-227). Such a start is replaced, before any fit,
-    by its projection onto the group placed on start 1, which a fit places
-    again without trouble in those cases. Every other start is left as built,
-    so a run that works today is unchanged: only a start whose fit would have
-    raised is touched. Nothing is done when the nudged starts were already
-    projected (``info["applied"]``), for a detected group, or when start 1
-    itself is refused (its fit gives the full message, as before).
+    error" at a later start (T-227). Such a start is replaced, before any fit
+    or dihedral probe, by its projection onto the group placed on start 1,
+    which a fit places again without trouble in those cases. Every other
+    start is left as built, so a run that works today is unchanged: only a
+    start whose fit would have stopped is touched. Nothing is done when the
+    nudged starts were already projected (``info["applied"]``), for a
+    detected group, or when start 1 itself is refused (its fit gives the full
+    message, as before). A projection the group cannot be placed on either
+    (CH4 stated Cs, most orientations) is said so: its fit still stops.
 
     Returns ``(starts, info)``; ``info`` gains ``projected_starts`` (1-based),
-    ``point_group`` and ``max_move_ang`` when a start was projected.
+    ``point_group``, ``max_move_ang`` and, when any, ``refused_after_projection``
+    when a start was projected. ``info`` itself is not changed.
     """
     if len(starts) < 2 or not _stated_group(setting) or (isinstance(info, dict) and info.get("applied")):
         return starts, info
-    import contextlib
-    import io
-    from backend.symmetry import StatedGroupPlacementError, create_symmetry
-    refused = []
-    for k in range(1, len(starts)):
-        try:
-            with contextlib.redirect_stdout(io.StringIO()):
-                create_symmetry(setting, list(elems), starts[k], explain=False)
-        except StatedGroupPlacementError:
-            refused.append(k)
-        except Exception:  # pylint: disable=broad-except -- the start's fit raises it, as before
-            continue
+    refused = [k for k in range(1, len(starts)) if _stated_group_refuses(starts[k], elems, setting)]
     if not refused:
         return starts, info
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            sym = create_symmetry(setting, list(elems), starts[0], explain=False)
-    except StatedGroupPlacementError:
+    sym = _start_1_group(starts, elems, setting)
+    if sym is None:
         return starts, info
     out = list(starts)
     for k in refused:
         out[k] = np.asarray(sym.symmetrize(starts[k]), dtype=float)
     moved = max(float(np.max(np.linalg.norm(out[k] - starts[k], axis=1))) for k in refused)
+    pg = sym.point_group
     which = ", ".join(str(k + 1) for k in refused)
-    print(f"[multistart] the stated point group {sym.point_group} could not be placed on nudged "
-          f"start{'s' if len(refused) > 1 else ''} {which}: fitted from {'their' if len(refused) > 1 else 'its'} "
-          f"projection onto start 1's {sym.point_group} (largest move {moved:.3f} A).")
+    many = len(refused) > 1
+    print(f"[multistart] the stated point group {pg} could not be placed on nudged "
+          f"start{'s' if many else ''} {which} as built, so {'those are' if many else 'it is'} "
+          f"taken from {'their' if many else 'its'} projection onto start 1's {pg} instead "
+          f"(largest move {moved:.3f} A).")
+    still = [k for k in refused if _stated_group_refuses(out[k], elems, setting)]
+    if still:
+        print(f"[multistart] {pg} could not be placed on the projection of start"
+              f"{'s' if len(still) > 1 else ''} {', '.join(str(k + 1) for k in still)} either: a "
+              f"fit from it stops with a Symmetry error. `symmetry: auto`, or a preset with one "
+              f"start (FAST_DEBUG), avoids that.")
     out_info = dict(info) if isinstance(info, dict) else {"applied": False}
-    out_info.update(projected_starts=[k + 1 for k in refused], point_group=sym.point_group,
-                    max_move_ang=moved)
+    out_info.update(projected_starts=[k + 1 for k in refused], point_group=pg, max_move_ang=moved)
+    if still:
+        out_info["refused_after_projection"] = [k + 1 for k in still]
     return out, out_info
 
 

@@ -124,6 +124,12 @@ def build_optimizer_from_config(
     # decided over the starts actually fitted.
     starts, _start_symmetry = _shared_start_symmetry(starts, elems, kwargs, _held,
                                                     isotopologues=isotopologues)
+    # A nudged start a stated group cannot be placed on is taken from its
+    # projection onto start 1's group, as quantize run does (T-228), before
+    # the dihedral choice builds an optimizer on every start.
+    from backend.multistart import _place_stated_group_on_nudged_starts
+    starts, _start_symmetry = _place_stated_group_on_nudged_starts(
+        starts, elems, kwargs.get("symmetry", "auto"), _start_symmetry)
     from backend.multistart import _dihedrals_auto
     dihedrals_auto = _dihedrals_auto(kwargs)
     kwargs = _shared_dihedral_choice(starts, elems, isotopologues, kwargs)

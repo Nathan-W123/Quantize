@@ -1214,7 +1214,8 @@ near-tied; pyridine −0.04 and aziridine −0.01 mÅ, also a different start. A
 counts equal or lower (ketene 15 → 10 at HF and 13 → 9 at B3LYP, formaldehyde 13 → 11 at HF).
 
 The first start itself is fitted as given, never projected (nor are the
-nudged starts when they are kept as built). Under a stated point group, a
+nudged starts when they are kept as built, except one a stated group cannot
+be placed on, below). Under a stated point group, a
 start that is off the group can fail outright: each trial
 step is projected onto the group, so every step jumps by the start's distance
 from it and is rejected, and the fit ends where it began (synthetic NH$_3$ at
@@ -1253,12 +1254,17 @@ group is refused or misplaced on any of 12 fixed rotations of them or of 12
 copies nudged as the run nudges its later starts (0.03 A per coordinate)
 and projected onto the group (T-227). A run with more than one start places
 the group afresh on each nudged start; where it cannot be placed on a nudged
-start as built, the run now fits that start from its projection onto start
-1's group instead of stopping with "Symmetry error" (T-228). Staggered
-ethane stated C3v, CH$_2$F$_2$ stated C2v (a full group), CH$_4$ stated C3v
-and a 24-atom C2v molecule failed every BALANCED run tried without held
-corrections and now complete; runs that worked are unchanged, since only a
-start the fit would have refused is touched.
+start as built, `run` and `uncertainty` now take that start from its
+projection onto start 1's group instead of stopping with "Symmetry error"
+(T-228; also when the held corrections' probe descends from it). Staggered
+ethane stated C3v, CH$_2$F$_2$ stated C2v (a full group), CH$_4$ stated C3v or
+C2v and a random 24-atom C2v molecule failed every BALANCED run tried without
+held corrections and now complete; runs that worked are unchanged, since
+only a start the fit would have refused is touched. A projection the group
+cannot be placed on either still stops the run, and the run says so first
+(CH$_4$ stated Cs: 25 of 34 orientations in which start 1 is placed), as
+`validate` warns. A projected start can move far when the group was placed
+in a wrong frame (CH$_4$ C3v: up to 0.32 A); the move is printed.
 
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.

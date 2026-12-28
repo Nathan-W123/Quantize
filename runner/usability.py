@@ -957,8 +957,8 @@ def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
             f"{STATED_GROUP_ROTATIONS} rotations of them it was {what(r_ref, r_mis, r_worst)}. "
             f"The placement follows the spread of the coordinates, which leaves a direction "
             f"free here, and each multistart start is placed afresh, so a later start can be "
-            f"held to a misplaced {pg} (one it cannot be placed on is fitted from its projection "
-            f"onto start 1's {pg}). `symmetry: auto` keeps the frame detection finds.")
+            f"held to a misplaced {pg}, or fail where {pg} cannot be placed on it nor on its "
+            f"projection onto start 1's {pg}. `symmetry: auto` keeps the frame detection finds.")
     if p_ref or p_mis:
         warnings.append(
             f"[config-warning] Of {STATED_GROUP_NUDGES} copies of the coordinates nudged as the "

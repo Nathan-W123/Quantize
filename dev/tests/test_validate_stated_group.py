@@ -113,8 +113,8 @@ def test_a_group_placed_in_only_some_orientations_warns(tmp_path, monkeypatch):
     assert line.startswith("[config-warning] C3v was placed on the given coordinates, but of 12 "
                            "rotations of them it was refused in ")
     assert ("each multistart start is placed afresh, so a later start can be held to a "
-            "misplaced C3v (one it cannot be placed on is fitted from its projection onto start "
-            "1's C3v).") in line
+            "misplaced C3v, or fail where C3v cannot be placed on it nor on its projection onto "
+            "start 1's C3v.") in line
     assert line.endswith("`symmetry: auto` keeps the frame detection finds.")
     assert "The coordinates sit" not in out          # the start itself is in C3v
     assert "although they are in" not in out
@@ -347,8 +347,8 @@ def test_a_copy_off_by_more_than_the_tolerance_is_misplaced(monkeypatch):
         "[config-warning] C2v was placed on the given coordinates, but of 12 rotations of them it "
         "was placed in a frame the copy sits up to 5.00e-04 A off in 1. The placement follows the "
         "spread of the coordinates, which leaves a direction free here, and each multistart start "
-        "is placed afresh, so a later start can be held to a misplaced C2v (one it cannot be "
-        "placed on is fitted from its projection onto start 1's C2v). "
+        "is placed afresh, so a later start can be held to a misplaced C2v, or fail where C2v "
+        "cannot be placed on it nor on its projection onto start 1's C2v. "
         "`symmetry: auto` keeps the frame detection finds."]
     _script(monkeypatch, 0.0, rotations=[5e-5])
     assert stated_group_check(_water()) == (None, [])
@@ -412,3 +412,12 @@ def test_one_refused_projection_warns(monkeypatch):
     assert len(warnings) == 1
     assert ("(0.03 A per coordinate) and projected onto the C2v placed on the coordinates, it "
             "was refused in 1. ") in warnings[0]
+
+
+def test_misplaced_projections_alone_warn(monkeypatch):
+    _script(monkeypatch, 0.0, projected=[0.04, 0.02])
+    _, warnings = stated_group_check(_water())
+    assert len(warnings) == 1
+    assert ("projected onto the C2v placed on the coordinates, it was placed in a frame the copy "
+            "sits up to 0.04 A off in 2. ") in warnings[0]
+
