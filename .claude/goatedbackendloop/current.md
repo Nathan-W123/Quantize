@@ -15,5 +15,6 @@ Request: Q-311 option 1 (auto-picked 06:19 UTC, D-455): fix the two output-secti
 - Small fix: own mutation pass instead of a verifier subagent (8 mutants, one per new branch).
 - Slip: removed two stray copies in my worktree with a variable path (rm -f $W/...), against the literal-path rule; checked afterwards that no tracked file was lost.
 ## Pending question
+- Q-312 (asked 06:42 UTC): what's next? 1. quantize uncertainty also respects a stated output.run_dir (Recommended; small); 2. B12 the Born-Oppenheimer placeholder default: zero-centred (lean) or off (the user's call, never auto-picked); 3. B4(q) re-derive the usual axis for starts that fit today (the user's call); 4. Done for now. Deadline 06:58 UTC, wake-up trig_01AMRHY92b8FzDaFVbGgDWHa.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
