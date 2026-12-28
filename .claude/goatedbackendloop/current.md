@@ -16,5 +16,6 @@ Request: Q-317 option 1 (auto-picked 10:44 UTC, D-461): what would the B14 fix (
 ## Observations
 - The T-222 flag's distance (largest atom move under the fixed-frame projection) is dominated by frame tilt: 0.014 A for formaldehyde's theory minimum whose distances are 0.2 mA from C2v.
 ## Pending question
+- Q-318 (asked 10:56 UTC): what's next? 1. add pyridazine (B5) as a held-out validation molecule (Recommended); 2. fix detect_symmetry's frame choice (the user's call: moves working runs); 3. quantize validate checks a stated group places; 4. Done for now. Deadline 11:12 UTC, wake-up trig_0152i5dEJNVVzKfyp37UxGoC.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
