@@ -38,7 +38,8 @@ from dev.benchmarks.lam_suite import (
 )
 from runner.run_from_config import main as run_from_config_main
 from backend.symmetry import StatedGroupPlacementError
-from runner.usability import ConfigError, load_config, rebuild_report_from_run_dir, validate_config
+from runner.usability import (ConfigError, load_config, rebuild_report_from_run_dir, stated_group_check,
+                              validate_config)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -1343,6 +1344,15 @@ def main(argv: list[str] | None = None) -> int:
         except ConfigError as exc:
             print(f"Config error: {exc}", file=sys.stderr)
             return 2
+        # A stated group placed on the config's own coordinates, as the run
+        # will place it (T-227): the run's message and exit status when it
+        # cannot be, a warning when it only places in some orientations.
+        sym_error, sym_warnings = stated_group_check(cfg)
+        if sym_error is not None:
+            print(f"Symmetry error: {sym_error}", file=sys.stderr)
+            return 1
+        for line in sym_warnings:
+            print(line)
         _print_config_summary(cfg)
         print(f"Config OK: {args.config}")
         return 0

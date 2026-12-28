@@ -1243,6 +1243,13 @@ permutation traceback advising "increase tol"; `run` and `uncertainty` now
 print "Symmetry error: the stated point group ... could not be placed ...
 Use `symmetry: auto`" (exit 1, as before; `uncertainty` writes its bundle
 with `symmetry_error`). `symmetry: auto` keeps the frame detection finds.
+`quantize validate` now places a stated group on the config's own
+coordinates (`geometry.method: coords`; SMILES, bonds and PubChem geometries
+are built at run time and are not checked): it stops with the same message
+and exit 1 when the group cannot be placed, and warns when the coordinates
+sit more than 1e-4 A off the group (start 1 is fitted as given) or when, of
+12 fixed rotations of them, the group is refused or misplaced in any (a later
+multistart start can then fail). Runs are unchanged (T-227).
 
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.

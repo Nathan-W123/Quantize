@@ -796,6 +796,111 @@ def structure_inertial_defect(coords_ang, masses) -> float:
     return float(i_c - i_a - i_b)
 
 
+#: Rotations of a config's coordinates that ``quantize validate`` places a
+#: stated point group on (T-227). Fixed and seeded, so a verdict repeats.
+STATED_GROUP_ROTATIONS = 12
+
+
+def _rotations(n: int, seed: int = 0) -> list[np.ndarray]:
+    """n proper rotation matrices, uniformly random from a fixed seed."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n):
+        q, r = np.linalg.qr(rng.normal(size=(3, 3)))
+        q = q * np.sign(np.diag(r))
+        if np.linalg.det(q) < 0:
+            q[:, 0] = -q[:, 0]
+        out.append(q)
+    return out
+
+
+def stated_group_check(cfg: dict[str, Any]) -> tuple[str | None, list[str]]:
+    """Place a stated point group on the config's own coordinates, as
+    ``quantize run`` will, before any quantum work (T-227).
+
+    Returns ``(error, warnings)``. ``error`` is the StatedGroupPlacementError
+    message when the group cannot be placed at the given coordinates: the run
+    stops there (T-224). ``warnings`` name, as ``[config-warning]`` lines:
+
+    - coordinates more than OUTSIDE_GROUP_TOL_ANG from the nearest structure
+      the placed group allows. Start 1 is fitted as given, not projected onto
+      a stated group (D-277), and a fit from a start outside its group can end
+      there (B14; the run flags it, T-222);
+    - rotations of the coordinates in which the group is refused, or placed
+      in a frame the coordinates sit off. The placement follows the spread of
+      the coordinates, which leaves a direction free for a group smaller than
+      a symmetric or spherical top's own, and each multistart start is placed
+      afresh, so a run whose first start places can fail at a later one
+      (D-459: every BALANCED CH4 run with a stated group).
+
+    Only generalized configs with ``geometry.method: coords`` are checked:
+    SMILES, bonds and PubChem geometries are built at run time (PubChem over
+    the network). ``symmetry: auto`` (or none) is never refused (T-223) and is
+    not checked. Nothing here changes a run: ``validate_config`` does not call
+    it.
+    """
+    sym = cfg.get("symmetry")
+    if sym in (None, "") or str(sym).strip().lower() == "auto" or "elements" not in cfg:
+        return None, []
+    geometry = cfg.get("geometry") if isinstance(cfg.get("geometry"), dict) else {}
+    if geometry.get("smiles") or str(geometry.get("method", "bonds")).strip().lower() != "coords":
+        return None, []
+    from backend.multistart import OUTSIDE_GROUP_TOL_ANG
+    from backend.symmetry import StatedGroupPlacementError, _normalize_pg, create_symmetry
+
+    elements = [str(e) for e in cfg["elements"]]
+    x = np.asarray(geometry.get("coords_angstrom"), dtype=float)
+    pg = _normalize_pg(str(sym).strip())
+
+    def place(coords):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            g = create_symmetry(str(sym).strip(), elements, coords)
+        return float(np.max(np.linalg.norm(np.asarray(g.symmetrize(coords)) - coords, axis=1)))
+
+    try:
+        off = place(x)
+    except StatedGroupPlacementError as exc:
+        return str(exc), []
+    except Exception as exc:  # pylint: disable=broad-except -- a check must not crash validate
+        return None, [f"[config-warning] The stated point group {pg} could not be checked on "
+                      f"the coordinates ({type(exc).__name__}: {exc})."]
+    warnings: list[str] = []
+    if off > OUTSIDE_GROUP_TOL_ANG:
+        warnings.append(
+            f"[config-warning] The coordinates sit {off:.3g} A from the nearest structure the "
+            f"stated {pg} allows. Start 1 is fitted as given, not projected onto {pg}, and a fit "
+            f"from a start outside its group can end there (the run says so if it does). Give "
+            f"coordinates in {pg}, or use `symmetry: auto`.")
+    refused, misplaced, worst = 0, 0, 0.0
+    centred = x - x.mean(axis=0)
+    for rot in _rotations(STATED_GROUP_ROTATIONS):
+        try:
+            off_r = place(centred @ rot.T)
+        except StatedGroupPlacementError:
+            refused += 1
+            continue
+        except Exception:  # pylint: disable=broad-except
+            continue
+        if off_r > 2.0 * off + OUTSIDE_GROUP_TOL_ANG:
+            misplaced += 1
+            worst = max(worst, off_r)
+    if refused or misplaced:
+        what = []
+        if refused:
+            what.append(f"refused in {refused}")
+        if misplaced:
+            what.append(f"placed in a frame the coordinates sit up to {worst:.3g} A off in {misplaced}")
+        warnings.append(
+            f"[config-warning] {pg} was placed on the given coordinates, but of "
+            f"{STATED_GROUP_ROTATIONS} rotations of them it was {' and '.join(what)}. The "
+            f"placement follows the spread of the coordinates, which leaves a direction free "
+            f"here, and each multistart start is placed afresh, so a later start can fail or be "
+            f"held to a misplaced {pg}. `symmetry: auto` keeps the frame detection finds.")
+    return None, warnings
+
+
 def _check_inertial_defects(cfg: dict[str, Any]) -> None:
     """Warn when supplied constants cannot come from the structure given.
 
