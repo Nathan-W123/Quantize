@@ -3344,3 +3344,15 @@
 - Source: recommended (Q-304) and auto-picked (D-442)
 - Revisit if: a one-start linear run should reach the bent answer exactly (it stops 0.03 deg short under FAST_DEBUG).
 
+### D-444 · Q-305: cache the error parts stacked rebuilds (B10 (c)) (2026-12-28)
+- Decision: cache the constants' error parts, keyed on everything they read; answers bit-identical; measure the time saved.
+- Alternatives considered: the stated-C2v linear-start crash (B4(e)); B12 the placeholder BOB default (the user's call).
+- Source: auto-picked, no answer in 15 min (Q-305, 00:14 UTC)
+- Revisit if: the user picks another option.
+
+### D-445 · T-213 outcome: measured, not built; the saving does not pay for a stale-weights risk (2026-12-28)
+- Decision: no code change. dev/profile_error_parts.py profiles the fixture: 1.52 s in all, stacked 0.454 s over 888 calls, of which _weighting_factor (parts, covariance, cached Cholesky) 0.213 s (0.24 ms a call), constant_error_parts 0.125 s, _effective_sigma 0.058 s. A cache saves at most 0.21 s (14%) of a run on the analytic surface, less its key's cost, and well under 1% of a quantum fit (ORCA, Psi4, PySCF); only backend none (spectral only) would gain much. The key would read about 20 inputs (eight iso keys, a RovibCorrection, eleven engine settings), mutated in place by scale_sigma, the harmonic rebuild and _widen_correction_sigma; one missed input weights the fit with stale errors, silently.
+- Why: changing working code for a test-fixture speedup, with an accuracy risk, is not worth it; the user can still ask for it.
+- Source: auto-picked (D-444); stopped on the measurement
+- Revisit if: spectral-only (backend none) loops become a supported workload, or the suite's run time matters.
+

@@ -32,6 +32,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-210 · B10: the heavy-tail "narrower" flag re-measured, no change · 2026-12-27 · done
 - T-211 · B10 (b): warn on a row with two correction sigmas · 2026-12-27 · done
 - T-212 · B4(h): an exactly linear start drops A; a 1-start run bends · 2026-12-27 · done
+- T-213 · B10 (c): error-parts cache measured, not built · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -141,4 +142,5 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-211 --decided--> D-440, D-441 · 2026-12-27
 - T-211 --touched--> C:correction-tables · 2026-12-27
 - T-212 --decided--> D-442, D-443 · 2026-12-27
+- T-213 --decided--> D-444, D-445 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27
