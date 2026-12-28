@@ -49,6 +49,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-226 · pyridazine as a held-out molecule: stopped, its recommended r_e^SE fails the bar (D-226) · 2026-12-28 · blocked
 - T-227 · quantize validate places a stated group on the config's coordinates, rotations and nudged copies, as the run will · 2026-12-28 · done
 - T-228 · a nudged start a stated group cannot be placed on is taken from its projection onto start 1's group · 2026-12-28 · done
+- T-229 · the legacy water runner prints the outside-group warning · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -209,4 +210,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-228 --decided--> D-464 · 2026-12-28
 - D-464 --governs--> C:multistart · 2026-12-28
 - T-228 --taught--> L-21 · 2026-12-28
+- T-229 --touched--> C:cli-config · 2026-12-28
+- T-229 --decided--> D-465 · 2026-12-28
+- D-465 --governs--> C:cli-config · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

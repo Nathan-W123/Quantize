@@ -3492,3 +3492,11 @@
 - Alternatives considered: project every nudged start under a stated group (moves working runs: the user's call, Q-320 option 2); place stated groups in the detection frame (the user's call); cap the projection's move (a wrong-frame CH4 C3v start moves 0.32 A, but a cap only restores the failure; the move is printed).
 - Source: auto-picked, no answer in 15 min
 - Revisit if: B14 (projecting start 1) or detection-frame placement lands, or a refused projection (CH4 Cs) turns up in a real config.
+
+### D-465 · T-229: the legacy water runner warns when its answer is outside its point group (2026-12-28)
+- Decision: Q-321 option 1 (auto-picked, no answer in 15 min). molecule_runners/run_water.py prints "[water] warning: " + outside_group_note(best["outside_group"]) after selecting its answer, as quantize run does (T-222, D-458). Selected answer only. No answer, default or exit status changes.
+- Why: B10: the runner recorded the flag per start (run_multistart) and printed nothing.
+- Verified: dev/tests/test_run_water_outside_group.py (main() with recorded results); 5 mutants killed. Not run end to end (needs ORCA).
+- Alternatives considered: zero-centred BOB default (D-391) and projecting every nudged start: the user's calls.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the legacy runners are retired.

@@ -1,7 +1,8 @@
 import numpy as np
 from multiprocessing import freeze_support
 from backend.conformers.geometryguess import guess_bent_triatomic
-from backend.multistart import run_multistart, select_best_result, underconstrained_success_score
+from backend.multistart import (outside_group_note, run_multistart, select_best_result,
+                                 underconstrained_success_score)
 from runner.run_settings import get_run_settings
 from backend.spectral.spectral import sanitize_isotopologues
 from backend.symmetry import PointGroupSymmetry
@@ -233,6 +234,10 @@ def main():
         r["metrics"] = _metrics(r["coords"])
     best = select_best_result(results, spectral_gate_abs=0.02, spectral_gate_rel=1.2)
     final_coords = best["coords"]
+    # As quantize run does (T-222): an answer outside the point group its fit
+    # was held to is the start as given when no step was accepted, not a fit.
+    if best.get("outside_group"):
+        print(f"[water] warning: {outside_group_note(best['outside_group'])}")
 
     if WRITE_XYZ:
         with open("water_optimized.xyz", "w") as f:
