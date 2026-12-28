@@ -313,7 +313,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from backend.symmetry import StatedGroupPlacementError
+    try:
+        main()
+    except StatedGroupPlacementError as exc:   # as quantize run prints it (T-224)
+        sys.exit(f"Symmetry error: {exc}")
 
 
 def step_off_saddle(opt, *, refresh: bool = True, label: str = "uncertainty"):

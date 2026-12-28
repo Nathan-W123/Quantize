@@ -1230,9 +1230,10 @@ in the uncertainty bundle. Nothing else changes: give a start in the group. An a
 orientation); every accepted step is projected, so any answer the fit
 reached is inside it.
 
-A stated group is placed by the molecule's principal axes of inertia, which
-do not fix the direction of a group smaller than a symmetric or spherical
-top's own: any stated group of CH$_4$ (Td is not supported), Cs of NH$_3$ or
+A stated group is placed by the principal axes of the spread of the atoms'
+coordinates, which do not fix the direction of a group smaller than a
+symmetric or spherical top's own (and the rule misses some full groups too:
+ethylene D2h, H$_2$O$_2$ C2): any stated group of CH$_4$ (Td is not supported), Cs of NH$_3$ or
 C2v of BF$_3$ is refused in most orientations, and under BALANCED every CH$_4$
 run with a stated group failed, since each start is placed afresh; a full
 group (water C2v, NH$_3$ C3v, benzene D6h, every stated group in the shipped

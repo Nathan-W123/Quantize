@@ -674,12 +674,13 @@ def detect_symmetry(elements: List[str], coords,
 class StatedGroupPlacementError(ValueError):
     """A stated point group could not be placed on a geometry (T-224).
 
-    A stated group is oriented by the molecule's principal axes of inertia
-    (``_orient_to_standard``), which leave a direction free for a symmetric
+    A stated group is oriented by the spread of the atoms' coordinates
+    (``_orient_to_standard``), which leaves a direction free for a symmetric
     or spherical top; a group smaller than the molecule's own symmetry along
     that direction (any C3v, C2v or Cs of CH4; Cs of NH3; C2v of BF3) is then
-    refused in most orientations (dev/stated_subgroup_frames.py). A
-    ValueError, so every handler that caught the refusal still does.
+    refused in most orientations (dev/stated_subgroup_frames.py), and the
+    rule misses some full groups too (ethylene D2h, H2O2 C2). A ValueError,
+    so every handler that caught the refusal still does.
     """
 
 
@@ -690,16 +691,23 @@ def _placement_message(pg, elements, coords, exc, auto_orient=True) -> str:
         detected = detect_symmetry(elements, coords)[0]
     except Exception:  # the message must not fail
         detected = None
-    where = ("orientation built from its principal axes of inertia" if auto_orient else
-             "frame it was given (not re-oriented)")
-    why = (f"{pg} is smaller than the molecule's own symmetry and the principal axes do not fix "
-           f"its direction, as for a symmetric or spherical top (any C3v, C2v or Cs of CH4; Cs of "
-           f"NH3; C2v of BF3); each multistart start is placed afresh, so a run can also fail at a "
-           f"later start" if auto_orient else
-           f"the geometry is turned away from the frame's {pg} elements")
+    who = (f"atom {atoms[0]} (counting from 1) has" if len(atoms) == 1 else
+           f"atoms {', '.join(map(str, atoms))} (counting from 1) have" if atoms else
+           "some atoms have")
+    if auto_orient:
+        where = "orientation built for a stated group (from the spread of the atoms' coordinates)"
+        # Three causes (T-224 verifier): ethylene stated D2h reads as D2h and
+        # is refused in every orientation tried, as are H2O2 C2 and N2O4 D2h.
+        why = (f"the orientation rule does not find {pg}'s axes on this molecule. That happens "
+               f"in most orientations for a group smaller than a symmetric or spherical top's "
+               f"own (any C3v, C2v or Cs of CH4; Cs of NH3; C2v of BF3), whose directions the "
+               f"spread leaves free, and for some full groups (ethylene D2h, H2O2 C2); each "
+               f"multistart start is placed afresh, so a run can also fail at a later start")
+    else:
+        where = "frame it was given (not re-oriented)"
+        why = f"the geometry is turned away from the frame's {pg} elements"
     return (f"the stated point group {pg} could not be placed on this geometry: in the {where}, "
-            f"{'atoms ' + ', '.join(map(str, atoms)) if atoms else 'some atoms'} (counting from 1) "
-            f"have no partner under the group's operations. Either the geometry does not have "
+            f"{who} no partner under the group's operations. Either the geometry does not have "
             f"{pg} symmetry, or {why}."
             + (f" The geometry being placed reads as {detected}." if detected else "")
             # Not "state the detected group": CH4 reads as C3v, which fails too.

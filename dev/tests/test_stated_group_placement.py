@@ -13,6 +13,8 @@ import contextlib
 import copy
 import io
 import json
+import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -41,19 +43,73 @@ def _quiet(fn, *a, **k):
 
 # ── the error ───────────────────────────────────────────────────────────────
 
+def _refused_ch4():
+    """The first of 200 orientations whose stated C3v is refused (most are,
+    T-223), so the test does not hang on one random-rotation seed."""
+    for seed in range(200):
+        x = oriented(td(1.10), seed)
+        try:
+            _quiet(create_symmetry, "C3v", CH4, x)
+        except StatedGroupPlacementError as exc:
+            return exc
+    raise AssertionError("no orientation refused")
+
+
 def test_a_ch4_subgroup_that_cannot_be_placed_says_why():
-    x = oriented(td(1.10), 0)          # refused in this orientation (T-223)
-    with pytest.raises(StatedGroupPlacementError) as info:
-        _quiet(create_symmetry, "C3v", CH4, x)
-    msg = str(info.value)
-    assert isinstance(info.value, ValueError)
+    exc = _refused_ch4()
+    msg = str(exc)
+    assert isinstance(exc, ValueError)
     assert msg.startswith("the stated point group C3v could not be placed on this geometry")
-    assert "atoms 2, 3, 4, 5 (counting from 1)" in msg
+    assert "in the orientation built for a stated group (from the spread of the atoms' coordinates)" in msg
+    atoms = [int(a) for a in re.search(r"atoms? ([\d, ]+) \(counting from 1\)", msg).group(1).split(", ")]
+    assert atoms and min(atoms) >= 1 and max(atoms) <= 5
+    assert "the orientation rule does not find C3v's axes on this molecule" in msg
     assert "spherical top" in msg and "a later start" in msg
     assert "The geometry being placed reads as C3v." in msg
     assert msg.endswith("Use `symmetry: auto`, which keeps the frame detection finds.")
     assert "increase tol" not in msg
-    assert isinstance(info.value.__cause__, ValueError)
+    assert isinstance(exc.__cause__, ValueError)
+    assert str(exc.__cause__).startswith("Atom permutation detection failed")
+
+
+def test_a_full_group_the_rule_misses_names_the_rule():
+    # T-224 verifier: ethylene reads as D2h and its stated D2h is refused in
+    # its own frame (and in every random orientation tried).
+    eth = np.array([[0, 0, 0.667], [0, 0, -0.667], [0, 0.923, 1.232], [0, -0.923, 1.232],
+                    [0, 0.923, -1.232], [0, -0.923, -1.232]])
+    el = ["C", "C", "H", "H", "H", "H"]
+    assert _quiet(create_symmetry, "auto", el, eth).point_group == "D2h"      # premise
+    with pytest.raises(StatedGroupPlacementError) as info:
+        _quiet(create_symmetry, "D2h", el, eth)
+    msg = str(info.value)
+    assert "the orientation rule does not find D2h's axes on this molecule" in msg
+    assert "ethylene D2h" in msg and "reads as D2h" in msg
+
+
+def test_one_unmatched_atom_is_singular():
+    from backend.symmetry import _placement_message
+    exc = ValueError("Atom permutation detection failed under operation\nUnmatched atom indices: [2]  (tol = 0.500 A).")
+    msg = _placement_message("Cs", ["O", "H", "H"], WATER, exc)
+    assert "atom 3 (counting from 1) has no partner" in msg
+
+
+def test_the_label_is_named_as_normalized():
+    with pytest.raises(StatedGroupPlacementError) as info:
+        _quiet(create_symmetry, "c3v", ["O", "H", "H"], WATER)
+    assert str(info.value).startswith("the stated point group C3v could not be placed")
+
+
+def test_a_detection_that_fails_leaves_out_what_the_geometry_reads_as(monkeypatch):
+    import backend.symmetry as symmetry
+
+    def boom(*a, **k):
+        raise RuntimeError("detection failed")
+    monkeypatch.setattr(symmetry, "detect_symmetry", boom)
+    with pytest.raises(StatedGroupPlacementError) as info:
+        _quiet(create_symmetry, "C3v", ["O", "H", "H"], WATER)
+    msg = str(info.value)
+    assert "reads as" not in msg
+    assert msg.endswith("Use `symmetry: auto`, which keeps the frame detection finds.")
 
 
 def test_a_geometry_without_the_stated_symmetry_says_so():
@@ -70,7 +126,8 @@ def test_a_given_frame_is_named_as_given():
         _quiet(create_symmetry, "C3v", ["O", "H", "H"], WATER, auto_orient=False)
     msg = str(info.value)
     assert "in the frame it was given (not re-oriented)" in msg
-    assert "principal axes" not in msg
+    assert "the geometry is turned away from the frame's C3v elements" in msg
+    assert "spread of the atoms" not in msg and "orientation rule" not in msg
 
 
 def test_an_unsupported_label_is_still_its_own_error():
@@ -120,27 +177,50 @@ def _config(tmp_path, name="wc3v"):
 
 
 def _main(argv, tmp_path, monkeypatch):
+    """(exit code, stdout, stderr)."""
     monkeypatch.chdir(tmp_path)
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = cli.main(argv)
-    return code, out.getvalue()
+    return code, out.getvalue(), err.getvalue()
 
 
 def test_run_prints_the_reason_with_the_old_exit_status(tmp_path, monkeypatch):
-    code, out = _main(["run", str(_config(tmp_path))], tmp_path, monkeypatch)
+    code, out, err = _main(["run", str(_config(tmp_path))], tmp_path, monkeypatch)
     assert code == 1
-    assert "Symmetry error: the stated point group C3v could not be placed" in out
-    assert "Use `symmetry: auto`" in out
-    assert "Traceback" not in out
+    assert "Symmetry error: the stated point group C3v could not be placed" in err
+    assert "Use `symmetry: auto`" in err
+    assert "Traceback" not in out + err
+
+
+def test_run_leaves_other_failures_alone(tmp_path, monkeypatch):
+    def boom():
+        raise ValueError("a failure inside a fit")
+    monkeypatch.setattr(cli, "run_from_config_main", boom)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="a failure inside a fit"):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.main(["run", str(_config(tmp_path))])
+
+
+def test_the_compatibility_runner_prints_the_reason(tmp_path, monkeypatch):
+    path = _config(tmp_path, "wlegacy")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["run_from_config.py", str(path)])
+    err = io.StringIO()
+    with pytest.raises(SystemExit) as info:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            runpy.run_path(str(_ROOT / "runner" / "run_from_config.py"), run_name="__main__")
+    assert str(info.value.code).startswith("Symmetry error: the stated point group C3v could not be placed")
+    assert "Traceback" not in err.getvalue()
 
 
 def test_uncertainty_prints_the_reason_and_writes_its_bundle(tmp_path, monkeypatch):
-    code, out = _main(["uncertainty", str(_config(tmp_path, "wunc")), "--mode", "bootstrap",
-                       "--samples", "2", "--workers", "1", "--seed", "3"], tmp_path, monkeypatch)
+    code, out, err = _main(["uncertainty", str(_config(tmp_path, "wunc")), "--mode", "bootstrap",
+                            "--samples", "2", "--workers", "1", "--seed", "3"], tmp_path, monkeypatch)
     assert code == 1
-    assert "Symmetry error: the stated point group C3v could not be placed" in out
-    assert "Traceback" not in out
+    assert "Symmetry error: the stated point group C3v could not be placed" in err
+    assert "Traceback" not in out + err
     hits = list((tmp_path / "runs").rglob("uncertainty_run_summary.json"))
     assert len(hits) == 1
     bundle = json.loads(hits[0].read_text(encoding="utf-8"))

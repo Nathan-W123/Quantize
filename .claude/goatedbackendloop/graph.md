@@ -15,7 +15,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179, T-179
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179, T-180
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146, T-191, T-192, T-193, T-194, T-195, T-196, T-198, T-199
-- C:symmetry · point-group detection, stated-group placement (inertia frame), projection · .github/backend/symmetry.py
+- C:symmetry · point-group detection, stated-group placement (unweighted coordinate-spread frame), projection · .github/backend/symmetry.py
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
@@ -44,6 +44,7 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - T-221 · B4(q) measured (no answer changes, closed); B14 found: a stated group never projects start 1 · 2026-12-28 · done
 - T-222 · a run says when its answer is outside its stated point group (B14 flagged, not fixed) · 2026-12-28 · done
 - T-223 · B4(r) measured: a wrong stated-group frame changes no answer; stated subgroups of symmetric/spherical tops crash under BALANCED · 2026-12-28 · done
+- T-224 · a stated group that cannot be placed says why (run, uncertainty, legacy runner), no traceback · 2026-12-28 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -179,4 +180,9 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - C:multistart --depends-on--> C:symmetry · 2026-12-28
 - T-223 --decided--> D-459 · 2026-12-28
 - D-459 --governs--> C:symmetry · 2026-12-28
+- T-224 --touched--> C:symmetry · 2026-12-28
+- T-224 --touched--> C:cli-config · 2026-12-28
+- T-224 --decided--> D-460 · 2026-12-28
+- D-460 --governs--> C:symmetry · 2026-12-28
+- T-224 --taught--> L-21 · 2026-12-28
 - D-425 --governs--> C:joint-optimizer · 2026-12-27

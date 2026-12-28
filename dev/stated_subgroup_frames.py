@@ -1,11 +1,11 @@
-"""A stated point group is placed by the inertia frame, which a symmetric or
-spherical top does not fix (T-223, backlog B4(r)).
+"""A stated point group is placed by the spread of the atoms' coordinates,
+which a symmetric or spherical top does not fix (T-223, backlog B4(r)).
 
-create_symmetry with a stated label orients the molecule by its principal
-axes (PointGroupSymmetry._orient_to_standard) and then matches atoms under
-each operation within 0.5 A; "auto" keeps the frame detect_symmetry found.
-When the stated group's elements lie along a direction the inertia tensor
-leaves free -- any axis of a spherical top (CH4), a mirror plane or C2 axis
+create_symmetry with a stated label orients the molecule by the principal
+axes of its (unweighted) coordinate spread
+(PointGroupSymmetry._orient_to_standard) and then matches atoms under each
+operation within 0.5 A; "auto" keeps the frame detect_symmetry found. When
+the stated group's elements lie along a direction the spread leaves free -- any axis of a spherical top (CH4), a mirror plane or C2 axis
 in the degenerate plane of a symmetric top (Cs of NH3, C2v of BF3) -- the
 frame is arbitrary: the match fails ("Atom permutation detection failed"),
 or succeeds at the loose tolerance in a frame the start is 0.05-0.25 A off.
@@ -41,7 +41,7 @@ CHD3 (A, B, C; sigma 0.05 MHz) from Td r 1.0870 A, start Td r 1.10 A:
   (C3v right frame 3/3, wrong frame 2/2, C2v 1/1), with the traceback above,
   as did the FAST_DEBUG starts the setup refused (4/4). Each start's optimizer
   rebuilds the stated group from its own geometry, and a nudged spherical
-  top has arbitrary principal axes. auto (C3v detected) ran in 2/2.
+  top has arbitrary spread axes. auto (C3v detected) ran in 2/2.
 """
 import copy
 import csv
