@@ -18,4 +18,5 @@ Request: Q-306 option 1 (auto-picked 00:31 UTC, D-446): water started linear wit
 ## Observations
 - The verifier's geometry sweep (HCN, OCS, CO2 under groups they don't have) found a crash my 12-run matrix could not: the matrix only covered water. A sweep over molecules, not only settings, belongs in the brief for symmetry changes.
 ## Pending question
+- Q-307 (asked 01:22 UTC): what's next? 1. B4(o) near-linear starts held at 180 deg under a stated group (Recommended); 2. B10 hygiene: the 13 optimizer settings nothing passes; 3. B12 the placeholder BOB default (the user's call, never auto-picked); 4. Done for now. Deadline 01:37 UTC, wake-up trig_01DA8xsXtphYi4fprj9PXDtY.
 ## Handoff
