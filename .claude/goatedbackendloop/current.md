@@ -9,7 +9,7 @@ Request: Q-314 option 1 (auto-picked 08:20 UTC, D-458): say plainly when a run's
 ## Graph
 - N1 · build · helper + run/report/payload/uncertainty wiring + README · after: none · done · handoff: dev/tests/test_outside_group.py 10 pass
 - N2 · verify · old vs new: answers, RMS, exit codes, bundle keys (water off/on, run + uncertainty) · after: N1 · done · handoff: identical (coords diff 0.0; exits 0/0, 3/3, 0/0)
-- N3 · verify · full suite · after: N1 · done · handoff: 2756 passed, 8 skipped; rerun on the final code after N5
+- N3 · verify · full suite · after: N1 · done · handoff: 2756 passed, 8 skipped; on the final code (after N5) 2760 passed, 8 skipped
 - N4 · verify · independent verifier, mutation-tests the new tests (L-21) · after: N1 · done · handoff: criteria 1-3 hold; the note overstated the distance (fixed frame, 0.065 vs 0.027 A nearest C2v); 16/26 mutants killed, 6 real survivors
 - N5 · build · wording ('nearest structure its G constraint allows'), README scope (nudged starts as built too), 4 tests (tolerance pinned, NaN, converged off-group fit, selected-only, uncertainty 'accepted none') · after: N4 · done · handoff: 14 pass; all 22 non-equivalent mutants killed (the 6 survivors and the 16 killed before)
 ## Progress
@@ -19,5 +19,6 @@ Request: Q-314 option 1 (auto-picked 08:20 UTC, D-458): say plainly when a run's
 - The verifier ran pytest with the default /tmp/pytest-of-root basetemp; tell verifiers to pass --basetemp under the scratchpad.
 - My comparison script lost its own arguments: cli.main rewrites sys.argv. Copy argv before calling the CLI in-process.
 ## Pending question
+- Q-315 (asked 08:59 UTC): what's next? 1. measure B4(r): do stated groups get a wrong frame for exactly symmetric molecules in some orientations (CH4 C3v), and does it change any answer; measurement only (Recommended); 2. fix B14: project off-group starts onto a stated group (the symmetrisation trade; the user's call; lean yes); 3. B12 the Born-Oppenheimer placeholder default (the user's call; lean zero-centred); 4. Done for now. Deadline 09:15 UTC, wake-up trig_01F91vyPA5dotTMvUwFpK6Nv.
 - Q-308b (asked 03:11 UTC, re-asked 05:59 and 06:03 UTC, an approval, never auto-picked): delete the stray /t215v folder (108 KB, the T-215 verifier's stubs) and /probes_colarge.log (191 B, a Dec 25 verifier's error log), both outside the project?
 ## Handoff
