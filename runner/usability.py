@@ -757,6 +757,17 @@ def _left_out_note(best: dict[str, Any]) -> str | None:
     return None if note is None else note[0].upper() + note[1:]
 
 
+def _outside_group_note(best: dict[str, Any]) -> str | None:
+    """The report's line for a selected answer outside the point group its
+    fit was held to (backend.multistart.outside_group_record, B14), or None."""
+    rec = best.get("outside_group")
+    if not rec:
+        return None
+    from backend.multistart import outside_group_note
+    note = outside_group_note(rec)
+    return note[0].upper() + note[1:]
+
+
 def _near_tie_note(best: dict[str, Any]) -> str | None:
     """The report's line for multistart starts near-tied with the selected one
     but far from it (backend.multistart.near_tied_starts), or None."""
@@ -2049,6 +2060,9 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
         + (" (on the bond-offset tilted surface: the real energy minus sum of tau_b r_b; see below)"
            if (result.get("bond_offsets") or {}).get("applied") else ""),
     ]
+    _outside = _outside_group_note(best)
+    if _outside:
+        lines.append(f"- Warning: {_outside}")
     _near = _near_tie_note(best)
     if _near:
         lines.append(f"- Warning: {_near}")
@@ -2304,6 +2318,8 @@ def write_html_report(path: Path, result: dict[str, Any], artifacts: dict[str, A
         f"<div><strong>Energy at the last quantum point:</strong> {float(best.get('energy', np.nan)):.10g} Eh"
         + (" (on the bond-offset tilted surface)" if (result.get("bond_offsets") or {}).get("applied") else "")
         + "</div>",
+        *( [f"<div><strong>Warning:</strong> {html.escape(_outside_group_note(best))}</div>"]
+           if _outside_group_note(best) else [] ),
         *( [f"<div><strong>Warning:</strong> {html.escape(_near_tie_note(best))}</div>"]
            if _near_tie_note(best) else [] ),
         *( [f"<div><strong>Warning:</strong> {html.escape(_left_out_note(best))}</div>"]
@@ -2800,6 +2816,8 @@ def write_outputs(result: dict[str, Any]) -> dict[str, Path | list[Path]]:
             "multistart_near_ties": list(result.get("best", {}).get("multistart_near_ties") or []),
             # And the warning for modes its corrections leave out (D-421).
             "correction_modes_left_out": dict(result.get("best", {}).get("correction_modes_left_out") or {}),
+            # And the warning for an answer outside its fit's point group (B14).
+            "outside_group": result.get("best", {}).get("outside_group"),
             "conformer_summary": result.get("best", {}).get("conformer_summary"),
         },
         "score": result.get("score", {}),

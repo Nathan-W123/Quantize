@@ -763,6 +763,16 @@ def _cmd_uncertainty(args) -> int:
                     f"curvature): the widths describe the curvature there, not at a minimum")
             print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
             summary_bundle["warnings"].append(_msg)
+    from backend.multistart import outside_group_note, outside_group_record
+    _outside = outside_group_record(getattr(opt, "symmetry", None), opt.coords,
+                                    getattr(opt, "history", None))
+    summary_bundle["outside_group"] = _outside
+    if _outside:
+        # A start off a stated group whose every projected step was rejected
+        # (B14): the widths describe the start, outside the group.
+        _msg = outside_group_note(_outside) + " The widths describe that start."
+        print(f"[uncertainty] warning: {_msg}", file=sys.stderr)
+        summary_bundle["warnings"].append(_msg)
     if _fit_end == "max_iter":
         # The widths below describe the curvature where the fit stopped.
         _msg = ("the fit stopped at max_iter before converging, so the widths describe "

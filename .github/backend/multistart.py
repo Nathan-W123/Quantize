@@ -141,6 +141,8 @@ def _run_one_start(payload):
         modes_left_out = opt.correction_modes_left_out()
     except Exception:  # a diagnostic must not lose the fit
         modes_left_out = {}
+    outside_group = outside_group_record(getattr(opt, "symmetry", None), final_coords,
+                                         opt.history)
     last = opt.history[-1] if opt.history else {}
     # The quantum energy at the start's last quantum point, not at
     # final_coords -- see select_best_result.
@@ -233,7 +235,52 @@ def _run_one_start(payload):
         "hessian_refresh": hessian_refresh,
         "answer_saddle": answer_saddle,
         "correction_modes_left_out": modes_left_out,
+        "outside_group": outside_group,
     }
+
+
+#: How far an atom may sit from the fit's point group before the answer is
+#: reported as outside it (Angstrom). An accepted step is projected onto the
+#: group exactly, so an answer any fit reached sits within rounding of it.
+OUTSIDE_GROUP_TOL_ANG = 1e-4
+
+
+def outside_group_record(symmetry, coords, history=None):
+    """Whether an answer sits outside the point group its fit was held to
+    (B14), or None when it does not or no group was held.
+
+    The fit projects each trial step onto the group, not its start: under a
+    stated group start 1 is fitted as given (symmetrize_starts, D-277). From a
+    start off the group every projected step can be rejected, and the fit
+    then ends where it began, outside the group it was told to hold. Returns
+    ``{"point_group", "max_atom_off_ang", "n_accepted", "n_iterations"}``.
+    """
+    if symmetry is None:
+        return None
+    try:
+        x = np.asarray(coords, dtype=float)
+        off = float(np.max(np.linalg.norm(np.asarray(symmetry.symmetrize(x)) - x, axis=1)))
+    except Exception:  # a diagnostic must not lose the fit
+        return None
+    if not np.isfinite(off) or off <= OUTSIDE_GROUP_TOL_ANG:
+        return None
+    hist = list(history or [])
+    return {"point_group": str(getattr(symmetry, "point_group", "?")),
+            "max_atom_off_ang": off,
+            "n_accepted": sum(1 for h in hist if h.get("accepted", False)),
+            "n_iterations": len(hist)}
+
+
+def outside_group_note(record):
+    """The sentence a run, its report and the uncertainty bundle print for
+    an outside_group_record."""
+    pg = record.get("point_group", "?")
+    note = (f"the answer is outside the point group its fit was held to ({pg}): an atom sits "
+            f"{float(record['max_atom_off_ang']):.3g} A from the nearest {pg} structure")
+    if record.get("n_iterations") and not record.get("n_accepted"):
+        note += (f", and the fit accepted none of its {record['n_iterations']} steps, so it is "
+                 f"the start as given, not a fit")
+    return note + f". Give a start in {pg}."
 
 
 def _saddle_record(info, **extra):

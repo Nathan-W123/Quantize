@@ -2625,6 +2625,9 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
               + ("; the stated symmetry holds it there" if _stated_group(cfg.get("symmetry")) else
                  "; more starts (a preset with n_starts > 1) can leave it" if len(results) == 1
                  else ""))
+    if best.get("outside_group"):
+        from backend.multistart import outside_group_note
+        print(f"[{name}] warning: {outside_group_note(best['outside_group'])}")
     from backend.spectral.harmonic_alpha import modes_left_out_note
     _left_out = modes_left_out_note(best.get("correction_modes_left_out"))
     if _left_out:

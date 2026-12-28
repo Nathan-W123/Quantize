@@ -1213,6 +1213,20 @@ near-tied; pyridine −0.04 and aziridine −0.01 mÅ, also a different start. A
 → 1.798 mÅ, ketene 1.252 → 1.248 (its nudged start had read C$_s$). Hessian counts are unchanged and gradient
 counts equal or lower (ketene 15 → 10 at HF and 13 → 9 at B3LYP, formaldehyde 13 → 11 at HF).
 
+The first start itself is fitted as given, never projected. Under a stated
+point group, a first start that is off the group can fail outright: each trial
+step is projected onto the group, so every step jumps by the start's distance
+from it and is rejected, and the fit ends where it began (synthetic NH$_3$ at
+HF without Hessian-built corrections: 1-4 of 8 runs per jitter level, from a
+start 0.042 Å off C$_{3v}$; `dev/stated_group_start.py`). Such an answer is
+not a fit. `run` now says so in its output and report ("the answer is outside
+the point group its fit was held to ... it is the start as given, not a fit"),
+and `uncertainty` adds the same warning to its bundle's `warnings`. The
+record is `best.outside_group` in `report_payload.json` and `outside_group`
+in the uncertainty bundle. Nothing else changes: give a start in the group. An answer counts as outside when an atom sits more than
+1e-4 Å from the nearest structure in the group; every accepted step is
+projected onto the group, so any answer the fit reached is inside it.
+
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.
 

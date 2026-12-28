@@ -3440,3 +3440,10 @@
 - Source: recommended (Q-313) and auto-picked, no answer in 15 min
 - Revisit if: a converged answer is found that depends on the frame (it would mean the subspace is not the group's).
 
+### D-458 · T-222: a run says when its answer is outside its stated point group (2026-12-28)
+- Decision: Q-314 option 1 (auto-picked, no answer in 15 min). backend.multistart.outside_group_record measures the largest atom distance between the answer and symmetry.symmetrize(answer); above 1e-4 A the run prints a warning ("the answer is outside the point group its fit was held to ... accepted none of its N steps, so it is the start as given, not a fit. Give a start in G."), report.md/html carry it, report_payload.json keeps it for rebuilds (best.outside_group), and quantize uncertainty adds it to its bundle (outside_group, warnings). No answer, default, exit status or start changes.
+- Why: B14 runs reported the given start, 0.04-0.28 A outside the stated group, as converged; the RMS (10^4-10^5 x sigma) was the only sign.
+- Alternatives considered: projecting start 1 (B14's fix; reverses D-277 for stated groups: the user's call, still open); a non-zero exit (changes behaviour scripts rely on: not taken).
+- Source: auto-picked, no answer in 15 min
+- Revisit if: B14's fix lands (the warning then fires only if a projected start also fails).
+
