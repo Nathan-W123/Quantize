@@ -8,11 +8,12 @@ Request: Q-326 option 1 (auto-picked 07:01 UTC, D-471): B3(c) validate refuses w
 - Tradeoff: exact key = identical answers but a miss when the start differs in the last bit (checked end to end on water).
 - Success: validate/translate agree on a config matrix (t149's); unit tests for hit, miss on each key part, corrupt file, unconverged not stored, cache off by default; water B3LYP quantize run twice with bond_targets: mp2 and output.cache_dir: second run reads the cache, same answer bit for bit; full suite passes; verifier mutation-tests the new tests.
 ## Graph
-- N1 · build · (c) shared check in validate and translate · after: none · pending
-- N2 · build · (d) cache module, config key, plumbing · after: none · pending
-- N3 · verify · tests, config matrix, water end to end, full suite · after: N1, N2 · pending
-- N4 · verify · independent verifier, mutation test · after: N3 · pending
+- N1 · build · (c) shared check in validate and translate · after: none · done · handoff: runner/usability.bond_offsets_check, called at the end of validate_config and by translate; matrix t232/matrix.py: validate-ok-run-refuses 441 -> 0 of 2520; the 450 validate-stricter rows unchanged; 28 shipped configs: verdicts unchanged
+- N2 · build · (d) cache module, config key, plumbing · after: none · done · handoff: reference_minimum_cache.py; output.cache_dir; _reference_cache_lookup in _setup_tilt; run line and report say 'when computed; read from the cache'; README
+- N3 · verify · tests, config matrix, water end to end, full suite · after: N1, N2 · running · handoff: 79 targeted tests pass; water B3LYP/6-31G(d) mp2 targets: run 2 and quantize uncertainty read the cache (exact key hit across processes), exports byte-identical; full suite on b1bca9f running (b9ac9gpuq)
+- N4 · verify · independent verifier, mutation test · after: N3 · running · handoff: launched on b1bca9f
 ## Progress
+- 07:20 UTC: b1bca9f pushed (both parts, tests, README); full suite and verifier running.
 - 07:02 UTC: Q-326 auto-picked option 1 (D-471). T-231's out-of-sample three still running (benzene, maleic anhydride; HN3 queued); background wait bn73el2lq; reported when done (D-470).
 ## Observations
 - quantize uncertainty rebuilds the held corrections and the MP2 minimum that quantize run already computed (run_from_config.build_optimizer_from_config); the held corrections (hours) are the larger repeat; no disk cache exists in the engine run path (hessian_cache.py serves scripts only).
