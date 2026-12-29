@@ -11,13 +11,14 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N1 · plan · scripts, arms, groups · after: none · done · handoff: 9b7c750 (scripts + 10 tests, water end to end)
 - N2 · explore · literature novelty review (helper) · after: none · done · handoff: scratchpad/paper/lit/report.txt + refs.json (18 refs, 6 read in full); new as a formulation, not as a concept: closest the Moscow regularisation school (GED+MW, Tikhonov to the ab initio geometry and force field), mixed estimation, Ryde; claim narrowed to Hessian-set correlated weights + the tilt; key ablation (fixed quadratic vs full surface) needs an engine option, recorded, not run
 - N3 · build · new flexible/larger molecule entries (helper) · after: none · done · handoff: scratchpad/paper/newmol: dimethyl ether (two rotors) and cis-hexatriene (14 atoms), both checked; hexatriene fails the 0.5 mA bar (0.87, level unstated)
-- N4 · verify · independent check of the two scripts (helper, mutation tests) · after: N1 · pending · handoff: -
+- N4 · verify · independent check of the two scripts (helper, mutation tests) · after: N1 · running · handoff: round 1 at 9b7c750: C1/C3/C4/C5 hold (hybrid bit-identical to `quantize run`); 2 defects (table crash on ccsdt JSON; MP2 fallback shown as MP2), 6 gaps (silent drops, ME weighting differs from the hybrid's, in-sample molecules in a held-out group, warnings lost, no cost table, weak tests: 10 of 28 mutants killed); all fixed at 16d89b6 (22 tests); round 2 running
 - N5 · build · add N3's molecules to the held-out set, tests · after: N3 · done · handoff: dimethyl ether added (D-485), 366 affected tests pass; HF theory 12.3 mA (26 s); hexatriene waits on Q-335
 - N6 · run · the rebuild at the frozen commit, both levels, 27+ molecules; CCSD(T) rung on small ones · after: N4, N5 · pending · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 19:15 UTC: verifier round 1 fixed (16d89b6): a mixed-estimation leg with the hybrid's own data term (water HF: hybrid 0.516, ME 0.210, ME with the hybrid's data term 0.249 mA), groups split on the offsets pool, every dropped leg listed; round 2 running. Dimethyl ether HF hybrid 1.204 mA in 650 s.
 - 19:02 UTC: dimethyl ether added (D-485); T-237 paused (D-486); the rebuild gets all four CPUs once the verifier is back.
 - 18:45 UTC: literature review done (N2); refs copied to docs/paper/literature_refs.json.
 - 18:44 UTC: rebuild queue ready (t238/lane.sh, jobs.txt: 171 jobs, about 76 lane-hours at T-231's OMP-2 rates, plus 9 CCSD(T)); it starts at the verified commit, 2 lanes beside T-237, 4 after.
