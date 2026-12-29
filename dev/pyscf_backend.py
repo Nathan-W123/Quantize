@@ -129,6 +129,15 @@ def _usable_cpus() -> int:
         return int(os.cpu_count() or 1)
 
 
+def _worker_split(n_geoms: int, workers: int) -> tuple[int, int]:
+    """run_hessians' split: (worker processes, threads each) for ``n_geoms``
+    geometries over ``workers``. One function for the computation and for its
+    cache key (cache_environment), since the threads change the last bits."""
+    from pyscf import lib
+    n_work = max(1, min(int(workers), int(n_geoms), _usable_cpus()))
+    return n_work, max(1, int(lib.num_threads()) // n_work)
+
+
 def _guess_arrays(dm):
     """A density pyscf tags with its orbitals, as plain arrays (None for none):
     {"dm", "mo_coeff", "mo_occ"} as present."""
@@ -247,6 +256,28 @@ class PySCFBackend(QuantumBackend):
             out.update({f"held_guess_{k}": np.array(v, dtype=float, copy=True) for k, v in (g0 or {}).items()})
         return out
 
+    def cache_environment(self, batch_size=None, workers=None) -> dict:
+        """What besides its inputs changes this backend's last bits, for the
+        cache key (D-475), on top of the machine's (quantum_cache.machine):
+        the OpenMP threads pyscf runs with, since its reductions add in
+        another order (1 against 2 threads moved water's Hessian by up to
+        1.4e-12), and pyscf's configuration (MAX_MEMORY steers in-core
+        against direct integrals; a config file can change grids and
+        tolerances). For run_hessians (``batch_size`` given) the threads each
+        worker gets, from _worker_split, instead of this process's."""
+        import json as _json
+
+        import pyscf.__config__ as _cfg
+        from pyscf import lib
+        conf = {k: v for k, v in sorted(vars(_cfg).items())
+                if not k.startswith("__") and k not in ("TMPDIR", "conf_file", "VERBOSE")}
+        env = {"pyscf_config": _json.loads(_json.dumps(conf, sort_keys=True, default=repr))}
+        if batch_size is None:
+            env["pyscf_threads"] = int(lib.num_threads())
+        else:
+            env["worker_threads"] = _worker_split(batch_size, workers)[1]
+        return env
+
     def restore_cache_state(self, state) -> None:
         """Take on ``state`` (from cache_state) as if the call that left it had
         run here. A held mean field cannot be restored, so its origin is kept
@@ -278,7 +309,9 @@ class PySCFBackend(QuantumBackend):
         # D-473): rebuilt at its own geometry from its own guess under its own
         # tolerance, which is the mean field an uncached run would hold here.
         guess, tight = self._last_dm, self._tight
-        replay, self._replay = self._replay, None
+        # Kept until an SCF succeeds: a failed one leaves an uncached run's
+        # held mean field in place, so it leaves this too.
+        replay = self._replay
         if replay is not None and replay[0].round(10).tobytes() == key:
             coords = np.array(replay[0], dtype=float, copy=True)
             guess = _tagged_dm(replay[1]) if replay[1] else None
@@ -340,6 +373,7 @@ class PySCFBackend(QuantumBackend):
         # without bound over a long run.
         self._cache = {key: mf}
         self._mf_origin = origin
+        self._replay = None
         return mf
 
     def _correlated(self, mf):
@@ -498,8 +532,7 @@ class PySCFBackend(QuantumBackend):
         geoms = [np.asarray(c, dtype=float).reshape(len(self.elems), 3) for c in coords_list]
         if not geoms:
             return []
-        n_work = max(1, min(int(workers), len(geoms), _usable_cpus()))
-        threads = max(1, int(lib.num_threads()) // n_work)
+        n_work, threads = _worker_split(len(geoms), workers)
         spec = {"elems": list(self.elems), "method": self.method, "basis": self.basis,
                 "charge": self.charge, "multiplicity": self.spin + 1,
                 "frozen_core": self.frozen_core, "scf_conv_tol": self.scf_conv_tol}

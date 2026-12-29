@@ -1404,15 +1404,24 @@ backends compute is stored under `<cache_dir>/quantum/` and read back when the
 same calculation comes round again, in a later `run` or `uncertainty` of the
 same config. A result is reused only when the geometry is bit-identical and so
 is everything else it depends on: every backend setting, the code and the
-python, numpy, scipy and pyscf versions, and the SCF guess and mean field the
-backend carries over from its previous call (a hit restores them). So a cached
-run returns exactly what an uncached run would, bit for bit, also where it
-leaves a cached run's path. Measured on water at B3LYP/6-31G(d), three starts:
+python, numpy, scipy and pyscf versions, the machine (processor, usable CPUs,
+thread settings, pyscf's configuration, and the maths libraries' threads where
+threadpoolctl is installed), and the SCF guess and mean field the backend
+carries over from its previous call (a hit restores them). With
+`OMP_NUM_THREADS=1`, where pyscf repeats itself exactly, a cached run returns
+what an uncached run would, bit for bit, also where it leaves a cached run's
+path. On more threads pyscf's own repeats differ in the last bits (about
+1e-12 in a water Hessian), so a hit is one run's answer among those; results
+from another thread count are never read. Measured on water at B3LYP/6-31G(d), three starts, one thread:
 a repeated `run` took 4 s instead of 32 s, and `uncertainty --mode bootstrap
 --samples 2` after `run` 9 s instead of 39 s; every exported file matched the
 uncached run's byte for byte. The run log says, for the held corrections and
-each start, how many Hessians and gradients were read. A damaged or edited
-file is ignored and replaced, and a cache that cannot be written only warns.
+each start, how many Hessians and gradients were read. A damaged file is
+ignored and replaced, and a cache that cannot be written only warns; the
+check guards against accidents, not someone who rewrites an entry on purpose,
+so keep the folder as private as the config. A batch of displaced Hessians is
+read only when all of it is stored, since its workers' threads depend on its
+size.
 Not cached: ORCA and psi4 (they do not declare which of their attributes are
 state), and the gradients inside a backend's own minimum search. Each entry
 holds the SCF density and orbitals, so the folder grows with the basis size

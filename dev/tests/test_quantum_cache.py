@@ -4,7 +4,9 @@ With output.cache_dir set, the fit-level and correction-level pyscf backends
 are wrapped so each gradient and Hessian is stored and read back when the same
 calculation, from the same carried state, comes round again. The claim tested
 here is the strong one: a cached run returns what an uncached run would, bit
-for bit, whether it repeats a cached run's calls or leaves their path.
+for bit, whether it repeats a cached run's calls or leaves their path. It holds
+on one thread, where pyscf repeats itself exactly; on more threads pyscf's own
+repeats differ in the last bits, and a result from other threads is a miss.
 """
 from __future__ import annotations
 
@@ -33,6 +35,10 @@ W = np.array([[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692
 P = {"A": W,
      "B": W + np.array([[0, 0, 0.01], [0, 0.005, 0], [0, -0.005, 0]]),
      "C": W + np.array([[0, 0, -0.01], [0, 0.002, 0.003], [0, -0.002, 0.003]])}
+_a = W.copy()
+_a[1, 1] = np.nextafter(_a[1, 1], 1.0)
+_a[0, 2] += 1e-13
+P["a"] = _a          # rounds to A's 1e-10 key, differs in the last bits
 FIRST = ["gA", "hA", "gB", "hB", "gA"]
 
 
@@ -50,6 +56,57 @@ def _run(be, calls):
             parts.append(np.ravel(r.hessian_bohr))
         out.append(np.concatenate(parts).tobytes())
     return out
+
+
+def _ops(be, ops):
+    """Like _run, with T / t (tight SCF on / off) and Hxy.. (run_hessians on
+    x, y, ..., one worker)."""
+    out = []
+    for op in ops:
+        if op in ("T", "t"):
+            be._tight = op == "T"
+        elif op[0] == "H":
+            out.append(b"".join(np.concatenate([[r.energy], np.ravel(r.gradient_bohr), np.ravel(r.hessian_bohr)]).tobytes()
+                                for r in be.run_hessians([P[c] for c in op[1:]], workers=1)))
+        else:
+            out.extend(_run(be, [op]))
+    return out
+
+
+def _vs_uncached(tmp_path, seeds, ops, **level):
+    """Seed the cache with each call list in ``seeds`` (a fresh backend each),
+    then run ``ops`` on an uncached and on a cached backend."""
+    for s in seeds:
+        _ops(QC.cached_backend(_be(**level), tmp_path), s)
+    plain_be = _be(**level)
+    plain = _ops(plain_be, ops)
+    cb = QC.cached_backend(_be(**level), tmp_path)
+    return plain, _ops(cb, ops), cb, plain_be
+
+
+def _same_state(a, b):
+    sa, sb = a.cache_state(), b.cache_state()
+    return sorted(sa) == sorted(sb) and all(np.asarray(sa[k]).tobytes() == np.asarray(sb[k]).tobytes()
+                                            for k in sa)
+
+
+@contextlib.contextmanager
+def _threads(n):
+    from pyscf import lib
+    n0 = lib.num_threads()
+    lib.num_threads(n)
+    try:
+        yield
+    finally:
+        lib.num_threads(n0)
+
+
+@pytest.fixture(autouse=True)
+def _one_thread():
+    """Bit for bit is a claim for one thread (pyscf's repeats on more differ),
+    so every test runs on one unless it sets more itself."""
+    with _threads(1):
+        yield
 
 
 def _reads(be):
@@ -326,17 +383,234 @@ def test_the_wrapper_forwards_reads_and_writes_and_offers_run_hessians_only_when
     assert type(nb) is QC.CachedBackend and not callable(getattr(type(nb), "run_hessians", None))
 
 
-def test_run_hessians_reads_what_it_has_computes_the_rest_in_order_and_keeps_the_state(tmp_path):
-    seed = QC.cached_backend(_be(), tmp_path)
-    seed.run_hessians([P["B"]], workers=1)
+def test_a_batch_is_read_only_whole_and_a_batch_with_a_miss_is_computed_whole(tmp_path):
+    # D-475: a worker's threads depend on the batch's length, so a batch with
+    # a miss is computed whole, as an uncached run computes it.
+    QC.cached_backend(_be(), tmp_path).run_hessians([P["A"], P["C"]], workers=1)   # all but the middle
     plain = _be().run_hessians([P["A"], P["B"], P["C"]], workers=2)
+    want = [np.asarray(r.hessian_bohr).tobytes() for r in plain]
     c = QC.cached_backend(_be(), tmp_path)
-    before = c.cache_state()
     got = c.run_hessians([P["A"], P["B"], P["C"]], workers=2)
-    assert c.cache_stats()["hessian_batch"] == {"read": 1, "computed": 2, "stored": 2}
+    assert c.cache_stats()["hessian_batch"] == {"read": 0, "computed": 3, "stored": 3}
+    assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == want
+    assert c.cache_state() == {}
+    again = QC.cached_backend(_be(), tmp_path)
+    got = again.run_hessians([P["A"], P["B"], P["C"]], workers=2)
+    assert again.cache_stats()["hessian_batch"] == {"read": 3, "computed": 0, "stored": 0}
+    assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == want
+    assert [r.energy for r in got] == [r.energy for r in plain]
+    assert again.cache_state() == {}
+
+
+# ── the environment (D-475) ──────────────────────────────────────────────────
+
+def test_a_result_computed_on_other_threads_is_not_served(tmp_path):
+    with _threads(2):
+        _run(QC.cached_backend(_be(), tmp_path), ["gA", "hA"])
+    with _threads(1):
+        plain = _run(_be(), ["gA", "hA"])
+        c = QC.cached_backend(_be(), tmp_path)
+        assert _run(c, ["gA", "hA"]) == plain
+        assert _reads(c) == 0
+        again = QC.cached_backend(_be(), tmp_path)
+        assert _run(again, ["gA", "hA"]) == plain
+        assert _reads(again) == 2
+
+
+def test_a_batch_on_other_worker_threads_is_not_served(tmp_path):
+    with _threads(2):
+        # One geometry gets both threads; in a batch of three each worker gets one.
+        QC.cached_backend(_be(), tmp_path).run_hessians([P["B"]], workers=2)
+        plain = _be().run_hessians([P["A"], P["B"], P["C"]], workers=2)
+        c = QC.cached_backend(_be(), tmp_path)
+        got = c.run_hessians([P["A"], P["B"], P["C"]], workers=2)
+        one_each = PB._worker_split(3, 2)[1] == 1
+    assert c.cache_stats()["hessian_batch"]["read"] == 0
+    if one_each:      # a thread per worker: deterministic, so comparable
+        assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == \
+            [np.asarray(r.hessian_bohr).tobytes() for r in plain]
+
+
+def test_a_whole_batch_stored_on_one_split_is_not_served_on_another(tmp_path):
+    # Only the miss is asserted: on two threads pyscf's own repeats differ in
+    # the last bits (t233/det: three uncached repeats were not equal), so
+    # there is no single uncached answer to compare with.
+    batch = [P["A"], P["B"], P["C"]]
+    with _threads(2):
+        QC.cached_backend(_be(), tmp_path).run_hessians(batch, workers=2)   # a thread each
+        c = QC.cached_backend(_be(), tmp_path)
+        c.run_hessians(batch, workers=1)                                  # one worker, two threads
+        assert c.cache_stats()["hessian_batch"] == {"read": 0, "computed": 3, "stored": 3}
+        again = QC.cached_backend(_be(), tmp_path)
+        again.run_hessians(batch, workers=2)
+        assert again.cache_stats()["hessian_batch"]["read"] == 3
+
+
+def test_a_partly_stored_batch_is_computed_on_its_own_split(tmp_path):
+    # On two threads a batch of two or three gives each worker one thread, a
+    # batch of one gives its worker both. A and C are stored from a batch of
+    # two; computing only B would run it on both threads and store that
+    # under the one-thread key. The whole batch, as uncached, keeps it right.
+    with _threads(2):
+        if not (PB._worker_split(2, 2)[1] == PB._worker_split(3, 2)[1] == 1 and PB._worker_split(1, 2)[1] == 2):
+            pytest.skip("needs two usable CPUs")
+        QC.cached_backend(_be(), tmp_path).run_hessians([P["A"], P["C"]], workers=2)
+        plain = _be().run_hessians([P["A"], P["B"], P["C"]], workers=2)
+        got = QC.cached_backend(_be(), tmp_path).run_hessians([P["A"], P["B"], P["C"]], workers=2)
     assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == \
         [np.asarray(r.hessian_bohr).tobytes() for r in plain]
-    assert c.cache_state() == before == {}
+
+
+def test_the_environment_covers_threads_cpus_and_pyscf_config(monkeypatch):
+    be = _be()
+    with _threads(1):
+        e1 = QC.environment(be)
+    with _threads(2):
+        e2 = QC.environment(be)
+    assert e1 != e2 and e1["backend"]["pyscf_threads"] == 1 and e2["backend"]["pyscf_threads"] == 2
+    try:
+        import threadpoolctl  # noqa: F401
+    except ImportError:
+        assert e1["machine"]["threadpools"] is None
+    else:   # it sees the OpenMP threads pyscf set
+        assert e1["machine"]["threadpools"] != e2["machine"]["threadpools"]
+    monkeypatch.setenv("OPENBLAS_NUM_THREADS", "3")
+    with _threads(1):
+        assert QC.environment(be)["machine"]["thread_env"]["OPENBLAS_NUM_THREADS"] == "3"
+        assert QC.environment(be) != e1
+    import pyscf.__config__ as cfg
+    monkeypatch.setattr(cfg, "MAX_MEMORY", 123, raising=False)
+    with _threads(1):
+        assert QC.environment(be)["backend"]["pyscf_config"]["MAX_MEMORY"] == 123
+    monkeypatch.setattr(QC, "_cpu", lambda: {"arch": "x", "model": "another", "flags": None})
+    with _threads(1):
+        assert QC.environment(be)["machine"]["cpu"]["model"] == "another"
+    # A batch keys the threads its workers get, not this process's.
+    with _threads(2):
+        assert QC.environment(be, batch_size=1, workers=2)["backend"]["worker_threads"] == 2
+        assert QC.environment(be, batch_size=3, workers=2)["backend"]["worker_threads"] == 1
+
+
+def test_a_change_of_environment_mid_run_is_a_miss(tmp_path, monkeypatch):
+    with _threads(1):
+        _run(QC.cached_backend(_be(), tmp_path), ["gA"])
+        monkeypatch.setattr(QC, "_cpu", lambda: {"arch": "x", "model": "another", "flags": None})
+        c = QC.cached_backend(_be(), tmp_path)
+        _run(c, ["gA"])
+        assert _reads(c) == 0
+
+
+def test_a_call_that_raises_after_a_hit_keeps_the_held_mean_field(tmp_path):
+    bad = W.copy()
+    bad[1] = np.nan
+    _run(QC.cached_backend(_be(), tmp_path), ["gB", "gA"])
+
+    def go(b):
+        out = _run(b, ["gB", "gA"])
+        with pytest.raises(Exception):
+            b.run_gradient(bad)
+        return out + _run(b, ["gA", "hA"])
+    assert go(QC.cached_backend(_be(), tmp_path)) == go(_be())
+
+
+# ── the verifier's cases (each killed a mutant the tests above missed) ──────
+
+def test_a_batch_hit_leaves_the_carried_state_alone(tmp_path):
+    plain, got, _, _ = _vs_uncached(tmp_path, [["gB", "HA"]], ["gB", "HA", "gC"])
+    assert got == plain
+
+
+def test_a_tight_held_mean_field_is_rebuilt_tight_and_the_state_says_so(tmp_path):
+    plain, got, cb, plain_be = _vs_uncached(tmp_path, [["T", "gA", "t", "gA"]], ["T", "gA", "t", "gA", "hA"])
+    assert got == plain
+    assert cb.cache_stats()["gradient"]["read"] == 2
+    assert _same_state(cb, plain_be)
+
+
+def test_a_rebuild_is_at_the_held_geometry_not_the_callers(tmp_path):
+    plain, got, _, _ = _vs_uncached(tmp_path, [["gA", "hA"]], ["gA", "ga", "ha"])
+    assert got == plain
+
+
+def test_a_rebuild_is_used_once(tmp_path):
+    plain, got, cb, _ = _vs_uncached(tmp_path, [["gA"]], ["gA", "gB", "gA"])
+    assert cb.cache_stats()["gradient"]["read"] == 1
+    assert got == plain
+
+
+def test_an_mp2_hessian_after_a_hit_starts_clean(tmp_path):
+    plain, got, cb, _ = _vs_uncached(tmp_path, [["gA"]], ["gA", "hA"], method="mp2", basis="sto-3g")
+    assert cb.cache_stats()["hessian"]["computed"] == 1
+    assert got == plain
+
+
+def test_the_state_after_a_rebuild_equals_the_uncached_state(tmp_path):
+    plain, got, cb, plain_be = _vs_uncached(tmp_path, [["gA", "hA"]], ["gA", "hA", "gA"])
+    assert got == plain
+    assert _same_state(cb, plain_be)
+
+
+def test_a_hit_drops_the_mean_field_an_earlier_computed_call_held(tmp_path):
+    _run(QC.cached_backend(_be(), tmp_path), ["gB", "gA"])
+    gb = np.ascontiguousarray(P["B"], dtype="<f8").tobytes()
+    for f in _files(tmp_path):          # forget gB, keep gA
+        with np.load(f) as z:
+            drop = np.array(z["coords"]).tobytes() == gb
+        if drop:
+            f.unlink()
+    plain = _run(_be(), ["gB", "gA", "gB"])
+    c = QC.cached_backend(_be(), tmp_path)
+    assert _run(c, ["gB", "gA", "gB"]) == plain
+    assert c.cache_stats()["gradient"]["read"] == 1
+
+
+def test_a_result_that_is_not_stored_is_not_counted_as_stored(tmp_path):
+    from backend.base_backend import GradientResult
+
+    class NaNBackend(PB.PySCFBackend):
+        def run_gradient(self, coords_ang):
+            return GradientResult(energy=float("nan"), gradient_bohr=np.zeros(9))
+    c = QC.cached_backend(NaNBackend(elems=["O", "H", "H"], method="hf", basis="sto-3g"), tmp_path)
+    c.run_gradient(W)
+    assert c.cache_stats()["gradient"] == {"read": 0, "computed": 1, "stored": 0}
+
+
+def test_tally_counts_batch_reads():
+    t0 = QC.tally()
+    t1 = copy.deepcopy(t0)
+    t1["hessian_batch"]["read"] += 3
+    assert QC.tally_line(t0, t1) == "3 of 3 Hessians read from output.cache_dir"
+
+
+def test_a_file_is_put_in_place_by_os_replace(tmp_path, monkeypatch):
+    calls = []
+    real = QC.os.replace
+    monkeypatch.setattr(QC.os, "replace", lambda s, d: (calls.append((s, d)), real(s, d)))
+    where = QC.QuantumCallCache(tmp_path).store("k" * 64, "gradient", {}, {}, W, -1.0, np.zeros(9))
+    assert len(calls) == 1 and Path(calls[0][1]) == where and str(calls[0][0]).endswith(".npz.tmp")
+
+
+@pytest.mark.parametrize("what", ["coords", "gradient_shape", "energy_shape"])
+def test_a_consistent_but_foreign_payload_is_a_miss(tmp_path, what):
+    import json
+    QC.cached_backend(_be(), tmp_path).run_hessian(W)
+    (path,) = _files(tmp_path)
+    with np.load(path, allow_pickle=False) as z:
+        d = {k: np.array(z[k]) for k in z.files}
+    h = json.loads(str(d["header"][()]))
+    if what == "coords":
+        d["coords"] = d["coords"] + 1e-3
+    elif what == "gradient_shape":
+        d["gradient"] = d["gradient"][:6]
+    else:
+        d["energy"] = np.asarray([float(d["energy"])])
+    h["payload_sha256"] = QC._payload_digest({k: v for k, v in d.items() if k != "header"})
+    d["header"] = np.array(json.dumps(h, sort_keys=True))
+    with open(path, "wb") as fh:
+        np.savez(fh, **d)
+    c = QC.cached_backend(_be(), tmp_path)
+    c.run_hessian(W)
+    assert c.cache_stats()["hessian"]["read"] == 0
 
 
 def test_tally_line_says_what_was_read():
@@ -388,6 +662,45 @@ def test_translate_expands_a_home_cache_dir_and_skips_a_spectral_only_fit(tmp_pa
         inputs = translate_config(cfg)
     assert inputs["spectral_only"]
     assert "quantum_cache_dir" not in inputs["optimizer_kwargs"]
+
+
+def test_translate_says_which_backends_the_cache_covers(tmp_path):
+    from runner.run_generic import translate_config
+
+    cfg = _cfg()
+    cfg["output"] = {"cache_dir": str(tmp_path / "qc")}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        translate_config(copy.deepcopy(cfg))
+    assert "the analytic_water backend's Hessians and gradients are not cached" in buf.getvalue()
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "HF", "basis": "STO-3G"}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        translate_config(cfg)
+    assert "(Hessians and gradients read when computed before with the same inputs)" in buf.getvalue()
+
+
+def test_the_run_log_says_what_was_read(tmp_path):
+    import os
+    import subprocess
+
+    cfg = _cfg()
+    cfg["quantum"] = {"backend": "pyscf_hf", "method": "HF", "basis": "STO-3G"}
+    cfg["preset"] = "FAST_DEBUG"
+    cfg["output"] = {"root": str(tmp_path / "runs"), "cache_dir": str(tmp_path / "qc")}
+    path = tmp_path / "cfg.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    env = dict(os.environ, OMP_NUM_THREADS="1")
+    outs = [subprocess.run([sys.executable, "-B", "cli.py", "run", str(path)], cwd=_ROOT, env=env,
+                           capture_output=True, text=True, timeout=500, stdin=subprocess.DEVNULL)
+            for _ in range(2)]
+    assert all(o.returncode == 0 for o in outs), outs[-1].stderr[-2000:]
+    first, second = outs[0].stdout, outs[1].stdout
+    assert "[multistart] held corrections: 0 of" in first
+    held = [ln for ln in second.splitlines() if ln.startswith("[multistart] held corrections: ")]
+    assert len(held) == 1 and "read from output.cache_dir" in held[0] and "the rest computed" not in held[0]
+    start = [ln for ln in second.splitlines() if ln.startswith("[multistart] start 1: ")]
+    assert len(start) == 1 and "read from output.cache_dir" in start[0]
 
 
 def _optimizer(tmp_path, cache, **extra):

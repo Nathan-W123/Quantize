@@ -2434,8 +2434,19 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     if reference_cache_dir is not None and not spectral_only:
         optimizer_kwargs["quantum_cache_dir"] = str(reference_cache_dir)
         if verbose:
-            print(f"[{name}] cache        : {reference_cache_dir} (Hessians and gradients read when "
-                  "computed before with the same inputs)")
+            # Only a backend that declares its carried state is cached
+            # (quantum_cache.cached_backend); say so rather than promise it.
+            try:
+                from backend.registry import get_backend as _gb
+                _caches = bool(getattr(_gb(backend), "CACHE_STATE_ATTRS", None))
+            except Exception:  # noqa: BLE001 — an unknown backend fails later, where it is built
+                _caches = False
+            if _caches:
+                print(f"[{name}] cache        : {reference_cache_dir} (Hessians and gradients read when "
+                      "computed before with the same inputs)")
+            else:
+                print(f"[{name}] cache        : {reference_cache_dir} (the {backend} backend's Hessians "
+                      "and gradients are not cached; only pyscf's are)")
 
     return {
         "name": name,

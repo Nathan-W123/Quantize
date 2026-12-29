@@ -29,7 +29,17 @@ libraries that compute it. So the key is a sha256 over:
     cache off for that backend rather than being left out of the key;
   * the sha256 of the backend class's module, of every file in its
     ``CACHE_CODE_FILES`` and of base_backend.py, and the python, numpy,
-    scipy and pyscf versions, so edited code or an upgraded library misses.
+    scipy and pyscf versions, so edited code or an upgraded library misses;
+  * the environment (D-475): the processor, the CPUs this process may use,
+    the thread variables, the maths libraries' threads and kernels (with
+    threadpoolctl, when installed), and the backend's own (pyscf: its
+    OpenMP threads, or a batch worker's, and its configuration). Threads
+    change the order of additions, so a result computed on 2 threads is not
+    the one 1 thread computes (water's Hessian moved by up to 1.4e-12).
+    On one thread pyscf repeats itself bit for bit; on more it does not
+    even uncached (three repeats of water at 2 threads differed), so the
+    bit-for-bit claim below is for one thread, and on more a hit is one
+    run's answer among those that differ in the last bits.
 
 THE CARRIED STATE. The pyscf backend starts each SCF from the density it
 last converged and reuses its mean field for a second call at the same
@@ -43,10 +53,16 @@ and a run that leaves a cached run's path computes its next call from the
 same state an uncached run would hold. (The guess alone, untagged, moved the
 next gradient by 2e-15 Ha/bohr; no guess, by 1e-7.)
 
-VERIFIED ON READ, NOT TRUSTED. Each file carries its key, call, settings,
-software, geometry and a sha256 of its arrays; a load checks all of them,
-the arrays' shapes and that every number is finite. A damaged, edited,
-half-written or foreign file is a miss and is replaced.
+VERIFIED ON READ. Each file carries its key, call, settings, software,
+geometry and a sha256 of its arrays; a load checks all of them, the arrays'
+shapes and that every number is finite. A damaged, half-written or foreign
+file is a miss and is replaced. The digest guards against accidents, not
+intent: whoever can write the folder can forge an entry, as they can edit
+the config, so keep the folder as private as the run's other inputs.
+
+NOT COVERED. pyscf picks some block sizes from the memory still free, so a
+process close to its MAX_MEMORY can differ in the last bits; uncached runs
+already differ the same way between such processes.
 
 WRITES ARE ATOMIC (a temporary file, fsync, os.replace), and a cache that
 cannot be written costs only the reuse: the result just computed is returned
@@ -118,6 +134,82 @@ def settings(inner):
             return None
         out[k] = v
     return out
+
+
+_CPU = None
+
+
+def _cpu() -> dict:
+    """The processor: its model and instruction-set flags, which choose the
+    BLAS kernels and numpy's SIMD loops (Linux /proc/cpuinfo; elsewhere what
+    platform reports). Read once per process."""
+    global _CPU
+    if _CPU is None:
+        import platform
+        model = flags = None
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    name, _, value = line.partition(":")
+                    name = name.strip()
+                    if name == "model name" and model is None:
+                        model = value.strip()
+                    elif name in ("flags", "Features") and flags is None:
+                        flags = hashlib.sha256(" ".join(sorted(value.split())).encode()).hexdigest()
+                    if model is not None and flags is not None:
+                        break
+        except OSError:
+            pass
+        _CPU = {"arch": platform.machine(), "model": model or platform.processor() or None, "flags": flags}
+    return dict(_CPU)
+
+
+def _usable_cpus() -> int:
+    fn = getattr(os, "process_cpu_count", None)
+    if fn is not None:
+        return int(fn() or 1)
+    try:
+        return len(os.sched_getaffinity(0)) or 1
+    except AttributeError:
+        return int(os.cpu_count() or 1)
+
+
+def _threadpools():
+    """The BLAS and OpenMP libraries loaded, with their versions, threads and
+    the kernel set each chose, when threadpoolctl is installed (it is not
+    required); None otherwise, and the thread variables stand in."""
+    try:
+        from threadpoolctl import threadpool_info
+        info = threadpool_info()
+    except Exception:  # noqa: BLE001 — absent or failing: keyed as None
+        return None
+    rows = [[d.get("internal_api"), d.get("version"), d.get("num_threads"), d.get("architecture"),
+             Path(str(d.get("filepath") or "")).name] for d in info]
+    return sorted(rows, key=lambda r: json.dumps(r, default=str))
+
+
+def machine() -> dict:
+    """What on this machine changes a quantum result's last bits, for the
+    key (D-475): the processor, the CPUs this process may use, the thread
+    variables and the loaded maths libraries' threads and kernels. Read on
+    every call: threads can change within a run."""
+    return {"cpu": _cpu(), "cpus": _usable_cpus(),
+            "thread_env": {k: os.environ.get(k) for k in
+                           ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")},
+            "threadpools": _threadpools()}
+
+
+def environment(inner, batch_size=None, workers=None) -> dict:
+    """The machine's part and the backend's (its cache_environment, where it
+    has one) of what changes a result besides its inputs. For a batch of
+    ``batch_size`` over ``workers``, the batch's own."""
+    env = {"machine": machine()}
+    fn = getattr(inner, "cache_environment", None)
+    if callable(fn):
+        env["backend"] = fn(batch_size=batch_size, workers=workers)
+    elif batch_size is not None:
+        env["batch"] = [int(batch_size), int(workers)]
+    return json.loads(json.dumps(env, sort_keys=True, default=repr))
 
 
 def _coords(coords_ang) -> np.ndarray:
@@ -315,17 +407,21 @@ class CachedBackend:
         fn = getattr(self._inner, "cache_state", None)
         return fn() if callable(fn) else None
 
-    def _lookup(self, call, coords_ang):
+    def _lookup(self, call, coords_ang, env=None):
+        """(key, settings, software, the stored arrays or None). The software
+        record carries the environment too (D-475): the machine's and the
+        backend's, read now unless a batch passes its own."""
         sets = settings(self._inner)
         if sets is None:
-            return None, None, None
-        key = call_key(call, sets, self._qsoft, coords_ang, self._state())
-        arrays, _ = self._qcache.load(key, call, sets, self._qsoft, coords_ang)
-        return key, sets, arrays
+            return None, None, None, None
+        soft = dict(self._qsoft, environment=environment(self._inner) if env is None else env)
+        key = call_key(call, sets, soft, coords_ang, self._state())
+        arrays, _ = self._qcache.load(key, call, sets, soft, coords_ang)
+        return key, sets, soft, arrays
 
-    def _store(self, key, call, sets, coords_ang, result, state):
+    def _store(self, key, call, sets, soft, coords_ang, result, state):
         try:
-            where = self._qcache.store(key, call, sets, self._qsoft, coords_ang, result.energy,
+            where = self._qcache.store(key, call, sets, soft, coords_ang, result.energy,
                                        result.gradient_bohr,
                                        hessian=getattr(result, "hessian_bohr", None) if call != "gradient" else None,
                                        state=state)
@@ -347,7 +443,7 @@ class CachedBackend:
                              hessian_bohr=np.array(arrays["hessian"]))
 
     def _call(self, call, coords_ang, compute):
-        key, sets, arrays = self._lookup(call, coords_ang)
+        key, sets, soft, arrays = self._lookup(call, coords_ang)
         if arrays is not None:
             restore = getattr(self._inner, "restore_cache_state", None)
             if callable(restore):
@@ -357,7 +453,7 @@ class CachedBackend:
         result = compute()
         _count(self._qstats, call, "computed")
         if key is not None:
-            self._store(key, call, sets, coords_ang, result, self._state())
+            self._store(key, call, sets, soft, coords_ang, result, self._state())
         return result
 
     # ── the cached calls ─────────────────────────────────────────────────
@@ -373,26 +469,24 @@ class CachedBatchBackend(CachedBackend):
     """CachedBackend for a backend that computes several Hessians at once."""
 
     def run_hessians(self, coords_list, workers: int = 2) -> list:
+        """Read when every geometry is stored; otherwise compute the whole
+        batch, as an uncached run does: the threads each worker gets depend
+        on the batch's length (D-475), so its misses alone would run on
+        other threads and change in the last bits. run_hessians leaves the
+        backend's state as it was: nothing to restore."""
         coords_list = list(coords_list)
-        out = [None] * len(coords_list)
-        todo = []
-        for i, c in enumerate(coords_list):
-            key, sets, arrays = self._lookup("hessian_batch", c)
-            if arrays is not None:
-                # run_hessians leaves the backend's state as it was: nothing
-                # to restore.
+        env = environment(self._inner, batch_size=len(coords_list), workers=workers)
+        found = [self._lookup("hessian_batch", c, env) for c in coords_list]
+        if found and all(f[3] is not None for f in found):
+            for _ in found:
                 _count(self._qstats, "hessian_batch", "read")
-                out[i] = self._result("hessian_batch", arrays)
-            else:
-                todo.append((i, key, sets))
-        if todo:
-            done = self._inner.run_hessians([coords_list[i] for i, _, _ in todo], workers=workers)
-            for (i, key, sets), res in zip(todo, done):
-                out[i] = res
-                _count(self._qstats, "hessian_batch", "computed")
-                if key is not None:
-                    self._store(key, "hessian_batch", sets, coords_list[i], res, None)
-        return out
+            return [self._result("hessian_batch", f[3]) for f in found]
+        done = list(self._inner.run_hessians(coords_list, workers=workers))
+        for (key, sets, soft, _), c, res in zip(found, coords_list, done):
+            _count(self._qstats, "hessian_batch", "computed")
+            if key is not None:
+                self._store(key, "hessian_batch", sets, soft, c, res, None)
+        return done
 
 
 def cached_backend(inner, root):
