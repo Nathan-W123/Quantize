@@ -90,7 +90,7 @@ def offsets() -> tuple[list, list]:
     levels = json.loads((pb.ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json")
                         .read_text())["levels"]
     name = {f"{m}/{b}": LEVEL_NAME[lv] for lv, (m, b) in pb.LEVELS.items()}
-    rows, used = [], {}
+    rows, used, cite = [], {}, citations()
     for level, entry in levels.items():
         for k in entry["pool"]:
             used.setdefault(k, []).append(name[level])
@@ -99,7 +99,8 @@ def offsets() -> tuple[list, list]:
                 rows += [[name[level], cls, f"{1e3 * c['offset_ang']:.2f}", c["n"], k, f"{1e3 * e:.2f}"] for e in errs]
     pool = [[k, by_key[k].formula, "; ".join(used.get(k, [])) or "none",
              "; ".join(f"{b} ({cls})" for b, cls in bond_classes_of(by_key[k]).items()),
-             _line(by_key[k].geometry_re_source if by_key[k].geometry_re is not None else by_key[k].structure_source)]
+             _line(by_key[k].geometry_re_source if by_key[k].geometry_re is not None else by_key[k].structure_source),
+             "; ".join(cite.get(k, {}).get("structure", []))]
             for k in by_key]
     return rows, pool
 
@@ -119,7 +120,7 @@ def main(argv) -> None:
            constants)
     _write(dest / "s3_offsets.csv", ["level", "class", "class offset (mA)", "bonds in class", "molecule",
                                      "theory minus reference (mA)"], off)
-    _write(dest / "s3_pool.csv", ["molecule", "formula", "used at", "bonds pooled (class)", "source"], pool)
+    _write(dest / "s3_pool.csv", ["molecule", "formula", "used at", "bonds pooled (class)", "source", "citation"], pool)
     held = [r for r in mols if r[1] in pb.HELD_OUT]
     n = [int(r[5].split(" / ")[0]) for r in held]
     print(f"{len(mols)} molecules, {len(constants)} constants; held out {len(held)}, {min(n)} to {max(n)} species; "

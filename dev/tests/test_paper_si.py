@@ -83,3 +83,22 @@ def test_every_pool_molecule_names_its_source(made):
     assert all(len(r["source"]) > 20 and r["used at"] != "none" for r in rows)
     held = set(pb.HELD_OUT)
     assert not held & {r["molecule"] for r in rows}
+
+
+def test_every_molecule_cites_works_that_are_in_the_bibliography(made):
+    import re
+    bib = (_ROOT / "docs" / "paper" / "references.bib").read_text()
+    keys = re.findall(r"^@\w+\{([^,\s]+),", bib, re.M)
+    assert len(keys) == len(set(keys))
+    cells = [r[c] for r in _rows(made / "s2_molecules.csv") for c in ("structure citation", "constants citation")]
+    cells += [r["citation"] for r in _rows(made / "s3_pool.csv")]
+    for c in cells:
+        assert c and set(c.split("; ")) <= set(keys), c
+
+
+def test_every_citation_in_the_draft_is_in_the_bibliography():
+    import re
+    keys = set(re.findall(r"^@\w+\{([^,\s]+),", (_ROOT / "docs" / "paper" / "references.bib").read_text(), re.M))
+    text = (_ROOT / "docs" / "paper" / "draft.md").read_text()
+    cited = {k.strip() for g in re.findall(r"\[([A-Z][A-Za-z]+\d{4}\w*(?:;\s*[A-Z][A-Za-z]+\d{4}\w*)*)\]", text) for k in g.split(";")}
+    assert len(cited) >= 20 and cited <= keys, cited - keys

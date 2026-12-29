@@ -1,0 +1,526 @@
+{
+ "formaldehyde": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [
+   "Muller2017",
+   "Muller2000",
+   "Bocquet1999",
+   "Zakharenko2015",
+   "Muller2005CDMS",
+   "Endres2016CDMS"
+  ],
+  "note": "H2C16O, H2C18O, H2C17O from Muller2017. H2(13)CO, HDCO and D2CO were read on CDMS documentation pages (tags 031503, 031501, 032502), so CDMS must be cited; Muller2000 (H2(13)CO) and Bocquet1999 / Zakharenko2015 (HDCO, D2CO) are the likely primary papers, not checked line by line. Alternate structure in the repository, not scored: Lohilahti thesis (Oulu 2006) as quoted in Morgan2018."
+ },
+ "thioformaldehyde": {
+  "structure": [
+   "Muller2019"
+  ],
+  "constants": [
+   "Muller2019"
+  ],
+  "note": ""
+ },
+ "ketene": {
+  "structure": [
+   "Smith2023"
+  ],
+  "constants": [
+   "Smith2023",
+   "Guarnieri2003"
+  ],
+  "note": "Guarnieri2003 only for [1,2-13C], reprinted in Smith2023 (its ref. 60). Alternate structure: East1995."
+ },
+ "sulfur_dioxide": {
+  "structure": [
+   "Flaud1993"
+  ],
+  "constants": [
+   "Lovas1978",
+   "NISTTriatomic"
+  ],
+  "note": "Structure read as quoted in Demaison2007Structures (its ref. 89). Constants read in the NIST Triatomic Spectral Database, which credits Lovas1978 and, per species, older Belgian and French papers (Steenbeckeliers, Van Riet, Bellet, de Hemptinne 1963-68) that have no usable record."
+ },
+ "pyrimidine": {
+  "structure": [
+   "Heim2020"
+  ],
+  "constants": [
+   "Heim2020"
+  ],
+  "note": "Alternate structure: Penocchio2015."
+ },
+ "thiophene": {
+  "structure": [
+   "Esselman2025"
+  ],
+  "constants": [
+   "Orr2021"
+  ],
+  "note": "Orr2021 is also the comparison structure."
+ },
+ "thiazole": {
+  "structure": [
+   "Esselman2021"
+  ],
+  "constants": [
+   "Esselman2021",
+   "Esselman2021IR",
+   "Nygaard1971"
+  ],
+  "note": "[2-2H] and [2,5-2H] from Esselman2021IR (ref. 29 of Esselman2021), [4-2H] from Nygaard1971 (ref. 8); all read in Esselman2021 Table II."
+ },
+ "formic_acid": {
+  "structure": [
+   "Demaison2007FormicAcid"
+  ],
+  "constants": [
+   "Baskakov2006",
+   "Winnewisser2002",
+   "Baskakov2003",
+   "Baskakov1996",
+   "Baskakov1999",
+   "Davis1980",
+   "Baskakov1991"
+  ],
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Cite Piccardo2015 as the compilation."
+ },
+ "aziridine": {
+  "structure": [
+   "Csaszar2015"
+  ],
+  "constants": [
+   "Motiyenko2010",
+   "Bak1971"
+  ],
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Motiyenko2010 is the parent only, Bak1971 the other seven species."
+ },
+ "acrolein": {
+  "structure": [
+   "Piccardo2015"
+  ],
+  "constants": [
+   "Jaman2012",
+   "Blom1984"
+  ],
+  "note": "Structure is Piccardo2015's own fit. Constants read in its SI: Jaman2012 is the parent, Blom1984 the rest."
+ },
+ "maleic_anhydride": {
+  "structure": [
+   "Vogt2011"
+  ],
+  "constants": [
+   "Vogt2011",
+   "Stiefvater1977"
+  ],
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. The SI credits the constants to Vogt2011. The abstract of Stiefvater1977 describes measurements of the same ten species (normal and d2, each with its 13C and 18O forms), so it is probably the primary measurement; Vogt2011 was not read. AMBIGUOUS."
+ },
+ "pyridine": {
+  "structure": [
+   "Zdanovskaia2025"
+  ],
+  "constants": [
+   "Zdanovskaia2025"
+  ],
+  "note": ""
+ },
+ "benzene": {
+  "structure": [
+   "Esselman2023"
+  ],
+  "constants": [
+   "Esselman2023",
+   "Oldani1984",
+   "Oldani1988",
+   "Kunishige2015"
+  ],
+  "note": "Constants are Esselman2023's refit (Table 3) of lines measured in Oldani1984 (C6H5D), Oldani1988 (o- and m-C6H4D2) and Kunishige2015 (the d3, d4 and d5 species). The repository names only Esselman2023 in constants_source."
+ },
+ "furan": {
+  "structure": [
+   "Mehalko2026"
+  ],
+  "constants": [
+   "Mehalko2026"
+  ],
+  "note": ""
+ },
+ "cyclopropanone": {
+  "structure": [
+   "Styers2026"
+  ],
+  "constants": [
+   "Styers2026"
+  ],
+  "note": ""
+ },
+ "triazole_124": {
+  "structure": [
+   "Bunn2022"
+  ],
+  "constants": [
+   "Bunn2022"
+  ],
+  "note": ""
+ },
+ "oxazole": {
+  "structure": [
+   "Esselman2026"
+  ],
+  "constants": [
+   "Esselman2026"
+  ],
+  "note": ""
+ },
+ "hydrazoic_acid": {
+  "structure": [
+   "Owen2022"
+  ],
+  "constants": [
+   "Amberger2015"
+  ],
+  "note": "Constants were read in A. N. Owen's dissertation (UW-Madison 2022, Table 2.6) and uncertainties in B. K. Amberger's dissertation (UW-Madison 2015). Neither has a Crossref, DataCite or OpenAlex record, so neither is in the bib file. Amberger2015 is the published measurement."
+ },
+ "dimethyl_ether": {
+  "structure": [
+   "Vogt2014DME"
+  ],
+  "constants": [
+   "Niide2003"
+  ],
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper."
+ },
+ "vinyl_fluoride": {
+  "structure": [
+   "Piccardo2015",
+   "Hayashi1989"
+  ],
+  "constants": [
+   "Hayashi1989"
+  ],
+  "note": "Scored r_e^SE is Piccardo2015's own fit; Hayashi1989 is the listed structure. Constants read in the Piccardo2015 SI. The CCH angle note in the module cites Demaison2006."
+ },
+ "chlorofluoromethane": {
+  "structure": [
+   "Vogt2014Methanes",
+   "Muller1953"
+  ],
+  "constants": [
+   "NBS70IV"
+  ],
+  "note": "Scored r_e^SE is Vogt2014Methanes, read on a web compilation of quadrupole couplings, not in the paper; Muller1953 is the listed structure."
+ },
+ "water": {
+  "structure": [
+   "Csaszar2005",
+   "Hoy1979",
+   "CCCBDB"
+  ],
+  "constants": [
+   "CCCBDB"
+  ],
+  "note": "MISSING: no primary paper for the H2O and D2O constants, only the CCCBDB."
+ },
+ "ozone": {
+  "structure": [
+   "Tyuterev1999"
+  ],
+  "constants": [
+   "NBS70IV"
+  ],
+  "note": "MISSING: the listed \"r_s\" structure (1.2717 A, 116.78 deg) has no citation. The scored r_e is Tyuterev1999."
+ },
+ "acetyl_fluoride": {
+  "structure": [
+   "Pierce1959",
+   "CCCBDB"
+  ],
+  "constants": [
+   "NBS70III"
+  ],
+  "note": "Listed (non-equilibrium) structure only; no equilibrium reference. "
+ },
+ "fluoroethane": {
+  "structure": [
+   "Kraitchman1955",
+   "CCCBDB"
+  ],
+  "constants": [
+   "NBS70III"
+  ],
+  "note": "Listed (non-equilibrium) structure only; no equilibrium reference. The repository gives no journal, volume or page for the structure; Kraitchman1955 is the only matching record found."
+ },
+ "formyl_fluoride": {
+  "structure": [
+   "LeBlanc1960"
+  ],
+  "constants": [
+   "NBS70IV"
+  ],
+  "note": "Listed (non-equilibrium) structure only; no equilibrium reference. "
+ },
+ "fluoroacetylene": {
+  "structure": [
+   "Tyler1963"
+  ],
+  "constants": [
+   "NBS70IV"
+  ],
+  "note": "Listed (non-equilibrium) structure only; no equilibrium reference. "
+ },
+ "isocyanic_acid": {
+  "structure": [
+   "Jones1950"
+  ],
+  "constants": [
+   "NBS70IV"
+  ],
+  "note": "Listed (non-equilibrium) structure only; no equilibrium reference. AMBIGUOUS: the repository calls it an r_s structure, but the paper is from 1950, before the substitution method (Kraitchman 1953, Costain 1958)."
+ },
+ "methyl_chloride": {
+  "structure": [
+   "Melosso2025"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. The repository also mentions Pietropolli2023."
+ },
+ "hydrogen_cyanide": {
+  "structure": [
+   "Carter1992"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. The repository gives no volume or page; the record is J. Chem. Phys. 97, 1606 (1992)."
+ },
+ "hydrogen_peroxide": {
+  "structure": [
+   "Baraban2018"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Read as tabulated in Herberth2019."
+ },
+ "thiirane": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "thioketene": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "thiadiazole_134": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "thiadiazole_123": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "thiadiazole_124": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "isothiocyanic_acid": {
+  "structure": [
+   "Penocchio2016"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. "
+ },
+ "difluoromethane": {
+  "structure": [
+   "Vogt2014Methanes",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "dichloromethane": {
+  "structure": [
+   "Vogt2014Methanes",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "chlorodifluoromethane": {
+  "structure": [
+   "Vogt2014Methanes",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "vinyl_alcohol": {
+  "structure": [
+   "Vogt2014DME",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "glycolaldehyde": {
+  "structure": [
+   "Vogt2014DME",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "propanal": {
+  "structure": [
+   "Vogt2014DME",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "propene": {
+  "structure": [
+   "Demaison2008",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "cis_hexatriene": {
+  "structure": [
+   "Craig2013",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "pyrrole": {
+  "structure": [
+   "Csaszar2015",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "pyrazole": {
+  "structure": [
+   "Csaszar2015",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "imidazole": {
+  "structure": [
+   "Csaszar2015",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "methyl_formate": {
+  "structure": [
+   "Demaison2010",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 4 \"Literature\" column quotes it."
+ },
+ "pyridazine": {
+  "structure": [
+   "Esselman2013",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 1 footnote says the value comes from it."
+ },
+ "dioxirane": {
+  "structure": [
+   "Stanton1998",
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Primary structure paper; the repository credits only Piccardo2015, whose Table 1 footnote says the value comes from it. It is a computed CCSD(T) r_e, not semi-experimental."
+ },
+ "hydrogen_isocyanide": {
+  "structure": [
+   "Piccardo2015",
+   "Puzzarini2008"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Puzzarini2008."
+ },
+ "ammonia": {
+  "structure": [
+   "Piccardo2015",
+   "Puzzarini2008"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Puzzarini2008."
+ },
+ "acetylene": {
+  "structure": [
+   "Piccardo2015",
+   "Lievin2011"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Lievin2011."
+ },
+ "diacetylene": {
+  "structure": [
+   "Piccardo2015",
+   "Thorwirth2008"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Thorwirth2008."
+ },
+ "cis_chlorofluoroethene": {
+  "structure": [
+   "Piccardo2015",
+   "Puzzarini2006"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Puzzarini2006."
+ },
+ "oxirane": {
+  "structure": [
+   "Piccardo2015",
+   "Puzzarini2014"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Puzzarini2014."
+ },
+ "trans_glyoxal": {
+  "structure": [
+   "Piccardo2015",
+   "Larsen2003"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit; vibrational corrections taken from Larsen2003."
+ },
+ "allene": {
+  "structure": [
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit, with its own corrections."
+ },
+ "cyclobutene": {
+  "structure": [
+   "Piccardo2015"
+  ],
+  "constants": [],
+  "note": "Offsets pool only: no constants used. Piccardo2015's own fit, with its own corrections."
+ }
+}

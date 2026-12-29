@@ -57,6 +57,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 
 - 2026-12-29, 23:2x UTC: clean install reproduces two results; supporting tables and full draft text done; the prior's shape matches theory's real errors (D-500, scripts/paper_prior_shape.py; rerun on the pool goes in the queue after the rebuild). Review round 1 running.
 - 2026-12-29, 23:23 UTC check-in: 4 lanes alive (same boot), 16 of 177 results; 11 of 11 repeated theory and MP2-target runs match the earlier commit bit for bit. Next check 00:53 UTC.
+- 2026-12-29, 23:37 UTC: rebuild restarted from 6531649 (wt240; the engine is 6ea2e21's, one comment differs) so that every fit saves its inputs; PAPER_EXACT_STEP=1 on the 117 jobs it cannot change; earlier results kept in t238/out_6ea2e21 (16). Review round 1: D-501; added analyses: D-502.
 
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged) · paused
 - Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; PAUSED 19:02 UTC (D-486): a machine restart at about 18:29 killed the lanes; the 18:44 check read the log, not the processes, and was wrong. Resume after the rebuild (B15).
@@ -74,6 +75,6 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 - 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
-(none)
+Q-341 (asked 2026-12-29, 23:3x UTC; never auto-picked: a change of method): review round 1 found two faults in the method's runs. 1 (Recommended) turn on symmetric_subspace_step for the paper's runs only, keep Eq. (5) and describe it, add a matched baseline; 2 also change Eq. (5) in the engine (new version, run restarts); 3 change neither, report both as limits. No deadline. 60 of 177 jobs wait for it (scratch t238/jobs_later.txt).
 
 ## Handoff

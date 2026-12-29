@@ -3800,3 +3800,35 @@
 - No engine change; sigma_x stays (B1 is the user's).
 - Source: my analysis, unconfirmed by the user
 - Revisit if: the rerun on the pool disagrees.
+
+### D-501 · Review round 1: what was confirmed and what happens to it (2026-12-29)
+- Seven fresh reviewers (spectroscopy, statistics, quantum chemistry, numbers, novelty, clarity, editor): 41 major and 28 minor findings, many the same. Checked by me before acting (scratch r1check/); distinct confirmed majors:
+  1. The 0.1% floor, independent per constant, blurs the differences between isotopologues: the constants alone fix a held-out bond to a median 15.4 mA (87 bonds, own calculation; 0.15 mA at a 0.001% floor). "0.7 mA" and "nearly fix" were wrong. Text rewritten; floor scan added (D-502). The floor itself stays: its placement was already chosen once with held-out scores in view (D-297, D-299).
+  2. The hybrid and me_w differ in more than the prior's shape: angle centres (tilted against theory minimum) and, for n equivalent bonds, a prior about sqrt(n) tighter than sigma_x in the symmetric directions the fit can use (own check at HF: water O-H 14.4, H2CO C-H 15.8 mA against 20). Text corrected; a matched baseline added (D-502). Changing Eq. (5) is a method change: the user's call.
+  3. The default step stops short of the optimum when a species breaks the symmetry (D-479; 12 of the 19 held-out molecules). The paper said it did not. Turning the opt-in on for the paper's runs is the user's call (asked as Q-341).
+  4. The held-out history was wrong: maleic anhydride (2 Dec) and benzene (4 Dec) were in the set when the class offsets (17 Dec) and correlated weights (18 Dec) became defaults; furan, cyclopropanone, 1,2,4-triazole and oxazole came on 24 Dec, hydrazoic acid on 25 Dec, dimethyl ether on 29 Dec. The offsets refit was adopted on all 19 (D-497). Text gets the dates.
+  5. sigma_x: the numbers never moved, but D-170 changed what they mean after a look at six held-out molecules, and a narrower width was tried and dropped partly on held-out scores (D-318). Text says so.
+  6. "Fixed before the results existed": D-499 itself lists what had been seen. Text quotes it.
+  7. The class-offset targets come from a least-squares geometry that also holds the theory angles (0.02 A per degree), so in strained rings they miss "theory minus offset" (reviewer: up to 20 mA in HF thiophene and thiazole). Text describes it; targets listed per bond in the SI from the side files.
+  8. Sulfur dioxide has no tilt in the class-offset arm, so at most 18 molecules enter the comparisons and 17 the reduced ones.
+  9. The tilt is a known device: Fogarasi, Zhou, Taylor, Pulay 1992 ("empirical correction by offset forces"); used in a joint crystal-energy fit by Sigfridsson and Ryde 2002. Element-pair-corrected DFT bonds are used as predicates by Ceselin et al. 2021. The novelty claim narrows to the inverse-Hessian covariance (and the surface) as the prior of a rotational-constant fit.
+  10. No plain fit without a prior, and no mixed estimation as practised (MP2 angles, few-mA widths): both added (D-502).
+  11. fc-CCSD(T)/cc-pVTZ is a cost marker, not an accuracy one. Text.
+  12. AI-use statement: AIP and ACS ask for model, version, purpose and parts. The user's to complete.
+- Not accepted as stated: a double-hybrid level, a new application molecule, corrections at the tilted minimum: new work outside this version, listed as limits.
+- Source: reviewers' findings, my checks.
+
+### D-502 · Analyses added after review round 1, fixed before their results (2026-12-29, 23:4x UTC)
+- Seen when this was written: at the old commits, water, formaldehyde and dimethyl ether (HF; B3LYP theory). No result of commit 6531649 has been read. No reduced-data table exists.
+- All of them are least-squares fits to what the runs save (the *_inputs.npz files); none reruns quantum work, none replaces D-499's main comparison, and the paper calls them "added after review".
+- (a) Matched diagonal prior: predicates on every distinct bond and valence angle, centred on the tilted minimum, widths proportional to the surface's own marginal widths, with one factor for bonds and one for angles so that the prior's rms bond and rms angle sd over the symmetric directions equal the surface's. The hybrid against this isolates the correlations. Same words and interval rule as D-499.
+- (b) No prior: the same constants and covariance alone, over the symmetric directions; with it the data-only sd of each bond.
+- (c) Mixed estimation as practised: MP2/cc-pVTZ bonds and angles, 3 mA and 0.3 deg, the same covariance. Second arm only.
+- (d) Floor scan: 0.1, 0.03 and 0.01%, for the hybrid (its surface taken as quadratic about its answer), me_w's prior, (a) and (b). Descriptive: no floor is chosen from it.
+- (e) Share of the structure that comes from the data: tr[(F + aH)^-1 F] over the symmetric directions, F the constants' information; full and reduced sets.
+- (f) The other reading of Eq. (5): the width applied to each distinct bond over the symmetric directions. Descriptive.
+- (g) Direct test of the covariance on the reference pool, with no rotational data: for each reference molecule d = reference minus tilted minimum (class offsets from the other molecules, quadratic model) over the symmetric directions; log-likelihood under c H^-1 against (a)'s matched diagonal, one fitted scale c each over all molecules. The surface is "supported" if its log-likelihood is higher and a parametric simulation under the diagonal model gives p < 0.05; "contradicted" if the reverse; else "undecided".
+- Reduced data: the single-substitution set joins the full set as a primary comparison (class offsets, both levels). With D-499's MP2 arm on full data that makes six intervals; the paper gives each verdict also at the Bonferroni level (99.17%).
+- A tie: if the 95% interval lies within +-0.5 mA the methods are called equivalent to 0.5 mA (the uncertainty limit asked of the references); a wider interval through zero is "not distinguishable", and its half-width is quoted as the difference this set can resolve.
+- Source: mine, before the results; unconfirmed by the user.
+- Revisit if: the side files cannot reproduce a run's own me_w to 0.01 mA (then none of these are used).

@@ -8,7 +8,7 @@ the constants' consistency.
 
 Source (structure AND constants)
 --------------------------------
-Heim, Esselman, Wood, McMahon et al., "Molecular structure determination:
+Heim, Amberger, Esselman, Stanton, Woods & McMahon, "Molecular structure determination:
 Equilibrium structure of pyrimidine (m-C4H4N2) from rotational spectroscopy
 (reSE) and high-level ab initio calculation (re) agree within the uncertainty
 of experimental measurement", J. Chem. Phys. 152, 104303 (2020), doi
@@ -92,7 +92,7 @@ PYRIMIDINE_RE_SE_SIGMA_LEVEL = "2sigma"   # Table IV footnote c, abstract, Fig. 
 #: The same, halved to 1σ (arithmetic on the printed 2σ, nothing else).
 PYRIMIDINE_RE_SE_1SIGMA = {k: (v, u / 2.0) for k, (v, u) in PYRIMIDINE_RE_SE.items()}
 PYRIMIDINE_RE_SE_SOURCE = (
-    "r_e^SE, Heim, Esselman, Wood, McMahon et al., J. Chem. Phys. 152, 104303 (2020), "
+    "r_e^SE, Heim, Amberger, Esselman, Stanton, Woods & McMahon, J. Chem. Phys. 152, 104303 (2020), "
     "doi 10.1063/1.5144914, Table IV 'r_e^SE CCSD(T)' (16 isotopologues, CCSD(T)/ANO1 "
     "vibration-rotation and electron-mass corrections): C2-N1 1.33333(38), C4-C5 1.38675(45), "
     "C2...C5 2.65395(52), C2-H 1.08165(39), C4-H 1.08224(30), C5-H 1.07929(36) A, "
