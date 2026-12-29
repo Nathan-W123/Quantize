@@ -67,6 +67,8 @@ GROUPS = {
     "out_of_sample": ["benzene", "maleic_anhydride", "hydrazoic_acid"],
     "calibration_extra": ["acetyl_fluoride", "fluoroethane", "formyl_fluoride", "fluoroacetylene",
                           "isocyanic_acid"],
+    # Added for the paper (D-485): the first held-out molecule with internal rotors.
+    "flexible": ["dimethyl_ether"],
 }
 
 
