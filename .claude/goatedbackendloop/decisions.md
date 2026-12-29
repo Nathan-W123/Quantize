@@ -3656,3 +3656,10 @@
 - Revisit if: the user wants a different framing or venue, or wants the gaps started.
 - Outcome 18:21 UTC: drafted. Top gaps: one frozen version and one rebuild of every table (about 1-2 days of computing), a fair mixed-estimation baseline, and the ablation of the energy-surface prior against the same information as predicates.
 
+### D-484 · Do the five paper gaps now, then report simply (2026-12-29)
+- Decision: the user's instruction after the paper-feasibility answer: (1) a full novelty review; (2) one frozen code version and one clean rerun of every table; (3) a broader test set (a flexible or larger molecule); (4) accuracy against cost with timings; (5) honest limits (offsets calibrated; MP2 targets need no calibration). Then a /simple report. Built as T-238: scripts/paper_benchmark.py (theory, hybrid with theory+offsets / ME legs, hybrid_mp2 with MP2-alone / ME legs; commit, versions, threads, wall and CPU seconds per run; no caches) and scripts/paper_cost_ladder.py (timed CCSD(T)(fc)/cc-pVTZ minima on small molecules). ME fits the hybrid run's own corrected constants (its best start's spectral snapshot), predicate widths as scripts/mixed_estimation_baseline.
+- Why: stated by the user ("Do all of these right now then report /simple once done"); it supersedes Q-334.
+- Alternatives considered: reuse T-231's B3LYP hybrid numbers (the default path is unchanged since 66bfb74, noise floor 5e-5 mA) instead of rerunning; not taken, the user asked for one clean rerun at one commit.
+- Source: stated by user
+- Revisit if: the rebuild's cost runs far past two days, or the verifier finds the ME baseline unfair.
+
