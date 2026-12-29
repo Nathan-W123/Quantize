@@ -3685,3 +3685,10 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user wants a larger case, or the 2013 primary states 2-sigma.
 
+### D-488 · Q-308b: delete /t215v and /probes_colarge.log (2026-12-29)
+- Decision: the user said yes. The removal was refused by the harness's built-in safety check (a top-level directory needs a person's approval at the prompt); not worked around. Left for the user: `rm -r /t215v /probes_colarge.log`.
+- Why: stated by the user ("Sure delete those").
+- Alternatives considered: none (the check is not to be bypassed).
+- Source: stated by user
+- Revisit if: -
+

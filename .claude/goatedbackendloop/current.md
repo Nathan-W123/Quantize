@@ -18,6 +18,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 19:36 UTC: the user said yes to Q-308b; the removal of /t215v was refused by the harness's safety check (top-level directory), so both are left for the user (`rm -r /t215v /probes_colarge.log`). Preview: the five held-out small molecules at HF, hybrid arm with the new ME legs (t238/preview).
 - 19:20 UTC: Q-335 auto-picked option 1 (D-487): hexatriene left out, kept in docs/paper/candidates; docs/paper/test_set.md written.
 - 19:15 UTC: verifier round 1 fixed (16d89b6): a mixed-estimation leg with the hybrid's own data term (water HF: hybrid 0.516, ME 0.210, ME with the hybrid's data term 0.249 mA), groups split on the offsets pool, every dropped leg listed; round 2 running. Dimethyl ether HF hybrid 1.204 mA in 650 s.
 - 19:02 UTC: dimethyl ether added (D-485); T-237 paused (D-486); the rebuild gets all four CPUs once the verifier is back.
@@ -40,5 +41,4 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 - 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
-- Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff
