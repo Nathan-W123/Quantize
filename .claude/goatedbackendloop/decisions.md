@@ -3536,3 +3536,13 @@
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user asks to pause or redirect.
 
+
+### D-469 · T-231 outcome: under the engine default the BOB setting has no measurable effect; zero_centred acts as false (2026-12-29)
+- Result (D-467 rule, held-out ten only under its cost clause; harness t165/qeng16.py mode meas on 66bfb74; scorer t231/score.py): mean per-molecule bond rms A (default, BOB on) 1.8656, B (false) 1.8624, C (zero_centred) 1.8624 mA; dC-A = dB-A = -0.0032 (bar 0.005), dC-B 0.0000. Verdict N: no measurable effect on the held-out ten. C better than A on 7 of 11 (with water); per molecule |dC-A| <= 0.018 (thiophene). z over the ten: rms 0.467 / 0.466 / 0.466, none > 3, max 1.37 (thiazole). Median bond widths equal to 4 digits (e.g. pyridine 3.5149 / 3.5146).
+- Checks: control water A twice, max |d bond_err| 8.9e-10 mA; engagement passed on all 11 (none voided). Arm A reproduces the stored old-engine meas fits (t155/out6, t163/out) to 1e-4 mA on every bond.
+- Why C = B: under correlated_floor "measurement" the 0.1% relative floor sets each row's independent sigma; hypot(measurement part, BOB width) is at most 0.099 of it on every row of the 22 molecules (t231/bobsize2.py), so the BOB width never reaches a weight. C equals B to 16 digits (max|z|) on 7 of 10 and to 3e-7 or better on oxazole, furan and thiazole. D-391's gain (-9% held out, z rms 0.92) lived in the harness's ldiff weighting, whose independent part has no floor.
+- Also seen: under the engine default the held-out ten sit at 1.87 mA with z rms 0.47 (widths about twice the errors), against 0.69 mA and z rms 1.04 for the harness's best setup (D-387 arm A). The gap is the weighting (B1), not BOB.
+- No default change. Making false or zero_centred the default stays the user's call (B12); under the engine default either is a no-op on accuracy and widths.
+- The pool nine and the out-of-sample three keep running (D-468) and are reported when done; they cannot reverse the held-out verdict, only add the all-19 clause.
+- Source: measured (rule D-467, auto-picked task Q-323)
+- Revisit if: the default weighting changes (B1), when BOB's width would reach the weights again.

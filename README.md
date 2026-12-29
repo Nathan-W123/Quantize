@@ -527,13 +527,17 @@ their width, an "unknown size, unknown sign" bound like the electronic term
 without a computed g. Any other text is refused, since YAML reads a quoted
 `"false"` or a misspelling as text. Values you supply in `bob_params` keep
 their shift, so a config that lists the placeholder values itself (as the
-water example does) is not changed by `zero_centred`. Measured on the 19
-benchmark molecules with the benchmark harness's best setup (B3LYP/6-31G(d),
-computed g, and a weighting prototype that is not in the engine), so the gain
-under the engine's own weighting is not measured (D-391; the default is
-unchanged): mean per-molecule bond rms on the held-out ten 0.688 mÅ
-(default), 0.625 (`false`), 0.624 (`zero_centred`); pooled bond z rms 1.04,
-1.17, 0.92; `zero_centred` was better than the default on 17 of 19.
+water example does) is not changed by `zero_centred`. Under the engine's
+default weighting `zero_centred` acts as `false`: the 0.1% relative floor on
+each constant's sigma is at least ten times the BOB width on every benchmark
+row, so the width never reaches a weight. Measured with the engine's default
+weighting (D-469; B3LYP/6-31G(d), held-out ten): mean per-molecule bond rms
+1.866 mÅ (default), 1.862 (`false`), 1.862 (`zero_centred`), below the 0.005
+mÅ bar for a measurable effect; widths equal to four digits. With the
+benchmark harness's best setup (computed g, and a weighting prototype that is
+not in the engine, D-391): 0.688, 0.625, 0.624 mÅ; pooled bond z rms 1.04,
+1.17, 0.92; `zero_centred` was better than the default on 17 of 19. The
+default is unchanged.
 
 See [`configs/example_water_semi_experimental.yaml`](configs/example_water_semi_experimental.yaml)
 for a complete worked example, and `dev/tests/test_alpha_against_experiment.py`

@@ -167,6 +167,9 @@ def get_builtin_bob_params(
     on the 19 benchmark molecules with the harness's best setup (D-391, arm
     C; its weighting prototype is not in the engine): held-out ten bond rms
     0.6879 -> 0.6237 mA, pooled z rms 1.043 -> 0.919, 17 of 19 better.
+    Under the engine's default weighting it acts as use_builtin_bob false:
+    the 0.1% relative sigma floor exceeds the BOB width on every benchmark
+    row (D-469; held-out ten 1.8656 -> 1.8624 mA, no measurable effect).
     User-supplied entries are measured values and keep their shift.
 
     Emits a one-time warning per element when a built-in is used, because
