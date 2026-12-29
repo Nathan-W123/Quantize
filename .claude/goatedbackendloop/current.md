@@ -23,5 +23,6 @@ Request: Q-328 option 1 (auto-picked 10:53 UTC, D-476): output.cache_dir also ke
 - The search record came back in sorted key order (the header is written sorted): equal as a dict, different as text. The smoke test compared repr, which caught it.
 - My argument test first assumed two searches on one backend share a key; the second starts from the first's state, so it is rightly a miss.
 ## Pending question
+- Q-329 (what's next): 1 diagnose B15, pyridine's bootstrap refits stopping short (Recommended; measure only; relates to T-60/T-61, Q-92, page item 9); 2 cache by default (a default change: never auto-picked); 3 done for now. Deadline 13:20 UTC, wake-up trig_01QVxVphqqe32LByBwweuz3p.
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff
