@@ -19,6 +19,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 20:16 UTC: check-in: 4 lanes alive (boot faabbaff), 12 of 177 results; next check-in 21:46 UTC (send_later), watcher until about 22:02.
 - 20:08 UTC: a second container restart at about 19:57 (boot id changed; uptime 10 min at 20:07) stopped the lanes after 10 results; relaunched (t238/relaunch.sh 4) at 20:07, plus a harness-tracked watcher (t238/watch.sh, up to 115 min) so the session is not idle while the lanes run. Moscow reading done (N2b).
 - 19:46 UTC: the user asked to start reading the Moscow group papers meanwhile; the literature helper is resumed on it (N2b).
 - 19:43 UTC: rebuild started at the frozen commit 25f3e23 (4 lanes, one thread each, 177 jobs: 168 runs + 9 CCSD(T)); first result records the commit, a clean tree and the end commit. Preview (HF, held-out five, pre-freeze code): hybrid 0.42/1.45/1.23/0.63 mA (formaldehyde, formic acid, ketene, thioformaldehyde) against ME with the hybrid's data term 0.19/7.43/0.83/1.11; SO2 untilted at HF (no S=O offset), left out.
