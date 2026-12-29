@@ -200,6 +200,41 @@ def test_shipped_offsets_are_the_means_of_their_recorded_errors():
             assert c["offset_ang"] == pytest.approx(np.mean(errs), abs=1e-12), (key, cls)
 
 
+#: The refitted table (D-497), mA and bonds. A change here changes every default fit.
+OFFSETS = {
+    "hf/6-31g": {"C-C": (-3.07, 17), "C-Cl": (74.08, 4), "C-F": (30.09, 5), "C-H": (-10.51, 41), "C-N": (-2.90, 3),
+                 "C-O": (13.16, 9), "C-S": (79.19, 5), "H-N": (-14.35, 5), "H-O": (-7.39, 3), "O-O": (-0.92, 2)},
+    "b3lyp/6-31g(d)": {"C-C": (4.64, 17), "C-Cl": (28.25, 4), "C-F": (4.17, 5), "C-H": (6.29, 41), "C-N": (6.05, 3),
+                       "C-O": (4.78, 9), "C-S": (21.37, 6), "H-N": (7.20, 5), "H-O": (12.92, 4), "O-O": (-4.20, 3)}}
+
+
+def test_shipped_offsets_are_the_recorded_ones():
+    levels = T.load_table()
+    assert set(levels) == set(OFFSETS)
+    for key, want in OFFSETS.items():
+        got = {c: (1e3 * v["offset_ang"], v["n"]) for c, v in levels[key]["classes"].items()}
+        assert set(got) == set(want), key
+        for c, (ma, n) in want.items():
+            assert got[c][0] == pytest.approx(ma, abs=0.006) and got[c][1] == n, (key, c)
+
+
+def test_every_pool_molecule_gives_each_class_its_pooled_bonds():
+    """Needs no theory cache: the errors listed for a molecule are one per named bond
+    of that class, in every molecule of the pool, and none are filed elsewhere."""
+    import scripts.build_bond_offset_table as BUILD
+    from backend.spectral.bond_offsets import bond_classes_of
+    scored, references = BUILD.pool_molecules()
+    by_key = {m.key: m for m in [*scored, *references]}
+    for key, entry in T.load_table().items():
+        want = {}
+        for k in entry["pool"]:
+            for cls in bond_classes_of(by_key[k]).values():
+                want.setdefault(cls, {}).setdefault(k, 0)
+                want[cls][k] += 1
+        got = {cls: {k: len(v) for k, v in c["errors_ang"].items()} for cls, c in entry["classes"].items()}
+        assert got == want, key
+
+
 def test_config_setting_is_validated_and_refused_where_no_table():
     from runner.run_generic import translate_config
     from runner.usability import ConfigError, validate_config

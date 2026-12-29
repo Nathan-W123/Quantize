@@ -826,8 +826,7 @@ So `quantize run` corrects it before fitting (decision D-273, page item 20):
    those corrected lengths. Angles are not pinned; they follow the surface's
    own response. The tilt keeps the minimum's point group (equivalent bonds
    get the same tilt), and one whose refinement does not converge is not
-   applied: the run fits untilted and says why (HF/6-31G ammonia, whose
-   tilted surface is nearly flat along the umbrella, is one).
+   applied: the run fits untilted and says why.
 4. Every start fits on the tilted surface: its energy, gradient, Hessian, the
    refresh at the answer and the posterior's curvature. The prior width is
    unchanged. Reported energies are on the tilted surface, and the report
@@ -842,7 +841,8 @@ config time. (Running the offsets without the held corrections would cost an
 extra optimisation and Hessian, so it is not done silently.)
 
 The offsets are measured against equilibrium structures only (decision D-493),
-each bond with a stated uncertainty of at most 0.5 mÅ. The pool is four
+each bond with a stated uncertainty of at most 0.5 mÅ (two C–S lengths printed
+with 95% intervals of 0.6 and 0.7 mÅ count, read as such; D-495). The pool is four
 benchmark molecules that have one (vinyl fluoride, chlorofluoromethane, water,
 ozone) and 32 calibration-only references, 23 of them every qualifying molecule
 of Piccardo et al. 2015 ([`dev/offset_references.py`](dev/offset_references.py)).
@@ -872,7 +872,7 @@ held-out molecules' mean bond-target error (theory minus offset against r_e^SE,
 to 4.41 at B3LYP/6-31G(d), better on 13 of 19 at each level. The rule was fixed
 before the scores were read. Small C=O molecules get worse at HF (formaldehyde
 5.88 → 8.26, formic acid 4.33 → 7.14, ketene 3.12 → 5.72). The largest moves are
-HF's C–N (−23.5 → −2.9 mÅ) and C–C (−11.7 → −3.1).
+HF's C–N (−23.5 → −2.9 mÅ) and O–O (−21.0 → −0.9); C–C moves −11.7 → −3.1.
 
 **The fitted results below, and every offsets column in this README, used the
 first table.** The rebuild with the new one is under way.
@@ -1195,6 +1195,10 @@ See [`configs/example_methanol_lam.yaml`](configs/example_methanol_lam.yaml) for
 - **`dev/tests/`** — test suite; **`dev/benchmarks/`** — LAM and conformer benchmark suites.
 - **`output/`** — all generated artifacts (gitignored); runs land in `output/runs/`.
 - **`requirements.txt`** — Python dependencies.
+- **`docs/paper/`** — the paper in preparation: draft, test set, supporting tables (`si/`), references, and the
+  exact package versions of its runs (`requirements-frozen.txt`). Its numbers come from one commit, named in the draft;
+  `scripts/paper_benchmark.py`, `paper_figures.py` and `paper_si.py` regenerate every table and figure. **`CITATION.cff`**
+  says how to cite the software.
 
 ## Requirements
 

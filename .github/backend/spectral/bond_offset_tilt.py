@@ -3,7 +3,7 @@
 WHY. The quantum prior trusts the level of theory's own minimum, but a level's
 bond errors are biased per element pair, and measurably so (see
 :mod:`backend.spectral.bond_offsets`: at HF/6-31G every C-F bond in the
-reference set is 25-31 mA too long, every C-H 2-23 mA too short). Where the
+reference set is 26-35 mA too long, every C-H 5-20 mA too short). Where the
 rotational constants cannot see a direction, that bias passes straight into the
 answer. The benchmark's "offsets" configuration corrects it by moving the
 prior's centre to the offset-corrected geometry; ``quantize run`` had nothing

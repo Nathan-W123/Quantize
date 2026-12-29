@@ -22,6 +22,9 @@ Molecules of the two tables that are absent, and why:
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 
 from dev.monofluoro_references import (
@@ -70,29 +73,33 @@ def _place(rows):
     return x
 
 
-def _refine(x0, bonds, angles):
+def _refine(elems, x0, bonds, angles):
     """The geometry nearest ``x0`` with exactly the printed bond lengths, and
     the printed angles (over-determined in a ring: they are rounded) fitted.
 
-    A flat (or linear) start stays flat: one printed angle leaves a ring's H free
-    to leave the plane, so the axes the start does not use are held at zero."""
+    It keeps the start's point group. The printed values alone do not: one angle
+    leaves a ring's H free to leave the plane, and H-C-O with H-C-H leaves a CH2
+    free to twist."""
     from scipy.optimize import least_squares
+    root = str(Path(__file__).resolve().parents[1] / ".github")
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from backend.symmetry import create_symmetry
     x0 = np.asarray(x0, float)
     n = len(x0)
-    axes = np.flatnonzero(np.ptp(x0, axis=0) > 1e-9)
+    group = create_symmetry("auto", list(elems), x0)
+    keep = None if group.point_group == "C1" else np.asarray(group.projection, float)
 
     def full(p):
-        x = np.tile(x0[0], (n, 1))
-        x[:, axes] = p.reshape(n, len(axes))
-        return x
+        return x0 + (p if keep is None else keep @ p).reshape(n, 3)
 
     def res(p):
         x = full(p)
         return np.array([1e4 * (np.linalg.norm(x[i] - x[j]) - r) for (i, j), r in bonds]
                         + [_angle(x, *t) - np.radians(a) for t, a in angles]
-                        + list(1e-7 * (p - x0[:, axes].ravel())))
+                        + list(1e-7 * p))
 
-    sol = least_squares(res, x0[:, axes].ravel(), x_scale=1.0, xtol=1e-15, ftol=1e-15, gtol=1e-15,
+    sol = least_squares(res, np.zeros(3 * n), x_scale=1.0, xtol=1e-15, ftol=1e-15, gtol=1e-15,
                         max_nfev=2000)
     x = full(sol.x)
     db = max(abs(np.linalg.norm(x[i] - x[j]) - r) for (i, j), r in bonds)
@@ -105,7 +112,7 @@ def _refine(x0, bonds, angles):
 def _reference(key, name, formula, elems, table, start, lengths, angles=()):
     """``lengths``: {bond name: (r in A, printed uncertainty in mA, [atom pairs])}."""
     bonds = [(p, r) for r, _u, pairs in lengths.values() for p in pairs]
-    x = _refine(start, bonds, [(t, a) for a, ts in angles for t in ts])
+    x = _refine(elems, start, bonds, [(t, a) for a, ts in angles for t in ts])
     pooled = {k: v for k, v in lengths.items() if v[1] <= RE_REFERENCE_MAX_UNCERTAINTY_MA}
     if not pooled:
         raise ValueError(f"{key}: no bond within the reference bar")

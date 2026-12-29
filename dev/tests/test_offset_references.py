@@ -107,6 +107,23 @@ def test_flat_molecules_are_flat(key):
     assert (thickness < 1e-6) == (key in FLAT)
 
 
+POINT_GROUP = {
+    "hydrogen_isocyanide": "Cinf_v", "acetylene": "Dinf_h", "diacetylene": "Dinf_h", "ammonia": "C3v",
+    "allene": "C2v",                          # D2d, whose largest supported subgroup is C2v
+    "cis_chlorofluoroethene": "Cs", "oxirane": "C2v", "dioxirane": "C2v", "trans_glyoxal": "C2h", "cyclobutene": "C2v",
+    "pyridazine": "C2v", "difluoromethane": "C2v", "dichloromethane": "C2v", "chlorodifluoromethane": "Cs",
+    "vinyl_alcohol": "Cs", "propene": "Cs", "cis_hexatriene": "C2v", "pyrrole": "C2v", "pyrazole": "Cs",
+    "imidazole": "Cs", "methyl_formate": "Cs", "glycolaldehyde": "Cs", "propanal": "Cs"}
+
+
+@pytest.mark.parametrize("key", sorted(PUBLISHED))
+def test_each_reference_has_its_molecules_symmetry(key):
+    # H-C-O and H-C-H alone let oxirane's CH2 groups twist: its four H-C-C angles
+    # once ran from 116.6 to 122.1 degrees.
+    from backend.symmetry import detect_symmetry
+    assert detect_symmetry(list(BY_KEY[key].elems), np.asarray(BY_KEY[key].geometry), tol=1e-3)[0] == POINT_GROUP[key]
+
+
 def test_nothing_held_out_is_a_reference():
     held = {m.key: tuple(sorted(m.elems)) for m in VALIDATION_SET}
     assert not set(BY_KEY) & set(held)

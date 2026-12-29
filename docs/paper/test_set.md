@@ -51,7 +51,8 @@ C-H bonds.
 `candidates/`. It is left out because its central C=C bond has an uncertainty of 0.87 mÅ with no
 stated level. Read at 1σ, that fails the 0.5 mÅ limit, which is the same reason pyridazine was
 left out (D-462). Its SI also has a misprint: D(-C3) is missing a leading 1 in B0 and C0, so that
-isotopologue would not be scored. The decision to leave it out was taken automatically when the
+isotopologue would not be scored. Both molecules do serve as references for the bond offsets, through
+their other bonds, whose stated uncertainties are within the limit (D-493). The decision to leave it out was taken automatically when the
 question went unanswered (Q-335, D-487).
 
 **Fluorocyclohexane (PCCP 2017) and proline (PCCP 2025).** The publisher's pages blocked

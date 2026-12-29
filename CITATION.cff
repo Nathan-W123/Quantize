@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below. A paper describing the method is in preparation.
+title: Quantize
+abstract: >-
+  Equilibrium molecular structures from isotopologue rotational constants, fitted together with a
+  low-cost quantum energy surface used as a correlated, bias-corrected prior.
+type: software
+authors:
+  - name: The Quantize authors
+repository-code: https://github.com/Nathan-W123/Quantize

@@ -1,0 +1,1037 @@
+molecule,isotopologue,constant,B0 (MHz),measurement uncertainty (MHz)
+aziridine,aziridine,A,22736.191870,8.6e-05
+aziridine,aziridine,B,21192.460228,8.2e-05
+aziridine,aziridine,C,13383.16422,0.00011
+aziridine,ND,A,20678.35,0.02
+aziridine,ND,B,20583.08,0.02
+aziridine,ND,C,12796.97,0.02
+aziridine,CDc,A,21832.15,0.01
+aziridine,CDc,B,19088.17,0.01
+aziridine,CDc,C,12653.83,0.01
+aziridine,CDt,A,21775.24,0.01
+aziridine,CDt,B,19097.61,0.01
+aziridine,CDt,C,12689.57,0.01
+aziridine,15N,A,22046.37,0.02
+aziridine,15N,B,21186.75,0.02
+aziridine,15N,C,13142.74,0.02
+aziridine,13C,A,22600.73,0.01
+aziridine,13C,B,20684.72,0.01
+aziridine,13C,C,13132.66,0.01
+aziridine,CD2,A,20883.91,0.01
+aziridine,CD2,B,17299.26,0.01
+aziridine,CD2,C,12116.01,0.01
+acrolein,trans-acrolein,A,47353.729,0.009
+acrolein,trans-acrolein,B,4659.4894,0.0004
+acrolein,trans-acrolein,C,4242.7034,0.0004
+acrolein,13C1,A,46781.044,0.007
+acrolein,13C1,B,4644.7419,0.0007
+acrolein,13C1,C,4225.8363,0.0006
+acrolein,13C2,A,46518.949,0.006
+acrolein,13C2,B,4642.4397,0.0007
+acrolein,13C2,C,4221.7446,0.0006
+acrolein,13C3,A,47255.232,0.006
+acrolein,13C3,B,4520.7955,0.0006
+acrolein,13C3,C,4126.6426,0.0006
+acrolein,18O4,A,47262.882,0.006
+acrolein,18O4,B,4428.1025,0.0006
+acrolein,18O4,C,4049.3455,0.0006
+acrolein,D5,A,39514.424,0.005
+acrolein,D5,B,4651.701,0.006
+acrolein,D5,C,4162.3476,0.0006
+acrolein,D6,A,39038.070,0.005
+acrolein,D6,B,4647.9057,0.0007
+acrolein,D6,C,4153.6536,0.0006
+acrolein,D7,A,41654.613,0.005
+acrolein,D7,B,4508.5717,0.0006
+acrolein,D7,C,4068.6004,0.0005
+acrolein,D8,A,46660.088,0.008
+acrolein,D8,B,4356.7777,0.0008
+acrolein,D8,C,3985.4051,0.0008
+pyridine,C5H5N,A,6039.248578,3.6e-05
+pyridine,C5H5N,B,5804.909820,3.2e-05
+pyridine,C5H5N,C,2959.210936,2.6e-05
+pyridine,[15N],A,6039.421929,4.1e-05
+pyridine,[15N],B,5680.386824,3.8e-05
+pyridine,[15N],C,2926.537620,4.1e-05
+pyridine,[2-13C],A,5963.11813,0.00017
+pyridine,[2-13C],B,5758.94529,0.00012
+pyridine,[2-13C],C,2928.960765,7.2e-05
+pyridine,[3-13C],A,5956.58238,0.00017
+pyridine,[3-13C],B,5756.03172,0.00011
+pyridine,[3-13C],C,2926.629383,7e-05
+pyridine,[4-13C],A,6039.47720,0.00029
+pyridine,[4-13C],B,5676.04272,0.00022
+pyridine,[4-13C],C,2925.395796,8.3e-05
+pyridine,"[2-13C, 15N]",A,5956.70252,0.00014
+pyridine,"[2-13C, 15N]",B,5643.74304,0.00011
+pyridine,"[2-13C, 15N]",C,2897.339457,5.8e-05
+pyridine,"[3-13C, 15N]",A,5950.00278,0.00014
+pyridine,"[3-13C, 15N]",B,5638.07565,0.00011
+pyridine,"[3-13C, 15N]",C,2894.259547,5.6e-05
+pyridine,"[4-13C, 15N]",A,6039.65045,0.00041
+pyridine,"[4-13C, 15N]",B,5553.92752,0.00029
+pyridine,"[4-13C, 15N]",C,2892.646934,6.5e-05
+pyridine,[2-2H],A,5900.87902,0.00016
+pyridine,[2-2H],B,5558.517215,9.4e-05
+pyridine,[2-2H],C,2861.71119,0.0001
+pyridine,[3-2H],A,5889.188821,7e-05
+pyridine,[3-2H],B,5555.047395,5.7e-05
+pyridine,[3-2H],C,2858.029053,5.7e-05
+pyridine,[4-2H],A,6038.99856,0.0002
+pyridine,[4-2H],B,5420.07268,0.00014
+pyridine,[4-2H],C,2855.82333,0.00021
+pyridine,"[3-2H, 4-13C]",A,5835.742,0.016
+pyridine,"[3-2H, 4-13C]",B,5485.943,0.017
+pyridine,"[3-2H, 4-13C]",C,2827.12776,0.00066
+pyridine,"[3-2H, 5-13C]",A,5770.615,0.053
+pyridine,"[3-2H, 5-13C]",B,5543.966,0.055
+pyridine,"[3-2H, 5-13C]",C,2826.92486,0.00063
+pyridine,"[3-2H, 6-13C]",A,5883.190,0.032
+pyridine,"[3-2H, 6-13C]",B,5449.683,0.027
+pyridine,"[3-2H, 6-13C]",C,2828.48547,0.0003
+pyridine,"[2,3,4,5,6-2H]",A,5080.252536,7.5e-05
+pyridine,"[2,3,4,5,6-2H]",B,4979.016200,6.6e-05
+pyridine,"[2,3,4,5,6-2H]",C,2514.234472,4.9e-05
+pyridine,"[2,3,4,5,6-2H, 2-13C]",A,5065.45422,0.00019
+pyridine,"[2,3,4,5,6-2H, 2-13C]",B,4905.94929,0.00021
+pyridine,"[2,3,4,5,6-2H, 2-13C]",C,2491.885226,7.8e-05
+pyridine,"[2,3,4,5,6-2H, 3-13C]",A,5067.75631,0.00016
+pyridine,"[2,3,4,5,6-2H, 3-13C]",B,4900.96141,0.00016
+pyridine,"[2,3,4,5,6-2H, 3-13C]",C,2491.154682,7.3e-05
+pyridine,"[3,4,5,6-2H]",A,5335.1628,0.0025
+pyridine,"[3,4,5,6-2H]",B,5042.9821,0.0024
+pyridine,"[3,4,5,6-2H]",C,2592.091232,6.7e-05
+pyridine,"[2,4,5,6-2H]",A,5332.93740,0.00026
+pyridine,"[2,4,5,6-2H]",B,5049.50800,0.00028
+pyridine,"[2,4,5,6-2H]",C,2593.296665,8.7e-05
+pyridine,"[2,3,5,6-2H]",A,5417.68165,0.00017
+pyridine,"[2,3,5,6-2H]",B,4979.13343,0.00014
+pyridine,"[2,3,5,6-2H]",C,2594.199953,9.3e-05
+pyridine,"[2,5,6-2H]",A,5574.90182,0.00018
+pyridine,"[2,5,6-2H]",B,5160.80920,0.00015
+pyridine,"[2,5,6-2H]",C,2679.49804,0.00017
+pyridine,"[3,4,5-2H]",A,5434.14235,0.00075
+pyridine,"[3,4,5-2H]",B,5266.58852,0.00092
+pyridine,"[3,4,5-2H]",C,2674.06983,0.00025
+pyridine,"[2,4,6-2H]",A,5482.212,0.011
+pyridine,"[2,4,6-2H]",B,5230.970,0.011
+pyridine,"[2,4,6-2H]",C,2676.38531,0.00029
+pyridine,"[2,3-2H]",A,5604.564,0.012
+pyridine,"[2,3-2H]",B,5471.256,0.014
+pyridine,"[2,3-2H]",C,2768.04803,0.00048
+pyridine,"[2,6-2H]",A,5598.54044,0.00018
+pyridine,"[2,6-2H]",B,5482.37084,0.00013
+pyridine,"[2,6-2H]",C,2769.420651,8.2e-05
+pyridine,"[3,4-2H]",A,5781.74658,0.00016
+pyridine,"[3,4-2H]",B,5292.27625,0.0001
+pyridine,"[3,4-2H]",C,2762.57863,0.00011
+pyridine,"[3,5-2H]",A,5620.17586,0.00085
+pyridine,"[3,5-2H]",B,5434.28700,0.00064
+pyridine,"[3,5-2H]",C,2762.31121,0.00039
+oxazole,C3H3NO,A,10050.993839,6e-05
+oxazole,C3H3NO,B,9645.730777,5.2e-05
+oxazole,C3H3NO,C,4919.403024,4.8e-05
+oxazole,[2-13C],A,9835.05779,0.00027
+oxazole,[2-13C],B,9636.71474,0.00023
+oxazole,[2-13C],C,4864.781108,9.4e-05
+oxazole,[4-13C],A,9899.11564,0.00023
+oxazole,[4-13C],B,9539.31617,0.00019
+oxazole,[4-13C],C,4855.289258,9.1e-05
+oxazole,[5-13C],A,9938.11997,0.00028
+oxazole,[5-13C],B,9512.56217,0.00023
+oxazole,[5-13C],C,4857.691245,9.7e-05
+oxazole,[3-15N],A,10042.27302,0.0004
+oxazole,[3-15N],B,9395.35811,0.00025
+oxazole,[3-15N],C,4851.37716,0.00021
+oxazole,[1-18O],A,10014.34940,0.00058
+oxazole,[1-18O],B,9232.04662,0.00047
+oxazole,[1-18O],C,4801.03125,0.00022
+oxazole,[2-2H],A,9649.659500,8.7e-05
+oxazole,[2-2H],B,9207.276481,7.6e-05
+oxazole,[2-2H],C,4709.223406,8.9e-05
+oxazole,[4-2H],A,9801.5172,0.001
+oxazole,[4-2H],B,9005.69163,0.00094
+oxazole,[4-2H],C,4690.93716,0.00014
+oxazole,[5-2H],A,9884.52381,0.00012
+oxazole,[5-2H],B,8959.632117,9.7e-05
+oxazole,[5-2H],C,4697.28537,0.0001
+oxazole,"[2-2H, 2-13C]",A,9650.27751,0.00062
+oxazole,"[2-2H, 2-13C]",B,9027.93294,0.00071
+oxazole,"[2-2H, 2-13C]",C,4661.98574,0.00026
+oxazole,"[2-2H, 4-13C]",A,9580.0909,0.0015
+oxazole,"[2-2H, 4-13C]",B,9036.8561,0.0013
+oxazole,"[2-2H, 4-13C]",C,4647.89580,0.0003
+oxazole,"[2-2H, 5-13C]",A,9602.77928,0.0007
+oxazole,"[2-2H, 5-13C]",B,9025.21636,0.00065
+oxazole,"[2-2H, 5-13C]",C,4650.14524,0.0003
+oxazole,"[2-2H, 3-15N]",A,9444.531,0.023
+oxazole,"[2-2H, 3-15N]",B,9160.262,0.023
+oxazole,"[2-2H, 3-15N]",C,4647.73176,0.00041
+oxazole,"[2-2H, 1-18O]",A,9315.305,0.023
+oxazole,"[2-2H, 1-18O]",B,9106.207,0.023
+oxazole,"[2-2H, 1-18O]",C,4602.43339,0.00072
+oxazole,"[2,5-2H]",A,9530.681737,4.8e-05
+oxazole,"[2,5-2H]",B,8536.920327,4.6e-05
+oxazole,"[2,5-2H]",C,4501.080919,5.8e-05
+oxazole,"[2,5-2H, 2-13C]",A,9504.02161,0.0004
+oxazole,"[2,5-2H, 2-13C]",B,8396.06762,0.0003
+oxazole,"[2,5-2H, 2-13C]",C,4455.75199,0.00017
+oxazole,"[2,5-2H, 4-13C]",A,9338.62763,0.00027
+oxazole,"[2,5-2H, 4-13C]",B,8492.94478,0.00021
+oxazole,"[2,5-2H, 4-13C]",C,4445.73996,0.00014
+oxazole,"[2,5-2H, 5-13C]",A,9529.02818,0.00031
+oxazole,"[2,5-2H, 5-13C]",B,8356.21236,0.00024
+oxazole,"[2,5-2H, 5-13C]",C,4449.96286,0.00015
+oxazole,"[2,5-2H, 3-15N]",A,9416.1010,0.0015
+oxazole,"[2,5-2H, 3-15N]",B,8417.8646,0.0011
+oxazole,"[2,5-2H, 3-15N]",C,4442.40044,0.00023
+oxazole,"[2,4-2H]",A,9510.52565,0.00037
+oxazole,"[2,4-2H]",B,8531.25278,0.00041
+oxazole,"[2,4-2H]",C,4494.96520,0.0002
+oxazole,"[2,4,5-2H]",A,8978.04539,0.00011
+oxazole,"[2,4,5-2H]",B,8282.223547,9e-05
+oxazole,"[2,4,5-2H]",C,4306.085048,9.2e-05
+oxazole,"[5-2H, 2-13C]",A,9774.0008,0.0083
+oxazole,"[5-2H, 2-13C]",B,8860.4866,0.0093
+oxazole,"[5-2H, 2-13C]",C,4645.06199,0.00056
+oxazole,"[5-2H, 4-13C]",A,9631.611,0.013
+oxazole,"[5-2H, 4-13C]",B,8960.106,0.013
+oxazole,"[5-2H, 4-13C]",C,4639.49177,0.00052
+oxazole,"[5-2H, 5-13C]",A,9868.535,0.013
+oxazole,"[5-2H, 5-13C]",B,8780.665,0.013
+oxazole,"[5-2H, 5-13C]",C,4644.07581,0.00062
+oxazole,"[2,4,5-2H, 2-13C]",A,8978.2917,0.0022
+oxazole,"[2,4,5-2H, 2-13C]",B,8123.2288,0.0038
+oxazole,"[2,4,5-2H, 2-13C]",C,4262.75663,0.00031
+oxazole,"[2,4,5-2H, 4-13C]",A,8911.8256,0.0019
+oxazole,"[2,4,5-2H, 4-13C]",B,8161.2677,0.0036
+oxazole,"[2,4,5-2H, 4-13C]",C,4258.08109,0.0003
+oxazole,"[2,4,5-2H, 5-13C]",A,8924.645,0.014
+oxazole,"[2,4,5-2H, 5-13C]",B,8157.699,0.013
+oxazole,"[2,4,5-2H, 5-13C]",C,4260.03514,0.00028
+furan,Furan,A,9447.122669,2.9e-05
+furan,Furan,B,9246.743252,2.8e-05
+furan,Furan,C,4670.824931,3e-05
+furan,[18O],A,9447.8280,0.0015
+furan,[18O],B,8841.8759,0.0012
+furan,[18O],C,4565.35269,0.00016
+furan,[2-13C],A,9295.558050,8.1e-05
+furan,[2-13C],B,9178.381068,8.1e-05
+furan,[2-13C],C,4616.222083,7e-05
+furan,[3-13C],A,9403.89021,0.00011
+furan,[3-13C],B,9043.826653,9.5e-05
+furan,[3-13C],C,4608.097529,7.2e-05
+furan,[2-2H],A,9280.342933,7.7e-05
+furan,[2-2H],B,8638.623875,6.2e-05
+furan,[2-2H],C,4472.127111,5.2e-05
+furan,"[2-2H, 2-13C]",A,9274.729,0.019
+furan,"[2-2H, 2-13C]",B,8468.625,0.017
+furan,"[2-2H, 2-13C]",C,4424.83910,0.00042
+furan,"[2-2H, 3-13C]",A,9044.370,0.024
+furan,"[2-2H, 3-13C]",B,8633.643,0.024
+furan,"[2-2H, 3-13C]",C,4415.28445,0.00059
+furan,"[2-2H, 4-13C]",A,9242.976,0.098
+furan,"[2-2H, 4-13C]",B,8448.151,0.087
+furan,"[2-2H, 4-13C]",C,4412.01615,0.0006
+furan,"[2-2H, 5-13C]",A,9194.689,0.02
+furan,"[2-2H, 5-13C]",B,8517.701,0.019
+furan,"[2-2H, 5-13C]",C,4419.78822,0.00053
+furan,[3-2H],A,9383.707896,6.9e-05
+furan,[3-2H],B,8490.523008,6.1e-05
+furan,[3-2H],C,4455.482759,5.7e-05
+furan,"[3-2H, 2-13C]",A,9183.742,0.023
+furan,"[3-2H, 2-13C]",B,8478.914,0.02
+furan,"[3-2H, 2-13C]",C,4406.73968,0.00046
+furan,"[3-2H, 3-13C]",A,9382.620,0.027
+furan,"[3-2H, 3-13C]",B,8297.390,0.021
+furan,"[3-2H, 3-13C]",C,4401.46510,0.00058
+furan,"[3-2H, 4-13C]",A,9177.901,0.017
+furan,"[3-2H, 4-13C]",B,8456.104,0.015
+furan,"[3-2H, 4-13C]",C,4399.23621,0.00045
+furan,"[3-2H, 5-13C]",A,9294.813,0.029
+furan,"[3-2H, 5-13C]",B,8374.314,0.022
+furan,"[3-2H, 5-13C]",C,4403.40793,0.00091
+furan,"[2,3-2H]",A,8686.966352,6.4e-05
+furan,"[2,3-2H]",B,8426.329933,6.1e-05
+furan,"[2,3-2H]",C,4275.616585,5.5e-05
+furan,"[2,3-2H, 2-13C]",A,8611.035,0.015
+furan,"[2,3-2H, 2-13C]",B,8333.100,0.014
+furan,"[2,3-2H, 2-13C]",C,4233.19843,0.00035
+furan,"[2,3-2H, 3-13C]",A,8669.449,0.01
+furan,"[2,3-2H, 3-13C]",B,8253.2050,0.0096
+furan,"[2,3-2H, 3-13C]",C,4226.41480,0.0003
+furan,"[2,3-2H, 4-13C]",A,8475.893,0.016
+furan,"[2,3-2H, 4-13C]",B,8416.846,0.017
+furan,"[2,3-2H, 4-13C]",C,4221.43987,0.00035
+furan,"[2,3-2H, 5-13C]",A,8677.6058,0.0065
+furan,"[2,3-2H, 5-13C]",B,8242.7941,0.0062
+furan,"[2,3-2H, 5-13C]",C,4225.61497,0.0003
+furan,"[2,4-2H]",A,9204.502358,6.5e-05
+furan,"[2,4-2H]",B,7970.079081,5.2e-05
+furan,"[2,4-2H]",C,4269.766563,4.6e-05
+furan,"[2,4-2H, 2-13C]",A,9171.5523,0.0032
+furan,"[2,4-2H, 2-13C]",B,7837.8238,0.0029
+furan,"[2,4-2H, 2-13C]",C,4224.52329,0.00034
+furan,"[2,4-2H, 3-13C]",A,8973.224,0.018
+furan,"[2,4-2H, 3-13C]",B,7968.146,0.015
+furan,"[2,4-2H, 3-13C]",C,4218.75820,0.00038
+furan,"[2,4-2H, 4-13C]",A,9196.876,0.018
+furan,"[2,4-2H, 4-13C]",B,7796.560,0.014
+furan,"[2,4-2H, 4-13C]",C,4217.83734,0.0004
+furan,"[2,4-2H, 5-13C]",A,9053.386,0.017
+furan,"[2,4-2H, 5-13C]",B,7920.876,0.014
+furan,"[2,4-2H, 5-13C]",C,4222.99945,0.0004
+furan,"[2,5-2H]",A,9033.601096,8.2e-05
+furan,"[2,5-2H]",B,8160.780014,7.1e-05
+furan,"[2,5-2H]",C,4285.860219,7.4e-05
+furan,"[2,5-2H, 2-13C]",A,9022.5239,0.0032
+furan,"[2,5-2H, 2-13C]",B,8006.2013,0.0031
+furan,"[2,5-2H, 2-13C]",C,4240.37756,0.00032
+furan,"[2,5-2H, 3-13C]",A,8887.9430,0.0016
+furan,"[2,5-2H, 3-13C]",B,8082.1953,0.0017
+furan,"[2,5-2H, 3-13C]",C,4231.33326,0.0003
+furan,"[3,4-2H]",A,8819.597010,7.5e-05
+furan,"[3,4-2H]",B,8248.869616,6.9e-05
+furan,"[3,4-2H]",C,4260.585542,5.8e-05
+furan,"[3,4-2H, 2-13C]",A,8649.2807,0.0037
+furan,"[3,4-2H, 2-13C]",B,8223.6991,0.0033
+furan,"[3,4-2H, 2-13C]",C,4213.82372,0.00029
+furan,"[3,4-2H, 3-13C]",A,8757.176,0.015
+furan,"[3,4-2H, 3-13C]",B,8121.277,0.014
+furan,"[3,4-2H, 3-13C]",C,4211.88431,0.00033
+furan,"[2,3,4-2H]",A,8429.257827,4.6e-05
+furan,"[2,3,4-2H]",B,7957.232157,4.1e-05
+furan,"[2,3,4-2H]",C,4091.654018,4.1e-05
+furan,"[2,3,4-2H, 2-13C]",A,8393.7863,0.0065
+furan,"[2,3,4-2H, 2-13C]",B,7835.0205,0.0058
+furan,"[2,3,4-2H, 2-13C]",C,4050.84301,0.00022
+furan,"[2,3,4-2H, 3-13C]",A,8257.8793,0.0094
+furan,"[2,3,4-2H, 3-13C]",B,7943.5390,0.0092
+furan,"[2,3,4-2H, 3-13C]",C,4047.27828,0.00022
+furan,"[2,3,4-2H, 4-13C]",A,8429.345,0.013
+furan,"[2,3,4-2H, 4-13C]",B,7781.203,0.012
+furan,"[2,3,4-2H, 4-13C]",C,4044.61222,0.00027
+furan,"[2,3,4-2H, 5-13C]",A,8280.610,0.012
+furan,"[2,3,4-2H, 5-13C]",B,7920.486,0.012
+furan,"[2,3,4-2H, 5-13C]",C,4046.72485,0.00022
+furan,"[2,3,5-2H]",A,8679.375824,4.7e-05
+furan,"[2,3,5-2H]",B,7779.606811,3.9e-05
+furan,"[2,3,5-2H]",C,4100.930682,4e-05
+furan,"[2,3,5-2H, 2-13C]",A,8608.2698,0.0049
+furan,"[2,3,5-2H, 2-13C]",B,7689.8842,0.0044
+furan,"[2,3,5-2H, 2-13C]",C,4060.10103,0.00026
+furan,"[2,3,5-2H, 3-13C]",A,8633.561,0.012
+furan,"[2,3,5-2H, 3-13C]",B,7646.631,0.011
+furan,"[2,3,5-2H, 3-13C]",C,4053.59364,0.00022
+furan,"[2,3,5-2H, 4-13C]",A,8474.0811,0.0048
+furan,"[2,3,5-2H, 4-13C]",B,7769.5000,0.004
+furan,"[2,3,5-2H, 4-13C]",C,4051.75344,0.00021
+furan,"[2,3,5-2H, 5-13C]",A,8676.3069,0.0028
+furan,"[2,3,5-2H, 5-13C]",B,7626.6764,0.0026
+furan,"[2,3,5-2H, 5-13C]",C,4057.35279,0.00024
+furan,"[2,3,4,5-2H]",A,8056.504961,2.8e-05
+furan,"[2,3,4,5-2H]",B,7688.057555,2.6e-05
+furan,"[2,3,4,5-2H]",C,3932.587224,2.9e-05
+furan,"[2,3,4,5-2H, 18O]",A,7731.7646,0.0013
+furan,"[2,3,4,5-2H, 18O]",B,7688.6113,0.0017
+furan,"[2,3,4,5-2H, 18O]",C,3853.69460,0.0002
+furan,"[2,3,4,5-2H, 2-13C]",A,8046.05267,0.00012
+furan,"[2,3,4,5-2H, 2-13C]",B,7548.37756,0.00012
+furan,"[2,3,4,5-2H, 2-13C]",C,3893.257013,9.4e-05
+furan,"[2,3,4,5-2H, 3-13C]",A,7962.54115,0.00013
+furan,"[2,3,4,5-2H, 3-13C]",B,7609.73417,0.00013
+furan,"[2,3,4,5-2H, 3-13C]",C,3889.689563,9.2e-05
+cyclopropanone,Cyclopropanone,A,20153.3672,0.003
+cyclopropanone,Cyclopropanone,B,7466.60986,0.00014
+cyclopropanone,Cyclopropanone,C,5871.88315,0.00012
+cyclopropanone,[1-13C],A,20152.55,0.19
+cyclopropanone,[1-13C],B,7457.51865,0.00083
+cyclopropanone,[1-13C],C,5866.2871,0.001
+cyclopropanone,[2-13C],A,19682.2192,0.0084
+cyclopropanone,[2-13C],B,7370.71287,0.00047
+cyclopropanone,[2-13C],C,5772.38481,0.00039
+cyclopropanone,[18O],A,20153.322,0.079
+cyclopropanone,[18O],B,7017.37636,0.00032
+cyclopropanone,[18O],C,5590.32576,0.00032
+cyclopropanone,[2-2H],A,18412.8593,0.0036
+cyclopropanone,[2-2H],B,7216.19663,0.00024
+cyclopropanone,[2-2H],C,5659.31199,0.00021
+cyclopropanone,"[2,2-2H]",A,17000.0102,0.0064
+cyclopropanone,"[2,2-2H]",B,6960.84572,0.00032
+cyclopropanone,"[2,2-2H]",C,5478.09498,0.00027
+cyclopropanone,"trans-[2,3-2H]",A,16808.4184,0.0041
+cyclopropanone,"trans-[2,3-2H]",B,7009.92870,0.00033
+cyclopropanone,"trans-[2,3-2H]",C,5455.11859,0.00028
+cyclopropanone,"cis-[2,3-2H]",A,16887.0044,0.004
+cyclopropanone,"cis-[2,3-2H]",B,6988.28844,0.00034
+cyclopropanone,"cis-[2,3-2H]",C,5467.09068,0.00027
+cyclopropanone,"[2,2,3-2H]",A,15575.7580,0.0032
+cyclopropanone,"[2,2,3-2H]",B,6773.40355,0.00029
+cyclopropanone,"[2,2,3-2H]",C,5291.66784,0.00043
+cyclopropanone,"[2,2,3,3-2H]",A,14415.9449,0.0047
+cyclopropanone,"[2,2,3,3-2H]",B,6574.49867,0.00029
+cyclopropanone,"[2,2,3,3-2H]",C,5132.23726,0.00026
+triazole_124,"1H-1,2,4-Triazole",A,10245.085359,4.3e-05
+triazole_124,"1H-1,2,4-Triazole",B,9832.078475,4e-05
+triazole_124,"1H-1,2,4-Triazole",C,5015.130260,4.5e-05
+triazole_124,[3-13C],A,10003.10721,0.00021
+triazole_124,[3-13C],B,9831.05887,0.00021
+triazole_124,[3-13C],C,4956.151562,9.5e-05
+triazole_124,[5-13C],A,10116.58765,0.00014
+triazole_124,[5-13C],B,9716.44205,0.00013
+triazole_124,[5-13C],C,4954.227006,8.5e-05
+triazole_124,[1-15N],A,10136.19906,0.00032
+triazole_124,[1-15N],B,9713.28028,0.00036
+triazole_124,[1-15N],C,4958.10645,0.00012
+triazole_124,[2-15N],A,10219.2185,0.0025
+triazole_124,[2-15N],B,9597.8202,0.0021
+triazole_124,[2-15N],C,4947.38027,0.00013
+triazole_124,[4-15N],A,10233.9235,0.0018
+triazole_124,[4-15N],B,9573.2825,0.0014
+triazole_124,[4-15N],C,4944.28272,0.00011
+triazole_124,[1-2H],A,10055.12879,0.00013
+triazole_124,[1-2H],B,9226.49583,0.00013
+triazole_124,[1-2H],C,4809.86098,0.00014
+triazole_124,[3-2H],A,9995.23773,0.00028
+triazole_124,[3-2H],B,9197.88048,0.00023
+triazole_124,[3-2H],C,4788.16303,0.00024
+triazole_124,[5-2H],A,9834.16097,0.00029
+triazole_124,[5-2H],B,9350.76629,0.00028
+triazole_124,[5-2H],C,4791.33543,0.00019
+triazole_124,"[3,5-2H]",A,9700.13103,0.00016
+triazole_124,"[3,5-2H]",B,8679.60003,0.00011
+triazole_124,"[3,5-2H]",C,4579.10318,0.00015
+triazole_124,"[1,5-2H]",A,9719.59497,0.00035
+triazole_124,"[1,5-2H]",B,8736.00399,0.00025
+triazole_124,"[1,5-2H]",C,4599.30603,0.00022
+triazole_124,"[1,3,5-2H]",A,9233.86009,0.00023
+triazole_124,"[1,3,5-2H]",B,8427.46382,0.00019
+triazole_124,"[1,3,5-2H]",C,4404.78165,0.00019
+triazole_124,"[1-2H, 3-13C]",A,9925.960,0.044
+triazole_124,"[1-2H, 3-13C]",B,9126.954,0.039
+triazole_124,"[1-2H, 3-13C]",C,4753.22728,0.00048
+triazole_124,"[1-2H, 5-13C]",A,9815.766,0.01
+triazole_124,"[1-2H, 5-13C]",B,9226.715,0.011
+triazole_124,"[1-2H, 5-13C]",C,4754.44244,0.00043
+triazole_124,"[1-2H, 1-15N]",A,10043.662,0.074
+triazole_124,"[1-2H, 1-15N]",B,9055.122,0.064
+triazole_124,"[1-2H, 1-15N]",C,4760.2868,0.0012
+triazole_124,"[1-2H, 2-15N]",A,9874.25,0.12
+triazole_124,"[1-2H, 2-15N]",B,9153.35,0.11
+triazole_124,"[1-2H, 2-15N]",C,4748.4501,0.0011
+triazole_124,"[1-2H, 4-15N]",A,10028.23,0.11
+triazole_124,"[1-2H, 4-15N]",B,9001.655,0.099
+triazole_124,"[1-2H, 4-15N]",C,4741.9886,0.0014
+triazole_124,"[3,5-2H, 3-13C]",A,9672.736,0.082
+triazole_124,"[3,5-2H, 3-13C]",B,8527.547,0.065
+triazole_124,"[3,5-2H, 3-13C]",C,4530.4206,0.0011
+triazole_124,"[3,5-2H, 5-13C]",A,9688.46,0.14
+triazole_124,"[3,5-2H, 5-13C]",B,8510.11,0.11
+triazole_124,"[3,5-2H, 5-13C]",C,4528.9155,0.0012
+triazole_124,"[3,5-2H, 2-15N]",A,9574.56,0.35
+triazole_124,"[3,5-2H, 2-15N]",B,8571.82,0.28
+triazole_124,"[3,5-2H, 2-15N]",C,4521.0873,0.0029
+triazole_124,"[1,3,5-2H, 3-13C]",A,9234.476,0.029
+triazole_124,"[1,3,5-2H, 3-13C]",B,8256.767,0.029
+triazole_124,"[1,3,5-2H, 3-13C]",C,4357.8117,0.0012
+triazole_124,"[1,3,5-2H, 5-13C]",A,9167.148,0.044
+triazole_124,"[1,3,5-2H, 5-13C]",B,8315.129,0.04
+triazole_124,"[1,3,5-2H, 5-13C]",C,4358.8692,0.0011
+triazole_124,"[1,3,5-2H, 1-15N]",A,9171.50,0.39
+triazole_124,"[1,3,5-2H, 1-15N]",B,8322.66,0.34
+triazole_124,"[1,3,5-2H, 1-15N]",C,4361.8725,0.0038
+triazole_124,"[1,3,5-2H, 2-15N]",A,9042.54,0.89
+triazole_124,"[1,3,5-2H, 2-15N]",B,8394.41,0.83
+triazole_124,"[1,3,5-2H, 2-15N]",C,4351.9015,0.0052
+triazole_124,"[1,3,5-2H, 4-15N]",A,9022.72,0.42
+triazole_124,"[1,3,5-2H, 4-15N]",B,8402.85,0.38
+triazole_124,"[1,3,5-2H, 4-15N]",C,4349.5435,0.0022
+pyrimidine,m-C4H4N2,A,6276.827750,7.9e-05
+pyrimidine,m-C4H4N2,B,6067.165761,7.8e-05
+pyrimidine,m-C4H4N2,C,3084.44922,0.0001
+pyrimidine,[2-13C],A,6152.67855,0.00026
+pyrimidine,[2-13C],B,6067.53926,0.00021
+pyrimidine,[2-13C],C,3054.25159,0.00018
+pyrimidine,[4-13C],A,6256.09720,0.00019
+pyrimidine,[4-13C],B,5957.21866,0.00019
+pyrimidine,[4-13C],C,3050.84569,0.00023
+pyrimidine,[5-13C],A,6132.81727,0.00029
+pyrimidine,[5-13C],B,6067.35963,0.00025
+pyrimidine,[5-13C],C,3049.30507,0.00019
+pyrimidine,[1-15N],A,6253.95822,0.00038
+pyrimidine,[1-15N],B,5954.15235,0.00038
+pyrimidine,[1-15N],C,3049.53046,0.00051
+pyrimidine,[2-2H],A,6066.8537,0.0027
+pyrimidine,[2-2H],B,5871.7522,0.0036
+pyrimidine,[2-2H],C,2983.30009,0.00051
+pyrimidine,[4-2H],A,6242.39729,0.00015
+pyrimidine,[4-2H],B,5694.50625,0.00014
+pyrimidine,[4-2H],C,2977.37753,0.0002
+pyrimidine,[5-2H],A,6066.96171,0.00023
+pyrimidine,[5-2H],B,5840.14871,0.00021
+pyrimidine,[5-2H],C,2975.12051,0.0003
+pyrimidine,"[2,4-2H]",A,5934.8059,0.002
+pyrimidine,"[2,4-2H]",B,5604.1316,0.0021
+pyrimidine,"[2,4-2H]",C,2881.89348,0.00036
+pyrimidine,"[2,5-2H]",A,6066.6645,0.0089
+pyrimidine,"[2,5-2H]",B,5479.2542,0.0085
+pyrimidine,"[2,5-2H]",C,2878.52975,0.00027
+pyrimidine,"[4,5-2H]",A,5913.95177,0.00019
+pyrimidine,"[4,5-2H]",B,5602.39335,0.00019
+pyrimidine,"[4,5-2H]",C,2876.48887,0.00027
+pyrimidine,"[4,6-2H]",A,6082.41737,0.00033
+pyrimidine,"[4,6-2H]",B,5457.75988,0.00035
+pyrimidine,"[4,6-2H]",C,2876.11603,0.00014
+pyrimidine,"[2,4,5-2H]",A,5809.6599,0.0011
+pyrimidine,"[2,4,5-2H]",B,5351.0853,0.0015
+pyrimidine,"[2,4,5-2H]",C,2785.07418,0.00025
+pyrimidine,"[2,4,6-2H]",A,5692.64799,0.00096
+pyrimidine,"[2,4,6-2H]",B,5457.51365,0.00094
+pyrimidine,"[2,4,6-2H]",C,2785.90867,0.00052
+pyrimidine,"[4,5,6-2H]",A,5680.01344,0.00022
+pyrimidine,"[4,5,6-2H]",B,5457.63849,0.00021
+pyrimidine,"[4,5,6-2H]",C,2782.89077,0.0001
+pyrimidine,"[2,4,5,6-2H]",A,5457.39248,0.00051
+pyrimidine,"[2,4,5,6-2H]",B,5330.69699,0.00055
+pyrimidine,"[2,4,5,6-2H]",C,2696.31571,0.00031
+thiazole,Thiazole,A,8529.448627,4.2e-05
+thiazole,Thiazole,B,5505.776921,3.1e-05
+thiazole,Thiazole,C,3344.303097,3.6e-05
+thiazole,[34S],A,8529.15084,0.00012
+thiazole,[34S],B,5353.296193,7.6e-05
+thiazole,[34S],C,3287.365421,8.1e-05
+thiazole,[2-13C],A,8335.76173,0.00053
+thiazole,[2-13C],B,5504.96113,0.00021
+thiazole,[2-13C],C,3313.79572,0.00015
+thiazole,[4-13C],A,8461.03676,0.00037
+thiazole,[4-13C],B,5412.74411,0.0002
+thiazole,[4-13C],C,3299.38484,0.00013
+thiazole,[5-13C],A,8317.90202,0.00044
+thiazole,[5-13C],B,5506.02125,0.00021
+thiazole,[5-13C],C,3311.35132,0.00012
+thiazole,[33S],A,8529.230,0.025
+thiazole,[33S],B,5427.491,0.011
+thiazole,[33S],C,3315.21742,0.00031
+thiazole,[15N],A,8471.085,0.095
+thiazole,[15N],B,5401.334,0.041
+thiazole,[15N],C,3296.66578,0.00048
+thiazole,[2-2H],A,7867.574136,4.6e-05
+thiazole,[2-2H],B,5505.480154,4.1e-05
+thiazole,[2-2H],C,3237.418276,4.9e-05
+thiazole,[4-2H],A,8325.228,0.008
+thiazole,[4-2H],B,5229.035,0.006
+thiazole,[4-2H],C,3210.280,0.005
+thiazole,[5-2H],A,7855.90582,0.00039
+thiazole,[5-2H],B,5498.49087,0.00013
+thiazole,[5-2H],C,3233.02039,0.00012
+thiazole,"[2-2H, 34S]",A,7867.67706,0.00017
+thiazole,"[2-2H, 34S]",B,5353.149076,9.9e-05
+thiazole,"[2-2H, 34S]",C,3184.137237,9.3e-05
+thiazole,"[2,5-2H]",A,7278.097529,4.2e-05
+thiazole,"[2,5-2H]",B,5498.436111,3.9e-05
+thiazole,"[2,5-2H]",C,3130.729943,4.8e-05
+thiazole,"[2-2H, 2-13C]",A,7709.59732,0.00079
+thiazole,"[2-2H, 2-13C]",B,5504.73370,0.00031
+thiazole,"[2-2H, 2-13C]",C,3210.08013,0.00023
+thiazole,"[2-2H, 4-13C]",A,7806.55053,0.00073
+thiazole,"[2-2H, 4-13C]",B,5411.48892,0.00024
+thiazole,"[2-2H, 4-13C]",C,3194.50323,0.00024
+thiazole,"[2-2H, 5-13C]",A,7679.63026,0.0006
+thiazole,"[2-2H, 5-13C]",B,5505.73070,0.00023
+thiazole,"[2-2H, 5-13C]",C,3205.20977,0.0002
+thiazole,"[2-2H, 33S]",A,7867.527,0.026
+thiazole,"[2-2H, 33S]",B,5427.312,0.013
+thiazole,"[2-2H, 33S]",C,3210.21080,0.00027
+thiazole,"[2-2H, 15N]",A,7821.202,0.087
+thiazole,"[2-2H, 15N]",B,5401.281,0.044
+thiazole,"[2-2H, 15N]",C,3193.38982,0.00036
+thiazole,"[2,5-2H, 34S]",A,7277.29619,0.00017
+thiazole,"[2,5-2H, 34S]",B,5347.685929,8.5e-05
+thiazole,"[2,5-2H, 34S]",C,3081.112250,7.8e-05
+thiazole,"[2,5-2H, 2-13C]",A,7137.70207,0.00069
+thiazole,"[2,5-2H, 2-13C]",B,5496.92108,0.00049
+thiazole,"[2,5-2H, 2-13C]",C,3103.96703,0.00011
+thiazole,"[2,5-2H, 4-13C]",A,7224.70294,0.00051
+thiazole,"[2,5-2H, 4-13C]",B,5406.99039,0.00024
+thiazole,"[2,5-2H, 4-13C]",C,3091.125251,9.8e-05
+thiazole,"[2,5-2H, 5-13C]",A,7123.86525,0.00046
+thiazole,"[2,5-2H, 5-13C]",B,5498.57843,0.00032
+thiazole,"[2,5-2H, 5-13C]",C,3101.874495,9.6e-05
+thiazole,"[2,5-2H, 33S]",A,7277.719,0.014
+thiazole,"[2,5-2H, 33S]",B,5421.0278,0.0086
+thiazole,"[2,5-2H, 33S]",C,3105.40452,0.00016
+thiazole,"[2,5-2H, 15N]",A,7240.976,0.023
+thiazole,"[2,5-2H, 15N]",B,5390.551,0.014
+thiazole,"[2,5-2H, 15N]",C,3088.71234,0.00019
+thiazole,"[2,4,5-2H]",A,7124.736,0.023
+thiazole,"[2,4,5-2H]",B,5223.602,0.014
+thiazole,"[2,4,5-2H]",C,3012.61579,0.00026
+thiophene,Thiophene,A,8041.595658,4.4e-05
+thiophene,Thiophene,B,5418.262629,3.6e-05
+thiophene,Thiophene,C,3235.780781,3.9e-05
+thiophene,[2-13C],A,7852.77554,0.00031
+thiophene,[2-13C],B,5418.40562,0.0001
+thiophene,[2-13C],C,3204.806550,8.7e-05
+thiophene,[3-13C],A,7981.28038,0.00034
+thiophene,[3-13C],B,5319.305933,9.8e-05
+thiophene,[3-13C],C,3190.618898,8.8e-05
+thiophene,[34S],A,8041.71507,0.0002
+thiophene,[34S],B,5274.184579,6.9e-05
+thiophene,[34S],C,3183.843198,6.7e-05
+thiophene,[33S],A,8041.6515,0.002
+thiophene,[33S],B,5344.29761,0.00059
+thiophene,[33S],C,3209.25834,0.00013
+thiophene,[2-2H],A,7437.19729,0.0002
+thiophene,[2-2H],B,5413.721571,8.4e-05
+thiophene,[2-2H],C,3131.815069,8.3e-05
+thiophene,[3-2H],A,7855.99758,0.00011
+thiophene,[3-2H],B,5138.229854,6.3e-05
+thiophene,[3-2H],C,3105.222733,7.2e-05
+thiophene,"[2,3-2H]",A,7277.00130,0.00027
+thiophene,"[2,3-2H]",B,5137.627501,9.7e-05
+thiophene,"[2,3-2H]",C,3010.350104,8.7e-05
+thiophene,"[2,4-2H]",A,7288.38317,0.00021
+thiophene,"[2,4-2H]",B,5124.657587,7.7e-05
+thiophene,"[2,4-2H]",C,3007.831223,8.3e-05
+thiophene,"[2,5-2H]",A,6903.42658,0.00012
+thiophene,"[2,5-2H]",B,5410.698544,6.8e-05
+thiophene,"[2,5-2H]",C,3032.130273,7e-05
+thiophene,"[3,4-2H]",A,7616.557,0.016
+thiophene,"[3,4-2H]",B,4914.6794,0.0078
+thiophene,"[3,4-2H]",C,2986.05460,0.00018
+thiophene,"[2,3,4-2H]",A,7072.27605,0.00033
+thiophene,"[2,3,4-2H]",B,4909.46919,0.0001
+thiophene,"[2,3,4-2H]",C,2896.801160,9.4e-05
+thiophene,"[2,3,5-2H]",A,6775.84957,0.00012
+thiophene,"[2,3,5-2H]",B,5124.449058,6.4e-05
+thiophene,"[2,3,5-2H]",C,2916.731610,6.6e-05
+thiophene,"[2,3,4,5-2H]",A,6587.73179,0.0002
+thiophene,"[2,3,4,5-2H]",B,4905.808107,8.5e-05
+thiophene,"[2,3,4,5-2H]",C,2810.897843,7.7e-05
+thiophene,"[2,5-2H, 34S]",A,6903.5350,0.0011
+thiophene,"[2,5-2H, 34S]",B,5268.34308,0.00037
+thiophene,"[2,5-2H, 34S]",C,2986.90670,0.0003
+thiophene,"[2,3,5-2H, 34S]",A,6773.39956,0.00092
+thiophene,"[2,3,5-2H, 34S]",B,4992.25390,0.00032
+thiophene,"[2,3,5-2H, 34S]",C,2872.96911,0.00023
+thiophene,"[2,5-2H, 2-13C]",A,6763.947,0.025
+thiophene,"[2,5-2H, 2-13C]",B,5410.781,0.017
+thiophene,"[2,5-2H, 2-13C]",C,3004.92939,0.00026
+thiophene,"[2,5-2H, 3-13C]",A,6860.081,0.023
+thiophene,"[2,5-2H, 3-13C]",B,5310.447,0.015
+thiophene,"[2,5-2H, 3-13C]",C,2992.15823,0.00026
+thiophene,"[2-2H, 34S]",A,7436.863,0.016
+thiophene,"[2-2H, 34S]",B,5270.7000,0.0092
+thiophene,"[2-2H, 34S]",C,3083.34137,0.00019
+thiophene,"[3-2H, 2-13C]",A,7681.747,0.05
+thiophene,"[3-2H, 2-13C]",B,5137.725,0.024
+thiophene,"[3-2H, 2-13C]",C,3077.43102,0.00028
+thiophene,"[3-2H, 3-13C]",A,7816.981,0.061
+thiophene,"[3-2H, 3-13C]",B,5045.949,0.027
+thiophene,"[3-2H, 3-13C]",C,3065.28740,0.00028
+thiophene,"[3-2H, 4-13C]",A,7775.956,0.056
+thiophene,"[3-2H, 4-13C]",B,5060.889,0.025
+thiophene,"[3-2H, 4-13C]",C,3064.44094,0.00027
+thiophene,"[3-2H, 5-13C]",A,7671.947,0.041
+thiophene,"[3-2H, 5-13C]",B,5138.103,0.019
+thiophene,"[3-2H, 5-13C]",C,3075.99325,0.00024
+thiophene,"[3-2H, 34S]",A,7854.54126,0.00065
+thiophene,"[3-2H, 34S]",B,5003.22949,0.00016
+thiophene,"[3-2H, 34S]",C,3055.16594,0.00014
+formaldehyde,H2C16O parent,A,281970.56478,0.00401
+formaldehyde,H2C16O parent,B,38833.9870242,0.00025
+formaldehyde,H2C16O parent,C,34004.2435358,0.00025
+formaldehyde,H2C18O,A,281961.41908,0.054
+formaldehyde,H2C18O,B,36902.2759104,0.00025
+formaldehyde,H2C18O,C,32513.4062496,0.00025
+formaldehyde,H2C17O,A,281965.8007,0.095
+formaldehyde,H2C17O,B,37810.313302,0.000367
+formaldehyde,H2C17O,C,33216.494098,0.000367
+formaldehyde,H2(13)CO,A,281993.04,0.005
+formaldehyde,H2(13)CO,B,37809.107,0.0005
+formaldehyde,H2(13)CO,C,33215.941,0.0005
+formaldehyde,HDCO,A,198118.36,0.005
+formaldehyde,HDCO,B,34909.107,0.0005
+formaldehyde,HDCO,C,29562.871,0.0005
+formaldehyde,D2CO,A,141653.60,0.005
+formaldehyde,D2CO,B,32282.506,0.0005
+formaldehyde,D2CO,C,26186.347,0.0005
+formic_acid,trans-HCOOH,A,77512.229,0.07
+formic_acid,trans-HCOOH,B,12055.105,0.012
+formic_acid,trans-HCOOH,C,10416.114,0.011
+formic_acid,H13COOH,A,75580.8793,0.0039
+formic_acid,H13COOH,B,12053.56994,0.0004
+formic_acid,H13COOH,C,10379.0003,0.0035
+formic_acid,DCOOH,A,57709.23401,0.0007
+formic_acid,DCOOH,B,12055.98357,0.0002
+formic_acid,DCOOH,C,9955.61289,0.00019
+formic_acid,D13COOH,A,56787.65,0.24
+formic_acid,D13COOH,B,12054.043,0.049
+formic_acid,D13COOH,C,9927.130,0.053
+formic_acid,DC18OOH,A,56979.36,0.16
+formic_acid,DC18OOH,B,11397.9890,0.0026
+formic_acid,DC18OOH,C,9482.4113,0.0022
+formic_acid,DCO18OH,A,57440.16,0.28
+formic_acid,DCO18OH,B,11382.628,0.011
+formic_acid,DCO18OH,C,9484.547,0.013
+formic_acid,HCOOD,A,66099.43368,0.002
+formic_acid,HCOOD,B,11762.55737,0.00028
+formic_acid,HCOOD,C,9969.964321,0.000282
+formic_acid,DCOOD,A,50816.53186,0.00135
+formic_acid,DCOOD,B,11759.89095,0.00021
+formic_acid,DCOOD,C,9534.172828,0.000207
+formic_acid,HC18OOH,A,76526.465,0.015
+formic_acid,HC18OOH,B,11397.1065,0.0025
+formic_acid,HC18OOH,C,9904.6859,0.002
+formic_acid,HCO18OH,A,77201.3076,0.0088
+formic_acid,HCO18OH,B,11383.7761,0.0018
+formic_acid,HCO18OH,C,9905.9491,0.0012
+formic_acid,D13COOD,A,50031.88,0.44
+formic_acid,D13COOD,B,11756.1655,0.0151
+formic_acid,D13COOD,C,9503.6307,0.0195
+ketene,"H2C=C=O (normal, 'Current work')",A,282121.6,1.8
+ketene,"H2C=C=O (normal, 'Current work')",B,10293.31894,0.00024
+ketene,"H2C=C=O (normal, 'Current work')",C,9915.90304,0.00024
+ketene,[1-13C],A,282104.2,2.5
+ketene,[1-13C],B,10293.62959,0.00044
+ketene,[1-13C],C,9916.21087,0.00044
+ketene,[2-13C],A,282108.1,2.6
+ketene,[2-13C],B,9960.97788,0.00037
+ketene,[2-13C],C,9607.13942,0.00035
+ketene,[18O],A,282142.0,4
+ketene,[18O],B,9761.23701,0.00038
+ketene,[18O],C,9421.12472,0.00037
+ketene,[17O],A,282175.0,13
+ketene,[17O],B,10013.4722,0.0014
+ketene,[17O],C,9655.9096,0.0013
+ketene,"[1,2-13C] (Guarnieri's constants, reprinted)",A,282031.0,22
+ketene,"[1,2-13C] (Guarnieri's constants, reprinted)",B,9960.8650,0.0025
+ketene,"[1,2-13C] (Guarnieri's constants, reprinted)",C,9607.0550,0.0027
+ketene,[2-2H],A,194292.2,1.3
+ketene,[2-2H],B,9647.06533,0.00021
+ketene,[2-2H],C,9174.64351,0.0002
+ketene,"[2-2H, 1-13C]",A,194256.1,2.3
+ketene,"[2-2H, 1-13C]",B,9646.68707,0.00065
+ketene,"[2-2H, 1-13C]",C,9174.26089,0.00064
+ketene,"[2-2H, 2-13C]",A,193984.2,2.6
+ketene,"[2-2H, 2-13C]",B,9373.43143,0.00063
+ketene,"[2-2H, 2-13C]",C,8926.17792,0.0006
+ketene,"[2-2H, 18O]",A,194243.2,3.1
+ketene,"[2-2H, 18O]",B,9145.12930,0.00076
+ketene,"[2-2H, 18O]",C,8719.33331,0.00072
+ketene,"[2-2H, 17O]",A,194260.6,2.7
+ketene,"[2-2H, 17O]",B,9383.1715,0.0013
+ketene,"[2-2H, 17O]",C,8935.5431,0.0013
+ketene,"[2,2-2H]",A,141490.38,0.28
+ketene,"[2,2-2H]",B,9120.83067,0.00017
+ketene,"[2,2-2H]",C,8552.69981,0.00016
+ketene,"[2,2-2H, 1-13C]",A,141484.52,0.67
+ketene,"[2,2-2H, 1-13C]",B,9119.42658,0.00065
+ketene,"[2,2-2H, 1-13C]",C,8551.48444,0.00071
+ketene,"[2,2-2H, 2-13C]",A,141483.16,0.65
+ketene,"[2,2-2H, 2-13C]",B,8890.47351,0.00067
+ketene,"[2,2-2H, 2-13C]",C,8349.84131,0.00061
+ketene,"[2,2-2H, 18O]",A,141489.40,0.85
+ketene,"[2,2-2H, 18O]",B,8641.83891,0.00056
+ketene,"[2,2-2H, 18O]",C,8130.05311,0.00054
+ketene,"[2,2-2H, 17O]",A,141490.0,1
+ketene,"[2,2-2H, 17O]",B,8869.0621,0.0017
+ketene,"[2,2-2H, 17O]",C,8330.8819,0.0013
+sulfur_dioxide,32S16O2,A,60778.5553,0.0056
+sulfur_dioxide,32S16O2,B,10317.91220,0.00106
+sulfur_dioxide,32S16O2,C,8799.651056,0.000927
+sulfur_dioxide,33S16O2,A,59856.4540,0.0681
+sulfur_dioxide,33S16O2,B,10318.1328,0.0121
+sulfur_dioxide,33S16O2,C,8780.08934,0.00116
+sulfur_dioxide,34S16O2,A,58991.1970,0.015
+sulfur_dioxide,34S16O2,B,10318.3582,0.0028
+sulfur_dioxide,34S16O2,C,8761.25810,0.00246
+thioformaldehyde,H2CS,A,291613.34,0.0115
+thioformaldehyde,H2CS,B,17698.994,0.0005
+thioformaldehyde,H2CS,C,16652.498,0.0005
+thioformaldehyde,H2C33S,A,291612.9,0.306
+thioformaldehyde,H2C33S,B,17538.843,0.0005
+thioformaldehyde,H2C33S,C,16510.639,0.0005
+thioformaldehyde,H2C34S,A,291612.0,0.34
+thioformaldehyde,H2C34S,B,17388.498,0.0005
+thioformaldehyde,H2C34S,C,16377.325,0.0005
+thioformaldehyde,H2C36S,A,291609.7,0.94
+thioformaldehyde,H2C36S,B,17111.828,0.000928
+thioformaldehyde,H2C36S,C,16131.646,0.000928
+thioformaldehyde,H2(13)CS,A,291628.8,0.35
+thioformaldehyde,H2(13)CS,B,16998.786,0.0005
+thioformaldehyde,H2(13)CS,C,16031.192,0.0005
+thioformaldehyde,H2(13)C34S,A,291638.0,16.1
+thioformaldehyde,H2(13)C34S,B,16685.867,0.00203
+thioformaldehyde,H2(13)C34S,C,15752.571,0.00203
+thioformaldehyde,HDCS,A,202715.3,0.44
+thioformaldehyde,HDCS,B,16110.811,0.000913
+thioformaldehyde,HDCS,C,14891.548,0.000913
+thioformaldehyde,D2CS,A,146399.0,0.26
+thioformaldehyde,D2CS,B,14904.267,0.00591
+thioformaldehyde,D2CS,C,13495.845,0.00591
+benzene,C6H5D,A,5689.1388,0.0078
+benzene,C6H5D,B,5323.9345,0.0075
+benzene,C6H5D,C,2749.7028,0.0071
+benzene,o-C6H4D2,A,5498.0596,0.0036
+benzene,o-C6H4D2,B,5164.2423,0.0032
+benzene,o-C6H4D2,C,2662.4989,0.0027
+benzene,m-C6H4D2,A,5502.6763,0.0068
+benzene,m-C6H4D2,B,5152.0624,0.0067
+benzene,m-C6H4D2,C,2660.3604,0.0066
+benzene,"1,2,3-C6H3D3",A,5168.014,0.014
+benzene,"1,2,3-C6H3D3",B,5151.939,0.044
+benzene,"1,2,3-C6H3D3",C,2579.5784,0.0056
+benzene,o-C6H2D4,A,5163.7209,0.0041
+benzene,o-C6H2D4,B,4846.829,0.012
+benzene,o-C6H2D4,C,2499.7901,0.0016
+benzene,m-C6H2D4,A,5151.8302,0.007
+benzene,m-C6H2D4,B,4850.2708,0.0066
+benzene,m-C6H2D4,C,2497.91678,0.00065
+benzene,C6HD5,A,4998.2780,0.0054
+benzene,C6HD5,B,4707.3430,0.0049
+benzene,C6HD5,C,2423.93450,0.00087
+maleic_anhydride,maleic anhydride,A,6842.486,0.013
+maleic_anhydride,maleic anhydride,B,2467.614,0.008
+maleic_anhydride,maleic anhydride,C,1813.627,0.008
+maleic_anhydride,D2,A,6106.159,0.007
+maleic_anhydride,D2,B,2423.551,0.003
+maleic_anhydride,D2,C,1734.998,0.003
+maleic_anhydride,13C2,A,6841.501,0.033
+maleic_anhydride,13C2,B,2452.607,0.009
+maleic_anhydride,13C2,C,1805.442,0.006
+maleic_anhydride,13C3,A,6691.282,0.023
+maleic_anhydride,13C3,B,2462.240,0.006
+maleic_anhydride,13C3,C,1799.954,0.005
+maleic_anhydride,18O1,A,6688.643,0.024
+maleic_anhydride,18O1,B,2467.808,0.008
+maleic_anhydride,18O1,C,1802.755,0.005
+maleic_anhydride,18O6,A,6790.337,0.044
+maleic_anhydride,18O6,B,2354.397,0.011
+maleic_anhydride,18O6,C,1748.276,0.008
+maleic_anhydride,"13C2,D2",A,6104.567,0.025
+maleic_anhydride,"13C2,D2",B,2409.078,0.008
+maleic_anhydride,"13C2,D2",C,1727.440,0.005
+maleic_anhydride,"13C3,D2",A,5993.203,0.028
+maleic_anhydride,"13C3,D2",B,2418.373,0.007
+maleic_anhydride,"13C3,D2",C,1723.126,0.005
+maleic_anhydride,"18O1,D2",A,5971.996,0.016
+maleic_anhydride,"18O1,D2",B,2423.742,0.006
+maleic_anhydride,"18O1,D2",C,1724.104,0.004
+maleic_anhydride,"18O6,D2",A,6058.195,0.014
+maleic_anhydride,"18O6,D2",B,2314.121,0.005
+maleic_anhydride,"18O6,D2",C,1674.540,0.003
+hydrazoic_acid,HN3,A,611034.143,0.029
+hydrazoic_acid,HN3,B,12034.984,0.00056
+hydrazoic_acid,HN3,C,11782.287,0.00083
+hydrazoic_acid,[2H],A,344746.621,0.017
+hydrazoic_acid,[2H],B,11350.717,0.00051
+hydrazoic_acid,[2H],C,10965.958,0.0005
+hydrazoic_acid,[1-15N],A,605576.900,0.035
+hydrazoic_acid,[1-15N],B,11668.321,0.00074
+hydrazoic_acid,[1-15N],C,11428.634,0.001
+hydrazoic_acid,[2-15N],A,610033.003,0.09
+hydrazoic_acid,[2-15N],B,12034.149,0.0025
+hydrazoic_acid,[2-15N],C,11781.100,0.0024
+hydrazoic_acid,[3-15N],A,610977.577,0.03
+hydrazoic_acid,[3-15N],B,11642.536,0.00065
+hydrazoic_acid,[3-15N],C,11405.842,0.00091
+hydrazoic_acid,"[2H, 1-15N]",A,340247.312,0.014
+hydrazoic_acid,"[2H, 1-15N]",B,11045.521,0.00059
+hydrazoic_acid,"[2H, 1-15N]",C,10676.372,0.00051
+hydrazoic_acid,"[2H, 2-15N]",A,344618.818,0.052
+hydrazoic_acid,"[2H, 2-15N]",B,11348.346,0.0015
+hydrazoic_acid,"[2H, 2-15N]",C,10963.631,0.0018
+hydrazoic_acid,"[2H, 3-15N]",A,344727.744,0.017
+hydrazoic_acid,"[2H, 3-15N]",B,10979.893,0.00061
+hydrazoic_acid,"[2H, 3-15N]",C,10619.408,0.00057
+hydrazoic_acid,"[1,2-15N]",A,604507.443,0.046
+hydrazoic_acid,"[1,2-15N]",B,11666.355,0.0014
+hydrazoic_acid,"[1,2-15N]",C,11426.344,0.0019
+hydrazoic_acid,"[1,3-15N]",A,605510.191,0.032
+hydrazoic_acid,"[1,3-15N]",B,11283.093,0.00093
+hydrazoic_acid,"[1,3-15N]",C,11058.772,0.0012
+hydrazoic_acid,"[2,3-15N]",A,609961.095,0.06
+hydrazoic_acid,"[2,3-15N]",B,11642.642,0.0022
+hydrazoic_acid,"[2,3-15N]",C,11405.580,0.0032
+hydrazoic_acid,"[2H, 1,2-15N]",A,340093.984,0.029
+hydrazoic_acid,"[2H, 1,2-15N]",B,11041.857,0.0013
+hydrazoic_acid,"[2H, 1,2-15N]",C,10672.817,0.0016
+hydrazoic_acid,"[2H, 1,3-15N]",A,340233.197,0.015
+hydrazoic_acid,"[2H, 1,3-15N]",B,10680.118,0.0007
+hydrazoic_acid,"[2H, 1,3-15N]",C,10334.556,0.00086
+hydrazoic_acid,"[2H, 2,3-15N]",A,344602.438,0.035
+hydrazoic_acid,"[2H, 2,3-15N]",B,10978.923,0.0013
+hydrazoic_acid,"[2H, 2,3-15N]",C,10618.402,0.0018
+dimethyl_ether,parent,A,38788.162,0.025
+dimethyl_ether,parent,B,10056.509,0.006
+dimethyl_ether,parent,C,8886.804,0.005
+dimethyl_ether,(CH3)2-18O,A,37172.343,0.019
+dimethyl_ether,(CH3)2-18O,B,10058.257,0.005
+dimethyl_ether,(CH3)2-18O,C,8799.546,0.004
+dimethyl_ether,13CH3OCH3,A,38615.722,0.021
+dimethyl_ether,13CH3OCH3,B,9795.652,0.005
+dimethyl_ether,13CH3OCH3,C,8673.639,0.005
+dimethyl_ether,CH3OCH2Dp,A,38281.541,0.038
+dimethyl_ether,CH3OCH2Dp,B,9309.206,0.01
+dimethyl_ether,CH3OCH2Dp,C,8277.943,0.008
+dimethyl_ether,CH3OCH2Do,A,34764.242,0.038
+dimethyl_ether,CH3OCH2Do,B,9642.43,0.1
+dimethyl_ether,CH3OCH2Do,C,8537.205,0.008
+dimethyl_ether,CH3OCD2Hp,A,31492.884,0.032
+dimethyl_ether,CH3OCD2Hp,B,9226.434,0.008
+dimethyl_ether,CH3OCD2Hp,C,8256.869,0.007
+dimethyl_ether,CH3OCD2Ho,A,34199.914,0.032
+dimethyl_ether,CH3OCD2Ho,B,8976.858,0.008
+dimethyl_ether,CH3OCD2Ho,C,7984.112,0.007
+dimethyl_ether,CH3OCD3,A,30912.357,0.024
+dimethyl_ether,CH3OCD3,B,8635.549,0.006
+dimethyl_ether,CH3OCD3,C,7747.481,0.006
+dimethyl_ether,13CH3OCD3,A,30795.899,0.034
+dimethyl_ether,13CH3OCD3,B,8414.195,0.009
+dimethyl_ether,13CH3OCD3,C,7561.704,0.008
+dimethyl_ether,CH3-18O-CD3,A,29779.220,0.032
+dimethyl_ether,CH3-18O-CD3,B,8633.634,0.008
+dimethyl_ether,CH3-18O-CD3,C,7672.081,0.007
+dimethyl_ether,CH3O13CD3,A,30847.90,0.45
+dimethyl_ether,CH3O13CD3,B,8469.347,0.011
+dimethyl_ether,CH3O13CD3,C,7609.406,0.009
+dimethyl_ether,(CD3)2O,A,25696.425,0.01
+dimethyl_ether,(CD3)2O,B,7483.852,0.003
+dimethyl_ether,(CD3)2O,C,6798.089,0.002
+dimethyl_ether,CD3OCH2Dp,A,30632.923,0.036
+dimethyl_ether,CD3OCH2Dp,B,8024.522,0.012
+dimethyl_ether,CD3OCH2Dp,C,7239.067,0.008
+dimethyl_ether,CD3OCH2Do,A,28274.150,0.033
+dimethyl_ether,CD3OCH2Do,B,8306.515,0.01
+dimethyl_ether,CD3OCH2Do,C,7460.470,0.007
+dimethyl_ether,CD3OCD2Hp,A,26050.220,0.017
+dimethyl_ether,CD3OCD2Hp,B,7976.282,0.005
+dimethyl_ether,CD3OCD2Hp,C,7226.842,0.004
+dimethyl_ether,CD3OCD2Ho,A,27945.018,0.022
+dimethyl_ether,CD3OCD2Ho,B,7757.271,0.006
+dimethyl_ether,CD3OCD2Ho,C,6996.412,0.005
+dimethyl_ether,13CD3OCD3,A,25649.234,0.031
+dimethyl_ether,13CD3OCD3,B,7338.549,0.013
+dimethyl_ether,13CD3OCD3,C,6674.675,0.009
+chlorofluoromethane,331 Cl-35,A,41810.1,0.05
+chlorofluoromethane,331 Cl-35,B,5715.7,0.05
+chlorofluoromethane,331 Cl-35,C,5194.6,0.05
+chlorofluoromethane,332 Cl-37,A,41738.2,0.05
+chlorofluoromethane,332 Cl-37,B,5580.5,0.05
+chlorofluoromethane,332 Cl-37,C,5081.6,0.05
+ozone,1841 all-16O,A,106536.1,0.05
+ozone,1841 all-16O,B,13349.12,0.005
+ozone,1841 all-16O,C,11834.45,0.005
+ozone,1842 18O terminal,A,104569.4,0.05
+ozone,1842 18O terminal,B,12590.4,0.05
+ozone,1842 18O terminal,C,11214.6,0.05
+ozone,1843 18O central,A,98645.96,0.005
+ozone,1843 18O central,B,13352.51,0.005
+ozone,1843 18O central,C,11731.78,0.005
+ozone,1844 18O central+terminal,A,96676.8,0.05
+ozone,1844 18O central+terminal,B,12591.4,0.05
+ozone,1844 18O central+terminal,C,11115.6,0.05
+ozone,1845 all-18O,A,94768.2,0.05
+ozone,1845 all-18O,B,11886.5,0.05
+ozone,1845 all-18O,C,10536.9,0.05
+vinyl_fluoride,781 parent,A,64584.672,0.051
+vinyl_fluoride,781 parent,B,10636.809,0.009
+vinyl_fluoride,781 parent,C,9118.108,0.006
+vinyl_fluoride,782 13C (CH2),A,64211.333,0.108
+vinyl_fluoride,782 13C (CH2),B,10295.265,0.018
+vinyl_fluoride,782 13C (CH2),C,8858.851,0.013
+vinyl_fluoride,783 13C (CHF),A,62977.398,0.077
+vinyl_fluoride,783 13C (CHF),B,10634.218,0.013
+vinyl_fluoride,783 13C (CHF),C,9083.166,0.009
+vinyl_fluoride,784 D (CHF),A,49930.986,0.091
+vinyl_fluoride,784 D (CHF),B,10635.434,0.015
+vinyl_fluoride,784 D (CHF),C,8753.124,0.009
+vinyl_fluoride,787 D cis,A,53609.855,0.227
+vinyl_fluoride,787 D cis,B,10278.245,0.039
+vinyl_fluoride,787 D cis,C,8610.352,0.025
+vinyl_fluoride,788 D trans,A,63789.713,0.078
+vinyl_fluoride,788 D trans,B,9668.180,0.014
+vinyl_fluoride,788 D trans,C,8383.947,0.009
+vinyl_fluoride,789 D trans + D (CHF),A,49547.985,0.099
+vinyl_fluoride,789 D trans + D (CHF),B,9667.173,0.015
+vinyl_fluoride,789 D trans + D (CHF),C,8076.940,0.01
+vinyl_fluoride,791 D cis + D (CHF),A,42818.339,0.211
+vinyl_fluoride,791 D cis + D (CHF),B,10274.671,0.044
+vinyl_fluoride,791 D cis + D (CHF),C,8272.260,0.04
+water,H2-16O,A,835712.5,0.05
+water,H2-16O,B,435059.0,0.05
+water,H2-16O,C,278357.3,0.05
+water,D2-16O,A,462278.3,0.05
+water,D2-16O,B,218038.5,0.05
+water,D2-16O,C,145258.5,0.05
+acetyl_fluoride,391 parent,A,11039.28,0.005
+acetyl_fluoride,391 parent,B,9685.65,0.005
+acetyl_fluoride,391 parent,C,5322.05,0.005
+acetyl_fluoride,392 CD3,A,10319.46,0.005
+acetyl_fluoride,392 CD3,B,7986.06,0.005
+acetyl_fluoride,392 CD3,C,4763.02,0.005
+acetyl_fluoride,393 13C methyl,A,11038.83,0.005
+acetyl_fluoride,393 13C methyl,B,9309.72,0.005
+acetyl_fluoride,393 13C methyl,C,5206.44,0.005
+acetyl_fluoride,394 18O,A,10522.74,0.005
+acetyl_fluoride,394 18O,B,9470.63,0.005
+acetyl_fluoride,394 18O,C,5136.20,0.005
+acetyl_fluoride,395 D2 out of plane,A,10586.16,0.005
+acetyl_fluoride,395 D2 out of plane,B,8420.42,0.005
+acetyl_fluoride,395 D2 out of plane,C,4971.86,0.005
+acetyl_fluoride,396 D in plane + D out,A,10591.19,0.005
+acetyl_fluoride,396 D in plane + D out,B,8467.89,0.005
+acetyl_fluoride,396 D in plane + D out,C,4908.64,0.005
+acetyl_fluoride,397 D in plane,A,10919.20,0.005
+acetyl_fluoride,397 D in plane,B,8971.39,0.005
+acetyl_fluoride,397 D in plane,C,5075.09,0.005
+acetyl_fluoride,398 D out of plane,A,10805.96,0.005
+acetyl_fluoride,398 D out of plane,B,9016.47,0.005
+acetyl_fluoride,398 D out of plane,C,5134.54,0.005
+acetyl_fluoride,399 13C carbonyl,A,11034.56,0.005
+acetyl_fluoride,399 13C carbonyl,B,9686.60,0.005
+acetyl_fluoride,399 13C carbonyl,C,5321.32,0.005
+acetyl_fluoride,401 CD3 + 13C carbonyl,A,10315.05,0.005
+acetyl_fluoride,401 CD3 + 13C carbonyl,B,7985.33,0.005
+acetyl_fluoride,401 CD3 + 13C carbonyl,C,4761.80,0.005
+fluoroacetylene,621 parent,B,9706.22,0.005
+fluoroacetylene,622 13C (CF),B,9700.71,0.005
+fluoroacetylene,623 13C (CH),B,9373.95,0.005
+fluoroacetylene,624 D,B,8736.09,0.005
+fluoroacetylene,625 D + 13C (CF),B,8733.94,0.005
+fluoroacetylene,626 D + 13C (CH),B,8486.33,0.005
+fluoroethane,551 parent,A,36070.30,0.005
+fluoroethane,551 parent,B,9364.54,0.005
+fluoroethane,551 parent,C,8199.74,0.005
+fluoroethane,552 D on CH2F,A,31140.2,0.05
+fluoroethane,552 D on CH2F,B,9252.63,0.005
+fluoroethane,552 D on CH2F,C,7995.51,0.005
+fluoroethane,553 D methyl gauche,A,32601.8,0.05
+fluoroethane,553 D methyl gauche,B,8953.99,0.005
+fluoroethane,553 D methyl gauche,C,7866.31,0.005
+fluoroethane,554 D methyl anti,A,35693.3,0.05
+fluoroethane,554 D methyl anti,B,8623.86,0.005
+fluoroethane,554 D methyl anti,C,7611.59,0.005
+fluoroethane,555 13C on CH2F,A,35250.1,0.05
+fluoroethane,555 13C on CH2F,B,9365.66,0.005
+fluoroethane,555 13C on CH2F,C,8157.15,0.005
+fluoroethane,556 13C methyl,A,35915.4,0.05
+fluoroethane,556 13C methyl,B,9089.05,0.005
+fluoroethane,556 13C methyl,C,7980.16,0.005
+formyl_fluoride,271 parent,A,91153.57,0.005
+formyl_fluoride,271 parent,B,11760.37,0.005
+formyl_fluoride,271 parent,C,10396.79,0.005
+formyl_fluoride,272 D,A,65096.59,0.005
+formyl_fluoride,272 D,B,11761.74,0.005
+formyl_fluoride,272 D,C,9941.71,0.005
+formyl_fluoride,273 13C,A,88505.1,0.05
+formyl_fluoride,273 13C,B,11755.2,0.05
+formyl_fluoride,273 13C,C,10357.3,0.05
+formyl_fluoride,274 18O,A,89769.5,0.05
+formyl_fluoride,274 18O,B,11102.9,0.05
+formyl_fluoride,274 18O,C,9863.4,0.05
+isocyanic_acid,301 HNCO,B,11071.02,0.005
+isocyanic_acid,301 HNCO,C,10910.58,0.005
+isocyanic_acid,303 DNCO,B,10313.61,0.005
+isocyanic_acid,303 DNCO,C,10079.67,0.005
