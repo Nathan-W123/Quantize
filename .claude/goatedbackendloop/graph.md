@@ -28,6 +28,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-234 · output.cache_dir also keeps the held corrections' minimum search; pyridine uncertainty after a run 2932 -> 123 s · 2026-12-29 · done
 - T-235 · diagnose pyridine's bootstrap refusals (B15): symmetrised step with symmetry-breaking species · 2026-12-29 · done
 - T-236 · opt-in: joint step solved in the symmetric subspace (D-480) · 2026-12-29 · done
+- T-237 · measure symmetric_subspace_step on the T-231 held-out set (D-481) · 2026-12-29 · building
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -98,3 +99,5 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - D-480 --governs--> C:joint-optimizer · 2026-12-29
 - T-236 --touched--> C:joint-optimizer, C:symmetry · 2026-12-29
 - T-236 --touched--> C:uncertainty · 2026-12-29
+- T-237 --decided--> D-481 · 2026-12-29
+- D-481 --governs--> C:joint-optimizer · 2026-12-29
