@@ -27,7 +27,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-233 · output.cache_dir also keeps pyscf Hessians and gradients, bit for bit on one thread · 2026-12-29 · done
 - T-234 · output.cache_dir also keeps the held corrections' minimum search; pyridine uncertainty after a run 2932 -> 123 s · 2026-12-29 · done
 - T-235 · diagnose pyridine's bootstrap refusals (B15): symmetrised step with symmetry-breaking species · 2026-12-29 · done
-- T-236 · opt-in: joint step solved in the symmetric subspace (D-480) · 2026-12-29 · building
+- T-236 · opt-in: joint step solved in the symmetric subspace (D-480) · 2026-12-29 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -97,3 +97,4 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-236 --decided--> D-480 · 2026-12-29
 - D-480 --governs--> C:joint-optimizer · 2026-12-29
 - T-236 --touched--> C:joint-optimizer, C:symmetry · 2026-12-29
+- T-236 --touched--> C:uncertainty · 2026-12-29

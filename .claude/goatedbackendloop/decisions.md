@@ -3629,4 +3629,5 @@
 - Alternatives considered: (b) bootstrap-only polish; turning (a) on by default (changes answers: the user's call); done for now.
 - Source: auto-picked, no answer in 15 min (deadline 14:32 UTC)
 - Revisit if: the restricted step changes the objective (the quantum weight calibration must stay the unrestricted one), or a split-objective run needs the same.
+- Outcome (T-236, 2026-12-29): shipped off by default (c37cb99, tests 5c79db5, README dd4be31). On, HF/6-31G: pyridine, furan, pyrimidine keep 32 of 32 refits (0 before), each within 7e-6 widths of its optimum, sd/analytic median 0.949 / 0.955 / 0.902, main bonds move up to 0.22 / 0.61 / 0.66 mA; water+HDO HF/cc-pVDZ 32 of 32 (6 of 16 before), O-H +0.025 mA. Default results bit-identical to the parent (verifier, 13 fits + bootstrap). Full suite 3029 passed, 10 skipped. Turning it on by default stays the user's call (it moves answers, and the benchmark rows carry the bias too: symmetry auto).
 
