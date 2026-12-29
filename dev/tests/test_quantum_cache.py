@@ -857,12 +857,12 @@ def test_translate_says_which_backends_the_cache_covers(tmp_path):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         translate_config(copy.deepcopy(cfg))
-    assert "the analytic_water backend's Hessians and gradients are not cached" in buf.getvalue()
+    assert "the analytic_water backend's Hessians, gradients and minimum searches are not cached" in buf.getvalue()
     cfg["quantum"] = {"backend": "pyscf_hf", "method": "HF", "basis": "STO-3G"}
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         translate_config(cfg)
-    assert "(Hessians and gradients read when computed before with the same inputs)" in buf.getvalue()
+    assert "(Hessians, gradients and minimum searches read when computed before with the same inputs)" in buf.getvalue()
 
 
 def test_the_run_log_says_what_was_read(tmp_path):

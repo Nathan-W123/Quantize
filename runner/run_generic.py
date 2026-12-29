@@ -2442,11 +2442,11 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
             except Exception:  # noqa: BLE001 — an unknown backend fails later, where it is built
                 _caches = False
             if _caches:
-                print(f"[{name}] cache        : {reference_cache_dir} (Hessians and gradients read when "
-                      "computed before with the same inputs)")
+                print(f"[{name}] cache        : {reference_cache_dir} (Hessians, gradients and minimum "
+                      "searches read when computed before with the same inputs)")
             else:
-                print(f"[{name}] cache        : {reference_cache_dir} (the {backend} backend's Hessians "
-                      "and gradients are not cached; only pyscf's are)")
+                print(f"[{name}] cache        : {reference_cache_dir} (the {backend} backend's Hessians, "
+                      "gradients and minimum searches are not cached; only pyscf's are)")
 
     return {
         "name": name,
