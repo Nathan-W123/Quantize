@@ -47,4 +47,5 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 - 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
+- Q-336 (asked 20:20 UTC): paper prep while the rebuild runs: 1 (Recommended) draft the outline and methods section in docs/paper/draft.md; 2 build the fixed-quadratic ablation hook (B16); 3 wait. Deadline 20:35 UTC, wake-up via send_later (Q-336 deadline).
 ## Handoff
