@@ -1,7 +1,8 @@
 # Draft: equilibrium structures from rotational constants and a cheap quantum energy surface
 
 The working draft is now a Google Doc in the author's Drive, made from this file on 2026-12-29.
-Edit the Doc; this file is the first outline, kept for the record.
+Edit the Doc; this file is the first outline, kept for the record. It predates the refit of the
+offsets (D-497) and the thin-data runs (D-494), which are in the Doc.
 
 Status (2026-12-29): an outline with the introduction, the results plan, the limits and the
 statements drafted. The methods section will be filled from a draft written against the frozen

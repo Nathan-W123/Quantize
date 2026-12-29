@@ -169,9 +169,9 @@ def test_shipped_table_never_pools_a_held_out_molecule():
 
 
 @pytest.mark.parametrize("method,basis", [("hf", "6-31g"), ("b3lyp", "6-31g(d)")])
-def test_shipped_table_equals_the_benchmark_pool(method, basis):
-    """Recomputed from the benchmark's own pool and theory cache, when the cache
-    exists (scripts/build_bond_offset_table.py writes both)."""
+def test_shipped_table_equals_the_rebuilt_one(method, basis):
+    """Recomputed from the pool's r_e structures and the theory cache, when the
+    cache exists (scripts/build_bond_offset_table.py writes both)."""
     tag = f"{method}_{basis}".replace("(", "").replace(")", "")
     cache = _ROOT / "output" / f"theory_geometries_{tag}.json"
     entry = T.load_table().get(f"{method}/{basis}")
@@ -180,12 +180,24 @@ def test_shipped_table_equals_the_benchmark_pool(method, basis):
     theory = json.loads(cache.read_text())
     if not all(k in theory for k in entry["pool"]):
         pytest.skip("theory cache does not hold the whole pool")
-    from backend.spectral.bond_offsets import leave_one_out_offsets
-    per = {k: theory[k]["offsets"] for k in entry["pool"]}
-    means = leave_one_out_offsets(per, exclude_key="__none__")
-    assert set(means) == set(entry["classes"])
-    for cls, v in means.items():
-        assert entry["classes"][cls]["offset_ang"] == pytest.approx(v, abs=1e-9), cls
+    import scripts.build_bond_offset_table as BUILD
+    scored, references = BUILD.pool_molecules()
+    pool = [m for m in [*scored, *references] if m.key in entry["pool"]]
+    classes, keys = BUILD.table_from(theory, pool, [])
+    assert keys == entry["pool"] and set(classes) == set(entry["classes"])
+    for cls, c in classes.items():
+        assert entry["classes"][cls]["offset_ang"] == pytest.approx(c["offset_ang"], abs=1e-9), cls
+        assert entry["classes"][cls]["n"] == c["n"], cls
+
+
+def test_shipped_offsets_are_the_means_of_their_recorded_errors():
+    """Needs no theory cache: each class's offset is the mean over its bonds of the
+    errors the table lists by molecule."""
+    for key, entry in T.load_table().items():
+        for cls, c in entry["classes"].items():
+            errs = [e for v in c["errors_ang"].values() for e in v]
+            assert set(c["errors_ang"]) == set(c["members"]) and len(errs) == c["n"], (key, cls)
+            assert c["offset_ang"] == pytest.approx(np.mean(errs), abs=1e-12), (key, cls)
 
 
 def test_config_setting_is_validated_and_refused_where_no_table():
@@ -288,19 +300,24 @@ def test_true_is_refused_where_the_offsets_cannot_apply():
     assert "not applied: the corrections are at a separate level" in buf.getvalue()
 
 
-def test_table_pool_is_the_benchmarks_pool():
-    """Checkable on a clean checkout: every level's pool holds all nine scored
-    benchmark molecules and otherwise only calibration-only references."""
+def test_table_pool_holds_every_equilibrium_reference_and_nothing_else():
+    """Checkable on a clean checkout (D-493): the four scored molecules with an r_e
+    structure and every calibration-only reference, less those whose theory minimum
+    is another conformer, which the table names."""
     sys.argv = [sys.argv[0], "method=hf", "basis=6-31g"]
-    import scripts.accuracy_upgrades_benchmark as AUB
-    from dev.monofluoro_references import CALIBRATION_ONLY
+    import scripts.build_bond_offset_table as BUILD
 
-    nine = {m.key for m in AUB.benchmark_pool()}
-    allowed = nine | {m.key for m in CALIBRATION_ONLY}
-    for key, entry in T.load_table().items():
-        pool = set(entry["pool"])
-        assert nine <= pool, (key, sorted(nine - pool))
-        assert pool <= allowed, (key, sorted(pool - allowed))
+    scored, references = BUILD.pool_molecules()
+    assert len(scored) == 4 and len(references) == 32
+    want = {m.key for m in [*scored, *references]}
+    levels = T.load_table()
+    assert set(levels) == {"hf/6-31g", "b3lyp/6-31g(d)"}
+    for key, entry in levels.items():
+        assert entry["reference"] == "r_e", key
+        out = want - set(entry["pool"])
+        assert set(entry["pool"]) <= want, key
+        assert out == ({"hydrogen_peroxide", "isothiocyanic_acid"} if key == "hf/6-31g" else set()), key
+        assert all(f"{k} left out" in entry["calibration_left_out"] for k in out), key
 
 
 def test_a_slightly_asymmetric_minimum_gets_equal_tilts_on_equivalent_bonds():

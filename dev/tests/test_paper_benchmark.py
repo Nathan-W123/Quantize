@@ -492,8 +492,12 @@ def test_water_end_to_end(water_runs):
     assert hy["hybrid"]["bond_rms_ma"] < 0.7 and mp["hybrid_mp2"]["bond_rms_ma"] < 0.7
     for leg in (hy["me"], hy["me_raw"], hy["me_w"], mp["me_mp2"], mp["me_w_mp2"]):
         assert leg["bond_rms_ma"] < 1.0
-    # Water is in the offsets pool: its offsets put the bonds on the reference.
-    assert hy["theory_offsets"]["bond_rms_ma"] < 0.05
+    # Water is one of three molecules behind the H-O offset: the targets miss its
+    # reference by its own error less the class mean, no more.
+    ho = json.loads((_ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json")
+                    .read_text())["levels"]["hf/6-31g"]["classes"]["H-O"]
+    miss = 1e3 * abs(ho["errors_ang"]["water"][0] - ho["offset_ang"])
+    assert ho["n"] == 3 and hy["theory_offsets"]["bond_rms_ma"] == pytest.approx(miss, abs=0.02)
     # Classic ME (centred on the minimum) differs from ME centred on the targets,
     # and both differ from ME with the hybrid's own data term.
     assert abs(hy["me_raw"]["bond_rms_ma"] - hy["me"]["bond_rms_ma"]) > 1e-3

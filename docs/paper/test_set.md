@@ -1,18 +1,22 @@
 # The test set for the paper
 
 There are 28 molecules. All 19 held-out molecules are scored against an equilibrium (r_e)
-structure. Five calibration molecules have none and are scored against an r_s or effective
+structure. Five others have none and are scored against an r_s or effective
 structure: acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride and isocyanic acid.
 
 ## The groups
 
-**Calibration (9 molecules).** These are in the shipped bond-offsets pool at both levels, with nine
-(B3LYP) or seven (HF) more molecules that no table scores:
+**Calibration (4 molecules).** These are in the shipped bond-offsets pool at both levels, with 32
+(B3LYP) or 30 (HF) more references that no table scores:
 
-acetyl fluoride, chlorofluoromethane, fluoroacetylene, fluoroethane, formyl fluoride, isocyanic
-acid, ozone, vinyl fluoride and water.
+chlorofluoromethane, ozone, vinyl fluoride and water.
 
 Their "theory + offsets" results are in-sample, because the offsets were fitted to them.
+
+**No equilibrium reference (5 molecules).** Acetyl fluoride, fluoroacetylene, fluoroethane, formyl
+fluoride and isocyanic acid. They left the pool when the offsets were refitted against r_e
+structures only (D-493, D-497). Their rows are reported apart: a miss against an r_s or effective
+structure is not an equilibrium error.
 
 **Held out (19 molecules).** None of these molecules is in the offsets pool:
 

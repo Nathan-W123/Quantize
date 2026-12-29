@@ -3761,3 +3761,13 @@
 - Limits of the check: the quantum ratio was computed for formaldehyde only; reference angles carry their own errors; unlike-for-like classes are pooled.
 - Source: my analysis (scratch: shape/formaldehyde.py, shape/ratio.py), unconfirmed by the user.
 - Revisit if: the thin-data runs go against the prediction; then the prior's shape for angles is the first thing to examine.
+
+### D-497 · The refitted offsets are the default, and the paper's rebuild restarts from one new commit (2026-12-29)
+- Result of D-493's test: mean held-out bond-target error (theory minus offset against r_e^SE, 19 molecules, no fit) HF 17.35 -> 14.42 mA (change -2.92, standard error 0.98), B3LYP 4.94 -> 4.41 (-0.53, 0.22); better on 13 of 19 at each. Not worse at either level, so the new table is the default, by the rule and as the user was told.
+- Worse: at HF acrolein, formaldehyde, formic acid, ketene; at B3LYP thiazole, formic acid, ketene, maleic anhydride (about 0.2 to 1.6 mA; ketene at HF 2.6). C=O and C-O share a class, as do C-N of every order.
+- A fault fixed after the scores were first read: the builder left ring H atoms free to leave the plane (one printed angle each), so pyrrole's reference stood 0.3 A out of plane and the conformer check dropped it. Bond lengths were right. With pyrrole out: HF 14.58, B3LYP 4.39; with it in: 14.42, 4.41. Passes either way; the rule always admitted pyrrole.
+- The theory minima of pyrrole, pyrazole and imidazole were found from the bent starting shapes; they converged to flat minima (thickness under 3e-4 A) and were not rerun.
+- Rebuild: restarted in full from the new commit instead of mixing it with 25f3e23 (18 of 177 results done; about 6 CPU hours lost). All of the paper's tables, the ablation and the thin-data runs then share one commit. The 18 old results are kept (t238/out_25f3e23): theory and MP2-target runs of the same molecules must repeat bit for bit.
+- Benchmark groups: the five molecules with no equilibrium reference left the pool; they are reported as their own group, not as calibration.
+- Source: rule recorded in D-493 and told to the user before the result; the restart is my choice, unconfirmed.
+- Revisit if: the rebuilt hybrid is worse with the new table than the dimethyl ether and water runs with the old one suggest.

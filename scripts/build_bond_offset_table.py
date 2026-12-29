@@ -26,7 +26,7 @@ earlier pool (its README tables were run with it), so its offsets differ.
 The theory minima come from the benchmark's own cache,
 output/theory_geometries_<tag>.json, computed by its ``theory_geometries``
 when missing (the same optimisation the benchmark runs). The table records the
-pool, each class's member count and molecules, the code commit and the PySCF
+pool, each class's member count, molecules and errors, the code commit and the PySCF
 version, so a regenerated table can be compared with the shipped one
 (dev/tests/test_bond_offset_tilt.py does that whenever the cache exists).
 """

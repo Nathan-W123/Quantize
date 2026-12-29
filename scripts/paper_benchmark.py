@@ -100,15 +100,18 @@ MAIN_ISOTOPE = {"H": 1, "C": 12, "N": 14, "O": 16, "F": 19, "S": 32, "Cl": 35}
 #: (bond_offsets_by_level.json, both levels): their offsets legs are in-sample.
 #: Every other group is held out of that pool. "held_out_ten" is T-231's ten;
 #: "out_of_sample" were added after every setting was chosen; "flexible" was
-#: added for the paper (D-485).
+#: added for the paper (D-485). "no_equilibrium_reference" are scored against an
+#: r_s or effective structure, so their rows are not equilibrium errors; they left
+#: the pool with the refit of the offsets against r_e only (D-493).
 GROUPS = {
     "held_out_ten": ["aziridine", "acrolein", "pyridine", "oxazole", "furan", "cyclopropanone",
                      "triazole_124", "pyrimidine", "thiazole", "thiophene"],
     "held_out_five": ["formaldehyde", "formic_acid", "ketene", "sulfur_dioxide", "thioformaldehyde"],
     "out_of_sample": ["benzene", "maleic_anhydride", "hydrazoic_acid"],
     "flexible": ["dimethyl_ether"],
-    "calibration": ["acetyl_fluoride", "chlorofluoromethane", "fluoroacetylene", "fluoroethane",
-                    "formyl_fluoride", "isocyanic_acid", "ozone", "vinyl_fluoride", "water"],
+    "calibration": ["chlorofluoromethane", "ozone", "vinyl_fluoride", "water"],
+    "no_equilibrium_reference": ["acetyl_fluoride", "fluoroacetylene", "fluoroethane", "formyl_fluoride",
+                                 "isocyanic_acid"],
 }
 HELD_OUT = [k for g in ("held_out_ten", "held_out_five", "out_of_sample", "flexible") for k in GROUPS[g]]
 

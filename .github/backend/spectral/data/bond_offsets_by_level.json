@@ -1,78 +1,323 @@
 {
- "about": "Bond-class offsets (theory minus reference bond length, Angstrom) per level, from scripts/build_bond_offset_table.py; read by backend.spectral.bond_offset_tilt.",
+ "about": "Bond-class offsets (theory minus equilibrium bond length, Angstrom) per level, from scripts/build_bond_offset_table.py; read by backend.spectral.bond_offset_tilt.",
  "levels": {
   "b3lyp/6-31g(d)": {
    "basis": "6-31g(d)",
    "calibration_left_out": "",
    "classes": {
     "C-C": {
+     "errors_ang": {
+      "acetylene": [
+       0.002150437099134539
+      ],
+      "allene": [
+       0.00046779331693880266
+      ],
+      "cis_chlorofluoroethene": [
+       0.00448681712647736
+      ],
+      "cis_hexatriene": [
+       0.003556743668721385,
+       0.002334531617804503
+      ],
+      "cyclobutene": [
+       1.4420987465513235e-05,
+       0.004725546465213837,
+       0.00860221122568694
+      ],
+      "diacetylene": [
+       0.003963143127510005,
+       -0.00410260454260758
+      ],
+      "glycolaldehyde": [
+       0.011373914463894907
+      ],
+      "oxirane": [
+       0.008458856978673657
+      ],
+      "propanal": [
+       0.01062784486627244
+      ],
+      "pyrrole": [
+       0.006237617155829156,
+       0.002562664119992286
+      ],
+      "trans_glyoxal": [
+       0.00945092972503625
+      ],
+      "vinyl_fluoride": [
+       0.003955216336702039
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
-      "fluoroacetylene",
-      "fluoroethane",
+      "acetylene",
+      "allene",
+      "cis_chlorofluoroethene",
+      "cis_hexatriene",
+      "cyclobutene",
+      "diacetylene",
+      "glycolaldehyde",
+      "oxirane",
+      "propanal",
+      "pyrrole",
+      "trans_glyoxal",
       "vinyl_fluoride"
      ],
-     "n": 4,
-     "offset_ang": 0.0021126766855697476,
-     "spread_ang": 0.005983210418314291
+     "n": 17,
+     "offset_ang": 0.004639181396396826,
+     "spread_ang": 0.003988042702791904
     },
     "C-Cl": {
+     "errors_ang": {
+      "chlorofluoromethane": [
+       0.03815971023705411
+      ],
+      "cis_chlorofluoroethene": [
+       0.023098849939072075
+      ],
+      "dichloromethane": [
+       0.02636805242439655
+      ],
+      "methyl_chloride": [
+       0.025377009449537358
+      ]
+     },
      "members": [
       "chlorofluoromethane",
+      "cis_chlorofluoroethene",
+      "dichloromethane",
       "methyl_chloride"
      ],
-     "n": 2,
-     "offset_ang": 0.03431835984329579,
-     "spread_ang": 0.00894135039375843
+     "n": 4,
+     "offset_ang": 0.028250905512515023,
+     "spread_ang": 0.005842356160683987
     },
     "C-F": {
+     "errors_ang": {
+      "chlorodifluoromethane": [
+       0.004862945019848297
+      ],
+      "chlorofluoromethane": [
+       -0.0012425331135190731
+      ],
+      "cis_chlorofluoroethene": [
+       0.005605787839478404
+      ],
+      "difluoromethane": [
+       0.007221128567440838
+      ],
+      "vinyl_fluoride": [
+       0.004409585890993828
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
+      "chlorodifluoromethane",
       "chlorofluoromethane",
-      "fluoroacetylene",
-      "fluoroethane",
-      "formyl_fluoride",
+      "cis_chlorofluoroethene",
+      "difluoromethane",
       "vinyl_fluoride"
      ],
-     "n": 6,
-     "offset_ang": 0.003715741537098823,
-     "spread_ang": 0.006314113733292544
+     "n": 5,
+     "offset_ang": 0.004171382840848459,
+     "spread_ang": 0.0028706776760353964
     },
     "C-H": {
+     "errors_ang": {
+      "acetylene": [
+       0.0047751400454218995
+      ],
+      "allene": [
+       0.007554598960315628
+      ],
+      "chlorofluoromethane": [
+       0.006663800056650571
+      ],
+      "cis_chlorofluoroethene": [
+       0.002796284156457718,
+       0.0060363967415648645
+      ],
+      "cis_hexatriene": [
+       0.005385013723290699,
+       0.005918878075053646,
+       0.0005545678974840929,
+       0.005492925540397264
+      ],
+      "cyclobutene": [
+       0.0066101544349617125,
+       0.007709708636144619
+      ],
+      "diacetylene": [
+       0.004707507861349214
+      ],
+      "dichloromethane": [
+       0.006108272909259416
+      ],
+      "difluoromethane": [
+       0.008751759821179927
+      ],
+      "glycolaldehyde": [
+       0.007353645379112095,
+       0.007869511154449782
+      ],
+      "hydrogen_cyanide": [
+       0.0052331353061969565
+      ],
+      "imidazole": [
+       0.0031337575830785447
+      ],
+      "methyl_chloride": [
+       0.006763211809933889
+      ],
+      "methyl_formate": [
+       0.006079508738696671,
+       0.0077610930843841075
+      ],
+      "oxirane": [
+       0.008899789119097168
+      ],
+      "propanal": [
+       0.006281423190344082,
+       0.005949776463336276,
+       0.006553086916227802,
+       0.009034506696804279
+      ],
+      "propene": [
+       0.005449265525886426
+      ],
+      "pyrazole": [
+       0.006764120764962245,
+       0.006572744271007069,
+       0.006746384116720794
+      ],
+      "pyridazine": [
+       0.00588613968981333,
+       0.006536728788035795
+      ],
+      "pyrrole": [
+       0.005168725915933869,
+       0.0064172964754030115
+      ],
+      "trans_glyoxal": [
+       0.008623963673056512
+      ],
+      "vinyl_alcohol": [
+       0.007096670692654072,
+       0.006356618280550785,
+       0.006313882034436835
+      ],
+      "vinyl_fluoride": [
+       0.007293624336651705,
+       0.006195600826323089,
+       0.006569246454064315
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
+      "acetylene",
+      "allene",
       "chlorofluoromethane",
-      "fluoroacetylene",
-      "fluoroethane",
-      "formyl_fluoride",
+      "cis_chlorofluoroethene",
+      "cis_hexatriene",
+      "cyclobutene",
+      "diacetylene",
+      "dichloromethane",
+      "difluoromethane",
+      "glycolaldehyde",
       "hydrogen_cyanide",
+      "imidazole",
       "methyl_chloride",
+      "methyl_formate",
+      "oxirane",
+      "propanal",
+      "propene",
+      "pyrazole",
+      "pyridazine",
+      "pyrrole",
+      "trans_glyoxal",
+      "vinyl_alcohol",
       "vinyl_fluoride"
      ],
-     "n": 13,
-     "offset_ang": 0.005148307587491066,
-     "spread_ang": 0.003118985195982063
+     "n": 41,
+     "offset_ang": 0.006291913808455922,
+     "spread_ang": 0.001585660774769561
     },
     "C-N": {
+     "errors_ang": {
+      "hydrogen_cyanide": [
+       0.0037566448150325726
+      ],
+      "hydrogen_isocyanide": [
+       0.008051450883313382
+      ],
+      "pyrrole": [
+       0.006342705058241638
+      ]
+     },
      "members": [
       "hydrogen_cyanide",
-      "isocyanic_acid"
-     ],
-     "n": 2,
-     "offset_ang": 0.004374388937848472,
-     "spread_ang": 0.0006177441228158997
-    },
-    "C-O": {
-     "members": [
-      "acetyl_fluoride",
-      "formyl_fluoride",
-      "isocyanic_acid"
+      "hydrogen_isocyanide",
+      "pyrrole"
      ],
      "n": 3,
-     "offset_ang": 0.007852759156835884,
-     "spread_ang": 0.0018862513024213788
+     "offset_ang": 0.006050266918862531,
+     "spread_ang": 0.0017654989549809146
+    },
+    "C-O": {
+     "errors_ang": {
+      "dioxirane": [
+       0.005516851438967851
+      ],
+      "glycolaldehyde": [
+       0.005447442583422113,
+       0.0017614570165369603
+      ],
+      "methyl_formate": [
+       0.005811825581747865,
+       0.007758980424745765,
+       0.0060969100252810104
+      ],
+      "oxirane": [
+       0.0017688578118024711
+      ],
+      "propanal": [
+       0.003901570105251162
+      ],
+      "trans_glyoxal": [
+       0.004940875279189072
+      ]
+     },
+     "members": [
+      "dioxirane",
+      "glycolaldehyde",
+      "methyl_formate",
+      "oxirane",
+      "propanal",
+      "trans_glyoxal"
+     ],
+     "n": 9,
+     "offset_ang": 0.004778307807438252,
+     "spread_ang": 0.0018749146127664397
     },
     "C-S": {
+     "errors_ang": {
+      "isothiocyanic_acid": [
+       0.013095767287830684
+      ],
+      "thiadiazole_123": [
+       0.01990875735297748
+      ],
+      "thiadiazole_124": [
+       0.029336755774499013
+      ],
+      "thiadiazole_134": [
+       0.02723374664642897
+      ],
+      "thiirane": [
+       0.02582089795961262
+      ],
+      "thioketene": [
+       0.012799776289972753
+      ]
+     },
      "members": [
       "isothiocyanic_acid",
       "thiadiazole_123",
@@ -86,48 +331,92 @@
      "spread_ang": 0.006604417814804584
     },
     "H-N": {
+     "errors_ang": {
+      "ammonia": [
+       0.008176409068113788
+      ],
+      "hydrogen_isocyanide": [
+       0.004804136259927705
+      ],
+      "imidazole": [
+       0.00864167951984518
+      ],
+      "pyrazole": [
+       0.007356753170187913
+      ],
+      "pyrrole": [
+       0.0070452295429872525
+      ]
+     },
      "members": [
-      "isocyanic_acid"
+      "ammonia",
+      "hydrogen_isocyanide",
+      "imidazole",
+      "pyrazole",
+      "pyrrole"
      ],
-     "n": 1,
-     "offset_ang": 0.005912577327047641,
-     "spread_ang": 0.0
+     "n": 5,
+     "offset_ang": 0.007204841512212368,
+     "spread_ang": 0.0013281856659936105
     },
     "H-O": {
+     "errors_ang": {
+      "glycolaldehyde": [
+       0.017560696214085403
+      ],
+      "hydrogen_peroxide": [
+       0.011972575288935472
+      ],
+      "vinyl_alcohol": [
+       0.011271305318357627
+      ],
+      "water": [
+       0.010889997204937663
+      ]
+     },
      "members": [
+      "glycolaldehyde",
       "hydrogen_peroxide",
+      "vinyl_alcohol",
       "water"
      ],
-     "n": 2,
-     "offset_ang": 0.011431286246936567,
-     "spread_ang": 0.0005412890419989047
+     "n": 4,
+     "offset_ang": 0.012923643506579041,
+     "spread_ang": 0.0027052138240459974
     },
     "O-O": {
+     "errors_ang": {
+      "dioxirane": [
+       -0.00726034448587054
+      ],
+      "hydrogen_peroxide": [
+       0.0033132059467557706
+      ],
+      "ozone": [
+       -0.008639144254004139
+      ]
+     },
      "members": [
+      "dioxirane",
       "hydrogen_peroxide",
       "ozone"
      ],
-     "n": 2,
-     "offset_ang": -0.0021329691536242645,
-     "spread_ang": 0.005446175100380035
+     "n": 3,
+     "offset_ang": -0.004195427597706303,
+     "spread_ang": 0.0053391607005169595
     }
    },
    "generated": {
-    "commit": "a598e6e",
-    "date": "2026-12-17",
+    "commit": "9e8a922",
+    "date": "2026-12-29",
     "pyscf": "2.15.1"
    },
    "method": "b3lyp",
    "pool": [
     "vinyl_fluoride",
-    "acetyl_fluoride",
-    "fluoroethane",
-    "formyl_fluoride",
-    "fluoroacetylene",
     "chlorofluoromethane",
     "water",
     "ozone",
-    "isocyanic_acid",
     "methyl_chloride",
     "hydrogen_cyanide",
     "hydrogen_peroxide",
@@ -136,8 +425,32 @@
     "thiadiazole_134",
     "thiadiazole_123",
     "thiadiazole_124",
-    "isothiocyanic_acid"
+    "isothiocyanic_acid",
+    "hydrogen_isocyanide",
+    "acetylene",
+    "diacetylene",
+    "ammonia",
+    "allene",
+    "cis_chlorofluoroethene",
+    "oxirane",
+    "dioxirane",
+    "trans_glyoxal",
+    "cyclobutene",
+    "pyridazine",
+    "difluoromethane",
+    "dichloromethane",
+    "chlorodifluoromethane",
+    "vinyl_alcohol",
+    "propene",
+    "cis_hexatriene",
+    "pyrrole",
+    "pyrazole",
+    "imidazole",
+    "methyl_formate",
+    "glycolaldehyde",
+    "propanal"
    ],
+   "reference": "r_e",
    "theory_cache": "output/theory_geometries_b3lyp_6-31gd.json"
   },
   "hf/6-31g": {
@@ -145,73 +458,315 @@
    "calibration_left_out": "[calibration] hydrogen_peroxide left out: its hf/6-31g minimum is 0.274 A from the reference shape (> 0.10), a different conformer\n  [calibration] isothiocyanic_acid left out: its hf/6-31g minimum is 0.240 A from the reference shape (> 0.10), a different conformer",
    "classes": {
     "C-C": {
+     "errors_ang": {
+      "acetylene": [
+       -0.00890156015874033
+      ],
+      "allene": [
+       -0.007042044528530411
+      ],
+      "cis_chlorofluoroethene": [
+       -0.016320266908533387
+      ],
+      "cis_hexatriene": [
+       -0.010965792121881535,
+       0.011730147809913438
+      ],
+      "cyclobutene": [
+       -0.010128180889128924,
+       0.010273414137996095,
+       0.010379951688640254
+      ],
+      "diacetylene": [
+       -0.012630522590745485,
+       0.00733433986026788
+      ],
+      "glycolaldehyde": [
+       -0.0017479988172139915
+      ],
+      "oxirane": [
+       0.0022703888480679613
+      ],
+      "propanal": [
+       0.00946819642531782
+      ],
+      "pyrrole": [
+       -0.009761988774995123,
+       0.0066124862467484835
+      ],
+      "trans_glyoxal": [
+       -0.021615970911776916
+      ],
+      "vinyl_fluoride": [
+       -0.011091308048122972
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
-      "fluoroacetylene",
-      "fluoroethane",
+      "acetylene",
+      "allene",
+      "cis_chlorofluoroethene",
+      "cis_hexatriene",
+      "cyclobutene",
+      "diacetylene",
+      "glycolaldehyde",
+      "oxirane",
+      "propanal",
+      "pyrrole",
+      "trans_glyoxal",
       "vinyl_fluoride"
      ],
-     "n": 4,
-     "offset_ang": -0.011744443463755194,
-     "spread_ang": 0.009303254895316072
+     "n": 17,
+     "offset_ang": -0.0030668652195715964,
+     "spread_ang": 0.010430336772936043
     },
     "C-Cl": {
+     "errors_ang": {
+      "chlorofluoromethane": [
+       0.0732428406493777
+      ],
+      "cis_chlorofluoroethene": [
+       0.07018804426409253
+      ],
+      "dichloromethane": [
+       0.06725824454483798
+      ],
+      "methyl_chloride": [
+       0.08561109870417383
+      ]
+     },
      "members": [
       "chlorofluoromethane",
+      "cis_chlorofluoroethene",
+      "dichloromethane",
       "methyl_chloride"
      ],
-     "n": 2,
-     "offset_ang": 0.08197696967677581,
-     "spread_ang": 0.0036341290273980142
+     "n": 4,
+     "offset_ang": 0.0740750570406205,
+     "spread_ang": 0.00698839470680928
     },
     "C-F": {
+     "errors_ang": {
+      "chlorodifluoromethane": [
+       0.02642050800350093
+      ],
+      "chlorofluoromethane": [
+       0.025888448267225694
+      ],
+      "cis_chlorofluoroethene": [
+       0.032819391123809716
+      ],
+      "difluoromethane": [
+       0.030006595765252664
+      ],
+      "vinyl_fluoride": [
+       0.035306516079135264
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
+      "chlorodifluoromethane",
       "chlorofluoromethane",
-      "fluoroacetylene",
-      "fluoroethane",
-      "formyl_fluoride",
+      "cis_chlorofluoroethene",
+      "difluoromethane",
       "vinyl_fluoride"
      ],
-     "n": 6,
-     "offset_ang": 0.02782203975366193,
-     "spread_ang": 0.0020459880782265428
+     "n": 5,
+     "offset_ang": 0.030088291847784852,
+     "spread_ang": 0.0036273066058333516
     },
     "C-H": {
+     "errors_ang": {
+      "acetylene": [
+       -0.008650834671624086
+      ],
+      "allene": [
+       -0.007044106270556183
+      ],
+      "chlorofluoromethane": [
+       -0.014995071605466093
+      ],
+      "cis_chlorofluoroethene": [
+       -0.01401988317246583,
+       -0.0125886527997634
+      ],
+      "cis_hexatriene": [
+       -0.00781327570992385,
+       -0.007270679991982831,
+       -0.013574255355671694,
+       -0.00808276330412272
+      ],
+      "cyclobutene": [
+       -0.009800357568775953,
+       -0.006393167161542257
+      ],
+      "diacetylene": [
+       -0.008176680662283387
+      ],
+      "dichloromethane": [
+       -0.012510270659510603
+      ],
+      "difluoromethane": [
+       -0.015714754254096075
+      ],
+      "glycolaldehyde": [
+       -0.018815354092771797,
+       -0.01268208231455481
+      ],
+      "hydrogen_cyanide": [
+       -0.012281159130164587
+      ],
+      "imidazole": [
+       -0.01211858253664877
+      ],
+      "methyl_chloride": [
+       -0.009914566196554508
+      ],
+      "methyl_formate": [
+       -0.008805137668917995,
+       -0.01802851020293983
+      ],
+      "oxirane": [
+       -0.010906351580878937
+      ],
+      "propanal": [
+       -0.005210802025845007,
+       -0.006093000983315777,
+       -0.006528924273803138,
+       -0.018962497689178903
+      ],
+      "propene": [
+       -0.008154624480209538
+      ],
+      "pyrazole": [
+       -0.010361537376991858,
+       -0.00832440438069404,
+       -0.008425982745078331
+      ],
+      "pyridazine": [
+       -0.009109093638830945,
+       -0.01223800872448022
+      ],
+      "pyrrole": [
+       -0.009033183302792569,
+       -0.007580682026469665
+      ],
+      "trans_glyoxal": [
+       -0.019643118245607605
+      ],
+      "vinyl_alcohol": [
+       -0.010551239029614967,
+       -0.007257474447219137,
+       -0.006856063288768199
+      ],
+      "vinyl_fluoride": [
+       -0.011909318847680428,
+       -0.007661686334194284,
+       -0.006814602201618003
+      ]
+     },
      "members": [
-      "acetyl_fluoride",
+      "acetylene",
+      "allene",
       "chlorofluoromethane",
-      "fluoroacetylene",
-      "fluoroethane",
-      "formyl_fluoride",
+      "cis_chlorofluoroethene",
+      "cis_hexatriene",
+      "cyclobutene",
+      "diacetylene",
+      "dichloromethane",
+      "difluoromethane",
+      "glycolaldehyde",
       "hydrogen_cyanide",
+      "imidazole",
       "methyl_chloride",
+      "methyl_formate",
+      "oxirane",
+      "propanal",
+      "propene",
+      "pyrazole",
+      "pyridazine",
+      "pyrrole",
+      "trans_glyoxal",
+      "vinyl_alcohol",
       "vinyl_fluoride"
      ],
-     "n": 13,
-     "offset_ang": -0.011112335837390437,
-     "spread_ang": 0.005879987832844274
+     "n": 41,
+     "offset_ang": -0.010509822950088019,
+     "spread_ang": 0.0037448628066933886
     },
     "C-N": {
+     "errors_ang": {
+      "hydrogen_cyanide": [
+       -0.009110929926452682
+      ],
+      "hydrogen_isocyanide": [
+       -0.003033837074430723
+      ],
+      "pyrrole": [
+       0.0034509052160345277
+      ]
+     },
      "members": [
       "hydrogen_cyanide",
-      "isocyanic_acid"
-     ],
-     "n": 2,
-     "offset_ang": -0.023483571059626618,
-     "spread_ang": 0.014372641133173936
-    },
-    "C-O": {
-     "members": [
-      "acetyl_fluoride",
-      "formyl_fluoride",
-      "isocyanic_acid"
+      "hydrogen_isocyanide",
+      "pyrrole"
      ],
      "n": 3,
-     "offset_ang": 0.007077690105336358,
-     "spread_ang": 0.004923656675426305
+     "offset_ang": -0.002897953928282959,
+     "spread_ang": 0.005129247749187135
+    },
+    "C-O": {
+     "errors_ang": {
+      "dioxirane": [
+       0.025806599399579744
+      ],
+      "glycolaldehyde": [
+       0.005489260756823766,
+       0.018354731932077817
+      ],
+      "methyl_formate": [
+       0.01518214975339438,
+       0.0027487772997396576,
+       0.006975205703287246
+      ],
+      "oxirane": [
+       0.03162305979906743
+      ],
+      "propanal": [
+       0.006585135299044698
+      ],
+      "trans_glyoxal": [
+       0.005673739950162515
+      ]
+     },
+     "members": [
+      "dioxirane",
+      "glycolaldehyde",
+      "methyl_formate",
+      "oxirane",
+      "propanal",
+      "trans_glyoxal"
+     ],
+     "n": 9,
+     "offset_ang": 0.013159851099241917,
+     "spread_ang": 0.009641656135417362
     },
     "C-S": {
+     "errors_ang": {
+      "thiadiazole_123": [
+       0.08104875849612392
+      ],
+      "thiadiazole_124": [
+       0.08504751202522298
+      ],
+      "thiadiazole_134": [
+       0.07516175563089589
+      ],
+      "thiirane": [
+       0.10317371655943863
+      ],
+      "thioketene": [
+       0.0515196867160721
+      ]
+     },
      "members": [
       "thiadiazole_123",
       "thiadiazole_124",
@@ -224,54 +779,116 @@
      "spread_ang": 0.016702437425689214
     },
     "H-N": {
+     "errors_ang": {
+      "ammonia": [
+       -0.01965938916424459
+      ],
+      "hydrogen_isocyanide": [
+       -0.015306302537306027
+      ],
+      "imidazole": [
+       -0.011428896679951395
+      ],
+      "pyrazole": [
+       -0.013635899723543732
+      ],
+      "pyrrole": [
+       -0.01172950798171879
+      ]
+     },
      "members": [
-      "isocyanic_acid"
+      "ammonia",
+      "hydrogen_isocyanide",
+      "imidazole",
+      "pyrazole",
+      "pyrrole"
      ],
-     "n": 1,
-     "offset_ang": -0.02346433795681957,
-     "spread_ang": 0.0
+     "n": 5,
+     "offset_ang": -0.014351999217352907,
+     "spread_ang": 0.0030004623005468714
     },
     "H-O": {
+     "errors_ang": {
+      "glycolaldehyde": [
+       -0.004771727190856168
+      ],
+      "vinyl_alcohol": [
+       -0.009252249648883382
+      ],
+      "water": [
+       -0.008136105794807502
+      ]
+     },
      "members": [
+      "glycolaldehyde",
+      "vinyl_alcohol",
       "water"
      ],
-     "n": 1,
-     "offset_ang": -0.008136105794807502,
-     "spread_ang": 0.0
+     "n": 3,
+     "offset_ang": -0.0073866942115156835,
+     "spread_ang": 0.0019043780550966449
     },
     "O-O": {
+     "errors_ang": {
+      "dioxirane": [
+       0.020254067156331823
+      ],
+      "ozone": [
+       -0.02208899548856591
+      ]
+     },
      "members": [
+      "dioxirane",
       "ozone"
      ],
-     "n": 1,
-     "offset_ang": -0.02102899548856607,
-     "spread_ang": 0.0
+     "n": 2,
+     "offset_ang": -0.0009174641661170435,
+     "spread_ang": 0.021171531322448867
     }
    },
    "generated": {
-    "commit": "6cff18b",
-    "date": "2026-12-17",
+    "commit": "9e8a922",
+    "date": "2026-12-29",
     "pyscf": "2.15.1"
    },
    "method": "hf",
    "pool": [
     "vinyl_fluoride",
-    "acetyl_fluoride",
-    "fluoroethane",
-    "formyl_fluoride",
-    "fluoroacetylene",
     "chlorofluoromethane",
     "water",
     "ozone",
-    "isocyanic_acid",
     "methyl_chloride",
     "hydrogen_cyanide",
     "thiirane",
     "thioketene",
     "thiadiazole_134",
     "thiadiazole_123",
-    "thiadiazole_124"
+    "thiadiazole_124",
+    "hydrogen_isocyanide",
+    "acetylene",
+    "diacetylene",
+    "ammonia",
+    "allene",
+    "cis_chlorofluoroethene",
+    "oxirane",
+    "dioxirane",
+    "trans_glyoxal",
+    "cyclobutene",
+    "pyridazine",
+    "difluoromethane",
+    "dichloromethane",
+    "chlorodifluoromethane",
+    "vinyl_alcohol",
+    "propene",
+    "cis_hexatriene",
+    "pyrrole",
+    "pyrazole",
+    "imidazole",
+    "methyl_formate",
+    "glycolaldehyde",
+    "propanal"
    ],
+   "reference": "r_e",
    "theory_cache": "output/theory_geometries_hf_6-31g.json"
   }
  }
