@@ -3544,6 +3544,7 @@
 - Also seen: under the engine default the held-out ten sit at 1.87 mA with z rms 0.47 (widths about twice the errors), against 0.69 mA and z rms 1.04 for the harness's best setup (D-387 arm A). The gap is the weighting (B1), not BOB.
 - No default change. Making false or zero_centred the default stays the user's call (B12); under the engine default either is a no-op on accuracy and widths.
 - The pool nine and the out-of-sample three keep running (D-468) and are reported when done; they cannot reverse the held-out verdict, only add the all-19 clause.
+- All 19 (scored 06:42 UTC 2026-12-29): A 1.3940, B 1.3938, C 1.3938 mA; dC-A -0.0002, dC-B 0.0000; z over 19 rms 0.464 for all three, none > 3, max 1.37. Verdict N holds on both clauses. Pool nine per molecule |dC-A| <= 0.015 (formaldehyde +0.015, thioformaldehyde +0.014); C better than A on 11 of 19. B by D-387's H clauses: fails (no measurable gain). Out-of-sample three (benzene, maleic anhydride, HN3) still running.
 - Source: measured (rule D-467, auto-picked task Q-323)
 - Revisit if: the default weighting changes (B1), when BOB's width would reach the weights again.
 

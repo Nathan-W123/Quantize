@@ -11,6 +11,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · done · handoff: D-469: N, no measurable effect (held-out ten 1.8656 / 1.8624 / 1.8624 mA); engagement passed on all 11; A reproduces the stored meas fits to 1e-4 mA
 ## Progress
+- 06:42 UTC: pool nine done (57 of 66); all 19 scored: 1.3940 / 1.3938 / 1.3938 mA, dC-A -0.0002, z rms 0.464; verdict N holds (D-469 updated, README, B12). Benzene and maleic anhydride running (1 h 09 min), HN3 queued.
 - 05:05 UTC: Q-325 auto-picked option 1 (D-470): remaining runs continue; records consolidated (learnings 127 -> 114, lessons 86 -> 77, graph 224 -> 73 lines).
 - 04:45 UTC: 30 of 30 held-out arms done; scored (D-469, verdict N); README BOB paragraph, docstring, B12, graph, lesson outcomes updated. Pool nine running (chlorofluoromethane, formaldehyde first).
 - 19:27 UTC: Q-324 auto-picked option 1 (D-468): keep running; 2-hourly background waits.

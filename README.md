@@ -533,7 +533,8 @@ each constant's sigma is at least ten times the BOB width on every benchmark
 row, so the width never reaches a weight. Measured with the engine's default
 weighting (D-469; B3LYP/6-31G(d), held-out ten): mean per-molecule bond rms
 1.866 mÅ (default), 1.862 (`false`), 1.862 (`zero_centred`), below the 0.005
-mÅ bar for a measurable effect; widths equal to four digits. With the
+mÅ bar for a measurable effect; widths equal to four digits; over all 19
+benchmark molecules 1.394 mÅ for all three. With the
 benchmark harness's best setup (computed g, and a weighting prototype that is
 not in the engine, D-391): 0.688, 0.625, 0.624 mÅ; pooled bond z rms 1.04,
 1.17, 0.92; `zero_centred` was better than the default on 17 of 19. The
