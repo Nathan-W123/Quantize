@@ -1,13 +1,16 @@
 """Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
 
     python -I scripts/paper_prior_shape.py run <hf|b3lyp> <out_dir> [molecule ...]   (one JSON per molecule)
-    python -I scripts/paper_prior_shape.py table <out_dir>
+    python -I scripts/paper_prior_shape.py table <out_dir>       (also the test of the covariance, D-502 g)
 
 On the reference molecules of dev/offset_references.py, none of them held out:
 - what the prior assumes: with alpha set from sigma_x (Eq. 5), the standard deviation the
   surface alone gives each bond and each valence angle;
 - what the errors are: theory minus reference for the same angles, and for the bonds after
-  the class offset, each molecule corrected with an offset from the other molecules.
+  the class offset, each molecule corrected with an offset from the other molecules;
+- a direct test of the covariance, with no rotational data: how probable the displacement
+  from the tilted minimum to the reference is under c/H, against a diagonal prior with the
+  same average bond and angle widths, one scale c each for all molecules.
 """
 from __future__ import annotations
 
@@ -60,6 +63,58 @@ def angle_row(x, t, h=1e-4):
     return r.ravel()
 
 
+def symmetric_space(elems, x):
+    """An orthonormal basis (3N x k) of the internal displacements that keep the point group."""
+    from backend.symmetry import create_symmetry
+    x = np.asarray(x, float)
+    with contextlib.redirect_stdout(io.StringIO()):
+        P = np.asarray(create_symmetry("auto", list(elems), x).projection, dtype=float)
+    y = x - x.mean(axis=0)
+    rigid = [np.tile(e, len(y)) for e in np.eye(3)] + [np.cross(e, y).ravel() for e in np.eye(3)]
+    u, s, _ = np.linalg.svd(np.array(rigid).T, full_matrices=False)
+    u = u[:, s > 1e-6 * s.max()]
+    Q = np.eye(x.size) - u @ u.T
+    w, v = np.linalg.eigh(Q @ P @ Q)
+    return v[:, w > 0.5]
+
+
+def value(x, m) -> float:
+    """A bond (i, j) in A or an angle (i, j, k) in degrees."""
+    return float(np.linalg.norm(x[m[0]] - x[m[1]])) if len(m) == 2 else angle(x, *m)
+
+
+def distinct(members, V, x) -> list:
+    """[(member, its row over V)], one per symmetry class of bonds or angles."""
+    out = []
+    for m in members:
+        r = V.T @ (bond_row(x, *m) if len(m) == 2 else angle_row(x, m))
+        if not any(abs(value(x, m) - value(x, k)) < 1e-5 and np.abs(r - q).max() < 1e-5 for k, q in out):
+            out.append((tuple(map(int, m)), r))
+    return out
+
+
+def sd(cov, rows):
+    return np.sqrt([r @ cov @ r for _, r in rows])
+
+
+def matched_diagonal(cov, bonds, angles):
+    """The diagonal prior matched to ``cov``: a predicate on each distinct bond and angle, its
+    width in proportion to the one ``cov`` gives it, with one factor for bonds and one for
+    angles such that the prior as a whole has the rms bond and rms angle standard deviations
+    of ``cov``. Returns (width of every bond then angle, the prior's precision)."""
+    rms = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731
+    groups = [g for g in (bonds, angles) if g]
+    w = [sd(cov, g) for g in groups]
+    want, f = [rms(v) for v in w], np.ones(len(groups))
+    for _ in range(1000):
+        prec = sum(np.outer(r, r) / (k * s) ** 2 for g, v, k in zip(groups, w, f) for (_, r), s in zip(g, v))
+        got = np.array([rms(sd(np.linalg.inv(prec), g)) for g in groups])
+        if np.abs(got / want - 1).max() < 1e-8:
+            return np.concatenate([k * v for v, k in zip(w, f)]), prec
+        f = f * (want / got) ** 0.8
+    raise RuntimeError("the matched widths did not converge")
+
+
 def prior_widths(x, hessian_bohr, pairs, tri, sigma_x) -> dict:
     """The prior's own standard deviations (mA, degrees) and 1/alpha as a temperature.
     The Hessian is inverted over the 3N-6 (linear: 3N-5) internal directions."""
@@ -95,7 +150,8 @@ def run(level: str, out_dir: Path, keys=()) -> None:
             continue
         with contextlib.redirect_stdout(io.StringIO()):
             x = np.asarray(pb.theory_minimum(aub, m, method, basis), float)
-            H = get_backend(f"pyscf_{level}")(elems=list(m.elems), method=method, basis=basis).run_hessian(x).hessian_bohr
+            # "pyscf_hf" is the PySCF backend for every method, B3LYP included.
+            H = get_backend("pyscf_hf")(elems=list(m.elems), method=method, basis=basis).run_hessian(x).hessian_bohr
         ref = np.asarray(m.geometry, float)
         # The bonds the engine itself detects, as in its own prior weight.
         pairs = [(int(i), int(j)) for i, j in _detect_bonds(x, list(m.elems))]
@@ -104,22 +160,101 @@ def run(level: str, out_dir: Path, keys=()) -> None:
                "pairs": pairs, "angles": tri, "angle_error_deg": [angle(x, *t) - angle(ref, *t) for t in tri],
                **prior_widths(x, H, pairs, tri, sigma_x)}
         out_dir.mkdir(parents=True, exist_ok=True)
+        np.savez(path.with_suffix(".npz"), coords=x, reference=ref, hessian_bohr=np.asarray(H, float).reshape(x.size, x.size))
         path.write_text(json.dumps(out, indent=1))
         print(f"{level} {m.key}: {len(pairs)} bonds, {len(tri)} angles", flush=True)
+
+
+def pooled_errors(level: str) -> dict:
+    """{class: {"errors_ang": {molecule: [error, ...]}, ...}} of the shipped offsets."""
+    method, basis = pb.LEVELS[level]
+    return json.loads((pb.ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json")
+                      .read_text())["levels"][f"{method}/{basis}"]["classes"]
 
 
 def errors_after_offsets(level: str, keys) -> list:
     """The pooled bond errors of ``keys`` (mA), each less the mean of its class over
     the other molecules of the shipped pool. A class with no other molecule is skipped."""
-    method, basis = pb.LEVELS[level]
-    classes = json.loads((pb.ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json")
-                         .read_text())["levels"][f"{method}/{basis}"]["classes"]
+    classes = pooled_errors(level)
     out = []
     for c in classes.values():
         for k in keys:
             others = [e for m, v in c["errors_ang"].items() if m != k for e in v]
             if others:
                 out += [1e3 * (e - float(np.mean(others))) for e in c["errors_ang"].get(k, [])]
+    return out
+
+
+def displacement(x, ref, V):
+    """The internal displacement along V that carries ``x`` to ``ref`` (first order after superposition)."""
+    a, b = x - x.mean(axis=0), ref - ref.mean(axis=0)
+    u, _, vt = np.linalg.svd(b.T @ a)
+    d = np.diag([1, 1, np.sign(np.linalg.det(u @ vt))])
+    return V.T @ (b @ u @ d @ vt - a).ravel()
+
+
+def residual(level, key, elems, pairs, tri, npz) -> tuple:
+    """(e, H, P): the reference less the tilted minimum over the symmetric displacements (A),
+    the surface's curvature there, and the matched diagonal prior's. The tilt puts each
+    distinct bond that has a class at theory minus the class's mean over the other molecules."""
+    from backend.spectral.bond_offsets import bond_class
+    x, ref = npz["coords"], npz["reference"]
+    V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
+    H = V.T @ ((H + H.T) / 2) @ V
+    bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
+    classes, R, t = pooled_errors(level), [], []
+    for m, r in bonds:
+        c = classes.get(bond_class(elems[m[0]], elems[m[1]]), {"errors_ang": {}})
+        others = [e for k, v in c["errors_ang"].items() if k != key for e in v]
+        if others:
+            R.append(r)
+            t.append(-float(np.mean(others)))
+    C, tilt = np.linalg.inv(H), np.zeros(V.shape[1])
+    if R:
+        R = np.array(R)
+        tilt = C @ R.T @ np.linalg.pinv(R @ C @ R.T, rcond=1e-10) @ np.array(t)
+    return displacement(x, ref, V) - tilt, H, matched_diagonal(C, bonds, angles)[1]
+
+
+def scaled_loglik(es, precs) -> tuple[float, float]:
+    """(log-likelihood, c) of residuals with precision P/c, the one scale c at its best value."""
+    n = sum(len(e) for e in es)
+    c = sum(float(e @ P @ e) for e, P in zip(es, precs)) / n
+    return 0.5 * (sum(np.linalg.slogdet(P)[1] for P in precs) - n * np.log(2 * np.pi * c) - n), c
+
+
+def compare(es, Hs, Ps, draws=2000, seed=20261229) -> dict:
+    """D-502 (g): the surface's covariance against the matched diagonal one."""
+    (la, ca), (lb, cb) = scaled_loglik(es, Hs), scaled_loglik(es, Ps)
+    rng = np.random.default_rng(seed)
+
+    def simulated(precs, c):
+        L = [np.linalg.inv(np.linalg.cholesky(P)).T * np.sqrt(c) for P in precs]
+        out = []
+        for _ in range(draws):
+            s = [m @ rng.standard_normal(len(m)) for m in L]
+            out.append(scaled_loglik(s, Hs)[0] - scaled_loglik(s, Ps)[0])
+        return np.array(out)
+    d = la - lb
+    p_diag = float((1 + (simulated(Ps, cb) >= d).sum()) / (1 + draws))
+    p_surf = float((1 + (simulated(Hs, ca) <= d).sum()) / (1 + draws))
+    # Below 1e-6 the two priors are the same one and the sign is rounding.
+    word = "supported" if d > 1e-6 and p_diag < 0.05 else "contradicted" if d < -1e-6 and p_surf < 0.05 else "undecided"
+    return {"directions": sum(map(len, es)), "loglik_gain": d, "c_surface": ca, "c_diagonal": cb,
+            "p_if_diagonal": p_diag, "p_if_surface": p_surf, "verdict": word}
+
+
+def shape_test(rows, level, out_dir) -> dict:
+    from dev.offset_references import CALIBRATION_RE
+    elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
+    es, Hs, Ps = zip(*(residual(level, r["key"], elems[r["key"]], [tuple(p) for p in r["pairs"]],
+                                [tuple(a) for a in r["angles"]], dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")))
+                       for r in rows))
+    out = compare(es, Hs, Ps)
+    each = [0.5 * (np.linalg.slogdet(H)[1] - np.linalg.slogdet(P)[1] - len(e) * np.log(out["c_surface"] / out["c_diagonal"])
+                   - e @ H @ e / out["c_surface"] + e @ P @ e / out["c_diagonal"]) for e, H, P in zip(es, Hs, Ps)]
+    out["largest"] = max(((r["key"], float(v)) for r, v in zip(rows, each)), key=lambda k: abs(k[1]))
+    out["favouring_surface"] = int(np.sum(np.array(each) > 0))
     return out
 
 
@@ -151,6 +286,11 @@ def table(out_dir: Path) -> str:
                   f"  the errors: {s['n_bonds']} bonds {s['error_bond_ma']:.2f} mA rms after offsets, {s['n_angles']} angles "
                   f"{s['error_angle_deg']:.2f} deg rms, {s['error_ratio']:.3f} deg per mA (medians {s['median_ratio']:.3f})",
                   f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms"]
+        g = shape_test(rows, level, out_dir)
+        lines += [f"  the covariance itself: 1/H against a matched diagonal prior over {g['directions']} symmetric displacements: "
+                  f"log-likelihood {g['loglik_gain']:+.2f}, {g['verdict']} (p {g['p_if_diagonal']:.3f} if diagonal, "
+                  f"{g['p_if_surface']:.3f} if 1/H); better for {g['favouring_surface']} of {len(rows)} molecules; "
+                  f"largest share {g['largest'][0]} {g['largest'][1]:+.2f}"]
     return "\n".join(lines)
 
 

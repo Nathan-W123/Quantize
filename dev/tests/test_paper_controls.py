@@ -112,7 +112,7 @@ def test_the_matched_prior_has_the_surface_widths_and_no_shape_of_its_own(saved)
     terms, prec = inp.matched_terms()
     cov, diag = np.linalg.inv(inp.alpha * inp.H), np.linalg.inv(prec)
     for group in (inp.bonds, inp.angles):
-        rms = [np.sqrt(np.mean(inp.sd(c, group) ** 2)) for c in (cov, diag)]
+        rms = [np.sqrt(np.mean(ps.sd(c, group) ** 2)) for c in (cov, diag)]
         assert rms[1] == pytest.approx(rms[0], rel=1e-6)
     r = inp.predicates(terms)
     d = inp.V.shape[1]
@@ -123,8 +123,8 @@ def test_the_matched_prior_has_the_surface_widths_and_no_shape_of_its_own(saved)
 
 def test_the_width_per_distinct_bond_is_sigma_x(saved):
     inp = _inputs(saved)
-    alt = np.mean(inp.sd(np.linalg.inv(inp.H), inp.bonds) ** 2) / inp.z["sigma_x_ang"] ** 2
-    sd = inp.sd(np.linalg.inv(alt * inp.H), inp.bonds)
+    alt = np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2) / inp.z["sigma_x_ang"] ** 2
+    sd = ps.sd(np.linalg.inv(alt * inp.H), inp.bonds)
     assert np.sqrt(np.mean(sd ** 2)) == pytest.approx(0.02, rel=1e-9)
 
 

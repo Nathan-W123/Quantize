@@ -25,8 +25,6 @@ Each prior is also fitted with the 0.1% floor lowered (FLOORS).
 """
 from __future__ import annotations
 
-import contextlib
-import io
 import itertools
 import json
 import sys
@@ -53,15 +51,7 @@ class Inputs:
         from backend.symmetry import create_symmetry
         self.z = z = dict(np.load(path))
         self.elems, self.x = list(elems), z["coords_answer"]
-        n = self.x.size
-        with contextlib.redirect_stdout(io.StringIO()):
-            P = np.asarray(create_symmetry("auto", self.elems, self.x).projection, dtype=float)
-        y = self.x - self.x.mean(axis=0)
-        rigid = [np.tile(e, len(y)) for e in np.eye(3)] + [np.cross(e, y).ravel() for e in np.eye(3)]
-        u, s, _ = np.linalg.svd(np.array(rigid).T, full_matrices=False)
-        Q = np.eye(n) - u[:, s > 1e-6 * s.max()] @ u[:, s > 1e-6 * s.max()].T
-        w, v = np.linalg.eigh(Q @ P @ Q)
-        self.V = v[:, w > 0.5]
+        self.V = ps.symmetric_space(self.elems, self.x)
         # The surface, as the energy (Ha) of a displacement from the answer (A).
         H = z["hessian_ha_per_bohr2"] / ps.BOHR ** 2
         self.H = self.V.T @ ((H + H.T) / 2) @ self.V
@@ -71,22 +61,7 @@ class Inputs:
         self.u0 = -np.linalg.solve(self.H, self.V.T @ g)      # the quadratic's own minimum
         pairs = [(int(i), int(j)) for i, j in _detect_bonds(self.x, self.elems)]
         tri = ps.valence_angles(pairs, self.x)
-        self.bonds = self._distinct(pairs, ps.bond_row)
-        self.angles = self._distinct(tri, ps.angle_row)
-
-    def _distinct(self, members, row) -> list:
-        """[(member, its row over the symmetric displacements)], one per symmetry class."""
-        out = []
-        for m in members:
-            r = self.V.T @ row(self.x, *m) if row is ps.bond_row else self.V.T @ row(self.x, m)
-            v = self.value(self.x, m)
-            if not any(abs(v - self.value(self.x, k)) < 1e-5 and np.abs(r - q).max() < 1e-5 for k, q in out):
-                out.append((m, r))
-        return out
-
-    @staticmethod
-    def value(x, m) -> float:
-        return float(np.linalg.norm(x[m[0]] - x[m[1]])) if len(m) == 2 else ps.angle(x, *m)
+        self.bonds, self.angles = ps.distinct(pairs, self.V, self.x), ps.distinct(tri, self.V, self.x)
 
     def coords(self, u):
         return self.x + (self.V @ u).reshape(self.x.shape)
@@ -135,30 +110,13 @@ class Inputs:
 
     def predicates(self, terms):
         """terms: (member, centre, width)."""
-        return lambda u: np.array([(self.value(self.coords(u), m) - c) / w for m, c, w in terms])
-
-    def sd(self, cov, rows):
-        return np.sqrt([r @ cov @ r for _, r in rows])
+        return lambda u: np.array([(ps.value(self.coords(u), m) - c) / w for m, c, w in terms])
 
     def matched_terms(self):
-        """The matched diagonal prior: widths in proportion to the surface's own,
-        one factor for bonds and one for angles, so that the prior as a whole gives
-        the surface's rms bond and rms angle standard deviations."""
-        cov = np.linalg.inv(self.alpha * self.H)
-        rms = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731
-        groups = [g for g in (self.bonds, self.angles) if g]
-        w = [self.sd(cov, g) for g in groups]
-        want, f = [rms(v) for v in w], np.ones(len(groups))
-        for _ in range(500):
-            prec = sum(np.outer(r, r) / (k * s) ** 2 for g, v, k in zip(groups, w, f) for (_, r), s in zip(g, v))
-            got = np.array([rms(self.sd(np.linalg.inv(prec), g)) for g in groups])
-            if np.abs(got / want - 1).max() < 1e-8:
-                break
-            f = f * (want / got) ** 0.8
-        else:
-            raise RuntimeError("the matched widths did not converge")
+        """The matched diagonal prior (D-502 a), centred on the tilted minimum."""
+        w, prec = ps.matched_diagonal(np.linalg.inv(self.alpha * self.H), self.bonds, self.angles)
         c = self.z["coords_tilted_minimum"]
-        return [(m, self.value(c, m), float(k * s)) for g, v, k in zip(groups, w, f) for (m, _), s in zip(g, v)], prec
+        return [(m, ps.value(c, m), float(s)) for (m, _), s in zip(self.bonds + self.angles, w)], prec
 
     def fit(self, *rows):
         sol = least_squares(lambda u: np.concatenate([r(u) for r in rows]), np.zeros(self.V.shape[1]),
@@ -206,16 +164,16 @@ def fits(run: dict, npz: Path, mol) -> dict:
         out["fits"]["classic_theory"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, {})))}
     terms, prec = inp.matched_terms()
     scan("matched", inp.predicates(terms))
-    alt = float(np.mean(inp.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / float(z["sigma_x_ang"]) ** 2
+    alt = float(np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / float(z["sigma_x_ang"]) ** 2
     scan("distinct_width", inp.surface(alt))
     if arm == "hybrid_mp2" and run.get("theory_mp2"):
         c = np.asarray(run["theory_mp2"]["coords"], dtype=float)
-        scan("practised", inp.predicates([(m, inp.value(c, m), PRACTISED[len(m) - 2]) for m, _ in inp.bonds + inp.angles]))
+        scan("practised", inp.predicates([(m, ps.value(c, m), PRACTISED[len(m) - 2]) for m, _ in inp.bonds + inp.angles]))
     F = {f: inp.information(f) for f in FLOORS}
     out["data_only"] = {}
     for f in FLOORS:
         w = np.linalg.eigvalsh(F[f])
-        sd = inp.sd(np.linalg.inv(F[f]), inp.bonds) if w[0] > 1e-12 * w[-1] else np.full(len(inp.bonds), np.inf)
+        sd = ps.sd(np.linalg.inv(F[f]), inp.bonds) if w[0] > 1e-12 * w[-1] else np.full(len(inp.bonds), np.inf)
         sd = np.where(np.isfinite(sd), sd, np.inf)
         out["data_only"][f"{100 * f:g}%"] = {"bond_sd_ma": [1e3 * float(v) if np.isfinite(v) else None for v in sd],
                                              "determined": bool(sd.max() < UNDETERMINED_ANG)}
@@ -225,8 +183,8 @@ def fits(run: dict, npz: Path, mol) -> dict:
                          for f in FLOORS}
     diag = np.linalg.inv(prec)
     out["widths"] = {"bonds": [list(map(int, m)) for m, _ in inp.bonds], "angles": [list(map(int, m)) for m, _ in inp.angles],
-                     "surface_bond_ma": list(1e3 * inp.sd(cov, inp.bonds)), "surface_angle_deg": list(inp.sd(cov, inp.angles)),
-                     "matched_bond_ma": list(1e3 * inp.sd(diag, inp.bonds)), "matched_angle_deg": list(inp.sd(diag, inp.angles))}
+                     "surface_bond_ma": list(1e3 * ps.sd(cov, inp.bonds)), "surface_angle_deg": list(ps.sd(cov, inp.angles)),
+                     "matched_bond_ma": list(1e3 * ps.sd(diag, inp.bonds)), "matched_angle_deg": list(ps.sd(diag, inp.angles))}
     # The checks. The benchmark's baseline, refitted free of the point group from the
     # saved arrays, must be the stored one; and how far from planar or symmetric it is.
     base, s = ("me_w" if arm == "hybrid" else "me_w_mp2"), float(z["sigma_x_ang"])
