@@ -9,15 +9,21 @@ through a summarising reader), the rest abstract or snippet level.
 The exact method is new, but the idea is not.
 
 We found no published work that fits isotopologue equilibrium rotational constants with a cheap
-quantum level's energy surface as the prior, its gradient and Hessian recomputed along the fit, and
-that tilts the surface to remove the level's known bond-length bias.
+quantum level's energy surface, or its inverse Hessian, as the prior on the geometry.
+
+**Corrected after review round 1.** The tilt is not new. Constant forces along bonds that correct a
+low level's geometry are "offset forces" (Fogarasi, Zhou, Taylor & Pulay 1992, mean bond error 0.014
+to 0.005 Å), and Sigfridsson & Ryde (2002) and Ryde & Nilsson (2003) already used them in a joint fit
+to crystal data and a quantum energy. Bond lengths corrected by element pair already serve as
+predicates in rotational fits (Ceselin, Barone & Tasinato 2021, "depend only on the atomic numbers";
+Demaison & Liévin 2024). An earlier version of this page said the opposite about Ryde.
 
 Ab initio regularisers in gas-phase structure fits are more than 25 years old, though, so the
 claim has to be narrower than "an energy prior":
 
 > **Claim.** One cheap calculation sets a fully correlated prior covariance on every coordinate
-> (the Hessian, scaled by one measured width per level, not hand-chosen predicate widths), centred on a bias-corrected minimum
-> (the tilt). It needs no calibrated offsets when the tilt targets come from MP2.
+> (the Hessian, scaled by one hand-set width per level) in a rotational-constant fit, and a controlled test shows whether
+> that helps. The centre is bias-corrected by a known device, offset forces.
 
 Do not claim the first gas-phase quantum refinement, or an anharmonic energy prior.
 
@@ -71,7 +77,9 @@ the two JSON files.
 2017; AQuaRef 2025.
 - What it does: the same objective shape (data plus a weighted quantum energy, with quantum
   forces), applied to crystallography and cryo-EM.
-- How ours differs: Ryde keeps the level's systematic errors on purpose; our tilt removes them.
+- How ours differs: the data are rotational constants, the forces are solved for each molecule to hit a
+  target, and the comparison with separate predicates is the point. Removing the level's bias is not a
+  difference: they did it too (Sigfridsson & Ryde 2002; Table 5 of the 2003 paper, per reviewer's reading).
 
 **Refining the potential energy surface.** Yurchenko et al., JMS 268, 123 (2011).
 - What it does: refines a whole ab initio surface against spectra while keeping it close to the

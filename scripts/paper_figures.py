@@ -6,6 +6,7 @@ commit, clean tree) and runs no quantum chemistry:
     python -I scripts/paper_figures.py all     <out_dir> <dest_dir>      every full-data item below
     python -I scripts/paper_figures.py paired  <out_dir>                 the main comparison (D-499)
     python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the scarce-data figure and its comparison
+    python -I scripts/paper_figures.py method  <dest_dir>                the drawing of the method (no results in it)
 
 ``all`` writes fig_errors, fig_cost and fig_widths (PDF and PNG), si_molecules.csv
 (every leg's bond and angle RMS), si_bonds.csv (each bond's error under each
@@ -347,6 +348,64 @@ def partial_figure(partial_dir: Path, dest: Path) -> str:
     return "\n".join(lines)
 
 
+def fig_method(dest: Path) -> dict:
+    """fig_method: a drawing of the method on a made-up molecule with one bond and one angle.
+    The curves and answers are computed, not sketched, but the numbers are invented."""
+    fig, axes = _figure(2, height=3.1)
+    a, b = axes[0]
+    # (a) a Morse bond E(r) and E'(r) = E - tau r, with tau set to put the minimum at the target.
+    depth, k, r0, target = 1.0, 2.0, 0.0, -0.16
+    energy = lambda r: depth * (1 - np.exp(-k * (r - r0))) ** 2  # noqa: E731
+    tau = 2 * depth * k * (1 - np.exp(-k * (target - r0))) * np.exp(-k * (target - r0))
+    r = np.linspace(-0.42, 0.42, 400)
+    shifted = energy(r) - tau * r
+    shifted -= shifted.min()
+    a.plot(r, energy(r), color=STYLE["theory"][0], linewidth=1.8, dashes=(5, 3))
+    a.plot(r, shifted, color=STYLE["hybrid"][0], linewidth=2)
+    for x, c in ((r0, STYLE["theory"][0]), (target, STYLE["hybrid"][0])):
+        a.plot([x, x], [-0.075, 0], color=c, linewidth=1.2)
+    a.annotate("", (target, -0.05), (r0, -0.05), arrowprops={"arrowstyle": "->", "color": INK, "linewidth": 1})
+    a.text(target - 0.015, -0.05, "target length", ha="right", va="center", color=INK)
+    a.text(r0 + 0.015, -0.05, "theory's minimum", ha="left", va="center", color=INK)
+    a.text(0.42, energy(0.42) - 0.03, "E", ha="right", va="top", color=INK)
+    at = float(r[np.nonzero(shifted > 0.6)[0][-1] if shifted[-1] < 0.6 else np.nonzero((r > target) & (shifted > 0.6))[0][0]])
+    a.text(at + 0.03, 0.6, "E′ = E − τr", ha="left", va="center", color=INK)
+    a.set(xlabel="bond length", ylabel="energy", ylim=(-0.1, 0.85), xlim=(-0.44, 0.44))
+    a.set_title("(a) Moving the minimum of the surface", loc="left", fontsize=9)
+    # (b) the two priors at 1 and 2 sd, a band of structures the constants allow, and the two answers.
+    sd, rho = np.array([1.0, 1.0]), -0.75
+    full = np.outer(sd, sd) * np.array([[1, rho], [rho, 1]])
+    diagonal = np.diag(sd ** 2)
+    n, c, width = np.array([1.0, 0.45]) / np.hypot(1.0, 0.45), 1.15, 0.12
+    answer = {}
+    for who, C in (("me_w", diagonal), ("hybrid", full)):
+        w, v = np.linalg.eigh(C)
+        s = np.linspace(0, 2 * np.pi, 200)
+        for m, alpha in ((1, 1.0), (2, 0.45)):
+            e = (v * np.sqrt(w)) @ np.array([np.cos(s), np.sin(s)]) * m
+            b.plot(*e, color=STYLE[who][0], linewidth=1.6, alpha=alpha)
+        P = np.linalg.inv(C) + np.outer(n, n) / width ** 2
+        answer[who] = np.linalg.solve(P, n * c / width ** 2)
+    line = np.array([-2.7, 2.8])
+    mid, d = (c / n[0] - line * n[1] / n[0]), width / n[0]
+    b.fill_betweenx(line, mid - d, mid + d, color="#d9d9d9", linewidth=0, zorder=0)
+    b.plot(0, 0, "+", color=INK, markersize=8)
+    for who in answer:
+        _mark(b, *[[v] for v in answer[who]], who, zorder=5)
+    line_to = {"arrowstyle": "-", "color": MUTED, "linewidth": 0.7}
+    b.annotate("allowed by\nthe constants", (mid[1], 2.4), (2.75, 2.4), va="center", color=INK, arrowprops=line_to)
+    b.annotate("mixed estimation:\nseparate widths", answer["me_w"], (2.75, 0.9), va="center", color=INK, arrowprops=line_to)
+    b.annotate("hybrid fit:\nwidths and\ncorrelation from\nthe Hessian", answer["hybrid"], (2.75, -0.9), va="center", color=INK,
+               arrowprops=line_to)
+    b.set(xlabel="bond length", ylabel="angle", xlim=(-2.4, 5.0), ylim=(-2.7, 2.8))
+    b.set_title("(b) Two priors, the same constants", loc="left", fontsize=9)
+    for ax in (a, b):
+        ax.set_xticks([])
+        ax.set_yticks([])
+    _save(fig, dest, "fig_method")
+    return {"minimum": float(r[np.argmin(shifted)]), "target": target, "answers": answer, "normal": n, "offset": c}
+
+
 def main(argv) -> None:
     if len(argv) == 4 and argv[1] == "all":
         out, dest = Path(argv[2]), Path(argv[3])
@@ -359,6 +418,8 @@ def main(argv) -> None:
         text = paired_table(out)
         (dest / "paired.txt").write_text(text + "\n")
         print(text)
+    elif len(argv) == 3 and argv[1] == "method":
+        fig_method(Path(argv[2]))
     elif len(argv) == 3 and argv[1] == "paired":
         print(paired_table(Path(argv[2])))
     elif len(argv) == 4 and argv[1] == "partial":

@@ -36,7 +36,7 @@
     "key_quote": "'Global factors for the parts of LSQ functional corresponding to ED molecular intensities, regularization, rotational constants and restraining geometrical parameters'; 'the regularization values correspond to p_k^reg, while the weights w_k are calculated from the introduced standard deviations.'"
   },
   {
-    "citation": "A. A. Otlyotov, G. V. Girichev, A. N. Rykov, T. Glodde, Yu. V. Vishnevskiy, 'Molecular structure of pyrazinamide: a critical assessment of modern gas electron diffraction data from three laboratories' (year and venue not verified). Related: Vishnevskiy et al., 'Semi-experimental equilibrium structure of pyrazinamide from gas-phase electron diffraction. How much experimental is it?' (title seen only).",
+    "citation": "A. A. Otlyotov et al., 'Molecular structure of pyrazinamide: a critical assessment of modern gas electron diffraction data from three laboratories', J. Phys. Chem. A 124, 5204-5211 (2020). Related: D. S. Tikhonov, Yu. V. Vishnevskiy, A. N. Rykov, O. E. Grikina, L. S. Khaikin, 'Semi-experimental equilibrium structure of pyrazinamide from gas-phase electron diffraction. How much experimental is it?', J. Mol. Struct. 1132, 20-27 (2017).",
     "url_or_doi": "not verified (seen via search-result abstract)",
     "data_fitted": "GED data from three laboratories.",
     "how_theory_enters": "Quantum-chemical results regularize a GED fit that is underdetermined on its own; the paper introduces a 'generalized regularization factor' because the earlier criterion for alpha failed.",
@@ -45,7 +45,7 @@
     "key_quote": "[search-result abstract, near-verbatim] 'the previously used criterion for the choice of the regularization parameter has failed to give a solution' -> 'generalized regularization factor'"
   },
   {
-    "citation": "J. Vogt, J. Demaison, H. D. Rudolph et al., mixed-regression method reviewed and applied to ethynylcyclohexane, J. Chem. Phys. 148, 064306 (2018).",
+    "citation": "N. Vogt, J. Demaison, H. D. Rudolph et al., mixed-regression method reviewed and applied to ethynylcyclohexane, J. Chem. Phys. 148, 064306 (2018).",
     "url_or_doi": "10.1063/1.5018053",
     "data_fitted": "Semi-experimental equilibrium rotational constants (B0 minus computed vibration-rotation corrections) of isotopologues.",
     "how_theory_enters": "'Predicates': ab initio bond lengths and angles from medium-level calculations, added as extra observations with hand-set uncertainties (weights). There are no hard constraints. Theory enters as parameter values with diagonal weights, not as an energy surface.",
@@ -54,7 +54,7 @@
     "key_quote": "[search-result abstract, paraphrased] the methodology avoids ill-conditioning in structural least-squares fits to experimental rotational constants; agreement with high-level ab initio is about 0.002 Angstrom and 0.2 degrees; dependable predicates exist for a large variety of bonds."
   },
   {
-    "citation": "J. Vogt, N. Vogt, J. Demaison et al., mixed estimation structures of 2-deoxyribose and fructose, Phys. Chem. Chem. Phys. 2016 (issue 23). Also: J. Demaison, N. C. Craig, 'Semiexperimental equilibrium structure for cis,trans-1,4-difluorobutadiene by the mixed estimation method', J. Phys. Chem. A 115, 8049-8054 (2011); J. Demaison, N. Vogt (eds/authors), 'Accurate Structure Determination of Free Molecules', Springer (2020).",
+    "citation": "N. Vogt, J. Demaison, E. J. Cocinero, P. Ecija, A. Lesarri, H. D. Rudolph, J. Vogt, mixed estimation structures of 2-deoxyribose and fructose, Phys. Chem. Chem. Phys. 2016 (issue 23). Also: J. Demaison, N. C. Craig, 'Semiexperimental equilibrium structure for cis,trans-1,4-difluorobutadiene by the mixed estimation method', J. Phys. Chem. A 115, 8049-8054 (2011); J. Demaison, N. Vogt (eds/authors), 'Accurate Structure Determination of Free Molecules', Springer (2020).",
     "url_or_doi": "10.1039/C6CP01842D ; 10.1021/jp203575r",
     "data_fitted": "Semi-experimental rotational constants for molecules too large for a complete r_e^SE fit.",
     "how_theory_enters": "Auxiliary predicate observations (computed internal coordinates) appended to the data matrix with chosen weights.",
@@ -75,7 +75,7 @@
     "citation": "U. Ryde, K. Nilsson, 'Quantum refinement - a combination of quantum chemistry and protein crystallography', J. Mol. Struct. THEOCHEM 632, 259-275 (2003). The method was first published in U. Ryde, L. Olsen, K. Nilsson, J. Comput. Chem. 23, 1058-1070 (2002) (COMQUM-X). Later extended to NMR (Hsiao et al. 2005), EXAFS, and neutron data (Caldararu et al. 2019); those extensions were not read.",
     "url_or_doi": "10.1016/S0166-1280(03)00304-X",
     "data_fitted": "X-ray structure factors (maximum-likelihood target) for a protein.",
-    "how_theory_enters": "The MM restraint energy for the active site is replaced by a QM energy (QM/MM): E = wA*E_Xray + E_MM, with E_QM substituted for the quantum system. The structure is optimized on this combined function with QM forces. The QM level's systematic errors are deliberately kept; there is no bias removal. wA is set by force balance (CNS) or by minimum R_free.",
+    "how_theory_enters": "The MM restraint energy for the active site is replaced by a QM energy (QM/MM): E = wA*E_Xray + E_MM, with E_QM substituted for the quantum system. The structure is optimized on this combined function with QM forces. The first paper keeps the QM level's systematic errors; Sigfridsson & Ryde (J. Inorg. Biochem. 91, 101, 2002) and Table 5 of this one correct them with offset forces (Fogarasi et al. 1992). wA is set by force balance (CNS) or by minimum R_free.",
     "closeness": "close",
     "read": "full text",
     "key_quote": "'Ecryst = wA EXray + EMM'; 'the quantum system is compatible with similar QM vacuum calculations (i.e. it contains the same systematic errors)'; 'the choice of the wA factor is crucial for the results.'"
@@ -117,7 +117,7 @@
     "key_quote": "[abstract, paraphrased] Hamiltonian Monte Carlo sampling is used to determine the uncertainty in theoretical predictions of rotational constants; wB97X-D/6-31+G(d) is the best performance per cost; scaling factors are given for vibration-rotation effects."
   },
   {
-    "citation": "A. Cheng, A. Lo, S. Miret, B. Pate, A. Aspuru-Guzik, 'Reflection-Equivariant Diffusion for 3D Structure Determination from Isotopologue Rotational Spectra in Natural Abundance' (KREED), J. Chem. Phys. 160, 124115 (2024).",
+    "citation": "A. H. Cheng, A. Lo, S. Miret, B. H. Pate, A. Aspuru-Guzik, 'Determining 3D structure from molecular formula and isotopologue rotational spectra in natural abundance with reflection-equivariant diffusion' (KREED; preprint title 'Reflection-Equivariant Diffusion for 3D Structure Determination from Isotopologue Rotational Spectra in Natural Abundance'), J. Chem. Phys. 160, 124115 (2024).",
     "url_or_doi": "arXiv:2310.11609",
     "data_fitted": "Formula, moments of inertia and unsigned Kraitchman substitution coordinates mapped to a 3D structure.",
     "how_theory_enters": "A generative diffusion model trained on structure databases (QM9/GEOM). The abstract mentions no QM energy, force or Hessian prior.",
@@ -126,7 +126,7 @@
     "key_quote": "'KREED's top-1 predictions identify the correct 3D structure with >98% accuracy on the QM9 and GEOM datasets'"
   },
   {
-    "citation": "K. L. K. Lee, M. C. McCarthy et al., 'Molecule Identification with Rotational Spectroscopy and Probabilistic Deep Learning', J. Phys. Chem. A 124, 3002-3017 (2020).",
+    "citation": "M. C. McCarthy, K. L. K. Lee, 'Molecule Identification with Rotational Spectroscopy and Probabilistic Deep Learning', J. Phys. Chem. A 124, 3002-3017 (2020).",
     "url_or_doi": "arXiv:2003.12388",
     "data_fitted": "A few spectroscopic parameters (rotational constants and others) used to infer molecular identity and structure.",
     "how_theory_enters": "Probabilistic deep learning trained on computed data; no energy-surface prior is reported.",

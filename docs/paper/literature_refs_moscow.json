@@ -81,7 +81,7 @@
     "key_quote": "'Доступность ab initio расчетов позволяет использовать их для стабилизации решения.' ... 'типа требования близости к некоторому заранее заданному элементу в пространстве решений' [ab initio results stabilize the solution ... a requirement of closeness to a given element of the solution space]."
   },
   {
-    "citation": "A. E. Pogonin, I. Yu. Kurochkin, A. V. Eroshin, M. N. Zavalishin, Yu. A. Zhabanov, 'Comprehensive Study of Equilibrium Structure of Trans-Azobenzene: Gas Electron Diffraction and Quantum Chemical Calculations', Physchem 4(2), 131-145 (2024).",
+    "citation": "A. E. Pogonin, I. Yu. Kurochkin, A. V. Eroshin, M. N. Zavalishin, Yu. A. Zhabanov, 'Comprehensive Study of Equilibrium Structure of Trans-Azobenzene: Gas Electron Diffraction and Quantum Chemical Calculations', Physchem 4(2), 131-146 (2024).",
     "url_or_doi": "10.3390/physchem4020010",
     "data_fitted": "GED intensities (UNEX).",
     "how_theory_enters": "Regularization penalty toward QC parameter values with diagonal weights w_k = sigma_k^-2 (sigma = 0.005 A for bonds, 0.5 deg for angles). alpha_reg is chosen by a logarithmic criterion. Kochikov et al. 1998 is cited (ref. 79) among the regularization-method references.",

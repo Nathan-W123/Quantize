@@ -154,3 +154,14 @@ def test_scarce_figure_and_its_comparison(tmp_path):
 def test_every_held_out_molecule_has_a_name_and_one_style_each():
     assert set(pf.MOLECULE_NAME) == set(pb.HELD_OUT)
     assert len({c for c, _, _ in pf.STYLE.values()}) == len({m for _, m, _ in pf.STYLE.values()}) == len(pf.STYLE)
+
+
+def test_the_drawing_of_the_method_shows_what_the_equations_give(tmp_path):
+    import numpy as np
+    got = pf.fig_method(tmp_path)
+    assert (tmp_path / "fig_method.pdf").stat().st_size > 1000
+    assert got["minimum"] == pytest.approx(got["target"], abs=2e-3)         # the linear term puts the minimum there
+    for x in got["answers"].values():                                       # both answers agree with the constants
+        assert got["normal"] @ x == pytest.approx(got["offset"], abs=0.12)
+    a, b = got["answers"]["me_w"], got["answers"]["hybrid"]
+    assert np.linalg.norm(a - b) > 0.3                                      # and still differ

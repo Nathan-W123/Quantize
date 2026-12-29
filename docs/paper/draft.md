@@ -71,6 +71,11 @@ The questions are narrow:
 The purpose is not to compete with semi-experimental structures built on high-level force fields, which serve here as the
 reference. It is to see how much structure an inexpensive calculation can add to the constants at hand.
 
+*Figure 1 (`fig_method`). A drawing of the method for a made-up molecule with one bond and one angle; it shows no result. (a) A linear
+term moves the minimum of the surface E to a target bond length. (b) The rotational constants allow a band of structures. Mixed
+estimation picks the point in it that is likeliest under separate widths for the bond and the angle; the hybrid fit uses the widths and
+the correlation of the surface's Hessian. Ellipses are drawn at one and two standard deviations.*
+
 ## 2. Theory
 
 ### 2.1 The objective
