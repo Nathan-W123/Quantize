@@ -1,6 +1,6 @@
 # Current task
 Task: T-234
-Status: verifying
+Status: done
 Request: Q-328 option 1 (auto-picked 10:53 UTC, D-476): output.cache_dir also keeps the correction level's minimum search; measure run -> uncertainty on pyridine HF/6-31G with and without.
 ## Brief
 - Outcome: with output.cache_dir set, a repeated run or an uncertainty run after a run reads the held corrections' minimum search instead of repeating it; answers bit for bit on one thread; nothing changes without the key.
@@ -10,10 +10,11 @@ Request: Q-328 option 1 (auto-picked 10:53 UTC, D-476): output.cache_dir also ke
 ## Graph
 - N1 · build · cached optimise + format + tally + tests · after: none · done · handoff: e9800c5; CachedBackend._cached_optimise via __getattr__; file call 'optimise' (answer, record as ordered pairs, printed text, result_sha256); 76 tests pass; smoke (t234/smoke.py): b3lyp/hf/mp2 and a 2-step search bit for bit incl. state, record order, warnings
 - N2 · verify · pyridine HF/6-31G run -> uncertainty, uncached vs cached, timings · after: N1 · done · handoff: t234/e2e (8 isotopologues, BALANCED), worktree wt234 at e9800c5. run: uncached 2789 s, cached-store 2765 s, cached-read 10 s; all 11 exports byte-identical across the three (rerun log: 55 of 55 Hessians and 1 of 1 searches read, every start read). uncertainty: uncached 2932 s, cached 123 s, every output identical but for timings, timestamps and paths; both rc=3: the two bootstrap refits refused on both (0.4, 0.597 widths from own optimum, limit 0.0756), not the cache's: backlog B15 · done
-- N3 · verify · full suite + mutation pass of the new branches (inline: small, one wrapper method and one file format) · after: N1 · running · handoff: 14 mutants (t234/mut/mut.py, mut2, mut3), all killed after 3 tests (9ce0d63); M10/M11 first read as survivors because -k left the new test out. Full suite at 9ce0d63 running (wtfull234)
+- N3 · verify · full suite + mutation pass of the new branches (inline: small, one wrapper method and one file format) · after: N1 · done · handoff: 14 mutants (t234/mut/mut.py, mut2, mut3), all killed after 3 tests (9ce0d63); M10/M11 first read as survivors because -k left the new test out. Full suite at 9ce0d63: 3017 passed, 10 skipped, 4 warnings (as before), no fork warnings, 977 s
 ## Progress
+- 13:04 UTC: full suite green; T-234 done.
 - 12:48 UTC: 9ce0d63 (mutation tests). Records: D-477, B15 (pyridine bootstrap refusals), B14 into B4 (v). Full suite running.
-- 12:40 UTC: 2ec2d00 (log line names the search). Mutation pass running. T-231 wait ended at 61 of 66 (maleic anhydride b, c still running 2.5 h); re-armed.
+- after 12:32 UTC: 2ec2d00 (log line names the search). Mutation pass running. T-231 wait ended at 61 of 66 (maleic anhydride b, c still running 2.5 h); re-armed.
 - 11:01 UTC: e9800c5 pushed; pyridine chains started; mutation pass waits for them (CPU cap).
 - 10:54 UTC: Q-328 auto-picked (D-476). T-231: 61 of 66 arms done (wait bluu0vi49).
 ## Observations
