@@ -3554,3 +3554,11 @@
 - Alternatives considered: the level-difference opt-in; a BOB default change; done for now.
 - Source: auto-picked, no answer in 15 min
 - Revisit if: the user picks option 2 or 3.
+
+### D-471 · Q-326: B3(c)+(d), validate agrees with run on the bond-offset tilt; an opt-in disk cache for the MP2 reference minimum (2026-12-29)
+- Decision: option 1 (auto-picked, no answer in 15 min, deadline 07:01 UTC). (c) One shared check (runner) of whether the bond-offset tilt can apply, called by validate_config and by translate_config on the same config, so quantize validate (and the run's own validate_config step, before its run directory is made) refuses what translate refused: bond_offsets: true at a level with no table, spectral-only, harmonic_from_hessian false, a separate correction level, corrections_at_theory_minimum false, and bond_targets: mp2 through orca/psi4. Same messages as the run. (d) output.cache_dir (opt-in; absent or null = no cache, as today): the bond_targets: mp2 reference minimum is stored there and reused when every input is bit-identical (reference level and backend settings, software version, elements, the symmetrised start, its Hessian, the symmetry projector, the search settings); converged results only; verified on read; atomic writes. Used by quantize run and quantize uncertainty.
+- Why: B3(c) (t149 verify matrix: validate ok, run refuses) and B3(d) (MP2 minimum recomputed every run, up to ~1 h on a ring; quantize uncertainty recomputes it again). Neither changes an answer.
+- Alternatives considered: caching by default under output.root (a default change: the user's call); a key rounded to 1e-9 A (more hits, answers equal only to ~1e-9 A); Options 2 (level-difference weighting opt-in, B1) and 3 (BOB default, B12): the user's call.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user wants the cache on by default, or the held corrections (hours) cached too.
+
