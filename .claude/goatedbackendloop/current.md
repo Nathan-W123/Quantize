@@ -10,9 +10,10 @@ Request: Q-326 option 1 (auto-picked 07:01 UTC, D-471): B3(c) validate refuses w
 ## Graph
 - N1 · build · (c) shared check in validate and translate · after: none · done · handoff: runner/usability.bond_offsets_check, called at the end of validate_config and by translate; matrix t232/matrix.py: validate-ok-run-refuses 441 -> 0 of 2520; the 450 validate-stricter rows unchanged; 28 shipped configs: verdicts unchanged
 - N2 · build · (d) cache module, config key, plumbing · after: none · done · handoff: reference_minimum_cache.py; output.cache_dir; _reference_cache_lookup in _setup_tilt; run line and report say 'when computed; read from the cache'; README
-- N3 · verify · tests, config matrix, water end to end, full suite · after: N1, N2 · running · handoff: 79 targeted tests pass; water B3LYP/6-31G(d) mp2 targets: run 2 and quantize uncertainty read the cache (exact key hit across processes), exports byte-identical; full suite on b1bca9f running (b9ac9gpuq)
+- N3 · verify · tests, config matrix, water end to end, full suite · after: N1, N2 · done · handoff: 79 targeted tests pass; water B3LYP/6-31G(d) mp2 targets: run 2 and quantize uncertainty read the cache (exact key hit across processes), exports byte-identical; full suite on b1bca9f: 2924 passed, 10 skipped (13 min 29 s)
 - N4 · verify · independent verifier, mutation test · after: N3 · running · handoff: launched on b1bca9f
 ## Progress
+- 07:29 UTC: full suite on b1bca9f: 2924 passed, 10 skipped. Verifier still running.
 - 07:16 UTC: b1bca9f pushed (both parts, tests, README); full suite and verifier running.
 - 07:02 UTC: Q-326 auto-picked option 1 (D-471). T-231's out-of-sample three still running (benzene, maleic anhydride; HN3 queued); background wait bn73el2lq; reported when done (D-470).
 ## Observations
