@@ -3607,3 +3607,10 @@
 - Source: recommended and auto-picked (D-476); outcome measured
 - Revisit if: a backend's search reads state the cache does not see, or ORCA/psi4 gain a search worth caching.
 
+### D-478 · Q-329: diagnose B15, pyridine's bootstrap refits stopping short (2026-12-29)
+- Decision: T-235 measures why pyridine HF/6-31G's error-model bootstrap refits end 0.4-0.6 posterior widths from their own optimum after the polish passes (how each loop ended, trust radius, step directions, polish passes, Gauss-Newton vs exact distance), how often it happens with more samples, and whether one or two other rings do the same. Measure only; no default or code change without the user.
+- Why: Q-329's recommended option. The uncertainty interval is one of the engine's two goals and rings give none; with output.cache_dir an uncertainty run costs ~2 min instead of 49.
+- Alternatives considered: caching by default (a default change, the user's call); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 13:20 UTC)
+- Revisit if: the cause is the T-61 one (plateau stop with the step along the softest direction), already proposed in Q-92: then the proposal is the user's to decide.
+
