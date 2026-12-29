@@ -14,10 +14,12 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N4 · verify · independent check of the two scripts (helper, mutation tests) · after: N1 · done · handoff: round 1 (9b7c750): 2 defects, 6 gaps, 10 of 28 mutants killed; round 2 (16d89b6): pick and data term confirmed (chi2 equal to 1e-10), 5 issues (failed-refit pick, z/CPU tables ignoring validity, loose CCSD(T) checks, refresh hard-coded, small ones), 33 of 53 killed; all fixed at 25f3e23 (34 tests)
 - N5 · build · add N3's molecules to the held-out set, tests · after: N3 · done · handoff: dimethyl ether added (D-485), 366 affected tests pass; HF theory 12.3 mA (26 s); hexatriene waits on Q-335
 - N6 · run · the rebuild at the frozen commit, both levels, 28 molecules; CCSD(T) rung on 9 small ones · after: N4, N5 · running · handoff: frozen 25f3e23 in wt238; 4 lanes x 1 thread since 19:43 UTC; t238/relaunch.sh restarts after a machine restart (skips finished jobs)
+- N2b · explore · read the Moscow regularization papers in full (user's request 19:45; helper resumed): is their geometry stabilizer Hessian-weighted? · after: N2 · running · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 19:46 UTC: the user asked to start reading the Moscow group papers meanwhile; the literature helper is resumed on it (N2b).
 - 19:43 UTC: rebuild started at the frozen commit 25f3e23 (4 lanes, one thread each, 177 jobs: 168 runs + 9 CCSD(T)); first result records the commit, a clean tree and the end commit. Preview (HF, held-out five, pre-freeze code): hybrid 0.42/1.45/1.23/0.63 mA (formaldehyde, formic acid, ketene, thioformaldehyde) against ME with the hybrid's data term 0.19/7.43/0.83/1.11; SO2 untilted at HF (no S=O offset), left out.
 - 19:36 UTC: the user said yes to Q-308b; the removal of /t215v was refused by the harness's safety check (top-level directory), so both are left for the user (`rm -r /t215v /probes_colarge.log`). Preview: the five held-out small molecules at HF, hybrid arm with the new ME legs (t238/preview).
 - 19:20 UTC: Q-335 auto-picked option 1 (D-487): hexatriene left out, kept in docs/paper/candidates; docs/paper/test_set.md written.
