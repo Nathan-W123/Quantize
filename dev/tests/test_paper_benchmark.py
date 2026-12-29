@@ -108,11 +108,24 @@ def test_frozen_core_orbitals():
     assert pcl.frozen_core_orbitals(["Cl", "C", "H", "H", "F"]) == 7
 
 
-def test_ccsdt_gradient_matches_finite_difference():
-    # A small basis keeps it quick; the class is the same at cc-pVTZ.
-    g = pcl.CCSDTGradients(["H", "F"], basis="sto-3g")
-    x = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.95]])
+def test_frozen_core_refuses_beyond_argon():
+    with pytest.raises(ValueError, match="Z = 35"):
+        pcl.frozen_core_orbitals(["Br", "H"])
+
+
+def test_ccsdt_energy_is_frozen_core_ccsd_t_and_its_gradient_matches_finite_difference():
+    # 6-31G HF has enough virtuals for a nonzero (T) (in STO-3G it is exactly 0).
+    from pyscf import cc, gto, scf
+    g = pcl.CCSDTGradients(["F", "H"], basis="6-31g")
+    x = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.92]])
     r = g.run_gradient(x)
+    mol = gto.M(atom=[("F", (0, 0, 0)), ("H", (0, 0, 0.92))], basis="6-31g", unit="Angstrom", verbose=0)
+    mf = scf.RHF(mol).run(conv_tol=1e-11)
+    ref = cc.CCSD(mf, frozen=1).run(conv_tol=1e-9)
+    e_t = ref.ccsd_t()
+    assert abs(e_t) > 1e-5
+    assert r.energy == pytest.approx(ref.e_tot + e_t, abs=1e-8)
+    assert g.last_frozen == 1 and g.last_e_t == pytest.approx(e_t, abs=1e-9)
     h = 1e-4
     xp, xm = x.copy(), x.copy()
     xp[1, 2] += h
@@ -122,42 +135,190 @@ def test_ccsdt_gradient_matches_finite_difference():
     assert g.calls == 3
 
 
+def test_cost_ladder_run_keeps_the_point_group(tmp_path):
+    # The same search as at cc-pVTZ, in a small basis: symmetrised, converged,
+    # the two O-H bonds equal. Its own process: it starts at B3LYP, and this
+    # module imported the benchmark at HF.
+    import os
+    import subprocess
+    env = dict(os.environ, OMP_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
+    p = subprocess.run([sys.executable, "-I", "-B", str(_ROOT / "scripts" / "paper_cost_ladder.py"), "water",
+                        str(tmp_path), "6-31g"], capture_output=True, text=True, env=env, cwd=tmp_path,
+                       stdin=subprocess.DEVNULL, timeout=600, check=False)
+    assert p.returncode == 0, p.stderr[-2000:]
+    r = json.loads((tmp_path / "ccsdt_6-31g_water.json").read_text())
+    c = r["ccsdt"]
+    assert c["converged"] and c["point_group"] == "C2v"
+    x = np.asarray(c["coords"])
+    assert np.linalg.norm(x[1] - x[0]) == pytest.approx(np.linalg.norm(x[2] - x[0]), abs=1e-9)
+    assert r["search_seconds"]["cpu"] > 0 and r["total_seconds"]["cpu"] >= r["search_seconds"]["cpu"]
+    assert r["cc_basis"] == "6-31g"
+
+
+def test_provenance_marks_a_dirty_tree(monkeypatch):
+    monkeypatch.setattr(pb, "_git", lambda *a: " M scripts/x.py" if a[0] == "status" else "abc")
+    assert pb.provenance()["dirty"] is True
+    monkeypatch.setattr(pb, "_git", lambda *a: "" if a[0] == "status" else "abc")
+    assert pb.provenance()["dirty"] is False
+
+
+def test_score_uses_the_equilibrium_structure():
+    pool = pb.molecule_pool(AUB)
+    mol = next(m for m in pool.values() if getattr(m, "equilibrium_geometry", None) is not None
+               and np.max(np.abs(np.asarray(m.equilibrium_geometry) - np.asarray(m.geometry))) > 1e-4)
+    assert pb.score_coords(mol, np.asarray(mol.equilibrium_geometry))["bond_rms_ma"] == pytest.approx(0, abs=1e-9)
+
+
+def test_isotopologue_inputs_carry_the_flat_model_error():
+    isos = pb.isotopologue_inputs(WATER)
+    assert all(i["sigma_includes_systematic"] for i in isos)
+    assert all(len(i["sigma_systematic_mhz"]) == len(i["components"]) for i in isos)
+
+
+def test_groups_split_on_the_shipped_offsets_pool():
+    path = _ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json"
+    levels = json.loads(path.read_text())["levels"]
+    known = set(pb.molecule_pool(AUB))
+    for lv in ("hf/6-31g", "b3lyp/6-31g(d)"):
+        in_pool = set(levels[lv]["pool"]) & known
+        assert in_pool == set(pb.GROUPS["calibration"]), lv
+        assert not in_pool & set(pb.HELD_OUT), lv
+    assert set(sum(pb.GROUPS.values(), [])) == known
+
+
+# ---- table, on made-up results (fast) ----------------------------------------
+
+def _row(key, level, arm, legs, commit="c0", dirty=False, **extra):
+    r = {"key": key, "level": level, "arm": arm, "provenance": {"commit": commit, "dirty": dirty},
+         "provenance_end": {"commit": commit, "dirty": dirty},
+         "theory_seconds": {"wall": 1.0, "cpu": 1.0}, "fit_seconds": {"wall": 2.0, "cpu": 2.0}}
+    r.update({k: {"bond_rms_ma": v, "angle_rms_deg": v / 10, "rms_z": 1.0, "seconds": {"cpu": 3.0}}
+              for k, v in legs.items()})
+    if arm != "theory":
+        r["tilt"] = {"applied": True, "targets": "mp2" if arm == "hybrid_mp2" else None, "fallback_from": None}
+    r.update(extra)
+    return r
+
+
+def _write(d, rows):
+    for r in rows:
+        (d / f"{r['level']}_{r['key']}_{r['arm']}.json").write_text(json.dumps(r))
+
+
+def _full(key, base, **kw):
+    return [_row(key, "hf", "theory", {"theory": base}, **kw),
+            _row(key, "hf", "hybrid", {"theory_offsets": base / 2, "me_raw": base / 3, "me": base / 4,
+                                       "me_w": base / 5, "hybrid": base / 6}, **kw),
+            _row(key, "hf", "hybrid_mp2", {"theory_mp2": base / 7, "me_mp2": base / 8, "me_w_mp2": base / 9,
+                                           "hybrid_mp2": base / 10}, **kw)]
+
+
+def test_table_means_each_group_and_skips_other_json(tmp_path):
+    _write(tmp_path, _full("aziridine", 6.0) + _full("pyridine", 12.0))
+    (tmp_path / "ccsdt_water.json").write_text(json.dumps({"key": "water", "provenance": {"commit": "c0"},
+                                                           "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1},
+                                                           "total_seconds": {"cpu": 30.0}}))
+    txt = pb.table(tmp_path)
+    row = next(ln for ln in txt.splitlines() if ln.startswith("| held_out_ten | 2 |") and "bond" not in ln)
+    cells = [float(c) for c in row.strip("|").split("|")[2:]]
+    assert cells[0] == pytest.approx(9.0) and cells[-1] == pytest.approx(0.9)   # mean, not max
+    assert "| water | 1.000 |" in txt
+
+
+def test_table_names_what_it_leaves_out(tmp_path):
+    rows = _full("aziridine", 6.0) + _full("pyridine", 12.0)
+    del rows[5]["theory_mp2"]                                       # pyridine's MP2 search failed
+    rows[2]["tilt"]["fallback_from"] = {"targets": "mp2", "reason": "refinement did not converge"}
+    _write(tmp_path, rows)
+    txt = pb.table(tmp_path)
+    import re
+    assert not any(re.match(r"\| held_out_ten \| \d+ \|", ln) for ln in txt.splitlines())
+    assert "aziridine: " in txt and "fell back to class offsets" in txt
+    assert "pyridine: theory_mp2 (MP2 search did not converge)" in txt
+
+
+def test_table_drops_offsets_legs_of_an_untilted_run(tmp_path):
+    rows = _full("aziridine", 6.0)
+    rows[1]["tilt"] = {"applied": False, "reason": "no offsets"}
+    _write(tmp_path, rows)
+    txt = pb.table(tmp_path)
+    assert "theory_offsets (tilt not applied (no offsets))" in txt
+    assert "me_raw (" not in txt   # classic ME needs no tilt
+    assert "No results yet at hf: " in txt and "pyridine" in txt.split("No results yet at hf: ")[1]
+
+
+@pytest.mark.parametrize("bad", ["dirty", "commit", "changed"])
+def test_table_refuses_dirty_mixed_or_moving_commits(tmp_path, bad):
+    rows = _full("aziridine", 6.0)
+    if bad == "dirty":
+        rows[0]["provenance"]["dirty"] = True
+    elif bad == "commit":
+        rows[0]["provenance"]["commit"] = rows[0]["provenance_end"]["commit"] = "c1"
+    else:
+        rows[0]["provenance_end"]["commit"] = "c1"
+    _write(tmp_path, rows)
+    with pytest.raises(SystemExit, match={"dirty": "dirty", "commit": "more than one commit",
+                                          "changed": "changed during"}[bad]):
+        pb.table(tmp_path)
+
+
+# ---- water at HF/6-31G, end to end ---------------------------------------------
+
 @pytest.fixture(scope="module")
 def water_runs(tmp_path_factory):
-    out = tmp_path_factory.mktemp("paper")
     import os
-    os.environ["PAPER_RUN_ROOT"] = str(out)
-    return out, {arm: pb.run("water", "hf", arm, out) for arm in pb.ARMS}
+    out = tmp_path_factory.mktemp("paper")
+    old = os.environ.get("PAPER_RUN_ROOT")
+    os.environ["PAPER_RUN_ROOT"] = str(out / "work")
+    try:
+        return out, {arm: pb.run("water", "hf", arm, out) for arm in pb.ARMS}
+    finally:
+        if old is None:
+            os.environ.pop("PAPER_RUN_ROOT", None)
+        else:
+            os.environ["PAPER_RUN_ROOT"] = old
 
 
 def test_water_end_to_end(water_runs):
     out, runs = water_runs
     th = runs["theory"]["theory"]
     hy, mp = runs["hybrid"], runs["hybrid_mp2"]
-    # The three arms start from the same minimum.
-    assert hy["theory_seconds"]["wall"] > 0 and mp["fit_seconds"]["cpu"] > 0
-    # Theory alone at HF/6-31G is far off; every fitted leg is much closer.
+    # Theory alone at HF/6-31G is far off (8.1 mA); the hybrid comes to 0.52.
     assert th["bond_rms_ma"] > 5.0
-    for leg in (hy["hybrid"], hy["me"], hy["me_raw"], mp["hybrid_mp2"], mp["me_mp2"]):
-        assert leg["bond_rms_ma"] < 2.0
-    # The ME legs fit the constants the hybrid fitted: water's two species, three each.
-    assert hy["me_n_constants"] == 6 == mp["me_n_constants"]
-    assert hy["tilt"]["applied"] and hy["tilt"]["untargeted_bonds"] == []
-    assert mp["theory_mp2"]["bond_rms_ma"] < 3.0 and mp["mp2_searches"] >= 1
+    assert hy["hybrid"]["bond_rms_ma"] < 0.7 and mp["hybrid_mp2"]["bond_rms_ma"] < 0.7
+    for leg in (hy["me"], hy["me_raw"], hy["me_w"], mp["me_mp2"], mp["me_w_mp2"]):
+        assert leg["bond_rms_ma"] < 1.0
+    # Water is in the offsets pool: its offsets put the bonds on the reference.
+    assert hy["theory_offsets"]["bond_rms_ma"] < 0.05
+    # Classic ME (centred on the minimum) differs from ME centred on the targets,
+    # and both differ from ME with the hybrid's own data term.
+    assert abs(hy["me_raw"]["bond_rms_ma"] - hy["me"]["bond_rms_ma"]) > 1e-3
+    assert abs(hy["me_w"]["bond_rms_ma"] - hy["me"]["bond_rms_ma"]) > 1e-3
+    assert hy["me_n_constants"] == 6 == mp["me_n_constants"] and hy["me_w_available"]
+    assert hy["tilt"]["applied"] and hy["tilt"]["untargeted_bonds"] == [] and hy["tilt"]["fallback_from"] is None
+    assert mp["tilt"]["targets"] == "mp2" and mp["tilt"]["fallback_from"] is None
+    assert mp["theory_mp2"]["bond_rms_ma"] < 3.0 and mp["theory_mp2"]["seconds"]["cpu"] > 0
+    assert len(mp["mp2_searches"]) >= 1
+    # quantize run's default: three starts, the Hessian refreshed at the answer.
+    assert hy["run"]["preset"] == "BALANCED" and hy["run"]["starts"] == ["start_01", "start_02", "start_03"]
+    assert hy["hybrid"]["rms_z"] is not None and hy["hybrid"]["rms_z"] > 0
     for r in runs.values():
         assert r["provenance"]["commit"] and r["provenance"]["pyscf"]
-        assert r["total_seconds"]["cpu"] > 0
+        assert r["provenance_end"]["commit"] == r["provenance"]["commit"]
+        # Each phase's CPU is its own (not the process total), close to its wall time.
+        assert r["theory_seconds"]["cpu"] <= 1.5 * r["theory_seconds"]["wall"] + 0.5
+        assert r["total_seconds"]["cpu"] >= r["theory_seconds"]["cpu"]
     assert (out / "hf_water_hybrid.json").exists()
+    # Each run works in its own directory.
+    assert len(list((out / "work").iterdir())) == 2
 
 
-def test_table_reads_the_runs_and_refuses_two_commits(water_runs):
+def test_table_on_the_water_runs(water_runs, tmp_path):
     out, _ = water_runs
-    txt = pb.table(out)
-    assert "| pool_nine | 1 |" in txt
-    p = out / "hf_water_theory.json"
-    d = json.loads(p.read_text())
-    d["provenance"]["commit"] = "another"
-    (out / "hf_water_theory_copy.json").write_text(json.dumps(d))
-    with pytest.raises(SystemExit, match="more than one commit"):
-        pb.table(out)
-    (out / "hf_water_theory_copy.json").unlink()
+    for p in out.glob("hf_water_*.json"):
+        d = json.loads(p.read_text())
+        d["provenance"]["dirty"] = d["provenance_end"]["dirty"] = False   # the test tree may be dirty
+        (tmp_path / p.name).write_text(json.dumps(d))
+    txt = pb.table(tmp_path)
+    assert "| calibration | 1 |" in txt and "Left out" not in txt
+    assert "| calibration | hybrid | 1 |" in txt and "CPU seconds" in txt
