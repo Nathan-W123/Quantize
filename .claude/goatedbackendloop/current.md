@@ -1,7 +1,7 @@
 # Current task
 Task: T-238
 Status: building
-Request: the user, 18:4x UTC (D-484): do all five paper gaps now (novelty review, one frozen version and one clean rerun of every table, a flexible or larger molecule, accuracy against cost, honest limits), then report /simple
+Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty review, one frozen version and one clean rerun of every table, a flexible or larger molecule, accuracy against cost, honest limits), then report /simple
 ## Brief
 - Outcome: the paper's evidence from one commit and one script: theory alone, mixed estimation and the hybrid (default and calibration-free) on every molecule at HF/6-31G and B3LYP/6-31G(d), with times; a timed CCSD(T)/cc-pVTZ rung; one or two new flexible/larger molecules; a full novelty review; the limits written down.
 - Approach: scripts/paper_benchmark.py (arms theory, hybrid, hybrid_mp2; ME fits the hybrid's own corrected constants), scripts/paper_cost_ladder.py; run at a frozen commit in a worktree, fresh (no caches), OMP 1 per job. Two helpers: the literature review and the new-molecule transcription; a third verifies the scripts.
@@ -17,20 +17,23 @@ Request: the user, 18:4x UTC (D-484): do all five paper gaps now (novelty review
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
-- 18:58 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
-- 18:47 UTC: helpers started (literature review; new molecule).
+- 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 18:44 UTC: rebuild queue ready (t238/lane.sh, jobs.txt: 171 jobs, about 76 lane-hours at T-231's OMP-2 rates, plus 9 CCSD(T)); it starts at the verified commit, 2 lanes beside T-237, 4 after.
+- about 18:40 UTC: verifier started on 9b7c750.
+- about 18:25 UTC: helpers started (literature review; new molecule).
 
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged)
 - Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; check-ins re-arm every 90 min (trig_017m1rx54u67RTVQEHU5UPaJ at 18:39 UTC).
 - Control: water 8e-11, aziridine 5.4e-5 mA (quantum noise floor; limit amended to BAR/10 before any counting S result).
-- ETA: held-out ten about 23:00 UTC, all 19 about 23:35, the out-of-sample three about 04:00 (to be cut if the rebuild needs the CPUs).
+- ETA: held-out ten about 23:00 UTC, all 19 about 23:35. The out-of-sample three are cut (18:44 UTC, D-481 amendment) to free the CPUs.
 - When done: score.py, verdict in D-481, worktree wt237 removed, what's-next question (turning it on is the user's call).
 
 ## Observations
+- 18:42 UTC: wrote three progress times from memory (18:47, 18:55, 18:58) when date said 18:42; fixed from the commit times. Check `date -u` before every time I write.
 - 17:34 UTC: I launched T-237's lanes as a plain background task, not detached as T-231 had; the 2 h limit stopped them and cost about 3.5 CPU-hours. For runs past 2 h, launch detached from the start; a cache keyed on exact inputs does not make an OpenMP run resumable (fold into the learnings line on time limits at wrap-up).
 - 17:08 UTC: the 1e-6 control limit came from water, which has no group-breaking species; aziridine's CDc/CDt harmonic corrections carry a 1e-5 relative noise that reaches the bonds at 5e-5 mA. A control limit needs the noise floor measured on a case with the sensitive feature (fold into L-19 at wrap-up).
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
-- 18:55 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
+- 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff
