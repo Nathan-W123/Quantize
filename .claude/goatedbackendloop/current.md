@@ -17,12 +17,14 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N2b · explore · read the Moscow regularization papers in full (user's request 19:45) · after: N2 · done · handoff: their joint GED+IR+MW functional (2017 review eq. 11, 2024 thesis eq. 3.18, both read in full) is misfit + alpha(||F-F0||^2 + ||R-R0||^2), Euclidean, one alpha; the ab initio Hessian only as the force-field target; no energy/gradient along the fit, no geometry bias correction; descendants use diagonal 0.005 A / 0.5 deg penalties; 1998-2001 originals paywalled (unread); docs/paper/novelty.md updated
 - N9 · build · ablation switch `prior_surface: harmonic` (backend/spectral/harmonic_prior.py; multistart, run_generic, quantize.py, usability; paper_benchmark arms hybrid_bowl, hybrid_mp2_bowl and `ablation` table) · after: N4 · done (verify pending) · handoff: default unchanged (197 affected tests + 18 new + 36 benchmark tests pass); HF water real 0.516 vs fixed 0.523 mA, fit CPU 4.7 vs 3.1 s; runs after the rebuild, at the new commit, with default controls
 - N10 · build · methods section from the frozen code (helper, file:line cited) · after: none · running · handoff: -
-- N11 · build · paper draft in Google Docs (user's request 20:55) · after: N10 partly · running · handoff: docs/paper/draft.md is the source
+- N11 · build · paper draft in Google Docs (user's request) · after: none · done · handoff: the Doc (user's Drive; id kept in the scratchpad, not in the repo) is now the working draft; headings unnumbered, internal labels removed; the methods section goes in when N10 reports
+- N12 · verify · independent check of c81ea0b (mutation tests of test_harmonic_prior.py and the ablation-table tests; no quantum chemistry) · after: N9 · running · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
-- 20:55 UTC: the user said do all the work possible while the rebuild runs (Q-336 answered: options 1 and 2). Built the ablation switch (N9) and docs/paper/draft.md; methods helper running (N10). The user then asked for the draft in Google Docs (N11).
+- 20:46 UTC: the draft is in Google Docs (N11 done); verifier on c81ea0b started (N12); rebuild 16 of 177, 4 lanes alive.
+- 20:41 UTC: the user said do all the work possible while the rebuild runs (Q-336 answered: options 1 and 2). Built the ablation switch (N9) and docs/paper/draft.md; methods helper running (N10). The user then asked for the draft in Google Docs (N11).
 - 20:16 UTC: check-in: 4 lanes alive (boot faabbaff), 12 of 177 results; next check-in 21:46 UTC (send_later), watcher until about 22:02.
 - 20:08 UTC: a second container restart at about 19:57 (boot id changed; uptime 10 min at 20:07) stopped the lanes after 10 results; relaunched (t238/relaunch.sh 4) at 20:07, plus a harness-tracked watcher (t238/watch.sh, up to 115 min) so the session is not idle while the lanes run. Moscow reading done (N2b).
 - 19:46 UTC: the user asked to start reading the Moscow group papers meanwhile; the literature helper is resumed on it (N2b).

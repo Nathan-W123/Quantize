@@ -1,5 +1,8 @@
 # Draft: equilibrium structures from rotational constants and a cheap quantum energy surface
 
+The working draft is now a Google Doc in the author's Drive, made from this file on 2026-12-29.
+Edit the Doc; this file is the first outline, kept for the record.
+
 Status (2026-12-29): an outline with the introduction, the results plan, the limits and the
 statements drafted. The methods section will be filled from a draft written against the frozen
 code (commit 25f3e23), with every claim checked against a file and line. Every number in
@@ -40,7 +43,7 @@ hold up.
 
 ---
 
-## 1. Introduction (draft prose)
+## Introduction
 
 Equilibrium structures are the reference geometries of molecular physics. The semi-experimental
 (SE) method obtains them from ground-state rotational constants of several isotopologues,
@@ -82,9 +85,9 @@ corrections. It is the accuracy each CPU second buys when corrections or isotopo
 
 What we do not claim: the first gas-phase structure fit with an ab initio regulariser (the Moscow
 work precedes it by 25 years), the first quantum refinement, or an anharmonic prior that matters
-(the ablation in Section 4.3 measures that).
+(the fixed-quadratic ablation measures that).
 
-## 2. Methods
+## Methods
 
 To be filled from the code-checked draft (from `quantize run` at commit 25f3e23). Subsections:
 1. Data: isotopologue B0, the rovibrational corrections (harmonic and anharmonic, from the fit
@@ -92,7 +95,7 @@ To be filled from the code-checked draft (from `quantize run` at commit 25f3e23)
 2. The objective: correlated data weighting; the quantum prior and its weight per level; the
    quadratic model between quantum updates; the Hessian refresh at the answer; internal
    coordinates and symmetry.
-3. The tilt: E′(x) = E(x) − Σ_b τ_b r_b(x); fitting τ; the class offsets and their pool; the MP2
+3. The tilt: E′(x) = E(x) − Σ τ_b r_b(x), summed over bonds b; fitting τ; the class offsets and their pool; the MP2
    targets and the fallback.
 4. Multistart and selection.
 5. Uncertainties: the posterior widths and the z score.
@@ -100,7 +103,7 @@ To be filled from the code-checked draft (from `quantize run` at commit 25f3e23)
    quadratic, and CCSD(T)/cc-pVTZ.
 7. Scoring and cost: bond and angle RMS against r_e^SE, z rms, CPU seconds on one thread.
 
-## 3. Test set
+## Test set
 
 See `test_set.md`. In short:
 - Held out of every calibration: ten molecules (aziridine, acrolein, pyridine, oxazole, furan,
@@ -114,22 +117,27 @@ See `test_set.md`. In short:
 - Left out: cis-hexatriene (its reference fails our 0.5 mÅ bar, and one published dihedral is
   misprinted).
 
-## 4. Results (plan; every table from one commit)
+## Results (plan; every table from one commit)
 
-4.1 Accuracy. Table 1: mean bond and angle RMS per group and level, for theory, theory plus
+### Accuracy
+
+Table 1: mean bond and angle RMS per group and level, for theory, theory plus
 offsets, the three mixed-estimation forms, the hybrid, and the MP2-target variants. Figure 1:
 per-molecule bond error, theory against mixed estimation against hybrid, held-out molecules only.
 
-4.2 What each comparison isolates:
+### What each comparison isolates
+
 - Theory against theory plus offsets: the offsets alone.
 - Mixed estimation with per-constant weights against the same with the hybrid's own correlated
   data term: the data weighting.
 - Mixed estimation with the hybrid's data term against the hybrid: the prior (diagonal widths on
   bonds and angles, against the Hessian on every coordinate).
-- Hybrid against the fixed quadratic (4.3): the real surface against its harmonic expansion.
+- Hybrid against the fixed quadratic (next subsection): the real surface against its harmonic expansion.
 - Offsets against MP2 targets: calibration against none.
 
-4.3 Ablation: the fixed quadratic. The same fit, with every energy, gradient and Hessian it reads
+### Ablation: the fixed quadratic
+
+The same fit, with every energy, gradient and Hessian it reads
 replaced by the tilted surface's quadratic expansion at its minimum, in that minimum's Eckart
 frame (`prior_surface: harmonic`, `backend/spectral/harmonic_prior.py`). The corrections, the
 tilt and the data are unchanged. The fit makes no quantum calls. Table 2: real against fixed per
@@ -137,25 +145,31 @@ level and group, with the largest change per molecule and the fit's CPU. The run
 later commit than Table 1; the table states which engine files differ between the two, and
 reruns of the default at the later commit must reproduce Table 1's runs.
 
-An earlier, less clean measurement (D-192, D-194) found the two within 0.1 mÅ at B3LYP, with the
+An earlier measurement during development found the two within 0.1 mÅ at B3LYP, with the
 real surface much better for isocyanic acid at HF (6.9 against 22.4 mÅ). That measurement also
 changed a second setting. If Table 2 agrees, the paper's statement is: at B3LYP the gain comes
 from the Hessian-weighted prior and the tilt, and the full surface matters only where the fit
 moves far (HF isocyanic acid).
 
-4.4 Uncertainties. Table 3: pooled z rms per group, level and arm. Under the default the widths are
-⟨about twice⟩ the errors (z rms ⟨0.47⟩ before the rebuild). Report them as conservative, unless
-the calibrated weighting (backlog B1) is adopted first; that choice is the author's.
+### Uncertainties
 
-4.5 Cost. Table 4: median CPU seconds per molecule (one thread, one machine): theory minimum,
+Table 3: pooled z rms per group, level and arm. Under the default the widths are
+⟨about twice⟩ the errors (z rms ⟨0.47⟩ before the rebuild). Report them as conservative, unless
+a calibrated data weighting is adopted first; that choice is the author's.
+
+### Cost
+
+Table 4: median CPU seconds per molecule (one thread, one machine): theory minimum,
 hybrid fit, MP2 search alone, mixed estimation. Table 5: the CCSD(T)(fc)/cc-pVTZ minimum on nine
 small molecules, its error and CPU, against the B3LYP hybrid. Figure 2: bond error against CPU
 seconds on a log axis, one point per method and molecule.
 
-4.6 No calibration. The MP2-target variant against the offsets, at both levels: what calibration
+### No calibration
+
+The MP2-target variant against the offsets, at both levels: what calibration
 buys, what it costs (the MP2 search), and where MP2/cc-pVTZ's own bias shows (C=O 5–7 mÅ long).
 
-## 5. Limits (draft; numbers to update from the rebuild)
+## Limits (numbers to update from the rebuild)
 
 - **Calibration.** The bond-class offsets are fitted on nine reference molecules. A bond class
   missing from that pool gets no correction (listed per molecule in the SI). The held-out
@@ -167,7 +181,7 @@ buys, what it costs (the MP2 search), and where MP2/cc-pVTZ's own bias shows (C=
   they are conservative, not calibrated.
 - **Test set.** ⟨n⟩ small molecules, mostly rigid and closed-shell, of first- and second-row atoms.
   One flexible molecule (dimethyl ether). No open-shell molecules or electronic-state effects
-  (left out by design, D-29), and no large-amplitude motion beyond methyl rotors.
+  (left out by design), and no large-amplitude motion beyond methyl rotors.
 - **Levels.** Only HF/6-31G and B3LYP/6-31G(d) as the fit levels.
 - **Where it loses.** Mixed estimation beats the hybrid on some molecules (for example water, a
   calibration molecule: 0.21 against 0.52 mÅ). Report each one in the SI table, not only the means.
@@ -177,7 +191,7 @@ buys, what it costs (the MP2 search), and where MP2/cc-pVTZ's own bias shows (C=
 - **Reproducibility.** PySCF with more than one OpenMP thread is not bit-reproducible, so every
   run used one thread. Timings are from one machine (⟨CPU model⟩).
 
-## 6. Conclusions
+## Conclusions
 
 To write once the tables exist.
 
