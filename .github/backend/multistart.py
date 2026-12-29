@@ -962,6 +962,9 @@ def _shared_harmonic_prior(elems, kwargs, capture, offsets_info):
     from backend.spectral import harmonic_prior as _hp
     if kwargs.get("spectral_only"):
         raise ValueError("prior_surface: harmonic needs a quantum surface (this fit is spectral-only)")
+    if kwargs.get("harmonic_cd_from_hessian"):
+        raise ValueError("prior_surface: harmonic does not run with harmonic_cd_from_hessian, which "
+                         "builds data terms from the fit's own Hessian")
     if not capture or capture.get("min_hessian_bohr") is None or not capture.get("corr_at_fit_level"):
         raise ValueError("prior_surface: harmonic needs the corrections held at the fit level's own "
                          "minimum (corrections_at_theory_minimum, the default, and no separate "

@@ -696,9 +696,15 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
     if c0 and c1 and c0 != c1:
         changed = [f for f in _git("diff", "--name-only", f"{c0}..{c1}", "--", ".github", "runner").split() if f]
         lines.append("Engine files changed between them: " + (", ".join(changed) or "none") + ".")
-    ctrl = []
+    ctrl, unusable = [], []
     for k, r in sorted(aby.items()):
-        if k[2] in ("hybrid", "hybrid_mp2") and k in fby and r.get(k[2]) and fby[k].get(k[2]):
+        if k[2] not in BOWL_OF.values():
+            continue
+        if k not in fby or not r.get(k[2]) or not fby[k].get(k[2]):
+            unusable.append("/".join(k) + (" (no frozen run)" if k not in fby else
+                                           " (failed at the later commit)" if not r.get(k[2]) else
+                                           " (failed in the frozen runs)"))
+        else:
             a = np.asarray(r[k[2]]["coords"], dtype=float)
             b = np.asarray(fby[k][k[2]]["coords"], dtype=float)
             ctrl.append((k, float(np.abs(a - b).max()) if a.shape == b.shape else float("inf")))
@@ -710,7 +716,9 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
             lines.append("WARNING: the later commit does not reproduce the default: "
                          + ", ".join(f"{'/'.join(k)} {d:.1e} A" for k, d in ctrl if d > 1e-6))
     else:
-        lines.append("Controls: none run, so nothing shows the later commit reproduces the default.")
+        lines.append("Controls: none usable, so nothing shows the later commit reproduces the default.")
+    if unusable:
+        lines.append("WARNING: controls that could not be compared: " + ", ".join(unusable))
     lines.append("")
     for level in LEVELS:
         for real, bowl in (("hybrid", "hybrid_bowl"), ("hybrid_mp2", "hybrid_mp2_bowl")):
@@ -745,7 +753,7 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
                             f"{_fmt(z[0], '{:.2f}')} | {_fmt(z[1], '{:.2f}')} | {cpu[0]:.0f} | {cpu[1]:.0f} |")
             if body:
                 lines += [f"## {level}: {real}, real surface against the fixed quadratic",
-                          "| group | n | bond RMS real, mA | bond RMS fixed, mA | largest change, mA | "
+                          "| group | n | bond RMS real, mA | bond RMS fixed, mA | largest change in a molecule's bond RMS, mA | "
                           "angle RMS real, deg | angle RMS fixed, deg | z rms real | z rms fixed | "
                           "fit CPU real, s | fit CPU fixed, s |",
                           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"] + body + [""]

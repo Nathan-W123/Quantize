@@ -427,6 +427,35 @@ def test_ablation_table_compares_like_with_like_and_checks_the_controls(tmp_path
     assert "- aziridine: the two runs set up different tilts" in pb.ablation_table(fz, ab)
 
 
+def test_ablation_table_names_unusable_controls_and_fills_its_own_columns(tmp_path, monkeypatch):
+    fz, ab = tmp_path / "frozen", tmp_path / "abl"
+    fz.mkdir(), ab.mkdir()
+    rows = _full("aziridine", 6.0) + _full("pyridine", 12.0)
+    for r in rows:
+        if r["arm"] in ("hybrid", "hybrid_mp2"):
+            _coords(r, r["arm"])
+    _write(fz, rows)
+    bowl = _bowl_row("aziridine", "hybrid_bowl", 1.5)
+    bowl["hybrid_bowl"]["rms_z"] = 0.5
+    bowl["fit_seconds"]["cpu"] = 7.0
+    # Three controls: one failed at the later commit, one of another shape, one with no frozen run.
+    failed = _row("aziridine", "hf", "hybrid", {}, commit="c1")
+    failed["hybrid"] = None
+    other = _row("pyridine", "hf", "hybrid", {"hybrid": 2.0}, commit="c1")
+    other["hybrid"]["coords"] = np.zeros((4, 3)).tolist()
+    extra = _coords(_row("furan", "hf", "hybrid", {"hybrid": 2.0}, commit="c1"), "hybrid")
+    _write(ab, [bowl, failed, other, extra])
+    monkeypatch.setattr(pb, "_git", lambda *a: "")
+    txt = pb.ablation_table(fz, ab)
+    assert "hf/aziridine/hybrid (failed at the later commit)" in txt
+    assert "hf/furan/hybrid (no frozen run)" in txt
+    assert "does not reproduce the default: hf/pyridine/hybrid inf A" in txt
+    assert "- pyridine: not run" in txt                       # a frozen run without its bowl run
+    row = next(ln for ln in txt.splitlines() if ln.startswith("| held_out_ten | 1 |"))
+    cells = [float(c) for c in row.strip("|").split("|")[2:]]
+    assert cells[3:] == pytest.approx([0.1, 0.15, 1.0, 0.5, 2.0, 7.0])   # angles, z, fit CPU: real, fixed
+
+
 def test_bowl_legs_need_the_switch_and_follow_their_base_arms_rules():
     r = _bowl_row("water", "hybrid_mp2_bowl", 1.0)
     assert pb.leg_status(r, "hybrid_mp2_bowl") is None

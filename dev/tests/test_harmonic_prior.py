@@ -83,6 +83,92 @@ def test_eckart_place_undoes_any_rigid_motion(shape):
     assert np.allclose(HP.eckart_place(x0 @ _rotation(3).T + 2.0, x0, m), x0, atol=1e-12)
 
 
+def test_a_planar_reference_never_gets_a_mirror_image():
+    """The overlay on a planar reference is as good with a reflection; only a
+    proper rotation keeps a displaced, non-planar geometry the same molecule."""
+    x = PLANAR + 0.02 * np.random.default_rng(1).normal(size=PLANAR.shape)
+    m = SHAPES["planar"][1]
+    ref = HP.eckart_place(x, PLANAR, m)
+    for s in range(40):
+        assert np.allclose(HP.eckart_place(x @ _rotation(s).T + 0.5, PLANAR, m), ref, atol=1e-10)
+
+
+def test_the_placement_meets_the_mass_weighted_eckart_conditions():
+    """sum m_i x0_i x (x_i - x0_i) = 0 and equal centres of mass, with the
+    masses: an unweighted overlay fails both."""
+    m = np.array(SHAPES["pyramid"][1])
+    x = PYRAMID + 0.05 * np.random.default_rng(3).normal(size=PYRAMID.shape)
+    a = HP.eckart_place(x @ _rotation(5).T + 1.0, PYRAMID, m)
+    c0 = m @ PYRAMID / m.sum()
+    assert np.allclose(m @ a / m.sum(), c0, atol=1e-12)
+    assert np.allclose((m[:, None] * np.cross(PYRAMID - c0, a - c0)).sum(axis=0), 0.0, atol=1e-10)
+    b = HP.eckart_place(x, PYRAMID, np.ones(4))
+    assert np.abs((m[:, None] * np.cross(PYRAMID - c0, b - m @ b / m.sum())).sum(axis=0)).max() > 1e-3
+
+
+@pytest.mark.parametrize("off", [0.0, 3e-8, 1e-6, 1e-5, 1e-4])
+def test_a_linear_minimum_with_noise_keeps_both_bends(off):
+    """A linear molecule's minimum found by a search sits slightly off its
+    axis. Both degenerate bends must stay, and turning the molecule must not
+    change the energy."""
+    m = SHAPES["linear"][1]
+    x0 = LINEAR.copy()
+    x0[1, 0] += off
+    k = np.array([1.0, -2.0, 1.0])
+    H = np.zeros((9, 9))
+    for ax, f in ((0, 0.05), (1, 0.05), (2, 0.0)):
+        v = np.zeros((3, 3))
+        v[:, ax] = k
+        H += f * np.outer(v.ravel(), v.ravel())
+    s = np.zeros((3, 3))
+    s[:, 2] = [1.0, 0.0, -1.0]
+    H += 0.4 * np.outer(s.ravel(), s.ravel())
+    b = HP.Bowl.from_surface(x0, 0.0, np.zeros(9), H, m)
+    bend = []
+    for ax in (0, 1):
+        x = LINEAR.copy()
+        x[1, ax] += 0.01
+        bend.append(b.energy_at(x))
+        assert b.energy_at(x @ _rotation(7).T) == pytest.approx(b.energy_at(x), rel=1e-6)
+    assert min(bend) > 1e-6 and bend[0] == pytest.approx(bend[1], rel=0.05)
+    # The curvature at the centre has the stretch and two equal bends.
+    ev = np.sort(np.linalg.eigvalsh(b.hessian_bohr))[::-1]
+    assert ev[0] == pytest.approx(0.8, rel=0.2) and ev[1] > 0.05 and ev[2] > 0.05
+    assert ev[1] == pytest.approx(ev[2], rel=1e-3)
+
+
+def test_only_the_linear_reference_molecules_count_as_linear():
+    from dev.monofluoro_references import CALIBRATION_ONLY, ISOCYANIC_ACID, MOLECULES, MOLECULES_SET2, OZONE
+    from dev.validation_references import VALIDATION_SET
+    linear = set()
+    for mol in [*MOLECULES, *MOLECULES_SET2, *CALIBRATION_ONLY, *VALIDATION_SET, ISOCYANIC_ACID, OZONE]:
+        x = np.asarray(mol.geometry, dtype=float)
+        if HP._is_linear(x - x.mean(axis=0), np.ones(len(x))):
+            linear.add(mol.key)
+    assert linear == {"fluoroacetylene", "hydrogen_cyanide"}
+
+
+def test_the_uncertainty_command_refuses_the_harmonic_surface():
+    """It would otherwise report widths of a different fit, silently."""
+    from runner.run_from_config import build_optimizer_from_config
+    from runner.usability import ConfigError
+    cfg = copy.deepcopy(yaml.safe_load(CONFIG.read_text()))
+    cfg["prior_surface"] = "harmonic"
+    with pytest.raises(ConfigError, match="only for quantize run"):
+        build_optimizer_from_config(cfg, verbose=False)
+
+
+def test_every_result_says_which_surface_it_used():
+    """run_multistart's serial and parallel paths both hand over surface_info."""
+    from backend import multistart as MS
+    rows = [{}, {}]
+    MS._attach_offsets(rows, None, None, {"surface": "harmonic"})
+    assert all(r["prior_surface"] == {"surface": "harmonic"} for r in rows)
+    import inspect
+    src = inspect.getsource(MS.run_multistart)
+    assert src.count("_attach_offsets(") == src.count("_attach_offsets(results, offsets_info, start_symmetry, surface_info)") == 2
+
+
 @pytest.mark.parametrize("shape", ["pyramid", "planar"])
 def test_energy_and_gradient_follow_the_molecule_under_rigid_motion(shape):
     x0, m = SHAPES[shape]

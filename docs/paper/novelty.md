@@ -15,9 +15,9 @@ that tilts the surface to remove the level's known bond-length bias.
 Ab initio regularisers in gas-phase structure fits are more than 25 years old, though, so the
 claim has to be narrower than "an energy prior":
 
-> **Claim.** One cheap calculation sets a fully correlated, tuning-free prior covariance on every
-> coordinate (the Hessian, not hand-chosen predicate widths), centred on a bias-corrected minimum
-> (the tilt). It needs no calibration when the tilt targets come from MP2.
+> **Claim.** One cheap calculation sets a fully correlated prior covariance on every coordinate
+> (the Hessian, scaled by one measured width per level, not hand-chosen predicate widths), centred on a bias-corrected minimum
+> (the tilt). It needs no calibrated offsets when the tilt targets come from MP2.
 
 Do not claim the first gas-phase quantum refinement, or an anharmonic energy prior.
 

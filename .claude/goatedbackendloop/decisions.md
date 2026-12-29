@@ -3713,3 +3713,9 @@
 - Source: assumption, unconfirmed (within D-484 and D-490)
 - Revisit if: the controls do not reproduce the frozen runs, or a reviewer asks for the internal-coordinate bowl.
 
+### D-492 · The class offsets are measured against non-equilibrium structures (2026-12-29)
+- Decision: report it as a limit of the paper now; leave the shipped offsets table alone. Changing it is a default change and needs a rerun of the hybrid arm: the user's call.
+- Why: bond_offsets.measure_offsets uses each molecule's primary geometry, r_s or effective for eight of the nine calibration molecules. Recomputed from the cached theory minima against r_e only (molecules without one dropped; the primary column reproduces the shipped table exactly), the offsets move, B3LYP: C-C +1.8, C-H +1.3, C-F -2.1, C-Cl -2.6, C-N -0.6, O-O -0.5 mA; HF: C-N +14.4, C-F +2.8, C-Cl -2.6, others about 1 or less. The shifts mix the change of reference with the change of pool. C-O (9 of the 19 held-out molecules) and H-N have no r_e member.
+- Alternatives considered: rebuild against r_e where it exists; find r_e structures for the five molecules without one (B5).
+- Source: assumption, unconfirmed (reporting only)
+- Revisit if: the user wants the table rebuilt.

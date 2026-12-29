@@ -31,9 +31,9 @@ rovibrational corrections and enough isotopologues to fix every coordinate. Wher
 scarce, the usual remedy is mixed estimation: computed parameters added as predicates with
 hand-chosen widths. We fit isotopologue rotational constants together with a cheap quantum
 level's own energy surface as the prior. Its Hessian sets a fully correlated prior covariance on
-every coordinate, with no widths to choose. The surface is tilted so that its minimum carries
+every coordinate, scaled by one width per level of theory. The surface is tilted so that its minimum carries
 bias-corrected bond lengths, from either bond-class offsets calibrated on reference molecules or
-the molecule's own MP2/cc-pVTZ minimum, which needs no calibration. On ⟨n⟩ molecules held out of
+the molecule's own MP2/cc-pVTZ minimum, which needs no calibrated offsets. On ⟨n⟩ molecules held out of
 every calibration, at HF/6-31G and B3LYP/6-31G(d), the mean bond error against semi-experimental
 references is ⟨x⟩ mÅ, against ⟨y⟩ for the theory alone and ⟨z⟩ for mixed estimation given the
 same corrections and data weighting. That costs ⟨c⟩ CPU seconds per molecule, against ⟨C⟩ for a
@@ -70,10 +70,10 @@ cheap level are large: HF/6-31G puts C–F bonds about 25–31 mÅ too long.
 
 We combine the two, in this order:
 - The energy surface of a cheap level is the prior, so its Hessian supplies a fully correlated
-  prior covariance on every coordinate, with no widths to choose.
+  prior covariance on every coordinate, scaled by one width per level of theory.
 - The surface is tilted by a linear term in each bond length, so its minimum sits at
   bias-corrected bond lengths: either the level's class offsets, calibrated on reference
-  molecules, or, with no calibration at all, the molecule's own MP2/cc-pVTZ bond lengths.
+  molecules, or, with no calibrated offsets, the molecule's own MP2/cc-pVTZ bond lengths.
 - The rotational constants of the isotopologues then decide what they can determine, and the
   tilted surface decides the rest.
 
@@ -164,7 +164,7 @@ hybrid fit, MP2 search alone, mixed estimation. Table 5: the CCSD(T)(fc)/cc-pVTZ
 small molecules, its error and CPU, against the B3LYP hybrid. Figure 2: bond error against CPU
 seconds on a log axis, one point per method and molecule.
 
-### No calibration
+### Without calibrated offsets
 
 The MP2-target variant against the offsets, at both levels: what calibration
 buys, what it costs (the MP2 search), and where MP2/cc-pVTZ's own bias shows (C=O 5–7 mÅ long).

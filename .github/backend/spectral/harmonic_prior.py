@@ -49,6 +49,11 @@ from backend.quantum import ANG_TO_BOHR
 #: the Hessian from the gradient.
 JACOBIAN_STEP_ANG = 1e-5
 HESSIAN_STEP_ANG = 1e-4
+#: A geometry whose second mass-weighted singular value is below this fraction
+#: of the first is linear with numerical noise: a search leaves a linear
+#: minimum's atoms slightly off its axis. The bent and planar molecules of the
+#: reference sets are all far above it (test_harmonic_prior.py checks each).
+LINEAR_TOL = 1e-3
 
 SURFACES = ("real", "harmonic")
 
@@ -65,7 +70,23 @@ def resolve_surface(value) -> str:
 
 def _is_linear(c, w) -> bool:
     s = np.linalg.svd(np.sqrt(w)[:, None] * c, compute_uv=False)
-    return bool(s[0] == 0.0 or s[1] <= 1e-6 * s[0])
+    return bool(s[0] == 0.0 or s[1] <= LINEAR_TOL * s[0])
+
+
+def _straightened(x_ang, masses):
+    """``x`` on its axis exactly when it is linear up to noise, else ``x``.
+
+    Off the axis by even 1e-8 A, a linear molecule's turn about its own axis
+    counts as a rigid motion of its own, and projecting it out removes a real
+    bend."""
+    x = np.asarray(x_ang, dtype=float).reshape(-1, 3).copy()
+    w = np.asarray(masses, dtype=float)
+    c0 = w @ x / w.sum()
+    c = x - c0
+    if len(x) < 2 or not _is_linear(c, w):
+        return x
+    e = np.linalg.svd(np.sqrt(w)[:, None] * c)[2][0]
+    return c0 + np.outer(c @ e, e)
 
 
 def _minimal_rotation(u, e):
@@ -116,7 +137,7 @@ def eckart_place(x_ang, x0_ang, masses):
 def rigid_free_projector(x0_ang):
     """Orthogonal projector onto the Cartesian displacements of ``x0`` that
     are not rigid motions (unweighted: where a real surface's gradient lies)."""
-    x = np.asarray(x0_ang, dtype=float).reshape(-1, 3)
+    x = _straightened(x0_ang, np.ones(np.asarray(x0_ang).size // 3))
     c = x - x.mean(axis=0)
     rig = [np.tile(np.eye(3)[a], len(x)) for a in range(3)]
     rig += [np.cross(np.eye(3)[a], c).ravel() for a in range(3)]
@@ -138,8 +159,9 @@ class Bowl:
     def from_surface(cls, coords_ang, energy, gradient_bohr, hessian_bohr, masses):
         """The bowl of a surface at ``coords_ang``: rigid parts removed from the
         gradient and Hessian (a real surface has none at a stationary point;
-        what is left is numerical noise or the tilt's leftover torque)."""
-        x0 = np.asarray(coords_ang, dtype=float).reshape(-1, 3).copy()
+        what is left is numerical noise or the tilt's leftover torque). A
+        linear molecule's centre is put on its axis exactly."""
+        x0 = _straightened(coords_ang, masses)
         P = rigid_free_projector(x0)
         g = P @ np.asarray(gradient_bohr, dtype=float).ravel()
         H = np.asarray(hessian_bohr, dtype=float)

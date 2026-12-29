@@ -15,7 +15,8 @@ against semi-experimental structures.
 What is new (see novelty.md):
 - The Hessian, not the user, sets a fully correlated prior covariance on every coordinate.
 - The prior is centred on a bias-corrected minimum (the tilt).
-- With MP2 tilt targets, nothing is calibrated.
+- With MP2 tilt targets, no bond offsets are calibrated. The prior's one width per level still is
+  (measured against reference structures).
 
 Ab initio regularisers are not new. The Moscow school (Kochikov, Kuramshina, Yagola, 1998-2001)
 put a Euclidean penalty toward the ab initio geometry and force field into joint
@@ -31,8 +32,8 @@ energy as a prior. Each step is a MAP step:
 (J^T J + alpha H + damping) dp = J^T r - alpha g,
 with g and H the quantum gradient and Hessian at the current geometry. The level's known
 bond-length bias is removed by tilting the surface: either bond-class offsets (calibrated
-on reference molecules), or the molecule's own MP2 minimum (no calibration).
-Uncertainties come from the posterior, checked by a bootstrap. When an isotopologue breaks
+on reference molecules), or the molecule's own MP2 minimum (no calibrated offsets).
+Uncertainties come from the posterior (a Laplace approximation); the benchmark runs no bootstrap. When an isotopologue breaks
 the point group, the step is solved inside the group's symmetric directions (T-236).
 
 ## Evidence in hand (mixed code versions; to be rebuilt, see gap 1)
@@ -49,7 +50,7 @@ the point group, the step is solved inside the group's symmetric directions (T-2
 - Current engine default, B3LYP/6-31G(d): held-out ten 1.866 mA, all 19 molecules
   1.394 mA. The best setup in the benchmark harness, not yet in the engine: 0.62-0.69 mA
   on the held-out ten, pooled z rms 0.92-1.17.
-- No calibration needed: the MP2 bond targets take the held-out mean from 3.20 to 2.21 mA
+- No calibrated offsets needed: the MP2 bond targets take the held-out mean from 3.20 to 2.21 mA
   at HF/6-31G.
 
 ## Gaps before submission (most important first)

@@ -1,12 +1,13 @@
 # The test set for the paper
 
-There are 28 molecules. Each run scores the fitted bond lengths against the molecule's reference
-equilibrium structure.
+There are 28 molecules. All 19 held-out molecules are scored against an equilibrium (r_e)
+structure. Five calibration molecules have none and are scored against an r_s or effective
+structure: acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride and isocyanic acid.
 
 ## The groups
 
-**Calibration (9 molecules).** These are the molecules in the shipped bond-offsets pool, at both
-levels:
+**Calibration (9 molecules).** These are in the shipped bond-offsets pool at both levels, with nine
+(B3LYP) or seven (HF) more molecules that no table scores:
 
 acetyl fluoride, chlorofluoromethane, fluoroacetylene, fluoroethane, formyl fluoride, isocyanic
 acid, ozone, vinyl fluoride and water.

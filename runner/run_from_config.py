@@ -95,6 +95,11 @@ def build_optimizer_from_config(
     # config's fault and says so (translate_config); the multistart below
     # runs real fits, and what they raise is not.
     inputs = translate_config(cfg, verbose=verbose)
+    if inputs.get("prior_surface", "real") != "real":
+        # Built here on the real surface, the optimizer would describe a
+        # different fit from the one quantize run makes with this config.
+        raise ConfigError("prior_surface: harmonic is only for quantize run; this command fits on "
+                          "the real surface. Remove prior_surface from the config to use it.")
     kwargs = dict(inputs["optimizer_kwargs"])
     starts = inputs["starts"]
     elems = inputs["elems"]
