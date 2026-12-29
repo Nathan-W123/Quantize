@@ -52,13 +52,13 @@ PAIRS = [("hybrid", "me_w", "class offsets", "mixed estimation, same data term")
 RESAMPLES, SEED = 20000, 20261229
 
 
-def interval(d) -> tuple[float, float]:
-    """The 95% interval of the mean of ``d``: the wider, at each end, of the t
+def interval(d, conf=0.95) -> tuple[float, float]:
+    """The ``conf`` interval of the mean of ``d``: the wider, at each end, of the t
     interval and the seeded percentile bootstrap."""
     from scipy.stats import t
     d, n = np.asarray(d, float), len(d)
-    boot = np.percentile(d[np.random.default_rng(SEED).integers(0, n, (RESAMPLES, n))].mean(axis=1), [2.5, 97.5])
-    half = t.ppf(0.975, n - 1) * d.std(ddof=1) / np.sqrt(n)
+    boot = np.percentile(d[np.random.default_rng(SEED).integers(0, n, (RESAMPLES, n))].mean(axis=1), [50 * (1 - conf), 50 * (1 + conf)])
+    half = t.ppf(0.5 * (1 + conf), n - 1) * d.std(ddof=1) / np.sqrt(n)
     return float(min(boot[0], d.mean() - half)), float(max(boot[1], d.mean() + half))
 
 

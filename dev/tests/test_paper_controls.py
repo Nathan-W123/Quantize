@@ -1,0 +1,159 @@
+"""The added analyses (D-502) against cases with a known answer."""
+import contextlib
+import io
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [p for p in (str(_ROOT / ".github"), str(_ROOT), str(_ROOT / "scripts")) if p not in sys.path]
+
+import paper_benchmark as pb  # noqa: E402
+import paper_controls as pc  # noqa: E402
+import paper_figures as pf  # noqa: E402
+import paper_prior_shape as ps  # noqa: E402
+
+MASS = {"C": 12.0, "O": 15.99491462, "H": 1.00782503, "D": 2.01410178, "13C": 13.00335484}
+TRUE = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.205], [0.94, 0.0, -0.58], [-0.94, 0.0, -0.58]])
+
+
+def _constants(x, masses):
+    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+    return np.array([rotational_constants_mhz(x, m) for m in masses])
+
+
+def _surface(x):
+    """A stiff symmetric quadratic: bonds, angles and the plane."""
+    rows = [2.0 * ps.bond_row(x, *b) for b in ((0, 1), (0, 2), (0, 3))]
+    rows += [0.02 * ps.angle_row(x, a) for a in ((1, 0, 2), (1, 0, 3), (2, 0, 3))]
+    out = np.zeros(12)
+    out[1::3] = (1.0, -0.4, -0.3, -0.3)
+    return sum(np.outer(r, r) for r in rows) + np.outer(out, out) * 0.1
+
+
+@pytest.fixture()
+def saved(tmp_path):
+    """A formaldehyde whose constants come from TRUE and whose surface is centred 5 mA away."""
+    start = TRUE.copy()
+    start[1, 2] += 0.005
+    masses = np.array([[MASS[a] for a in ("C", "O", "H", "H")], [MASS[a] for a in ("13C", "O", "H", "H")],
+                       [MASS[a] for a in ("C", "O", "D", "D")]])
+    obs = _constants(TRUE, masses)
+    sp, ax = np.divmod(np.arange(9), 3)
+    b = obs.ravel()
+    corr = 2e-3 * b
+    R = np.array([[1, 0.2, 0.1], [0.2, 1, 0.9], [0.1, 0.9, 1]])
+    ind = np.maximum(1e-6 * b, 1e-3 * b)
+    cov = np.diag(ind ** 2) + np.outer(corr, corr) * R[np.ix_(ax, ax)] * np.where(sp[:, None] == sp[None], 1, 0.9)
+    H = _surface(start) * ps.BOHR ** 2
+    z = dict(coords_answer=start, coords_theory=start, coords_tilted_minimum=start, masses=masses, constant_species=sp,
+             constant_axis=ax, observed_mhz=b, target_mhz=b, sigma_stated_mhz=1e-6 * b, sigma_independent_mhz=ind,
+             sigma_correction_mhz=corr, sigma_effective_mhz=np.sqrt(ind ** 2 + corr ** 2), cov_mhz2=cov, rho=0.9,
+             axis_correlation=R, alpha_per_ha=300.0, sigma_x_ang=0.02, coords_gradient=start,
+             gradient_ha_per_bohr=np.zeros(12), coords_hessian=start, hessian_ha_per_bohr2=H,
+             tilt_pairs=np.array([[0, 1]]), tilt_targets_ang=np.array([1.21]))
+    np.savez(tmp_path / "x_inputs.npz", **z)
+    return tmp_path / "x_inputs.npz"
+
+
+def _inputs(path):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return pc.Inputs(path, ["C", "O", "H", "H"])
+
+
+def _lengths(x):
+    return np.array([np.linalg.norm(x[0] - x[1]), np.linalg.norm(x[0] - x[2])])
+
+
+def test_only_the_symmetric_displacements_move(saved):
+    inp = _inputs(saved)
+    assert inp.V.shape[1] == 3 and len(inp.bonds) == 2 and len(inp.angles) == 2
+    x = inp.coords(np.array([0.01, -0.02, 0.015]))
+    assert np.abs(x[:, 1]).max() < 1e-12                                   # planar
+    assert np.linalg.norm(x[0] - x[2]) == pytest.approx(np.linalg.norm(x[0] - x[3]), abs=1e-12)
+
+
+def test_the_constants_alone_return_the_structure_they_came_from(saved):
+    inp = _inputs(saved)
+    got = inp.fit(inp.data())
+    assert _lengths(got) == pytest.approx(_lengths(TRUE), abs=1e-8)
+    assert abs(_lengths(inp.x)[0] - _lengths(TRUE)[0]) > 4e-3
+
+
+def test_the_covariance_is_the_saved_one_and_the_floor_only_lowers_its_independent_part(saved):
+    inp = _inputs(saved)
+    assert np.allclose(inp.covariance(), inp.z["cov_mhz2"], rtol=1e-12, atol=0)
+    d = inp.covariance(1e-3) - inp.covariance(1e-4)
+    b = inp.z["observed_mhz"]
+    assert np.allclose(d, np.diag((1e-3 * b) ** 2 - (1e-4 * b) ** 2), rtol=1e-9, atol=1e-12 * b.max() ** 2)
+    stated = inp.covariance(0.0)
+    assert np.allclose(np.diag(stated), inp.z["sigma_stated_mhz"] ** 2 + inp.z["sigma_correction_mhz"] ** 2, rtol=1e-12)
+
+
+def test_the_surface_prior_is_centred_on_its_own_minimum(saved):
+    inp = _inputs(saved)
+    assert np.abs(inp.surface()(inp.u0)).max() < 1e-12
+    # move the point where the gradient was taken: the minimum must not move with it
+    z = dict(np.load(saved))
+    step = np.zeros((4, 3))
+    step[1, 2] = 0.003
+    z["coords_gradient"] = z["coords_answer"] + step
+    z["gradient_ha_per_bohr"] = z["hessian_ha_per_bohr2"] @ step.ravel() / ps.BOHR
+    np.savez(saved, **z)
+    moved = _inputs(saved)
+    assert _lengths(moved.coords(moved.u0)) == pytest.approx(_lengths(inp.coords(inp.u0)), abs=1e-9)
+
+
+def test_the_matched_prior_has_the_surface_widths_and_no_shape_of_its_own(saved):
+    inp = _inputs(saved)
+    terms, prec = inp.matched_terms()
+    cov, diag = np.linalg.inv(inp.alpha * inp.H), np.linalg.inv(prec)
+    for group in (inp.bonds, inp.angles):
+        rms = [np.sqrt(np.mean(inp.sd(c, group) ** 2)) for c in (cov, diag)]
+        assert rms[1] == pytest.approx(rms[0], rel=1e-6)
+    r = inp.predicates(terms)
+    d = inp.V.shape[1]
+    J = np.array([(r(1e-5 * e) - r(-1e-5 * e)) / 2e-5 for e in np.eye(d)]).T
+    assert np.allclose(J.T @ J, prec, rtol=1e-5)                            # the rows are the precision it reports
+    assert np.abs(r(np.zeros(d))).max() < 1e-9                              # centred on the tilted minimum
+
+
+def test_the_width_per_distinct_bond_is_sigma_x(saved):
+    inp = _inputs(saved)
+    alt = np.mean(inp.sd(np.linalg.inv(inp.H), inp.bonds) ** 2) / inp.z["sigma_x_ang"] ** 2
+    sd = inp.sd(np.linalg.inv(alt * inp.H), inp.bonds)
+    assert np.sqrt(np.mean(sd ** 2)) == pytest.approx(0.02, rel=1e-9)
+
+
+def test_out_of_plane_is_the_height_above_the_best_plane():
+    assert pc.out_of_plane(TRUE) < 1e-9
+    x = TRUE.copy()
+    x[0, 1] += 0.03
+    assert 5 < pc.out_of_plane(x) < 30
+
+
+def test_the_wording_follows_the_recorded_rule():
+    rng = np.random.default_rng(0)
+    e = rng.normal(0, 1, 18)
+    e -= e.mean()
+    assert pc.words(-2.0 + e) == ("more accurate", "more accurate")
+    assert pc.words(2.0 + e)[0] == "less accurate"
+    v, _ = pc.words(4.0 * e)
+    assert v.startswith("not distinguishable; resolves")
+    assert pc.words(0.05 * e)[0] == "not distinguishable; equivalent to 0.5 mA"
+    # an interval clear of zero at 95% but not once six of them are allowed for
+    low, high = pf.interval(e)
+    shift = -high * 1.1
+    assert pc.words(e + shift) == ("more accurate", "not distinguishable")
+    assert pf.interval(e, 0.99)[1] > high
+
+
+def test_the_controls_files_are_not_taken_for_results(tmp_path):
+    (tmp_path / "hf_x_hybrid_controls.json").write_text(json.dumps(
+        {"key": "x", "level": "hf", "arm": "hybrid", "data": "full", "commit": "a"}))
+    assert pb.load_results(tmp_path) == []
+    with pytest.raises(SystemExit, match="no run of the same commit"):
+        pc.load(tmp_path)

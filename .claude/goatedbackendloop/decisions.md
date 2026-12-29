@@ -3832,3 +3832,12 @@
 - A tie: if the 95% interval lies within +-0.5 mA the methods are called equivalent to 0.5 mA (the uncertainty limit asked of the references); a wider interval through zero is "not distinguishable", and its half-width is quoted as the difference this set can resolve.
 - Source: mine, before the results; unconfirmed by the user.
 - Revisit if: the side files cannot reproduce a run's own me_w to 0.01 mA (then none of these are used).
+
+### D-503 · The baseline can leave the point group; the main comparison stays as run (2026-12-29)
+- Found while testing the added analyses on two molecules whose results were already known: the benchmark's mixed estimation (me_w) is fitted in free Cartesian coordinates, and its angle predicates let a planar molecule pucker. HF formaldehyde: 28-32 mA out of plane, bond RMS 0.174 mA; held in its point group, 0.386 (hybrid 0.384 as run, 0.397 with the exact step).
+- Decision: D-499's main comparison keeps me_w exactly as run. The version held in the point group is reported beside it for every molecule and set, with the out-of-plane distance. The paper says that holding the symmetry made the baseline worse on the one molecule seen when this was decided, so the reader can see which way the choice cuts.
+- Why: the held version is the more physical fit, but adopting it now would be a change of rule, after seeing a number, in the hybrid's favour.
+- Also added in the same script, with the same standing: me and me_raw held in the point group (classic, classic_theory).
+- The check D-502 asks for holds: refitted free from the side files, me_w comes back to 0.00 mA (formaldehyde HF, water HF MP2 arm).
+- Source: mine, unconfirmed by the user.
+- Revisit if: the two versions give different verdicts; then the paper gives both verdicts with equal prominence.
