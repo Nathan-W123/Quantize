@@ -116,6 +116,10 @@ PUBLISHED = {
     # independent parameters (trans; checked below).
     "hydrazoic_acid": {"H-N1": 1.01584, "N1-N2": 1.24178, "N2-N3": 1.13068,
                        "H-N1-N2": 109.118, "N1-N2-N3": 171.497},
+    # Vogt et al. 2014 via Piccardo et al. 2015, Table 4, dimethyl ether, reSE
+    # Literature, the seven independent parameters (C-O-C-Hplane is 180).
+    "dimethyl_ether": {"C-O": 1.40660, "C-Hplane": 1.0865, "C-Hout": 1.09506,
+                       "C-O-C": 111.100, "O-C-Hplane": 107.515, "O-C-Hout": 111.191},
 }
 
 
@@ -224,6 +228,30 @@ def test_acrolein_mean_inertial_defect_is_the_printed_one():
     assert np.mean(d) == pytest.approx(-0.01588, abs=5e-6)
 
 
+def _dihedral(x, i, j, k, l):
+    b0, b1, b2 = x[i] - x[j], x[k] - x[j], x[l] - x[k]
+    b1 = b1 / np.linalg.norm(b1)
+    v, w = b0 - np.dot(b0, b1) * b1, b2 - np.dot(b2, b1) * b1
+    return float(np.degrees(np.arctan2(np.dot(np.cross(b1, v), w), np.dot(v, w))))
+
+
+def test_dimethyl_ether_dihedrals_and_methyl_labels():
+    mol = VAL.DIMETHYL_ETHER
+    x = np.asarray(mol.geometry, dtype=float)
+    # The printed C-O-C-Hout 60.542 deg; Hplane anti to the other carbon.
+    assert abs(_dihedral(x, 2, 0, 1, 4)) == pytest.approx(60.542, abs=1e-9)
+    assert abs(_dihedral(x, 2, 0, 1, 3)) == pytest.approx(180.0, abs=1e-9)
+    # The 1.6% line is needed (B of the parent is past 1.5%) and not used up.
+    offs = np.array([_offsets_pct(mol, sp) for sp in mol.species])
+    assert np.max(np.abs(offs[:, 1])) > 1.5
+    assert np.max(np.abs(offs)) < 1.55
+    # A deuterium put on the other kind of methyl hydrogen misses by far more.
+    sp = next(s for s in mol.species if s.label == "CD3OCH2Dp")
+    assert set(sp.subs) == {3, 6, 7, 8}
+    wrong = {4: sp.subs[3], 6: sp.subs[6], 7: sp.subs[7], 8: sp.subs[8]}
+    assert np.max(np.abs(_offsets_pct(mol, sp, wrong))) > 5.0
+
+
 def test_thiophene_scores_the_2021_constants_of_the_species_its_structure_used():
     from dev.validation_molecules import thiophene
     assert len(thiophene.SPECIES_2021_S) == 26
@@ -248,7 +276,11 @@ def test_every_species_sits_just_off_its_rigid_constants(mol):
     assert not mol.species[0].subs, "the parent comes first"
     for sp in mol.species:
         off = _offsets_pct(mol, sp)
-        assert np.all(np.abs(off) < 1.5), (sp.label, off)
+        # Dimethyl ether's two methyl torsions give it the set's largest
+        # corrections: B is 1.50-1.52% off on three species, which its source's
+        # own correction column gives too (B: 152.569 MHz on 10056.509).
+        line = 1.6 if mol.key == "dimethyl_ether" else 1.5
+        assert np.all(np.abs(off) < line), (sp.label, off)
         inertia = 505379.009 / np.asarray(sp.abc_mhz, dtype=float)
         defect = inertia[2] - inertia[0] - inertia[1]
         x = np.asarray(mol.geometry, dtype=float)
@@ -264,7 +296,7 @@ def test_every_species_sits_just_off_its_rigid_constants(mol):
             assert -0.02 < defect < 0.0, (sp.label, defect)
         elif np.linalg.svd(x - x.mean(axis=0), compute_uv=False)[-1] < 1e-9:   # planar
             assert 0.01 < defect < 0.2, (sp.label, defect)
-        else:   # aziridine: out-of-plane hydrogens, a large negative defect
+        else:   # aziridine, dimethyl ether: out-of-plane hydrogens, a large negative defect
             assert defect < -1.0, (sp.label, defect)
 
 
@@ -403,6 +435,8 @@ def test_every_reference_passes_the_bar_at_one_sigma():
     # Hydrazoic acid's 2-sigma 0.56 mA (R N2-N3) would fail the bar; halved it passes.
     assert VAL.ENTRIES["hydrazoic_acid"]["geometry_re_uncertainty_ma"] == 0.56
     assert VAL.HYDRAZOIC_ACID.geometry_re_uncertainty_ma == pytest.approx(0.28)
+    # Dimethyl ether's printed (2) on C-Hplane, level unstated, read at 1-sigma.
+    assert VAL.DIMETHYL_ETHER.geometry_re_uncertainty_ma == 0.2
     assert 0.69 > REF.RE_REFERENCE_MAX_UNCERTAINTY_MA
 
 

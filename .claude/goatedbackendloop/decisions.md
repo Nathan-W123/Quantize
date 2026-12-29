@@ -3664,3 +3664,17 @@
 - Source: stated by user
 - Revisit if: the rebuild's cost runs far past two days, or the verifier finds the ME baseline unfair.
 
+### D-485 · T-238: dimethyl ether joins the held-out set; hexatriene waits on the bar (2026-12-29)
+- Decision: add dimethyl ether (C2v, 9 atoms, two methyl rotors; the held-out set's first molecule with internal rotors, first sp3 C-O and methyl C-H) as a validation entry: Vogt et al. 2014 MP2-corrected r_e^SE via Piccardo et al. 2015 Table 4, 0.2 mA read at 1-sigma (level unstated, as aziridine), 17 of 17 species scored. Its B corrections reach 1.52% (the source's own correction column gives the same), so the rigid-constants test allows 1.6% for it alone; a new test checks the 1.6% line is needed and not used up, the dihedrals, and that a misplaced methyl D misses by over 5%. cis-1,3,5-hexatriene (14 atoms) is transcribed and checked (scratchpad paper/newmol) but not added: its 0.87 mA (central C=C, level unstated) fails the 0.5 mA bar at 1-sigma, as pyridazine did (D-462); whether to score it beside the set is the user's call (Q-335).
+- Why: the user asked for a flexible or larger case (D-484); dimethyl ether passes every check; hexatriene follows D-462.
+- Alternatives considered: fluorocyclohexane and proline (publisher pages blocked; an archive fetch was refused by the session's permission check and not retried); propane (open access, two rotors) not built; SE100's larger molecules (hydrogens fixed to computed values).
+- Source: assumption, unconfirmed (within D-484's request)
+- Revisit if: the primary (Vogt 2014) states 2-sigma, or Niide & Hayashi's constants turn out to be torsional-substate specific in a way that biases B0.
+
+### D-486 · T-237 paused for T-238's rebuild (2026-12-29)
+- Decision: T-237's lanes died in a machine restart at about 18:29 UTC (my 18:44 check read the log, not the processes, and wrongly recorded them as running). Rather than relaunch, T-237 is paused (B15) and the four CPUs go to the rebuild the user asked for; it resumes after, from wt237 and t237/lane.sh unchanged.
+- Why: the user's explicit request (D-484) comes before an auto-picked measurement (D-481); both need the CPUs for about a day.
+- Alternatives considered: relaunch T-237 on two lanes beside the rebuild (both slower; T-237's pyridine S alone is 3 h+).
+- Source: assumption, unconfirmed
+- Revisit if: the user wants T-237's verdict first.
+

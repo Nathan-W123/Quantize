@@ -10,31 +10,34 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 ## Graph
 - N1 · plan · scripts, arms, groups · after: none · done · handoff: 9b7c750 (scripts + 10 tests, water end to end)
 - N2 · explore · literature novelty review (helper) · after: none · done · handoff: scratchpad/paper/lit/report.txt + refs.json (18 refs, 6 read in full); new as a formulation, not as a concept: closest the Moscow regularisation school (GED+MW, Tikhonov to the ab initio geometry and force field), mixed estimation, Ryde; claim narrowed to Hessian-set correlated weights + the tilt; key ablation (fixed quadratic vs full surface) needs an engine option, recorded, not run
-- N3 · build · new flexible/larger molecule entries (helper) · after: none · running · handoff: -
+- N3 · build · new flexible/larger molecule entries (helper) · after: none · done · handoff: scratchpad/paper/newmol: dimethyl ether (two rotors) and cis-hexatriene (14 atoms), both checked; hexatriene fails the 0.5 mA bar (0.87, level unstated)
 - N4 · verify · independent check of the two scripts (helper, mutation tests) · after: N1 · pending · handoff: -
-- N5 · build · add N3's molecules to the pool, tests · after: N3 · pending · handoff: -
+- N5 · build · add N3's molecules to the held-out set, tests · after: N3 · done · handoff: dimethyl ether added (D-485), 366 affected tests pass; HF theory 12.3 mA (26 s); hexatriene waits on Q-335
 - N6 · run · the rebuild at the frozen commit, both levels, 27+ molecules; CCSD(T) rung on small ones · after: N4, N5 · pending · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 19:02 UTC: dimethyl ether added (D-485); T-237 paused (D-486); the rebuild gets all four CPUs once the verifier is back.
 - 18:45 UTC: literature review done (N2); refs copied to docs/paper/literature_refs.json.
 - 18:44 UTC: rebuild queue ready (t238/lane.sh, jobs.txt: 171 jobs, about 76 lane-hours at T-231's OMP-2 rates, plus 9 CCSD(T)); it starts at the verified commit, 2 lanes beside T-237, 4 after.
 - about 18:40 UTC: verifier started on 9b7c750.
 - about 18:25 UTC: helpers started (literature review; new molecule).
 
-## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged)
-- Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; check-ins re-arm every 90 min (trig_0129W4YnN8w7KevLGVsz93Js at 20:16 UTC; 18:45: pyridine S and furan S still running).
+## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged) · paused
+- Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; PAUSED 19:02 UTC (D-486): a machine restart at about 18:29 killed the lanes; the 18:44 check read the log, not the processes, and was wrong. Resume after the rebuild (B15).
 - Control: water 8e-11, aziridine 5.4e-5 mA (quantum noise floor; limit amended to BAR/10 before any counting S result).
 - ETA: held-out ten about 23:00 UTC, all 19 about 23:35. The out-of-sample three are cut (18:44 UTC, D-481 amendment) to free the CPUs.
 - When done: score.py, verdict in D-481, worktree wt237 removed, what's-next question (turning it on is the user's call).
 
 ## Observations
+- 19:02 UTC: a container restart (uptime 32 min at 19:01) killed T-237's detached lanes at about 18:29; detached is not enough across restarts, and my 18:44 check read lanes.log without `ps`, so it recorded dead lanes as running. A check-in must check the processes and the boot id, and the rebuild's relaunch must be idempotent (outputs skipped, claims reset).
 - 18:42 UTC: wrote three progress times from memory (18:47, 18:55, 18:58) when date said 18:42; fixed from the commit times. Check `date -u` before every time I write.
 - 17:34 UTC: I launched T-237's lanes as a plain background task, not detached as T-231 had; the 2 h limit stopped them and cost about 3.5 CPU-hours. For runs past 2 h, launch detached from the start; a cache keyed on exact inputs does not make an OpenMP run resumable (fold into the learnings line on time limits at wrap-up).
 - 17:08 UTC: the 1e-6 control limit came from water, which has no group-breaking species; aziridine's CDc/CDt harmonic corrections carry a 1e-5 relative noise that reaches the bonds at 5e-5 mA. A control limit needs the noise floor measured on a case with the sensitive feature (fold into L-19 at wrap-up).
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 - 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
+- Q-335 (asked 19:03 UTC): cis-hexatriene (14 atoms, reference 0.87 mA, fails the 0.5 bar like pyridazine): 1 (Recommended) leave it out, dimethyl ether is the new flexible case, record why in docs/paper; 2 score it beside the set in the paper only, its reference width shown, outside the held-out averages (never auto-picked: a looser bar is the user's call); 3 add propane (open access, two rotors) as a second flexible case. Deadline 19:19 UTC, wake-up trig_014ANH1RZNjzgsMHbyfQC5G9.
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff

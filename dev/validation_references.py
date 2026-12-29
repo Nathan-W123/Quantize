@@ -127,6 +127,16 @@ Conventions decided here, not in the sources
   terms of the determinable-constant formulas. The source's printed B_e
   rows add the electron-mass term that its equation and its structure
   subtract; the entry's docstring sets out the evidence.
+* Dimethyl ether (D-485, T-238) is the set's first molecule with internal
+  rotors: two methyl tops on one oxygen. It adds sp3 C-O and methyl C-H,
+  bond kinds no held-out molecule had. Its reference is Vogt et al.'s
+  MP2-corrected r_e^SE as Piccardo et al. quote it, (2)-(20) in the last
+  digit with no stated level, read at 1-sigma like aziridine's: 0.2 mA. As
+  for formic acid and aziridine, the same paper's B3LYP-corrected fit
+  differs by up to 1.0 mA (C-Hplane), so the correction method sets its
+  real error. All 17 species are scored. Its vibrational corrections reach
+  1.52% on B, which the source's own correction column also gives, so the
+  rigid-constants test allows 1.6% for it alone.
 """
 
 from __future__ import annotations
@@ -153,13 +163,14 @@ from dev.validation_molecules import (
     triazole_124,
     oxazole,
     hydrazoic_acid,
+    dimethyl_ether,
 )
 
 #: The entry modules, in the order the set is reported.
 ENTRY_MODULES = (formaldehyde, thioformaldehyde, ketene, sulfur_dioxide, pyrimidine,
                  thiophene, thiazole, formic_acid, aziridine, acrolein, maleic_anhydride,
                  pyridine, benzene, furan, cyclopropanone, triazole_124, oxazole,
-                 hydrazoic_acid)
+                 hydrazoic_acid, dimethyl_ether)
 
 #: The raw entries, with everything the ReferenceMolecule leaves out: each
 #: species' source and note, and a second equilibrium structure where the
@@ -283,9 +294,10 @@ CYCLOPROPANONE = reference_molecule(cyclopropanone.ENTRY)
 TRIAZOLE_124 = reference_molecule(triazole_124.ENTRY)
 OXAZOLE = reference_molecule(oxazole.ENTRY)
 HYDRAZOIC_ACID = reference_molecule(hydrazoic_acid.ENTRY)
+DIMETHYL_ETHER = reference_molecule(dimethyl_ether.ENTRY)
 
 #: The validation set, in report order. Never pooled into the offsets.
 VALIDATION_SET = [FORMALDEHYDE, THIOFORMALDEHYDE, KETENE, SULFUR_DIOXIDE, PYRIMIDINE,
                   THIOPHENE, THIAZOLE, FORMIC_ACID, AZIRIDINE, ACROLEIN, MALEIC_ANHYDRIDE,
                   PYRIDINE, BENZENE, FURAN, CYCLOPROPANONE, TRIAZOLE_124, OXAZOLE,
-                  HYDRAZOIC_ACID]
+                  HYDRAZOIC_ACID, DIMETHYL_ETHER]
