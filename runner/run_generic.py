@@ -2152,6 +2152,11 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # default, is the class table above; "mp2" (opt-in) is the molecule's own
     # MP2(fc)/cc-pVTZ minimum, at any level, for one MP2 optimisation per run.
     bond_targets = _resolve_targets(cfg.get("bond_targets"))
+    # The fit's prior (backend.spectral.harmonic_prior): "real", the default,
+    # is the quantum surface; "harmonic" (opt-in, the paper's ablation) a
+    # fixed quadratic about the tilted surface's minimum.
+    from backend.spectral.harmonic_prior import resolve_surface as _resolve_surface
+    prior_surface = _resolve_surface(cfg.get("prior_surface"))
     # Opt-in disk cache (D-471): output.cache_dir keeps the bond_targets: mp2
     # reference minimum, so a re-run (or quantize uncertainty after quantize
     # run) reads it instead of optimising again. Absent or null: no cache.
@@ -2474,6 +2479,7 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         "bond_offsets": bond_offsets,
         "bond_targets": bond_targets,
         "reference_cache_dir": reference_cache_dir,
+        "prior_surface": prior_surface,
     }
 
 
@@ -2565,6 +2571,7 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         bond_offsets=_inputs["bond_offsets"],
         bond_targets=_inputs["bond_targets"],
         reference_cache_dir=_inputs["reference_cache_dir"],
+        prior_surface=_inputs["prior_surface"],
     )
     for r in results:
         labeled = _compute_metrics(r["coords"], bonds, elems)

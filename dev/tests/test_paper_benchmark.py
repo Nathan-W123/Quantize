@@ -379,6 +379,64 @@ def test_ccsd_that_does_not_converge_is_refused():
         g.run_gradient(np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.92]]))
 
 
+def _bowl_row(key, arm, bond, commit="c1", surface="harmonic", **kw):
+    r = _row(key, "hf", arm, {arm: bond}, commit=commit, **kw)
+    r["tilt"] = {"applied": True, "targets": "mp2" if arm == "hybrid_mp2_bowl" else None, "fallback_from": None}
+    r["prior_surface"] = {"surface": surface}
+    return r
+
+
+def _coords(r, arm, shift=0.0):
+    r[arm]["coords"] = (np.arange(9.0).reshape(3, 3) / 10 + shift).tolist()
+    return r
+
+
+def test_ablation_table_compares_like_with_like_and_checks_the_controls(tmp_path, monkeypatch):
+    fz, ab = tmp_path / "frozen", tmp_path / "abl"
+    fz.mkdir(), ab.mkdir()
+    rows = _full("aziridine", 6.0) + _full("pyridine", 12.0) + _full("furan", 18.0)
+    for r in rows:
+        if r["arm"] in ("hybrid", "hybrid_mp2"):
+            _coords(r, r["arm"])
+    _write(fz, rows)
+    bowls = [_bowl_row("aziridine", "hybrid_bowl", 1.5), _bowl_row("pyridine", "hybrid_bowl", 2.5),
+             _bowl_row("furan", "hybrid_bowl", 9.0, surface="real"),          # the switch did not apply
+             _bowl_row("aziridine", "hybrid_mp2_bowl", 0.7)]
+    ctrl = _coords(_row("aziridine", "hf", "hybrid", {"hybrid": 1.0}, commit="c1"), "hybrid")
+    ctrl["tilt"] = {"applied": True, "targets": None, "fallback_from": None}
+    _write(ab, bowls + [ctrl])
+    monkeypatch.setattr(pb, "_git", lambda *a: "runner/run_generic.py\n.github/backend/multistart.py")
+    txt = pb.ablation_table(fz, ab)
+    assert "Real surface: commit c0. Fixed quadratic: commit c1." in txt
+    assert "Engine files changed between them: runner/run_generic.py, .github/backend/multistart.py" in txt
+    assert "largest coordinate difference from the frozen runs is 0.0e+00 A" in txt and "WARNING" not in txt
+    row = next(ln for ln in txt.splitlines() if ln.startswith("| held_out_ten | 2 |"))
+    cells = [float(c) for c in row.strip("|").split("|")[2:]]
+    # real hybrid means 1.0 and 2.0 (base / 6); fixed 1.5 and 2.5; largest change 0.5
+    assert cells[:3] == pytest.approx([1.5, 2.0, 0.5])
+    assert "- furan: the fixed quadratic was not used" in txt
+    assert "## hf: hybrid_mp2, real surface against the fixed quadratic" in txt
+    # A control that moved is named.
+    ctrl["hybrid"]["coords"] = (np.arange(9.0).reshape(3, 3) / 10 + 1e-4).tolist()
+    _write(ab, [ctrl])
+    assert "WARNING: the later commit does not reproduce the default: hf/aziridine/hybrid 1.0e-04 A" \
+        in pb.ablation_table(fz, ab)
+    # Different tilts are not compared.
+    bowls[0]["tilt"]["applied"] = False
+    _write(ab, bowls[:1])
+    assert "- aziridine: the two runs set up different tilts" in pb.ablation_table(fz, ab)
+
+
+def test_bowl_legs_need_the_switch_and_follow_their_base_arms_rules():
+    r = _bowl_row("water", "hybrid_mp2_bowl", 1.0)
+    assert pb.leg_status(r, "hybrid_mp2_bowl") is None
+    r["tilt"]["fallback_from"] = {"reason": "x"}
+    assert "fell back" in pb.leg_status(r, "hybrid_mp2_bowl")
+    assert pb.leg_status(_bowl_row("water", "hybrid_bowl", 1.0, surface=None), "hybrid_bowl") \
+        == "the fixed quadratic was not used"
+    assert pb.BOWL_OF == {"hybrid_bowl": "hybrid", "hybrid_mp2_bowl": "hybrid_mp2"}
+
+
 # ---- water at HF/6-31G, end to end ---------------------------------------------
 
 @pytest.fixture(scope="module")
@@ -432,8 +490,19 @@ def test_water_end_to_end(water_runs):
         assert r["theory_seconds"]["cpu"] <= 1.5 * r["theory_seconds"]["wall"] + 0.5
         assert r["total_seconds"]["cpu"] >= r["theory_seconds"]["cpu"]
     assert (out / "hf_water_hybrid.json").exists()
+    # The fixed quadratic (the ablation's arms): the switch applied, one real
+    # Hessian to build it, no ME legs, close to the real surface on water
+    # (0.523 against 0.516 mA when written) and a cheaper fit.
+    for bowl, real in pb.BOWL_OF.items():
+        b = runs[bowl]
+        assert b["prior_surface"]["surface"] == "harmonic" and b["prior_surface"]["real_hessians"] == 1
+        assert pb.leg_status(b, bowl) is None and "me" not in b and "me_w" not in b
+        assert abs(b[bowl]["bond_rms_ma"] - runs[real][real]["bond_rms_ma"]) < 0.1
+        assert b["fit_seconds"]["cpu"] < runs[real]["fit_seconds"]["cpu"]
+        assert b["tilt"]["applied"] and b["tilt"]["targets"] == runs[real]["tilt"]["targets"]
+    assert len(runs["hybrid_mp2_bowl"]["mp2_searches"]) >= 1
     # Each run works in its own directory.
-    assert len(list((out / "work").iterdir())) == 2
+    assert len(list((out / "work").iterdir())) == 4
 
 
 def test_table_on_the_water_runs(water_runs, tmp_path):

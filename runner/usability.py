@@ -497,6 +497,13 @@ def _validate_run_controls(cfg: dict[str, Any], elements: list[Any]) -> None:
             resolve_setting(cfg["bond_offsets"])
         except ValueError as exc:
             raise ConfigError(f"'bond_offsets' must be auto, true or false (got {cfg['bond_offsets']!r}).") from exc
+    if "prior_surface" in cfg:
+        from backend.spectral.harmonic_prior import resolve_surface
+
+        try:
+            resolve_surface(cfg["prior_surface"])
+        except ValueError as exc:
+            raise ConfigError(f"'prior_surface' must be real or harmonic (got {cfg['prior_surface']!r}).") from exc
     if "bond_targets" in cfg:
         from backend.spectral.bond_offset_tilt import resolve_setting, resolve_targets
 

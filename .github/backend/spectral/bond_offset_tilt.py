@@ -773,6 +773,10 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
                      "max_gradient_ha_per_bohr": fit["max_gradient_ha_per_bohr"],
                      "converged": fit["converged"], "seconds": time.time() - t0}
     info["tau_ha_per_bohr"] = [float(t) for t in fit["tau_ha_per_bohr"]]
+    # Where the refinement left the tilted minimum: the centre of the bowl
+    # (prior_surface: harmonic, backend.spectral.harmonic_prior). Not in the
+    # run summary (_offsets_summary lists its keys).
+    info["minimum_ang"] = np.asarray(fit["coords_ang"], dtype=float).tolist()
     if not fit["converged"]:
         info["reason"] = (f"the tilt's refinement did not converge (bonds miss their targets by up to "
                           f"{1e3 * fit['max_miss_ang']:.3f} mA, largest tilted force "

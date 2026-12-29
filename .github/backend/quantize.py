@@ -641,6 +641,10 @@ class MolecularOptimizer:
         held_correction_table=None,
         held_assignment_coords=None,
         quantum_tilt=None,
+        #: A fixed quadratic in place of the fit's surface (prior_surface:
+        #: harmonic, the paper's ablation; backend.spectral.harmonic_prior):
+        #: a Bowl or its as_dict(), or None (the default: the real surface).
+        quantum_bowl=None,
         #: Opt-in disk cache for the fit's and the corrections' Hessians and
         #: gradients (output.cache_dir, D-473; backend/quantum_cache.py): a
         #: folder, or None for no cache.
@@ -1629,12 +1633,28 @@ class MolecularOptimizer:
                 raise ValueError("quantum_tilt names an atom this molecule does not have")
             self._backend = TiltedBackend(self._backend, pairs, quantum_tilt["tau_ha_per_bohr"])
             self.quantum_tilt = dict(quantum_tilt)
+        # The fit's surface replaced by a fixed quadratic (prior_surface:
+        # harmonic): outermost, so the fit reads only the bowl, while
+        # _real_backend() unwraps it and the corrections stay on the real
+        # surface (they were bound above, before either wrapper).
+        self.quantum_bowl = None
+        if quantum_bowl is not None and self._backend is not None:
+            from backend.spectral.harmonic_prior import Bowl, HarmonicBackend  # pylint: disable=import-outside-toplevel
+            bowl = quantum_bowl if isinstance(quantum_bowl, Bowl) else Bowl.from_dict(quantum_bowl)
+            if bowl.coords_ang.shape != self.coords.shape:
+                raise ValueError("quantum_bowl's geometry does not match this molecule")
+            self._backend = HarmonicBackend(self._backend, bowl)
+            self.quantum_bowl = bowl
 
     def _real_backend(self):
         """The untilted fit-level backend: the bond-offset tilt (D-273) wraps
         ``self._backend`` for the fit, and the vibrational corrections and
         distortion predictions read the real surface through this."""
         be = self._backend
+        if getattr(self, "quantum_bowl", None) is not None:
+            from backend.spectral.harmonic_prior import HarmonicBackend  # pylint: disable=import-outside-toplevel
+            if isinstance(be, HarmonicBackend):
+                be = be._inner
         if getattr(self, "quantum_tilt", None) is not None:
             from backend.spectral.bond_offset_tilt import TiltedBackend  # pylint: disable=import-outside-toplevel
             if isinstance(be, TiltedBackend):
@@ -1644,6 +1664,13 @@ class MolecularOptimizer:
     def _real_surface_hessian(self, hess_bohr, at_coords):
         """The real surface's Hessian from the fit's: the bond-offset tilt's
         analytic Hessian at ``at_coords`` removed, when a tilt is on."""
+        if getattr(self, "quantum_bowl", None) is not None and hess_bohr is not None:
+            # The fit's Hessian is the bowl's: building data corrections from
+            # it would switch a second thing in the ablation.
+            raise RuntimeError("prior_surface: harmonic keeps the data's corrections on the real "
+                               "surface; this run would build them from the fit's Hessian. Hold the "
+                               "corrections (corrections_at_theory_minimum, the default) and leave "
+                               "harmonic_cd_from_hessian off.")
         tilt = getattr(self, "quantum_tilt", None)
         if tilt is None or hess_bohr is None:
             return hess_bohr

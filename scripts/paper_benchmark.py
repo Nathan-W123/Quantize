@@ -41,6 +41,15 @@ and a commit that changed during a run.
 
     python -I scripts/paper_benchmark.py run <molecule> <hf|b3lyp> <theory|hybrid|hybrid_mp2> <out_dir>
     python -I scripts/paper_benchmark.py table <out_dir>
+    python -I scripts/paper_benchmark.py run <molecule> <hf|b3lyp> <hybrid_bowl|hybrid_mp2_bowl> <ablation_dir>
+    python -I scripts/paper_benchmark.py ablation <out_dir> <ablation_dir>
+
+The two *_bowl arms are the ablation (backlog B16): the same fit with
+``prior_surface: harmonic``, a fixed quadratic about the tilted surface's
+minimum (backend.spectral.harmonic_prior). They run at a later commit into
+their own folder, beside reruns of the default arms there as controls;
+``ablation`` compares them with the frozen real-surface runs and checks the
+controls reproduce those runs.
     python -I scripts/paper_benchmark.py molecules
 
 Run it from a clean checkout of the commit being reported: the result records
@@ -65,7 +74,13 @@ from scipy.optimize import least_squares
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = {"hf": ("hf", "6-31g"), "b3lyp": ("b3lyp", "6-31g(d)")}
-ARMS = ("theory", "hybrid", "hybrid_mp2")
+ARMS = ("theory", "hybrid", "hybrid_mp2", "hybrid_bowl", "hybrid_mp2_bowl")
+#: The ablation's arms (backlog B16): the same fit with ``prior_surface:
+#: harmonic``, a fixed quadratic about the tilted surface's minimum, against
+#: the real-surface arm it shadows. Run at a later commit than the frozen
+#: tables, into their own folder; ablation_table checks that commit still
+#: reproduces the frozen runs of the default.
+BOWL_OF = {"hybrid_bowl": "hybrid", "hybrid_mp2_bowl": "hybrid_mp2"}
 
 #: Score groups. "calibration" are the molecules in the shipped offsets pool
 #: (bond_offsets_by_level.json, both levels): their offsets legs are in-sample.
@@ -265,7 +280,7 @@ def isotopologue_inputs(mol):
     return isos
 
 
-def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path) -> dict:
+def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real") -> dict:
     """quantize run's default path at ``start``, in its own run directory (as
     the CLI's prepare_run_directory gives each run). With the pyscf backend the
     starts run one after another in this process, so each MP2 reference search
@@ -297,6 +312,8 @@ def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path) -> dic
            "output": {"artifacts": False}}
     if mp2:
         cfg["bond_targets"] = "mp2"
+    if surface != "real":
+        cfg["prior_surface"] = surface
     validate_config(cfg)
     run_dir.mkdir(parents=True, exist_ok=True)
     cfg["_run_dir"] = str(run_dir.resolve())
@@ -405,8 +422,10 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
         isos = isotopologue_inputs(mol)
         root = Path(os.environ.get("PAPER_RUN_ROOT") or (out_dir / "work"))
         w1, c1 = time.time(), _cpu_seconds()
-        h = run_hybrid(mol, method, basis, th, isos, mp2=(arm == "hybrid_mp2"),
-                       run_dir=root / f"{level}_{key}_{arm}_{os.getpid()}")
+        base = BOWL_OF.get(arm, arm)
+        h = run_hybrid(mol, method, basis, th, isos, mp2=(base == "hybrid_mp2"),
+                       run_dir=root / f"{level}_{key}_{arm}_{os.getpid()}",
+                       surface="harmonic" if arm in BOWL_OF else "real")
         out["fit_seconds"] = {"wall": time.time() - w1, "cpu": _cpu_seconds() - c1}
         res = h["res"]
         best, x = res["best"], h["coords"]
@@ -426,6 +445,15 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
                       "hessian_refresh": {k: v for k, v in hr.items() if not isinstance(v, (list, np.ndarray))}
                       if isinstance(hr, dict) else hr,
                       "warnings": warning_lines(h["log"])}
+        if arm in BOWL_OF:
+            ps = best.get("prior_surface")
+            out["prior_surface"] = ({k: v for k, v in ps.items() if not isinstance(v, (list, np.ndarray))}
+                                    if isinstance(ps, dict) else ps)
+            if base == "hybrid_mp2":
+                out["mp2_searches"] = [{"converged": bool(s.get("converged")), "wall": s["wall_s"],
+                                        "cpu": s["cpu_s"], "gradient_calls": s.get("gradient_calls")}
+                                       for s in h["searches"]]
+            return _finish(out, out_dir, level, key, arm, w0, c0)
         tg = me_targets(best)
         out["me_n_constants"] = len(tg)
         sig = float(aub.SIGMA_X_ANG)
@@ -459,6 +487,10 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
             xw, me_cost["me_w" + pre] = _timed(me_fit, mol, tg, th, sig, centres=centres, data_rows=rows_fn)
             out["me_w" + pre] = score_coords(mol, xw)
         out["me_seconds"] = me_cost
+    return _finish(out, out_dir, level, key, arm, w0, c0)
+
+
+def _finish(out, out_dir, level, key, arm, w0, c0):
     out["total_seconds"] = {"wall": time.time() - w0, "cpu": _cpu_seconds() - c0}
     out["provenance_end"] = end_provenance()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -484,12 +516,15 @@ def leg_status(r: dict | None, leg: str) -> str | None:
         return "not run"
     if r.get(leg) is None:
         return "absent" if leg != "theory_mp2" else "MP2 search did not converge"
-    if leg in ("theory", "hybrid"):
+    base = BOWL_OF.get(r["arm"], r["arm"])
+    if r["arm"] in BOWL_OF and (r.get("prior_surface") or {}).get("surface") != "harmonic":
+        return "the fixed quadratic was not used"
+    if leg in ("theory", "hybrid", "hybrid_bowl"):
         return None
     tilt = r.get("tilt") or {}
-    if r["arm"] == "hybrid" and leg != "me_raw" and not tilt.get("applied"):
+    if base == "hybrid" and leg != "me_raw" and not tilt.get("applied"):
         return f"tilt not applied ({tilt.get('reason')})"
-    if r["arm"] == "hybrid_mp2":
+    if base == "hybrid_mp2":
         if tilt.get("fallback_from") is not None:
             return f"MP2 targets fell back to class offsets ({tilt['fallback_from'].get('reason')})"
         if tilt.get("targets") != "mp2" or not tilt.get("applied"):
@@ -640,6 +675,87 @@ def table(out_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def _tilt_key(r):
+    tilt = r.get("tilt") or {}
+    return (bool(tilt.get("applied")), tilt.get("targets"), tilt.get("fallback_from") is not None)
+
+
+def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
+    """The fixed quadratic against the real surface (backlog B16), per level
+    and group: the frozen real-surface runs (``frozen_dir``) beside the bowl
+    runs (``ablation_dir``, one later commit). A molecule counts only when both
+    are valid and set up the same tilt. Runs of the default arms in
+    ``ablation_dir`` are controls: they must reproduce the frozen runs, so the
+    later commit changed nothing but the switch."""
+    frozen, abl = load_results(frozen_dir), load_results(ablation_dir)
+    c0 = frozen[0]["provenance"]["commit"] if frozen else None
+    c1 = abl[0]["provenance"]["commit"] if abl else None
+    fby = {(r["level"], r["key"], r["arm"]): r for r in frozen}
+    aby = {(r["level"], r["key"], r["arm"]): r for r in abl}
+    lines = [f"Real surface: commit {c0 or '-'}. Fixed quadratic: commit {c1 or '-'}."]
+    if c0 and c1 and c0 != c1:
+        changed = [f for f in _git("diff", "--name-only", f"{c0}..{c1}", "--", ".github", "runner").split() if f]
+        lines.append("Engine files changed between them: " + (", ".join(changed) or "none") + ".")
+    ctrl = []
+    for k, r in sorted(aby.items()):
+        if k[2] in ("hybrid", "hybrid_mp2") and k in fby and r.get(k[2]) and fby[k].get(k[2]):
+            a = np.asarray(r[k[2]]["coords"], dtype=float)
+            b = np.asarray(fby[k][k[2]]["coords"], dtype=float)
+            ctrl.append((k, float(np.abs(a - b).max()) if a.shape == b.shape else float("inf")))
+    if ctrl:
+        worst = max(d for _, d in ctrl)
+        lines.append(f"Controls: the default rerun at {c1 or '-'} on {len(ctrl)} runs; the largest coordinate "
+                     f"difference from the frozen runs is {worst:.1e} A.")
+        if worst > 1e-6:
+            lines.append("WARNING: the later commit does not reproduce the default: "
+                         + ", ".join(f"{'/'.join(k)} {d:.1e} A" for k, d in ctrl if d > 1e-6))
+    else:
+        lines.append("Controls: none run, so nothing shows the later commit reproduces the default.")
+    lines.append("")
+    for level in LEVELS:
+        for real, bowl in (("hybrid", "hybrid_bowl"), ("hybrid_mp2", "hybrid_mp2_bowl")):
+            if not any(k[0] == level and k[2] == bowl for k in aby):
+                continue
+            left, body = {}, []
+            for g, keys in _group_rows(frozen + abl):
+                ok = []
+                for k in keys:
+                    fr, ab = fby.get((level, k, real)), aby.get((level, k, bowl))
+                    why = leg_status(fr, real) or leg_status(ab, bowl)
+                    if why is None and _tilt_key(fr) != _tilt_key(ab):
+                        why = "the two runs set up different tilts"
+                    if why is None:
+                        ok.append((fr, ab))
+                    elif ab is not None or fr is not None:
+                        left[k] = why
+                if not ok:
+                    continue
+
+                def mean(rs, arm, field):
+                    return float(np.mean([r[arm][field] for r in rs]))
+                fr_, ab_ = [p[0] for p in ok], [p[1] for p in ok]
+                dmax = max(abs(a[bowl]["bond_rms_ma"] - f[real]["bond_rms_ma"]) for f, a in ok)
+                z = [np.sqrt(np.mean(np.square([r[arm].get("rms_z") for r in rs if r[arm].get("rms_z") is not None])))
+                     if any(r[arm].get("rms_z") is not None for r in rs) else float("nan")
+                     for rs, arm in ((fr_, real), (ab_, bowl))]
+                cpu = [float(np.median([r["fit_seconds"]["cpu"] for r in rs])) for rs in (fr_, ab_)]
+                body.append(f"| {g} | {len(ok)} | {mean(fr_, real, 'bond_rms_ma'):.3f} | "
+                            f"{mean(ab_, bowl, 'bond_rms_ma'):.3f} | {dmax:.3f} | "
+                            f"{mean(fr_, real, 'angle_rms_deg'):.3f} | {mean(ab_, bowl, 'angle_rms_deg'):.3f} | "
+                            f"{_fmt(z[0], '{:.2f}')} | {_fmt(z[1], '{:.2f}')} | {cpu[0]:.0f} | {cpu[1]:.0f} |")
+            if body:
+                lines += [f"## {level}: {real}, real surface against the fixed quadratic",
+                          "| group | n | bond RMS real, mA | bond RMS fixed, mA | largest change, mA | "
+                          "angle RMS real, deg | angle RMS fixed, deg | z rms real | z rms fixed | "
+                          "fit CPU real, s | fit CPU fixed, s |",
+                          "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"] + body + [""]
+            if left:
+                lines.append(f"Left out ({level}, {real}):")
+                lines += [f"- {k}: {w}" for k, w in sorted(left.items())]
+                lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv) -> None:
     if len(argv) >= 2 and argv[1] == "run" and len(argv) == 6:
         r = run(argv[2], argv[3], argv[4], Path(argv[5]))
@@ -648,6 +764,8 @@ def main(argv) -> None:
               f"{r['total_seconds']['wall']:.0f} s wall, {r['total_seconds']['cpu']:.0f} s cpu")
     elif len(argv) == 3 and argv[1] == "table":
         print(table(Path(argv[2])))
+    elif len(argv) == 4 and argv[1] == "ablation":
+        print(ablation_table(Path(argv[2]), Path(argv[3])))
     elif len(argv) == 2 and argv[1] == "molecules":
         _, _, aub = _setup("hf")
         print(" ".join(sorted(molecule_pool(aub))))

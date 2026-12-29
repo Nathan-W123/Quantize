@@ -3699,3 +3699,17 @@
 - Source: assumption, unconfirmed (within D-484)
 - Revisit if: a defect is found in the frozen scripts (rerun the affected arm), or the run outlasts two days.
 
+### D-490 · Q-336: all the prep work while the rebuild runs (2026-12-29)
+- Decision: both options: draft the paper (outline, introduction, results plan, limits, statements; methods from the code by a helper) and build the fixed-quadratic ablation (B16). Later in the turn: the draft goes into Google Docs.
+- Why: the user's words ("Do all the possible work possible while we wait"; "Use the Google Docs connector for the draft paper").
+- Alternatives considered: waiting.
+- Source: stated by user
+- Revisit if: -
+
+### D-491 · The ablation's fixed quadratic: what it is and where it is switched (2026-12-29)
+- Decision: `prior_surface: harmonic` (opt-in; default "real" changes nothing) replaces every energy, gradient and Hessian the FIT reads with the tilted surface's quadratic expansion at the tilted minimum (one real Hessian there; the untilted case uses the held minimum and its Hessian), evaluated in that minimum's Eckart frame (mass-weighted Kabsch; the smallest rotation for a linear reference), derivatives of the placement by central differences. The corrections stay held on the real surface; the optimizer's _real_backend() unwraps the bowl and _real_surface_hessian refuses under it, so a second setting cannot change silently. Ablation runs happen after the rebuild at the new commit into their own folder, with reruns of the default as controls that must match the frozen runs.
+- Why: the clean question is the real surface against its harmonic expansion with the same centre, data, corrections and tilt. Centring at the real minimum instead would also move the prior's centre (the tilt's anharmonic part), a second change; a Cartesian bowl without the Eckart placement penalises rotation (the old 1c74dad bowl also changed ozone's width, D-192).
+- Alternatives considered: a bowl in internal coordinates (needs second derivatives of the engine's internals; differs at third order only); turning quantum updates off by config (expands about each start, including the nudged ones).
+- Source: assumption, unconfirmed (within D-484 and D-490)
+- Revisit if: the controls do not reproduce the frozen runs, or a reviewer asks for the internal-coordinate bowl.
+

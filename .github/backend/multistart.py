@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
@@ -824,8 +825,15 @@ def _step_off_kwargs(kwargs, dihedrals_auto):
 
 def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1, job_name="job",
                    refresh_hessian=False, bond_offsets="off", bond_targets="offsets",
-                   reference_cache_dir=None):
+                   reference_cache_dir=None, prior_surface="real"):
     """
+    ``prior_surface``: "real" (the default: the fit reads the quantum surface,
+    tilted where the offsets apply) or "harmonic" (opt-in, the paper's
+    ablation): every start fits on one fixed quadratic, the tilted surface's
+    expansion at its minimum (_shared_harmonic_prior,
+    backend.spectral.harmonic_prior); each result then carries what was built
+    under "prior_surface".
+
     ``refresh_hessian``: after each start's fit, compute the quantum Hessian at
     its answer and re-converge on it (MolecularOptimizer
     .refresh_hessian_at_answer); each result carries what it did under
@@ -885,6 +893,10 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     start_kwargs, offsets_info = _shared_bond_offset_tilt(elems, start_kwargs, bond_offsets, _held,
                                                           targets=bond_targets,
                                                           reference_cache_dir=reference_cache_dir)
+    from backend.spectral.harmonic_prior import resolve_surface as _resolve_surface
+    surface_info = None
+    if _resolve_surface(prior_surface) == "harmonic":
+        start_kwargs, surface_info = _shared_harmonic_prior(elems, start_kwargs, _held, offsets_info)
     if start_kwargs.get("held_correction_table") is not None and starts:
         # Every start's first assignment of the held table at the first
         # start, not at its own nudge (MolecularOptimizer held_assignment_coords).
@@ -906,7 +918,7 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
     ]
     if max_workers <= 1:
         results = [_run_one_start(p) for p in payloads]
-        _attach_offsets(results, offsets_info, start_symmetry)
+        _attach_offsets(results, offsets_info, start_symmetry, surface_info)
         return results
 
     if not spectral_only:
@@ -921,17 +933,52 @@ def run_multistart(starts, elems, isotopologues, optimizer_kwargs, max_workers=1
         for fut in as_completed(fut_map):
             results.append(fut.result())
     results.sort(key=lambda r: r["idx"])
-    _attach_offsets(results, offsets_info, start_symmetry)
+    _attach_offsets(results, offsets_info, start_symmetry, surface_info)
     return results
 
 
-def _attach_offsets(results, offsets_info, start_symmetry=None):
+def _attach_offsets(results, offsets_info, start_symmetry=None, surface_info=None):
     """Every start's result carries the run's bond-offset setup (one tilt for
-    all starts) and what was done about the starts' point group."""
+    all starts) and what was done about the starts' point group; with
+    prior_surface: harmonic, also the bowl's setup (absent otherwise, so a
+    default run's results are as before)."""
     for r in results:
         if isinstance(r, dict):
             r["bond_offsets"] = offsets_info
             r["start_symmetry"] = start_symmetry
+            if surface_info is not None:
+                r["prior_surface"] = surface_info
+
+
+def _shared_harmonic_prior(elems, kwargs, capture, offsets_info):
+    """Build the fixed quadratic every start fits on (prior_surface: harmonic).
+
+    The tilted surface's expansion at the tilted minimum the offsets' setup
+    reached (one real Hessian there), or the real surface's at the held
+    minimum when no tilt applies (no quantum work beyond one gradient). The
+    corrections stay those held at the real minimum. Returns ``(kwargs,
+    info)``; ``kwargs`` gains ``quantum_bowl``.
+    """
+    from backend.spectral import harmonic_prior as _hp
+    if kwargs.get("spectral_only"):
+        raise ValueError("prior_surface: harmonic needs a quantum surface (this fit is spectral-only)")
+    if not capture or capture.get("min_hessian_bohr") is None or not capture.get("corr_at_fit_level"):
+        raise ValueError("prior_surface: harmonic needs the corrections held at the fit level's own "
+                         "minimum (corrections_at_theory_minimum, the default, and no separate "
+                         "correction level)")
+    tilt = kwargs.get("quantum_tilt")
+    tmin = (offsets_info or {}).get("minimum_ang") if tilt is not None else None
+    if tilt is not None and tmin is None:
+        raise ValueError("prior_surface: harmonic needs the tilted minimum, which a tilt supplied by "
+                         "the caller does not carry")
+    t0 = time.time()
+    bowl, info = _hp.build_bowl(capture["backend"], list(elems), capture["min_coords"],
+                                capture["min_hessian_bohr"], tilt=tilt, tilt_minimum_ang=tmin)
+    info["seconds"] = time.time() - t0
+    print(f"[prior] fixed quadratic (prior_surface: harmonic) about {info['centre']}; "
+          f"leftover force {info['leftover_gradient_ha_per_bohr']:.1e} Ha/bohr; the fit makes no "
+          f"quantum call ({info['seconds']:.0f} s to build)", flush=True)
+    return {**kwargs, "quantum_bowl": bowl.as_dict()}, info
 
 
 def multistart_seed_metrics(result):
