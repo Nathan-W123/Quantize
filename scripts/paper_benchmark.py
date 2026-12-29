@@ -58,6 +58,12 @@ isotopologues (DATA_SETS). They go into their own folder; its ``theory`` runs
 take no data argument. PAPER_CACHE_DIR, if set, is the engine's opt-in
 quantum cache (output.cache_dir), which the data sets of one molecule share;
 CPU times are then not a cost, and ``partial`` prints none.
+
+PAPER_EXACT_STEP=1 solves each step within the point group (see exact_step);
+every fit records the setting as ``exact_step`` and the tables refuse a mix.
+A full or thin hybrid run also leaves <name>_inputs.npz: the constants, their
+covariance, the surface's gradient and Hessian and the weight it was fitted
+with (see fit_inputs), from which other fits to the same data can be made.
     python -I scripts/paper_benchmark.py molecules
 
 Run it from a clean checkout of the commit being reported: the result records
@@ -315,6 +321,17 @@ def isotopologue_inputs(mol):
     return isos
 
 
+def exact_step() -> bool:
+    """PAPER_EXACT_STEP=1: the fit's step is solved within the point group
+    (optimizer.symmetric_subspace_step, off by default in the engine), so that
+    a fit with symmetry-breaking isotopologues ends at the minimum of its own
+    objective instead of up to 0.7 mA short of it (D-479, D-480)."""
+    v = os.environ.get("PAPER_EXACT_STEP", "")
+    if v not in ("", "0", "1"):
+        raise ValueError(f"PAPER_EXACT_STEP is 0 or 1, not {v!r}")
+    return v == "1"
+
+
 def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real",
                cache_dir=None) -> dict:
     """quantize run's default path at ``start``, in its own run directory (as
@@ -352,6 +369,8 @@ def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surfac
         cfg["bond_targets"] = "mp2"
     if surface != "real":
         cfg["prior_surface"] = surface
+    if exact_step():
+        cfg["optimizer"] = {"symmetric_subspace_step": True}
     validate_config(cfg)
     run_dir.mkdir(parents=True, exist_ok=True)
     cfg["_run_dir"] = str(run_dir.resolve())
@@ -430,6 +449,53 @@ def hybrid_data_rows(opt):
     return rows
 
 
+def fit_inputs(opt, theory_coords, bond_offsets: dict | None = None) -> dict:
+    """Everything the hybrid's best fit was built from, as plain arrays, so that
+    any other least-squares treatment of the same data (another prior, no prior,
+    another floor) can be done later without repeating the quantum work.
+
+    constants: one row per fitted constant, in the order of ``cov_mhz2``: the
+    species (row of ``masses``), the axis (0, 1, 2 for A, B, C), the measured
+    value, the corrected target and the parts of its uncertainty. The energy is
+    the fit's own (tilted) surface: its gradient at ``coords_gradient`` and
+    Hessian at ``coords_hessian``, in Hartree and bohr; ``alpha`` per Hartree."""
+    spec = opt.spectral
+    parts = spec.constant_error_parts()
+    built = spec.weighting_covariance()
+    cov = np.diag(np.asarray(parts["sig_eff"], dtype=float) ** 2) if built is None else built[0]
+    isos = spec.isotopologues
+    raw = [iso.get("sigma_measurement_constants") for iso in isos]
+    raw = [iso["sigma_constants"] if s is None else s for s, iso in zip(raw, isos)]
+    cat = lambda f: np.concatenate([np.asarray(f(iso), dtype=float).ravel() for iso in isos])  # noqa: E731
+    bo = bond_offsets or {}
+    tilted = bool(bo.get("applied"))
+    rho, q = spec.correlated_weighting or (np.nan, None)
+    x = np.asarray(opt.coords, dtype=float)
+    return {
+        "coords_answer": x, "coords_theory": np.asarray(theory_coords, dtype=float),
+        "coords_tilted_minimum": np.asarray(bo["minimum_ang"] if tilted else theory_coords, dtype=float),
+        "masses": np.array([np.asarray(iso["masses"], dtype=float) for iso in isos]),
+        "constant_species": np.asarray(parts["iso"], dtype=int), "constant_axis": np.asarray(parts["comp"], dtype=int),
+        "observed_mhz": cat(lambda iso: iso["obs_constants"]), "target_mhz": cat(spec._be_target),
+        "sigma_stated_mhz": np.concatenate([np.asarray(s, dtype=float).ravel() for s in raw]),
+        "sigma_independent_mhz": np.asarray(parts["sig_meas"], dtype=float),
+        "sigma_correction_mhz": np.asarray(parts["s_corr"], dtype=float),
+        "sigma_effective_mhz": np.asarray(parts["sig_eff"], dtype=float),
+        "cov_mhz2": np.asarray(cov, dtype=float), "whitened": np.array(built is not None),
+        "rho": np.array(float(rho)), "axis_correlation": np.eye(3) if q is None else np.asarray(q, dtype=float),
+        "alpha_per_ha": np.array(float(opt.quantum_prior_weight())),
+        "sigma_x_ang": np.array(float(opt.optimizer.quantum_prior_sigma_ang)),
+        "coords_gradient": np.asarray(opt._orca_ref_coords, dtype=float),
+        "gradient_ha_per_bohr": np.asarray(opt.quantum._gradient_bohr, dtype=float).ravel(),
+        "coords_hessian": np.asarray(opt._hessian_ref_coords, dtype=float),
+        "hessian_ha_per_bohr2": np.asarray(opt.quantum._hessian_bohr, dtype=float),
+        "prior_bond_rows": np.asarray(opt.optimizer.prior_bond_rows, dtype=float),
+        "tilt_pairs": np.array([r["pair"] for r in bo["bonds"]] if tilted else [], dtype=int).reshape(-1, 2),
+        "tilt_targets_ang": np.array([r["target_ang"] for r in bo["bonds"]] if tilted else [], dtype=float),
+        "tilt_ha_per_bohr": np.array(bo["tau_ha_per_bohr"] if tilted else [], dtype=float),
+    }
+
+
 def mp2_minimum(searches):
     """The last converged reference search (the one the tilt used), or None."""
     conv = [s for s in searches if s.get("converged")]
@@ -466,6 +532,7 @@ def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> di
                                  if any("H" in (mol.elems[i], mol.elems[j]) for i, j in pairs))
         cache = os.environ.get("PAPER_CACHE_DIR") or None
         out["quantum_cache"] = cache is not None
+        out["exact_step"] = exact_step()
         root = Path(os.environ.get("PAPER_RUN_ROOT") or (out_dir / "work"))
         w1, c1 = time.time(), _cpu_seconds()
         base = BOWL_OF.get(arm, arm)
@@ -505,10 +572,11 @@ def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> di
         sig = float(aub.SIGMA_X_ANG)
         out["me_sigma_p_ang"] = sig
         bo_opt = h["best_opt"]
-        rows_fn = None
+        rows_fn = inputs = None
         if bo_opt is not None:
             rows_fn = hybrid_data_rows(bo_opt)
             out["me_w_chi2_at_answer"] = float(np.sum(np.square(rows_fn(x))))
+            inputs = fit_inputs(bo_opt, th, best.get("bond_offsets"))
         out["me_w_available"] = rows_fn is not None
         me_cost = {}
         pre = "" if arm == "hybrid" else "_mp2"
@@ -536,16 +604,22 @@ def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> di
             xw, me_cost["me_w" + pre] = _timed(me_fit, mol, tg, th, sig, centres=centres, data_rows=rows_fn)
             out["me_w" + pre] = score_coords(mol, xw)
         out["me_seconds"] = me_cost
+        return _finish(out, out_dir, level, key, arm, w0, c0, inputs=inputs)
     return _finish(out, out_dir, level, key, arm, w0, c0)
 
 
-def _finish(out, out_dir, level, key, arm, w0, c0):
+def _finish(out, out_dir, level, key, arm, w0, c0, inputs=None):
     out["total_seconds"] = {"wall": time.time() - w0, "cpu": _cpu_seconds() - c0}
     out["provenance_end"] = end_provenance()
     out_dir.mkdir(parents=True, exist_ok=True)
     # A thin or cached run never takes the name of a full, uncached one.
     plain = out.get("data", "full") == "full" and not out.get("quantum_cache")
     p = out_dir / f"{level}_{key}_{arm}{'' if plain else '_' + out['data']}.json"
+    if inputs is not None:
+        out["fit_inputs"] = p.stem + "_inputs.npz"
+        tmp = out_dir / f"{p.stem}_inputs.tmp{os.getpid()}.npz"
+        np.savez_compressed(tmp, **inputs)
+        os.replace(tmp, out_dir / out["fit_inputs"])
     tmp = p.with_suffix(f".tmp{os.getpid()}")
     tmp.write_text(json.dumps(out, indent=1, default=str))
     os.replace(tmp, p)
@@ -603,6 +677,8 @@ def load_results(out_dir: Path) -> list:
     commits = {r["provenance"]["commit"] for r in rows}
     if len(commits) > 1:
         raise SystemExit(f"results come from more than one commit: {sorted(commits)}")
+    if len({bool(r["exact_step"]) for r in rows if "exact_step" in r}) > 1:
+        raise SystemExit("results mix runs with and without PAPER_EXACT_STEP")
     return rows
 
 

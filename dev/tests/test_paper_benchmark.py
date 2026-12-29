@@ -538,6 +538,120 @@ def test_water_end_to_end(water_runs):
     assert len(list((out / "work").iterdir())) == 4
 
 
+@pytest.mark.parametrize("arm", ["hybrid", "hybrid_mp2"])
+def test_the_side_file_alone_reproduces_the_fits(water_runs, arm):
+    """The saved arrays are the fit: the hybrid's optimum condition holds at its
+    answer, mixed estimation from them lands on the stored answer, and the pieces
+    of the weights rebuild the covariance."""
+    from scipy.linalg import solve_triangular
+    from backend.spectral.bond_offset_tilt import tilt_terms
+    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+    out, runs = water_runs
+    r = runs[arm]
+    z = dict(np.load(out / r["fit_inputs"]))
+    mol = pb.molecule_pool(pb._setup("hf")[2])["water"]
+    x = z["coords_answer"]
+    assert np.array_equal(x, np.asarray(r[arm]["coords"]))
+    calc = lambda c: np.array([rotational_constants_mhz(c, z["masses"][s])[a]  # noqa: E731
+                               for s, a in zip(z["constant_species"], z["constant_axis"])])
+    L = np.linalg.cholesky(z["cov_mhz2"])
+    rows = lambda c: solve_triangular(L, z["target_mhz"] - calc(c), lower=True)  # noqa: E731
+    assert float(np.sum(rows(x) ** 2)) == pytest.approx(r["me_w_chi2_at_answer"], rel=1e-9)
+    # The data's pull and the energy's cancel at the answer.
+    h, J = 1e-5, np.zeros((len(z["target_mhz"]), x.size))
+    for k in range(x.size):
+        d = np.zeros(x.size)
+        d[k] = h
+        J[:, k] = (rows(x + d.reshape(x.shape)) - rows(x - d.reshape(x.shape))) / (2 * h)
+    step = (x - z["coords_gradient"]).ravel() / 0.529177210903
+    g = z["gradient_ha_per_bohr"] + z["hessian_ha_per_bohr2"] @ step
+    pull = float(z["alpha_per_ha"]) * g / 0.529177210903
+    assert np.abs(J.T @ rows(x) + pull).max() < 1e-3 * np.abs(pull).max()
+    # The tilted minimum carries the targets, and its tilt cancels the real gradient there.
+    d = [np.linalg.norm(z["coords_tilted_minimum"][i] - z["coords_tilted_minimum"][j]) for i, j in z["tilt_pairs"]]
+    want = r["targets_mp2" if arm == "hybrid_mp2" else "theory_offsets"]["bond_err_ma"]
+    (bond, miss), = want.items()                       # water has one distinct bond
+    ref = mol.internal_coordinates(pb.reference_coords(mol))
+    assert 1e3 * (np.mean(d) - ref[bond]) == pytest.approx(miss, abs=2e-3)
+    assert len(z["tilt_ha_per_bohr"]) == len(z["tilt_pairs"]) == 2
+    assert np.allclose(d, z["tilt_targets_ang"], atol=1e-6)
+    assert np.abs(tilt_terms(x, z["tilt_pairs"], z["tilt_ha_per_bohr"])[1]).max() > 1e-4
+    # alpha: the mean variance of the bonds under the surface is sigma_x^2 (Eq. 5). The
+    # engine first projects the rigid motions out of a Hessian taken off the minimum (6e-5 here).
+    from backend.spectral.SVD import _CURVATURE_FLOOR_REL
+    H = z["hessian_ha_per_bohr2"] / 0.529177210903 ** 2
+    w, v = np.linalg.eigh((H + H.T) / 2)
+    keep = w > _CURVATURE_FLOOR_REL * max(np.abs(w).max(), 1.0)
+    p = z["prior_bond_rows"] @ v[:, keep]
+    assert np.mean(np.sum(p * p / w[keep], axis=1)) / float(z["alpha_per_ha"]) == pytest.approx(
+        float(z["sigma_x_ang"]) ** 2, rel=3e-4)
+    # The weights from their parts.
+    s, same = z["sigma_correction_mhz"], z["constant_species"][:, None] == z["constant_species"][None]
+    R = z["axis_correlation"][np.ix_(z["constant_axis"], z["constant_axis"])] * np.where(same, 1.0, float(z["rho"]))
+    assert bool(z["whitened"]) and np.all(s > 0)
+    assert np.allclose(np.diag(z["sigma_independent_mhz"] ** 2) + s[:, None] * R * s[None], z["cov_mhz2"], rtol=1e-10)
+    assert np.all(z["sigma_independent_mhz"] >= 0.999e-3 * z["observed_mhz"])          # the 0.1% floor
+    assert np.all(z["sigma_stated_mhz"] < z["sigma_independent_mhz"])
+    # Mixed estimation from the side file is the stored one.
+    centres, _ = pb.bond_centres(mol, z["coords_theory"], {tuple(sorted(map(int, q))): t for q, t in zip(z["tilt_pairs"], d)})
+    me = pb.me_fit(mol, None, z["coords_theory"], float(z["sigma_x_ang"]), centres=centres, data_rows=rows)
+    leg = "me_w" + ("_mp2" if arm == "hybrid_mp2" else "")
+    assert pb.score_coords(mol, me)["bond_rms_ma"] == pytest.approx(r[leg]["bond_rms_ma"], abs=2e-3)
+
+
+def _symmetric_gradient(z, mol):
+    """The objective's gradient at the saved answer, kept to the point group, relative
+    to the data's own pull there."""
+    from scipy.linalg import solve_triangular
+    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+    from backend.symmetry import create_symmetry
+    x, L = z["coords_answer"], np.linalg.cholesky(z["cov_mhz2"])
+
+    def rows(c):
+        calc = [rotational_constants_mhz(c, z["masses"][s])[a] for s, a in zip(z["constant_species"], z["constant_axis"])]
+        return solve_triangular(L, z["target_mhz"] - np.array(calc), lower=True)
+    h, J = 1e-5, np.zeros((len(z["target_mhz"]), x.size))
+    for k in range(x.size):
+        d = np.zeros(x.size)
+        d[k] = h
+        J[:, k] = (rows(x + d.reshape(x.shape)) - rows(x - d.reshape(x.shape))) / (2 * h)
+    step = (x - z["coords_gradient"]).ravel() / 0.529177210903
+    pull = float(z["alpha_per_ha"]) * (z["gradient_ha_per_bohr"] + z["hessian_ha_per_bohr2"] @ step) / 0.529177210903
+    P = np.asarray(create_symmetry("auto", list(mol.elems), x).projection, dtype=float)
+    return float(np.abs(P @ (J.T @ rows(x) + pull)).max() / np.abs(P @ pull).max())
+
+
+def test_the_exact_step_reaches_the_optimum(tmp_path, monkeypatch):
+    """Formaldehyde's HDCO breaks C2v, so the default stops a little short; with
+    PAPER_EXACT_STEP the gradient vanishes, and the record says which was used."""
+    mol = pb.molecule_pool(pb._setup("hf")[2])["formaldehyde"]
+    grad, rec = {}, {}
+    for v in ("0", "1"):
+        monkeypatch.setenv("PAPER_EXACT_STEP", v)
+        rec[v] = pb.run("formaldehyde", "hf", "hybrid", tmp_path / v)
+        grad[v] = _symmetric_gradient(dict(np.load(tmp_path / v / rec[v]["fit_inputs"])), mol)
+    assert grad["1"] < 1e-3 and grad["1"] < 0.2 * grad["0"], grad
+    assert [rec[v]["exact_step"] for v in ("0", "1")] == [False, True]
+    assert abs(rec["1"]["hybrid"]["bond_rms_ma"] - rec["0"]["hybrid"]["bond_rms_ma"]) < 0.5
+
+
+def test_a_mistyped_exact_step_is_refused_and_a_mix_too(tmp_path, monkeypatch):
+    monkeypatch.setenv("PAPER_EXACT_STEP", "yes")
+    with pytest.raises(ValueError, match="PAPER_EXACT_STEP"):
+        pb.exact_step()
+    a, b = (_row(k, "hf", "hybrid", {"hybrid": 1.0}) for k in ("water", "ozone"))
+    a["exact_step"], b["exact_step"] = True, False
+    _write(tmp_path, [a, b])
+    with pytest.raises(SystemExit, match="PAPER_EXACT_STEP"):
+        pb.load_results(tmp_path)
+
+
+def test_only_the_full_arms_leave_a_side_file(water_runs):
+    out, runs = water_runs
+    assert sorted(p.name for p in out.glob("*.npz")) == ["hf_water_hybrid_inputs.npz", "hf_water_hybrid_mp2_inputs.npz"]
+    assert [a for a, r in runs.items() if "fit_inputs" in r] == [a for a in runs if a in ("hybrid", "hybrid_mp2")]
+
+
 def test_table_on_the_water_runs(water_runs, tmp_path):
     out, _ = water_runs
     for p in out.glob("hf_water_*.json"):
