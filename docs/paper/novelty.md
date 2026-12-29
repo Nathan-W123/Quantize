@@ -24,19 +24,37 @@ Do not claim the first gas-phase quantum refinement, or an anharmonic energy pri
 ## Closest work and how this differs
 
 **Moscow regularisation school.** Kochikov, Tarasov, Kuramshina, Yagola, Spiridonov; J. Mol.
-Struct. 1998, 1999, 2000, 2001. The 2017 Kuramshina & Yagola review was read in full.
-- What they did: fitted the geometry and the force field together to electron diffraction,
-  infrared and microwave data, with a Tikhonov term α(‖F − F₀‖² + ‖R − R₀‖²) toward the ab initio
-  force field F₀ and geometry R₀.
-- How ours differs:
-  - their geometry term is a Euclidean distance to the ab initio minimum, while ours is weighted
-    by the Hessian;
-  - their F₀ is a target for the fitted force field, while ours supplies fixed corrections with
-    widths;
-  - they have no bias tilt;
-  - they choose α by the discrepancy principle, while ours is checked by bootstrap.
-- Still unread: the 1998–2001 originals. If their geometry norm is weighted by the Hessian, this
-  is the most damaging prior art. Read them before submitting.
+Struct. 1998, 1999, 2000, 2001. A second pass, on the user's request, read the two sources that
+write their joint functional out in full: the Kuramshina & Yagola 2017 review (eq. 11, p. 59) and
+a 2024 Moscow State thesis supervised by Tarasov (eq. 3.18, p. 100). The 18 + 11 references are in
+the two JSON files.
+
+- **Their functional:**
+  M^α(F,R) = ‖ω(F,R) − ω_exp‖² + ‖M(s,F,R) − M_exp(s)‖² + ‖{A,B,C}(F,R) − {A,B,C}_exp‖²
+  + α{‖F − F₀‖² + ‖R − R₀‖²},
+  where F₀ and R₀ are the ab initio force field and geometry.
+  - The thesis calls the stabiliser "the sum of two quadratic residuals ... with α as a common
+    multiplier".
+  - Every norm they define is plain Euclidean. The only weights are on the data.
+- **The ab initio Hessian enters only as F₀:** the target for the fitted force field, which then
+  gives the vibrational averaging. It is never the metric of the geometry prior, and no energy or
+  gradient is computed along the fit.
+- **Other details:**
+  - They fit B0 directly, through constants averaged with the fitted cubic force field; there is no
+    separate Be step.
+  - Scale factors correct the force field; nothing corrects the geometry.
+  - α is chosen by a discrepancy principle.
+- **What to concede:** they call (F, R) "PES parameters", so their stabiliser keeps the refined
+  surface close to the ab initio one, measured in parameter space with a Euclidean norm. Ours
+  measures closeness with the energy itself (the Hessian metric), does not refine the force field,
+  and tilts the surface to remove the level's bias.
+- **Descendants:** the work citing them that we could check (Pogonin 2024; Vishnevskiy's UNEX
+  program) uses diagonal penalties toward computed values: 0.005 Å for bonds, 0.5° for angles.
+  Semantic Scholar lists 46 papers citing the 1998 paper; they were screened by title only.
+- **Still unread:** the 1998–2001 originals (publisher paywall). The review says parameters live in
+  "normalized finite-dimensional spaces", which could hide a per-parameter scaling. Nothing in
+  either full text suggests a Hessian weighting, but only the 1999 original or the group's
+  monograph settles it. Both need library access.
 
 **Mixed estimation.** Demaison, Vogt, Rudolph, Craig; JCP 148, 064306 (2018) and earlier.
 - What they do: add computed bond lengths and angles as predicates with hand-set widths. This is
@@ -105,7 +123,14 @@ with only the bowl switched, at the paper's frozen commit, is still to do.
 
 ## Not checked
 
-- The Kochikov originals, SARACEN 1996, Vishnevskiy 2012 in full, and the Demaison & Vogt book.
+- The Kochikov 1998–2001 originals, Kochikov's 2003 doctoral thesis (chapter 3) and the group's
+  monograph (2nd ed., KURS). All are paywalled; one of them, ideally the 1999 paper, settles what
+  "normalized" means for R.
+- SARACEN 1996, Vishnevskiy 2012 in full, and the Demaison & Vogt book.
+- Later Moscow work blocked by publishers:
+  - Kochikov & Tarasov, Struct. Chem. 2003;
+  - Tarasov et al., J. Mol. Struct. 2018;
+  - Khaikin et al., PCCP 2019 and 2020.
 - Russian-language journals, conference abstracts and theses.
 - Bayesian semi-experimental work from 2024–26.
-- Several DOIs and author lists, flagged in the JSON file.
+- Several DOIs and author lists, flagged in the JSON files.

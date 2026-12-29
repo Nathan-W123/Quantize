@@ -1,0 +1,101 @@
+[
+  {
+    "citation": "G. M. Kuramshina, A. G. Yagola, 'Applications of regularizing algorithms in structural chemistry', Eurasian J. Math. Comput. Appl. 5(3), 53-72 (2017).",
+    "url_or_doi": "https://v2.ejmca.org/static/files/5-3-4.pdf",
+    "data_fitted": "GED intensities M(s), vibrational frequencies (isotopologues), and microwave rotational constants {A,B,C}. The rotational constants are computed as eigenvalues of the inverse inertia tensor averaged over normal coordinates (p. 64), i.e. vibrationally averaged and compared with the experimental ground-state constants. Fitted parameters: equilibrium geometry R and force field F (quadratic plus cubic).",
+    "how_theory_enters": "Stabilizer alpha{||F-F0||^2 + ||R-R0||^2} (eq. 11, p. 59). F0 and R0 are the ab initio force field and equilibrium geometry; the level is not stated in the review. One alpha multiplies both terms. The norms are those of 'normalized finite-dimensional spaces' (p. 59); in the force-field section the norm on F is the plain Frobenius norm (p. 56). The ab initio force field is scaled (Pulay-type scale factors) to 'moderate the effect of systematic errors in the computed force constants matrix' (p. 61). There is no correction of the geometry bias. Alpha is chosen by the (generalized) discrepancy principle (pp. 56, 59).",
+    "closeness": "close",
+    "read": "full text",
+    "key_quote": "p. 59, eq. (11): 'M^alpha(F,R) = ||omega(F,R) - omega_exp||^2 + ||M(s,F,R) - M_exp(s)||^2 + ||{A,B,C}(F,R) - {A,B,C}_exp||^2 + alpha{||F - F0||^2 + ||R - R0||^2}' ... 'where in the last (\"stabilizer\") term F 0 and R0 represent parameters of ab initio force field and equilibrium geometry, respectively.' p. 59: 'With experimental data and parameters represented as elements of normalized finite-dimensional spaces'."
+  },
+  {
+    "citation": "D. M. Kovtun, 'Vnutrimolekulyarnaya dinamika i ravnovesnaya struktura mnogoatomnykh molekul na osnove adiabaticheskoi teorii vozmushchenii i metodov resheniya nekorrektnykh obratnykh zadach' (Intramolecular dynamics and equilibrium structure of polyatomic molecules based on adiabatic perturbation theory and methods for ill-posed inverse problems), Cand. Chem. Sci. thesis, Moscow State University, 2024; supervisor Yu. I. Tarasov.",
+    "url_or_doi": "https://dissovet.msu.ru/download/72476c2a-bf50-11ee-9fa3-005056b96f20",
+    "data_fitted": "GED sM(s), IR/Raman frequencies, and MW ground-state rotational constants A0, B0, C0 (2-methyl-2-nitropropane). The vibrational corrections to the rotational constants come from the fitted harmonic plus anharmonic PES. Other molecules: 1,2-thiaarsole, urotropine, 3-nitrostyrene, AsF5 and others.",
+    "how_theory_enters": "Eq. (3.18), p. 100: the same Tikhonov functional as the 2017 review, cited to the group's monograph (ref. 29). The stabilizer is described as the sum of two squared residuals for the refined PES parameters (force field and geometry), with alpha as a common multiplier. No Hessian weighting is mentioned. QC force fields are scaled by a single factor (gamma = 0.89 for MP2/6-31G*, p. 62). The relative weight of the MW term is set from the estimated 5% error of the vibrational corrections (~1.5 MHz, p. 101).",
+    "closeness": "close",
+    "read": "full text",
+    "key_quote": "p. 101: 'Четвёртое сложное слагаемое (стабилизатор) состоит из суммы двух квадратичных невязок (между теорией и экспериментом) для уточняемых параметров ППЭ (силовых полей и геометрии) с параметром регуляризации α в виде общего мультипликатора[29].' [The fourth, composite term (the stabilizer) is the sum of two quadratic residuals for the refined PES parameters (force fields and geometry), with the regularization parameter alpha as a common multiplier.]"
+  },
+  {
+    "citation": "I. V. Kochikov, Yu. I. Tarasov, G. M. Kuramshina, V. P. Spiridonov, A. G. Yagola, T. G. Strand, 'Regularizing algorithm for determination of equilibrium geometry and harmonic force field of free molecules from joint use of electron diffraction, vibrational spectroscopy and ab initio data with application to benzene', J. Mol. Struct. 445, 243-258 (1998).",
+    "url_or_doi": "10.1016/S0022-2860(97)00428-6",
+    "data_fitted": "GED intensities (Oslo benzene data) plus vibrational spectroscopy. No MW data, per the title and abstract.",
+    "how_theory_enters": "Builds on the regularized quantum-mechanical force field (RQMFF) idea: ab initio data stabilize the joint solution for r_e and the harmonic force field. The exact functional and norm could not be seen.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[abstract via search snippets, paraphrased] a novel integrated algorithm for joint treatment of GED and spectroscopic data, based on the theory of nonlinear ill-posed problems, giving a unique and stable solution for the equilibrium geometry and harmonic force field of quasi-rigid molecules; tested on Oslo benzene intensities."
+  },
+  {
+    "citation": "I. V. Kochikov, Yu. I. Tarasov, V. P. Spiridonov, G. M. Kuramshina, A. G. Yagola, A. S. Saakjan, M. V. Popik, S. Samdal, 'Extension of a regularizing algorithm for the determination of equilibrium geometry and force field of free molecules from joint use of electron diffraction, molecular spectroscopy and ab initio data on systems with large-amplitude oscillatory motion', J. Mol. Struct. 485-486, 421-443 (1999).",
+    "url_or_doi": "10.1016/S0022-2860(99)00185-4",
+    "data_fitted": "GED plus vibrational spectroscopy. The 2017 review (p. 59) credits this paper ([19]) with the 'generalized inverse structural problem' that adds MW data. Example: re-analysis of 4-fluorobenzaldehyde GED data.",
+    "how_theory_enters": "Ab initio force field corrected empirically by scale factors. Per the 2017 review, the stabilizer is the eq. (11) form; not verified in the original.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[catalog abstract, paraphrased] the computed force field matrix can be corrected empirically with the aid of suitable scale factors; application to 4-fluorobenzaldehyde."
+  },
+  {
+    "citation": "I. V. Kochikov, Yu. I. Tarasov, V. P. Spiridonov, G. M. Kuramshina, A. S. Saakjan, A. G. Yagola, 'The use of ab initio anharmonic force fields in experimental studies of equilibrium molecular geometry', J. Mol. Struct. 550-551, 429-438 (2000).",
+    "url_or_doi": "10.1016/S0022-2860(00)00504-4",
+    "data_fitted": "GED plus vibrational plus MW data, for an S-F containing sample molecule (equilibrium S-F distance). The exact molecule was not confirmed.",
+    "how_theory_enters": "Empirically scaled ab initio quadratic and cubic force constants used inside their regularizing algorithm.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[abstract via search snippet, paraphrased] the best equilibrium geometry came from empirically scaled ab initio quadratic and cubic force constants used in the regularization algorithm for joint ED, vibrational and microwave data."
+  },
+  {
+    "citation": "I. V. Kochikov, Yu. I. Tarasov, V. P. Spiridonov, G. M. Kuramshina, D. W. H. Rankin, A. S. Saakjan, A. G. Yagola, 'The equilibrium structure of thiophene by the combined use of electron diffraction, vibrational spectroscopy and microwave spectroscopy guided by theoretical calculations', J. Mol. Struct. 567-568, 29-40 (2001).",
+    "url_or_doi": "10.1016/S0022-2860(01)00539-7",
+    "data_fitted": "GED plus vibrational frequencies plus MW rotational constants of thiophene.",
+    "how_theory_enters": "Ab initio/DFT force constants with harmonic scale factors. Equilibrium distances and scale factors are refined together.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "Results as quoted in the Kovtun thesis, p. 62: 're(C–S) = 1.704(2), re(C3–C4) = 1.421(4), re(C4–C5) = 1.372(3) A [31]'."
+  },
+  {
+    "citation": "G. M. Kuramshina, A. G. Yagola, 'Regularizing algorithms for solving nonlinear ill-posed problems of vibrational spectroscopy', Eurasian J. Math. Comput. Appl. 4(4), 14-36 (2016).",
+    "url_or_doi": "https://v2.ejmca.org/static/files/4-4-2.pdf",
+    "data_fitted": "Vibrational frequencies (isotopologues), Coriolis constants, mean amplitudes. Force field only; the geometry is fixed input (the G matrix).",
+    "how_theory_enters": "F0 is the ab initio force-field stabilizer, with a plain Euclidean norm on F and weighted Euclidean norms on the data.",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "p. 27: 'In the space Rl of the right-hand sides we shall introduce the Euclidean norm with positive weights, while in Rn(n+1)/2 we use the Euclidean norm.'"
+  },
+  {
+    "citation": "G. M. Kuramshina, A. G. Yagola, 'Nelineinye obratnye zadachi kolebatelnoi spektroskopii' (Nonlinear inverse problems of vibrational spectroscopy), Vychisl. Metody Programm. (Numerical Methods and Programming) 25 (special issue), 62-81 (2024).",
+    "url_or_doi": "https://www.mathnet.ru/eng/vmp1143",
+    "data_fitted": "Mostly force-field problems. Joint GED/MW/IR treatment is mentioned only as step 2 of a fragment scheme.",
+    "how_theory_enters": "The ab initio force field acts as the stabilizer. In the GED 'potential approach', all observables are expressed through equilibrium geometry and force field. The joint functional is not written out.",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "'В потенциальном подходе для интерпретации электронографического эксперимента все входящие в (6) величины выражают через параметры равновесной геометрии и силового поля молекулы.' [In the potential approach all quantities in (6) are expressed through equilibrium geometry and force field parameters.]"
+  },
+  {
+    "citation": "I. V. Kochikov, 'Obratnye zadachi kolebatelnoi spektroskopii i strukturnogo analiza' (Inverse problems of vibrational spectroscopy and structural analysis), D.Sc. (phys.-math.) thesis, Moscow, 2003, 278 pp.",
+    "url_or_doi": "https://dissercat.com/content/obratnye-zadachi-kolebatelnoi-spektroskopii-i-strukturnogo-analiza",
+    "data_fitted": "Vibrational spectra, GED and MW data (from the table of contents).",
+    "how_theory_enters": "Ab initio results stabilize the solution as 'soft' constraints of closeness to a given element of the solution space. The functional itself was not visible.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "'Доступность ab initio расчетов позволяет использовать их для стабилизации решения.' ... 'типа требования близости к некоторому заранее заданному элементу в пространстве решений' [ab initio results stabilize the solution ... a requirement of closeness to a given element of the solution space]."
+  },
+  {
+    "citation": "A. E. Pogonin, I. Yu. Kurochkin, A. V. Eroshin, M. N. Zavalishin, Yu. A. Zhabanov, 'Comprehensive Study of Equilibrium Structure of Trans-Azobenzene: Gas Electron Diffraction and Quantum Chemical Calculations', Physchem 4(2), 131-145 (2024).",
+    "url_or_doi": "10.3390/physchem4020010",
+    "data_fitted": "GED intensities (UNEX).",
+    "how_theory_enters": "Regularization penalty toward QC parameter values with diagonal weights w_k = sigma_k^-2 (sigma = 0.005 A for bonds, 0.5 deg for angles). alpha_reg is chosen by a logarithmic criterion. Kochikov et al. 1998 is cited (ref. 79) among the regularization-method references.",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "'a penalty functional αreg∙ΦQC(αreg) based on the computed quantum chemical parameter' (the equation itself was garbled in the fetch)."
+  },
+  {
+    "citation": "V. P. Spiridonov, N. Vogt, J. Vogt, 'Determination of Molecular Structure in Terms of Potential Energy Functions from Gas-Phase Electron Diffraction Supplemented by Other Experimental and Computational Data', Struct. Chem. 12, 349-376 (2001).",
+    "url_or_doi": "10.1023/A:1011908303949",
+    "data_fitted": "Review: GED alone or combined with other techniques.",
+    "how_theory_enters": "Potential-energy-function models: the structure is expressed through PES parameters. Whether any QM energy or Hessian acts as a prior was not checked.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "[index abstract, paraphrased] different approaches to equilibrium structure determination by GED, alone or combined with other techniques, are reviewed, with special attention to potential energy function models."
+  }
+]
