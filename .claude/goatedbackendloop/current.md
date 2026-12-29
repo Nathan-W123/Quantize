@@ -25,5 +25,6 @@ Request: Q-331 option 1 (auto-picked 15:23 UTC, D-481): measure optimizer.symmet
 - 17:08 UTC: the 1e-6 control limit came from water, which has no group-breaking species; aziridine's CDc/CDt harmonic corrections carry a 1e-5 relative noise that reaches the bonds at 5e-5 mA. A control limit needs the noise floor measured on a case with the sensitive feature (fold into L-19 at wrap-up).
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 ## Pending question
+- Q-332 (asked 17:47 UTC, user asked whether a research paper is feasible): next step? 1 (Recommended) a short novelty check of the literature (joint fit with a quantum-surface prior vs mixed estimation and semi-experimental structures), one page; 2 draft a one-page paper proposal; 3 neither for now. Deadline 18:03 UTC, wake-up trig_01LW6ZFL3XsTJoSpd5hyA7PW. T-237's what's-next becomes Q-333.
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff
