@@ -3592,3 +3592,10 @@
 - Source: measured (verifier finding, within D-473's auto-picked task)
 - Revisit if: pyscf becomes deterministic on several threads (then multi-thread hits could be claimed exact), or a run is seen near MAX_MEMORY (block sizes then follow free memory; not keyed).
 
+### D-476 · Q-328: cache the correction level's minimum search too (2026-12-29)
+- Decision: under the same opt-in output.cache_dir, the cache wrapper also keeps a backend's own minimum search (optimise): key = the start geometry, the search's arguments (bound from its signature; any non-JSON argument skips the cache), settings, software, environment and carried state; the file holds the answer, the last_optimise record and what the search printed (its convergence warnings), and a hit restores the state, sets last_optimise and prints the same lines. Then measure quantize run followed by quantize uncertainty on pyridine at HF/6-31G with and without the cache.
+- Why: Q-328's recommended option. After T-233 an uncertainty run after a run still repeats the held corrections' minimum search (a series of gradients); the rest is read.
+- Alternatives considered: leave it (the remaining cost on rings); recompute the warnings from the record (duplicates pyscf's text in the generic cache).
+- Source: auto-picked, no answer in 15 min (deadline 10:53 UTC)
+- Revisit if: a search's result is not JSON, or a backend's search depends on state the cache does not see.
+

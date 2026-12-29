@@ -1,12 +1,14 @@
-"""Opt-in disk cache for quantum results: Hessians and gradients (D-473).
+"""Opt-in disk cache for quantum results: Hessians, gradients and minimum
+searches (D-473, D-476).
 
 WHY. ``quantize uncertainty`` after ``quantize run`` repeats the run's quantum
 work before it adds anything: the held corrections (the minimum, its Hessian,
 the cubic field's displaced Hessians) and the whole multistart. A re-run of
 the same config repeats all of it too. On a ring at B3LYP that is hours. With
 ``output.cache_dir`` set, every Hessian and gradient the fit-level and
-correction-level backends compute is written to disk and read back when the
-same calculation comes round again. Without the key nothing is read or
+correction-level backends compute, and the held corrections' minimum search
+(its answer, record and printed warnings), is written to disk and read back
+when the same calculation comes round again. Without the key nothing is read or
 written.
 
 WHAT MAKES A HIT, and why each part is in the key. A result is a function of
@@ -71,6 +73,7 @@ and the run goes on, with one warning.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import inspect
 import io
@@ -83,7 +86,7 @@ from pathlib import Path
 import numpy as np
 
 SCHEMA = "quantize-quantum-call-1"
-CALLS = ("gradient", "hessian", "hessian_batch")
+CALLS = ("gradient", "hessian", "hessian_batch", "optimise")
 
 
 def _file_digest(path) -> str:
@@ -250,6 +253,10 @@ def call_key(call: str, sets: dict, soft: dict, coords_ang, state=None) -> str:
 _payload_digest = _arrays_digest
 
 
+def _result_digest(result) -> str:
+    return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+
+
 def _state_of(arrays: dict):
     return {n[len("state_"):]: arrays[n] for n in arrays if n.startswith("state_")}
 
@@ -291,26 +298,52 @@ class QuantumCallCache:
             json.dumps(header.get("software"), sort_keys=True) == json.dumps(soft, sort_keys=True),
             header.get("payload_sha256") == _payload_digest(arrays),
             (names is None and not state) or (isinstance(names, list) and names == sorted(state)),
-            set(arrays) <= {"coords", "energy", "gradient", "hessian"} | {f"state_{n}" for n in state},
             "coords" in arrays and arrays["coords"].shape == x.shape
             and _coords(arrays["coords"]).tobytes() == x.tobytes(),
-            "energy" in arrays and arrays["energy"].shape == (),
-            "gradient" in arrays and arrays["gradient"].shape == (n3,),
-            (hess is None) if call == "gradient" else (hess is not None and hess.shape == (n3, n3)),
             all(bool(np.all(np.isfinite(a))) for a in arrays.values()),
         ]
+        if call == "optimise":
+            # A minimum search: the answer, and in the header what the search
+            # recorded (last_optimise) and printed, under their own digest.
+            result = header.get("result")
+            ans = arrays.get("answer")
+            checks += [
+                set(arrays) <= {"coords", "answer"} | {f"state_{n}" for n in state},
+                ans is not None and ans.shape == x.shape,
+                isinstance(result, dict) and set(result) == {"record", "printed"}
+                and isinstance(result["printed"], str)
+                and (result["record"] is None or (isinstance(result["record"], list) and all(
+                    isinstance(kv, list) and len(kv) == 2 and isinstance(kv[0], str)
+                    for kv in result["record"]))),
+                header.get("result_sha256") == _result_digest(result),
+            ]
+        else:
+            checks += [
+                set(arrays) <= {"coords", "energy", "gradient", "hessian"} | {f"state_{n}" for n in state},
+                "energy" in arrays and arrays["energy"].shape == (),
+                "gradient" in arrays and arrays["gradient"].shape == (n3,),
+                (hess is None) if call == "gradient" else (hess is not None and hess.shape == (n3, n3)),
+            ]
         if not all(checks):
             return None, "rejected (it does not match this calculation or is damaged)"
         arrays["state"] = None if names is None else state
+        if call == "optimise":
+            arrays["result"] = header["result"]
         return arrays, None
 
-    def store(self, key: str, call: str, sets: dict, soft: dict, coords_ang, energy, gradient,
-              hessian=None, state=None):
+    def store(self, key: str, call: str, sets: dict, soft: dict, coords_ang, energy=None, gradient=None,
+              hessian=None, state=None, answer=None, result=None):
         """Write one result and the state the call left (None: the call
         leaves the backend as it was) atomically; returns the path, or None
-        when a number is not finite (nothing stored). OSError propagates."""
-        arrays = {"coords": _coords(coords_ang), "energy": np.asarray(float(energy)),
-                  "gradient": np.asarray(gradient, dtype=float).ravel()}
+        when a number is not finite (nothing stored). A minimum search
+        ("optimise") stores its ``answer`` and ``result`` (what it recorded
+        and printed) instead of an energy and gradient. OSError propagates."""
+        arrays = {"coords": _coords(coords_ang)}
+        if call == "optimise":
+            arrays["answer"] = np.asarray(answer, dtype=float)
+        else:
+            arrays["energy"] = np.asarray(float(energy))
+            arrays["gradient"] = np.asarray(gradient, dtype=float).ravel()
         if hessian is not None:
             arrays["hessian"] = np.asarray(hessian, dtype=float)
         for n, a in (state or {}).items():
@@ -320,6 +353,9 @@ class QuantumCallCache:
         header = {"schema": SCHEMA, "key": key, "call": call, "settings": sets, "software": soft,
                   "payload_sha256": _payload_digest(arrays),
                   "state": None if state is None else sorted(state)}
+        if call == "optimise":
+            header["result"] = result
+            header["result_sha256"] = _result_digest(result)
         buf = io.BytesIO()
         np.savez(buf, header=np.array(json.dumps(header, sort_keys=True)), **arrays)
         path = self.path_for(key)
@@ -351,23 +387,49 @@ def tally() -> dict:
 
 
 def tally_line(before: dict, after: dict):
-    """'N of M Hessians and K of L gradients read from output.cache_dir'
-    between two tallies (a kind with none left out), or None when nothing
-    went through the cache."""
+    """'N of M Hessians, K of L gradients and J of I minimum searches read
+    from output.cache_dir' between two tallies (a kind with none left out),
+    or None when nothing went through the cache."""
     d = {c: {k: after[c][k] - before[c][k] for k in after[c]} for c in CALLS}
     hr = d["hessian"]["read"] + d["hessian_batch"]["read"]
     hn = hr + d["hessian"]["computed"] + d["hessian_batch"]["computed"]
     gr, gn = d["gradient"]["read"], d["gradient"]["read"] + d["gradient"]["computed"]
-    if hn + gn == 0:
+    orr, on = d["optimise"]["read"], d["optimise"]["read"] + d["optimise"]["computed"]
+    if hn + gn + on == 0:
         return None
-    parts = [f"{r} of {n} {what}" for r, n, what in ((hr, hn, "Hessians"), (gr, gn, "gradients")) if n]
-    rest = "; the rest computed" if hr + gr < hn + gn else ""
-    return " and ".join(parts) + " read from output.cache_dir" + rest
+    parts = [f"{r} of {n} {what}" for r, n, what in
+             ((hr, hn, "Hessians"), (gr, gn, "gradients"), (orr, on, "minimum searches")) if n]
+    rest = "; the rest computed" if hr + gr + orr < hn + gn + on else ""
+    said = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return said + " read from output.cache_dir" + rest
 
 
 def _count(stats, call, what):
     stats[call][what] += 1
     _TALLY[call][what] += 1
+
+
+class _Tee(io.TextIOBase):
+    """Writes through to ``out`` and keeps a copy: what a minimum search
+    printed, replayed on a hit."""
+
+    def __init__(self, out):
+        super().__init__()
+        self._out = out
+        self._buf = io.StringIO()
+
+    def write(self, s):
+        self._buf.write(s)
+        return self._out.write(s)
+
+    def flush(self):
+        self._out.flush()
+
+    def fileno(self):
+        return self._out.fileno()
+
+    def text(self) -> str:
+        return self._buf.getvalue()
 
 
 class CachedBackend:
@@ -389,6 +451,12 @@ class CachedBackend:
 
     def __getattr__(self, name):
         if name in CachedBackend._OWN:
+            raise AttributeError(name)
+        if name == "optimise":
+            # Offered only when the backend has one: callers ask with
+            # getattr(backend, "optimise", None).
+            if callable(getattr(self._inner, "optimise", None)):
+                return self._cached_optimise
             raise AttributeError(name)
         return getattr(self._inner, name)
 
@@ -426,13 +494,16 @@ class CachedBackend:
                                        hessian=getattr(result, "hessian_bohr", None) if call != "gradient" else None,
                                        state=state)
         except OSError as exc:
-            if not self._qwarned:
-                print(f"[cache] WARNING: quantum results cannot be stored in output.cache_dir "
-                      f"({type(exc).__name__}: {exc}); this run computes them as usual.", flush=True)
-                object.__setattr__(self, "_qwarned", True)
+            self._warn_unwritable(exc)
             return
         if where is not None:
             _count(self._qstats, call, "stored")
+
+    def _warn_unwritable(self, exc):
+        if not self._qwarned:
+            print(f"[cache] WARNING: quantum results cannot be stored in output.cache_dir "
+                  f"({type(exc).__name__}: {exc}); this run computes them as usual.", flush=True)
+            object.__setattr__(self, "_qwarned", True)
 
     def _result(self, call, arrays):
         from backend.base_backend import GradientResult, HessianResult
@@ -457,6 +528,67 @@ class CachedBackend:
         return result
 
     # ── the cached calls ─────────────────────────────────────────────────
+
+    def _cached_optimise(self, coords_ang, *args, **kwargs):
+        """The backend's own minimum search, cached (D-476): keyed like a
+        gradient plus the search's arguments as its signature binds them;
+        the file keeps the answer, the backend's last_optimise record and
+        what the search printed, so a hit sets the record and prints the same
+        warnings. An argument that is not JSON, or a record that is not,
+        leaves the search uncached."""
+        fn = self._inner.optimise
+        try:
+            sig = inspect.signature(fn)
+            bound = sig.bind(coords_ang, *args, **kwargs)
+            bound.apply_defaults()
+            first = next(iter(sig.parameters))
+            call_args = {k: v for k, v in bound.arguments.items() if k != first}
+            if json.loads(json.dumps(call_args)) != call_args:
+                raise TypeError("arguments change through JSON")
+        except (TypeError, ValueError):
+            return fn(coords_ang, *args, **kwargs)
+        sets = settings(self._inner)
+        if sets is None:
+            return fn(coords_ang, *args, **kwargs)
+        sets = dict(sets, **{"(optimise arguments)": call_args})
+        soft = dict(self._qsoft, environment=environment(self._inner))
+        key = call_key("optimise", sets, soft, coords_ang, self._state())
+        arrays, _ = self._qcache.load(key, "optimise", sets, soft, coords_ang)
+        if arrays is not None:
+            restore = getattr(self._inner, "restore_cache_state", None)
+            if callable(restore):
+                restore(arrays["state"])
+            rec = arrays["result"]["record"]     # [key, value] pairs, in the record's order
+            setattr(self._inner, "last_optimise", None if rec is None else {k: v for k, v in rec})
+            if arrays["result"]["printed"]:
+                sys.stdout.write(arrays["result"]["printed"])
+                sys.stdout.flush()
+            _count(self._qstats, "optimise", "read")
+            return np.array(arrays["answer"])
+        tee = _Tee(sys.stdout)
+        with contextlib.redirect_stdout(tee):
+            answer = fn(coords_ang, *args, **kwargs)
+        _count(self._qstats, "optimise", "computed")
+        rec = getattr(self._inner, "last_optimise", None)
+        try:
+            if rec is not None:
+                # Pairs keep the record's order (the header is written with
+                # sorted keys); stored only when JSON gives it back as it is.
+                pairs = json.loads(json.dumps([[k, v] for k, v in rec.items()]))
+                if {k: v for k, v in pairs} != rec or [k for k, _ in pairs] != list(rec):
+                    return answer
+                rec = pairs
+        except (AttributeError, TypeError, ValueError):
+            return answer
+        try:
+            where = self._qcache.store(key, "optimise", sets, soft, coords_ang, state=self._state(),
+                                       answer=answer, result={"record": rec, "printed": tee.text()})
+        except OSError as exc:
+            self._warn_unwritable(exc)
+            return answer
+        if where is not None:
+            _count(self._qstats, "optimise", "stored")
+        return answer
 
     def run_gradient(self, coords_ang):
         return self._call("gradient", coords_ang, lambda: self._inner.run_gradient(coords_ang))

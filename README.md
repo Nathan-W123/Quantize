@@ -1422,8 +1422,10 @@ check guards against accidents, not someone who rewrites an entry on purpose,
 so keep the folder as private as the config. A batch of displaced Hessians is
 read only when all of it is stored, since its workers' threads depend on its
 size.
-Not cached: ORCA and psi4 (they do not declare which of their attributes are
-state), and the gradients inside a backend's own minimum search. Each entry
+The held corrections' own minimum search is kept too (D-476): its answer,
+its convergence record and any warning it printed, which a reuse prints
+again. Not cached: ORCA and psi4 (they do not declare which of their
+attributes are state). Each entry
 holds the SCF density and orbitals, so the folder grows with the basis size
 squared (19 KB per Hessian for water at 6-31G(d)); nothing is ever removed, so
 delete the folder to clear it.

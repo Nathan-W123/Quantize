@@ -387,7 +387,8 @@ def test_the_wrapper_forwards_reads_and_writes_and_offers_run_hessians_only_when
     assert c.method == "b3lyp" and c.basis == "sto-3g" and c.elems == ["O", "H", "H"]
     c._tight = True
     assert be._tight is True
-    assert c.optimise.__func__ is PB.PySCFBackend.optimise
+    # The minimum search goes through the cache (D-476), not straight through.
+    assert c.optimise.__func__ is QC.CachedBackend._cached_optimise and c.optimise.__self__ is c
 
     class NoBatch(PB.PySCFBackend):
         run_hessians = None
@@ -413,6 +414,139 @@ def test_a_batch_is_read_only_whole_and_a_batch_with_a_miss_is_computed_whole(tm
     assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == want
     assert [r.energy for r in got] == [r.energy for r in plain]
     assert again.cache_state() == {}
+
+
+# ── the minimum search (D-476) ───────────────────────────────────────────────
+
+S0 = np.array([[0.0, 0.0, 0.0], [0.0, 0.78, 0.6], [0.0, -0.78, 0.6]])   # the configs' water start
+
+
+def _search_flow(be, pre=(), **kw):
+    """What the held corrections do: search, then a Hessian and a gradient at
+    the answer (after the calls in ``pre``). Returns the bytes, the record in
+    its order, what was printed, and the backend."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        got = _run(be, list(pre))
+        x = be.optimise(S0, **kw)
+        h = be.run_hessian(x)
+        g = be.run_gradient(x)
+    got += [x.tobytes(), np.asarray(h.hessian_bohr).tobytes(), np.asarray(g.gradient_bohr).tobytes()]
+    return got, list(be.last_optimise.items()), out.getvalue()
+
+
+@pytest.mark.parametrize("method", ["b3lyp", "hf", "mp2"])
+def test_a_cached_minimum_search_and_what_follows_equal_an_uncached_run(tmp_path, method):
+    plain_be = _be(method=method)
+    plain = _search_flow(plain_be)
+    c1 = QC.cached_backend(_be(method=method), tmp_path)
+    assert _search_flow(c1) == plain
+    assert c1.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 1}
+    c2 = QC.cached_backend(_be(method=method), tmp_path)
+    assert _search_flow(c2) == plain
+    assert c2.cache_stats()["optimise"] == {"read": 1, "computed": 0, "stored": 0}
+    assert c2.cache_stats()["hessian"]["read"] == 1 and c2.cache_stats()["gradient"]["read"] == 1
+    assert _same_state(c2, plain_be)
+
+
+def test_a_search_from_a_carried_state_is_keyed_on_it(tmp_path):
+    _search_flow(QC.cached_backend(_be(), tmp_path))                   # stored from a fresh state
+    plain = _search_flow(_be(), pre=["gA"])
+    c = QC.cached_backend(_be(), tmp_path)
+    assert _search_flow(c, pre=["gA"]) == plain
+    assert c.cache_stats()["optimise"]["read"] == 0                    # another guess: computed
+    again = QC.cached_backend(_be(), tmp_path)
+    assert _search_flow(again, pre=["gA"]) == plain
+    assert again.cache_stats()["optimise"]["read"] == 1
+
+
+def test_a_search_that_did_not_converge_prints_its_warning_again(tmp_path):
+    plain = _search_flow(_be(), max_steps=2)
+    assert "did not converge" in plain[2] and dict(plain[1])["converged"] is False
+    QC.cached_backend(_be(), tmp_path).optimise(S0, max_steps=2)
+    c = QC.cached_backend(_be(), tmp_path)
+    assert _search_flow(c, max_steps=2) == plain
+    assert c.cache_stats()["optimise"]["read"] == 1
+
+
+def test_the_search_arguments_are_in_the_key_however_they_are_passed(tmp_path):
+    with contextlib.redirect_stdout(io.StringIO()):
+        QC.cached_backend(_be(method="hf"), tmp_path).optimise(S0)
+        # Each from a fresh backend: a second search would start from the
+        # state the first left, another key.
+        for args, kw in (((200,), {}), ((), {"max_steps": 200, "gtol": 2e-5})):
+            same = QC.cached_backend(_be(method="hf"), tmp_path)
+            same.optimise(S0, *args, **kw)
+            assert same.cache_stats()["optimise"]["read"] == 1
+        for kw in ({"gtol": 1e-5}, {"max_displacement_ang": 0.4}):
+            other = QC.cached_backend(_be(method="hf"), tmp_path)
+            other.optimise(S0, **kw)
+            assert other.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 1}
+
+
+def test_a_search_argument_or_record_that_is_not_json_is_not_cached(tmp_path):
+    c = QC.cached_backend(_be(method="hf"), tmp_path)
+    plain = _be(method="hf").optimise(S0, max_displacement_ang=0.5)
+    got = c.optimise(S0, max_displacement_ang=np.array(0.5))
+    assert got.tobytes() == plain.tobytes()
+    assert c.cache_stats()["optimise"] == {"read": 0, "computed": 0, "stored": 0} and not _files(tmp_path)
+
+    class OddRecord(PB.PySCFBackend):
+        def optimise(self, coords_ang, **kw):
+            out = super().optimise(coords_ang, **kw)
+            self.last_optimise = dict(self.last_optimise, g=np.zeros(2))
+            return out
+    odd = QC.cached_backend(OddRecord(elems=["O", "H", "H"], method="hf", basis="sto-3g"), tmp_path)
+    odd.optimise(S0)
+    assert odd.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 0} and not _files(tmp_path)
+
+
+def test_a_wrapper_offers_optimise_only_when_the_backend_has_one(tmp_path):
+    class NoSearch(PB.PySCFBackend):
+        optimise = None
+    c = QC.cached_backend(NoSearch(elems=["O", "H", "H"], method="hf", basis="sto-3g"), tmp_path)
+    assert isinstance(c, QC.CachedBackend)
+    assert getattr(c, "optimise", None) is None and not hasattr(c, "optimise")
+    assert callable(getattr(QC.cached_backend(_be(), tmp_path), "optimise", None))
+
+
+@pytest.mark.parametrize("damage", ["answer_shape", "printed", "record", "energy"])
+def test_a_damaged_search_file_is_a_miss(tmp_path, damage):
+    import json
+    with contextlib.redirect_stdout(io.StringIO()):
+        QC.cached_backend(_be(method="hf"), tmp_path).optimise(S0)
+    (path,) = _files(tmp_path)
+    with np.load(path, allow_pickle=False) as z:
+        d = {k: np.array(z[k]) for k in z.files}
+    h = json.loads(str(d["header"][()]))
+    if damage == "answer_shape":
+        d["answer"] = d["answer"].ravel()
+    elif damage == "printed":
+        h["result"]["printed"] = "forged"        # its digest left as it was
+    elif damage == "record":
+        h["result"]["record"] = {"converged": True}
+        h["result_sha256"] = QC._result_digest(h["result"])
+    else:
+        d["energy"] = np.asarray(-1.0)
+    h["payload_sha256"] = QC._payload_digest({k: v for k, v in d.items() if k != "header"})
+    d["header"] = np.array(json.dumps(h, sort_keys=True))
+    with open(path, "wb") as fh:
+        np.savez(fh, **d)
+    c = QC.cached_backend(_be(method="hf"), tmp_path)
+    with contextlib.redirect_stdout(io.StringIO()):
+        c.optimise(S0)
+    assert c.cache_stats()["optimise"]["read"] == 0
+
+
+def test_tally_line_counts_minimum_searches():
+    t0 = QC.tally()
+    t1 = copy.deepcopy(t0)
+    t1["hessian"]["read"] += 7
+    t1["optimise"]["read"] += 1
+    assert QC.tally_line(t0, t1) == "7 of 7 Hessians and 1 of 1 minimum searches read from output.cache_dir"
+    t1["gradient"]["computed"] += 2
+    assert QC.tally_line(t0, t1) == ("7 of 7 Hessians, 0 of 2 gradients and 1 of 1 minimum searches read "
+                                     "from output.cache_dir; the rest computed")
 
 
 # ── the environment (D-475) ──────────────────────────────────────────────────
@@ -750,6 +884,7 @@ def test_the_run_log_says_what_was_read(tmp_path):
     assert "[multistart] held corrections: 0 of" in first
     held = [ln for ln in second.splitlines() if ln.startswith("[multistart] held corrections: ")]
     assert len(held) == 1 and "read from output.cache_dir" in held[0] and "the rest computed" not in held[0]
+    assert "1 of 1 minimum searches" in held[0]
     start = [ln for ln in second.splitlines() if ln.startswith("[multistart] start 1: ")]
     assert len(start) == 1 and "read from output.cache_dir" in start[0]
 
