@@ -28,6 +28,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - The size check (bobsize2.py) that predicted C = B took minutes and came after ~12 h of runs had started (L-20 outcome).
 - Monitor pipes must not end in `cut` (it buffers): the first two 30-min watches delivered nothing while 6 jobs finished.
 ## Pending question
+- Q-326 (asked 06:45 UTC, deadline 07:01 UTC, wake-up trig_01ECzJ4jxf9V9mcvZyhd2mB5): what's next? 1 (Recommended) B3(c)+(d): cache the MP2 reference minimum on disk (re-runs with bond_targets: mp2 skip up to ~1 h; same answers) and make quantize validate refuse bond_offsets: true where run would; 2 ship the level-difference weighting as an opt-in (B1; the user's call, never auto-picked); 3 pick the BOB default (B12; the user's call); 4 done for now.
 - Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
 
 ## Handoff
