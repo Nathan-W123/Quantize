@@ -560,8 +560,9 @@ def test_data_subsets_are_what_a_lab_has_without_enriched_samples():
     assert names("full") == [i["name"] for i in isos]
     assert names("natural") == ["13C", "parent", "18O"]
     assert names("parent") == ["parent"]
-    with pytest.raises(ValueError, match="needs the parent"):
-        pb.data_subset(elems, isos[2:], "natural")
+    for bad in (isos[2:], isos + isos[1:2]):            # no parent; the parent twice
+        with pytest.raises(ValueError, match="needs the parent"):
+            pb.data_subset(elems, bad, "natural")
     with pytest.raises(ValueError, match="must be one of"):
         pb.data_subset(elems, isos, "some")
 
@@ -587,7 +588,7 @@ def _thin(key, data, scale):
         return dict({"bond_rms_ma": v, "angle_rms_deg": 0.1, "bond_err_ma": {"C-O": v, "C-H": -2 * v}}, **kw)
     out = []
     for arm, legs in (("hybrid", {"theory_offsets": 5.0, "me": 4.0, "me_w": 3.0, "hybrid": 1.0}),
-                      ("hybrid_mp2", {"me_mp2": 4.0, "me_w_mp2": 1.0, "hybrid_mp2": 2.0})):
+                      ("hybrid_mp2", {"targets_mp2": 6.0, "me_mp2": 4.0, "me_w_mp2": 1.0, "hybrid_mp2": 2.0})):
         r = _row(key, "hf", arm, {}, data=data, xh_bonds=["C-H"], quantum_cache=True)
         r.update({k: leg(v * scale, rms_z=0.5 * scale) for k, v in legs.items()})
         out.append(r)
@@ -612,29 +613,90 @@ def test_partial_table_compares_the_same_molecules_in_every_set(tmp_path):
     heavy = txt[txt.index("bonds between heavy atoms"):txt.index("bonds to H")].splitlines()
     cells = lambda lines, name: [float(c) for c in next(ln for ln in lines if ln.startswith(f"| {name} |"))  # noqa: E731
                                  .strip("|").split("|")[1:]]
-    assert cells(heavy, "natural") == pytest.approx([2, 9.0, 10.0, 8.0, 6.0, 2.0, 8.0, 2.0, 4.0])
-    assert cells(heavy, "parent") == pytest.approx([2, 9.0, 20.0, 16.0, 12.0, 4.0, 16.0, 4.0, 8.0])
+    assert cells(heavy, "natural") == pytest.approx([2, 9.0, 10.0, 8.0, 6.0, 2.0, 12.0, 8.0, 2.0, 4.0])
+    assert cells(heavy, "parent") == pytest.approx([2, 9.0, 20.0, 16.0, 12.0, 4.0, 24.0, 16.0, 4.0, 8.0])
     xh = txt[txt.index("bonds to H"):].splitlines()
     assert cells(xh, "natural")[5] == pytest.approx(4.0)
-    assert "| natural | offsets | 2 | 2 | -4.000 | 2.000 | 1.12 |" in txt
-    assert "| natural | MP2 | 2 | 0 | +2.000 | 1.000 | 1.12 |" in txt
+    assert "| natural | offsets | ME, hybrid's data term | 2 | 2 | -4.000 | 2.000 |" in txt
+    assert "| natural | offsets | theory+offsets | 2 | 2 | -8.000 | 4.000 |" in txt
+    assert "| natural | MP2 | ME, hybrid's data term | 2 | 0 | +2.000 | 1.000 |" in txt
+    assert "| parent | MP2 | MP2 targets | 2 | 2 | -16.000 | 8.000 |" in txt
+    assert "| natural | offsets | 2 | 1.12 |" in txt
     left = txt[txt.index("Left out at hf"):]
     assert "- oxazole: parent: theory_offsets (not run)" in left and "- furan:" not in left
     assert " s wall" not in txt and "CPU" not in txt
 
 
-def test_the_full_tables_refuse_thin_or_cached_runs(tmp_path):
-    _thin_write(tmp_path, _thin("furan", "natural", 1.0))
-    with pytest.raises(SystemExit, match="partial"):
-        pb.table(tmp_path)
-    r = _row("furan", "hf", "hybrid", {"hybrid": 1.0}, quantum_cache=True)
-    d = tmp_path / "b"
-    d.mkdir()
-    _thin_write(d, [r])
-    with pytest.raises(SystemExit, match="partial"):
-        pb.table(d)
+def test_partial_table_says_how_many_molecules_have_widths(tmp_path):
+    rows = [x for k in ("furan", "ketene") for x in _thin(k, "parent", 1.0)]
+    for r in rows:
+        if r["key"] == "ketene":
+            del r[r["arm"]]["rms_z"]
+    th = [_row(k, "hf", "theory", {}, theory=dict(bond_rms_ma=9.0, bond_err_ma={"C-O": 9.0, "C-H": 3.0}))
+          for k in ("furan", "ketene")]
+    _thin_write(tmp_path, rows + th + [_row("water", "hf", "theory", {"theory": 1.0})])
+    txt = pb.partial_table(tmp_path)
+    assert "| parent | offsets | 1 | 0.50 |" in txt and "Not counted (not held out): water." in txt
+    _thin_write(tmp_path, [_row("furan", "hf", "hybrid_bowl", {"hybrid_bowl": 1.0})])
+    with pytest.raises(SystemExit, match="ablation runs"):
+        pb.partial_table(tmp_path)
+
+
+@pytest.mark.parametrize("thin", [dict(data="natural"), dict(quantum_cache=True)])
+def test_the_full_tables_refuse_thin_or_cached_runs(tmp_path, thin):
+    good, bad = tmp_path / "good", tmp_path / "bad"
+    for d in (good, bad):
+        d.mkdir()
+        rows = _full("furan", 6.0)
+        for r in rows:
+            r[r["arm"]]["coords"] = [[0.0, 0.0, 0.0]]
+        _write(d, rows)
+    pb.table(good), pb.ablation_table(good, good)
+    _thin_write(bad, [_row("furan", "hf", "hybrid", {"hybrid": 50.0}, **thin)])
+    for f in (lambda: pb.table(bad), lambda: pb.ablation_table(bad, good), lambda: pb.ablation_table(good, bad)):
+        with pytest.raises(SystemExit, match="partial"):
+            f()
 
 
 def test_only_the_fits_take_a_data_set(tmp_path):
     with pytest.raises(ValueError, match="does not take a data set"):
         pb.run("water", "hf", "theory", tmp_path, "parent")
+
+
+@pytest.mark.parametrize("data,cache,suffix", [("full", False, ""), ("full", True, "_full"),
+                                               ("natural", True, "_natural"), ("parent", False, "_parent")])
+@pytest.mark.parametrize("arm", ["hybrid", "hybrid_mp2"])
+def test_run_fits_and_files_the_data_set_it_was_asked_for(tmp_path, monkeypatch, arm, data, cache, suffix):
+    """run() with the quantum work and the fits stubbed: what reaches the
+    hybrid, what the record says, and the file it lands in."""
+    from dev.validation_references import VALIDATION_SET
+    mol = next(m for m in VALIDATION_SET if m.key == "formaldehyde")
+    x = np.asarray(mol.geometry, dtype=float)
+    seen = {}
+
+    def fake_hybrid(m, method, basis, start, isos, mp2, run_dir, surface="real", cache_dir=None):
+        seen.update(isos=isos, mp2=mp2, cache_dir=cache_dir, run_dir=run_dir)
+        bonds = [{"pair": list(p), "target_ang": 1.25} for ps in mol.bonds.values() for p in ps]
+        return {"res": {"best": {}, "bond_offsets": {"applied": True, "bonds": bonds}}, "coords": x, "searches": [],
+                "log": "", "starts": [], "best_opt": None, "preset": "BALANCED"}
+    monkeypatch.setattr(pb, "run_hybrid", fake_hybrid)
+    monkeypatch.setattr(pb, "theory_minimum", lambda *a, **k: x)
+    monkeypatch.delenv("PAPER_CACHE_DIR", raising=False)
+    if cache:
+        monkeypatch.setenv("PAPER_CACHE_DIR", str(tmp_path / "cache"))
+    pb.run("formaldehyde", "hf", arm, tmp_path / "out", data)
+    names = [i["name"] for i in seen["isos"]]
+    want = {"full": 6, "natural": 4, "parent": 1}[data]
+    assert len(names) == want and names[0] == "H2C16O parent"
+    assert not (data == "natural" and any("D" in n for n in names))
+    assert seen["mp2"] == (arm == "hybrid_mp2")
+    assert seen["cache_dir"] == (str(tmp_path / "cache") if cache else None)
+    files = sorted(p.name for p in (tmp_path / "out").glob("*.json"))
+    assert files == [f"hf_formaldehyde_{arm}{suffix}.json"]
+    r = json.loads((tmp_path / "out" / files[0]).read_text())
+    assert (r["data"], r["data_species"], r["quantum_cache"]) == (data, names, cache)
+    assert r["xh_bonds"] == [n for n, ps in mol.bonds.items() if "H" in (mol.elems[ps[0][0]], mol.elems[ps[0][1]])]
+    assert len(r["xh_bonds"]) == 1
+    leg = r["targets_mp2" if arm == "hybrid_mp2" else "theory_offsets"]
+    ref = mol.internal_coordinates(pb.reference_coords(mol))
+    assert leg["bond_err_ma"] == pytest.approx({n: 1e3 * (1.25 - ref[n]) for n in mol.bonds})

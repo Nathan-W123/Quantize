@@ -21,11 +21,12 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N12 · verify · independent check of c81ea0b · after: N9 · done · handoff: default bit-identical to the parent; 3 defects (near-linear reference lost a bend; quantize uncertainty ignored the switch; failed controls skipped silently) fixed, the uncaught mutations now caught (10 of 10)
 - N13 · build · refit the class offsets on r_e references only (rule: D-493), estimate on the held-out targets, adopt or ask · after: none · running · handoff: -
 - N14 · build · thin-data runs and tables in paper_benchmark.py (design: D-494; smoke test HF formaldehyde: full run equals the frozen one bit for bit, thin runs reuse the cache) · after: none · done · handoff: runs wait for N13's table and the rebuild; partial dir and PAPER_CACHE_DIR per molecule
-- N16 · verify · independent check of the thin-data code (961b3dd) and the reference/table-builder code (d440744) · after: N14 · running · handoff: -
+- N16 · verify · independent check of 961b3dd and d440744 · after: N14 · done · handoff: main paths confirmed (default run unchanged, thin constants identical for the hybrid and mixed estimation, all 75 pooled reference bonds match the paper). Fixed: the ablation table took thin or cached rows; a cached full run shared the frozen run's file name; no comparison with the MP2 targets themselves; z rms printed without its own n. 15 faults put back one at a time, all caught (7 + 5 had survived). Left for the refit's adoption: the two tests of the shipped table follow the old rule
 - N15 · run · thin-data arms, 18 molecules x 2 levels x (natural, parent) x (offsets, MP2) plus theory · after: N13, N6, N16 · pending · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
+- 22:05 UTC: verifier's findings fixed (N16). Refit: HF done, B3LYP 15 of 23 plus one large molecule under way.
 - 21:47 UTC: check-in: boot faabbaff, 4 lane shells alive, 18 of 177 results. HF minima for the refit done (23 references); B3LYP running (two workers); benzene and pyridine B3LYP rebuild jobs paused until they finish (t238 pids 11775, 12970; 12790 is benzene with the old offsets, resumed only if the refit is not adopted). Independent verifier started on 961b3dd and d440744 (N16).
 - 21:40 UTC: the user asked whether results use the full isotopologue sets and whether partial sets should be computed too: yes to both (D-494, N14, N15).
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).

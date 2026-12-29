@@ -25,32 +25,36 @@ from dev.validation_references import VALIDATION_SET  # noqa: E402
 
 BY_KEY = {m.key: m for m in CALIBRATION_RE}
 
-# (molecule, bond) -> A, every pooled C-O, N-H, C-N, O-H, O-O, C-F and C-Cl length
-# and the C-C ones, as printed.
+# (molecule, bond) -> A, every pooled length, as printed.
 PUBLISHED = {
     "hydrogen_isocyanide": {"H-N": 0.9954, "N-C": 1.1685},
     "acetylene": {"C#C": 1.2030, "C-H": 1.0617},
     "diacetylene": {"C#C": 1.2084, "C-C": 1.3727, "C-H": 1.0615},
     "ammonia": {"N-H": 1.0110},
     "allene": {"C=C": 1.3066, "C-H": 1.0807},
-    "cis_chlorofluoroethene": {"C=C": 1.3244, "C-Cl": 1.7129, "C-F": 1.3313},
-    "oxirane": {"C-C": 1.4609, "C-O": 1.4274},
+    "cis_chlorofluoroethene": {"C=C": 1.3244, "C-Cl": 1.7129, "C-F": 1.3313,
+                               "C1-H": 1.0795, "C2-H": 1.0796},
+    "oxirane": {"C-C": 1.4609, "C-O": 1.4274, "C-H": 1.0816},
     "dioxirane": {"C-O": 1.3846, "O-O": 1.5133},
     "trans_glyoxal": {"C=O": 1.2046, "C-C": 1.5157, "C-H": 1.1006},
-    "cyclobutene": {"C=C": 1.3406, "C2-C3": 1.5141, "C3-C4": 1.5639},
+    "cyclobutene": {"C=C": 1.3406, "C2-C3": 1.5141, "C3-C4": 1.5639, "C1-H": 1.0805, "C3-H": 1.0894},
     "pyridazine": {"C4-H": 1.0802, "C3-H": 1.0810},
     "difluoromethane": {"C-F": 1.35323, "C-H": 1.08703},
     "dichloromethane": {"C-Cl": 1.76425, "C-H": 1.0816},
     "chlorodifluoromethane": {"C-F": 1.3363},
     "vinyl_alcohol": {"O-H": 0.9604, "C2-H": 1.0794, "C1-Hcis": 1.0816, "C1-Htrans": 1.0772},
     "propene": {"C2-H": 1.0857},
-    "cis_hexatriene": {"C1=C2": 1.33993, "C2-C3": 1.45041},
-    "pyrrole": {"C-N": 1.36940, "C2-C3": 1.3723, "C3-C4": 1.4231, "N-H": 1.00086},
+    "cis_hexatriene": {"C1=C2": 1.33993, "C2-C3": 1.45041, "C1-Hcis": 1.08255, "C1-Htrans": 1.07982,
+                      "C2-H": 1.08788, "C3-H": 1.08417},
+    "pyrrole": {"C-N": 1.36940, "C2-C3": 1.3723, "C3-C4": 1.4231, "N-H": 1.00086, "C2-H": 1.07532,
+                "C3-H": 1.07527},
     "pyrazole": {"N1-H": 1.0014, "C3-H": 1.0755, "C4-H": 1.0736, "C5-H": 1.0740},
     "imidazole": {"N1-H": 1.0008, "C5-H": 1.0764},
-    "methyl_formate": {"Cm-O": 1.4341, "C-O": 1.3345, "C=O": 1.2005, "C-H": 1.0930},
-    "glycolaldehyde": {"C1=O": 1.2086, "C2-O": 1.3962, "C1-C2": 1.5003, "O-H": 0.9593},
-    "propanal": {"C2-C3": 1.5164, "C1=O": 1.2074},
+    "methyl_formate": {"Cm-O": 1.4341, "C-O": 1.3345, "C=O": 1.2005, "C-H": 1.0930, "Cm-Hout": 1.0871},
+    "glycolaldehyde": {"C1=O": 1.2086, "C2-O": 1.3962, "C1-C2": 1.5003, "O-H": 0.9593, "C1-H": 1.1015,
+                       "C2-H": 1.0969},
+    "propanal": {"C2-C3": 1.5164, "C1=O": 1.2074, "C3-Hplane": 1.0884, "C3-Hout": 1.0883,
+                 "C2-H": 1.0949, "C1-H": 1.1056},
 }
 # Bonds printed with more than 0.5 mA: never pooled.
 TOO_COARSE = {
@@ -71,6 +75,7 @@ def test_every_reference_is_listed_once_and_typed_here():
 def test_each_bond_has_its_printed_length(key):
     m = BY_KEY[key]
     x = np.asarray(m.geometry, dtype=float)
+    assert set(m.bonds) == set(PUBLISHED[key])           # none dropped, none untyped
     for name, r in PUBLISHED[key].items():
         for i, j in m.bonds[name]:
             assert np.linalg.norm(x[i] - x[j]) == pytest.approx(r, abs=1e-6), name
@@ -122,3 +127,43 @@ def test_every_class_of_the_old_pool_still_has_a_reference():
     scored, references = BUILD.pool_molecules()
     have = {c for m in [*scored, *references] for c in bond_classes_of(m).values()}
     assert {"C-C", "C-Cl", "C-F", "C-H", "C-N", "C-O", "C-S", "H-N", "H-O", "O-O"} == have
+
+
+def test_the_class_mean_counts_bonds_not_molecules():
+    # Acetylene has one C-C bond and pyrrole two: three equal shares, not two halves.
+    refs = [BY_KEY["acetylene"], BY_KEY["pyrrole"]]
+    scale = {"acetylene": 1.01, "pyrrole": 1.03}
+    theory = {m.key: {"coords": np.asarray(m.geometry) * scale[m.key]} for m in refs}
+    cc = BUILD.table_from(theory, [], refs)[0]["C-C"]
+    assert cc["n"] == 3
+    assert cc["offset_ang"] == pytest.approx((0.01 * 1.2030 + 0.03 * (1.3723 + 1.4231)) / 3, abs=1e-9)
+
+
+def _build_with(monkeypatch, scored, references, theory):
+    import scripts.accuracy_upgrades_benchmark as AUB
+    monkeypatch.setattr(BUILD, "pool_molecules", lambda: (scored, references))
+    monkeypatch.setattr(AUB, "theory_geometries", lambda pool: {m.key: theory[m.key] for m in pool})
+    return BUILD.build_level()
+
+
+def test_the_builder_leaves_out_another_conformer(monkeypatch):
+    refs = [BY_KEY["ammonia"], BY_KEY["glycolaldehyde"]]
+    theory = {m.key: {"coords": np.asarray(m.geometry) * 1.01} for m in refs}
+    entry = _build_with(monkeypatch, [], refs, theory)
+    assert entry["pool"] == ["ammonia", "glycolaldehyde"] and entry["reference"] == "r_e"
+    assert entry["calibration_left_out"] == ""
+    # The same molecule with its hydroxyl hydrogen turned out of the plane.
+    m = BY_KEY["glycolaldehyde"]
+    x = np.asarray(m.geometry) * 1.01
+    x[m.bonds["O-H"][0][1]] += [0.0, 0.0, 1.0]
+    theory[m.key] = {"coords": x}
+    entry = _build_with(monkeypatch, [], refs, theory)
+    assert entry["pool"] == ["ammonia"] and "C-O" not in entry["classes"]
+    assert "glycolaldehyde left out" in entry["calibration_left_out"]
+
+
+def test_the_builder_refuses_a_held_out_molecule(monkeypatch):
+    held = next(m for m in VALIDATION_SET if m.equilibrium_reference_quality() == "ok")
+    x = held.geometry if held.equilibrium_geometry is None else held.equilibrium_geometry
+    with pytest.raises(SystemExit, match=held.key):
+        _build_with(monkeypatch, [], [held], {held.key: {"coords": np.asarray(x)}})

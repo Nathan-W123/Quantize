@@ -515,6 +515,9 @@ def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> di
                 xr, me_cost["me_raw"] = _timed(me_fit, mol, tg, th, sig)
                 out["me_raw"] = score_coords(mol, xr)
         else:
+            # The MP2 targets themselves: a minimum read from the cache is not
+            # searched for, so theory_mp2 can be missing where these are not.
+            out["targets_mp2"] = score_bond_centres(mol, centres)
             s = mp2_minimum(h["searches"])
             if s is not None:
                 xm = np.asarray(s["coords_ang"], dtype=float)
@@ -537,8 +540,9 @@ def _finish(out, out_dir, level, key, arm, w0, c0):
     out["total_seconds"] = {"wall": time.time() - w0, "cpu": _cpu_seconds() - c0}
     out["provenance_end"] = end_provenance()
     out_dir.mkdir(parents=True, exist_ok=True)
-    data = out.get("data", "full")
-    p = out_dir / f"{level}_{key}_{arm}{'' if data == 'full' else '_' + data}.json"
+    # A thin or cached run never takes the name of a full, uncached one.
+    plain = out.get("data", "full") == "full" and not out.get("quantum_cache")
+    p = out_dir / f"{level}_{key}_{arm}{'' if plain else '_' + out['data']}.json"
     tmp = p.with_suffix(f".tmp{os.getpid()}")
     tmp.write_text(json.dumps(out, indent=1, default=str))
     os.replace(tmp, p)
@@ -638,12 +642,19 @@ def _fmt(v, fmt="{:.3f}"):
     return "-" if v is None or not np.isfinite(v) else fmt.format(v)
 
 
-def table(out_dir: Path) -> str:
+def load_full_results(out_dir: Path) -> list:
+    """load_results, refusing thin-data and cached runs: they would replace the
+    full ones, and a cached run's CPU time is not a cost."""
     rows = load_results(out_dir)
     odd = sorted({f"{r['level']} {r['key']} {r['arm']}" for r in rows
                   if r.get("data", "full") != "full" or r.get("quantum_cache")})
     if odd:
-        raise SystemExit(f"not full-data, uncached runs (their tables are 'partial'): {', '.join(odd)}")
+        raise SystemExit(f"{out_dir}: not full-data, uncached runs (their tables are 'partial'): {', '.join(odd)}")
+    return rows
+
+
+def table(out_dir: Path) -> str:
+    rows = load_full_results(out_dir)
     commit = rows[0]["provenance"]["commit"] if rows else None
     by = {(r["level"], r["key"], r["arm"]): r for r in rows}
     lines = [f"commit {commit or '-'}. Every table counts only the molecules that have every leg; the others, "
@@ -735,7 +746,7 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
     are valid and set up the same tilt. Runs of the default arms in
     ``ablation_dir`` are controls: they must reproduce the frozen runs, so the
     later commit changed nothing but the switch."""
-    frozen, abl = load_results(frozen_dir), load_results(ablation_dir)
+    frozen, abl = load_full_results(frozen_dir), load_full_results(ablation_dir)
     c0 = frozen[0]["provenance"]["commit"] if frozen else None
     c1 = abl[0]["provenance"]["commit"] if abl else None
     fby = {(r["level"], r["key"], r["arm"]): r for r in frozen}
@@ -812,9 +823,15 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
     return "\n".join(lines)
 
 
-#: The thin-data tables' legs. theory_mp2 is left out: it reads no data, and a
-#: minimum taken from the shared cache is not searched for again.
-PARTIAL_LEGS = [x for x in LEGS if x[0] not in ("theory_mp2", "me_raw")]
+#: The thin-data tables' legs. The MP2 targets stand in for theory_mp2, which a
+#: run that read the minimum from the shared cache does not have.
+PARTIAL_LEGS = [("targets_mp2", "hybrid_mp2", "MP2 targets") if x[0] == "theory_mp2" else x
+                for x in LEGS if x[0] != "me_raw"]
+#: What each hybrid is measured against there: (arm, its name, baseline leg, its name).
+PARTIAL_PAIRS = [("hybrid", "offsets", "me_w", "ME, hybrid's data term"),
+                 ("hybrid", "offsets", "theory_offsets", "theory+offsets"),
+                 ("hybrid_mp2", "MP2", "me_w_mp2", "ME, hybrid's data term"),
+                 ("hybrid_mp2", "MP2", "targets_mp2", "MP2 targets")]
 
 
 def _split_rms(errs: dict, xh) -> dict:
@@ -830,12 +847,18 @@ def partial_table(partial_dir: Path) -> str:
     set. A molecule counts at a level only when every leg of every data set in the
     folder is valid there, so the columns and the sets compare the same molecules."""
     rows = load_results(partial_dir)
+    bowl = sorted({f"{r['level']} {r['key']} {r['arm']}" for r in rows if r["arm"] in BOWL_OF})
+    if bowl:
+        raise SystemExit(f"ablation runs do not belong in the thin-data folder: {', '.join(bowl)}")
     by = {(r["level"], r["key"], r["arm"], "full" if r["arm"] == "theory" else r.get("data", "full")): r
           for r in rows}
     commit = rows[0]["provenance"]["commit"] if rows else "-"
     lines = [f"commit {commit}. Thin data, held-out molecules: 'natural' is the parent and its singly "
              "substituted heavy-atom species, 'parent' the parent alone. The quantum work is shared "
              "between data sets, so no times are given.", ""]
+    other = sorted({r["key"] for r in rows} - set(HELD_OUT))
+    if other:
+        lines += [f"Not counted (not held out): {', '.join(other)}.", ""]
     for level in LEVELS:
         sets = [d for d in DATA_SETS if any(k[0] == level and k[2] != "theory" and k[3] == d for k in by)]
         if not sets:
@@ -867,17 +890,23 @@ def partial_table(partial_dir: Path) -> str:
                         n = len(v)
                     lines.append(f"| {d} | {n} | " + " | ".join(cells) + " |")
                 lines.append("")
-            lines += [f"## {level}: the hybrid against mixed estimation with its own data term, and its widths",
-                      "| data | targets | n | hybrid better | mean difference, mA | standard error | z rms |",
-                      "|---|---|---:|---:|---:|---:|---:|"]
+            lines += [f"## {level}: the hybrid against each baseline, all bonds",
+                      "| data | targets | against | n | hybrid better | mean difference, mA | standard error |",
+                      "|---|---|---|---:|---:|---:|---:|"]
             for d in sets:
-                for arm, me, name in (("hybrid", "me_w", "offsets"), ("hybrid_mp2", "me_w_mp2", "MP2")):
+                for arm, name, base, bname in PARTIAL_PAIRS:
                     rs = [by[(level, key, arm, d)] for key in ok]
-                    diff = np.array([r[arm]["bond_rms_ma"] - r[me]["bond_rms_ma"] for r in rs])
-                    zs = [r[arm]["rms_z"] for r in rs if r[arm].get("rms_z") is not None]
+                    diff = np.array([r[arm]["bond_rms_ma"] - r[base]["bond_rms_ma"] for r in rs])
                     se = np.std(diff, ddof=1) / np.sqrt(len(diff)) if len(diff) > 1 else float("nan")
-                    lines.append(f"| {d} | {name} | {len(diff)} | {int((diff < 0).sum())} | {diff.mean():+.3f} | "
-                                 f"{_fmt(se)} | {_fmt(np.sqrt(np.mean(np.square(zs))) if zs else None, '{:.2f}')} |")
+                    lines.append(f"| {d} | {name} | {bname} | {len(diff)} | {int((diff < 0).sum())} | "
+                                 f"{diff.mean():+.3f} | {_fmt(se)} |")
+            lines += ["", f"## {level}: the hybrid's bond z rms (error / reported width)",
+                      "| data | targets | n | z rms |", "|---|---|---:|---:|"]
+            for d in sets:
+                for arm, name in (("hybrid", "offsets"), ("hybrid_mp2", "MP2")):
+                    zs = [z for key in ok if (z := by[(level, key, arm, d)][arm].get("rms_z")) is not None]
+                    lines.append(f"| {d} | {name} | {len(zs)} | "
+                                 f"{_fmt(np.sqrt(np.mean(np.square(zs))) if zs else None, '{:.2f}')} |")
             lines.append("")
         if dropped:
             lines.append(f"Left out at {level}:")

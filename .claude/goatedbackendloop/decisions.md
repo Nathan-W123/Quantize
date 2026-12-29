@@ -3745,3 +3745,10 @@
 - Alternatives considered: random subsets (no lab has them); parent only.
 - Source: stated by user (2026-12-29, "should we compute that as well"); the two sets are my choice, unconfirmed.
 - Revisit if: the user wants another subset, or the cost is too high.
+- Clarified before any run (22:05 UTC): "theory plus targets" for the MP2 arm is the MP2 target lengths themselves (targets_mp2), because a run that reads the MP2 minimum from the shared cache has no search to score. Win counts are given against both baselines.
+
+### D-495 · Two C-S references enter the offsets pool on a different reading of the 0.5 mA rule; kept and disclosed (2026-12-29)
+- Finding (independent verifier): thiadiazole_124 and isothiocyanic_acid are printed at 0.6 and 0.7 mA as 95% half-widths and pass after division by 1.96; the Piccardo values are used as printed, undivided. Dividing them too would admit about 24 more bonds, mostly ring C-N and C-C.
+- Decision: no change. D-493 took the nine calibration-only entries as they are and fixed the reading of the new source as printed, before any score. Changing either now, with scores about to be read, would be a choice made late. It touches only the C-S class. State it in the paper's limits.
+- Source: recommended, not yet confirmed by the user.
+- Revisit if: the uncertainty convention of the 2015 paper is confirmed as 95%, or a reviewer asks.
