@@ -9,13 +9,15 @@ Request: Q-330 option 1 (auto-picked 14:32 UTC, D-480): fix (a) as an opt-in: so
 - Success: analytic water+HDO at its optimum and 8/8 refits (done in unit tests); pyridine, furan, pyrimidine (HF/6-31G) and water+HDO (HF/cc-pVDZ): main fit within 1e-3 widths of its optimum, bootstrap refits usable, widths vs analytic as in the T-235 prototype, main-fit shift vs the T-235 polish; full suite green; independent verifier with mutations all killed.
 ## Graph
 - N1 · build · solver, option, wiring, tests (12) · after: none · done · handoff: analytic water+HDO off 0.94 widths / 0 of 8 refits; on 2e-11 (Cartesian), 6e-6 (internal) / 8 of 8
-- N2 · verify · real molecules: water+HDO HF/cc-pVDZ, pyridine, furan, pyrimidine HF/6-31G, run + bootstrap 32 with the option on · after: N1 · pending · handoff: -
+- N2 · verify · real molecules: water+HDO HF/cc-pVDZ, pyridine, furan, pyrimidine HF/6-31G, run + bootstrap 32 with the option on · after: N1 · done · handoff: all rc=0; 32 of 32 usable on each (was 0 of 16 / 8 / 8, water 6 of 16); refits within 3.2e-5 widths; sd/analytic median pyridine 0.949, furan 0.955, pyrimidine 0.902 (= the T-235 prototype); largest bond shift vs off 0.22 / 0.61 / 0.66 mA, water O-H +0.025 (= T-235 predictions). Runs 93-203 s, unc 101-178 s (mostly cached)
 - N3 · verify · independent verifier: break it, mutation-test the new tests · after: N1 · pending · handoff: -
-- N4 · verify · full suite · after: N1 · pending · handoff: -
+- N4 · verify · full suite · after: N1 · running · handoff: -
 ## Progress
+- 14:48 UTC: N2 done (four molecules, all refits usable); N3 verifier and N4 suite running.
 - 14:40 UTC: N1 done.
 - 14:32 UTC: Q-330 auto-picked (option 1), T-236 started.
 ## Observations
+- The T-235 prototype (Newton polish in the driver) predicted the shipped fix's numbers to 3 decimals; prototyping the fix outside the engine first made the verify node a confirmation, not a search.
 ## Pending question
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff

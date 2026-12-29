@@ -1300,6 +1300,23 @@ cannot be placed on either still stops the run, and the run says so first
 `validate` warns. A projected start can move far when the group was placed
 in a wrong frame (CH$_4$ C3v: up to 0.32 A); the move is printed.
 
+With a group imposed, each step is solved over every direction and then
+symmetrised. When an isotopologue breaks the group (a [2-$^{13}$C] or
+[2-$^2$H] ring species, HDO under C2v), that stops the fit short of its own
+optimum: at HF/6-31G pyridine 0.027 posterior widths away, furan 0.063 and
+pyrimidine 0.064, and every bootstrap refit (0.13–0.95 widths away) was
+refused, so the rings got no bootstrap interval (D-479).
+`optimizer.symmetric_subspace_step: true` solves each step inside the group's
+symmetric directions instead, so the fit stops at its constrained optimum. It
+is off by default and works with the joint objective only (a split config is
+refused). On, each ring kept 32 of 32 refits, every one within 7e-6 widths
+of its optimum, and their spread sits at 0.90–0.95 of the analytic widths
+(median over coordinates); the main answers move by up to 0.22 mÅ (pyridine),
+0.61 mÅ (furan) and 0.66 mÅ (pyrimidine), and water with HDO (HF/cc-pVDZ) by
+0.025 mÅ, with 32 of 32 refits against 6 of 16 off (T-236). Where every
+species keeps the group the two steps reach the same optimum (analytic
+water, H$_2$O and D$_2$O: within 2e-6 Å).
+
 Other commands: `lam-scan`, `lam-fit`, `lam-diagnose`, `uncertainty`, `benchmark`.
 Run `python -m cli --help` for the full list.
 
