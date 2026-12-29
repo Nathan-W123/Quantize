@@ -1,0 +1,373 @@
+"""The paper's figures, paired comparisons and per-molecule tables (T-238).
+
+Reads finished results only (scripts/paper_benchmark.py's JSON files, one
+commit, clean tree) and runs no quantum chemistry:
+
+    python -I scripts/paper_figures.py all     <out_dir> <dest_dir>      every full-data item below
+    python -I scripts/paper_figures.py paired  <out_dir>                 the main comparison (D-499)
+    python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the scarce-data figure and its comparison
+
+``all`` writes fig_errors, fig_cost and fig_widths (PDF and PNG), si_molecules.csv
+(every leg's bond and angle RMS), si_bonds.csv (each bond's error under each
+method, with the hybrid's width) and paired.txt.
+
+THE MAIN COMPARISON (rule D-499, written before the results). Over the held-out
+molecules valid at a level: the mean paired difference in bond RMS between the
+hybrid and each baseline, with a 95% interval: at each end the wider of the
+paired t interval and the paired bootstrap's (which alone runs narrow for so few
+molecules). "More accurate" is printed only when it lies wholly below zero.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paper_benchmark as pb  # noqa: E402
+
+LEVEL_NAME = {"hf": "HF/6-31G", "b3lyp": "B3LYP/6-31G(d)"}
+MOLECULE_NAME = {
+    "aziridine": "aziridine", "acrolein": "acrolein", "pyridine": "pyridine", "oxazole": "oxazole", "furan": "furan",
+    "cyclopropanone": "cyclopropanone", "triazole_124": "1,2,4-triazole", "pyrimidine": "pyrimidine",
+    "thiazole": "thiazole", "thiophene": "thiophene", "formaldehyde": "formaldehyde", "formic_acid": "formic acid",
+    "ketene": "ketene", "sulfur_dioxide": "sulfur dioxide", "thioformaldehyde": "thioformaldehyde",
+    "benzene": "benzene", "maleic_anhydride": "maleic anhydride", "hydrazoic_acid": "hydrazoic acid",
+    "dimethyl_ether": "dimethyl ether"}
+#: One entity, one colour and marker, in every figure. Theory is context, so grey.
+STYLE = {"theory": ("#8a8a8a", "|", "theory alone"), "me_w": ("#f47230", "s", "mixed estimation"),
+         "hybrid": ("#257de0", "o", "this work, class offsets"), "hybrid_mp2": ("#00b894", "^", "this work, MP2 targets"),
+         "ccsdt": ("#191919", "D", "CCSD(T)/cc-pVTZ")}
+INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
+#: (arm, leg, baseline leg, words): what the hybrid is compared with on full data.
+PAIRS = [("hybrid", "me_w", "class offsets", "mixed estimation, same data term"),
+         ("hybrid", "me", "class offsets", "mixed estimation, own weights"),
+         ("hybrid", "me_raw", "class offsets", "mixed estimation about the uncorrected theory"),
+         ("hybrid", "theory_offsets", "class offsets", "the bond targets alone"),
+         ("hybrid_mp2", "me_w_mp2", "MP2 targets", "mixed estimation, same data term"),
+         ("hybrid_mp2", "me_mp2", "MP2 targets", "mixed estimation, own weights"),
+         ("hybrid_mp2", "theory_mp2", "MP2 targets", "the MP2 minimum alone")]
+RESAMPLES, SEED = 20000, 20261229
+
+
+def interval(d) -> tuple[float, float]:
+    """The 95% interval of the mean of ``d``: the wider, at each end, of the t
+    interval and the seeded percentile bootstrap."""
+    from scipy.stats import t
+    d, n = np.asarray(d, float), len(d)
+    boot = np.percentile(d[np.random.default_rng(SEED).integers(0, n, (RESAMPLES, n))].mean(axis=1), [2.5, 97.5])
+    half = t.ppf(0.975, n - 1) * d.std(ddof=1) / np.sqrt(n)
+    return float(min(boot[0], d.mean() - half)), float(max(boot[1], d.mean() + half))
+
+
+def paired(a, b) -> dict:
+    """The paired comparison of errors ``a`` against ``b`` over the same molecules (D-499)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d, n = a - b, len(a)
+    out = {"n": n, "better": int((d < 0).sum()), "mean": float(d.mean()) if n else float("nan")}
+    if n < 3:
+        return {**out, "low": float("nan"), "high": float("nan"), "ratio": float("nan"),
+                "ratio_low": float("nan"), "ratio_high": float("nan"), "verdict": "too few molecules",
+                "influential": None, "mean_without": float("nan"), "verdict_without": None}
+    low, high = interval(d)
+    lr = np.log(a / b)
+    rlow, rhigh = np.exp(interval(lr))
+    i = int(np.argmax(np.abs(d - d.mean())))
+    rest = np.delete(d, i)
+    return {**out, "low": low, "high": high, "ratio": float(np.exp(lr.mean())),
+            "ratio_low": float(rlow), "ratio_high": float(rhigh), "verdict": verdict(low, high),
+            "influential": i, "mean_without": float(rest.mean()), "verdict_without": verdict(*interval(rest))}
+
+
+def verdict(low, high) -> str:
+    if high < 0:
+        return "more accurate"
+    return "less accurate" if low > 0 else "not distinguishable"
+
+
+def valid_rows(out_dir: Path):
+    """({(level, key, arm): row}, {level: held-out molecules with every leg}, all rows)."""
+    rows = pb.load_full_results(out_dir)
+    by = {(r["level"], r["key"], r["arm"]): r for r in rows}
+    return by, {lv: pb.complete_keys(by, lv, pb.HELD_OUT)[0] for lv in pb.LEVELS}, rows
+
+
+HEAD = ["| level | targets | against | n | better on | mean difference, mA | 95% interval | ratio of errors | "
+        "95% interval | verdict | without the most influential molecule |",
+        "|---|---|---|---:|---:|---:|---|---:|---|---|---|"]
+
+
+def _paired_line(level, targets, against, p, keys) -> str:
+    who = "-" if p["influential"] is None else (f"{p['mean_without']:+.2f}, {p['verdict_without']} "
+                                                f"(without {MOLECULE_NAME[keys[p['influential']]]})")
+    return (f"| {LEVEL_NAME[level]} | {targets} | {against} | {p['n']} | {p['better']} | {p['mean']:+.3f} | "
+            f"{p['low']:+.3f} to {p['high']:+.3f} | {p['ratio']:.2f} | {p['ratio_low']:.2f} to {p['ratio_high']:.2f} | "
+            f"{p['verdict']} | {who} |")
+
+
+def paired_table(out_dir: Path) -> str:
+    by, ok, rows = valid_rows(out_dir)
+    commit = rows[0]["provenance"]["commit"] if rows else "-"
+    lines = [f"commit {commit}. The hybrid against each baseline, bond RMS, held-out molecules with every leg "
+             "(rule D-499: the main comparison is 'mixed estimation, same data term'; the intervals are not "
+             "corrected for their number).", "", *HEAD]
+    for level, keys in ok.items():
+        for arm, base, targets, words in PAIRS if keys else ():
+            a = [by[(level, k, arm)][arm]["bond_rms_ma"] for k in keys]
+            b = [by[(level, k, arm)][base]["bond_rms_ma"] for k in keys]
+            lines.append(_paired_line(level, targets, words, paired(a, b), keys))
+    return "\n".join(lines)
+
+
+def _figure(n, width=6.9, height=3.6, **kw):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "sans-serif", "font.size": 8, "axes.edgecolor": GRID, "axes.linewidth": 0.8,
+                         "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": INK,
+                         "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+                         "axes.axisbelow": True})
+    return plt.subplots(1, n, figsize=(width, height), squeeze=False, layout="constrained", **kw)
+
+
+def _mark(ax, x, y, who, **kw):
+    colour, marker, label = STYLE[who]
+    ring = {} if marker == "|" else {"markeredgecolor": "white", "markeredgewidth": 0.8}
+    size = {"|": 8, "o": 6, "s": 5.5, "^": 6.5, "D": 5}[marker]
+    ax.plot(x, y, marker, color=colour, markersize=size, label=label, linestyle="none", **{**ring, **kw})
+
+
+def _save(fig, dest: Path, name: str):
+    import matplotlib.pyplot as plt
+    dest.mkdir(parents=True, exist_ok=True)
+    fig.savefig(dest / f"{name}.pdf")
+    fig.savefig(dest / f"{name}.png", dpi=200)
+    plt.close(fig)
+
+
+def _log_ticks(axis):
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+    axis.set_major_formatter(FuncFormatter(lambda v, _p: f"{v:g}" if v < 1e3 else f"{v:,.0f}"))
+    axis.set_minor_formatter(NullFormatter())
+
+
+def fig_errors(by, ok, dest: Path):
+    """Each held-out molecule's bond error: theory, mixed estimation, the hybrid."""
+    levels = [lv for lv in pb.LEVELS if ok[lv]]
+    keys = [k for k in pb.HELD_OUT if any(k in ok[lv] for lv in levels)]
+    fig, axes = _figure(len(levels), height=0.24 * len(keys) + 1.1, sharey=True, sharex=True)
+    for ax, lv in zip(axes[0], levels):
+        for i, k in enumerate(keys):
+            if k not in ok[lv]:
+                ax.text(0.5, i, "left out (see text)", transform=ax.get_yaxis_transform(), color=MUTED, ha="center",
+                        va="center", fontsize=7)
+                continue
+            r = by[(lv, k, "hybrid")]
+            for who, v in (("theory", by[(lv, k, "theory")]["theory"]), ("me_w", r["me_w"]), ("hybrid", r["hybrid"])):
+                _mark(ax, v["bond_rms_ma"], i, who, clip_on=False)
+        ax.set_xscale("log")
+        _log_ticks(ax.xaxis)
+        ax.set_title(LEVEL_NAME[lv], loc="left", fontsize=9)
+        ax.set_xlabel("bond RMS error, mÅ (log scale)")
+        ax.grid(axis="both", color=GRID, linewidth=0.6)
+        ax.tick_params(length=0)
+    axes[0][0].set_yticks(range(len(keys)), [MOLECULE_NAME[k] for k in keys])
+    axes[0][0].invert_yaxis()
+    h, names = axes[0][0].get_legend_handles_labels()
+    first = {n: a for a, n in zip(h, names)}
+    fig.legend(first.values(), first.keys(), loc="outside upper left", ncols=3, frameon=False)
+    _save(fig, dest, "fig_errors")
+
+
+def fig_cost(by, ok, dest: Path, ccsdt=()):
+    """Bond error against CPU seconds from nothing to the answer. Mixed estimation
+    is not drawn: it needs the hybrid's theory minimum and corrections, whose
+    share of the hybrid's time is not recorded apart."""
+    levels = [lv for lv in pb.LEVELS if ok[lv]]
+    fig, axes = _figure(len(levels), height=3.4, sharey=True, sharex=True)
+    for ax, lv in zip(axes[0], levels):
+        start = {k: by[(lv, k, "theory")]["theory_seconds"]["cpu"] for k in ok[lv]}
+        _mark(ax, list(start.values()), [by[(lv, k, "theory")]["theory"]["bond_rms_ma"] for k in ok[lv]], "theory")
+        for arm in ("hybrid", "hybrid_mp2"):
+            rs = [by[(lv, k, arm)] for k in ok[lv]]
+            _mark(ax, [start[r["key"]] + r["fit_seconds"]["cpu"] for r in rs], [r[arm]["bond_rms_ma"] for r in rs], arm)
+        cc = [c for c in ccsdt if c["key"] in pb.HELD_OUT and c["ccsdt"].get("converged")]
+        if cc:
+            _mark(ax, [c["total_seconds"]["cpu"] for c in cc], [c["ccsdt"]["bond_rms_ma"] for c in cc], "ccsdt")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        _log_ticks(ax.yaxis)
+        _log_ticks(ax.xaxis)
+        ax.set_title(LEVEL_NAME[lv], loc="left", fontsize=9)
+        ax.set_xlabel("CPU seconds, one thread (log scale)")
+        ax.grid(color=GRID, linewidth=0.6)
+        ax.tick_params(length=0)
+    axes[0][0].set_ylabel("bond RMS error, mÅ (log scale)")
+    h, names = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, names, loc="outside upper left", ncols=4, frameon=False)
+    _save(fig, dest, "fig_cost")
+
+
+def bond_z(by, keys, level, arm="hybrid"):
+    """|error| / reported width of every named bond (once per class of equal bonds)."""
+    z = []
+    for k in keys:
+        seen = {}
+        for b in by[(level, k, arm)][arm].get("per_bond") or []:
+            if b.get("sd_ma"):
+                seen.setdefault(b["bond"], []).append(abs(b["err_ma"]) / b["sd_ma"])
+        z += [float(np.sqrt(np.mean(np.square(v)))) for v in seen.values()]
+    return np.sort(z)
+
+
+def fig_widths(by, ok, dest: Path):
+    """The share of bonds within z widths, against a normal error's."""
+    from math import erf
+    levels = [lv for lv in pb.LEVELS if ok[lv]]
+    fig, axes = _figure(1, width=3.4, height=2.9)
+    ax, x = axes[0][0], np.linspace(0, 3.5, 200)
+    ax.plot(x, [erf(v / np.sqrt(2)) for v in x], color=MUTED, linewidth=1.2, dashes=(5, 3),
+            label="widths exactly right")
+    # Both curves are the hybrid's, so both are its blue, light and dark.
+    for lv, colour, dash in zip(levels, ("#257de0", "#0f3d78"), ("-", (0, (6, 1.5)))):
+        z = bond_z(by, ok[lv], lv)
+        if len(z):
+            ax.step([0, *z, 3.5], [0, *(np.arange(1, len(z) + 1) / len(z)), 1.0], where="post", color=colour,
+                    linewidth=1.8, linestyle=dash, label=f"{LEVEL_NAME[lv]}, {len(z)} bonds")
+    ax.set_xlim(0, 3.5)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("|error| / reported width")
+    ax.set_ylabel("share of bonds within")
+    ax.grid(color=GRID, linewidth=0.6)
+    ax.tick_params(length=0)
+    ax.legend(loc="lower right", frameon=False, fontsize=7.5)
+    _save(fig, dest, "fig_widths")
+
+
+def si_tables(by, rows, dest: Path):
+    """si_molecules.csv and si_bonds.csv: everything the means are made of."""
+    group = {k: g for g, ks in pb.GROUPS.items() for k in ks}
+    dest.mkdir(parents=True, exist_ok=True)
+    keys = [k for ks in pb.GROUPS.values() for k in ks if any(r["key"] == k for r in rows)]
+    with open(dest / "si_molecules.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["level", "group", "molecule", "constants", "scored against", "counted", "why not",
+                    *[f"{n}: bond RMS (mA)" for _, _, n in pb.LEGS],
+                    *[f"{n}: angle RMS (deg)" for _, _, n in pb.LEGS], "hybrid z rms", "hybrid (MP2) z rms"])
+        for lv in pb.LEVELS:
+            for k in keys:
+                if not any((lv, k, a) in by for a in pb.ARMS):
+                    continue
+                ok, dropped = pb.complete_keys(by, lv, [k])
+                row = by.get((lv, k, "hybrid")) or by.get((lv, k, "hybrid_mp2")) or by.get((lv, k, "theory"))
+                cell = lambda leg, arm, f: _num(((by.get((lv, k, arm)) or {}).get(leg) or {}).get(f))  # noqa: E731
+                w.writerow([LEVEL_NAME[lv], group.get(k, "other"), k, row.get("me_n_constants", ""), row["reference"],
+                            "yes" if ok else "no", "; ".join(f"{a}: {b}" for a, b in dropped.get(k, [])),
+                            *[cell(leg, arm, "bond_rms_ma") for leg, arm, _ in pb.LEGS],
+                            *[cell(leg, arm, "angle_rms_deg") for leg, arm, _ in pb.LEGS],
+                            cell("hybrid", "hybrid", "rms_z"), cell("hybrid_mp2", "hybrid_mp2", "rms_z")])
+    with open(dest / "si_bonds.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["level", "molecule", "bond", *[f"{n}: error (mA)" for _, _, n in pb.LEGS],
+                    "hybrid width (mA)", "hybrid (MP2) width (mA)"])
+        for lv in pb.LEVELS:
+            for k in keys:
+                have = {(leg, arm): ((by.get((lv, k, arm)) or {}).get(leg) or {}).get("bond_err_ma") or {}
+                        for leg, arm, _ in pb.LEGS}
+                sd = {}
+                for arm in ("hybrid", "hybrid_mp2"):
+                    for b in ((by.get((lv, k, arm)) or {}).get(arm) or {}).get("per_bond") or []:
+                        sd.setdefault((arm, b["bond"]), []).append(b["sd_ma"])
+                for bond in dict.fromkeys(b for e in have.values() for b in e):
+                    w.writerow([LEVEL_NAME[lv], k, bond, *[_num(have[(leg, arm)].get(bond)) for leg, arm, _ in pb.LEGS],
+                                *[_num(np.mean(sd[(a, bond)]) if (a, bond) in sd else None)
+                                  for a in ("hybrid", "hybrid_mp2")]])
+
+
+def _num(v):
+    return "" if v is None or not np.isfinite(v) else f"{float(v):.3f}"
+
+
+def partial_rows(partial_dir: Path):
+    """({(level, key, arm, data): row}, {level: (data sets, molecules valid in all of them)}); the
+    rule of paper_benchmark.partial_table, so the figure and that table count the same molecules."""
+    rows = pb.load_results(partial_dir)
+    if any(r["arm"] in pb.BOWL_OF for r in rows):
+        raise SystemExit("ablation runs do not belong in the thin-data folder")
+    by = {(r["level"], r["key"], r["arm"], "full" if r["arm"] == "theory" else r.get("data", "full")): r for r in rows}
+    out = {}
+    for lv in pb.LEVELS:
+        sets = [d for d in pb.DATA_SETS if any(k[0] == lv and k[2] != "theory" and k[3] == d for k in by)]
+        ok = [key for key in pb.HELD_OUT if sets and not any(
+            pb.leg_status(by.get((lv, key, arm, "full" if arm == "theory" else d)), leg)
+            for d in sets for leg, arm, _ in pb.PARTIAL_LEGS)]
+        out[lv] = (sets, ok)
+    return by, out
+
+
+def partial_figure(partial_dir: Path, dest: Path) -> str:
+    """fig_scarce: mean bond error as isotopologues are taken away; returns the paired table."""
+    by, valid = partial_rows(partial_dir)
+    commit = next(iter(by.values()))["provenance"]["commit"] if by else "-"
+    lines = [f"commit {commit}. Scarce data: the hybrid against each baseline (rule D-499).", "",
+             HEAD[0].replace("| level |", "| level | data |"), HEAD[1] + "---|"]
+    levels = [lv for lv in pb.LEVELS if valid[lv][1]]
+    for lv in levels:
+        sets, ok = valid[lv]
+        for d in sets:
+            for arm, targets, base, words in pb.PARTIAL_PAIRS:
+                a = [by[(lv, k, arm, d)][arm]["bond_rms_ma"] for k in ok]
+                b = [by[(lv, k, arm, d)][base]["bond_rms_ma"] for k in ok]
+                line = _paired_line(lv, targets, words, paired(a, b), ok)
+                lines.append(line.replace(f"| {LEVEL_NAME[lv]} |", f"| {LEVEL_NAME[lv]} | {d} |", 1))
+    if levels:
+        fig, axes = _figure(len(levels), height=3.0, sharey=True)
+        words = {"full": "full set", "natural": "parent + single\nheavy-atom species", "parent": "parent only"}
+        for ax, lv in zip(axes[0], levels):
+            sets, ok = valid[lv]
+            mean = lambda leg, arm, d: np.mean([by[(lv, k, arm, d)][leg]["bond_rms_ma"] for k in ok])  # noqa: E731
+            ax.axhline(mean("theory_offsets", "hybrid", sets[0]), color=MUTED, linewidth=1.2, dashes=(5, 3),
+                       label="bond targets alone (class offsets)")
+            for who, arm in (("me_w", "hybrid"), ("hybrid", "hybrid"), ("hybrid_mp2", "hybrid_mp2")):
+                y = [mean(who, arm, d) for d in sets]
+                ax.plot(range(len(sets)), y, color=STYLE[who][0], linewidth=1.8, zorder=2)
+                _mark(ax, range(len(sets)), y, who, zorder=3)
+            ax.set_xticks(range(len(sets)), [words[d] for d in sets])
+            ax.set_xlim(-0.3, len(sets) - 0.7)
+            ax.set_ylim(bottom=0)
+            ax.set_title(f"{LEVEL_NAME[lv]}, {len(ok)} molecules", loc="left", fontsize=9)
+            ax.grid(axis="y", color=GRID, linewidth=0.6)
+            ax.tick_params(length=0)
+        axes[0][0].set_ylabel("mean bond RMS error, mÅ")
+        h, names = axes[0][0].get_legend_handles_labels()
+        fig.legend(h, names, loc="outside upper left", ncols=2, frameon=False)
+        _save(fig, dest, "fig_scarce")
+    return "\n".join(lines)
+
+
+def main(argv) -> None:
+    if len(argv) == 4 and argv[1] == "all":
+        out, dest = Path(argv[2]), Path(argv[3])
+        by, ok, rows = valid_rows(out)
+        si_tables(by, rows, dest)
+        if any(ok.values()):
+            fig_errors(by, ok, dest)
+            fig_cost(by, ok, dest, pb.load_ccsdt(out, rows[0]["provenance"]["commit"]))
+            fig_widths(by, ok, dest)
+        text = paired_table(out)
+        (dest / "paired.txt").write_text(text + "\n")
+        print(text)
+    elif len(argv) == 3 and argv[1] == "paired":
+        print(paired_table(Path(argv[2])))
+    elif len(argv) == 4 and argv[1] == "partial":
+        text = partial_figure(Path(argv[2]), Path(argv[3]))
+        (Path(argv[3]) / "paired_scarce.txt").write_text(text + "\n")
+        print(text)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main(list(sys.argv))

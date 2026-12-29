@@ -3772,3 +3772,21 @@
 - Benchmark groups: the five molecules with no equilibrium reference left the pool; they are reported as their own group, not as calibration.
 - Source: rule recorded in D-493 and told to the user before the result; the restart is my choice, unconfirmed.
 - Revisit if: the rebuilt hybrid is worse with the new table than the dimethyl ether and water runs with the old one suggest.
+
+### D-498 · The paper's review loop and its stopping rule, fixed before the first round (2026-12-29)
+- Decision: each round: I write or revise; a fresh swarm of reviewers (no memory of earlier rounds, each with one lens: spectroscopy, statistics, quantum chemistry, numbers against the repository, novelty against the literature, clarity, and a hostile editor) reads the paper; findings are checked against the evidence before anything changes; confirmed ones are fixed. Findings are major (would change a claim, a number or a decision to publish) or minor.
+- Stop: two rounds in a row with no confirmed new major finding, or 6 rounds in a phase; then report what is still open. This is a point where fresh readers stop finding major faults, not a proof of a best possible paper.
+- Two phases: A now, on everything that does not need the tables; B when the frozen tables, the ablation and the thin-data runs are in, since the results decide the claims.
+- Never in a round: changing a number or a rule to look better, dropping an unfavourable result, or writing results before the runs. A finding that calls for a change of method goes to the user.
+- Source: the loop was asked for by the user ("run a loop on the paper with a write then a swarm of agent reviewers ... until a global minima is achieved"); lenses, stopping rule and phases are mine.
+- Revisit if: reviewers keep returning the same dispute (then it is the user's or an expert's call).
+
+### D-499 · The paper's main comparison and what counts as a win, fixed before the frozen results are in (2026-12-29)
+- Seen when this was written: both levels of water, formaldehyde and dimethyl ether, and development-era tables of other molecules. Not seen: the other 16 held-out molecules at any frozen commit, any thin-data table, the ablation.
+- Main comparison: the hybrid against mixed estimation with the hybrid's own data term (me_w), same bond targets, over every held-out molecule valid at that level. Class offsets are the main arm (the engine's default); MP2 targets are the second arm. Both levels, always reported together.
+- Measure: the mean over molecules of the paired difference in bond RMS (mA), with a 95% interval: at each end the wider of the paired t interval and a paired bootstrap over molecules (20,000 resamples, fixed seed); first written as the bootstrap alone, widened the same evening, still before any result, because it undercovers at n = 18. Beside it, the geometric mean of the ratio with its interval, and the count of molecules where each is better.
+- Words allowed: "more accurate" at a level only if the interval of the mean difference lies wholly below zero; "less accurate" if wholly above; otherwise "not distinguishable on this set", whatever the means say. A result that hangs on one molecule is said to (the difference is repeated with the most influential molecule left out).
+- The same rule for the thin-data sets, for the ablation, and for hybrid against classic mixed estimation (me, me_raw).
+- Four intervals (two levels, two arms) are not corrected for multiplicity; the paper says so.
+- Source: mine, before the results; unconfirmed by the user.
+- Revisit if: fewer than 12 held-out molecules are valid at a level.

@@ -1,0 +1,156 @@
+"""The paper's figures, paired comparisons and per-molecule tables (scripts/paper_figures.py)."""
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_ROOT / "scripts"))
+import paper_benchmark as pb  # noqa: E402
+import paper_figures as pf  # noqa: E402
+
+KEYS = ["furan", "ketene", "formaldehyde", "thiazole", "benzene"]
+
+
+def _leg(v, **kw):
+    return dict({"bond_rms_ma": v, "angle_rms_deg": v / 10, "bond_err_ma": {"C-O": v, "C-H": -v}, "rms_z": 0.5}, **kw)
+
+
+def _rows(key, level, scale, data=None):
+    prov = {"provenance": {"commit": "c0", "dirty": False}, "provenance_end": {"commit": "c0", "dirty": False},
+            "theory_seconds": {"cpu": 10.0}, "reference": "equilibrium_geometry"}
+    per = [{"bond": "C-O", "err_ma": scale, "sd_ma": 2.0}, {"bond": "C-H", "err_ma": -scale, "sd_ma": 4.0},
+           {"bond": "C-H", "err_ma": -scale, "sd_ma": 4.0}]
+    legs = {"theory": {"theory": 20.0},
+            "hybrid": {"theory_offsets": 8.0, "me_raw": 6.0, "me": 5.0, "me_w": 4.0, "hybrid": scale},
+            "hybrid_mp2": {"theory_mp2": 7.0, "targets_mp2": 7.0, "me_mp2": 5.0, "me_w_mp2": 4.0, "hybrid_mp2": 2 * scale}}
+    out = []
+    for arm, ls in legs.items():
+        r = {"key": key, "level": level, "arm": arm, **prov, "fit_seconds": {"cpu": 90.0}, "me_n_constants": 9,
+             **{k: _leg(v) for k, v in ls.items()}}
+        if arm != "theory":
+            r["tilt"] = {"applied": True, "targets": "mp2" if arm == "hybrid_mp2" else None, "fallback_from": None}
+            r[arm]["per_bond"] = per
+            r["xh_bonds"] = ["C-H"]
+            if data:
+                r.update(data=data, quantum_cache=True)
+        out.append(r)
+    return out
+
+
+def _write(d, rows):
+    d.mkdir(exist_ok=True)
+    for r in rows:
+        (d / f"{r['level']}_{r['key']}_{r['arm']}_{r.get('data', 'full')}.json").write_text(json.dumps(r))
+    return d
+
+
+def test_paired_is_the_mean_difference_with_its_interval():
+    a, b = np.array([1.0, 2.0, 3.0, 4.0, 5.0]), np.array([2.0, 3.5, 4.0, 4.5, 7.0])
+    p = pf.paired(a, b)
+    assert p["mean"] == pytest.approx(np.mean(a - b)) and p["better"] == 5 and p["n"] == 5
+    assert p["low"] < p["mean"] < p["high"] < 0 and p["verdict"] == "more accurate"
+    assert p["ratio"] == pytest.approx(np.exp(np.mean(np.log(a / b))))
+    assert p["ratio_low"] < p["ratio"] < p["ratio_high"] < 1
+    back = pf.paired(b, a)
+    assert back["verdict"] == "less accurate" and back["mean"] == pytest.approx(-p["mean"])
+    assert back["better"] == 0
+    # Same inputs, same interval: the resampling is seeded.
+    assert pf.paired(a, b) == p
+
+
+def test_paired_interval_matches_the_textbook_one_on_many_molecules():
+    d = np.random.default_rng(3).normal(0.4, 1.0, 400)
+    p = pf.paired(5 + d, np.full(400, 5.0))
+    half = 1.966 * d.std(ddof=1) / 20
+    assert p["low"] == pytest.approx(d.mean() - half, abs=0.02)
+    assert p["high"] == pytest.approx(d.mean() + half, abs=0.02)
+
+
+def test_the_interval_is_never_narrower_than_the_t_interval():
+    from scipy.stats import t
+    g = np.random.default_rng(7)
+    for d in (g.normal(0, 1, 6), g.exponential(1, 12), -g.exponential(1, 12)):
+        low, high = pf.interval(d)
+        half = t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+        assert low <= d.mean() - half + 1e-12 and high >= d.mean() + half - 1e-12
+
+
+def test_a_result_that_crosses_zero_or_rests_on_one_molecule_says_so():
+    assert pf.verdict(-0.1, 0.1) == "not distinguishable"
+    assert pf.verdict(-0.1, 0.0) == "not distinguishable" and pf.verdict(0.0, 0.1) == "not distinguishable"
+    # One molecule carries the whole gain.
+    a, b = np.array([1.0, 1.1, 0.9, 1.0, 1.05, 1.0]), np.array([1.05, 1.0, 1.0, 0.9, 1.0, 30.0])
+    p = pf.paired(a, b)
+    assert p["influential"] == 5 and p["mean"] < -4 and abs(p["mean_without"]) < 0.1
+    assert p["verdict_without"] == "not distinguishable"
+    assert pf.paired([1.0, 2.0], [2.0, 3.0])["verdict"] == "too few molecules"
+
+
+def test_paired_table_compares_each_arm_with_its_own_baselines(tmp_path):
+    d = _write(tmp_path / "out", [r for i, k in enumerate(KEYS) for r in _rows(k, "hf", 1.0 + 0.1 * i)]
+               + _rows("water", "hf", 100.0))          # a calibration molecule: never counted
+    text = pf.paired_table(d)
+    rows = [ln for ln in text.splitlines() if ln.startswith("| HF")]
+    assert len(rows) == len(pf.PAIRS) and "B3LYP" not in text
+    main = next(r for r in rows if "same data term" in r and "class offsets" in r)
+    assert "| 5 | 5 | -2.800 |" in main and "more accurate" in main           # mean(1.0..1.4) - 4
+    mp2 = next(r for r in rows if "same data term" in r and "MP2 targets" in r)
+    assert "| 5 | 5 | -1.600 |" in mp2                                       # mean(2.0..2.8) - 4
+    alone = next(r for r in rows if "MP2 minimum alone" in r)
+    assert "| -4.600 |" in alone
+
+
+def test_a_molecule_missing_one_leg_is_not_compared(tmp_path):
+    rows = [r for i, k in enumerate(KEYS) for r in _rows(k, "hf", 1.0 + 0.1 * i)]
+    for r in rows:
+        if r["key"] == "benzene" and r["arm"] == "hybrid":
+            r["tilt"]["applied"] = False
+    text = pf.paired_table(_write(tmp_path / "out", rows))
+    assert "| 4 | 4 | -2.850 |" in text
+
+
+def test_all_writes_every_figure_and_table(tmp_path):
+    rows = [r for lv in ("hf", "b3lyp") for i, k in enumerate(KEYS) for r in _rows(k, lv, 1.0 + 0.1 * i)]
+    rows += _rows("water", "hf", 0.5)
+    out, dest = _write(tmp_path / "out", rows), tmp_path / "dest"
+    (out / "ccsdt_ketene.json").write_text(json.dumps(
+        {"key": "ketene", "provenance": {"commit": "c0", "dirty": False}, "total_seconds": {"cpu": 5000.0},
+         "provenance_end": {"commit": "c0", "dirty": False}, "ccsdt": dict(_leg(1.5), converged=True)}))
+    pf.main(["x", "all", str(out), str(dest)])
+    for name in ("fig_errors", "fig_cost", "fig_widths"):
+        assert (dest / f"{name}.pdf").stat().st_size > 2000 and (dest / f"{name}.png").stat().st_size > 5000
+    mol = list(csv.DictReader(open(dest / "si_molecules.csv")))
+    assert len(mol) == 11 and {r["molecule"] for r in mol} == {*KEYS, "water"}
+    furan = next(r for r in mol if r["molecule"] == "furan" and r["level"] == "HF/6-31G")
+    assert furan["hybrid: bond RMS (mA)"] == "1.000" and furan["counted"] == "yes" and furan["group"] == "held_out_ten"
+    bonds = [r for r in csv.DictReader(open(dest / "si_bonds.csv")) if r["molecule"] == "ketene"]
+    assert {(r["level"], r["bond"]) for r in bonds} == {(lv, b) for lv in pf.LEVEL_NAME.values() for b in ("C-O", "C-H")}
+    ch = next(r for r in bonds if r["bond"] == "C-H")
+    assert ch["hybrid: error (mA)"] == "-1.100" and ch["hybrid width (mA)"] == "4.000"
+    assert "more accurate" in (dest / "paired.txt").read_text()
+
+
+def test_widths_plot_counts_each_kind_of_bond_once(tmp_path):
+    by = {(r["level"], r["key"], r["arm"]): r for r in _rows("furan", "hf", 1.0)}
+    assert pf.bond_z(by, ["furan"], "hf") == pytest.approx([0.25, 0.5])       # C-H 1/4 (two equal bonds), C-O 1/2
+
+
+def test_scarce_figure_and_its_comparison(tmp_path):
+    rows = [r for d, s in (("natural", 1.0), ("parent", 3.0)) for i, k in enumerate(KEYS)
+            for r in _rows(k, "hf", s + 0.1 * i, data=d)]
+    d, dest = _write(tmp_path / "partial", rows), tmp_path / "dest"
+    dest.mkdir()
+    pf.main(["x", "partial", str(d), str(dest)])
+    text = (dest / "paired_scarce.txt").read_text()
+    assert "| HF/6-31G | natural | offsets | ME, hybrid's data term | 5 | 5 | -2.800 |" in text
+    assert "| HF/6-31G | parent | offsets | ME, hybrid's data term | 5 | 5 | -0.800 |" in text
+    assert (dest / "fig_scarce.pdf").stat().st_size > 2000
+
+
+def test_every_held_out_molecule_has_a_name_and_one_style_each():
+    assert set(pf.MOLECULE_NAME) == set(pb.HELD_OUT)
+    assert len({c for c, _, _ in pf.STYLE.values()}) == len({m for _, m, _ in pf.STYLE.values()}) == len(pf.STYLE)
