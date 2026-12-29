@@ -1,0 +1,164 @@
+[
+  {
+    "citation": "G. M. Kuramshina, A. G. Yagola, 'Applications of regularizing algorithms in structural chemistry', Eurasian J. Math. Comput. Appl. 5(3), 53-72 (2017). Review of the Moscow method first published as I. V. Kochikov, Yu. I. Tarasov, G. M. Kuramshina, V. P. Spiridonov, A. G. Yagola, T. G. Strand, J. Mol. Struct. 445, 243-258 (1998) (benzene), and extended in J. Mol. Struct. 485-486, 421-443 (1999) and J. Mol. Struct. 550-551, 429-438 (2000).",
+    "url_or_doi": "https://v2.ejmca.org/static/files/5-3-4.pdf",
+    "data_fitted": "GED molecular intensities M(s), IR/Raman frequencies of several isotopologues, and microwave rotational constants A, B, C, all fitted jointly for the equilibrium geometry R and the (harmonic plus cubic) force field F.",
+    "how_theory_enters": "A Tikhonov stabilizer alpha*(||F - F0||^2 + ||R - R0||^2), where F0 is the ab initio force-constant matrix (Hessian) and R0 the ab initio equilibrium geometry. Theory enters as fixed parameter values in a norm, not as an energy surface evaluated at the current geometry. Alpha is chosen from the data error level (discrepancy principle). The ab initio force field can also be scaled.",
+    "closeness": "close",
+    "read": "full text",
+    "key_quote": "M^alpha(F,R) = ||omega(F,R) - omega_exp||^2 + ||M(s,F,R) - M_exp(s)||^2 + ||{A,B,C}(F,R) - {A,B,C}_exp||^2 + alpha{||F - F0||^2 + ||R - R0||^2} ... 'where in the last (\"stabilizer\") term F 0 and R0 represent parameters of ab initio force field and equilibrium geometry, respectively.'"
+  },
+  {
+    "citation": "I. V. Kochikov, Yu. I. Tarasov, V. P. Spiridonov, G. M. Kuramshina, D. W. H. Rankin, A. S. Saakjan, A. G. Yagola, 'The equilibrium structure of thiophene by the combined use of electron diffraction, vibrational spectroscopy and microwave spectroscopy guided by theoretical calculations', J. Mol. Struct. 567-568, 29-40 (2001).",
+    "url_or_doi": "J. Mol. Struct. 567-568, 29-40 (2001); DOI not verified",
+    "data_fitted": "GED intensities plus vibrational frequencies plus microwave rotational constants, for the r_e geometry and the scale factors of the force field.",
+    "how_theory_enters": "Ab initio/DFT force constants, scaled, serve as the regularizing stabilizer and as the trial model. Equilibrium distances and scale factors are refined together.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[title, verbatim] 'The equilibrium structure of thiophene by the combined use of electron diffraction, vibrational spectroscopy and microwave spectroscopy guided by theoretical calculations'"
+  },
+  {
+    "citation": "Yu. V. Vishnevskiy, M. A. Abaev, A. N. Rykov, M. E. Gurskii, P. A. Belyakov, S. Yu. Erdyakov, Yu. N. Bubnov, N. W. Mitzel, GED study of 3-methyl-1-boraadamantane (exact title not verified), Chem. Eur. J. 18 (2012).",
+    "url_or_doi": "10.1002/chem.201200264",
+    "data_fitted": "GED intensities, with the full structure refined in Cartesian coordinates.",
+    "how_theory_enters": "Quantum-chemically derived regularization constraints (target values for the geometric parameters) for the whole structure, with a global regularization constant optimized so that the experimental data contribute as much as possible while the fit stays stable.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "'structural refinement versus gas-phase electron diffraction data (in terms of Cartesian coordinates) with a set of quantum-chemically derived regularization constraints for the complete structure under optimization of a regularization constant'"
+  },
+  {
+    "citation": "Yu. V. Vishnevskiy, UNEX program, User Manual (current online version).",
+    "url_or_doi": "https://unex.vishnevskiy.group/files/unex_manual/manual.html",
+    "data_fitted": "GED intensities and rotational constants of all isotopologues in a single LSQ functional, plus regularization and geometry-restraint terms.",
+    "how_theory_enters": "A regularization term pulls parameters toward values p_k^reg, with weights from given standard deviations; geometric restraints are separate. Hessians are read only for the vibrational analysis (amplitudes, corrections). The manual describes no energy, gradient or Hessian term in the LSQ functional. Potential-function parameters can be refined only inside 'dynamic' large-amplitude models.",
+    "closeness": "close",
+    "read": "full text",
+    "key_quote": "'Global factors for the parts of LSQ functional corresponding to ED molecular intensities, regularization, rotational constants and restraining geometrical parameters'; 'the regularization values correspond to p_k^reg, while the weights w_k are calculated from the introduced standard deviations.'"
+  },
+  {
+    "citation": "A. A. Otlyotov, G. V. Girichev, A. N. Rykov, T. Glodde, Yu. V. Vishnevskiy, 'Molecular structure of pyrazinamide: a critical assessment of modern gas electron diffraction data from three laboratories' (year and venue not verified). Related: Vishnevskiy et al., 'Semi-experimental equilibrium structure of pyrazinamide from gas-phase electron diffraction. How much experimental is it?' (title seen only).",
+    "url_or_doi": "not verified (seen via search-result abstract)",
+    "data_fitted": "GED data from three laboratories.",
+    "how_theory_enters": "Quantum-chemical results regularize a GED fit that is underdetermined on its own; the paper introduces a 'generalized regularization factor' because the earlier criterion for alpha failed.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "[search-result abstract, near-verbatim] 'the previously used criterion for the choice of the regularization parameter has failed to give a solution' -> 'generalized regularization factor'"
+  },
+  {
+    "citation": "J. Vogt, J. Demaison, H. D. Rudolph et al., mixed-regression method reviewed and applied to ethynylcyclohexane, J. Chem. Phys. 148, 064306 (2018).",
+    "url_or_doi": "10.1063/1.5018053",
+    "data_fitted": "Semi-experimental equilibrium rotational constants (B0 minus computed vibration-rotation corrections) of isotopologues.",
+    "how_theory_enters": "'Predicates': ab initio bond lengths and angles from medium-level calculations, added as extra observations with hand-set uncertainties (weights). There are no hard constraints. Theory enters as parameter values with diagonal weights, not as an energy surface.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[search-result abstract, paraphrased] the methodology avoids ill-conditioning in structural least-squares fits to experimental rotational constants; agreement with high-level ab initio is about 0.002 Angstrom and 0.2 degrees; dependable predicates exist for a large variety of bonds."
+  },
+  {
+    "citation": "J. Vogt, N. Vogt, J. Demaison et al., mixed estimation structures of 2-deoxyribose and fructose, Phys. Chem. Chem. Phys. 2016 (issue 23). Also: J. Demaison, N. C. Craig, 'Semiexperimental equilibrium structure for cis,trans-1,4-difluorobutadiene by the mixed estimation method', J. Phys. Chem. A 115, 8049-8054 (2011); J. Demaison, N. Vogt (eds/authors), 'Accurate Structure Determination of Free Molecules', Springer (2020).",
+    "url_or_doi": "10.1039/C6CP01842D ; 10.1021/jp203575r",
+    "data_fitted": "Semi-experimental rotational constants for molecules too large for a complete r_e^SE fit.",
+    "how_theory_enters": "Auxiliary predicate observations (computed internal coordinates) appended to the data matrix with chosen weights.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[search-result abstract, paraphrased] 'the auxiliary information, called predicates, is added with appropriate weights to the data matrix during the least-squares fit'."
+  },
+  {
+    "citation": "N. W. Mitzel, D. W. H. Rankin, 'SARACEN - molecular structures from theory and experiment: the best of both worlds', Dalton Trans. 2003, 3650-3662. (Original SARACEN: Blake, Brain, Rankin, Robertson et al., J. Phys. Chem. 1996; not read.) Application: 'Tetraborane(10), B4H10: structures in gaseous and crystalline phases', J. Chem. Soc., Dalton Trans. 1996, 4589.",
+    "url_or_doi": "10.1039/b307022k ; https://pubs.rsc.org/en/content/articlelanding/1996/dt/dt9960004589",
+    "data_fitted": "GED intensities, sometimes with rotational constants and liquid-crystal NMR dipolar couplings.",
+    "how_theory_enters": "Flexible restraints: computed parameter values (often differences between parameters) with uncertainties estimated from a graded series of calculations, added as extra observations.",
+    "closeness": "close",
+    "read": "abstract only",
+    "key_quote": "[B4H10 abstract] 'Supplementing gas-phase electron-diffraction data with restraints derived from a graded series of ab initio calculations makes possible refinement of all geometrical parameters and amplitudes of vibration.'"
+  },
+  {
+    "citation": "U. Ryde, K. Nilsson, 'Quantum refinement - a combination of quantum chemistry and protein crystallography', J. Mol. Struct. THEOCHEM 632, 259-275 (2003). The method was first published in U. Ryde, L. Olsen, K. Nilsson, J. Comput. Chem. 23, 1058-1070 (2002) (COMQUM-X). Later extended to NMR (Hsiao et al. 2005), EXAFS, and neutron data (Caldararu et al. 2019); those extensions were not read.",
+    "url_or_doi": "10.1016/S0166-1280(03)00304-X",
+    "data_fitted": "X-ray structure factors (maximum-likelihood target) for a protein.",
+    "how_theory_enters": "The MM restraint energy for the active site is replaced by a QM energy (QM/MM): E = wA*E_Xray + E_MM, with E_QM substituted for the quantum system. The structure is optimized on this combined function with QM forces. The QM level's systematic errors are deliberately kept; there is no bias removal. wA is set by force balance (CNS) or by minimum R_free.",
+    "closeness": "close",
+    "read": "full text",
+    "key_quote": "'Ecryst = wA EXray + EMM'; 'the quantum system is compatible with similar QM vacuum calculations (i.e. it contains the same systematic errors)'; 'the choice of the wA factor is crucial for the results.'"
+  },
+  {
+    "citation": "R. Zubatyuk, M. Biczysko, K. Ranasinghe, N. W. Moriarty, H. Gokcan, H. Kruse, B. K. Poon, P. D. Adams, M. P. Waller, A. E. Roitberg, O. Isayev, P. V. Afonine, 'AQuaRef: machine learning accelerated quantum refinement of protein structures', Nat. Commun. 16, 9224 (2025). Built on Q|R: M. Zheng, J. R. Reimers, M. P. Waller, P. V. Afonine, 'Q|R: quantum-based refinement', Acta Cryst. D 73, 45-52 (2017) (Q|R itself not read).",
+    "url_or_doi": "10.1038/s41467-025-64313-1 ; 10.1107/S2059798316019847",
+    "data_fitted": "X-ray and cryo-EM data for whole proteins.",
+    "how_theory_enters": "Library restraints are replaced by energies and forces from the AIMNet2 machine-learned potential (a QM surrogate) for the whole model: T = T_data + w*T_restraints.",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "'T = T_data + w * T_restraints' with 'an a-priori unknown weight'"
+  },
+  {
+    "citation": "S. N. Yurchenko, R. J. Barber, J. Tennyson, W. Thiel, P. Jensen, 'Towards efficient refinement of molecular potential energy surfaces: Ammonia as a case study', J. Mol. Spectrosc. 268, 123-129 (2011).",
+    "url_or_doi": "10.1016/j.jms.2011.04.005",
+    "data_fitted": "Experimental rovibrational term values (J <= 8, below 10300 cm-1), fitted with variational nuclear-motion calculations.",
+    "how_theory_enters": "The ab initio PES is the reference: ab initio energies are fitted together with the experimental energies, with a weight ratio W_exp/W_ai that is increased gradually. The PES itself is refined, and r_e follows from the refined surface.",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "'We impose the constraint that the resulting PES remain close to the ab initio surface.'; 'we simultaneously fit experimentally derived energy differences and ab initio energies'"
+  },
+  {
+    "citation": "S. C. Capelli, H.-B. Buergi, B. Dittrich, S. Grabowsky, D. Jayatilaka, 'Hirshfeld atom refinement', IUCrJ 1, 361-379 (2014).",
+    "url_or_doi": "https://boris.unibe.ch/138472",
+    "data_fitted": "Single-crystal X-ray structure factors.",
+    "how_theory_enters": "Through the forward model: aspherical atomic scattering factors from a QM electron density, recomputed at each cycle. There is no energy term in the target, so theory changes the predicted data, not the prior on the geometry.",
+    "closeness": "different",
+    "read": "abstract only",
+    "key_quote": "'determines structural parameters from single-crystal X-ray diffraction data by using an aspherical atom partitioning of tailor-made ab initio quantum mechanical molecular electron densities'"
+  },
+  {
+    "citation": "K. L. K. Lee, M. C. McCarthy, 'Bayesian Analysis of Theoretical Rotational Constants from Low-Cost Electronic Structure Methods', J. Phys. Chem. A 124, 898-910 (2020).",
+    "url_or_doi": "10.1021/acs.jpca.9b09982",
+    "data_fitted": "No structure fit. Computed rotational constants from 6916 geometries of 76 species are compared with experiment.",
+    "how_theory_enters": "Hamiltonian Monte Carlo estimates of the error distribution and scaling factors for each method; Bayesian uncertainty on theory, not a structure prior.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "[abstract, paraphrased] Hamiltonian Monte Carlo sampling is used to determine the uncertainty in theoretical predictions of rotational constants; wB97X-D/6-31+G(d) is the best performance per cost; scaling factors are given for vibration-rotation effects."
+  },
+  {
+    "citation": "A. Cheng, A. Lo, S. Miret, B. Pate, A. Aspuru-Guzik, 'Reflection-Equivariant Diffusion for 3D Structure Determination from Isotopologue Rotational Spectra in Natural Abundance' (KREED), J. Chem. Phys. 160, 124115 (2024).",
+    "url_or_doi": "arXiv:2310.11609",
+    "data_fitted": "Formula, moments of inertia and unsigned Kraitchman substitution coordinates mapped to a 3D structure.",
+    "how_theory_enters": "A generative diffusion model trained on structure databases (QM9/GEOM). The abstract mentions no QM energy, force or Hessian prior.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "'KREED's top-1 predictions identify the correct 3D structure with >98% accuracy on the QM9 and GEOM datasets'"
+  },
+  {
+    "citation": "K. L. K. Lee, M. C. McCarthy et al., 'Molecule Identification with Rotational Spectroscopy and Probabilistic Deep Learning', J. Phys. Chem. A 124, 3002-3017 (2020).",
+    "url_or_doi": "arXiv:2003.12388",
+    "data_fitted": "A few spectroscopic parameters (rotational constants and others) used to infer molecular identity and structure.",
+    "how_theory_enters": "Probabilistic deep learning trained on computed data; no energy-surface prior is reported.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "[secondary description in KREED, not verbatim] a probabilistic machine learning framework for determining structures from a small set of spectroscopic parameters"
+  },
+  {
+    "citation": "K. Hegazy, V. Makhija, P. Bucksbaum et al., 'Applying Bayesian Inference and deterministic anisotropy to retrieve the molecular structure |Psi(R)|^2 distribution from gas-phase diffraction experiments', Commun. Phys. 6, 325 (2023).",
+    "url_or_doi": "arXiv:2207.09600",
+    "data_fitted": "Ultrafast gas-phase electron diffraction (N2O measured, NO2 simulated).",
+    "how_theory_enters": "Bayesian retrieval of the distribution of geometries. The abstract does not say whether the prior is physics-based (not checked).",
+    "closeness": "different",
+    "read": "abstract only",
+    "key_quote": "[abstract, paraphrased] retrieves the molecular-frame structure distribution without complex excited-state simulations; resolution beyond Fourier methods"
+  },
+  {
+    "citation": "M. A. Zdanovskaia, B. J. Esselman, S. M. Kougias, M. G. Atwood, G. H. Jones, J. F. Stanton, R. C. Woods, R. J. McMahon, 'Precise Semi-Experimental Equilibrium (r_e^SE) Structure of Pyridine from 32 Isotopologues', J. Phys. Chem. A 129, 10737-10750 (2025).",
+    "url_or_doi": "10.1021/acs.jpca.5c07184",
+    "data_fitted": "Semi-experimental equilibrium rotational constants of 32 isotopologues: B0 corrected with CCSD(T)/cc-pCVTZ VPT2 terms and electron-mass corrections.",
+    "how_theory_enters": "Only through the vibration-rotation and electron-mass corrections. The structure fit (CFOUR xrefit) is a pure least-squares fit with no predicates or priors. This is the accuracy baseline: +/-0.0002 Angstrom (2 sigma).",
+    "closeness": "related",
+    "read": "full text",
+    "key_quote": "'a nonlinear least-squares fit, using the Levenberg-Marquardt algorithm'"
+  },
+  {
+    "citation": "'nano-LEGO' templating approach (SE100 fragments plus linear-regression corrections of PW6B95 and rev-DSDPBEP86 geometries). Authors and venue NOT verified; probably Ceselin, Barone, Tasinato, J. Chem. Theory Comput. 2021.",
+    "url_or_doi": "https://peeref.com/works/23598157 (record only; DOI not verified)",
+    "data_fitted": "No fit to the target molecule's spectra. Calibrated on the SE100 database and validated against experimental rotational constants.",
+    "how_theory_enters": "DFT geometries corrected by linear regressions calibrated on semi-experimental structures. This is prior art for calibrated bond-class offsets of a cheap level.",
+    "closeness": "related",
+    "read": "abstract only",
+    "key_quote": "[search-result abstract, paraphrased] template fragments from the SE100 library, with linear-regression estimates for the missing interfragment parameters, give accurate structures of large molecules"
+  }
+]

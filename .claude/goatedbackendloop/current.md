@@ -9,7 +9,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Success: `paper_benchmark.py table` prints every group from one commit; docs/paper/ holds the review, the proposal, the limits and the tables; README points to it.
 ## Graph
 - N1 · plan · scripts, arms, groups · after: none · done · handoff: 9b7c750 (scripts + 10 tests, water end to end)
-- N2 · explore · literature novelty review (helper) · after: none · running · handoff: -
+- N2 · explore · literature novelty review (helper) · after: none · done · handoff: scratchpad/paper/lit/report.txt + refs.json (18 refs, 6 read in full); new as a formulation, not as a concept: closest the Moscow regularisation school (GED+MW, Tikhonov to the ab initio geometry and force field), mixed estimation, Ryde; claim narrowed to Hessian-set correlated weights + the tilt; key ablation (fixed quadratic vs full surface) needs an engine option, recorded, not run
 - N3 · build · new flexible/larger molecule entries (helper) · after: none · running · handoff: -
 - N4 · verify · independent check of the two scripts (helper, mutation tests) · after: N1 · pending · handoff: -
 - N5 · build · add N3's molecules to the pool, tests · after: N3 · pending · handoff: -
@@ -18,12 +18,13 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 18:45 UTC: literature review done (N2); refs copied to docs/paper/literature_refs.json.
 - 18:44 UTC: rebuild queue ready (t238/lane.sh, jobs.txt: 171 jobs, about 76 lane-hours at T-231's OMP-2 rates, plus 9 CCSD(T)); it starts at the verified commit, 2 lanes beside T-237, 4 after.
 - about 18:40 UTC: verifier started on 9b7c750.
 - about 18:25 UTC: helpers started (literature review; new molecule).
 
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged)
-- Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; check-ins re-arm every 90 min (trig_017m1rx54u67RTVQEHU5UPaJ at 18:39 UTC).
+- Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; check-ins re-arm every 90 min (trig_0129W4YnN8w7KevLGVsz93Js at 20:16 UTC; 18:45: pyridine S and furan S still running).
 - Control: water 8e-11, aziridine 5.4e-5 mA (quantum noise floor; limit amended to BAR/10 before any counting S result).
 - ETA: held-out ten about 23:00 UTC, all 19 about 23:35. The out-of-sample three are cut (18:44 UTC, D-481 amendment) to free the CPUs.
 - When done: score.py, verdict in D-481, worktree wt237 removed, what's-next question (turning it on is the user's call).
