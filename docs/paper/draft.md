@@ -234,7 +234,7 @@ python -I scripts/paper_benchmark.py ablation out/ ablation/
 ## References to cite (verify every DOI and author list before submission)
 
 The full list, with how far each was read, is in `literature_refs.json` and
-`literature_refs_moscow.json`. Must cite:
+`literature_refs_moscow.json`. `references.bib` holds the 20 main ones, taken from their DOI records. Must cite:
 - Kochikov et al., J. Mol. Struct. 445, 243 (1998); 485–486, 421 (1999); 550–551, 429 (2000);
   567–568, 29 (2001). The originals are still unread (paywall); read the 1999 paper before
   submission.

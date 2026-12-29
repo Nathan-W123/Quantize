@@ -26,6 +26,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
+- 22:27 UTC: while waiting (user's request): found why the hybrid lost on thin formaldehyde (D-496: the prior's shape, and an unusually good HF angle; no change, prediction recorded); docs/paper/references.bib (20 entries from Crossref). Refit: 22 of 23 B3LYP minima; pyridine's rebuild job resumed.
 - 22:05 UTC: verifier's findings fixed (N16). Refit: HF done, B3LYP 15 of 23 plus one large molecule under way.
 - 21:47 UTC: check-in: boot faabbaff, 4 lane shells alive, 18 of 177 results. HF minima for the refit done (23 references); B3LYP running (two workers); benzene and pyridine B3LYP rebuild jobs paused until they finish (t238 pids 11775, 12970; 12790 is benzene with the old offsets, resumed only if the refit is not adopted). Independent verifier started on 961b3dd and d440744 (N16).
 - 21:40 UTC: the user asked whether results use the full isotopologue sets and whether partial sets should be computed too: yes to both (D-494, N14, N15).

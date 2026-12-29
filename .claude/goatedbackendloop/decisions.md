@@ -3752,3 +3752,12 @@
 - Decision: no change. D-493 took the nine calibration-only entries as they are and fixed the reading of the new source as printed, before any score. Changing either now, with scores about to be read, would be a choice made late. It touches only the C-S class. State it in the paper's limits.
 - Source: recommended, not yet confirmed by the user.
 - Revisit if: the uncertainty convention of the 2015 paper is confirmed as 95%, or a reviewer asks.
+
+### D-496 · Why the hybrid lost to mixed estimation on formaldehyde with thin data; no change, prediction recorded before the runs (2026-12-29)
+- Observed (HF, smoke runs, dirty tree): parent alone, hybrid 1.97 mA against 0.27 for mixed estimation (offsets, same data term); natural set 1.64 against 0.28. The hybrid leaves C-H 2.4 mA short and moves H-C-O by 0.22 deg; mixed estimation moves the angle by 0.004.
+- Mechanism: three constants (two independent) cannot fix two lengths and an angle, so the prior's shape splits the misfit. The HF surface lets the angle move 0.112 deg per mA of C=O; mixed estimation allows 0.075, and less in effect here because it states two linked angles (H-C-O and H-C-H). With the same centres and noise-free data the quantum shape alone gives C-H -3.6 mA and the looser single-angle version of mixed estimation -2.4.
+- Is the quantum shape wrong? Not on the evidence: on the 23 offset references (none held out), theory's angle errors per mA of offset-corrected bond error are 0.221 deg (rms) / 0.111 (medians) at HF (74 bonds, 205 angles) and 0.211 / 0.188 at B3LYP (18 molecules so far). Formaldehyde's HF angles are off by only 0.15 deg, unusually good, which rewards a tight angle.
+- Decision: no engine change. Prediction, written before any thin-data run: over the 18 molecules the hybrid's mean thin-data bond error is not worse than mixed estimation's. The runs decide; report either way.
+- Limits of the check: the quantum ratio was computed for formaldehyde only; reference angles carry their own errors; unlike-for-like classes are pooled.
+- Source: my analysis (scratch: shape/formaldehyde.py, shape/ratio.py), unconfirmed by the user.
+- Revisit if: the thin-data runs go against the prediction; then the prior's shape for angles is the first thing to examine.
