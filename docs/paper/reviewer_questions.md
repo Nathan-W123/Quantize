@@ -48,8 +48,9 @@ are given.
 **10. The corrections come from HF/6-31G?** Yes, or from B3LYP/6-31G(d). It is the largest departure from normal practice and the
 weakest physical input. The inertial defects in S2 show how good they are.
 
-**11. Why leave out the electronic term?** The program can take measured g tensors, but they exist for few of the molecules. On five
-where we tried, bonds changed by up to about 0.5 mÅ, better for three and worse for two.
+**11. Why leave out the electronic term?** The program can add it from measured or computed g tensors, but it is off by default and
+measured ones exist for few of the molecules. On five where we tried measured ones, the bond error changed by up to about 0.5 mÅ, better for
+three and worse for two. *A reviewer may well ask for it to be switched on.*
 
 **12. Why does the fit not reach its minimum by default?** The default projects a step that was solved in the full space. When an
 isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. ⟨The paper's runs use the exact step; pending the author's
