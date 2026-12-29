@@ -21,7 +21,8 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 ## Tasks
 - T-01 .. T-229 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26, T-180..T-199 on 2026-12-27, T-200..T-229 on 2026-12-29) · done
 - T-230 · opt-in use_builtin_bob: zero_centred (D-391 arm C); unknown text refused · 2026-12-28 · done
-- T-231 · BOB default / false / zero_centred measured under the engine default: no measurable effect · 2026-12-29 · done (pool nine, OOS three still running)
+- T-231 · BOB default / false / zero_centred measured under the engine default: no measurable effect (held-out ten and all 19) · 2026-12-29 · done (OOS three still running)
+- T-232 · validate and run share the bond-offset tilt check; opt-in output.cache_dir for the MP2 reference minimum · 2026-12-29 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -71,3 +72,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-231 --touched--> C:correction-tables · 2026-12-29
 - T-231 --decided--> D-467, D-468, D-469, D-470 · 2026-12-29
 - T-231 --taught--> L-09, L-17 · 2026-12-29
+- T-232 --touched--> C:cli-config, C:bond-offsets · 2026-12-29
+- T-232 --decided--> D-471, D-472 · 2026-12-29
+- D-472 --governs--> C:cli-config, C:bond-offsets · 2026-12-29
+- T-232 --taught--> L-21, L-29 · 2026-12-29
