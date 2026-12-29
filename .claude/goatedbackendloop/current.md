@@ -56,6 +56,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - about 18:25 UTC: helpers started (literature review; new molecule).
 
 - 2026-12-29, 23:2x UTC: clean install reproduces two results; supporting tables and full draft text done; the prior's shape matches theory's real errors (D-500, scripts/paper_prior_shape.py; rerun on the pool goes in the queue after the rebuild). Review round 1 running.
+- 2026-12-29, 23:23 UTC check-in: 4 lanes alive (same boot), 16 of 177 results; 11 of 11 repeated theory and MP2-target runs match the earlier commit bit for bit. Next check 00:53 UTC.
 
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged) · paused
 - Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; PAUSED 19:02 UTC (D-486): a machine restart at about 18:29 killed the lanes; the 18:44 check read the log, not the processes, and was wrong. Resume after the rebuild (B15).
