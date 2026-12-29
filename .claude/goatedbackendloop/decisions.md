@@ -3719,3 +3719,16 @@
 - Alternatives considered: rebuild against r_e where it exists; find r_e structures for the five molecules without one (B5).
 - Source: assumption, unconfirmed (reporting only)
 - Revisit if: the user wants the table rebuilt.
+
+### D-493 · Refit the class offsets on equilibrium references only: the pool rule, fixed before any score (2026-12-29)
+- Decision: rebuild both level tables from a pool set by this rule and nothing else:
+  1. A bond counts only against an r_e or r_e^SE length whose own printed uncertainty is 0.5 mA or less (the existing bar, D-35, now read per bond).
+  2. In: the pool's existing r_e members (vinyl fluoride, chlorofluoromethane, water and ozone through their r_e geometry; the nine calibration-only entries as they are), plus EVERY neutral closed-shell molecule of Piccardo et al., J. Phys. Chem. A 119, 2058 (2015), Table 1 (CCSD(T) column) and Table 4 (literature column), all its bonds that pass (1).
+  3. Out: any held-out molecule and its other conformers (cis-acrolein, cis-formic acid); molecules with only r_s / effective references (acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride, isocyanic acid).
+  4. Unchanged: element-pair classes, the class mean over named bonds, the conformer check (0.10 A).
+- Adoption: the new table becomes the default only if the held-out molecules' mean target error (theory minus offset, against r_e) is not worse at either level; otherwise the choice goes back to the user. The bond-order rule (page item 23) stays the user's and is not used here.
+- Known beforehand and disclosed: D-232 found that adding five of these molecules' C-C bonds under element-pair classes made twelve held-out molecules slightly worse (HF 3.54 -> 3.86, B3LYP 1.870 -> 1.898 mA), and D-43 kept a second C-Cl reference out after seeing scores. Taking everything that qualifies removes both choices.
+- Why: D-492; a reviewer would object to equilibrium offsets measured on r_s structures.
+- Alternatives considered: only swap and drop (leaves C-O and H-N empty and C-C on one C=C bond); refill only the two empty classes.
+- Source: stated by user (2026-12-29, "maybe refit the bond offsets", after I asked twice); the rule is my design, unconfirmed.
+- Revisit if: the adoption test fails, or the user wants bond-order classes.

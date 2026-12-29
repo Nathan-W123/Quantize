@@ -19,6 +19,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N10 · build · methods section from the frozen code (helper, file:line cited) · after: none · done · handoff: docs/paper/methods_code_map.txt and code_vs_docs.txt; a plain version is in the Doc
 - N11 · build · paper draft in Google Docs (user's request) · after: none · done · handoff: the Doc (user's Drive; id kept in the scratchpad, not in the repo) is now the working draft; headings unnumbered, internal labels removed; the methods section goes in when N10 reports
 - N12 · verify · independent check of c81ea0b · after: N9 · done · handoff: default bit-identical to the parent; 3 defects (near-linear reference lost a bend; quantize uncertainty ignored the switch; failed controls skipped silently) fixed, the uncaught mutations now caught (10 of 10)
+- N13 · build · refit the class offsets on r_e references only (rule: D-493), estimate on the held-out targets, adopt or ask · after: none · running · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
