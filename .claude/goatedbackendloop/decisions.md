@@ -3547,6 +3547,7 @@
 - All 19 (scored 06:42 UTC 2026-12-29): A 1.3940, B 1.3938, C 1.3938 mA; dC-A -0.0002, dC-B 0.0000; z over 19 rms 0.464 for all three, none > 3, max 1.37. Verdict N holds on both clauses. Pool nine per molecule |dC-A| <= 0.015 (formaldehyde +0.015, thioformaldehyde +0.014); C better than A on 11 of 19. B by D-387's H clauses: fails (no measurable gain). Out-of-sample three (benzene, maleic anhydride, HN3) still running.
 - Source: measured (rule D-467, auto-picked task Q-323)
 - Revisit if: the default weighting changes (B1), when BOB's width would reach the weights again.
+- Final (2026-12-29, 66 of 66 arms, t231/score.py): unchanged. Out of sample (default / false / zero_centred, bond mA): benzene 0.367 / 0.349 / 0.349, maleic anhydride 1.108 / 1.104 / 1.104, hydrazoic acid 3.684 / 3.687 / 3.687; held-out ten 1.8656 / 1.8624 / 1.8624, all 19 1.394 for each, z rms 0.464, |z|>3 none. Verdict N (no measurable effect under the engine default).
 
 ### D-470 · Q-325: let T-231's remaining runs finish; consolidate the records meanwhile (2026-12-29)
 - Decision: option 1 (auto-picked, no answer in 15 min, deadline 05:02 UTC). The pool nine and the out-of-sample three run on in the background (D-468's 2-hourly waits); the all-19 numbers are reported when done. Meanwhile learnings.md, lessons.md and graph.md are consolidated (past their size limits). No engine change.
