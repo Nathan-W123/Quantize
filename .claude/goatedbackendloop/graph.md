@@ -26,7 +26,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-232 · validate and run share the bond-offset tilt check; opt-in output.cache_dir for the MP2 reference minimum · 2026-12-29 · done
 - T-233 · output.cache_dir also keeps pyscf Hessians and gradients, bit for bit on one thread · 2026-12-29 · done
 - T-234 · output.cache_dir also keeps the held corrections' minimum search; pyridine uncertainty after a run 2932 -> 123 s · 2026-12-29 · done
-- T-235 · diagnose pyridine's bootstrap refusals (B15): symmetrised step with symmetry-breaking species · 2026-12-29 · building
+- T-235 · diagnose pyridine's bootstrap refusals (B15): symmetrised step with symmetry-breaking species · 2026-12-29 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -92,3 +92,4 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-235 --decided--> D-478, D-479 · 2026-12-29
 - D-479 --governs--> C:joint-optimizer, C:symmetry, C:uncertainty · 2026-12-29
 - T-235 --touched--> C:uncertainty, C:symmetry, C:joint-optimizer (measured only) · 2026-12-29
+- T-235 --taught--> L-29, L-30 · 2026-12-29

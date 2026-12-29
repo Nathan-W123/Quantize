@@ -99,7 +99,10 @@ Sessions: 1 · Last consolidated: 2026-12-29
 
 ### L-29 · Check a backlog candidate's history before offering it as Recommended
 - Adjustment: before marking an option Recommended, grep decisions.md (and the commit log) for its name and read why it was parked; offer it only if that reason no longer holds.
-- Evidence: 2026-12-28 · T-226: Q-318 recommended pyridazine from a "second tier" backlog line; D-226 and D-366 had already ruled it out, so the auto-picked task stopped in minutes (D-462). · Status: provisional · Outcomes: +T-228, +T-231 (the level-difference opt-in's history says the user's call, so Q-325 did not recommend it), +T-232 (B3(c)/(d) checked: open, never ruled out)
+- Evidence: 2026-12-28 · T-226: Q-318 recommended pyridazine from a "second tier" backlog line; D-226 and D-366 had already ruled it out, so the auto-picked task stopped in minutes (D-462). · Status: provisional · Outcomes: +T-228, +T-231 (Q-325 did not recommend the ldiff opt-in: its history says the user's call), +T-232, +T-235 (B15: related to T-60/T-61, not ruled out)
+
+### L-30 · When a convergence check refuses most cases, test the objective along the check's own step
+- Adjustment: before loosening a check or blaming the optimiser, evaluate the objective along the step the check implies (here the posterior's Newton step): if it falls and the check then passes, the optimiser stopped short; then split the leftover gradient into its terms and test the step's fixed point against the constrained one. Evidence: 2026-12-29 · T-235: 16 of 16 pyridine refits refused; the posterior step lowered the objective and left <= 0.018 widths; the split showed a spectral pull along symmetry-broken directions the symmetrised step cannot follow (D-479). · provisional
 
 ## Retired
 - L-23 (test a new mode through the production path): merged into L-04, 2026-12-18.
@@ -115,3 +118,4 @@ Sessions: 1 · Last consolidated: 2026-12-29
 - 2026-12-29 (T-232): L-21 adjustment gains the shared-function rule (pin outcomes when one function serves both sides of an agreement test).
 - 2026-12-29 (T-233): L-21 adjustment: a mutant must change behaviour (a no-op mutant counted as a survivor).
 - 2026-12-29 (T-234): L-21 adjustment: check a mutation run selected the new tests before reading a survivor (two false survivors from a -k filter).
+- 2026-12-29 (T-235): L-30 added (test the objective along a refusing check's own step).
