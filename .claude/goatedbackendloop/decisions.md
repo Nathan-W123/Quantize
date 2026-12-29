@@ -3692,3 +3692,10 @@
 - Source: stated by user
 - Revisit if: -
 
+### D-489 · T-238: the rebuild's frozen commit and run settings (2026-12-29)
+- Decision: every paper table comes from commit 25f3e23, run from worktree wt238, one thread per job, four jobs at a time, no caches, each run in its own directory; 28 molecules x 2 levels x 3 arms plus the CCSD(T)(fc)/cc-pVTZ minimum of nine small molecules. Mixed estimation is reported two ways: per-constant sigmas (as published) and with the hybrid's own correlated data term (so hybrid against it isolates the prior).
+- Why: D-484 (one frozen version, one clean rerun); the verifier's two rounds (D-484 revisit condition: the ME baseline's fairness) found the per-constant ME weighted differently from the hybrid.
+- Alternatives considered: two threads per job (faster wall, less clean CPU accounting); reusing T-231's runs.
+- Source: assumption, unconfirmed (within D-484)
+- Revisit if: a defect is found in the frozen scripts (rerun the affected arm), or the run outlasts two days.
+
