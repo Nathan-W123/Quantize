@@ -501,6 +501,45 @@ def test_a_search_argument_or_record_that_is_not_json_is_not_cached(tmp_path):
     assert odd.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 0} and not _files(tmp_path)
 
 
+class _Tagged(PB.PySCFBackend):
+    """A search with one more argument, and a record that may hold a tuple."""
+    def optimise(self, coords_ang, max_steps=200, gtol=2e-5, max_displacement_ang=0.5, tag=None, span=None):
+        out = super().optimise(coords_ang, max_steps=max_steps, gtol=gtol,
+                               max_displacement_ang=max_displacement_ang)
+        if span == "tuple":
+            self.last_optimise = dict(self.last_optimise, span=(1, 2))
+        elif span == "list":
+            self.last_optimise = dict(self.last_optimise, span=[1, 2])
+        return out
+
+
+def test_an_argument_or_record_that_json_changes_is_not_cached(tmp_path):
+    # JSON writes a tuple as a list: cached, a tuple argument would share the
+    # list's key, and a tuple in the record would come back a list.
+    def tagged():
+        return QC.cached_backend(_Tagged(elems=["O", "H", "H"], method="hf", basis="sto-3g"), tmp_path)
+    with contextlib.redirect_stdout(io.StringIO()):
+        c = tagged()
+        c.optimise(S0, tag=(1, 2))
+        assert c.cache_stats()["optimise"] == {"read": 0, "computed": 0, "stored": 0} and not _files(tmp_path)
+        c = tagged()
+        c.optimise(S0, span="tuple")
+        assert c.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 0} and not _files(tmp_path)
+        assert c.last_optimise["span"] == (1, 2)
+        c = tagged()
+        c.optimise(S0, span="list")       # the same record with a list: kept
+        assert c.cache_stats()["optimise"]["stored"] == 1 and len(_files(tmp_path)) == 1
+
+
+def test_a_change_of_environment_is_a_miss_for_a_search(tmp_path, monkeypatch):
+    with contextlib.redirect_stdout(io.StringIO()):
+        QC.cached_backend(_be(method="hf"), tmp_path).optimise(S0)
+        monkeypatch.setattr(QC, "_cpu", lambda: {"arch": "x", "model": "another", "flags": None})
+        c = QC.cached_backend(_be(method="hf"), tmp_path)
+        c.optimise(S0)
+    assert c.cache_stats()["optimise"] == {"read": 0, "computed": 1, "stored": 1}
+
+
 def test_a_wrapper_offers_optimise_only_when_the_backend_has_one(tmp_path):
     class NoSearch(PB.PySCFBackend):
         optimise = None
