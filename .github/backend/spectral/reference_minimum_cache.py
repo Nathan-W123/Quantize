@@ -13,10 +13,11 @@ a sha256 over every one of them, EXACTLY (no rounding):
   * the reference level and backend settings (the tag make_reference_backend
     puts on the backend: backend name and class, method, basis, frozen core,
     SCF tolerance, charge, multiplicity);
-  * the code that computes it: the source of the search function and of the
-    backend class's module, and the pyscf and numpy versions, so an edited
-    search, an edited backend or an upgraded library misses instead of
-    returning the old code's answer;
+  * the code that computes it: the source file of the search (its module,
+    so the helpers it calls are covered too) and of the backend class's
+    module, and the pyscf and numpy versions, so an edited search or helper,
+    an edited backend or an upgraded library misses instead of returning the
+    old code's answer;
   * the elements, the start coordinates, the start Hessian and the symmetry
     projector the search is restricted to (or none);
   * the search settings (gradient tolerance, iteration cap, step cap).
@@ -27,8 +28,9 @@ search, while reusing an answer from a different start would make a run's
 answer depend on what the cache happened to hold.
 
 VERIFIED ON READ, NOT TRUSTED. The file carries its key, tag, elements and
-settings; a load checks them against the request and the result's shape
-before returning anything. A corrupt, truncated or foreign file is a miss.
+settings and a sha256 of its result; a load checks them against the request,
+the result against its digest, and the result's shape before returning
+anything. A corrupt, truncated, edited or foreign file is a miss.
 
 CONVERGED ONLY. A search that did not converge (or failed) is not stored: the
 run falls back to the class offsets, and a later run searches again.
@@ -51,32 +53,34 @@ import numpy as np
 SCHEMA = "quantize-reference-minimum-1"
 
 
-def _source_digest(obj) -> str:
-    """sha256 of an object's source (a function) or of its module file (a
-    class); "unknown" when neither can be read."""
+def _module_digest(obj) -> str:
+    """sha256 of the source file that defines ``obj`` (a function or a
+    class): the whole module, so helpers it calls are covered; "unknown" when
+    it cannot be read."""
     try:
-        if inspect.isclass(obj):
-            path = inspect.getsourcefile(obj)
-            data = Path(path).read_bytes() if path else None
-        else:
-            data = inspect.getsource(obj).encode()
+        path = inspect.getsourcefile(obj)
+        data = Path(path).read_bytes() if path else None
     except (OSError, TypeError):
         data = None
     return hashlib.sha256(data).hexdigest() if data is not None else "unknown"
 
 
 def software(search_fn, backend) -> dict:
-    """What computes the minimum: the search's source, the backend module's
-    source, and the library versions."""
+    """What computes the minimum: the search's module source, the backend
+    class's module source, and the library versions."""
     from importlib import metadata
 
-    out = {"search": _source_digest(search_fn), "backend_module": _source_digest(type(backend))}
+    out = {"search": _module_digest(search_fn), "backend_module": _module_digest(type(backend))}
     for pkg in ("pyscf", "numpy"):
         try:
             out[pkg] = metadata.version(pkg)
         except metadata.PackageNotFoundError:
             out[pkg] = None
     return out
+
+
+def _result_digest(result: dict) -> str:
+    return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
 
 
 def _array_bytes(a) -> bytes:
@@ -123,6 +127,7 @@ class ReferenceMinimumCache:
                   and stored.get("elements") == elems
                   and stored.get("settings") == json.loads(json.dumps(settings)))
             res = stored["result"]
+            ok = ok and stored.get("result_sha256") == _result_digest(res)
             coords = np.asarray(res["coords_ang"], dtype=float)
             ok = ok and coords.shape == (len(elems), 3) and bool(np.all(np.isfinite(coords)))
             ok = ok and res.get("converged") is True
@@ -144,15 +149,16 @@ class ReferenceMinimumCache:
             return None
         path = self.path_for(key)
         path.parent.mkdir(parents=True, exist_ok=True)
+        res = {"coords_ang": np.asarray(result["coords_ang"], dtype=float).tolist(),
+               "energy": float(result["energy"]),
+               "gradient_calls": int(result["gradient_calls"]),
+               "iterations": int(result["iterations"]),
+               "max_gradient_ha_per_ang": float(result["max_gradient_ha_per_ang"]),
+               "converged": True, "seconds": float(result["seconds"])}
         payload = {
             "schema": SCHEMA, "key": key, "tag": tag,
             "elements": [str(e).strip().capitalize() for e in elements], "settings": settings,
-            "result": {"coords_ang": np.asarray(result["coords_ang"], dtype=float).tolist(),
-                       "energy": float(result["energy"]),
-                       "gradient_calls": int(result["gradient_calls"]),
-                       "iterations": int(result["iterations"]),
-                       "max_gradient_ha_per_ang": float(result["max_gradient_ha_per_ang"]),
-                       "converged": True, "seconds": float(result["seconds"])},
+            "result": res, "result_sha256": _result_digest(res),
         }
         fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".json.tmp")
         try:

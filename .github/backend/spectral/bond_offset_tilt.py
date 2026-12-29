@@ -726,9 +726,20 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
                                         max_iter=REFERENCE_MAX_ITER, max_step_ang=REFERENCE_MAX_STEP_ANG,
                                         verbose=verbose)
                 if cache is not None:
-                    where = cache["store"](ref)
-                    cache_info.update(status="stored" if where else "not stored (did not converge)",
-                                      path=str(where) if where else None)
+                    # A cache that cannot be written (a file in its place, no
+                    # permission, a full disk) costs only the reuse: the
+                    # search just made is kept and the run goes on.
+                    try:
+                        where = cache["store"](ref)
+                    except OSError as exc:
+                        where = None
+                        cache_info["status"] = f"not stored ({type(exc).__name__}: {exc})"
+                        if verbose:
+                            print(f"[offsets] WARNING: the {info['reference_level']} minimum could not be "
+                                  f"stored in output.cache_dir: {type(exc).__name__}: {exc}.", flush=True)
+                    else:
+                        cache_info["status"] = "stored" if where else "not stored (did not converge)"
+                    cache_info["path"] = str(where) if where else None
         except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
             # pyscf's "SCF did not converge" is a RuntimeError; one reference
             # calculation failing should not abort a run whose held

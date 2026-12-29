@@ -117,6 +117,18 @@ def test_a_config_validate_accepts_is_not_refused_by_the_translation():
     (_with(quantum={"backend": "pyscf_hf", "method": "b3lyp", "basis": "cc-pvdz"}, drop_rc=True,
            bond_targets="mp2"),
      "bond_targets: mp2, but the tilt cannot apply: they start from the held corrections' theory minimum"),
+    # A psi4 fit looks the tilt up at ('', ''), as the run does: no table.
+    (_with(quantum={"backend": "psi4", "method": "hf", "basis": "6-31g"}, bond_offsets=True),
+     "bond_offsets: true, but they cannot apply: no bond-class offsets for /"),
+    # correction_basis alone is a separate level too.
+    (_with(quantum={"backend": "pyscf_hf", "method": "hf", "basis": "6-31g"},
+           rc={"correction_basis": "cc-pvtz"}, bond_offsets=True),
+     "bond_offsets: true, but they cannot apply: the corrections are at a separate level"),
+    # bond_offsets: true is named first when the tilt cannot apply, as before.
+    (_with(quantum={"backend": "pyscf_hf", "method": "hf", "basis": "6-31g"},
+           rc={"harmonic_from_hessian": False, "anharmonic_from_hessian": False},
+           bond_offsets=True, bond_targets="mp2"),
+     "bond_offsets: true, but they cannot apply: they start from the held corrections' theory minimum"),
 ])
 def test_validate_names_the_runs_reason(cfg, message):
     run = _outcome(translate_config, cfg)

@@ -165,16 +165,51 @@ def test_the_key_covers_elements_symmetry_settings_and_software(fit):
     assert len(set(others + [k])) == len(others) + 1
 
 
-def test_software_digest_follows_the_search_and_backend_sources():
+def test_software_digest_is_the_search_and_backend_module_files():
+    """Whole module files, so an edit to a helper the search calls
+    (_rigid_free_basis) misses too (T-232 verifier)."""
+    import hashlib
+    import inspect
+
     ref = _reference()
     sw = RMC.software(T.reference_minimum, ref)
-    assert sw["search"] != "unknown" and sw["backend_module"] != "unknown"
-    assert sw["search"] != RMC.software(T.tilt_terms, ref)["search"]
+    sha = lambda obj: hashlib.sha256(Path(inspect.getsourcefile(obj)).read_bytes()).hexdigest()
+    assert sw["search"] == sha(T) and sw["backend_module"] == sha(type(ref))
+    assert sw["search"] != sw["backend_module"]
     assert sw["numpy"] == np.__version__
     assert RMC.software(T.reference_minimum, ref) == sw
 
 
-@pytest.mark.parametrize("damage", ["truncate", "coords", "key", "unconverged", "elements"])
+def test_a_changed_module_digest_misses(fit, searches, tmp_path, monkeypatch):
+    _tilt(fit, tmp_path)
+    real = RMC.software
+    monkeypatch.setattr(RMC, "software", lambda fn, be: {**real(fn, be), "search": "edited"})
+    _, info, _ = _tilt(fit, tmp_path)
+    assert len(searches) == 2 and info["reference"]["cache"]["status"] == "stored"
+
+
+@pytest.mark.parametrize("name, value", [("REFERENCE_MAX_STEP_ANG", 0.04), ("REFERENCE_MAX_ITER", 39),
+                                         ("REFERENCE_GTOL_HA_PER_ANG", 2e-5)])
+def test_each_search_setting_is_keyed_and_passed_to_the_search(fit, tmp_path, monkeypatch, name, value):
+    got = []
+    real = T.reference_minimum
+
+    def spy(*a, **k):
+        got.append(k)
+        return real(*a, **k)
+
+    monkeypatch.setattr(T, "reference_minimum", spy)
+    _tilt(fit, tmp_path)
+    monkeypatch.setattr(T, name, value)
+    _, info, _ = _tilt(fit, tmp_path)
+    assert len(got) == 2 and info["reference"]["cache"]["status"] == "stored"
+    kw = {"REFERENCE_MAX_STEP_ANG": "max_step_ang", "REFERENCE_MAX_ITER": "max_iter",
+          "REFERENCE_GTOL_HA_PER_ANG": "gtol_ha_per_ang"}[name]
+    assert got[1][kw] == value and got[0][kw] != value
+
+
+@pytest.mark.parametrize("damage", ["truncate", "coords", "key", "unconverged", "elements", "energy",
+                                    "moved"])
 def test_a_damaged_file_is_a_miss_and_is_replaced(fit, searches, tmp_path, damage):
     t1, i1, _ = _tilt(fit, tmp_path)
     (path,) = _files(tmp_path)
@@ -190,6 +225,10 @@ def test_a_damaged_file_is_a_miss_and_is_replaced(fit, searches, tmp_path, damag
             blob["result"]["converged"] = False
         elif damage == "elements":
             blob["elements"] = ["O", "H", "D"]
+        elif damage == "energy":
+            blob["result"]["energy"] = "x"
+        elif damage == "moved":                      # a plausible edit: H moved by 5e-4 A
+            blob["result"]["coords_ang"][1][1] += 5e-4
         path.write_text(json.dumps(blob))
     t2, i2, _ = _tilt(fit, tmp_path)
     assert len(searches) == 2
@@ -206,6 +245,40 @@ def test_a_search_that_does_not_converge_is_not_stored(fit, tmp_path, monkeypatc
     tilt, info, _ = _tilt(fit, tmp_path)
     assert not _files(tmp_path)
     assert info["fallback_from"]["reason"].find("did not converge") >= 0
+    assert info["fallback_from"]["reference"]["cache"] == {"status": "not stored (did not converge)",
+                                                           "path": None}
+
+
+def test_a_cache_dir_that_cannot_be_written_keeps_the_search(fit, searches, tmp_path):
+    """A file where the cache folder should be: the search is kept, the run
+    goes on tilted, and it says why nothing was stored (T-232 verifier: it
+    used to abort the run after the search)."""
+    blocker = tmp_path / "afile"
+    blocker.write_text("not a folder")
+    tilt, info, out = _tilt(fit, blocker)
+    assert tilt is not None and info["applied"] and len(searches) == 1
+    status = info["reference"]["cache"]["status"]
+    assert status.startswith("not stored (NotADirectoryError") and info["reference"]["cache"]["path"] is None
+    assert "WARNING: the mp2(fc)/cc-pvtz minimum could not be stored in output.cache_dir" in out
+    _, ok, _ = _tilt(fit, tmp_path / "ok")
+    assert ok["reference"]["coords_ang"] == info["reference"]["coords_ang"]
+
+
+def test_a_write_that_fails_midway_leaves_the_old_file_and_no_temporary(tmp_path, monkeypatch):
+    store = RMC.ReferenceMinimumCache(tmp_path)
+    res = {"coords_ang": WATER, "energy": -1.0, "gradient_calls": 3, "iterations": 2,
+           "max_gradient_ha_per_ang": 1e-6, "converged": True, "seconds": 1.0}
+    where = store.store("k" * 64, TAG, ELEMS, {}, res)
+    before = where.read_bytes()
+
+    def boom(fd):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(RMC.os, "fsync", boom)
+    with pytest.raises(OSError, match="disk full"):
+        store.store("k" * 64, TAG, ELEMS, {}, {**res, "energy": -2.0})
+    assert where.read_bytes() == before
+    assert [p.name for p in where.parent.iterdir()] == [where.name]
 
 
 def test_the_store_refuses_an_unconverged_result(tmp_path):
@@ -270,6 +343,38 @@ def test_a_cache_dir_that_is_not_text_is_refused(value):
     cfg["output"] = {"cache_dir": value}
     with pytest.raises(ConfigError, match="'output.cache_dir' must be a folder path written as text"):
         validate_config(cfg)
+
+
+@pytest.mark.parametrize("key", ["cache_dir", "root", "run_dir"])
+def test_a_home_directory_that_cannot_be_found_is_a_config_error(key):
+    """Path.expanduser raises for an unknown ~user; the run used to stop on
+    that traceback (T-232 verifier)."""
+    from runner.usability import ConfigError, validate_config
+
+    cfg = _cfg()
+    cfg["output"] = {key: "~nosuchuser_q232/c"}
+    with pytest.raises(ConfigError, match=f"'output.{key}' starts with ~, but that home directory"):
+        validate_config(cfg)
+
+
+def test_the_run_hands_the_cache_dir_to_the_multistart(monkeypatch, tmp_path):
+    import runner.run_generic as RG
+
+    class _Stop(Exception):
+        pass
+
+    seen = {}
+
+    def spy(**kw):
+        seen.update(kw)
+        raise _Stop
+
+    monkeypatch.setattr(RG, "run_multistart", spy)
+    cfg = _cfg()
+    cfg["output"] = {"cache_dir": str(tmp_path / "qc")}
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        RG.main(cfg)
+    assert seen["reference_cache_dir"] == tmp_path / "qc"
 
 
 def test_a_blank_cache_dir_is_refused_and_null_is_none():

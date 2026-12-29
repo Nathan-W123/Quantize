@@ -221,6 +221,13 @@ def validate_config(cfg: dict[str, Any]) -> None:
                 f"{type(value).__name__} {value!r} (in YAML, put it in quotes).")
         if not str(value).strip():
             raise ConfigError(f"'output.{key}' cannot be blank.")
+        # The run expands ~ in each (Path.expanduser), which raises for a
+        # ~user that does not exist: named here instead of as a traceback.
+        try:
+            Path(str(value)).expanduser()
+        except RuntimeError as exc:
+            raise ConfigError(f"'output.{key}' starts with ~, but that home directory cannot be "
+                              f"found ({value!r}: {exc})") from exc
 
     if has_molecule:
         molecule = str(cfg.get("molecule", "")).strip()
