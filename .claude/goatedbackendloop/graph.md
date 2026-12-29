@@ -16,6 +16,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179, T-180, T-205
 - C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146, T-191, T-192, T-193, T-194, T-195, T-196, T-198, T-199, T-200, T-206, T-221, T-222, T-228
 - C:symmetry · point-group detection, stated-group placement (unweighted coordinate-spread frame), projection · .github/backend/symmetry.py · history: T-223, T-224, T-225, T-227
+- C:quantum-backends · pyscf / ORCA / psi4 backends, the registry, the opt-in disk cache of pyscf calls (exact key incl. carried state and environment) · dev/pyscf_backend.py, .github/backend/quantum_cache.py, .github/backend/registry.py · history: T-181, T-233
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
@@ -23,6 +24,7 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-230 · opt-in use_builtin_bob: zero_centred (D-391 arm C); unknown text refused · 2026-12-28 · done
 - T-231 · BOB default / false / zero_centred measured under the engine default: no measurable effect (held-out ten and all 19) · 2026-12-29 · done (OOS three still running)
 - T-232 · validate and run share the bond-offset tilt check; opt-in output.cache_dir for the MP2 reference minimum · 2026-12-29 · done
+- T-233 · output.cache_dir also keeps pyscf Hessians and gradients, bit for bit on one thread · 2026-12-29 · done
 
 ## Edges
 - C:quantum-prior --depends-on--> C:joint-optimizer · 2026-11-20
@@ -76,3 +78,8 @@ Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folde
 - T-232 --decided--> D-471, D-472 · 2026-12-29
 - D-472 --governs--> C:cli-config, C:bond-offsets · 2026-12-29
 - T-232 --taught--> L-21, L-29 · 2026-12-29
+- T-233 --touched--> C:quantum-backends, C:cli-config, C:multistart, C:readme · 2026-12-29
+- T-233 --decided--> D-473, D-474, D-475 · 2026-12-29
+- D-475 --governs--> C:quantum-backends · 2026-12-29
+- C:multistart --depends-on--> C:quantum-backends · 2026-12-29 (each start's and the held corrections' backends are wrapped)
+- T-233 --taught--> L-21, L-P62, L-P03 · 2026-12-29
