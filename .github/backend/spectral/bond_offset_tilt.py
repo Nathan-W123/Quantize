@@ -146,10 +146,18 @@ def make_reference_backend(kwargs: dict, elems):
     if problem:
         raise ValueError(problem)
     method, basis = TARGET_SOURCES["mp2"]
-    return get_backend(qb)(elems=list(elems), method=method, basis=basis,
-                           charge=int(kwargs.get("charge", 0) or 0),
-                           multiplicity=int(kwargs.get("multiplicity", 1) or 1),
-                           frozen_core=True, scf_conv_tol=REFERENCE_SCF_CONV_TOL)
+    cls = get_backend(qb)
+    charge = int(kwargs.get("charge", 0) or 0)
+    multiplicity = int(kwargs.get("multiplicity", 1) or 1)
+    be = cls(elems=list(elems), method=method, basis=basis, charge=charge, multiplicity=multiplicity,
+             frozen_core=True, scf_conv_tol=REFERENCE_SCF_CONV_TOL)
+    # What the reference-minimum cache keys the level on (output.cache_dir,
+    # D-471): every constructor argument above.
+    be.reference_level_tag = {"backend": qb, "class": f"{cls.__module__}.{cls.__qualname__}",
+                              "method": method, "basis": basis, "frozen_core": True,
+                              "scf_conv_tol": REFERENCE_SCF_CONV_TOL, "charge": charge,
+                              "multiplicity": multiplicity}
+    return be
 
 
 def load_table(path: Path = TABLE_PATH) -> dict:
@@ -563,9 +571,40 @@ def _symmetric_tilts(B, sym_projection=None):
     return Vt[rank:].T
 
 
+def _reference_cache_lookup(reference_backend, cache_dir, elems, x0_ang, hess0_bohr, sym):
+    """``(cache, cache_info, ref)`` for the reference-minimum search.
+
+    ``cache`` is None when no ``cache_dir`` is set (``cache_info`` None too:
+    the run reports nothing new) or the backend carries no level tag
+    (make_reference_backend sets it); else a dict whose ``"store"`` writes a
+    result. ``ref`` is the stored result on a hit, else None. The search
+    settings in the key are the module constants this call passes
+    reference_minimum.
+    """
+    if cache_dir is None:
+        return None, None, None
+    tag = getattr(reference_backend, "reference_level_tag", None)
+    if not isinstance(tag, dict):
+        return None, {"status": "off (the reference backend carries no level tag)", "path": None}, None
+    from backend.spectral import reference_minimum_cache as _rmc
+
+    settings = {"gtol_ha_per_ang": REFERENCE_GTOL_HA_PER_ANG, "max_iter": REFERENCE_MAX_ITER,
+                "max_step_ang": REFERENCE_MAX_STEP_ANG}
+    store = _rmc.ReferenceMinimumCache(cache_dir)
+    key = _rmc.cache_key(tag, _rmc.software(reference_minimum, reference_backend), elems, x0_ang,
+                         hess0_bohr, sym, settings)
+    ref = store.load(key, tag, elems, settings)
+    if ref is not None:
+        return None, {"status": "hit", "path": str(store.path_for(key))}, ref
+    info = {"status": "miss", "path": None}
+    if store.rejected:
+        info["rejected_file"] = str(store.path_for(key))
+    return {"store": lambda r: store.store(key, tag, elems, settings, r)}, info, None
+
+
 def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting: str = "auto",
                table: dict | None = None, verbose: bool = True, targets: str = "offsets",
-               reference_backend=None):
+               reference_backend=None, reference_cache_dir=None):
     """The ``quantum_tilt`` keyword for MolecularOptimizer, and a report.
 
     As :func:`_setup_tilt`, and when per-molecule targets (``targets="mp2"``)
@@ -578,7 +617,8 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
     targets = resolve_targets(targets)
     tilt, info = _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting=setting,
                              table=table, verbose=verbose, targets=targets,
-                             reference_backend=reference_backend)
+                             reference_backend=reference_backend,
+                             reference_cache_dir=reference_cache_dir)
     if tilt is not None or targets == "offsets" or setting == "off":
         return tilt, info
     why = info.get("reason", "not applied")
@@ -599,7 +639,7 @@ def setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting:
 
 def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting: str = "auto",
                 table: dict | None = None, verbose: bool = True, targets: str = "offsets",
-                reference_backend=None):
+                reference_backend=None, reference_cache_dir=None):
     """The ``quantum_tilt`` keyword for MolecularOptimizer, and a report.
 
     ``backend`` is the REAL fit-level backend, ``x_min_ang`` its minimum (the
@@ -607,6 +647,9 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
     ``targets`` is ``"offsets"`` (theory minus the level's class offsets) or
     ``"mp2"`` (the bond lengths of ``reference_backend``'s own minimum, found
     from ``x_min_ang`` by :func:`reference_minimum`; no table needed).
+    ``reference_cache_dir`` (output.cache_dir, opt-in, D-471): read that
+    minimum from there when every input of the search is the same, and store
+    a converged one (backend.spectral.reference_minimum_cache).
     Returns ``(tilt or None, info)``; ``info["applied"]`` says whether a tilt
     was made and ``info["reason"]`` why not.
     """
@@ -667,12 +710,25 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
                 pairs, tgt, rows = bond_targets(elems, x_min_ang, offsets)
                 info["bonds"] = rows
     if targets != "offsets":
-        if verbose:
+        cache, cache_info, ref = _reference_cache_lookup(reference_backend, reference_cache_dir, elems,
+                                                         x_min_ang, hess_min_bohr, sym)
+        if ref is not None and verbose:
+            print(f"[offsets] bond targets from the molecule's own {info['reference_level']} minimum: "
+                  f"read from the cache ({cache_info['path']}; the search took "
+                  f"{ref['gradient_calls']} gradients, {ref['seconds']:.0f} s)", flush=True)
+        if ref is None and verbose:
             print(f"[offsets] bond targets from the molecule's own {info['reference_level']} minimum: "
                   f"optimising it from the {m}/{b} minimum (gradients only; one per step)", flush=True)
         try:
-            ref = reference_minimum(reference_backend, x_min_ang, hess_min_bohr, sym_projection=sym,
-                                    verbose=verbose)
+            if ref is None:
+                ref = reference_minimum(reference_backend, x_min_ang, hess_min_bohr, sym_projection=sym,
+                                        gtol_ha_per_ang=REFERENCE_GTOL_HA_PER_ANG,
+                                        max_iter=REFERENCE_MAX_ITER, max_step_ang=REFERENCE_MAX_STEP_ANG,
+                                        verbose=verbose)
+                if cache is not None:
+                    where = cache["store"](ref)
+                    cache_info.update(status="stored" if where else "not stored (did not converge)",
+                                      path=str(where) if where else None)
         except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
             # pyscf's "SCF did not converge" is a RuntimeError; one reference
             # calculation failing should not abort a run whose held
@@ -687,6 +743,8 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
                              "converged": ref["converged"], "seconds": ref["seconds"],
                              "energy": ref["energy"],
                              "coords_ang": np.asarray(ref["coords_ang"], dtype=float).tolist()}
+        if cache_info is not None:
+            info["reference"]["cache"] = cache_info
         if not ref["converged"]:
             info["reason"] = (f"the {info['reference_level']} minimum did not converge in "
                               f"{ref['gradient_calls']} gradients (largest force "
@@ -723,8 +781,10 @@ def _setup_tilt(backend, elems, x_min_ang, hess_min_bohr, method, basis, setting
                   + (f"; no offset for {', '.join(info['uncovered_classes'])}" if info["uncovered_classes"] else ""))
         else:
             ref = info["reference"]
+            cached = (ref.get("cache") or {}).get("status") == "hit"
             print(f"[offsets] {info['reference_level']} minimum: {ref['gradient_calls']} gradients, "
-                  f"{ref['seconds']:.0f} s; theory - target per bond: "
+                  f"{ref['seconds']:.0f} s{' (when computed; read from the cache)' if cached else ''}; "
+                  "theory - target per bond: "
                   + ", ".join(f"{r['class']} {r['offset_ma']:+.1f}" for r in rows) + " mA")
         print(f"[offsets] surface tilted so its minimum carries the "
               f"{'corrected' if targets == 'offsets' else info['reference_level']} bond lengths "

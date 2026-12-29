@@ -209,7 +209,7 @@ def validate_config(cfg: dict[str, Any]) -> None:
         raise ConfigError(f"'preset' must be one of {', '.join(sorted(VALID_PRESETS))}.")
 
     output = _expect_mapping(cfg, "output")
-    for key in ("root", "run_dir"):
+    for key in ("root", "run_dir", "cache_dir"):
         value = output.get(key)
         if value is None:
             continue
@@ -346,6 +346,80 @@ def validate_config(cfg: dict[str, Any]) -> None:
     _validate_conformer_mixture_block(cfg, n_atoms=n_atoms)
     _validate_torsion_block(cfg)
     _validate_internal_priors_block(cfg, n_atoms=n_atoms)
+    # Last, once every block it reads has been checked: what quantize run's
+    # translation refuses about the bond-offset tilt, refused here too (it
+    # used to pass validate and stop the run after its run directory was made).
+    _tilt = bond_offsets_check(cfg)
+    if _tilt["refusal"]:
+        raise ConfigError(f"{_tilt['refusal']}.")
+
+
+def bond_offsets_check(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Whether quantize run's bond-offset tilt can apply to a config, read as
+    the run reads it (B3(c), D-471).
+
+    One function for both callers: translate_config raises ValueError with
+    ``refusal`` and prints ``level`` and ``why_not``; validate_config raises
+    ConfigError with ``refusal``, so a config quantize validate accepts is not
+    refused by the run's tilt checks. Every value is read exactly as
+    translate_config reads it (defaults and ``bool()`` included).
+
+    Expects ``bond_offsets`` and ``bond_targets`` to be valid (validate_config
+    checks them first). Returns a dict: ``setting`` ("auto", "on", "off"),
+    ``targets`` ("offsets", "mp2"), ``level`` (the (method, basis) the tilt
+    is looked up at), ``why_not`` (why the tilt cannot apply, or None) and
+    ``refusal`` (the run's error message when the config asks for the tilt
+    anyway, or None).
+    """
+    from backend.spectral.bond_offset_tilt import (
+        offsets_for_level,
+        reference_backend_problem,
+        resolve_setting,
+        resolve_targets,
+    )
+    from backend.spectral.prior_widths import level_for_backend
+
+    qsec = cfg.get("quantum") or {}
+    backend = str(qsec.get("backend", "orca")).strip().lower()
+    spectral_only = backend == "none"
+    method = str(qsec.get("method", "wB97X-D4")).strip()
+    basis = str(qsec.get("basis", "def2-TZVPP")).strip()
+    rc = cfg.get("rovibrational_corrections") or {}
+    harmonic_from_hessian = bool(rc.get("harmonic_from_hessian", False))
+    separate_level = rc.get("correction_method") or rc.get("correction_basis")
+    at_theory_minimum = bool(rc.get("corrections_at_theory_minimum", True))
+    setting = resolve_setting(cfg.get("bond_offsets"))
+    targets = resolve_targets(cfg.get("bond_targets"))
+    # The run passes the optimizer's psi4 pair, which the translation never
+    # sets, so a psi4 fit looks the tilt up at ('', ''): no table.
+    level = level_for_backend(backend, method, basis, None, None)
+    has_table = offsets_for_level(*level)[0] is not None
+    # The tilt starts from the theory minimum and its Hessian that the held
+    # vibrational corrections compute (no extra quantum work), so it applies
+    # only where those are built at the fit level's own minimum.
+    why_not = None
+    if spectral_only:
+        why_not = "spectral-only fit (no quantum surface to tilt)"
+    elif not has_table and targets == "offsets":
+        why_not = f"no bond-class offsets for {level[0]}/{level[1]}"
+    elif not harmonic_from_hessian:
+        why_not = ("they start from the held corrections' theory minimum: set "
+                   "rovibrational_corrections.harmonic_from_hessian: true")
+    elif separate_level:
+        why_not = "the corrections are at a separate level (correction_method/correction_basis)"
+    elif not at_theory_minimum:
+        why_not = "rovibrational_corrections.corrections_at_theory_minimum is false"
+    refusal = None
+    if targets != "offsets" and setting == "off":
+        refusal = (f"bond_targets: {targets} tilts the quantum surface, so it cannot run "
+                   "with bond_offsets: false")
+    elif setting == "on" and why_not:
+        refusal = f"bond_offsets: true, but they cannot apply: {why_not}"
+    elif targets != "offsets":
+        refusal = (f"bond_targets: {targets}, but the tilt cannot apply: {why_not}" if why_not
+                   else reference_backend_problem(backend))
+    return {"setting": setting, "targets": targets, "level": level,
+            "why_not": why_not, "refusal": refusal}
 
 
 def _number_problem(value: Any, path: str, *, integer: bool = False) -> str | None:
@@ -2270,9 +2344,12 @@ def write_markdown_report(path: Path, result: dict[str, Any], artifacts: dict[st
     if _off.get("applied") and _off.get("targets", "offsets") != "offsets":
         _ref = _off.get("reference") or {}
         _sh = ", ".join(f"{b['class']} {b['shift_ma']:+.1f}" for b in (_off.get("bonds") or []))
+        # output.cache_dir (D-471): a minimum read from the cache says so.
+        _hit = (_ref.get("cache") or {}).get("status") == "hit"
         lines.append(
             f"- Bond targets from the molecule's own {_ref.get('level', 'MP2(fc)/cc-pVTZ')} minimum "
-            f"({_ref.get('gradient_calls', '?')} gradients, {float(_ref.get('seconds', 0.0)):.0f} s): the "
+            f"({_ref.get('gradient_calls', '?')} gradients, {float(_ref.get('seconds', 0.0)):.0f} s"
+            f"{' when computed; read from the cache' if _hit else ''}): the "
             f"quantum surface was tilted so its minimum has those bond lengths (theory - target per bond, "
             f"mA: {_sh}). Energies reported here are on the tilted surface. "
             "Without `bond_targets: mp2` the level's calibrated class offsets apply, where it has them.")

@@ -857,7 +857,7 @@ classes were applied.
 | `bond_offsets` | Effect |
 |---|---|
 | `auto` (default) | On at a level with a table (HF/6-31G, B3LYP/6-31G(d)) when the held corrections are on (above); otherwise the run is exactly as before, and the run says why. |
-| `true` | On; a level without a table is refused at config time. |
+| `true` | On; a level without a table, or a run without the held corrections at the fit level's minimum, is refused at config time, by `quantize validate` as by `quantize run` (one check for both, D-471). |
 | `false` | Off: the fit runs on the untilted surface. |
 
 Measured through the built `quantize run` (three starts, today's prior width,
@@ -926,6 +926,20 @@ It is not the default because it costs one MP2 optimisation per run: 15 s for
 formaldehyde, about an hour on one thread for benzene or pyridine, growing
 roughly as size⁵. On a six-membered ring that is about one extra HF run; at
 B3LYP it is a small share. The fit's own quantum calls are unchanged.
+
+To pay that cost once, set `output.cache_dir` (opt-in, D-471): the MP2 minimum
+is stored there (`<cache_dir>/reference_minimum/<key>.json`) and a later
+`quantize run` or `quantize uncertainty` of the same molecule reads it instead
+of optimising again. It is reused only when every input of the search is
+bit-identical: the MP2 level and backend settings, the code and pyscf/numpy
+versions that compute it, the elements, the fit level's minimum it starts
+from, its Hessian, the point group's projector and the search settings, so a
+cached run gives exactly the answer the search would. Only a converged minimum
+is stored, a file that does not match is ignored, and the run and report say
+when the minimum was read from the cache. Without `output.cache_dir` (or with
+`null`) nothing is read or written. Measured on water at B3LYP/6-31G(d): the
+second run read the minimum, and every exported file matched the first run
+byte for byte.
 
 | `bond_targets` | Effect |
 |---|---|
@@ -1385,7 +1399,7 @@ Outputs are written under the run workdir, `<root>/single/<name>` (the
 starts under `<root>/multistart_runs/<name>`), where `<root>` is the config's
 `output.run_dir` if it states one, else its `output.root`, as `run` reads them
 (user-expanded, relative to the working directory), and `output/trials` when
-it states neither (`null` is none). `validate` refuses an `output.root` or `output.run_dir` that is not
+it states neither (`null` is none). `validate` refuses an `output.root`, `output.run_dir` or `output.cache_dir` that is not
 text: YAML reads `root: 2024_01` as the number 202401, so quote such a path.
 A later run of the same config replaces the last one's bundle. It includes:
 

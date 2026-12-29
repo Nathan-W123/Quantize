@@ -689,8 +689,8 @@ def test_run_multistart_hands_bond_targets_to_the_shared_tilt(monkeypatch):
 
     seen = {}
 
-    def spy(elems, kwargs, setting, capture, targets="offsets"):
-        seen["targets"], seen["setting"] = targets, setting
+    def spy(elems, kwargs, setting, capture, targets="offsets", reference_cache_dir=None):
+        seen["targets"], seen["setting"], seen["cache"] = targets, setting, reference_cache_dir
         raise _Stop
 
     monkeypatch.setattr(MS, "_shared_held_corrections", lambda starts, elems, isos, kw, capture=None: kw)
@@ -700,7 +700,12 @@ def test_run_multistart_hands_bond_targets_to_the_shared_tilt(monkeypatch):
     kw = {"quantum_backend": "analytic_water", "spectral_only": False}
     with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
         MS.run_multistart([WATER], ELEMS, [], kw, bond_offsets="auto", bond_targets="mp2")
-    assert seen == {"targets": "mp2", "setting": "auto"}
+    assert seen == {"targets": "mp2", "setting": "auto", "cache": None}
+    # output.cache_dir reaches the shared tilt (D-471).
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        MS.run_multistart([WATER], ELEMS, [], kw, bond_offsets="auto", bond_targets="mp2",
+                          reference_cache_dir="/some/dir")
+    assert seen["cache"] == "/some/dir"
 
 
 def test_the_uncertainty_path_hands_bond_targets_to_the_shared_tilt(monkeypatch):
@@ -714,15 +719,20 @@ def test_the_uncertainty_path_hands_bond_targets_to_the_shared_tilt(monkeypatch)
     cfg["bond_targets"] = "mp2"
     seen = {}
 
-    def spy(elems, kwargs, setting, capture, targets="offsets"):
-        seen["targets"] = targets
+    def spy(elems, kwargs, setting, capture, targets="offsets", reference_cache_dir=None):
+        seen["targets"], seen["cache"] = targets, reference_cache_dir
         raise _Stop
 
     monkeypatch.setattr(MS, "_shared_held_corrections", lambda starts, elems, isos, kwargs, capture=None: kwargs)
     monkeypatch.setattr(MS, "_shared_bond_offset_tilt", spy)
     with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
         build_optimizer_from_config(cfg, multistart=False)
-    assert seen["targets"] == "mp2"
+    assert seen == {"targets": "mp2", "cache": None}
+    # output.cache_dir reaches it too (D-471), as a path.
+    cfg["output"] = {"cache_dir": "~/qcache"}
+    with pytest.raises(_Stop), contextlib.redirect_stdout(io.StringIO()):
+        build_optimizer_from_config(cfg, multistart=False)
+    assert seen["cache"] == Path("~/qcache").expanduser()
 
 
 def test_reference_search_steps_stay_in_the_point_groups_subspace():

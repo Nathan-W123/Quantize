@@ -2152,6 +2152,11 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
     # default, is the class table above; "mp2" (opt-in) is the molecule's own
     # MP2(fc)/cc-pVTZ minimum, at any level, for one MP2 optimisation per run.
     bond_targets = _resolve_targets(cfg.get("bond_targets"))
+    # Opt-in disk cache (D-471): output.cache_dir keeps the bond_targets: mp2
+    # reference minimum, so a re-run (or quantize uncertainty after quantize
+    # run) reads it instead of optimising again. Absent or null: no cache.
+    _cache_dir = (cfg.get("output") or {}).get("cache_dir")
+    reference_cache_dir = Path(str(_cache_dir)).expanduser() if _cache_dir is not None else None
     if bond_targets != "offsets" and bond_offsets == "off":
         raise ValueError(f"bond_targets: {bond_targets} tilts the quantum surface, so it cannot run "
                          "with bond_offsets: false")
@@ -2405,35 +2410,14 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
             )
         if symmetry_spec:
             print(f"[{name}] symmetry     : {symmetry_spec}")
-    from backend.spectral.bond_offset_tilt import offsets_for_level as _offsets_for_level
-    from backend.spectral.prior_widths import level_for_backend as _level_for_backend
-    _off_level = _level_for_backend(backend, orca_method, orca_basis,
-                                    optimizer_kwargs.get("psi4_method"), optimizer_kwargs.get("psi4_basis"))
-    _off_table = _offsets_for_level(*_off_level)[0] is not None
-    # The tilt starts from the theory minimum and its Hessian that the held
-    # vibrational corrections compute (no extra quantum work), so it applies
-    # only where those are built at the fit level's own minimum.
-    _off_why_not = None
-    if spectral_only:
-        _off_why_not = "spectral-only fit (no quantum surface to tilt)"
-    elif not _off_table and bond_targets == "offsets":
-        _off_why_not = f"no bond-class offsets for {_off_level[0]}/{_off_level[1]}"
-    elif not harmonic_from_hessian:
-        _off_why_not = ("they start from the held corrections' theory minimum: set "
-                        "rovibrational_corrections.harmonic_from_hessian: true")
-    elif correction_method or correction_basis:
-        _off_why_not = "the corrections are at a separate level (correction_method/correction_basis)"
-    elif not corrections_at_theory_minimum:
-        _off_why_not = "rovibrational_corrections.corrections_at_theory_minimum is false"
-    if bond_offsets == "on" and _off_why_not:
-        raise ValueError(f"bond_offsets: true, but they cannot apply: {_off_why_not}")
-    if bond_targets != "offsets":
-        if _off_why_not:
-            raise ValueError(f"bond_targets: {bond_targets}, but the tilt cannot apply: {_off_why_not}")
-        from backend.spectral.bond_offset_tilt import reference_backend_problem as _ref_problem
-        _ref_why = _ref_problem(backend)
-        if _ref_why:
-            raise ValueError(_ref_why)
+    # Whether the bond-offset tilt can apply, by the same function
+    # validate_config refuses with (B3(c), D-471), so quantize validate and
+    # this translation agree on every config.
+    from runner.usability import bond_offsets_check as _bond_offsets_check
+    _off_check = _bond_offsets_check(cfg)
+    _off_level, _off_why_not = _off_check["level"], _off_check["why_not"]
+    if _off_check["refusal"]:
+        raise ValueError(_off_check["refusal"])
     if verbose:
         if bond_offsets == "off":
             print(f"[{name}] bond offsets : off")
@@ -2470,6 +2454,7 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
         "optimizer_kwargs": optimizer_kwargs,
         "bond_offsets": bond_offsets,
         "bond_targets": bond_targets,
+        "reference_cache_dir": reference_cache_dir,
     }
 
 
@@ -2560,6 +2545,7 @@ def main(cfg: dict[str, Any], refresh_hessian: bool = True) -> dict[str, Any]:
         refresh_hessian=refresh_hessian,
         bond_offsets=_inputs["bond_offsets"],
         bond_targets=_inputs["bond_targets"],
+        reference_cache_dir=_inputs["reference_cache_dir"],
     )
     for r in results:
         labeled = _compute_metrics(r["coords"], bonds, elems)
