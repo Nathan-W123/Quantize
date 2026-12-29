@@ -101,10 +101,23 @@ def _threads(n):
         lib.num_threads(n0)
 
 
+def _process_threads():
+    try:
+        import os
+        return len(os.listdir("/proc/self/task"))
+    except OSError:
+        return None
+
+
+_THREADS_FOUND = []
+
+
 @pytest.fixture(autouse=True)
 def _one_thread():
     """Bit for bit is a claim for one thread (pyscf's repeats on more differ),
     so every test runs on one unless it sets more itself."""
+    if not _THREADS_FOUND:
+        _THREADS_FOUND.append(_process_threads())
     with _threads(1):
         yield
 
@@ -404,25 +417,46 @@ def test_a_batch_is_read_only_whole_and_a_batch_with_a_miss_is_computed_whole(tm
 
 # ── the environment (D-475) ──────────────────────────────────────────────────
 
-def test_a_result_computed_on_other_threads_is_not_served(tmp_path):
+# Checks that compute on two threads run in a fresh process (_in_child):
+# pyscf's OpenMP keeps a second thread alive after a two-thread call, and a
+# later test that forks would fork a multi-threaded process (the hang T-42
+# saw; Python warns "use of fork() may lead to deadlocks").
+
+def _in_child(check, tmp_path):
+    import os
+    import subprocess
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import test_quantum_cache as T; "
+            "r = getattr(T, sys.argv[2])(T.Path(sys.argv[3])); print('SKIP:' + r if r else 'CHECK OK')")
+    out = subprocess.run([sys.executable, "-B", "-c", code, str(Path(__file__).resolve().parent), check,
+                          str(tmp_path)], cwd=_ROOT, capture_output=True, text=True, timeout=500,
+                         env=dict(os.environ, OMP_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1"),
+                         stdin=subprocess.DEVNULL)
+    lines = out.stdout.strip().splitlines()
+    assert out.returncode == 0 and lines, out.stdout[-2000:] + out.stderr[-4000:]
+    if lines[-1].startswith("SKIP:"):
+        pytest.skip(lines[-1][5:])
+    assert lines[-1] == "CHECK OK", out.stdout[-2000:]
+
+
+def _check_other_threads(root):
     with _threads(2):
-        _run(QC.cached_backend(_be(), tmp_path), ["gA", "hA"])
+        _run(QC.cached_backend(_be(), root), ["gA", "hA"])
     with _threads(1):
         plain = _run(_be(), ["gA", "hA"])
-        c = QC.cached_backend(_be(), tmp_path)
+        c = QC.cached_backend(_be(), root)
         assert _run(c, ["gA", "hA"]) == plain
         assert _reads(c) == 0
-        again = QC.cached_backend(_be(), tmp_path)
+        again = QC.cached_backend(_be(), root)
         assert _run(again, ["gA", "hA"]) == plain
         assert _reads(again) == 2
 
 
-def test_a_batch_on_other_worker_threads_is_not_served(tmp_path):
+def _check_batch_other_worker_threads(root):
     with _threads(2):
         # One geometry gets both threads; in a batch of three each worker gets one.
-        QC.cached_backend(_be(), tmp_path).run_hessians([P["B"]], workers=2)
+        QC.cached_backend(_be(), root).run_hessians([P["B"]], workers=2)
         plain = _be().run_hessians([P["A"], P["B"], P["C"]], workers=2)
-        c = QC.cached_backend(_be(), tmp_path)
+        c = QC.cached_backend(_be(), root)
         got = c.run_hessians([P["A"], P["B"], P["C"]], workers=2)
         one_each = PB._worker_split(3, 2)[1] == 1
     assert c.cache_stats()["hessian_batch"]["read"] == 0
@@ -431,34 +465,51 @@ def test_a_batch_on_other_worker_threads_is_not_served(tmp_path):
             [np.asarray(r.hessian_bohr).tobytes() for r in plain]
 
 
-def test_a_whole_batch_stored_on_one_split_is_not_served_on_another(tmp_path):
+def _check_whole_batch_other_split(root):
     # Only the miss is asserted: on two threads pyscf's own repeats differ in
     # the last bits (t233/det: three uncached repeats were not equal), so
     # there is no single uncached answer to compare with.
     batch = [P["A"], P["B"], P["C"]]
     with _threads(2):
-        QC.cached_backend(_be(), tmp_path).run_hessians(batch, workers=2)   # a thread each
-        c = QC.cached_backend(_be(), tmp_path)
-        c.run_hessians(batch, workers=1)                                  # one worker, two threads
+        QC.cached_backend(_be(), root).run_hessians(batch, workers=2)     # a thread each
+        c = QC.cached_backend(_be(), root)
+        c.run_hessians(batch, workers=1)                                # one worker, two threads
         assert c.cache_stats()["hessian_batch"] == {"read": 0, "computed": 3, "stored": 3}
-        again = QC.cached_backend(_be(), tmp_path)
+        again = QC.cached_backend(_be(), root)
         again.run_hessians(batch, workers=2)
         assert again.cache_stats()["hessian_batch"]["read"] == 3
 
 
-def test_a_partly_stored_batch_is_computed_on_its_own_split(tmp_path):
+def _check_partly_stored_batch_own_split(root):
     # On two threads a batch of two or three gives each worker one thread, a
     # batch of one gives its worker both. A and C are stored from a batch of
     # two; computing only B would run it on both threads and store that
     # under the one-thread key. The whole batch, as uncached, keeps it right.
     with _threads(2):
         if not (PB._worker_split(2, 2)[1] == PB._worker_split(3, 2)[1] == 1 and PB._worker_split(1, 2)[1] == 2):
-            pytest.skip("needs two usable CPUs")
-        QC.cached_backend(_be(), tmp_path).run_hessians([P["A"], P["C"]], workers=2)
+            return "needs two usable CPUs"
+        QC.cached_backend(_be(), root).run_hessians([P["A"], P["C"]], workers=2)
         plain = _be().run_hessians([P["A"], P["B"], P["C"]], workers=2)
-        got = QC.cached_backend(_be(), tmp_path).run_hessians([P["A"], P["B"], P["C"]], workers=2)
+        got = QC.cached_backend(_be(), root).run_hessians([P["A"], P["B"], P["C"]], workers=2)
     assert [np.asarray(r.hessian_bohr).tobytes() for r in got] == \
         [np.asarray(r.hessian_bohr).tobytes() for r in plain]
+    return None
+
+
+def test_a_result_computed_on_other_threads_is_not_served(tmp_path):
+    _in_child("_check_other_threads", tmp_path)
+
+
+def test_a_batch_on_other_worker_threads_is_not_served(tmp_path):
+    _in_child("_check_batch_other_worker_threads", tmp_path)
+
+
+def test_a_whole_batch_stored_on_one_split_is_not_served_on_another(tmp_path):
+    _in_child("_check_whole_batch_other_split", tmp_path)
+
+
+def test_a_partly_stored_batch_is_computed_on_its_own_split(tmp_path):
+    _in_child("_check_partly_stored_batch_own_split", tmp_path)
 
 
 def test_the_environment_covers_threads_cpus_and_pyscf_config(monkeypatch):
@@ -742,3 +793,13 @@ def test_a_separate_correction_level_and_the_tilt_wrap_around_the_cache(tmp_path
     assert isinstance(on._real_backend(), QC.CachedBackend)
     from backend.spectral.bond_offset_tilt import TiltedBackend
     assert isinstance(on._backend, TiltedBackend) and on._backend._inner is on._real_backend()
+
+
+def test_zz_this_file_leaves_the_process_with_no_more_threads_than_it_found():
+    # Runs last (file order): a later test that forks must not fork a
+    # multi-threaded process because of this file.
+    now = _process_threads()
+    if now is None or not _THREADS_FOUND or _THREADS_FOUND[0] is None:
+        pytest.skip("no /proc/self/task here")
+    assert now <= _THREADS_FOUND[0]
+
