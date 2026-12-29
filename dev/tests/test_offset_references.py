@@ -94,6 +94,19 @@ def test_only_bonds_inside_the_bar_are_pooled(key):
     assert m.equilibrium_reference_quality() == "ok"
 
 
+FLAT = {"hydrogen_isocyanide", "acetylene", "diacetylene", "cis_chlorofluoroethene", "trans_glyoxal", "pyridazine",
+        "vinyl_alcohol", "cis_hexatriene", "pyrrole", "pyrazole", "imidazole"}
+
+
+@pytest.mark.parametrize("key", sorted(PUBLISHED))
+def test_flat_molecules_are_flat(key):
+    # One printed angle does not keep a ring's H in the plane: pyrrole's once stood
+    # 0.3 A out of it, and the conformer check then dropped the molecule.
+    x = np.asarray(BY_KEY[key].geometry, dtype=float)
+    thickness = np.linalg.svd(x - x.mean(axis=0))[1][2]
+    assert (thickness < 1e-6) == (key in FLAT)
+
+
 def test_nothing_held_out_is_a_reference():
     held = {m.key: tuple(sorted(m.elems)) for m in VALIDATION_SET}
     assert not set(BY_KEY) & set(held)

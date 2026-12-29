@@ -72,19 +72,29 @@ def _place(rows):
 
 def _refine(x0, bonds, angles):
     """The geometry nearest ``x0`` with exactly the printed bond lengths, and
-    the printed angles (over-determined in a ring: they are rounded) fitted."""
+    the printed angles (over-determined in a ring: they are rounded) fitted.
+
+    A flat (or linear) start stays flat: one printed angle leaves a ring's H free
+    to leave the plane, so the axes the start does not use are held at zero."""
     from scipy.optimize import least_squares
+    x0 = np.asarray(x0, float)
     n = len(x0)
+    axes = np.flatnonzero(np.ptp(x0, axis=0) > 1e-9)
+
+    def full(p):
+        x = np.tile(x0[0], (n, 1))
+        x[:, axes] = p.reshape(n, len(axes))
+        return x
 
     def res(p):
-        x = p.reshape(n, 3)
+        x = full(p)
         return np.array([1e4 * (np.linalg.norm(x[i] - x[j]) - r) for (i, j), r in bonds]
                         + [_angle(x, *t) - np.radians(a) for t, a in angles]
-                        + list(1e-7 * (p - np.asarray(x0).ravel())))
+                        + list(1e-7 * (p - x0[:, axes].ravel())))
 
-    sol = least_squares(res, np.asarray(x0, float).ravel(), x_scale=1.0, xtol=1e-15, ftol=1e-15, gtol=1e-15,
+    sol = least_squares(res, x0[:, axes].ravel(), x_scale=1.0, xtol=1e-15, ftol=1e-15, gtol=1e-15,
                         max_nfev=2000)
-    x = sol.x.reshape(n, 3)
+    x = full(sol.x)
     db = max(abs(np.linalg.norm(x[i] - x[j]) - r) for (i, j), r in bonds)
     da = max([abs(np.degrees(_angle(x, *t)) - a) for t, a in angles] or [0.0])
     if db > 1e-6 or da > 0.06:
