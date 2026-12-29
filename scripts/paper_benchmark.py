@@ -248,7 +248,7 @@ def theory_minimum(aub, mol, method, basis, info: dict | None = None):
 def warning_lines(log: str, limit: int = 40) -> list:
     """The log's WARNING and fallback lines, at most ``limit``."""
     keep = [ln.strip() for ln in log.splitlines()
-            if "WARNING" in ln or "falling back" in ln or "untilted" in ln]
+            if "WARNING" in ln or "falling back" in ln or "untilted" in ln or "failed" in ln]
     return keep[:limit] + ([f"... {len(keep) - limit} more"] if len(keep) > limit else [])
 
 
@@ -311,10 +311,17 @@ def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path) -> dic
     x = np.asarray(best["coords"], dtype=float)
     starts = sorted({Path(o.workdir).name for o in opts
                      if str(getattr(o, "workdir", "") or "") and Path(o.workdir).name.startswith("start_")})
-    tag = f"start_{int(best.get('idx', -1)):02d}"
-    mine = [o for o in opts if Path(getattr(o, "workdir", "")).name == tag]
     return {"res": res, "coords": x, "searches": searches, "log": buf.getvalue(), "starts": starts,
-            "best_opt": mine[-1] if mine else None, "preset": cfg["preset"]}
+            "best_opt": pick_optimizer(opts, best), "preset": cfg["preset"]}
+
+
+def pick_optimizer(opts, best):
+    """The optimizer whose fit is ``best`` (multistart returns that
+    optimizer's own history list), or None. A refit that failed, or a start
+    that was not the best, never matches."""
+    hist = best.get("history")
+    mine = [o for o in opts if hist is not None and getattr(o, "history", None) is hist]
+    return mine[-1] if mine else None
 
 
 def widths_and_z(mol, best, x) -> dict:
@@ -368,6 +375,17 @@ def hybrid_data_rows(opt):
     return rows
 
 
+def mp2_minimum(searches):
+    """The last converged reference search (the one the tilt used), or None."""
+    conv = [s for s in searches if s.get("converged")]
+    return conv[-1] if conv else None
+
+
+def end_provenance() -> dict:
+    return {"commit": _git("rev-parse", "HEAD"), "dirty": provenance()["dirty"],
+            "load_average": list(os.getloadavg())}
+
+
 def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
     assert level in LEVELS and arm in ARMS, (level, arm)
     method, basis, aub = _setup(level)
@@ -401,14 +419,22 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
         out["tilt"] = {k: bo.get(k) for k in ("setting", "level", "applied", "reason", "targets",
                                               "fallback_from", "uncovered_classes")}
         out["tilt"].update(n_pairs=len(pair_t), untargeted_bonds=missing)
+        hr = best.get("hessian_refresh")
         out["run"] = {"preset": h["preset"], "starts": h["starts"], "best_start": best.get("idx"),
-                      "n_iterations": best.get("n_iterations"), "refresh_hessian": True,
+                      "n_iterations": best.get("n_iterations"),
+                      "hessian_refreshed": isinstance(hr, dict) and "error" not in hr,
+                      "hessian_refresh": {k: v for k, v in hr.items() if not isinstance(v, (list, np.ndarray))}
+                      if isinstance(hr, dict) else hr,
                       "warnings": warning_lines(h["log"])}
         tg = me_targets(best)
         out["me_n_constants"] = len(tg)
         sig = float(aub.SIGMA_X_ANG)
         out["me_sigma_p_ang"] = sig
-        rows_fn = hybrid_data_rows(h["best_opt"]) if h["best_opt"] is not None else None
+        bo_opt = h["best_opt"]
+        rows_fn = None
+        if bo_opt is not None:
+            rows_fn = hybrid_data_rows(bo_opt)
+            out["me_w_chi2_at_answer"] = float(np.sum(np.square(rows_fn(x))))
         out["me_w_available"] = rows_fn is not None
         me_cost = {}
         pre = "" if arm == "hybrid" else "_mp2"
@@ -418,12 +444,12 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
                 xr, me_cost["me_raw"] = _timed(me_fit, mol, tg, th, sig)
                 out["me_raw"] = score_coords(mol, xr)
         else:
-            conv = [s for s in h["searches"] if s.get("converged")]
-            if conv:
-                xm = np.asarray(conv[-1]["coords_ang"], dtype=float)
+            s = mp2_minimum(h["searches"])
+            if s is not None:
+                xm = np.asarray(s["coords_ang"], dtype=float)
                 out["theory_mp2"] = dict(score_coords(mol, xm), coords=xm.tolist(),
-                                         seconds={"wall": float(conv[-1]["wall_s"]), "cpu": float(conv[-1]["cpu_s"])},
-                                         gradient_calls=int(conv[-1]["gradient_calls"]))
+                                         seconds={"wall": float(s["wall_s"]), "cpu": float(s["cpu_s"])},
+                                         gradient_calls=int(s["gradient_calls"]))
             out["mp2_searches"] = [{"converged": bool(s.get("converged")), "wall": s["wall_s"], "cpu": s["cpu_s"],
                                     "gradient_calls": s.get("gradient_calls")} for s in h["searches"]]
         if tg:
@@ -434,8 +460,7 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
             out["me_w" + pre] = score_coords(mol, xw)
         out["me_seconds"] = me_cost
     out["total_seconds"] = {"wall": time.time() - w0, "cpu": _cpu_seconds() - c0}
-    out["provenance_end"] = {"commit": _git("rev-parse", "HEAD"),
-                             "dirty": provenance()["dirty"], "load_average": list(os.getloadavg())}
+    out["provenance_end"] = end_provenance()
     out_dir.mkdir(parents=True, exist_ok=True)
     p = out_dir / f"{level}_{key}_{arm}.json"
     tmp = p.with_suffix(f".tmp{os.getpid()}")
@@ -483,6 +508,8 @@ def load_results(out_dir: Path) -> list:
             rows.append(r)
     for r in rows:
         prov, end = r["provenance"], r.get("provenance_end") or {}
+        if prov.get("commit") in (None, "", "unknown") or not end:
+            raise SystemExit(f"{r['level']} {r['key']} {r['arm']}: no commit recorded at the start or the end")
         if prov.get("dirty") or end.get("dirty"):
             raise SystemExit(f"{r['level']} {r['key']} {r['arm']} ran on a dirty tree")
         if end and end.get("commit") != prov.get("commit"):
@@ -499,39 +526,67 @@ def _group_rows(rows):
     return list(GROUPS.items()) + ([("other", extra)] if extra else []) + [("all held out", HELD_OUT)]
 
 
+def load_ccsdt(out_dir: Path, commit: str | None) -> list:
+    """The cost ladder's cc-pVTZ results (small-basis test rungs skipped),
+    refused on a dirty tree, a commit that changed during the run, or a
+    commit other than ``commit`` (the benchmark's), or than each other's."""
+    cc = [json.loads(p.read_text()) for p in sorted(out_dir.glob("ccsdt_*.json"))]
+    cc = [c for c in cc if c.get("cc_basis", "cc-pvtz") == "cc-pvtz"]
+    for c in cc:
+        prov, end = c["provenance"], c.get("provenance_end") or {}
+        if prov.get("dirty") or end.get("dirty") or end.get("commit") != prov.get("commit"):
+            raise SystemExit(f"ccsdt {c['key']}: dirty tree, or the commit changed during the run")
+    commits = {c["provenance"]["commit"] for c in cc} | ({commit} if commit else set())
+    if len(commits) > 1:
+        raise SystemExit(f"ccsdt results and benchmark results come from more than one commit: {sorted(commits)}")
+    return cc
+
+
+def complete_keys(by: dict, level: str, keys) -> tuple[list, dict]:
+    """The molecules of ``keys`` with every leg valid at ``level``, and the
+    reasons the others are left out."""
+    ok, dropped = [], {}
+    for k in keys:
+        bad = [(leg, w) for leg, arm, _ in LEGS if (w := leg_status(by.get((level, k, arm)), leg)) is not None]
+        if bad:
+            dropped[k] = bad
+        else:
+            ok.append(k)
+    return ok, dropped
+
+
+def _fmt(v, fmt="{:.3f}"):
+    return "-" if v is None or not np.isfinite(v) else fmt.format(v)
+
+
 def table(out_dir: Path) -> str:
     rows = load_results(out_dir)
-    commit = rows[0]["provenance"]["commit"] if rows else "-"
+    commit = rows[0]["provenance"]["commit"] if rows else None
     by = {(r["level"], r["key"], r["arm"]): r for r in rows}
-    lines = [f"commit {commit}. Means over each group's molecules that have every leg; "
-             "the molecules left out, and why, are listed under each level.", ""]
+    lines = [f"commit {commit or '-'}. Every table counts only the molecules that have every leg; the others, "
+             "and why, are listed under each level.", ""]
     for level in LEVELS:
         if not any(k[0] == level for k in by):
             continue
-        dropped = {}
-        for title, field, fmt in (("bond RMS, mA", "bond_rms_ma", "{:.3f}"), ("angle RMS, deg", "angle_rms_deg", "{:.3f}")):
+        groups = [(g, *complete_keys(by, level, keys)) for g, keys in _group_rows(rows)]
+        dropped = {k: v for _, _, d in groups for k, v in d.items()}
+        for title, field in (("bond RMS, mA", "bond_rms_ma"), ("angle RMS, deg", "angle_rms_deg")):
             lines += [f"## {level}: {title}", "| group | n | " + " | ".join(c for _, _, c in LEGS) + " |",
                       "|---|---:|" + "---:|" * len(LEGS)]
-            for g, keys in _group_rows(rows):
-                vals, n = {c: [] for _, _, c in LEGS}, 0
-                for k in keys:
-                    got = [by.get((level, k, arm)) for _, arm, _ in LEGS]
-                    why = [(leg, leg_status(r, leg)) for (leg, _, _), r in zip(LEGS, got)]
-                    bad = [(leg, w) for leg, w in why if w is not None]
-                    if bad:
-                        dropped[k] = bad
-                        continue
-                    n += 1
-                    for (leg, _, c), r in zip(LEGS, got):
-                        v = r[leg].get(field)
-                        vals[c].append(np.nan if v is None else float(v))
-                if n:
-                    lines.append(f"| {g} | {n} | " + " | ".join(fmt.format(np.mean(vals[c])) for _, _, c in LEGS) + " |")
+            for g, ok, _ in groups:
+                if not ok:
+                    continue
+                cells = []
+                for leg, arm, _ in LEGS:
+                    v = [by[(level, k, arm)][leg].get(field) for k in ok]
+                    v = [float(x) for x in v if x is not None]
+                    cells.append(_fmt(np.mean(v) if v else None))
+                lines.append(f"| {g} | {len(ok)} | " + " | ".join(cells) + " |")
             lines.append("")
         z = []
-        for g, keys in _group_rows(rows):
+        for g, ok, _ in groups:
             for arm in ("hybrid", "hybrid_mp2"):
-                zs = [by[(level, k, arm)][arm].get("rms_z") for k in keys if (level, k, arm) in by]
+                zs = [by[(level, k, arm)][arm].get("rms_z") for k in ok]
                 zs = [v for v in zs if v is not None]
                 if zs:
                     z.append(f"| {g} | {arm} | {len(zs)} | {np.sqrt(np.mean(np.square(zs))):.2f} |")
@@ -539,25 +594,27 @@ def table(out_dir: Path) -> str:
             lines += [f"## {level}: bond z rms (error / reported width), pooled over molecules",
                       "| group | arm | n | z rms |", "|---|---|---:|---:|"] + z + [""]
         cost = []
-        for g, keys in _group_rows(rows):
+        for g, ok, _ in groups:
+            if not ok:
+                continue
+
             def med(arm, path):
                 v = []
-                for k in keys:
-                    r = by.get((level, k, arm))
+                for k in ok:
+                    r = by[(level, k, arm)]
                     for p in path:
                         r = None if r is None else r.get(p)
                     if r is not None:
                         v.append(float(r))
-                return (np.median(v), len(v)) if v else (None, 0)
+                return np.median(v) if v else None
             cells = [med("theory", ("theory_seconds", "cpu")), med("hybrid", ("fit_seconds", "cpu")),
                      med("hybrid_mp2", ("fit_seconds", "cpu")), med("hybrid_mp2", ("theory_mp2", "seconds", "cpu")),
                      med("hybrid", ("me_seconds", "me", "cpu")), med("hybrid", ("me_seconds", "me_w", "cpu"))]
-            if any(c[0] is not None for c in cells):
-                cost.append(f"| {g} | " + " | ".join("-" if c[0] is None else f"{c[0]:.0f} ({c[1]})" for c in cells) + " |")
+            cost.append(f"| {g} | {len(ok)} | " + " | ".join(_fmt(c, "{:.1f}") for c in cells) + " |")
         if cost:
-            lines += [f"## {level}: CPU seconds, median (n); one thread",
-                      "| group | theory minimum | hybrid fit | hybrid fit, MP2 targets | MP2 search alone | ME | ME, hybrid's data term |",
-                      "|---|---:|---:|---:|---:|---:|---:|"] + cost + [""]
+            lines += [f"## {level}: CPU seconds, median over the molecules; one thread",
+                      "| group | n | theory minimum | hybrid fit | hybrid fit, MP2 targets | MP2 search alone | ME | "
+                      "ME, hybrid's data term |", "|---|---:|---:|---:|---:|---:|---:|---:|"] + cost + [""]
         ran = {k for (lv, k, _a) in by if lv == level}
         partial = {k: v for k, v in dropped.items() if k in ran}
         if partial:
@@ -567,21 +624,18 @@ def table(out_dir: Path) -> str:
         unrun = sorted(set(sum(GROUPS.values(), [])) - ran)
         if unrun:
             lines += [f"No results yet at {level}: {', '.join(unrun)}", ""]
-    cc = [json.loads(p.read_text()) for p in sorted(out_dir.glob("ccsdt_*.json"))]
-    cc = [c for c in cc if c.get("cc_basis", "cc-pvtz") == "cc-pvtz"]
-    for c in cc:
-        if c["provenance"].get("dirty") or (rows and c["provenance"]["commit"] != commit):
-            raise SystemExit(f"ccsdt {c['key']}: dirty tree or another commit")
+    cc = load_ccsdt(out_dir, commit)
     if cc:
         lines += ["## CCSD(T)(fc)/cc-pVTZ minimum (the expensive rung)",
-                  "| molecule | bond RMS, mA | angle RMS, deg | CPU s | B3LYP hybrid bond RMS, mA | B3LYP hybrid fit CPU s |",
-                  "|---|---:|---:|---:|---:|---:|"]
+                  "| molecule | bond RMS, mA | angle RMS, deg | CPU s | B3LYP hybrid bond RMS, mA | "
+                  "B3LYP theory + hybrid fit CPU s |", "|---|---:|---:|---:|---:|---:|"]
         for c in cc:
             hy = by.get(("b3lyp", c["key"], "hybrid"))
-            lines.append(f"| {c['key']} | {c['ccsdt']['bond_rms_ma']:.3f} | {c['ccsdt']['angle_rms_deg']:.3f} | "
-                         f"{c['total_seconds']['cpu']:.0f} | "
+            good = hy is not None and leg_status(hy, "hybrid") is None and c["ccsdt"].get("converged")
+            lines.append(f"| {c['key']} | {c['ccsdt']['bond_rms_ma']:.3f}{'' if c['ccsdt'].get('converged') else ' (not converged)'} | "
+                         f"{c['ccsdt']['angle_rms_deg']:.3f} | {c['total_seconds']['cpu']:.0f} | "
                          + (f"{hy['hybrid']['bond_rms_ma']:.3f} | {hy['fit_seconds']['cpu'] + hy['theory_seconds']['cpu']:.0f} |"
-                            if hy else "- | - |"))
+                            if good else "- | - |"))
         lines.append("")
     return "\n".join(lines)
 

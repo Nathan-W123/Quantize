@@ -216,7 +216,9 @@ def _full(key, base, **kw):
 def test_table_means_each_group_and_skips_other_json(tmp_path):
     _write(tmp_path, _full("aziridine", 6.0) + _full("pyridine", 12.0))
     (tmp_path / "ccsdt_water.json").write_text(json.dumps({"key": "water", "provenance": {"commit": "c0"},
-                                                           "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1},
+                                                           "provenance_end": {"commit": "c0", "dirty": False},
+                                                           "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1,
+                                                                     "converged": True},
                                                            "total_seconds": {"cpu": 30.0}}))
     txt = pb.table(tmp_path)
     row = next(ln for ln in txt.splitlines() if ln.startswith("| held_out_ten | 2 |") and "bond" not in ln)
@@ -262,6 +264,121 @@ def test_table_refuses_dirty_mixed_or_moving_commits(tmp_path, bad):
         pb.table(tmp_path)
 
 
+def test_table_skips_small_basis_rungs_and_checks_their_commit(tmp_path):
+    cc = {"key": "water", "cc_basis": "6-31g", "provenance": {"commit": "zz", "dirty": False},
+          "provenance_end": {"commit": "zz", "dirty": False},
+          "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1, "converged": True}, "total_seconds": {"cpu": 30.0}}
+    (tmp_path / "ccsdt_6-31g_water.json").write_text(json.dumps(cc))
+    _write(tmp_path, _full("aziridine", 6.0))
+    assert "CCSD(T)" not in pb.table(tmp_path)          # the test rung is not the cc-pVTZ one
+    cc["cc_basis"] = "cc-pvtz"
+    (tmp_path / "ccsdt_water.json").write_text(json.dumps(cc))
+    with pytest.raises(SystemExit, match="more than one commit"):
+        pb.table(tmp_path)                                   # zz against the benchmark's c0
+
+
+@pytest.mark.parametrize("bad", ["dirty_end", "changed"])
+def test_ccsdt_rows_alone_are_still_checked(tmp_path, bad):
+    cc = {"key": "water", "provenance": {"commit": "c0", "dirty": False},
+          "provenance_end": {"commit": "c0", "dirty": bad == "dirty_end"},
+          "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1, "converged": True}, "total_seconds": {"cpu": 30.0}}
+    if bad == "changed":
+        cc["provenance_end"]["commit"] = "c1"
+    (tmp_path / "ccsdt_water.json").write_text(json.dumps(cc))
+    with pytest.raises(SystemExit, match="dirty tree, or the commit changed"):
+        pb.table(tmp_path)
+    cc2 = dict(cc, key="ozone", provenance={"commit": "c9", "dirty": False},
+               provenance_end={"commit": "c9", "dirty": False})
+    cc["provenance_end"] = {"commit": "c0", "dirty": False}
+    (tmp_path / "ccsdt_water.json").write_text(json.dumps(cc))
+    (tmp_path / "ccsdt_ozone.json").write_text(json.dumps(cc2))
+    with pytest.raises(SystemExit, match="more than one commit"):
+        pb.table(tmp_path)
+
+
+def test_mp2_legs_need_the_mp2_targets_applied(tmp_path):
+    rows = _full("aziridine", 6.0)
+    rows[2]["tilt"] = {"applied": True, "targets": None, "fallback_from": None}   # offsets, no fallback note
+    _write(tmp_path, rows)
+    txt = pb.table(tmp_path)
+    assert "hybrid_mp2 (MP2 targets not applied" in txt
+    # The z and CPU tables count the same molecules as the RMS tables: none here.
+    assert "| held_out_ten | hybrid" not in txt and "CPU seconds" not in txt
+
+
+def test_a_dirty_tree_at_the_end_or_no_commit_is_refused(tmp_path):
+    rows = _full("aziridine", 6.0)
+    rows[1]["provenance_end"]["dirty"] = True
+    _write(tmp_path, rows)
+    with pytest.raises(SystemExit, match="dirty"):
+        pb.table(tmp_path)
+    rows[1]["provenance_end"]["dirty"] = False
+    for r in rows:
+        r["provenance"]["commit"] = r["provenance_end"]["commit"] = "unknown"
+    _write(tmp_path, rows)
+    with pytest.raises(SystemExit, match="no commit recorded"):
+        pb.table(tmp_path)
+
+
+def test_end_provenance_reads_git_at_the_end(monkeypatch):
+    monkeypatch.setattr(pb, "_git", lambda *a: "" if a[0] == "status" else "later")
+    assert pb.end_provenance()["commit"] == "later"
+
+
+def test_mp2_minimum_takes_the_last_converged_search():
+    s = [{"converged": True, "n": 1}, {"converged": False, "n": 2}, {"converged": True, "n": 3},
+         {"converged": False, "n": 4}]
+    assert pb.mp2_minimum(s)["n"] == 3
+    assert pb.mp2_minimum([{"converged": False}]) is None and pb.mp2_minimum([]) is None
+
+
+def test_pick_optimizer_is_the_fit_that_is_best():
+    class O:
+        def __init__(self, wd):
+            self.workdir, self.history = wd, []
+    a, b, refit, c = O("x/start_01"), O("x/start_02"), O("x/start_02"), O("x/start_03")
+    opts = [O("x/corrections"), a, b, refit, c]
+    assert pb.pick_optimizer(opts, {"idx": 2, "history": b.history}) is b       # not the failed refit
+    assert pb.pick_optimizer(opts, {"idx": 3, "history": c.history}) is c
+    assert pb.pick_optimizer(opts, {"idx": 3, "history": []}) is None
+    assert pb.pick_optimizer(opts, {"idx": 3}) is None
+
+
+def test_me_fit_with_a_data_term_uses_it_unchanged():
+    # The per-constant data term passed as data_rows gives the same fit.
+    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+    th, tg = _snapshot_targets()
+    sig = float(AUB.SIGMA_X_ANG)
+
+    def rows(c):
+        return [(float(rotational_constants_mhz(c, t["masses"])[t["component"]]) - t["value"]) / t["sigma"] for t in tg]
+    a = pb.me_fit(WATER, tg, th, sig)
+    b = pb.me_fit(WATER, tg, th, sig, data_rows=rows)
+    assert np.allclose(a, b, atol=1e-9)
+
+
+def test_hybrid_data_rows_are_the_spectral_models_own():
+    class Spec:
+        def stacked(self, c, want_jacobian=True):
+            assert want_jacobian is False
+            return None, np.array([1.0, -2.0, 3.0])
+
+    class Opt:
+        spectral = Spec()
+    assert np.array_equal(pb.hybrid_data_rows(Opt())(np.zeros((3, 3))), [1.0, -2.0, 3.0])
+
+
+def test_timed_counts_only_its_own_cpu():
+    _, s = pb._timed(sum, range(1000))
+    assert s["cpu"] < 0.5 < pb._cpu_seconds()
+
+
+def test_ccsd_that_does_not_converge_is_refused():
+    g = pcl.CCSDTGradients(["F", "H"], basis="6-31g", cc_max_cycle=1)
+    with pytest.raises(RuntimeError, match="CCSD did not converge"):
+        g.run_gradient(np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.92]]))
+
+
 # ---- water at HF/6-31G, end to end ---------------------------------------------
 
 @pytest.fixture(scope="module")
@@ -301,6 +418,12 @@ def test_water_end_to_end(water_runs):
     assert len(mp["mp2_searches"]) >= 1
     # quantize run's default: three starts, the Hessian refreshed at the answer.
     assert hy["run"]["preset"] == "BALANCED" and hy["run"]["starts"] == ["start_01", "start_02", "start_03"]
+    assert hy["run"]["hessian_refreshed"] and mp["run"]["hessian_refreshed"]
+    # ME with the hybrid's data term: the rows are the fit's own (chi^2 at the
+    # answer is small), and the ME and MP2-search CPU are their own, not the process's.
+    assert 0 < hy["me_w_chi2_at_answer"] < 5.0
+    assert hy["me_seconds"]["me_w"]["cpu"] < min(1.0, hy["fit_seconds"]["cpu"])
+    assert mp["theory_mp2"]["seconds"]["cpu"] <= mp["fit_seconds"]["cpu"]
     assert hy["hybrid"]["rms_z"] is not None and hy["hybrid"]["rms_z"] > 0
     for r in runs.values():
         assert r["provenance"]["commit"] and r["provenance"]["pyscf"]

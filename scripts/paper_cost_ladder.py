@@ -33,8 +33,9 @@ import paper_benchmark as pb  # noqa: E402
 class CCSDTGradients:
     """run_gradient(coords_ang) -> GradientResult at RCCSD(T)(fc)/cc-pVTZ."""
 
-    def __init__(self, elems, basis="cc-pvtz"):
+    def __init__(self, elems, basis="cc-pvtz", cc_max_cycle=50):
         self.elems, self.basis, self.nao, self.calls = list(elems), basis, None, 0
+        self.cc_max_cycle = int(cc_max_cycle)
         self.last_e_t, self.last_frozen = None, None
 
     def run_gradient(self, coords_ang):
@@ -52,6 +53,7 @@ class CCSDTGradients:
             raise RuntimeError(f"RHF did not converge at call {self.calls + 1}")
         mycc = cc.CCSD(mf, frozen=frozen_core_orbitals(self.elems))
         mycc.conv_tol = 1e-9
+        mycc.max_cycle = self.cc_max_cycle
         mycc.kernel()
         if not mycc.converged:
             raise RuntimeError(f"CCSD did not converge at call {self.calls + 1}")
