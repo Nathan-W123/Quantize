@@ -25,6 +25,6 @@ Request: Q-331 option 1 (auto-picked 15:23 UTC, D-481): measure optimizer.symmet
 - 17:08 UTC: the 1e-6 control limit came from water, which has no group-breaking species; aziridine's CDc/CDt harmonic corrections carry a 1e-5 relative noise that reaches the bonds at 5e-5 mA. A control limit needs the noise floor measured on a case with the sensitive feature (fold into L-19 at wrap-up).
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 ## Pending question
-- Q-333 (asked 18:04 UTC, paper thread after the D-482 novelty check): next? 1 (Recommended) draft a one-page paper proposal (scratchpad/paper/, no new runs); 2 a deeper literature review (subagents, costs more); 3 done for now with the paper thread. Deadline 18:20 UTC, wake-up trig_01MEghJpGDK5uqPS7bZK4DUD. T-237's what's-next becomes Q-334.
+- Q-334 (asked 18:21 UTC, paper thread after the D-483 proposal): next? 1 (Recommended) copy novelty_check.md and proposal.md into the repo under docs/paper/ so they survive the session; 2 start gap 1 (write the frozen-version rebuild harness; its runs wait for T-237 to free the CPUs); 3 done with the paper thread for now. Deadline 18:37 UTC, wake-up trig_015nyYUsNXz76r8EarPqzwim. T-237's what's-next becomes Q-335.
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff

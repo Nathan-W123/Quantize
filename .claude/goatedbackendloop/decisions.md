@@ -3648,3 +3648,11 @@
 - Revisit if: the user wants the proposal drafted first, or the check finds the method already published.
 - Outcome 18:04 UTC: seven searches (abstracts only). Closest work: mixed estimation and SARACEN (theory as parameter restraints with set weights) and Ryde's quantum refinement in crystallography (QM energy in the refinement target). No search found the energy surface used as the prior in a rotational-constant fit; that is the likely novel claim, to be framed against mixed estimation (a quadratic energy prior acts like a Hessian-correlated predicate set). Summary: scratchpad/paper/novelty_check.md. Not a full review.
 
+### D-483 · Q-333: draft a one-page paper proposal, no new runs (2026-12-29)
+- Decision: draft scratchpad/paper/proposal.md: working title (quantum refinement for rotational spectroscopy), the claim, the method in one paragraph, evidence from the README tables and T-231, seven gaps ranked, a plan, journals, risks.
+- Why: the user asked whether a paper is feasible; D-482 found the likely novel claim; a proposal shows what a paper needs.
+- Alternatives considered: a deeper literature review with subagents (option 2); done with the paper thread (option 3).
+- Source: auto-picked, no answer in 15 min (deadline 18:20 UTC)
+- Revisit if: the user wants a different framing or venue, or wants the gaps started.
+- Outcome 18:21 UTC: drafted. Top gaps: one frozen version and one rebuild of every table (about 1-2 days of computing), a fair mixed-estimation baseline, and the ablation of the energy-surface prior against the same information as predicates.
+
