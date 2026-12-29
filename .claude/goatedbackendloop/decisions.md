@@ -3623,3 +3623,10 @@
 - Source: measured; fix pending the user
 - Revisit if: a molecule shows refusals with no symmetry-breaking species.
 
+### D-480 · Q-330: build fix (a) as an opt-in: solve the joint step in the stated group's symmetric subspace (2026-12-29)
+- Decision: T-236 adds an opt-in setting (default off, so no answer changes without it) under which the joint step is solved inside the symmetric subspace of the stated or detected point group, instead of over every direction and then symmetrised; verify on pyridine, furan, pyrimidine (HF/6-31G) and water+HDO: bootstrap refits usable, widths against the analytic ones, main-fit shifts against the T-235 polish; independent verifier with a mutation pass.
+- Why: Q-330's recommended option; D-479's root cause. Opt-in keeps every default answer unchanged until the user decides.
+- Alternatives considered: (b) bootstrap-only polish; turning (a) on by default (changes answers: the user's call); done for now.
+- Source: auto-picked, no answer in 15 min (deadline 14:32 UTC)
+- Revisit if: the restricted step changes the objective (the quantum weight calibration must stay the unrestricted one), or a split-objective run needs the same.
+

@@ -242,8 +242,21 @@ class SubspaceOptimizer:
         return evecs @ np.diag(np.maximum(evals, floor)) @ evecs.T
 
     def _joint_step(self, J, residual, gradient, hessian, alpha_q,
-                    prior_displacement=None, curvature_correction=None):
+                    prior_displacement=None, curvature_correction=None,
+                    subspace=None):
         """MAP step: (JᵀJ + α_q H + P + λI + K) dp = Jᵀr − α_q g − P (x − x_target).
+
+        ``subspace`` (S, n_p x k), when given, restricts the step to
+        dp = S y and solves the same quadratic model over y alone:
+        (Sᵀ M S) y = Sᵀ b, with M and b the full system above. With a point
+        group imposed the caller passes the group's symmetric directions
+        (MolecularOptimizer.symmetric_subspace_step). Solving over every
+        direction and then symmetrising stops where the symmetric part of
+        M⁻¹ b vanishes, not where the symmetric part of the gradient does,
+        and the two differ whenever an isotopologue breaks the group: pyridine
+        with its [2-13C] and [2-2H] species stopped 0.027 posterior widths
+        (0.22 mA) from its own optimum, and 16 of 16 bootstrap refits stopped
+        0.19-0.89 widths away and were refused (D-479).
 
         Unlike the split step this has no hard range/null partition, so the
         quantum surface retains influence over every direction in proportion to
@@ -348,6 +361,19 @@ class SubspaceOptimizer:
         A = A + self.lambda_damp * scale * np.eye(A.shape[0])
         if curvature_correction is not None and np.shape(curvature_correction) == A.shape:
             A = A + np.asarray(curvature_correction, dtype=float)
+        if subspace is not None:
+            S = np.asarray(subspace, dtype=float)
+            if S.ndim != 2 or S.shape[0] != A.shape[0]:
+                raise ValueError(f"subspace must have {A.shape[0]} rows, got shape {S.shape}")
+            if S.shape[1] == 0:
+                return np.zeros(A.shape[0])
+            A_s = S.T @ A @ S
+            rhs_s = S.T @ rhs
+            try:
+                y = np.linalg.solve(A_s, rhs_s)
+            except np.linalg.LinAlgError:
+                y = np.linalg.pinv(A_s) @ rhs_s
+            return S @ y
         try:
             return np.linalg.solve(A, rhs)
         except np.linalg.LinAlgError:
@@ -463,7 +489,7 @@ class SubspaceOptimizer:
 
     def step(self, J, residual, gradient, hessian, B=None,
              prior_displacement=None, weight_hessian=None,
-             curvature_correction=None):
+             curvature_correction=None, subspace=None):
         """
         Full hybrid step in whatever parameter space J is defined over.
 
@@ -487,6 +513,8 @@ class SubspaceOptimizer:
                    Cartesian: Hartree/Å;  Internal: already transformed via B+^T gx
         hessian  : (n_p, n_p) energy Hessian in parameter space
                    Cartesian: Hartree/Ų; Internal: B+^T Hx B+
+        subspace : (n_p, k) or None  directions the joint step is restricted
+                   to (see _joint_step); the split step does not take one.
 
         Returns
         -------
@@ -504,8 +532,11 @@ class SubspaceOptimizer:
         if self.objective_mode == "joint":
             dp = self._joint_step(J, residual, gradient, hessian, alpha_q_eff,
                                   prior_displacement=prior_displacement,
-                                  curvature_correction=curvature_correction)
+                                  curvature_correction=curvature_correction,
+                                  subspace=subspace)
         else:
+            if subspace is not None:
+                raise ValueError("a restricted step (subspace) is for the joint objective only")
             dp_range = self.range_step(U, s, Vt, rank, residual)
             dp_null = self.null_step(Vt, rank, gradient, hessian)
             # Numerical safeguard: keep quantum correction strictly in J-null space.

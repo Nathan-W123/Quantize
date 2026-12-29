@@ -623,8 +623,12 @@ _OPTIMIZER_INTS = ("max_iter", "hess_recalc_every", "hess_recalc_min", "hess_rec
 # sigma_x (default true, D-170); false restores 1 / (1/2 lambda_bar sigma_x^2).
 # exact_curvature_where_flagged: false reproduces the Gauss-Newton fit and
 # report (D-145); absent, the constructor's default (true) applies.
+# symmetric_subspace_step: solve the joint step inside the imposed point
+# group's symmetric directions instead of solving over all and symmetrising
+# (default false, D-480; joint objective only).
 _OPTIMIZER_BOOLS = ("adaptive_hess_schedule", "dynamic_quantum_weight",
-                    "match_prior_bond_widths", "exact_curvature_where_flagged")
+                    "match_prior_bond_widths", "exact_curvature_where_flagged",
+                    "symmetric_subspace_step")
 #: Every key an optimizer: block may carry -- the builder passes exactly these
 #: to MolecularOptimizer (run_generic.build_run_inputs).
 _OPTIMIZER_KEYS = (_OPTIMIZER_FLOATS + _OPTIMIZER_NULLABLE_FLOATS + _OPTIMIZER_INTS
@@ -741,6 +745,9 @@ def _validate_optimizer_block(cfg: dict[str, Any]) -> None:
         if mode not in ("joint", "split"):
             raise ConfigError(
                 f"'optimizer.objective_mode' must be joint or split (got {opt['objective_mode']!r}).")
+        if mode == "split" and opt.get("symmetric_subspace_step") is True:
+            raise ConfigError("'optimizer.symmetric_subspace_step' applies to the joint objective "
+                              "only; it cannot be used with objective_mode: split.")
 
 
 _VALID_ROVIB_MODES = {

@@ -797,6 +797,9 @@ def test_the_builder_passes_exactly_the_keys_validation_accepts():
     block.update({k: 3 for k in _OPTIMIZER_INTS})
     block.update({k: True for k in _OPTIMIZER_BOOLS})
     block["objective_mode"] = "split"
+    # Split (for conv_freq, which only a split fit keeps) refuses the
+    # joint-only restricted step, so that one passes as false here.
+    block["symmetric_subspace_step"] = False
     assert set(block) == set(_OPTIMIZER_KEYS)
     cfg["optimizer"] = block
     validate_config(cfg)

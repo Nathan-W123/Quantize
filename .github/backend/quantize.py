@@ -627,6 +627,7 @@ class MolecularOptimizer:
         ic_micro_iter=20,
         ic_cartesian_fallback=True,
         exact_curvature_where_flagged=True,
+        symmetric_subspace_step=False,
         match_prior_bond_widths=True,
         ic_prior_weight=None,
         ic_prior_sigma_bond=None,
@@ -1439,6 +1440,18 @@ class MolecularOptimizer:
         # Gauss-Newton fit and report, with the check's warnings only.
         self._exact_curvature = bool(exact_curvature_where_flagged)
         self._exact_curvature_steps = 0
+        # Opt-in (D-480): with a point group imposed, solve the joint step
+        # over the group's symmetric directions instead of over every
+        # direction and then symmetrising. The two stop at different points
+        # when an isotopologue breaks the group (D-479; _step_subspace).
+        # Off by default, so no answer changes unless it is asked for.
+        self._symmetric_subspace_step = bool(symmetric_subspace_step)
+        if self._symmetric_subspace_step and objective_mode != "joint":
+            raise ValueError("symmetric_subspace_step applies to the joint objective only "
+                             f"(objective_mode={objective_mode!r}).")
+        if self._symmetric_subspace_step and self.symmetry is not None:
+            print(f"[symmetry] joint steps solved inside the {self.point_group}-symmetric "
+                  f"directions (symmetric_subspace_step).")
         self._ic_fallback_steps = 0
         self._ic_switched = False
         # THE INTERNAL-COORDINATE PRIOR IS A THIRD TERM, so by default it is
@@ -3568,7 +3581,8 @@ class MolecularOptimizer:
         opt = self.optimizer
         dx = np.asarray(opt._joint_step(Jx, residual_w, gx, H, float(alpha_q),
                                         prior_displacement=self._prior_displacement(),
-                                        curvature_correction=self._step_curvature_correction(self.coords)),
+                                        curvature_correction=self._step_curvature_correction(self.coords),
+                                        subspace=self._step_subspace()),
                         dtype=float).ravel()
         if opt.use_internal_preconditioner:
             dx = opt._apply_internal_preconditioner(dx, B)
@@ -4615,7 +4629,8 @@ class MolecularOptimizer:
                 weight_hessian=(H if _internal and not self.spectral_only else None),
                 curvature_correction=self._step_curvature_correction(
                     self.coords, Bq=_ic_B_active if _internal else None,
-                    Bplus=_ic_Bplus if _internal else None))
+                    Bplus=_ic_Bplus if _internal else None),
+                subspace=self._step_subspace(Bq=_ic_B_active if _internal else None))
             self._last_alpha_q_eff = float(alpha_q_eff)
             if self.optimizer.objective_mode != "joint":
                 # What the split step solved with at this geometry, in its own
@@ -7192,6 +7207,47 @@ class MolecularOptimizer:
         basis.setflags(write=False)
         self._physical_basis_cache = (key, basis)
         return basis
+
+    def _step_subspace(self, Bq=None):
+        """The directions the joint step is restricted to, or None for all.
+
+        Only with symmetric_subspace_step on, a point group imposed and the
+        joint objective: an orthonormal basis of the group's symmetric
+        Cartesian displacements, or, given the active Wilson B matrix ``Bq``
+        (internal mode, dq = B dx), of their image in q-space, with the
+        directions B sends to zero (symmetric rigid motions) dropped.
+
+        WHY. The fit symmetrises after every step, so it can only move along
+        these directions, but the step was solved over all of them: its
+        fixed point is where the symmetric part of M^-1 b vanishes (M the
+        step's matrix, b its right-hand side), not where the symmetric part
+        of the gradient does. They agree while every isotopologue keeps the
+        group. One that breaks it ([2-13C] pyridine, HDO under C2v) pulls
+        along the asymmetric directions, M couples that pull back into the
+        symmetric ones, and the fit stops short of its own optimum: pyridine
+        0.027 posterior widths (0.22 mA), furan 0.063 (0.61 mA), pyrimidine
+        0.064 (0.65 mA). Bootstrap draws enlarge the pull, so their refits
+        stopped 0.13-0.95 widths away and every one was refused, leaving the
+        rings with no interval. Solved over these directions, the step's
+        fixed point is the constrained optimum (D-479).
+        """
+        if not self._symmetric_subspace_step or self.optimizer.objective_mode != "joint":
+            return None
+        n = 3 * len(self.elems)
+        Pi = self._symmetry_projector(n)
+        if Pi is None:
+            return None
+        w, U = np.linalg.eigh((Pi + Pi.T) / 2.0)
+        S = U[:, w > 0.5]
+        if Bq is None:
+            return S
+        Bq = np.asarray(Bq, dtype=float)
+        if Bq.ndim != 2 or Bq.shape[1] != n:
+            return None
+        Uq, s, _ = np.linalg.svd(Bq @ S, full_matrices=False)
+        if s.size == 0 or not np.isfinite(s).all() or s.max() <= 0.0:
+            return Uq[:, :0]
+        return Uq[:, s > 1e-10 * s.max()]
 
     def _symmetry_projector(self, size):
         """The imposed point group's orthogonal projector, or None.
