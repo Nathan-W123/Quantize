@@ -3599,3 +3599,11 @@
 - Source: auto-picked, no answer in 15 min (deadline 10:53 UTC)
 - Revisit if: a search's result is not JSON, or a backend's search depends on state the cache does not see.
 
+### D-477 · T-234 outcome: the held corrections' minimum search is cached (2026-12-29)
+- Decision: shipped D-476 as designed (e9800c5, 2ec2d00, 9ce0d63). A hit restores the backend's state, sets last_optimise (stored as ordered [key, value] pairs, since the header is written with sorted keys) and prints what the search printed; an argument or record that JSON would change (a numpy value, a tuple) leaves the search uncached; the wrapper offers optimise only when the backend has one; the run log names minimum searches.
+- Why: measured. Water (B3LYP, HF, MP2 at sto-3g, and a search stopped after 2 steps): the search, the Hessian and gradient after it, the record, the printed lines and the end state equal an uncached backend bit for bit on the run that stores and on the run that reads. Pyridine HF/6-31G (8 isotopologues, BALANCED, one thread): quantize run uncached 2789 s, cached and storing 2765 s, cached and reading 10 s, all 11 exports byte-identical; quantize uncertainty after the run 2932 s uncached, 123 s cached, every output file identical but for timings, timestamps and paths. Cache 12 MB. Mutation pass: 14 mutants, all killed after three tests were added (D-477 survivors: a tuple argument, a tuple in the record, the environment left out of the search's key).
+- Side finding (not this change's): both bootstrap refits were refused on both runs (0.4 and 0.597 posterior widths from their own optimum, limit 0.0756), so pyridine's uncertainty run gives no bootstrap interval: backlog B15.
+- Alternatives considered: as D-476.
+- Source: recommended and auto-picked (D-476); outcome measured
+- Revisit if: a backend's search reads state the cache does not see, or ORCA/psi4 gain a search worth caching.
+
