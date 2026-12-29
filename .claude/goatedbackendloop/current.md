@@ -13,6 +13,7 @@ Request: Q-331 option 1 (auto-picked 15:23 UTC, D-481): measure optimizer.symmet
 - N3 · build · arm S on 19 molecules · after: N1 · running · handoff: -
 - N4 · verify · score (D-481), spot checks on planar Cs, engagement · after: N2, N3 · pending · handoff: -
 ## Progress
+- 17:27 UTC: the lanes were stopped at the 2 h background limit with pyridine S and furan S unfinished; restarted (task b19ks7hny). The harness cache holds their computed calls, so the reruns replay up to the stop. Restart again at each stop.
 - 17:08 UTC: aziridine control A2 done; it differs from T-231's A by 5.4e-5 mA (over the 1e-6 limit). Traced to the quantum noise floor: the first difference is in CDc/CDt harmonic corrections before the optimiser starts; the default code is unchanged. Control limit amended to BAR/10 = 5e-4 mA before any counting S result (D-481). Pyridine S and furan S running. Next check-in trig_017m1rx54u67RTVQEHU5UPaJ at 18:39 UTC.
 - 15:34 UTC: water S done (engaged; = A to 1e-10 mA, no breaking species). Check-in trig_01UQm2GkALvCRDxbui3TiozR at 17:05 UTC. Held-out ten expected about 20:30 UTC, all 19 about 21:00, the out-of-sample three overnight.
 - 15:33 UTC: control cut to water + aziridine, rule amended before any S result; S arm running (water first).
