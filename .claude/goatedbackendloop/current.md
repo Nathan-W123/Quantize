@@ -18,6 +18,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
 - 18:41 UTC: scripts committed (9b7c750); water HF: theory 8.14, hybrid 0.52, ME 0.21, MP2 alone 1.30, CCSD(T)/cc-pVTZ 1.66 mA (32 s).
+- 19:20 UTC: Q-335 auto-picked option 1 (D-487): hexatriene left out, kept in docs/paper/candidates; docs/paper/test_set.md written.
 - 19:15 UTC: verifier round 1 fixed (16d89b6): a mixed-estimation leg with the hybrid's own data term (water HF: hybrid 0.516, ME 0.210, ME with the hybrid's data term 0.249 mA), groups split on the offsets pool, every dropped leg listed; round 2 running. Dimethyl ether HF hybrid 1.204 mA in 650 s.
 - 19:02 UTC: dimethyl ether added (D-485); T-237 paused (D-486); the rebuild gets all four CPUs once the verifier is back.
 - 18:45 UTC: literature review done (N2); refs copied to docs/paper/literature_refs.json.
@@ -39,6 +40,5 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit (folded into L-19).
 - 18:35 UTC: multistart runs its starts in worker processes, so wrapping MolecularOptimizer.run in the parent saw nothing; the best start's spectral snapshot carries the fitted constants instead.
 ## Pending question
-- Q-335 (asked 19:03 UTC): cis-hexatriene (14 atoms, reference 0.87 mA, fails the 0.5 bar like pyridazine): 1 (Recommended) leave it out, dimethyl ether is the new flexible case, record why in docs/paper; 2 score it beside the set in the paper only, its reference width shown, outside the held-out averages (never auto-picked: a looser bar is the user's call); 3 add propane (open access, two rotors) as a second flexible case. Deadline 19:19 UTC, wake-up trig_014ANH1RZNjzgsMHbyfQC5G9.
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff

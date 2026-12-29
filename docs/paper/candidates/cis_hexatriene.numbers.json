@@ -1,0 +1,852 @@
+{
+ "molecule": "cis-1,3,5-hexatriene (Z)-C6H8 (C2v, planar), 14 atoms",
+ "downloaded": "2026-12-29",
+ "files": {
+  "piccardo_se.pdf": {
+   "url": "https://cris.unibo.it/bitstream/11585/523965/7/Semi-Experimental.pdf (accepted manuscript)",
+   "sha256": "12567ce94ab5120fd483d1bc941191c6ac73a7379cbc6436c0b4b60efdfa3f17"
+  },
+  "piccardo_si.pdf": {
+   "url": "https://cris.unibo.it/bitstream/11585/523965/8/jp511432m_si_001.pdf (supporting information, 35 pages; the retrieve/handle/11585/523965/878907/jp511432m_si_001.pdf URL returned a Cloudflare 403 page on the download date)",
+   "sha256": "e59b65d62b7fd525cc1d143d53ef4916afccbbcdaf80114d20b612e8e62651ce"
+  }
+ },
+ "text_extraction": "pdftotext -layout -> piccardo_se.txt, piccardo_si.txt; rows read by tools/parse_piccardo.py; every printed token re-found in order in the pdftotext -raw dumps by tools/crosscheck_raw.py (0 missing); the SI pages (printed 15, 16) and the Table 4 pages (printed 34, 37; PDF pages 36, 39) also checked by eye on 100-110 dpi renderings; cis-hexatriene is the RIGHT-hand column of SI p. 16",
+ "source": "Piccardo, Penocchio, Puzzarini, Biczysko & Barone, J. Phys. Chem. A 119, 2058 (2015), doi 10.1021/jp511432m",
+ "structure_primary": "Craig, Chen, Fuson, Tian, van Besien, Conrad, Tubergen, Rudolph & Demaison, J. Phys. Chem. A 117, 9391-9400 (2013) (paper ref. 91), MP2/VTZ r_e^SE, quoted in Table 4 (footnote h: 'MP2/VTZ reSE from ref. 91'); not read",
+ "constants_primary": {
+  "d": "SI ref. 128: Suenram, Pate, Lesarri, Neill, Shipman, Holmes, Leyden & Craig, J. Phys. Chem. A 113, 1864-1868 (2009) (parent, 13C1, 13C2, 13C3); not read",
+  "e": "SI ref. 129: Craig et al., J. Phys. Chem. A 117, 9391-9400 (2013) (the five D species); not read"
+ },
+ "atom_numbering": "module: 0 C1, 1 C2, 2 C3, 3 C4, 4 C5, 5 C6, 6 H1cis, 7 H1trans, 8 H2, 9 H3, 10 H4, 11 H5, 12 H6cis, 13 H6trans; planar, C3=C4 Z, C-C single bonds s-trans; Hcis on C1 cis to C3 across C1=C2",
+ "sigma_levels": {
+  "structure": "not stated",
+  "constants": "not stated"
+ },
+ "text_quotes": {
+  "discussion": [
+   {
+    "line_no": 1028,
+    "line": "Butadiene and cis-hexatriene are planar C2h and C2v molecules, respectively, belonging to"
+   },
+   {
+    "line_no": 1029,
+    "line": "the class of polyenes, which are of great importance in biology and organic electronics due"
+   },
+   {
+    "line_no": 1030,
+    "line": "to a π-electron delocalization that increases as the C=C chain gets longer. In analogy with"
+   },
+   {
+    "line_no": 1031,
+    "line": "ethene, a reSE structure for butadiene was obtained by Craig and coworkers from the average"
+   },
+   {
+    "line_no": 1032,
+    "line": "of different MP2 and B3LYP reSE geometries. The B3LYP/SNSD reSE parameters, obtained"
+   },
+   {
+    "line_no": 1033,
+    "line": "by fitting the SE IeA and IeC moments of inertia, agree with those of ref. 103 within the"
+   },
+   {
+    "line_no": 1034,
+    "line": "respective error bars."
+   },
+   {
+    "line_no": 1035,
+    "line": "The B3LYP/SNSD SE equilibrium structure of cis-hexatriene is in good agreement with"
+   },
+   {
+    "line_no": 1036,
+    "line": "that obtained using a MP2/VTZ force field. 91 The largest discrepancy (about 0.0028 Å) is"
+   },
+   {
+    "line_no": 1037,
+    "line": "observed for the C3-H bond length. The r0 structure shows consistently longer bond lengths,"
+   },
+   {
+    "line_no": 1038,
+    "line": "up to about 0.01 Å, again for the C3-H bond. Contrary to the molecules discussed above, in"
+   },
+   {
+    "line_no": 1039,
+    "line": "the case of cis-hexatriene the inclusion of the (∆B0β )QM terms in the fitting procedure only"
+   },
+   {
+    "line_no": 1040,
+    "line": ""
+   },
+   {
+    "line_no": 1041,
+    "line": ""
+   },
+   {
+    "line_no": 1042,
+    "line": "                                                25"
+   },
+   {
+    "line_no": 1043,
+    "line": "\fleads to a small reduction of the RMS residuals (1.7 kHz for reSE with respect to 2.2 kHz for"
+   },
+   {
+    "line_no": 1044,
+    "line": "r0 )."
+   },
+   {
+    "line_no": 1045,
+    "line": "It is noteworthy that the lengthening of the C=C double bonds as a consequence of π-electron"
+   },
+   {
+    "line_no": 1046,
+    "line": "delocalization is well reproduced: the C=C bond length is 1.3211/1.3245 Å in CH2 CHF/cis-"
+   },
+   {
+    "line_no": 1047,
+    "line": "CHFCHCl (a single C=C bonded to halogen atoms), 1.3326 Å in propene (a single C=C"
+   },
+   {
+    "line_no": 1048,
+    "line": "bond linked to a methyl group) and 1.3418/1.3509 Å in cis-hexatriene (three C=C groups)."
+   },
+   {
+    "line_no": 1049,
+    "line": "For the latter, the length of the central C=C bond (large conjugation) is 1.3509 Å and"
+   },
+   {
+    "line_no": 1050,
+    "line": "that of the terminal C=C one (lower conjugation) is 1.3418 Å, thus well reproducing the"
+   },
+   {
+    "line_no": 1051,
+    "line": "expected behaviour. It is also interesting to note that the C-C single bond length decreases"
+   },
+   {
+    "line_no": 1052,
+    "line": "from 1.4956 Å in propene (sp2 − sp3 type without any conjugation) to 1.4510 Å (conjugated"
+   },
+   {
+    "line_no": 1053,
+    "line": "sp2 − sp2 bond) in cis-hexatriene."
+   }
+  ],
+  "table4_footnote_h": {
+   "line_no": 1574,
+   "line": "h) MP2/VTZ reSE from ref. 91."
+  },
+  "table4_footnote_a": [
+   {
+    "line_no": 1559,
+    "line": "a) All fits have been performed on moments of inertia. For all structures evaluated in this work, the"
+   },
+   {
+    "line_no": 1560,
+    "line": "uncertainties on the geometrical parameters are reported within parentheses, rounded to 1 · 10−4 Å for"
+   },
+   {
+    "line_no": 1561,
+    "line": "lengths and 1 · 10−2 degrees for angles if smaller than these values. ∆e = I C − I B − I A is the inertial"
+   },
+   {
+    "line_no": 1562,
+    "line": "                                       β"
+   }
+  ],
+  "ref_91": [
+   {
+    "line_no": 2468,
+    "line": "(91) Craig, N. C.; Chen, Y.; Fuson, H. A.; Tian, H.; van Besien, H.; Conrad, A. R.;"
+   },
+   {
+    "line_no": 2469,
+    "line": "     Tubergen, M. J.; Rudolph, H. D.; Demaison, J. Microwave Spectra of the Deuterium"
+   },
+   {
+    "line_no": 2470,
+    "line": "     Isotopologues of cis-Hexatriene and a Semiexperimental Equilibrium Structure. J."
+   },
+   {
+    "line_no": 2471,
+    "line": "     Phys. Chem. A 2013, 117, 9391–9400."
+   }
+  ],
+  "si_ref_128_129": [
+   {
+    "line_no": 2089,
+    "line": "(128) Suenram, R. D.; Pate, B. H.; Lesarri, A.; Neill, J. L.; Shipman, S.; Holmes, R. A.;"
+   },
+   {
+    "line_no": 2090,
+    "line": "      Leyden, M. C.; Craig, N. C. Semiexperimental Equilibrium Structure for the C6 Back-"
+   },
+   {
+    "line_no": 2091,
+    "line": "      bone of cis-1,3,5-Hexatriene; Structural Evidence for Greater π-Electron Delocaliza-"
+   },
+   {
+    "line_no": 2092,
+    "line": "      tion with Increasing Chain Length in Polyenes. J. Phys. Chem. A 2009, 113, 1864–"
+   },
+   {
+    "line_no": 2093,
+    "line": "      1868."
+   },
+   {
+    "line_no": 2094,
+    "line": ""
+   },
+   {
+    "line_no": 2095,
+    "line": "(129) Craig, N. C.; Chen, Y.; Fuson, H. A.; Tian, H.; van Besien, H.; Conrad, A. R.;"
+   },
+   {
+    "line_no": 2096,
+    "line": "      Tubergen, M. J.; Rudolph, H. D.; Demaison, J. Microwave Spectra of the Deuterium"
+   },
+   {
+    "line_no": 2097,
+    "line": "      Isotopologues of cis-Hexatriene and a Semiexperimental Equilibrium Structure. J."
+   },
+   {
+    "line_no": 2098,
+    "line": "      Phys. Chem. A 2013, 117, 9391–9400."
+   }
+  ]
+ },
+ "primary_abstract": {
+  "record": "Europe PMC, PMID 23237234, doi 10.1021/jp311035c (dl/epmc_craig2013.json); abstract only, paper not read",
+  "abstract": "Microwave transitions and ground state rotational constants are reported for five newly synthesized deuterium isotopologues of cis-1,3,5-hexatriene (cHTE). These rotational constants along with those of the parent and the three (13)C species are used with vibration-rotation constants calculated from an MP2/cc-pVTZ model to derive an equilibrium structure. That structure is improved by the mixed estimation method. In this method, internal coordinates from good-quality quantum chemical calculations (with appropriate uncertainties) are fit simultaneously with moments of inertia of the full set of isotopologues. The new structure of cHTE is confirmed to be planar and is stabilized by an interaction between the hydrogen atoms H2 and H5, which form a bond and participate in a six-membered ring. cHTE shows larger structural effects of π-electron delocalization than does butadiene with the effects being magnified in the center of the molecule. Thus, strong structural evidence now exists for an increase in π-electron delocalization as the polyene chain lengthens."
+ },
+ "checks": {
+  "transcription": "27 constants: parser vs entry 0 mismatches; parser tokens vs pdftotext -raw 0 missing; D(-C3) B0 575.8974 and C0 411.9484 confirmed on the page image",
+  "geometry": "13 parameters rebuild exactly; planar; dihedrals C1=C2-C3=C4 180, C2-C3=C4-C5 0",
+  "B0_vs_rigid_Be": "(B0 - Be)/Be at r_e^SE, 8 scored: A -1.233 to -1.298 %, B -0.476 to -0.498 %, C -0.509 to -0.528 %; all negative",
+  "corrected_constants": "Be^SE = B0 + (SI -dBvib) - (SI dBel) minus rigid Be at the B3LYP/SNSD reSE: within 0.264 MHz for all 8 scored species",
+  "D(-C3)": "printed B0, C0: -63.6 %, -71.0 %; with a leading '1' (1575.8974, 1411.9484): -0.516 %, -0.539 % and +0.13, +0.13 MHz against the corrected constants; A0 as printed: -1.173 %, +0.04 MHz. Kept as printed, not scored.",
+  "cis_trans": "Dcis/Dtrans swapped: about 420 MHz off on A against the corrected constants (+1.68 / -4.12 %)",
+  "D2(-C1)": "1,1-d2: -0.10/+0.10/+0.10 MHz; (Z,Z)-1,6-d2 -434, (E,E) +387, (Z,E) -47 MHz on A",
+  "13C_sites": "heavy-atom shift test right sites 0.0135-0.0301, wrong sites >= 1.149 percentage points (line 0.075)",
+  "inertial_defect": "ground state -0.163 to -0.184 u A^2 (parent -0.166); Table 4 r0 column prints mean -0.17124",
+  "repository_test_bounds": "planar but negative defect: the planar branch (0.01 < defect < 0.2) of test_every_species_sits_just_off_its_rigid_constants would fail; geometry_re_uncertainty 0.87 mA (level not stated) fails the 0.5 mA bar at 1-sigma"
+ },
+ "doubt_method_spread": "Table 4 same rows, 'reSE B3LYP/SNSD': r(C1=C2) 1.3418(8), r(C2-C3) 1.4510(17), r(C3=C4) 1.3509(24), r(C1-Hcis) 1.0815(22), r(C1-Htrans) 1.0800(18), r(C2-H) 1.0866(19), r(C3-H) 1.0813(10): +1.9, +0.6, +0.9, -1.1, +0.2, -1.3, -2.9 mA from the literature values",
+ "si_table2_cis_hexatriene": [
+  {
+   "entry_label": "parent",
+   "entry_subs": {},
+   "label_as_printed": "parent",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14651.2292,
+   "decimals": 4,
+   "sigma": 0.0007,
+   "printed": "14651.2292(7)d",
+   "ref_letter": "d",
+   "line_no": 1044,
+   "line": " parent           A            6842.486(13)a         49.339   −0.422       parent           A   14651.2292(7)d   190.342   −1.325",
+   "minus_dBvib": 190.342,
+   "dBel": -1.325
+  },
+  {
+   "entry_label": "parent",
+   "entry_subs": {},
+   "label_as_printed": "parent",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1583.1814,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "1583.1814(1)d",
+   "ref_letter": "d",
+   "line_no": 1045,
+   "line": "                  B            2467.614(8)a          13.915   −0.067                        B    1583.1814(1)d     6.941   −0.021",
+   "minus_dBvib": 6.941,
+   "dBel": -0.021
+  },
+  {
+   "entry_label": "parent",
+   "entry_subs": {},
+   "label_as_printed": "parent",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1429.4619,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "1429.4619(1)d",
+   "ref_letter": "d",
+   "line_no": 1046,
+   "line": "                  C            1813.627(8)a          11.037   −0.015                        C    1429.4619(1)d     6.827    0.003",
+   "minus_dBvib": 6.827,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "13C1",
+   "entry_subs": {
+    "C1 (0)": 13.00335483507
+   },
+   "label_as_printed": "13 C1",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14606.201,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "14606.201(1)d",
+   "ref_letter": "d",
+   "line_no": 1047,
+   "line": " D2               A            6106.159(7)a          41.481   −0.376       13 C1            A   14606.201(1)d    190.557   −1.321",
+   "minus_dBvib": 190.557,
+   "dBel": -1.321
+  },
+  {
+   "entry_label": "13C1",
+   "entry_subs": {
+    "C1 (0)": 13.00335483507
+   },
+   "label_as_printed": "13 C1",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1543.538,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1543.538(1)d",
+   "ref_letter": "d",
+   "line_no": 1048,
+   "line": "                  B            2423.551(3)a          13.629   −0.066                        B    1543.538(1)d      6.724   −0.020",
+   "minus_dBvib": 6.724,
+   "dBel": -0.02
+  },
+  {
+   "entry_label": "13C1",
+   "entry_subs": {
+    "C1 (0)": 13.00335483507
+   },
+   "label_as_printed": "13 C1",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1396.6539,
+   "decimals": 4,
+   "sigma": 0.0004,
+   "printed": "1396.6539(4)d",
+   "ref_letter": "d",
+   "line_no": 1049,
+   "line": "                  C            1734.998(3)a          10.377   −0.014                        C    1396.6539(4)d     6.632    0.003",
+   "minus_dBvib": 6.632,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "13C2",
+   "entry_subs": {
+    "C2 (1)": 13.00335483507
+   },
+   "label_as_printed": "13 C2",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14581.503,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "14581.503(1)d",
+   "ref_letter": "d",
+   "line_no": 1050,
+   "line": " 13 C2            A            6841.501(33)a         48.988   −0.422       13 C2            A   14581.503(1)d    187.643   −1.319",
+   "minus_dBvib": 187.643,
+   "dBel": -1.319
+  },
+  {
+   "entry_label": "13C2",
+   "entry_subs": {
+    "C2 (1)": 13.00335483507
+   },
+   "label_as_printed": "13 C2",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1571.686,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1571.686(1)d",
+   "ref_letter": "d",
+   "line_no": 1051,
+   "line": "                  B            2452.607(9)a          13.741   −0.066                        B    1571.686(1)d      6.889   −0.021",
+   "minus_dBvib": 6.889,
+   "dBel": -0.021
+  },
+  {
+   "entry_label": "13C2",
+   "entry_subs": {
+    "C2 (1)": 13.00335483507
+   },
+   "label_as_printed": "13 C2",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1419.4331,
+   "decimals": 4,
+   "sigma": 0.0004,
+   "printed": "1419.4331(4)d",
+   "ref_letter": "d",
+   "line_no": 1052,
+   "line": "                  C            1805.442(6)a          10.911   −0.015                        C    1419.4331(4)d     6.758    0.003",
+   "minus_dBvib": 6.758,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "13C3",
+   "entry_subs": {
+    "C3 (2)": 13.00335483507
+   },
+   "label_as_printed": "13 C3",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14411.13,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "14411.130(3)d",
+   "ref_letter": "d",
+   "line_no": 1053,
+   "line": " 13 C3            A            6691.282(23)a         47.678   −0.412       13 C3            A   14411.130(3)d    185.878   −1.304",
+   "minus_dBvib": 185.878,
+   "dBel": -1.304
+  },
+  {
+   "entry_label": "13C3",
+   "entry_subs": {
+    "C3 (2)": 13.00335483507
+   },
+   "label_as_printed": "13 C3",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1580.989,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1580.989(1)d",
+   "ref_letter": "d",
+   "line_no": 1054,
+   "line": "                  B            2462.240(6)a          13.868   −0.067                        B    1580.989(1)d      6.895   −0.021",
+   "minus_dBvib": 6.895,
+   "dBel": -0.021
+  },
+  {
+   "entry_label": "13C3",
+   "entry_subs": {
+    "C3 (2)": 13.00335483507
+   },
+   "label_as_printed": "13 C3",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1425.3504,
+   "decimals": 4,
+   "sigma": 0.0007,
+   "printed": "1425.3504(7)d",
+   "ref_letter": "d",
+   "line_no": 1055,
+   "line": "                  C            1799.954(5)a          10.920   −0.015                        C    1425.3504(7)d     6.794    0.003",
+   "minus_dBvib": 6.794,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "D2(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812,
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "D2 (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 13898.545,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "13898.545(3)e",
+   "ref_letter": "e",
+   "line_no": 1056,
+   "line": " 18 O1            A            6688.643(24)a         48.814   −0.412       D2 (-C1)         A   13898.545(3)e    173.335   −1.256",
+   "minus_dBvib": 173.335,
+   "dBel": -1.256
+  },
+  {
+   "entry_label": "D2(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812,
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "D2 (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1475.897,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1475.897(1)e",
+   "ref_letter": "e",
+   "line_no": 1057,
+   "line": "                  B            2467.808(8)a          13.679   −0.067                        B    1475.897(1)e      6.354   −0.020",
+   "minus_dBvib": 6.354,
+   "dBel": -0.02
+  },
+  {
+   "entry_label": "D2(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812,
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "D2 (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1334.859,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1334.859(1)e",
+   "ref_letter": "e",
+   "line_no": 1058,
+   "line": "                  C            1802.755(5)a          10.886   −0.015                        C    1334.859(1)e      6.183    0.003",
+   "minus_dBvib": 6.183,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "Dtrans(-C1)",
+   "entry_subs": {
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "Dtrans (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14072.587,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "14072.587(2)e",
+   "ref_letter": "e",
+   "line_no": 1059,
+   "line": " 18 O6            A            6790.337(44)a         48.929   −0.419       Dtrans (-C1)     A   14072.587(2)e    183.904   −1.272",
+   "minus_dBvib": 183.904,
+   "dBel": -1.272
+  },
+  {
+   "entry_label": "Dtrans(-C1)",
+   "entry_subs": {
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "Dtrans (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1524.966,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "1524.966(2)e",
+   "ref_letter": "e",
+   "line_no": 1060,
+   "line": "                  B            2354.397(11)a         13.141   −0.064                        B    1524.966(2)e      6.522   −0.020",
+   "minus_dBvib": 6.522,
+   "dBel": -0.02
+  },
+  {
+   "entry_label": "Dtrans(-C1)",
+   "entry_subs": {
+    "H1trans (7)": 2.01410177812
+   },
+   "label_as_printed": "Dtrans (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1376.482,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1376.482(1)e",
+   "ref_letter": "e",
+   "line_no": 1061,
+   "line": "                  C            1748.276(8)a          10.543   −0.014                        C    1376.482(1)e      6.484    0.003",
+   "minus_dBvib": 6.484,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "Dcis(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812
+   },
+   "label_as_printed": "Dcis (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 14494.602,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "14494.602(5)e",
+   "ref_letter": "e",
+   "line_no": 1062,
+   "line": " 13 C2,D          A            6104.567(25)a         41.177   −0.376       Dcis (-C1)       A   14494.602(5)e    181.545   −1.310",
+   "minus_dBvib": 181.545,
+   "dBel": -1.31
+  },
+  {
+   "entry_label": "Dcis(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812
+   },
+   "label_as_printed": "Dcis (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1528.795,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "1528.795(4)e",
+   "ref_letter": "e",
+   "line_no": 1064,
+   "line": "                  B            2409.078(8)a          13.459   −0.065                        B    1528.795(4)e      6.765   −0.020",
+   "minus_dBvib": 6.765,
+   "dBel": -0.02
+  },
+  {
+   "entry_label": "Dcis(-C1)",
+   "entry_subs": {
+    "H1cis (6)": 2.01410177812
+   },
+   "label_as_printed": "Dcis (-C1)",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1383.628,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "1383.628(3)e",
+   "ref_letter": "e",
+   "line_no": 1065,
+   "line": "                  C            1727.440(5)a          10.260   −0.014                        C    1383.628(3)e      6.532    0.003",
+   "minus_dBvib": 6.532,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "D(-C2)",
+   "entry_subs": {
+    "H2 (8)": 2.01410177812
+   },
+   "label_as_printed": "D(-C2)",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 13871.177,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "13871.177(2)e",
+   "ref_letter": "e",
+   "line_no": 1066,
+   "line": " 13 C3,D          A            5993.203(28)a         40.213   −0.369       D(-C2)           A   13871.177(2)e    181.805   −1.254",
+   "minus_dBvib": 181.805,
+   "dBel": -1.254
+  },
+  {
+   "entry_label": "D(-C2)",
+   "entry_subs": {
+    "H2 (8)": 2.01410177812
+   },
+   "label_as_printed": "D(-C2)",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 1577.942,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1577.942(1)e",
+   "ref_letter": "e",
+   "line_no": 1068,
+   "line": "                  B            2418.373(7)a          13.579   −0.065                        B    1577.942(1)e      6.612   −0.021",
+   "minus_dBvib": 6.612,
+   "dBel": -0.021
+  },
+  {
+   "entry_label": "D(-C2)",
+   "entry_subs": {
+    "H2 (8)": 2.01410177812
+   },
+   "label_as_printed": "D(-C2)",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 1417.502,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "1417.502(1)e",
+   "ref_letter": "e",
+   "line_no": 1069,
+   "line": "                  C            1723.126(5)a          10.264   −0.014                        C    1417.502(1)e      6.531    0.003",
+   "minus_dBvib": 6.531,
+   "dBel": 0.003
+  },
+  {
+   "entry_label": "D(-C3)",
+   "entry_subs": {
+    "H3 (9)": 2.01410177812
+   },
+   "label_as_printed": "D(-C3)",
+   "label_fragments_on_other_lines": [],
+   "comp": "A",
+   "value": 13512.527,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "13512.527(4)e",
+   "ref_letter": "e",
+   "line_no": 1070,
+   "line": " 18 O1,D          A            5971.996(16)a         40.935   −0.368       D(-C3)           A   13512.527(4)e    156.783   −1.220",
+   "minus_dBvib": 156.783,
+   "dBel": -1.22
+  },
+  {
+   "entry_label": "D(-C3)",
+   "entry_subs": {
+    "H3 (9)": 2.01410177812
+   },
+   "label_as_printed": "D(-C3)",
+   "label_fragments_on_other_lines": [],
+   "comp": "B",
+   "value": 575.8974,
+   "decimals": 4,
+   "sigma": 0.0005,
+   "printed": "575.8974(5)e",
+   "ref_letter": "e",
+   "line_no": 1072,
+   "line": "                  B            2423.742(6)a          13.442   −0.066                        B     575.8974(5)e     7.350   −0.021",
+   "minus_dBvib": 7.35,
+   "dBel": -0.021
+  },
+  {
+   "entry_label": "D(-C3)",
+   "entry_subs": {
+    "H3 (9)": 2.01410177812
+   },
+   "label_as_printed": "D(-C3)",
+   "label_fragments_on_other_lines": [],
+   "comp": "C",
+   "value": 411.9484,
+   "decimals": 4,
+   "sigma": 0.0006000000000000001,
+   "printed": "411.9484(6)e",
+   "ref_letter": "e",
+   "line_no": 1073,
+   "line": "                  C            1724.104(4)a          10.244   −0.014                        C     411.9484(6)e     7.008    0.003",
+   "minus_dBvib": 7.008,
+   "dBel": 0.003
+  }
+ ],
+ "si_table2_head": {
+  "line_no": 1043,
+  "line": " maleic-anhydride                                                          cis-hexatriene"
+ },
+ "si_refs_line": {
+  "line_no": 1110,
+  "line": "References: a) 125; b) 126; c) 127; d) 128; e) 129; f) 130."
+ },
+ "table4_cis_hexatriene": {
+  "header_line_no": 1320,
+  "header": "cis-hexatrieneh",
+  "rows": {
+   "r(C1=C2)": {
+    "r0": "1.3421(10)",
+    "literature_reSE": "1.33993(28)†",
+    "this_work_B3LYP_SNSD_reSE": "1.3418(8)†",
+    "re_B3LYP_SNSD": "1.3437",
+    "line_no": 1321,
+    "line": "r(C1=C2)             1.3421(10)       1.33993(28)†      1.3418(8)†      1.3437"
+   },
+   "r(C2-C3)": {
+    "r0": "1.4599(23)",
+    "literature_reSE": "1.45041(38)",
+    "this_work_B3LYP_SNSD_reSE": "1.4510(17)",
+    "re_B3LYP_SNSD": "1.4510",
+    "line_no": 1322,
+    "line": "r(C2-C3)             1.4599(23)       1.45041(38)       1.4510(17)      1.4510"
+   },
+   "r(C3=C4)": {
+    "r0": "1.3507(32)",
+    "literature_reSE": "1.34997(87)",
+    "this_work_B3LYP_SNSD_reSE": "1.3509(24)",
+    "re_B3LYP_SNSD": "1.3550",
+    "line_no": 1323,
+    "line": "r(C3=C4)             1.3507(32)       1.34997(87)       1.3509(24)      1.3550"
+   },
+   "r(C1-Hcis )": {
+    "r0": "1.0808(29)",
+    "literature_reSE": "1.08255(35)",
+    "this_work_B3LYP_SNSD_reSE": "1.0815(22)",
+    "re_B3LYP_SNSD": "1.0876",
+    "line_no": 1324,
+    "line": "r(C1-Hcis )          1.0808(29)       1.08255(35)       1.0815(22)      1.0876"
+   },
+   "r(C1-Htrans )": {
+    "r0": "1.0809(24)",
+    "literature_reSE": "1.07982(28)",
+    "this_work_B3LYP_SNSD_reSE": "1.0800(18)",
+    "re_B3LYP_SNSD": "1.0853",
+    "line_no": 1325,
+    "line": "r(C1-Htrans )        1.0809(24)       1.07982(28)       1.0800(18)      1.0853"
+   },
+   "r(C2-H)": {
+    "r0": "1.1107(25)",
+    "literature_reSE": "1.08788(37)",
+    "this_work_B3LYP_SNSD_reSE": "1.0866(19)",
+    "re_B3LYP_SNSD": "1.0881",
+    "line_no": 1326,
+    "line": "r(C2-H)              1.1107(25)       1.08788(37)       1.0866(19)      1.0881"
+   },
+   "r(C3-H)": {
+    "r0": "1.0916(14)",
+    "literature_reSE": "1.08417(28)",
+    "this_work_B3LYP_SNSD_reSE": "1.0813(10)",
+    "re_B3LYP_SNSD": "1.0895",
+    "line_no": 1327,
+    "line": "r(C3-H)              1.0916(14)       1.08417(28)       1.0813(10)      1.0895"
+   },
+   "a(C1=C2-C3)": {
+    "r0": "122.85(28)",
+    "literature_reSE": "122.755(38)",
+    "this_work_B3LYP_SNSD_reSE": "122.59(21)",
+    "re_B3LYP_SNSD": "123.61",
+    "line_no": 1328,
+    "line": "a(C1=C2-C3)        122.85(28)       122.755(38)       122.59(21)      123.61"
+   },
+   "a(C2-C3=C4)": {
+    "r0": "126.21(9)",
+    "literature_reSE": "126.273(19)",
+    "this_work_B3LYP_SNSD_reSE": "126.23(6)",
+    "re_B3LYP_SNSD": "127.04",
+    "line_no": 1329,
+    "line": "a(C2-C3=C4)        126.21(9)        126.273(19)       126.23(6)       127.04"
+   },
+   "a(C2=C1-Hcis )": {
+    "r0": "121.03(29)",
+    "literature_reSE": "121.017(34)",
+    "this_work_B3LYP_SNSD_reSE": "121.05(22)",
+    "re_B3LYP_SNSD": "121.42",
+    "line_no": 1330,
+    "line": "a(C2=C1-Hcis )     121.03(29)       121.017(34)       121.05(22)      121.42"
+   },
+   "a(C2=C1-Htrans )": {
+    "r0": "121.43(30)",
+    "literature_reSE": "121.456(37)",
+    "this_work_B3LYP_SNSD_reSE": "121.38(23)",
+    "re_B3LYP_SNSD": "121.60",
+    "line_no": 1331,
+    "line": "a(C2=C1-Htrans )   121.43(30)       121.456(37)       121.38(23)      121.60"
+   },
+   "a(C1-C2-H)": {
+    "r0": "120.38(29)",
+    "literature_reSE": "119.320(37)",
+    "this_work_B3LYP_SNSD_reSE": "119.51(22)",
+    "re_B3LYP_SNSD": "118.45",
+    "line_no": 1332,
+    "line": "a(C1-C2-H)         120.38(29)       119.320(37)       119.51(22)      118.45"
+   },
+   "a(C4=C3-H)": {
+    "r0": "119.67(18)",
+    "literature_reSE": "118.035(27)",
+    "this_work_B3LYP_SNSD_reSE": "117.48(14)",
+    "re_B3LYP_SNSD": "117.47",
+    "line_no": 1333,
+    "line": "a(C4=C3-H)         119.67(18)       118.035(27)       117.48(14)      117.47"
+   },
+   "Rms resid. [MHz]": {
+    "r0": "0.0022",
+    "literature_reSE": "-",
+    "this_work_B3LYP_SNSD_reSE": "0.0017",
+    "re_B3LYP_SNSD": "-",
+    "line_no": 1334,
+    "line": "Rms resid. [MHz]     0.0022              -              0.0017             -"
+   },
+   "Mean ∆e [uÅ2 ]": {
+    "r0": "−0.17124",
+    "literature_reSE": "−0.005",
+    "this_work_B3LYP_SNSD_reSE": "−0.01153",
+    "re_B3LYP_SNSD": "-",
+    "line_no": 1335,
+    "line": "Mean ∆e [uÅ2 ]    −0.17124         −0.005            −0.01153             -"
+   }
+  }
+ }
+}

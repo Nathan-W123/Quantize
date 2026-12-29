@@ -1,0 +1,63 @@
+# The test set for the paper
+
+There are 28 molecules. Each run scores the fitted bond lengths against the molecule's reference
+equilibrium structure.
+
+## The groups
+
+**Calibration (9 molecules).** These are the molecules in the shipped bond-offsets pool, at both
+levels:
+
+acetyl fluoride, chlorofluoromethane, fluoroacetylene, fluoroethane, formyl fluoride, isocyanic
+acid, ozone, vinyl fluoride and water.
+
+Their "theory + offsets" results are in-sample, because the offsets were fitted to them.
+
+**Held out (19 molecules).** None of these molecules is in the offsets pool:
+
+- Ten from the earlier T-231 benchmark: aziridine, acrolein, pyridine, oxazole, furan,
+  cyclopropanone, 1,2,4-triazole, pyrimidine, thiazole and thiophene.
+- Five more: formaldehyde, formic acid, ketene, sulfur dioxide and thioformaldehyde.
+- Three out of sample, added after every setting was chosen: benzene, maleic anhydride and
+  hydrazoic acid.
+- One flexible molecule, dimethyl ether, added for the paper (D-485).
+
+`scripts/paper_benchmark.py` defines these groups (`GROUPS`), and a test checks them against the
+shipped pool.
+
+## Dimethyl ether, the flexible case
+
+Dimethyl ether has 9 atoms and two methyl rotors. It is the set's first molecule with internal
+rotation, and it brings bonds no other held-out molecule has: a single sp3 C-O bond and methyl
+C-H bonds.
+
+- **Reference structure:** Vogt et al., J. Comput. Chem. 35, 2333 (2014), as quoted in Piccardo
+  et al., J. Phys. Chem. A 119, 2058 (2015). It is an MP2-corrected semi-experimental structure.
+  The paper prints an uncertainty of 0.2 mÅ, which we read as 1σ.
+- **Constants:** 17 isotopologues from Niide & Hayashi (2003), all of them scored.
+- **Limits:**
+  - The same paper's B3LYP-corrected structure differs from the reference by up to 1.0 mÅ. The
+    correction method, not the data, therefore sets the reference's real error.
+  - We did not read how the original source treated the torsional splitting in the constants.
+
+## Left out
+
+**cis-1,3,5-Hexatriene (14 atoms).** We transcribed and checked it; the files are in
+`candidates/`. It is left out because its central C=C bond has an uncertainty of 0.87 mÅ with no
+stated level. Read at 1σ, that fails the 0.5 mÅ limit, which is the same reason pyridazine was
+left out (D-462). Its SI also has a misprint: D(-C3) is missing a leading 1 in B0 and C0, so that
+isotopologue would not be scored. The decision to leave it out was taken automatically when the
+question went unanswered (Q-335, D-487).
+
+**Fluorocyclohexane (PCCP 2017) and proline (PCCP 2025).** The publisher's pages blocked
+automated access, so these are not transcribed. Fluorocyclohexane's abstract quotes about 1 mÅ
+accuracy, which would also fail the limit.
+
+**Propane (Molecules 2024, open access).** It has two rotors and is a usable second flexible
+case. It is not built yet.
+
+## What the set does not cover
+
+- No molecule has more than 14 atoms.
+- No molecule has more than one conformer.
+- Dimethyl ether's methyl torsions are the only large-amplitude motion in the set.

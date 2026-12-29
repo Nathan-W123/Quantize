@@ -3678,3 +3678,10 @@
 - Source: assumption, unconfirmed
 - Revisit if: the user wants T-237's verdict first.
 
+### D-487 · Q-335: cis-hexatriene left out (2026-12-29)
+- Decision: option 1. Hexatriene stays out of the set and the rebuild; dimethyl ether is the new flexible case; the transcription is kept in docs/paper/candidates/ and the reason in docs/paper/test_set.md.
+- Why: its 0.87 mA reference fails the 0.5 mA bar at 1-sigma, as pyridazine did (D-462); scoring it with a looser bar is the user's call.
+- Alternatives considered: score it beside the set (never auto-picked); add propane.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user wants a larger case, or the 2013 primary states 2-sigma.
+
