@@ -3546,3 +3546,10 @@
 - The pool nine and the out-of-sample three keep running (D-468) and are reported when done; they cannot reverse the held-out verdict, only add the all-19 clause.
 - Source: measured (rule D-467, auto-picked task Q-323)
 - Revisit if: the default weighting changes (B1), when BOB's width would reach the weights again.
+
+### D-470 · Q-325: let T-231's remaining runs finish; consolidate the records meanwhile (2026-12-29)
+- Decision: option 1 (auto-picked, no answer in 15 min, deadline 05:02 UTC). The pool nine and the out-of-sample three run on in the background (D-468's 2-hourly waits); the all-19 numbers are reported when done. Meanwhile learnings.md, lessons.md and graph.md are consolidated (past their size limits). No engine change.
+- Why: D-467 covers the 19 and the three; the remaining runs finish the agreed measurement. Options 2 (the level-difference weighting as an opt-in: a trade, B1) and 3 (the BOB default, B12) are the user's call.
+- Alternatives considered: the level-difference opt-in; a BOB default change; done for now.
+- Source: auto-picked, no answer in 15 min
+- Revisit if: the user picks option 2 or 3.

@@ -1,55 +1,25 @@
 # goatedbackendloop context graph
-Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
+Started 2026-11-20. Consolidated 2026-12-29 (224 -> 72 lines; T-200..T-229 folded into their components, their task edges dropped, governs edges kept and merged by target; L-P61 merged into L-P47). Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-26 (156 lines; T-166..T-179 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-25 (216 lines; T-144..T-165 folded into their components, their task edges dropped, governs edges kept). Consolidated 2026-12-18 (472 -> ~110 lines): tasks before T-144 are folded into the components they touched (each component's "history" lists them; their details are in decisions.md and git history); edges kept are component dependencies, governing decisions still in force, lessons' scope, and tasks from T-144 on. Lesson ids: L-nn = workflow reference (learnings.md), L-Pnn = this project (lessons.md).
 
 ## Components
-- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop), T-144, T-151, T-152, T-153, T-155, T-156, T-158, T-161, T-162, T-191, T-192, T-193, T-195, T-197, T-198, T-199
+- C:joint-optimizer · hybrid joint fit (spectral residuals + quantum prior), steps, termination, data weighting (correlated rows since D-292), distortion rows · .github/backend/quantize.py (MolecularOptimizer), .github/backend/spectral/spectral.py (SpectralEngine.stacked, weighting_covariance), .github/backend/spectral/SVD.py · history: T-04, T-71, T-113, T-135, T-136, T-137, T-139..T-141 (polish, plateau stop), T-144, T-151, T-152, T-153, T-155, T-156, T-158, T-161, T-162, T-191, T-192, T-193, T-195, T-197, T-198, T-199, T-203, T-204
 - C:quantum-prior · calibrated alpha_q on the rigid-projected Hessian, prior target, bond-width match · quantize.py (_project_quantum_terms, quantum_prior_weight), SVD.py (_calibrated_alpha_q) · history: T-06, T-82, T-85, T-86, T-98, T-100, T-101, T-104, T-106, T-107
 - C:chi2-rescale · sigma rescaling by reduced chi2, floored at the model-error part; Birge on correlated rows · quantize.py run(), SpectralEngine.scale_sigma · history: T-03, T-153, T-155, T-158
 - C:bond-offsets · bond-class offsets (surface tilt in quantize run, D-274), prior widths, opt-in MP2 tilt targets · .github/backend/spectral/bond_offsets.py, bond_offset_tilt.py, prior_widths.py, data/bond_offsets_by_level.json · history: T-06..T-08, T-78, T-82, T-85, T-107, T-115..T-118, T-121, T-123, T-144, T-145, T-147, T-148, T-149, T-150, T-177, T-188, T-189
-- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158, T-181, T-182, T-183, T-186, T-187, T-188, T-230, T-231
+- C:correction-tables · rovibrational corrections, harmonic alpha held at the correction level's minimum (D-182), axis assignment (D-291) · .github/backend/spectral/correction_models.py, rovib_tables.py, harmonic_alpha.py · history: T-05, T-14, T-91, T-93, T-94, T-97, T-99, T-102, T-109..T-112, T-150, T-158, T-181, T-182, T-183, T-186, T-187, T-188, T-201, T-202, T-205, T-206, T-207, T-211, T-230, T-231
 - C:references · benchmark molecules, constants, r_e / r_e^SE references, calibration-only pool members · dev/monofluoro_references.py · history: T-02, T-07, T-09, T-10, T-75, T-77, T-88, T-90, T-92, T-94..T-96, T-145, T-160
-- C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159, T-189, T-190
-- C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158, T-181, T-182, T-183, T-188, T-193, T-194, T-195, T-197, T-198, T-199
+- C:benchmark · accuracy-upgrades benchmark, archived rows, shape column · scripts/accuracy_upgrades_benchmark.py, reports/accuracy_upgrades/ · history: T-01, T-07, T-11..T-14, T-78, T-79, T-100, T-101, T-119, T-134, T-136, T-145, T-159, T-189, T-190, T-202, T-225
+- C:cli-config · CLI, config validation, builder, runner · .github/runner/ · history: T-05, T-72, T-81, T-84..T-86, T-89, T-91, T-93, T-95, T-99, T-105, T-144, T-146, T-149, T-153, T-155, T-156, T-158, T-181, T-182, T-183, T-188, T-193, T-194, T-195, T-197, T-198, T-199, T-200, T-205, T-206, T-208, T-209, T-218, T-219, T-220, T-222, T-224, T-227, T-228, T-229
 - C:readme · results tables and claims · README.md · history: T-01, T-07, T-08, T-14, T-75, T-79, T-85, T-91, T-92, T-99, T-103, T-112, T-114, T-144, T-145, T-146, T-152, T-153, T-155, T-156, T-158, T-159, T-160, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-174
 - C:electronic-g · rotational g-tensor for the electronic correction: London-orbital HF magnetizability from core pyscf, pyscf-properties if installed · .github/backend/spectral/electronic_g.py · history: T-173, T-173, T-174
-- C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179, T-179
-- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179, T-180
-- C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146, T-191, T-192, T-193, T-194, T-195, T-196, T-198, T-199
-- C:symmetry · point-group detection, stated-group placement (unweighted coordinate-spread frame), projection · .github/backend/symmetry.py
+- C:validation · held-out validation set (r_e^SE, never pooled): eighteen molecules (oxazole, T-163; hydrazoic acid, T-179); validation tests · dev/validation_references.py, dev/validation_molecules/ · history: T-114, T-120, T-132, T-133, T-160, T-163, T-179, T-179, T-226
+- C:uncertainty · Laplace posterior, exact-curvature correction, systematic covariance, bootstrap and gate · quantize.py (laplace_approximation, _systematic_covariance), .github/backend/uncertainty/ · history: T-71, T-77, T-81, T-83, T-84, T-89, T-161 (width budget), T-162, T-144, T-146, T-147, T-151, T-153, T-155, T-156, T-158, T-161, T-162, T-163, T-164, T-165, T-166, T-167, T-168, T-169, T-170, T-171, T-172, T-173, T-176, T-178, T-179, T-180, T-205
+- C:multistart · starts, shared start symmetry, per-start Hessian refresh, selection, held-table first assignment · .github/backend/multistart.py, runner/run_generic.py · history: T-87, T-89, T-91, T-140, T-141, T-144, T-146, T-191, T-192, T-193, T-194, T-195, T-196, T-198, T-199, T-200, T-206, T-221, T-222, T-228
+- C:symmetry · point-group detection, stated-group placement (unweighted coordinate-spread frame), projection · .github/backend/symmetry.py · history: T-223, T-224, T-225, T-227
 - C:internal-coords · internal-coordinate step, dihedral auto, reach rule · quantize.py (_resolve_ic_dihedrals), .github/backend/internal/ · history: T-76, T-81, T-83
 
 ## Tasks
-- T-01 .. T-199 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26, T-180..T-199 on 2026-12-27) · done
-- T-200 · B4(k): a refit off a saddle decides its dihedrals again; torsion step-offs reach the minimum · 2026-12-27 · done
-- T-201 · B4(o): one mode set per Hessian where the rotation leak decides it; corrections stable across Hessians · 2026-12-27 · done
-- T-202 · B13(a) measured: the rotation leak moves default tables <= 0.0012 sigma, follow-the-fit ones 0.68 sigma only for a soft torsion · 2026-12-27 · done
-- T-203 · B13(b): a step at its trust radius no longer counts as settled; eclipsed CH3OH reaches staggered in the default passes; found B14 (unwrapped dihedral steps under symmetry) · 2026-12-27 · done
-- T-204 · B14: the re-read internal step wraps its dihedrals; diagnostics only (no answer changed); the cap test keeps a preconditioned step's null cap · 2026-12-27 · done
-- T-205 · B13(c): the uncertainty summary records the modes the corrections leave out · 2026-12-27 · done
-- T-206 · B13(c) finished: quantize run's results, output and reports name the modes the corrections leave out · 2026-12-27 · done
-- T-207 · B10: the Σα log line prints delta beside its own sigma · 2026-12-27 · done
-- T-208 · B10: a rebuilt report.md is the one the run wrote · 2026-12-27 · done
-- T-209 · B10: a torsion run's report shows its LAM section · 2026-12-27 · done
-- T-210 · B10: the heavy-tail "narrower" flag re-measured, no change · 2026-12-27 · done
-- T-211 · B10 (b): warn on a row with two correction sigmas · 2026-12-27 · done
-- T-212 · B4(h): an exactly linear start drops A; a 1-start run bends · 2026-12-27 · done
-- T-213 · B10 (c): error-parts cache measured, not built · 2026-12-28 · done
-- T-214 · B4(e) leftover: a linear start with a stated C2v fits · 2026-12-28 · done
-- T-215 · B4(o): near-linear starts under a stated group keep their bend · 2026-12-28 · done
-- T-216 · B4(p): flat AB3 starts under a stated C3v fit · 2026-12-28 · done
-- T-217 · B10: real bootstrap clouds' tails measured, no change · 2026-12-28 · done
-- T-218 · quantize uncertainty writes under a stated output.root · 2026-12-28 · done
-- T-219 · null output root is no root; non-text roots refused · 2026-12-28 · done
-- T-220 · quantize uncertainty puts a stated output.run_dir first · 2026-12-28 · done
-- T-221 · B4(q) measured (no answer changes, closed); B14 found: a stated group never projects start 1 · 2026-12-28 · done
-- T-222 · a run says when its answer is outside its stated point group (B14 flagged, not fixed) · 2026-12-28 · done
-- T-223 · B4(r) measured: a wrong stated-group frame changes no answer; stated subgroups of symmetric/spherical tops crash under BALANCED · 2026-12-28 · done
-- T-224 · a stated group that cannot be placed says why (run, uncertainty, legacy runner), no traceback · 2026-12-28 · done
-- T-225 · B14 measured: projecting start 1 moves no benchmark answer; detect_symmetry's frame can be tilted 0.5-0.9 deg (answers move <= 0.074 mA) · 2026-12-28 · done
-- T-226 · pyridazine as a held-out molecule: stopped, its recommended r_e^SE fails the bar (D-226) · 2026-12-28 · blocked
-- T-227 · quantize validate places a stated group on the config's coordinates, rotations and nudged copies, as the run will · 2026-12-28 · done
-- T-228 · a nudged start a stated group cannot be placed on is taken from its projection onto start 1's group · 2026-12-28 · done
-- T-229 · the legacy water runner prints the outside-group warning · 2026-12-28 · done
+- T-01 .. T-229 · folded into the components above (T-01..T-143 on 2026-12-18, T-144..T-165 on 2026-12-25, T-166..T-179 on 2026-12-26, T-180..T-199 on 2026-12-27, T-200..T-229 on 2026-12-29) · done
 - T-230 · opt-in use_builtin_bob: zero_centred (D-391 arm C); unknown text refused · 2026-12-28 · done
 - T-231 · BOB default / false / zero_centred measured under the engine default: no measurable effect · 2026-12-29 · done (pool nine, OOS three still running)
 
@@ -62,163 +32,42 @@ Started 2026-11-20. Consolidated 2026-12-27 (197 lines; T-180..T-199 folded into
 - C:bond-offsets --never-pools--> C:validation · 2026-12-02 (D-154/D-155)
 - C:multistart --depends-on--> C:bond-offsets · 2026-12-17 (the tilt is set up once per run, after the held corrections)
 - C:multistart --depends-on--> C:correction-tables · 2026-12-18 (held_assignment_coords)
-- D-29, D-36, D-37, D-38 --governs--> C:benchmark · 2026-11-20
+- D-29, D-36, D-37, D-38, D-396 --governs--> C:benchmark · 2026-11-20 .. 2026-12-27
 - D-32, D-35 --governs--> C:references · 2026-11-20
 - D-33 --governs--> C:quantum-prior, C:bond-offsets · 2026-11-20
-- D-35, D-38, D-43, D-45, D-160 --governs--> C:bond-offsets · 2026-11-26
-- D-50 --governs--> C:correction-tables · 2026-11-20
-- D-145, D-165 --governs--> C:uncertainty · 2026-11-26
-- D-146, D-148 --governs--> C:multistart · 2026-11-23
+- D-35, D-38, D-43, D-45, D-160, D-283, D-285, D-364 --governs--> C:bond-offsets · 2026-11-26 .. 2026-12-25
+- D-50, D-287, D-376, D-379, D-393, D-421, D-423, D-469 --governs--> C:correction-tables · 2026-11-20 .. 2026-12-29
+- D-145, D-165, D-309, D-311, D-313, D-315, D-318, D-321, D-324, D-327, D-330, D-332, D-336, D-339 --governs--> C:uncertainty · 2026-11-26 .. 2026-12-25
+- D-146, D-148, D-279, D-293, D-405, D-407, D-409, D-411, D-457, D-458, D-464 --governs--> C:multistart · 2026-11-23 .. 2026-12-28
 - D-147, D-163 --governs--> C:internal-coords · 2026-11-26
 - D-274 --governs--> C:bond-offsets, C:multistart, C:cli-config · 2026-12-17
 - D-276 --governs--> C:bond-offsets, C:references · 2026-12-17
-- D-279 --governs--> C:multistart · 2026-12-17
 - L-P50, L-P03 --applies-to--> C:benchmark · 2026-12-17
 - D-281 --governs--> C:bond-offsets, C:uncertainty · 2026-12-17
-- D-283, D-285 --governs--> C:bond-offsets · 2026-12-18
-- D-287 --governs--> C:correction-tables · 2026-12-18
 - L-P32 --applies-to--> C:joint-optimizer · 2026-12-18
-- D-289 --governs--> C:joint-optimizer · 2026-12-18
+- D-289, D-292, D-293, D-401, D-403, D-425 --governs--> C:joint-optimizer · 2026-12-18 .. 2026-12-27
 - D-291 --governs--> C:correction-tables, C:joint-optimizer · 2026-12-18 (amended by D-293)
-- D-292, D-293 --governs--> C:joint-optimizer · 2026-12-18
-- D-293 --governs--> C:multistart · 2026-12-18
 - D-293 --supersedes--> D-291 · 2026-12-18 (amends: first assignment at the first start)
-- D-297 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
+- D-297, D-299, D-302, D-304, D-306 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18 .. 2026-12-24
 - L-P22 --applies-to--> C:joint-optimizer · 2026-12-18
-- D-299 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
 - D-299 --supersedes--> D-297 · 2026-12-18 (the "total" default only; the weighted plateau stop stands)
 - L-P12 --applies-to--> C:benchmark · 2026-12-18
-- D-302 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-18
-- D-304 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24
-- D-306 --governs--> C:joint-optimizer, C:uncertainty · 2026-12-24
 - L-P57 --applies-to--> C:uncertainty, C:correction-tables · 2026-12-24
-- D-309 --governs--> C:uncertainty · 2026-12-24
-- D-311 --governs--> C:uncertainty · 2026-12-24
-- D-313 --governs--> C:uncertainty · 2026-12-24
-- D-315 --governs--> C:uncertainty · 2026-12-24
-- D-318 --governs--> C:uncertainty · 2026-12-24
-- D-321 --governs--> C:uncertainty · 2026-12-24
-- D-324 --governs--> C:uncertainty · 2026-12-25
-- D-327 --governs--> C:uncertainty · 2026-12-25
-- D-330 --governs--> C:uncertainty · 2026-12-25
-- D-332 --governs--> C:uncertainty · 2026-12-25
-- D-336 --governs--> C:uncertainty · 2026-12-25
-- D-339 --governs--> C:uncertainty · 2026-12-25
 - D-343 --supersedes--> D-342 · 2026-12-25
-- D-343 --governs--> C:electronic-g · 2026-12-25
+- D-343, D-351, D-358 --governs--> C:electronic-g · 2026-12-25
 - L-26 --applies-to--> C:electronic-g · 2026-12-25
-- D-351 --governs--> C:electronic-g · 2026-12-25
 - L-P60 --applies-to--> C:electronic-g · 2026-12-25
-- D-358 --governs--> C:electronic-g · 2026-12-25
-- D-364 --governs--> C:bond-offsets · 2026-12-25
-- D-376 --governs--> C:correction-tables · 2026-12-26
-- D-379 --governs--> C:correction-tables · 2026-12-26
 - D-385 --governs--> C:correction-tables · 2026-12-26 (BOB default noted, unchanged)
 - D-388 --governs--> C:correction-tables, C:cli-config · 2026-12-26 (use_builtin_bob default: user decision)
-- D-391 --governs--> C:correction-tables, C:cli-config · 2026-12-27
-- D-393 --governs--> C:correction-tables · 2026-12-27
-- D-396 --governs--> C:benchmark · 2026-12-27
-- D-401 --governs--> C:joint-optimizer · 2026-12-27
-- D-403 --governs--> C:joint-optimizer · 2026-12-27
-- D-405 --governs--> C:multistart · 2026-12-27
-- D-407 --governs--> C:multistart · 2026-12-27
-- D-409 --governs--> C:multistart · 2026-12-27
-- D-411 --governs--> C:multistart · 2026-12-27
-- D-413 --governs--> C:cli-config · 2026-12-27
+- D-391, D-466 --governs--> C:correction-tables, C:cli-config · 2026-12-27 .. 2026-12-28
+- D-413, D-454, D-455, D-456, D-463, D-465 --governs--> C:cli-config · 2026-12-27 .. 2026-12-28
 - D-415 --governs--> C:multistart, C:joint-optimizer · 2026-12-27
-- T-200 --decided--> D-418, D-419 · 2026-12-27
-- T-200 --touched--> C:multistart, C:cli-config · 2026-12-27
-- T-200 --fixed--> C:multistart · 2026-12-27 (torsion refits off a saddle could not turn the torsion)
-- T-200 --taught--> L-21 · 2026-12-27
-- T-201 --decided--> D-420, D-421 · 2026-12-27
-- T-201 --touched--> C:correction-tables · 2026-12-27
-- T-201 --fixed--> C:correction-tables · 2026-12-27 (one isotopologue's spurious soft mode swung its correction by 8820 MHz)
-- T-201 --taught--> L-21, L-28 · 2026-12-27
-- D-421 --governs--> C:correction-tables · 2026-12-27
-- T-202 --decided--> D-422, D-423 · 2026-12-27
-- T-202 --touched--> C:correction-tables, C:benchmark · 2026-12-27
-- T-202 --taught--> L-21, L-22, L-24 · 2026-12-27
-- D-423 --governs--> C:correction-tables · 2026-12-27
-- T-203 --decided--> D-424, D-425 · 2026-12-27
-- T-203 --touched--> C:joint-optimizer · 2026-12-27
-- T-203 --fixed--> C:joint-optimizer · 2026-12-27 (a refresh pass stopped as "converged" while every step sat at its trust radius)
-- T-203 --taught--> L-19, L-21 · 2026-12-27
-- T-204 --decided--> D-426, D-427 · 2026-12-27
-- T-204 --touched--> C:joint-optimizer · 2026-12-27
-- T-204 --fixed--> C:joint-optimizer · 2026-12-27 (a dihedral at +-180 deg read a full turn in the re-read step; T-203's cap test treated a preconditioned null part as uncut)
-- T-204 --taught--> L-20, L-21 · 2026-12-27
-- T-205 --decided--> D-428, D-429 · 2026-12-27
-- T-205 --touched--> C:correction-tables, C:uncertainty, C:cli-config · 2026-12-27
-- T-206 --decided--> D-430, D-431 · 2026-12-27
-- T-206 --touched--> C:correction-tables, C:multistart, C:cli-config · 2026-12-27
-- T-207 --decided--> D-432, D-433 · 2026-12-27
-- T-207 --touched--> C:correction-tables · 2026-12-27
-- T-208 --decided--> D-434, D-435 · 2026-12-27
-- T-208 --touched--> C:cli-config · 2026-12-27
-- T-209 --decided--> D-436, D-437 · 2026-12-27
-- T-209 --touched--> C:cli-config · 2026-12-27
-- T-210 --decided--> D-438, D-439 · 2026-12-27
-- T-211 --decided--> D-440, D-441 · 2026-12-27
-- T-211 --touched--> C:correction-tables · 2026-12-27
-- T-212 --decided--> D-442, D-443 · 2026-12-27
-- T-213 --decided--> D-444, D-445 · 2026-12-28
-- T-214 --decided--> D-446, D-447 · 2026-12-28
-- T-215 --decided--> D-448, D-449 · 2026-12-28
-- T-216 --decided--> D-450, D-451 · 2026-12-28
-- T-217 --decided--> D-452, D-453 · 2026-12-28
-- T-218 --touched--> C:cli-config · 2026-12-28
-- T-218 --decided--> D-454 · 2026-12-28
-- D-454 --governs--> C:cli-config · 2026-12-28
-- T-219 --fixed--> C:cli-config · 2026-12-28
-- T-219 --decided--> D-455 · 2026-12-28
-- D-455 --governs--> C:cli-config · 2026-12-28
-- T-220 --touched--> C:cli-config · 2026-12-28
-- T-220 --decided--> D-456 · 2026-12-28
-- D-456 --governs--> C:cli-config · 2026-12-28
-- T-221 --touched--> C:multistart · 2026-12-28
-- T-221 --decided--> D-457 · 2026-12-28
-- D-457 --governs--> C:multistart · 2026-12-28
-- T-222 --touched--> C:multistart · 2026-12-28
-- T-222 --touched--> C:cli-config · 2026-12-28
-- T-222 --decided--> D-458 · 2026-12-28
-- D-458 --governs--> C:multistart · 2026-12-28
-- T-222 --taught--> L-21 · 2026-12-28
-- T-223 --touched--> C:symmetry · 2026-12-28
 - C:multistart --depends-on--> C:symmetry · 2026-12-28
-- T-223 --decided--> D-459 · 2026-12-28
-- D-459 --governs--> C:symmetry · 2026-12-28
-- T-224 --touched--> C:symmetry · 2026-12-28
-- T-224 --touched--> C:cli-config · 2026-12-28
-- T-224 --decided--> D-460 · 2026-12-28
-- D-460 --governs--> C:symmetry · 2026-12-28
-- T-224 --taught--> L-21 · 2026-12-28
-- T-225 --touched--> C:symmetry · 2026-12-28
-- T-225 --touched--> C:benchmark · 2026-12-28
-- T-225 --decided--> D-461 · 2026-12-28
-- D-461 --governs--> C:symmetry · 2026-12-28
-- T-225 --taught--> L-P61 · 2026-12-28
-- L-P61 --applies-to--> C:symmetry · 2026-12-28
-- T-226 --touched--> C:validation · 2026-12-28
-- T-226 --decided--> D-462 · 2026-12-28
+- D-459, D-460, D-461 --governs--> C:symmetry · 2026-12-28
+- L-P47 --applies-to--> C:symmetry · 2026-12-28
 - D-462 --governs--> C:validation · 2026-12-28
-- T-226 --taught--> L-29 · 2026-12-28
-- T-227 --touched--> C:cli-config · 2026-12-28
-- T-227 --touched--> C:symmetry · 2026-12-28
-- T-227 --decided--> D-463 · 2026-12-28
-- D-463 --governs--> C:cli-config · 2026-12-28
-- T-227 --taught--> L-21 · 2026-12-28
-- T-228 --touched--> C:multistart · 2026-12-28
-- T-228 --touched--> C:cli-config · 2026-12-28
-- T-228 --decided--> D-464 · 2026-12-28
-- D-464 --governs--> C:multistart · 2026-12-28
-- T-228 --taught--> L-21 · 2026-12-28
-- T-229 --touched--> C:cli-config · 2026-12-28
-- T-229 --decided--> D-465 · 2026-12-28
 - T-230 --touched--> C:correction-tables, C:cli-config · 2026-12-28
 - T-230 --decided--> D-466 · 2026-12-28
 - T-231 --touched--> C:correction-tables · 2026-12-29
-- T-231 --decided--> D-467, D-468, D-469 · 2026-12-29
-- D-469 --governs--> C:correction-tables · 2026-12-29
-- D-466 --governs--> C:correction-tables, C:cli-config · 2026-12-28
-- D-465 --governs--> C:cli-config · 2026-12-28
-- D-425 --governs--> C:joint-optimizer · 2026-12-27
+- T-231 --decided--> D-467, D-468, D-469, D-470 · 2026-12-29
+- T-231 --taught--> L-09, L-17 · 2026-12-29

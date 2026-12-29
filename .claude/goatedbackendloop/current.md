@@ -11,6 +11,7 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - N2 · build · control and runs · after: N1 · running · handoff: lanes launched 15:36 UTC (pids 19332, 19346); water control: max |d bond_err| 8.9e-10 mA, bars stay 0.005; water engagement checks pass
 - N3 · verify · score by the rule; engagement checks · after: N2 · done · handoff: D-469: N, no measurable effect (held-out ten 1.8656 / 1.8624 / 1.8624 mA); engagement passed on all 11; A reproduces the stored meas fits to 1e-4 mA
 ## Progress
+- 05:05 UTC: Q-325 auto-picked option 1 (D-470): remaining runs continue; records consolidated (learnings 127 -> 114, lessons 86 -> 77, graph 224 -> 73 lines).
 - 04:45 UTC: 30 of 30 held-out arms done; scored (D-469, verdict N); README BOB paragraph, docstring, B12, graph, lesson outcomes updated. Pool nine running (chlorofluoromethane, formaldehyde first).
 - 19:27 UTC: Q-324 auto-picked option 1 (D-468): keep running; 2-hourly background waits.
 - 21:23 UTC: 12 of 30 held-out arm outputs done. pyridine A/B/C 1.380 / 1.373 / 1.373; oxazole A/B/C 2.007 / 2.013 / 2.013 (C max|z| differs from B at the 7th digit, the first C that is not bit-equal to B). furan A and cyclopropanone A running.
@@ -26,7 +27,6 @@ Request: Q-323 option 1 (auto-picked 15:34 UTC): measure the three BOB settings 
 - The size check (bobsize2.py) that predicted C = B took minutes and came after ~12 h of runs had started (L-20 outcome).
 - Monitor pipes must not end in `cut` (it buffers): the first two 30-min watches delivered nothing while 6 jobs finished.
 ## Pending question
-- Q-325 (what next): 1 (Recommended) let the pool nine and OOS three finish (~10 h), report all-19, consolidate the records meanwhile; 2 the level-difference weighting as an opt-in engine mode (a trade, user's call); 3 change the BOB default (user's call); 4 done for now. Deadline 05:02 UTC, wake-up trig_0129ski2w9GMCo1dbrmKZjck.
 - Q-308b (delete /t215v and /probes_colarge.log) still pending, never auto-approved.
 
 ## Handoff
