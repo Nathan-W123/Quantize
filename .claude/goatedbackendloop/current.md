@@ -13,7 +13,7 @@ Request: Q-326 option 1 (auto-picked 07:01 UTC, D-471): B3(c) validate refuses w
 - N3 · verify · tests, config matrix, water end to end, full suite · after: N1, N2 · running · handoff: 79 targeted tests pass; water B3LYP/6-31G(d) mp2 targets: run 2 and quantize uncertainty read the cache (exact key hit across processes), exports byte-identical; full suite on b1bca9f running (b9ac9gpuq)
 - N4 · verify · independent verifier, mutation test · after: N3 · running · handoff: launched on b1bca9f
 ## Progress
-- 07:20 UTC: b1bca9f pushed (both parts, tests, README); full suite and verifier running.
+- 07:16 UTC: b1bca9f pushed (both parts, tests, README); full suite and verifier running.
 - 07:02 UTC: Q-326 auto-picked option 1 (D-471). T-231's out-of-sample three still running (benzene, maleic anhydride; HN3 queued); background wait bn73el2lq; reported when done (D-470).
 ## Observations
 - quantize uncertainty rebuilds the held corrections and the MP2 minimum that quantize run already computed (run_from_config.build_optimizer_from_config); the held corrections (hours) are the larger repeat; no disk cache exists in the engine run path (hessian_cache.py serves scripts only).
