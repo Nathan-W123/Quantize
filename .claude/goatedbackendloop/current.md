@@ -9,12 +9,14 @@ Request: Q-331 option 1 (auto-picked 15:23 UTC, D-481): measure optimizer.symmet
 - Success: control reproduces arm A to 1e-6 mA; verdict by the D-481 rule written before results (t237/score.py).
 ## Graph
 - N1 · build · harness hook, worktree, score rule, lanes · after: none · done · handoff: t237/lane.sh, jobs.txt (22 a2 + 19 s)
-- N2 · verify · control arm A2 = T-231 arm A · after: N1 · running · handoff: -
+- N2 · verify · control arm A2 = T-231 arm A · after: N1 · running · handoff: cut to water + aziridine (D-481 amendment: runs do not repeat bit for bit, so A2 recomputes everything); water A2 - A = 8e-11 mA
 - N3 · build · arm S on 19 molecules · after: N1 · running · handoff: -
 - N4 · verify · score (D-481), spot checks on planar Cs, engagement · after: N2, N3 · pending · handoff: -
 ## Progress
+- 15:35 UTC: control cut to water + aziridine, rule amended before any S result; S arm running (water first).
 - 15:26 UTC: lanes started.
 ## Observations
+- Assumed the cache would make the control arm cheap; T-231's own control (8.9e-10 mA) already showed runs do not repeat bit for bit, which the exact-coordinate cache needs. Check a cache's hit rate on a 1-molecule pilot before planning a sweep's cost on it.
 ## Pending question
 - Q-308b: delete /t215v and /probes_colarge.log (never auto-approved).
 ## Handoff
