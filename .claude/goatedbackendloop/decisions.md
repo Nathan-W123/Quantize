@@ -3791,3 +3791,12 @@
 - Four intervals (two levels, two arms) are not corrected for multiplicity; the paper says so.
 - Source: mine, before the results; unconfirmed by the user.
 - Revisit if: fewer than 12 held-out molecules are valid at a level.
+
+### D-500 · The prior's shape checked against theory's real errors, before any held-out score (2026-12-29)
+- Finding: with alpha set from sigma_x, the energy prior's own sd for valence angles is 0.95 deg rms at B3LYP (19 molecules, 154 angles) and 2.71 at HF (18, 131), i.e. 0.136 and 0.135 deg per mA of sigma_x; bonds 4.3-9.0 and 12.6-26.7 mA. Theory's errors on the 23 offset references are 0.175 and 0.204 deg per mA (rms; medians 0.176 / 0.111); mixed estimation's rule is 0.075. The surface's shape is therefore about right, and its scale 2-3 times too wide after the offsets (rms bond error 2.8 / 7.2 mA against sigma_x 7 / 20).
+- The mixed-estimation baseline's absolute angle widths (0.525 / 1.5 deg) equal the measured angle errors (0.49 / 1.48), so the baseline is fair.
+- As a temperature, 1/alpha is about 22 K at B3LYP and 200 K at HF (medians).
+- Method: stored Hessians only (scratch shape/widths2.py; each accepted only if it annihilates the molecule's rotations). No reference structure of a held-out molecule was read. The paper marks these values for a rerun with a released script on the reference pool itself, after the rebuild (needs Hessians at both levels for 23 molecules).
+- No engine change; sigma_x stays (B1 is the user's).
+- Source: my analysis, unconfirmed by the user
+- Revisit if: the rerun on the pool disagrees.
