@@ -74,22 +74,35 @@ def _problem(seed=3, n=6, m=9):
     return J, r, g, H
 
 
-def test_the_restricted_step_minimises_the_step_s_own_model_over_the_subspace():
-    """dp = S y with S^T (M dp - b) = 0, M and b the full step's system. M is
-    read back from full solves (dp(g) = M^-1 (J^T r - a g) is linear in g),
-    so the check does not repeat the restricted code."""
+_L = np.random.default_rng(11).normal(size=(6, 6))
+
+
+@pytest.mark.parametrize("terms", ["damping only", "curvature correction", "isotropic prior"])
+def test_the_restricted_step_minimises_the_step_s_own_model_over_the_subspace(terms):
+    """dp = S y with S^T (M dp - b) = 0, M and b the full step's system, with
+    each term the full system carries. M is read back from full solves
+    (dp(g) = M^-1 (J^T r - a g) is linear in g), so the check does not
+    repeat the restricted code."""
     J, r, g, H = _problem()
     n, a = g.size, 0.7
-    opt = SubspaceOptimizer(objective_mode="joint", lambda_damp=1e-3)
-    full = lambda gg: opt._joint_step(J, r, gg, H, a)  # noqa: E731
+    ctor, kw = {}, {}
+    if terms == "curvature correction":
+        kw["curvature_correction"] = 5.0 * (_L @ _L.T)
+    elif terms == "isotropic prior":
+        ctor["isotropic_prior_sigma_ang"] = 0.05
+        kw["prior_displacement"] = np.random.default_rng(12).normal(size=n) * 0.01
+    opt = SubspaceOptimizer(objective_mode="joint", lambda_damp=1e-3, **ctor)
+    full = lambda gg: opt._joint_step(J, r, gg, H, a, **kw)  # noqa: E731
     base = full(np.zeros(n))
     Minv = np.column_stack([(base - full(e)) / a for e in np.eye(n)])
     M = np.linalg.inv(Minv)
     b = M @ full(g)
     S = np.linalg.qr(np.random.default_rng(8).normal(size=(n, 3)))[0]
-    dp = opt._joint_step(J, r, g, H, a, subspace=S)
+    dp = opt._joint_step(J, r, g, H, a, subspace=S, **kw)
     np.testing.assert_allclose(S @ (S.T @ dp), dp, atol=1e-12)          # in the subspace
     np.testing.assert_allclose(S.T @ (M @ dp - b), 0.0, atol=1e-9 * np.abs(b).max())
+    if terms != "damping only":
+        return
     # The whole space restricts nothing; an empty subspace allows no step.
     np.testing.assert_allclose(opt._joint_step(J, r, g, H, a, subspace=np.eye(n)), full(g),
                                rtol=1e-10, atol=1e-13)
@@ -125,6 +138,42 @@ def test_with_a_symmetry_breaking_species_the_fit_reaches_its_own_optimum(mode):
     assert r(x_on) - r(x_off) == pytest.approx(6.8e-5, abs=1.5e-5)
     assert r(x_on) == pytest.approx(np.linalg.norm(x_on[2] - x_on[0]), abs=1e-9)   # still C2v
     assert "joint steps solved inside the C2v-symmetric directions" in log[0]
+
+
+@pytest.mark.parametrize("mode", ["cartesian", "internal"])
+def _forced_fallback_fit(monkeypatch, on):
+    """Internal mode; the first internal step reads as not realised and is
+    refused, so the Cartesian fallback takes over for the rest of the pass
+    (as test_dihedral_step_wrap forces it)."""
+    import backend.quantize as Q
+    real_bt, real_ratio = Q.apply_internal_step, Q.MolecularOptimizer._joint_step_ratio
+    n = {"bt": 0, "r": 0}
+
+    def bt(*a, **k):
+        t, e = real_bt(*a, **k)
+        n["bt"] += 1
+        return t, (1.0 if n["bt"] == 1 else e)
+
+    def ratio(self, *a, **k):
+        n["r"] += 1
+        ok, rho = real_ratio(self, *a, **k)
+        return (False, rho) if n["r"] == 1 else (ok, rho)
+
+    monkeypatch.setattr(Q, "apply_internal_step", bt)
+    monkeypatch.setattr(Q.MolecularOptimizer, "_joint_step_ratio", ratio)
+    return _fit(on, mode="internal")
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_the_cartesian_fallback_steps_in_the_symmetric_directions_too(monkeypatch, on):
+    """Off it stops short as the internal step does; on it reaches the mode."""
+    opt, x = _forced_fallback_fit(monkeypatch, on)
+    assert opt._ic_fallback_steps > 0
+    assert sum(bool(h["cartesian_fallback"]) for h in opt.history) > 1
+    if on:
+        assert opt.distance_to_mode(x) < 1e-4
+    else:
+        assert opt.distance_to_mode(x) > 0.5
 
 
 @pytest.mark.parametrize("mode", ["cartesian", "internal"])
