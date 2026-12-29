@@ -640,6 +640,10 @@ class MolecularOptimizer:
         held_correction_table=None,
         held_assignment_coords=None,
         quantum_tilt=None,
+        #: Opt-in disk cache for the fit's and the corrections' Hessians and
+        #: gradients (output.cache_dir, D-473; backend/quantum_cache.py): a
+        #: folder, or None for no cache.
+        quantum_cache_dir=None,
     ):
         self.coords = np.asarray(coords, dtype=float).copy()
         self.elems = list(elems)
@@ -1559,6 +1563,15 @@ class MolecularOptimizer:
                     charge=self.charge,
                     multiplicity=self.multiplicity,
                 )
+        # Wrapped before anything else holds the backend (the correction
+        # backend at the fit's level is this same object, and the bond-offset
+        # tilt wraps it below), so the real surface's calls go through the
+        # cache wherever they come from. A backend that declares no state
+        # (ORCA, psi4) comes back unwrapped.
+        self._quantum_cache_dir = quantum_cache_dir
+        if quantum_cache_dir is not None and self._backend is not None:
+            from backend.quantum_cache import cached_backend  # pylint: disable=import-outside-toplevel
+            self._backend = cached_backend(self._backend, quantum_cache_dir)
         self._corr_at_fit_level = False
         if self._correction_level is not None:
             self._corr_backend = self._make_correction_backend()
@@ -1903,6 +1916,9 @@ class MolecularOptimizer:
                 f"a separate correction level is evaluated at that level's own minimum, "
                 f"so its backend must optimise a geometry; '{self.quantum_backend}' has "
                 f"no optimise()")
+        if getattr(self, "_quantum_cache_dir", None) is not None:
+            from backend.quantum_cache import cached_backend  # pylint: disable=import-outside-toplevel
+            be = cached_backend(be, self._quantum_cache_dir)
         return be
 
     def _normal_mode_cubic_hessians(self):

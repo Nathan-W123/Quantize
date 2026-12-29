@@ -939,7 +939,8 @@ is stored, a file that does not match is ignored, and the run and report say
 when the minimum was read from the cache. Without `output.cache_dir` (or with
 `null`) nothing is read or written. Measured on water at B3LYP/6-31G(d): the
 second run read the minimum, and every exported file matched the first run
-byte for byte.
+byte for byte. The same folder also keeps the fit's Hessians and gradients
+(D-473; see Bayesian / Bootstrap Uncertainty below).
 
 | `bond_targets` | Effect |
 |---|---|
@@ -1394,6 +1395,29 @@ Exit status: 0 interval reported; 1 no interval; 2 usage error or a strategy
 refused before anything past the base fit ran; 3 interval reported but a
 requested part produced nothing usable (a bootstrap refused after the fit or
 left with too few usable refits, or refused MCMC chains; the bundle says which).
+
+`uncertainty` repeats the run's quantum work before it adds its own: the held
+corrections (the minimum, its Hessian and the cubic field's displaced
+Hessians) and the whole multistart. With `output.cache_dir` set (opt-in,
+D-473), every Hessian and gradient the fit-level and correction-level pyscf
+backends compute is stored under `<cache_dir>/quantum/` and read back when the
+same calculation comes round again, in a later `run` or `uncertainty` of the
+same config. A result is reused only when the geometry is bit-identical and so
+is everything else it depends on: every backend setting, the code and the
+python, numpy, scipy and pyscf versions, and the SCF guess and mean field the
+backend carries over from its previous call (a hit restores them). So a cached
+run returns exactly what an uncached run would, bit for bit, also where it
+leaves a cached run's path. Measured on water at B3LYP/6-31G(d), three starts:
+a repeated `run` took 4 s instead of 32 s, and `uncertainty --mode bootstrap
+--samples 2` after `run` 9 s instead of 39 s; every exported file matched the
+uncached run's byte for byte. The run log says, for the held corrections and
+each start, how many Hessians and gradients were read. A damaged or edited
+file is ignored and replaced, and a cache that cannot be written only warns.
+Not cached: ORCA and psi4 (they do not declare which of their attributes are
+state), and the gradients inside a backend's own minimum search. Each entry
+holds the SCF density and orbitals, so the folder grows with the basis size
+squared (19 KB per Hessian for water at 6-31G(d)); nothing is ever removed, so
+delete the folder to clear it.
 
 Outputs are written under the run workdir, `<root>/single/<name>` (the
 starts under `<root>/multistart_runs/<name>`), where `<root>` is the config's

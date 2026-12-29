@@ -50,6 +50,8 @@ def _run_one_start(payload):
     os.makedirs(start_dir, exist_ok=True)
     kwargs["workdir"] = start_dir
     kwargs.setdefault("psi4_output_file", os.path.join(start_dir, "psi4.out"))
+    from backend.quantum_cache import tally as _qtally  # pylint: disable=import-outside-toplevel
+    _qtally0 = _qtally()
 
     opt = MolecularOptimizer(coords=coords, elems=elems, isotopologues=isotopologues, **kwargs)
     final_coords = opt.run()
@@ -214,6 +216,12 @@ def _run_one_start(payload):
     except Exception:  # a reporting aid must not lose the fit
         _j_answer = None
 
+    # What output.cache_dir saved this start (D-473); printed only, so the
+    # exports are the same with the cache or without it.
+    from backend.quantum_cache import tally_line as _qline  # pylint: disable=import-outside-toplevel
+    _qmsg = _qline(_qtally0, _qtally())
+    if _qmsg:
+        print(f"[multistart] start {idx}: {_qmsg}", flush=True)
     return {
         "idx": idx,
         "coords": final_coords,
@@ -398,6 +406,15 @@ def _shared_held_corrections(starts, elems, isotopologues, kwargs, capture=None)
     # start reaches a minimum (B4(c): planar NH3 with HF/6-31G corrections
     # stopped on the D3h saddle from start 1, and every fit stayed planar).
     first_saddle = None
+    from backend.quantum_cache import tally as _qtally, tally_line as _qline  # pylint: disable=import-outside-toplevel
+    _qtally0 = _qtally()
+
+    def held(probe, k, _held=held):
+        _qmsg = _qline(_qtally0, _qtally())
+        if _qmsg:
+            print(f"[multistart] held corrections: {_qmsg}", flush=True)
+        return _held(probe, k)
+
     for k, start in enumerate(starts):
         try:
             probe = MolecularOptimizer(coords=_probe_start(starts, k, elems, kwargs.get("symmetry", "auto")),

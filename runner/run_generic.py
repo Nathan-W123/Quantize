@@ -2428,6 +2428,14 @@ def build_run_inputs(cfg: dict[str, Any], *, verbose: bool = True) -> dict[str, 
                   "(bond_targets: mp2; one MP2 optimisation before the fit)")
         else:
             print(f"[{name}] bond offsets : {bond_offsets}, {_off_level[0]}/{_off_level[1]} table")
+    # The same folder keeps the fit's and the corrections' Hessians and
+    # gradients (D-473): every optimizer this run builds wraps its real
+    # backend in the cache, the held-corrections probe and each start alike.
+    if reference_cache_dir is not None and not spectral_only:
+        optimizer_kwargs["quantum_cache_dir"] = str(reference_cache_dir)
+        if verbose:
+            print(f"[{name}] cache        : {reference_cache_dir} (Hessians and gradients read when "
+                  "computed before with the same inputs)")
 
     return {
         "name": name,

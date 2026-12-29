@@ -3570,3 +3570,11 @@
 - Source: measured (task auto-picked under Q-326, D-471)
 - Revisit if: the user wants the cache on by default, or the held corrections (the hours quantize uncertainty repeats after quantize run) cached too.
 
+### D-473 · Q-327: extend output.cache_dir to the quantum Hessians and gradients (2026-12-29)
+- Decision: option 1, auto-picked at the 08:02 UTC deadline (no answer). With output.cache_dir set, the real fit-level and correction-level pyscf backends are wrapped (inside the bond-offset tilt) so each run_hessian, run_hessians and run_gradient result is stored on disk and read back for an exact repeat; nothing changes without the key.
+- Design (assumption, unconfirmed): key = sha256 over the call type, the exact geometry bytes, every backend attribute that is not declared state (the backend lists its state attributes: pyscf _cache, _last_dm, last_optimise; any setting that cannot be written as JSON disables caching rather than being left out), the backend's code files and library versions. A hit also restores the SCF starting density the call left (pyscf chains it into the next geometry), so a run that departs from a cached one computes its next SCF from the same guess an uncached run would. Backends that declare no state (ORCA, psi4) are not cached. The minimum searches' own internal gradients (optimise) are not cached.
+- Why: quantize uncertainty after quantize run repeats the held corrections (minimum, Hessian, cubic field) and the whole multistart; a re-run repeats everything. Hours on a ring at B3LYP (D-472 Revisit).
+- Alternatives considered: cache the held-correction table as a whole (covers the minimum search but not the fits, and its key would span every optimizer kwarg); round the geometry like hessian_cache.py (would serve a neighbouring point's Hessian; refused, exactness kept); cache Hessians only (a hit leaves the gradient at the same point to a fresh SCF, which differs at SCF tolerance and the path diverges).
+- Source: auto-picked, no answer in 15 min (Q-327 option 1)
+- Revisit if: the user wants caching on by default, ORCA or psi4 cached, or the optimise searches cached too.
+

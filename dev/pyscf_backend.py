@@ -73,7 +73,9 @@ is what backend/spectral/hessian_cache.py now fixes.
 
 from __future__ import annotations
 
+import inspect
 import warnings
+from pathlib import Path
 
 import numpy as np
 
@@ -127,6 +129,29 @@ def _usable_cpus() -> int:
         return int(os.cpu_count() or 1)
 
 
+def _guess_arrays(dm):
+    """A density pyscf tags with its orbitals, as plain arrays (None for none):
+    {"dm", "mo_coeff", "mo_occ"} as present."""
+    if dm is None:
+        return None
+    out = {"dm": np.array(dm, dtype=float, copy=True)}
+    for k in ("mo_coeff", "mo_occ"):
+        v = getattr(dm, k, None)
+        if v is not None:
+            out[k] = np.array(v, dtype=float, copy=True)
+    return out
+
+
+def _tagged_dm(arrays):
+    """_guess_arrays' inverse: the density, tagged with the orbitals given."""
+    dm = np.array(arrays["dm"], dtype=float, copy=True)
+    tags = {k: np.array(v, dtype=float, copy=True) for k, v in arrays.items() if k != "dm"}
+    if not tags:
+        return dm
+    from pyscf import lib
+    return lib.tag_array(dm, **tags)
+
+
 @register_backend
 class PySCFBackend(QuantumBackend):
     """RHF (or DFT) energies, gradients and Hessians from PySCF."""
@@ -136,6 +161,17 @@ class PySCFBackend(QuantumBackend):
     #: Can run frozen-core MP2 (``method="mp2", frozen_core=True``), which the
     #: opt-in MP2 bond targets need (bond_offset_tilt.reference_backend_problem).
     frozen_core_mp2 = True
+    #: For output.cache_dir (backend/quantum_cache.py, D-473): the attributes
+    #: that are state carried from one call to the next, not settings. Every
+    #: other attribute is a setting and goes in the cache key, so a new
+    #: setting is keyed without being listed here. The worker script computes
+    #: run_hessians and backend/quantum.py holds the ANG_TO_BOHR the
+    #: finite-difference Hessian divides by: both are in the key's code part.
+    CACHE_STATE_ATTRS = ("_cache", "_last_dm", "_mf_origin", "_replay", "last_optimise")
+    CACHE_CODE_FILES = (
+        str(Path(__file__).resolve().with_name("pyscf_hessian_worker.py")),
+        str(Path(inspect.getsourcefile(QuantumBackend)).resolve().with_name("quantum.py")),
+    )
 
     def __init__(self, elems=None, method: str = "hf", basis: str = "sto-3g",
                  charge: int = 0, multiplicity: int = 1, frozen_core: bool = False,
@@ -179,6 +215,54 @@ class PySCFBackend(QuantumBackend):
         #: at the next one. Kept outside _cache because the cache holds a
         #: single geometry while this is deliberately carried across them.
         self._last_dm = None
+        #: Where the held mean field came from: (geometry, the guess its SCF
+        #: started from, as arrays, the tight flag). For output.cache_dir
+        #: (cache_state), which keys on it.
+        self._mf_origin = None
+        #: A held mean field a cached result stands for (restore_cache_state):
+        #: the same triple, rebuilt by _mean_field when a call needs it.
+        self._replay = None
+
+    # ── the carried state, for output.cache_dir (D-473) ─────────────────────
+
+    def cache_state(self) -> dict:
+        """What this backend carries from one call to the next, as arrays:
+        everything besides its settings that decides what the next call
+        returns. That is the SCF guess (the density it last converged and the
+        orbitals pyscf tags it with, mo_coeff and mo_occ, which its DFT SCF
+        reads), and, while it holds a mean field, where that came from (its
+        geometry, the guess its SCF started from, and the tight flag), since
+        a call at that geometry reuses it instead of running an SCF. Empty
+        for a fresh backend, and after a finite-difference Hessian, which
+        clears both. The cache keys each call on this and restores it after
+        a hit, so a cached run computes what an uncached one would: the
+        density alone, untagged, moved the next gradient by 2e-15 Ha/bohr,
+        no guess by 1e-7 (b3lyp/6-31g(d) water)."""
+        out = {f"guess_{k}": v for k, v in (_guess_arrays(self._last_dm) or {}).items()}
+        held = self._mf_origin if self._cache else self._replay
+        if held is not None:
+            coords, g0, tight = held
+            out["held_coords"] = np.array(coords, dtype=float, copy=True)
+            out["held_tight"] = np.asarray(1.0 if tight else 0.0)
+            out.update({f"held_guess_{k}": np.array(v, dtype=float, copy=True) for k, v in (g0 or {}).items()})
+        return out
+
+    def restore_cache_state(self, state) -> None:
+        """Take on ``state`` (from cache_state) as if the call that left it had
+        run here. A held mean field cannot be restored, so its origin is kept
+        instead and the next call at its geometry rebuilds it by the same SCF
+        from the same guess (_mean_field)."""
+        state = state or {}
+        guess = {k[len("guess_"):]: v for k, v in state.items() if k.startswith("guess_")}
+        self._last_dm = _tagged_dm(guess) if guess else None
+        self._cache = {}
+        self._mf_origin = None
+        if "held_coords" in state:
+            g0 = {k[len("held_guess_"):]: v for k, v in state.items() if k.startswith("held_guess_")}
+            self._replay = (np.array(state["held_coords"], dtype=float, copy=True), g0 or None,
+                            bool(float(state["held_tight"])))
+        else:
+            self._replay = None
 
     # ── internals ────────────────────────────────────────────────────────────
 
@@ -190,6 +274,16 @@ class PySCFBackend(QuantumBackend):
         cached = self._cache.get(key)
         if cached is not None:
             return cached
+        # The mean field a cached result stands for (restore_cache_state,
+        # D-473): rebuilt at its own geometry from its own guess under its own
+        # tolerance, which is the mean field an uncached run would hold here.
+        guess, tight = self._last_dm, self._tight
+        replay, self._replay = self._replay, None
+        if replay is not None and replay[0].round(10).tobytes() == key:
+            coords = np.array(replay[0], dtype=float, copy=True)
+            guess = _tagged_dm(replay[1]) if replay[1] else None
+            tight = replay[2]
+        origin = (coords.copy(), _guess_arrays(guess), bool(tight))
 
         mol = gto.M(
             atom=[(e, tuple(xyz)) for e, xyz in zip(self.elems, coords)],
@@ -204,18 +298,18 @@ class PySCFBackend(QuantumBackend):
         # Larger bases need more cycles than the default, and an optimiser
         # visits distorted geometries where the default DIIS path stalls.
         mf.max_cycle = max(int(getattr(mf, "max_cycle", 50)), 200)
-        if self._tight:
+        if tight:
             mf.conv_tol = _TIGHT_SCF_CONV
             mf.conv_tol_grad = _TIGHT_SCF_CONV_GRAD
         elif self.scf_conv_tol is not None:
             mf.conv_tol = self.scf_conv_tol
-        if self._last_dm is not None:
+        if guess is not None:
             # Chain the density from the previous geometry. Successive points
             # in an optimisation or a finite-difference Hessian are close, so
             # the converged density is a far better guess than the default
             # superposition of atomic densities.
             try:
-                mf.kernel(dm0=self._last_dm)
+                mf.kernel(dm0=guess)
             except Exception:  # noqa: BLE001 - fall back to the plain guess
                 mf.kernel()
         else:
@@ -245,6 +339,7 @@ class PySCFBackend(QuantumBackend):
         # gradient and Hessian, and holding every past geometry would grow
         # without bound over a long run.
         self._cache = {key: mf}
+        self._mf_origin = origin
         return mf
 
     def _correlated(self, mf):
@@ -491,6 +586,7 @@ class PySCFBackend(QuantumBackend):
         if not was_tight:
             self._cache = {}
             self._last_dm = None
+            self._mf_origin = self._replay = None
         try:
             return self._fd_hessian_inner(coords, n3, step_ang)
         finally:
@@ -498,6 +594,7 @@ class PySCFBackend(QuantumBackend):
             if not was_tight:
                 self._cache = {}
                 self._last_dm = None
+                self._mf_origin = self._replay = None
 
     def _fd_hessian_inner(self, coords, n3, step_ang) -> HessianResult:
         from backend.quantum import ANG_TO_BOHR

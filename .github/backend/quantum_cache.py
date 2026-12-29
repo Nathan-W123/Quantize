@@ -1,0 +1,405 @@
+"""Opt-in disk cache for quantum results: Hessians and gradients (D-473).
+
+WHY. ``quantize uncertainty`` after ``quantize run`` repeats the run's quantum
+work before it adds anything: the held corrections (the minimum, its Hessian,
+the cubic field's displaced Hessians) and the whole multistart. A re-run of
+the same config repeats all of it too. On a ring at B3LYP that is hours. With
+``output.cache_dir`` set, every Hessian and gradient the fit-level and
+correction-level backends compute is written to disk and read back when the
+same calculation comes round again. Without the key nothing is read or
+written.
+
+WHAT MAKES A HIT, and why each part is in the key. A result is a function of
+the geometry, of every setting the backend holds, and of the code and
+libraries that compute it. So the key is a sha256 over:
+
+  * the call (``gradient``, ``hessian``, ``hessian_batch``): run_hessians
+    starts every SCF from the backend's current density and leaves the
+    backend as it was, run_hessian chains its guess, so their results agree
+    to SCF convergence, not to the last bit, and they are kept apart;
+  * the geometry, as its exact float64 bytes and shape: no rounding, so a
+    neighbouring point never borrows a Hessian (the benchmark's
+    spectral/hessian_cache.py rounds to 1e-9 A; this does not);
+  * the backend's carried state at the start of the call (below);
+  * every attribute of the backend that it does not declare as state, as
+    JSON (method, basis, charge, spin, frozen core, SCF tolerance, the tight
+    flag the finite-difference Hessian raises, ...). A backend lists its
+    state in ``CACHE_STATE_ATTRS``; one that lists none is not cached at all
+    (ORCA, psi4), and an attribute that cannot be written as JSON turns the
+    cache off for that backend rather than being left out of the key;
+  * the sha256 of the backend class's module, of every file in its
+    ``CACHE_CODE_FILES`` and of base_backend.py, and the python, numpy,
+    scipy and pyscf versions, so edited code or an upgraded library misses.
+
+THE CARRIED STATE. The pyscf backend starts each SCF from the density it
+last converged and reuses its mean field for a second call at the same
+geometry, so what a call returns depends on what came before it. A backend
+that carries state says so with ``cache_state()`` (arrays; for pyscf the
+guess and the held mean field's origin) and ``restore_cache_state()``. The
+state at the start of a call is part of its key, and a hit restores the
+state the call left: so a hit is always the result this backend would have
+computed here, a cached run returns what an uncached one would, bit for bit,
+and a run that leaves a cached run's path computes its next call from the
+same state an uncached run would hold. (The guess alone, untagged, moved the
+next gradient by 2e-15 Ha/bohr; no guess, by 1e-7.)
+
+VERIFIED ON READ, NOT TRUSTED. Each file carries its key, call, settings,
+software, geometry and a sha256 of its arrays; a load checks all of them,
+the arrays' shapes and that every number is finite. A damaged, edited,
+half-written or foreign file is a miss and is replaced.
+
+WRITES ARE ATOMIC (a temporary file, fsync, os.replace), and a cache that
+cannot be written costs only the reuse: the result just computed is returned
+and the run goes on, with one warning.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import inspect
+import io
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+SCHEMA = "quantize-quantum-call-1"
+CALLS = ("gradient", "hessian", "hessian_batch")
+
+
+def _file_digest(path) -> str:
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except (OSError, TypeError):
+        return "unknown"
+
+
+def software(inner) -> dict:
+    """What computes the results: the code files' digests and the library
+    versions."""
+    from importlib import metadata
+
+    cls = type(inner)
+    files = {}
+    try:
+        files["backend_module"] = _file_digest(inspect.getsourcefile(cls))
+    except TypeError:
+        files["backend_module"] = "unknown"
+    from backend import base_backend
+
+    files["base_backend"] = _file_digest(inspect.getsourcefile(base_backend))
+    for f in getattr(cls, "CACHE_CODE_FILES", ()) or ():
+        files[Path(str(f)).name] = _file_digest(f)
+    out = {"files": files, "python": sys.version.split()[0]}
+    for lib in ("numpy", "scipy", "pyscf"):
+        try:
+            out[lib] = metadata.version(lib)
+        except metadata.PackageNotFoundError:
+            out[lib] = None
+    return out
+
+
+def settings(inner):
+    """Every attribute of ``inner`` that is not declared state, or None when
+    the backend declares no state or one of its settings is not JSON."""
+    state = getattr(type(inner), "CACHE_STATE_ATTRS", None)
+    if not state:
+        return None
+    out = {}
+    for k, v in sorted(vars(inner).items()):
+        if k in state:
+            continue
+        try:
+            json.dumps(v, sort_keys=True, allow_nan=False)
+        except (TypeError, ValueError):
+            return None
+        out[k] = v
+    return out
+
+
+def _coords(coords_ang) -> np.ndarray:
+    return np.ascontiguousarray(np.asarray(coords_ang, dtype=float), dtype="<f8")
+
+
+def _arrays_digest(arrays) -> str:
+    """sha256 over named arrays (exact float64 bytes and shapes), or of
+    "none" for None."""
+    h = hashlib.sha256()
+    if arrays is None:
+        h.update(b"none")
+        return h.hexdigest()
+    for name in sorted(arrays):
+        a = np.ascontiguousarray(arrays[name], dtype="<f8")
+        h.update(name.encode())
+        h.update(b"\x00")
+        h.update(repr(tuple(a.shape)).encode())
+        h.update(a.tobytes())
+    return h.hexdigest()
+
+
+def call_key(call: str, sets: dict, soft: dict, coords_ang, state=None) -> str:
+    """sha256 of one calculation: the call, settings, software, the exact
+    geometry and the backend's carried state at the start of the call."""
+    if call not in CALLS:
+        raise ValueError(f"unknown quantum call {call!r}")
+    x = _coords(coords_ang)
+    h = hashlib.sha256()
+    for part in (SCHEMA, call, json.dumps(sets, sort_keys=True), json.dumps(soft, sort_keys=True),
+                 repr(tuple(x.shape)), _arrays_digest(state)):
+        h.update(part.encode())
+        h.update(b"\x00")
+    h.update(x.tobytes())
+    return h.hexdigest()
+
+
+_payload_digest = _arrays_digest
+
+
+def _state_of(arrays: dict):
+    return {n[len("state_"):]: arrays[n] for n in arrays if n.startswith("state_")}
+
+
+class QuantumCallCache:
+    """Files under ``<root>/quantum/<key[:2]>/<key>.npz``."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+
+    def path_for(self, key: str) -> Path:
+        return self.root / "quantum" / key[:2] / f"{key}.npz"
+
+    def load(self, key: str, call: str, sets: dict, soft: dict, coords_ang):
+        """The stored arrays, or ``(None, reason)``: reason is None for an
+        absent file and says why a present one was rejected."""
+        path = self.path_for(key)
+        if not path.exists():
+            return None, None
+        try:
+            with np.load(path, allow_pickle=False) as z:
+                header = json.loads(str(z["header"][()]))
+                arrays = {n: np.array(z[n], dtype=float) for n in z.files if n != "header"}
+        except Exception as exc:  # noqa: BLE001 - any unreadable file is a miss
+            return None, f"unreadable ({type(exc).__name__})"
+        x = _coords(coords_ang)
+        n3 = x.size
+        hess = arrays.get("hessian")
+        state = _state_of(arrays)
+        if not isinstance(header, dict):
+            return None, "rejected (it does not match this calculation or is damaged)"
+        # The state the call left: a list of its arrays' names (possibly
+        # empty: a fresh state), or None for a call that leaves the backend
+        # as it was (hessian_batch, or a backend that carries none).
+        names = header.get("state")
+        checks = [
+            header.get("schema") == SCHEMA, header.get("key") == key, header.get("call") == call,
+            json.dumps(header.get("settings"), sort_keys=True) == json.dumps(sets, sort_keys=True),
+            json.dumps(header.get("software"), sort_keys=True) == json.dumps(soft, sort_keys=True),
+            header.get("payload_sha256") == _payload_digest(arrays),
+            (names is None and not state) or (isinstance(names, list) and names == sorted(state)),
+            set(arrays) <= {"coords", "energy", "gradient", "hessian"} | {f"state_{n}" for n in state},
+            "coords" in arrays and arrays["coords"].shape == x.shape
+            and _coords(arrays["coords"]).tobytes() == x.tobytes(),
+            "energy" in arrays and arrays["energy"].shape == (),
+            "gradient" in arrays and arrays["gradient"].shape == (n3,),
+            (hess is None) if call == "gradient" else (hess is not None and hess.shape == (n3, n3)),
+            all(bool(np.all(np.isfinite(a))) for a in arrays.values()),
+        ]
+        if not all(checks):
+            return None, "rejected (it does not match this calculation or is damaged)"
+        arrays["state"] = None if names is None else state
+        return arrays, None
+
+    def store(self, key: str, call: str, sets: dict, soft: dict, coords_ang, energy, gradient,
+              hessian=None, state=None):
+        """Write one result and the state the call left (None: the call
+        leaves the backend as it was) atomically; returns the path, or None
+        when a number is not finite (nothing stored). OSError propagates."""
+        arrays = {"coords": _coords(coords_ang), "energy": np.asarray(float(energy)),
+                  "gradient": np.asarray(gradient, dtype=float).ravel()}
+        if hessian is not None:
+            arrays["hessian"] = np.asarray(hessian, dtype=float)
+        for n, a in (state or {}).items():
+            arrays[f"state_{n}"] = np.asarray(a, dtype=float)
+        if not all(bool(np.all(np.isfinite(a))) for a in arrays.values()):
+            return None
+        header = {"schema": SCHEMA, "key": key, "call": call, "settings": sets, "software": soft,
+                  "payload_sha256": _payload_digest(arrays),
+                  "state": None if state is None else sorted(state)}
+        buf = io.BytesIO()
+        np.savez(buf, header=np.array(json.dumps(header, sort_keys=True)), **arrays)
+        path = self.path_for(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".npz.tmp")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(buf.getvalue())
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+        return path
+
+
+#: This process's reads and computations through every CachedBackend, per
+#: call: what a run reports (tally_line). Per process because the starts run
+#: in worker processes.
+_TALLY = {c: {"read": 0, "computed": 0, "stored": 0} for c in CALLS}
+
+
+def tally() -> dict:
+    return {c: dict(v) for c, v in _TALLY.items()}
+
+
+def tally_line(before: dict, after: dict):
+    """'N of M Hessians and K of L gradients read from output.cache_dir'
+    between two tallies (a kind with none left out), or None when nothing
+    went through the cache."""
+    d = {c: {k: after[c][k] - before[c][k] for k in after[c]} for c in CALLS}
+    hr = d["hessian"]["read"] + d["hessian_batch"]["read"]
+    hn = hr + d["hessian"]["computed"] + d["hessian_batch"]["computed"]
+    gr, gn = d["gradient"]["read"], d["gradient"]["read"] + d["gradient"]["computed"]
+    if hn + gn == 0:
+        return None
+    parts = [f"{r} of {n} {what}" for r, n, what in ((hr, hn, "Hessians"), (gr, gn, "gradients")) if n]
+    rest = "; the rest computed" if hr + gr < hn + gn else ""
+    return " and ".join(parts) + " read from output.cache_dir" + rest
+
+
+def _count(stats, call, what):
+    stats[call][what] += 1
+    _TALLY[call][what] += 1
+
+
+class CachedBackend:
+    """A backend whose gradients and Hessians go through a QuantumCallCache.
+
+    Forwards everything else to the backend it wraps (optimise, run_rovib,
+    method, basis, ...), and attribute writes too, so it can stand wherever
+    that backend stood. Build it with :func:`cached_backend`.
+    """
+
+    _OWN = ("_inner", "_qcache", "_qsoft", "_qstats", "_qwarned")
+
+    def __init__(self, inner, cache: QuantumCallCache, soft: dict):
+        object.__setattr__(self, "_inner", inner)
+        object.__setattr__(self, "_qcache", cache)
+        object.__setattr__(self, "_qsoft", soft)
+        object.__setattr__(self, "_qstats", {c: {"read": 0, "computed": 0, "stored": 0} for c in CALLS})
+        object.__setattr__(self, "_qwarned", False)
+
+    def __getattr__(self, name):
+        if name in CachedBackend._OWN:
+            raise AttributeError(name)
+        return getattr(self._inner, name)
+
+    def __setattr__(self, name, value):
+        if name in CachedBackend._OWN:
+            object.__setattr__(self, name, value)
+        else:
+            setattr(self._inner, name, value)
+
+    def cache_stats(self) -> dict:
+        return {c: dict(v) for c, v in self._qstats.items()}
+
+    # ── internals ────────────────────────────────────────────────────────
+
+    def _state(self):
+        fn = getattr(self._inner, "cache_state", None)
+        return fn() if callable(fn) else None
+
+    def _lookup(self, call, coords_ang):
+        sets = settings(self._inner)
+        if sets is None:
+            return None, None, None
+        key = call_key(call, sets, self._qsoft, coords_ang, self._state())
+        arrays, _ = self._qcache.load(key, call, sets, self._qsoft, coords_ang)
+        return key, sets, arrays
+
+    def _store(self, key, call, sets, coords_ang, result, state):
+        try:
+            where = self._qcache.store(key, call, sets, self._qsoft, coords_ang, result.energy,
+                                       result.gradient_bohr,
+                                       hessian=getattr(result, "hessian_bohr", None) if call != "gradient" else None,
+                                       state=state)
+        except OSError as exc:
+            if not self._qwarned:
+                print(f"[cache] WARNING: quantum results cannot be stored in output.cache_dir "
+                      f"({type(exc).__name__}: {exc}); this run computes them as usual.", flush=True)
+                object.__setattr__(self, "_qwarned", True)
+            return
+        if where is not None:
+            _count(self._qstats, call, "stored")
+
+    def _result(self, call, arrays):
+        from backend.base_backend import GradientResult, HessianResult
+
+        if call == "gradient":
+            return GradientResult(energy=float(arrays["energy"]), gradient_bohr=np.array(arrays["gradient"]))
+        return HessianResult(energy=float(arrays["energy"]), gradient_bohr=np.array(arrays["gradient"]),
+                             hessian_bohr=np.array(arrays["hessian"]))
+
+    def _call(self, call, coords_ang, compute):
+        key, sets, arrays = self._lookup(call, coords_ang)
+        if arrays is not None:
+            restore = getattr(self._inner, "restore_cache_state", None)
+            if callable(restore):
+                restore(arrays["state"])
+            _count(self._qstats, call, "read")
+            return self._result(call, arrays)
+        result = compute()
+        _count(self._qstats, call, "computed")
+        if key is not None:
+            self._store(key, call, sets, coords_ang, result, self._state())
+        return result
+
+    # ── the cached calls ─────────────────────────────────────────────────
+
+    def run_gradient(self, coords_ang):
+        return self._call("gradient", coords_ang, lambda: self._inner.run_gradient(coords_ang))
+
+    def run_hessian(self, coords_ang):
+        return self._call("hessian", coords_ang, lambda: self._inner.run_hessian(coords_ang))
+
+
+class CachedBatchBackend(CachedBackend):
+    """CachedBackend for a backend that computes several Hessians at once."""
+
+    def run_hessians(self, coords_list, workers: int = 2) -> list:
+        coords_list = list(coords_list)
+        out = [None] * len(coords_list)
+        todo = []
+        for i, c in enumerate(coords_list):
+            key, sets, arrays = self._lookup("hessian_batch", c)
+            if arrays is not None:
+                # run_hessians leaves the backend's state as it was: nothing
+                # to restore.
+                _count(self._qstats, "hessian_batch", "read")
+                out[i] = self._result("hessian_batch", arrays)
+            else:
+                todo.append((i, key, sets))
+        if todo:
+            done = self._inner.run_hessians([coords_list[i] for i, _, _ in todo], workers=workers)
+            for (i, key, sets), res in zip(todo, done):
+                out[i] = res
+                _count(self._qstats, "hessian_batch", "computed")
+                if key is not None:
+                    self._store(key, "hessian_batch", sets, coords_list[i], res, None)
+        return out
+
+
+def cached_backend(inner, root):
+    """``inner`` wrapped in a disk cache under ``root``, or ``inner`` itself
+    when it cannot be cached (it declares no state, a setting is not JSON) or
+    is already wrapped."""
+    if inner is None or isinstance(inner, CachedBackend) or settings(inner) is None:
+        return inner
+    cls = CachedBatchBackend if callable(getattr(type(inner), "run_hessians", None)) else CachedBackend
+    return cls(inner, QuantumCallCache(Path(str(root)).expanduser()), software(inner))
