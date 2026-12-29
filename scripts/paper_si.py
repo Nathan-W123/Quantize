@@ -72,7 +72,7 @@ def molecules(pool) -> tuple[list, list]:
                          f"{m.geometry_re_uncertainty_ma:.2g}" if has_re and m.geometry_re_uncertainty_ma else "",
                          *[sizes[d] for d in pb.DATA_SETS],
                          _line(m.geometry_re_source if separate else m.structure_source), _line(m.constants_source),
-                         " ".join(c.get("structure", [])), " ".join(c.get("constants", []))])
+                         "; ".join(c.get("structure", [])), "; ".join(c.get("constants", []))])
             # The measurement part alone: the rest of the fit's weight comes from the
             # corrections each run computes, not from the data.
             for sp in m.species:
