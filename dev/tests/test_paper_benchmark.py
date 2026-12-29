@@ -543,3 +543,98 @@ def test_table_on_the_water_runs(water_runs, tmp_path):
     txt = pb.table(tmp_path)
     assert "| calibration | 1 |" in txt and "Left out" not in txt
     assert "| calibration | hybrid | 1 |" in txt and "CPU seconds" in txt
+
+
+# ---- thin data (D-494) -------------------------------------------------------
+
+def _iso(name, *masses):
+    return {"name": name, "masses": list(masses)}
+
+
+def test_data_subsets_are_what_a_lab_has_without_enriched_samples():
+    elems = ["C", "O", "H", "H"]
+    isos = [_iso("13C", 13.003, 15.995, 1.008, 1.008), _iso("parent", 12.0, 15.995, 1.008, 1.008),
+            _iso("D", 12.0, 15.995, 2.014, 1.008), _iso("18O", 12.0, 17.999, 1.008, 1.008),
+            _iso("13C18O", 13.003, 17.999, 1.008, 1.008), _iso("13CD", 13.003, 15.995, 2.014, 1.008)]
+    names = lambda which: [i["name"] for i in pb.data_subset(elems, isos, which)]  # noqa: E731
+    assert names("full") == [i["name"] for i in isos]
+    assert names("natural") == ["13C", "parent", "18O"]
+    assert names("parent") == ["parent"]
+    with pytest.raises(ValueError, match="needs the parent"):
+        pb.data_subset(elems, isos[2:], "natural")
+    with pytest.raises(ValueError, match="must be one of"):
+        pb.data_subset(elems, isos, "some")
+
+
+def test_every_held_out_molecule_has_both_subsets_but_benzene():
+    from dev.validation_references import VALIDATION_SET
+    pool = {m.key: m for m in VALIDATION_SET}
+    for key in pb.HELD_OUT:
+        m = pool[key]
+        isos = pb.isotopologue_inputs(m)
+        if key == "benzene":
+            with pytest.raises(ValueError, match="needs the parent"):
+                pb.data_subset(m.elems, isos, "parent")
+            continue
+        assert len(pb.data_subset(m.elems, isos, "parent")) == 1
+        n = len(pb.data_subset(m.elems, isos, "natural"))
+        assert 3 <= n <= 7 and (n < len(isos) or key == "sulfur_dioxide"), key
+
+
+def _thin(key, data, scale):
+    """One molecule's two arms on one data set; bonds C-O (heavy) and C-H."""
+    def leg(v, **kw):
+        return dict({"bond_rms_ma": v, "angle_rms_deg": 0.1, "bond_err_ma": {"C-O": v, "C-H": -2 * v}}, **kw)
+    out = []
+    for arm, legs in (("hybrid", {"theory_offsets": 5.0, "me": 4.0, "me_w": 3.0, "hybrid": 1.0}),
+                      ("hybrid_mp2", {"me_mp2": 4.0, "me_w_mp2": 1.0, "hybrid_mp2": 2.0})):
+        r = _row(key, "hf", arm, {}, data=data, xh_bonds=["C-H"], quantum_cache=True)
+        r.update({k: leg(v * scale, rms_z=0.5 * scale) for k, v in legs.items()})
+        out.append(r)
+    return out
+
+
+def _thin_write(d, rows):
+    for r in rows:
+        (d / f"{r['level']}_{r['key']}_{r['arm']}_{r.get('data', 'full')}.json").write_text(json.dumps(r))
+
+
+def test_partial_table_compares_the_same_molecules_in_every_set(tmp_path):
+    th = []
+    for key in ("furan", "ketene", "oxazole"):
+        r = _row(key, "hf", "theory", {})
+        r["theory"] = {"bond_rms_ma": 9.0, "angle_rms_deg": 0.1, "bond_err_ma": {"C-O": 9.0, "C-H": 3.0}}
+        th.append(r)
+    rows = th + [x for k, s in (("furan", 1.0), ("ketene", 3.0)) for d, f in (("natural", 1.0), ("parent", 2.0))
+                 for x in _thin(k, d, s * f)] + _thin("oxazole", "natural", 100.0)     # parent runs missing
+    _thin_write(tmp_path, rows)
+    txt = pb.partial_table(tmp_path)
+    heavy = txt[txt.index("bonds between heavy atoms"):txt.index("bonds to H")].splitlines()
+    cells = lambda lines, name: [float(c) for c in next(ln for ln in lines if ln.startswith(f"| {name} |"))  # noqa: E731
+                                 .strip("|").split("|")[1:]]
+    assert cells(heavy, "natural") == pytest.approx([2, 9.0, 10.0, 8.0, 6.0, 2.0, 8.0, 2.0, 4.0])
+    assert cells(heavy, "parent") == pytest.approx([2, 9.0, 20.0, 16.0, 12.0, 4.0, 16.0, 4.0, 8.0])
+    xh = txt[txt.index("bonds to H"):].splitlines()
+    assert cells(xh, "natural")[5] == pytest.approx(4.0)
+    assert "| natural | offsets | 2 | 2 | -4.000 | 2.000 | 1.12 |" in txt
+    assert "| natural | MP2 | 2 | 0 | +2.000 | 1.000 | 1.12 |" in txt
+    left = txt[txt.index("Left out at hf"):]
+    assert "- oxazole: parent: theory_offsets (not run)" in left and "- furan:" not in left
+    assert " s wall" not in txt and "CPU" not in txt
+
+
+def test_the_full_tables_refuse_thin_or_cached_runs(tmp_path):
+    _thin_write(tmp_path, _thin("furan", "natural", 1.0))
+    with pytest.raises(SystemExit, match="partial"):
+        pb.table(tmp_path)
+    r = _row("furan", "hf", "hybrid", {"hybrid": 1.0}, quantum_cache=True)
+    d = tmp_path / "b"
+    d.mkdir()
+    _thin_write(d, [r])
+    with pytest.raises(SystemExit, match="partial"):
+        pb.table(d)
+
+
+def test_only_the_fits_take_a_data_set(tmp_path):
+    with pytest.raises(ValueError, match="does not take a data set"):
+        pb.run("water", "hf", "theory", tmp_path, "parent")

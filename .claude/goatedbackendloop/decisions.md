@@ -3732,3 +3732,16 @@
 - Alternatives considered: only swap and drop (leaves C-O and H-N empty and C-C on one C=C bond); refill only the two empty classes.
 - Source: stated by user (2026-12-29, "maybe refit the bond offsets", after I asked twice); the rule is my design, unconfirmed.
 - Revisit if: the adoption test fails, or the user wants bond-order classes.
+
+### D-494 · Partial isotopologue sets join the paper's benchmark (design fixed before any run, 2026-12-29)
+- Decision: besides the full data, every held-out molecule is fitted at both levels to two smaller sets:
+  - natural: the parent and every species with exactly one substituted heavy atom and no deuterium (what a lab can measure without making enriched samples); 3 to 7 species;
+  - parent: the parent alone, 3 constants.
+  Same arms (offsets and MP2 targets), same mixed-estimation baselines on the same constants, same settings. No setting is changed for thin data.
+- Main number, fixed now: held-out mean bond RMS per level and set, hybrid against mixed estimation with the hybrid's data term and against theory plus targets. Also reported: X-H and heavy-atom bonds apart, z rms, and how many molecules each side wins. Reported whichever way it goes.
+- Left out: benzene (no parent constants; all seven of its species are deuterated). Sulfur dioxide's natural set is its full set.
+- Cost: the subsets share a molecule's quantum work through the opt-in output.cache_dir, so their CPU times are not reported.
+- Why: every table so far uses the full sets (up to 44 species), where the data nearly fix the structure and the prior matters least; the paper's claim is about scarce data. The only earlier evidence is five molecules at an old commit (README, "When the data cannot pin the structure down").
+- Alternatives considered: random subsets (no lab has them); parent only.
+- Source: stated by user (2026-12-29, "should we compute that as well"); the two sets are my choice, unconfirmed.
+- Revisit if: the user wants another subset, or the cost is too high.

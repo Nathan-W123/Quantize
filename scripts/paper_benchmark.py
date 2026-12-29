@@ -50,6 +50,14 @@ minimum (backend.spectral.harmonic_prior). They run at a later commit into
 their own folder, beside reruns of the default arms there as controls;
 ``ablation`` compares them with the frozen real-surface runs and checks the
 controls reproduce those runs.
+    python -I scripts/paper_benchmark.py run <molecule> <hf|b3lyp> <theory|hybrid|hybrid_mp2> <partial_dir> <natural|parent>
+    python -I scripts/paper_benchmark.py partial <partial_dir>
+
+The last two are the thin-data tables: the same runs on part of a molecule's
+isotopologues (DATA_SETS). They go into their own folder; its ``theory`` runs
+take no data argument. PAPER_CACHE_DIR, if set, is the engine's opt-in
+quantum cache (output.cache_dir), which the data sets of one molecule share;
+CPU times are then not a cost, and ``partial`` prints none.
     python -I scripts/paper_benchmark.py molecules
 
 Run it from a clean checkout of the commit being reported: the result records
@@ -81,6 +89,12 @@ ARMS = ("theory", "hybrid", "hybrid_mp2", "hybrid_bowl", "hybrid_mp2_bowl")
 #: tables, into their own folder; ablation_table checks that commit still
 #: reproduces the frozen runs of the default.
 BOWL_OF = {"hybrid_bowl": "hybrid", "hybrid_mp2_bowl": "hybrid_mp2"}
+
+#: How much of a molecule's data a run fits. "natural": the parent and every
+#: species with exactly one substituted heavy atom and no deuterium, what can be
+#: measured without an enriched sample. "parent": the parent alone.
+DATA_SETS = ("full", "natural", "parent")
+MAIN_ISOTOPE = {"H": 1, "C": 12, "N": 14, "O": 16, "F": 19, "S": 32, "Cl": 35}
 
 #: Score groups. "calibration" are the molecules in the shipped offsets pool
 #: (bond_offsets_by_level.json, both levels): their offsets legs are in-sample.
@@ -260,6 +274,24 @@ def theory_minimum(aub, mol, method, basis, info: dict | None = None):
     return x
 
 
+def data_subset(elems, isos: list, which: str) -> list:
+    """The isotopologues of ``isos`` (isotopologue_inputs) in a DATA_SETS set."""
+    if which not in DATA_SETS:
+        raise ValueError(f"data set must be one of {', '.join(DATA_SETS)}; got {which!r}")
+    if which == "full":
+        return isos
+    keep, parents = [], 0
+    for it in isos:
+        sub = [e for e, m in zip(elems, it["masses"], strict=True) if round(float(m)) != MAIN_ISOTOPE[e]]
+        parents += not sub
+        if not sub or (which == "natural" and len(sub) == 1 and sub != ["H"]):
+            keep.append(it)
+    if parents != 1:
+        raise ValueError(f"data set {which!r} needs the parent's constants once; this molecule has them "
+                         f"{parents} times")
+    return keep
+
+
 def warning_lines(log: str, limit: int = 40) -> list:
     """The log's WARNING and fallback lines, at most ``limit``."""
     keep = [ln.strip() for ln in log.splitlines()
@@ -280,7 +312,8 @@ def isotopologue_inputs(mol):
     return isos
 
 
-def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real") -> dict:
+def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real",
+               cache_dir=None) -> dict:
     """quantize run's default path at ``start``, in its own run directory (as
     the CLI's prepare_run_directory gives each run). With the pyscf backend the
     starts run one after another in this process, so each MP2 reference search
@@ -310,6 +343,8 @@ def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surfac
            "rovibrational_corrections": {"harmonic_from_hessian": True, "anharmonic_from_hessian": True},
            "preset": "BALANCED",
            "output": {"artifacts": False}}
+    if cache_dir:
+        cfg["output"]["cache_dir"] = str(Path(cache_dir).resolve())
     if mp2:
         cfg["bond_targets"] = "mp2"
     if surface != "real":
@@ -403,8 +438,10 @@ def end_provenance() -> dict:
             "load_average": list(os.getloadavg())}
 
 
-def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
-    assert level in LEVELS and arm in ARMS, (level, arm)
+def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> dict:
+    assert level in LEVELS and arm in ARMS and data in DATA_SETS, (level, arm, data)
+    if data != "full" and arm not in ("hybrid", "hybrid_mp2"):
+        raise ValueError(f"arm {arm} does not take a data set")
     method, basis, aub = _setup(level)
     pool = molecule_pool(aub)
     mol = pool[key]
@@ -419,13 +456,19 @@ def run(key: str, level: str, arm: str, out_dir: Path) -> dict:
     if arm == "theory":
         out["theory"] = dict(score_coords(mol, th), coords=th.tolist())
     else:
-        isos = isotopologue_inputs(mol)
+        isos = data_subset(mol.elems, isotopologue_inputs(mol), data)
+        out["data"] = data
+        out["data_species"] = [it["name"] for it in isos]
+        out["xh_bonds"] = sorted(n for n, pairs in mol.bonds.items()
+                                 if any("H" in (mol.elems[i], mol.elems[j]) for i, j in pairs))
+        cache = os.environ.get("PAPER_CACHE_DIR") or None
+        out["quantum_cache"] = cache is not None
         root = Path(os.environ.get("PAPER_RUN_ROOT") or (out_dir / "work"))
         w1, c1 = time.time(), _cpu_seconds()
         base = BOWL_OF.get(arm, arm)
         h = run_hybrid(mol, method, basis, th, isos, mp2=(base == "hybrid_mp2"),
-                       run_dir=root / f"{level}_{key}_{arm}_{os.getpid()}",
-                       surface="harmonic" if arm in BOWL_OF else "real")
+                       run_dir=root / f"{level}_{key}_{arm}{'' if data == 'full' else '_' + data}_{os.getpid()}",
+                       surface="harmonic" if arm in BOWL_OF else "real", cache_dir=cache)
         out["fit_seconds"] = {"wall": time.time() - w1, "cpu": _cpu_seconds() - c1}
         res = h["res"]
         best, x = res["best"], h["coords"]
@@ -494,7 +537,8 @@ def _finish(out, out_dir, level, key, arm, w0, c0):
     out["total_seconds"] = {"wall": time.time() - w0, "cpu": _cpu_seconds() - c0}
     out["provenance_end"] = end_provenance()
     out_dir.mkdir(parents=True, exist_ok=True)
-    p = out_dir / f"{level}_{key}_{arm}.json"
+    data = out.get("data", "full")
+    p = out_dir / f"{level}_{key}_{arm}{'' if data == 'full' else '_' + data}.json"
     tmp = p.with_suffix(f".tmp{os.getpid()}")
     tmp.write_text(json.dumps(out, indent=1, default=str))
     os.replace(tmp, p)
@@ -596,6 +640,10 @@ def _fmt(v, fmt="{:.3f}"):
 
 def table(out_dir: Path) -> str:
     rows = load_results(out_dir)
+    odd = sorted({f"{r['level']} {r['key']} {r['arm']}" for r in rows
+                  if r.get("data", "full") != "full" or r.get("quantum_cache")})
+    if odd:
+        raise SystemExit(f"not full-data, uncached runs (their tables are 'partial'): {', '.join(odd)}")
     commit = rows[0]["provenance"]["commit"] if rows else None
     by = {(r["level"], r["key"], r["arm"]): r for r in rows}
     lines = [f"commit {commit or '-'}. Every table counts only the molecules that have every leg; the others, "
@@ -764,14 +812,89 @@ def ablation_table(frozen_dir: Path, ablation_dir: Path) -> str:
     return "\n".join(lines)
 
 
+#: The thin-data tables' legs. theory_mp2 is left out: it reads no data, and a
+#: minimum taken from the shared cache is not searched for again.
+PARTIAL_LEGS = [x for x in LEGS if x[0] not in ("theory_mp2", "me_raw")]
+
+
+def _split_rms(errs: dict, xh) -> dict:
+    """RMS bond error over all named bonds, those to H, and the rest."""
+    xh = set(xh)
+    pick = {"all": list(errs.values()), "xh": [v for n, v in errs.items() if n in xh],
+            "heavy": [v for n, v in errs.items() if n not in xh]}
+    return {k: float(np.sqrt(np.mean(np.square(v)))) if v else None for k, v in pick.items()}
+
+
+def partial_table(partial_dir: Path) -> str:
+    """The thin-data tables (D-494): held-out mean bond errors per level and data
+    set. A molecule counts at a level only when every leg of every data set in the
+    folder is valid there, so the columns and the sets compare the same molecules."""
+    rows = load_results(partial_dir)
+    by = {(r["level"], r["key"], r["arm"], "full" if r["arm"] == "theory" else r.get("data", "full")): r
+          for r in rows}
+    commit = rows[0]["provenance"]["commit"] if rows else "-"
+    lines = [f"commit {commit}. Thin data, held-out molecules: 'natural' is the parent and its singly "
+             "substituted heavy-atom species, 'parent' the parent alone. The quantum work is shared "
+             "between data sets, so no times are given.", ""]
+    for level in LEVELS:
+        sets = [d for d in DATA_SETS if any(k[0] == level and k[2] != "theory" and k[3] == d for k in by)]
+        if not sets:
+            continue
+        ok, dropped = [], {}
+        for key in HELD_OUT:
+            bad = [f"{d}: {leg} ({w})" for d in sets for leg, arm, _ in PARTIAL_LEGS
+                   if (w := leg_status(by.get((level, key, arm, "full" if arm == "theory" else d)), leg))]
+            if bad:
+                dropped[key] = bad
+            else:
+                ok.append(key)
+        if ok:
+            for part, title in (("all", "all bonds"), ("heavy", "bonds between heavy atoms"), ("xh", "bonds to H")):
+                lines += [f"## {level}: mean bond RMS, mA, {title}",
+                          "| data | n | " + " | ".join(c for _, _, c in PARTIAL_LEGS) + " |",
+                          "|---|---:|" + "---:|" * len(PARTIAL_LEGS)]
+                for d in sets:
+                    cells, n = [], 0
+                    for leg, arm, _ in PARTIAL_LEGS:
+                        v = []
+                        for key in ok:
+                            r = by[(level, key, arm, "full" if arm == "theory" else d)]
+                            xh = by[(level, key, "hybrid", d)]["xh_bonds"]
+                            s = _split_rms(r[leg]["bond_err_ma"], xh)[part]
+                            if s is not None:
+                                v.append(s)
+                        cells.append(_fmt(np.mean(v) if v else None))
+                        n = len(v)
+                    lines.append(f"| {d} | {n} | " + " | ".join(cells) + " |")
+                lines.append("")
+            lines += [f"## {level}: the hybrid against mixed estimation with its own data term, and its widths",
+                      "| data | targets | n | hybrid better | mean difference, mA | standard error | z rms |",
+                      "|---|---|---:|---:|---:|---:|---:|"]
+            for d in sets:
+                for arm, me, name in (("hybrid", "me_w", "offsets"), ("hybrid_mp2", "me_w_mp2", "MP2")):
+                    rs = [by[(level, key, arm, d)] for key in ok]
+                    diff = np.array([r[arm]["bond_rms_ma"] - r[me]["bond_rms_ma"] for r in rs])
+                    zs = [r[arm]["rms_z"] for r in rs if r[arm].get("rms_z") is not None]
+                    se = np.std(diff, ddof=1) / np.sqrt(len(diff)) if len(diff) > 1 else float("nan")
+                    lines.append(f"| {d} | {name} | {len(diff)} | {int((diff < 0).sum())} | {diff.mean():+.3f} | "
+                                 f"{_fmt(se)} | {_fmt(np.sqrt(np.mean(np.square(zs))) if zs else None, '{:.2f}')} |")
+            lines.append("")
+        if dropped:
+            lines.append(f"Left out at {level}:")
+            lines += [f"- {k}: " + "; ".join(v) for k, v in sorted(dropped.items())] + [""]
+    return "\n".join(lines)
+
+
 def main(argv) -> None:
-    if len(argv) >= 2 and argv[1] == "run" and len(argv) == 6:
-        r = run(argv[2], argv[3], argv[4], Path(argv[5]))
+    if len(argv) >= 2 and argv[1] == "run" and len(argv) in (6, 7):
+        r = run(argv[2], argv[3], argv[4], Path(argv[5]), *argv[6:])
         leg = r.get(r["arm"]) or {}
         print(f"RESULT {r['level']} {r['key']} {r['arm']}: bond {leg.get('bond_rms_ma', float('nan')):.3f} mA, "
               f"{r['total_seconds']['wall']:.0f} s wall, {r['total_seconds']['cpu']:.0f} s cpu")
     elif len(argv) == 3 and argv[1] == "table":
         print(table(Path(argv[2])))
+    elif len(argv) == 3 and argv[1] == "partial":
+        print(partial_table(Path(argv[2])))
     elif len(argv) == 4 and argv[1] == "ablation":
         print(ablation_table(Path(argv[2]), Path(argv[3])))
     elif len(argv) == 2 and argv[1] == "molecules":
