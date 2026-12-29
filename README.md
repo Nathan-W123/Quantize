@@ -811,7 +811,7 @@ to theory.
 
 The quantum prior trusts the level of theory's own minimum, but a level's bond
 errors are biased by element pair: at HF/6-31G every C–F bond in the reference
-set is 25–31 mÅ too long, every C–H 2–23 mÅ too short. Where the rotational
+set is 26–35 mÅ too long, every C–H 5–20 mÅ too short. Where the rotational
 constants cannot see a direction, that bias passes straight into the answer.
 So `quantize run` corrects it before fitting (decision D-273, page item 20):
 

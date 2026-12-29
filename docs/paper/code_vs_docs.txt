@@ -1,19 +1,23 @@
-# Where the code at 25f3e23 disagrees with its prose, and what a reviewer would find surprising
+# Where the code at 25f3e23 disagreed with its prose, and what a reviewer would find surprising
 
-Abbreviations as in methods_draft.txt. Every line number is at commit 25f3e23 (wt238).
+Update, 2026-12-29 (commit 6ea2e21): D1 is answered by a group of its own for the five molecules with no r_e;
+D2 and D3 by the refit of the offsets against r_e structures only (36 molecules at B3LYP, 34 at HF; D-493,
+D-497). The text below is kept as written, with its line numbers mapped to 6ea2e21.
+
+Abbreviations as in methods_draft.txt. Every line number is at commit 6ea2e21, except in passages about code since replaced.
 
 ## 1. Disagreements between the code and the docs, README or docstrings
 
 D1. Reference structures are not all equilibrium structures.
 - docs/paper/test_set.md:3-4 says every run scores against "the molecule's reference equilibrium
   structure". PB:3-4 says "r_e^SE where published".
-- reference_coords falls back to the primary geometry when there is no r_e [PB:137-139].
+- reference_coords falls back to the primary geometry when there is no r_e [PB:169-171].
 - Five of the nine calibration molecules have no r_e and are scored against effective or r_s
   structures: acetyl fluoride, fluoroethane, formyl fluoride, fluoroacetylene (all "effective",
   MER:221), and isocyanic acid (r_s, MER:1327).
 - MER:248-250 says callers "should ... skip the molecule when it is None, rather than quietly
   scoring against r_s". The paper does not skip it; it records "reference": "geometry"
-  [PB:395-396].
+  [PB:452-453].
 - The tables do not show this distinction.
 
 D2. The class offsets are calibrated against non-equilibrium structures.
@@ -27,32 +31,32 @@ D2. The class offsets are calibrated against non-equilibrium structures.
   [MER:1412, 1437, 1462, 1645].
 
 D3. The size of the calibration pool.
-- GROUPS calls the 9 calibration molecules the offsets pool [PB:75-83]. docs/paper/test_set.md:8-14
+- GROUPS calls the 9 calibration molecules the offsets pool [PB:106-115]. docs/paper/test_set.md:8-14
   says these "are the molecules in the shipped bond-offsets pool".
 - The shipped pool actually has 18 molecules at B3LYP and 16 at HF, adding the CALIBRATION_ONLY set
-  [OFF:116-141, OFF:252-275].
+  [the old table, at 25f3e23].
 - Statement 14 there is correct: the 9 are in-sample. But the pool is twice as large, and the C–S,
   C–Cl and O–O offsets come mostly from molecules that are not in any table.
 
 D4. "Uncertainties ... checked by a bootstrap" (docs/paper/proposal.md:35, novelty.md:37).
 - paper_benchmark.py runs no bootstrap.
-- The widths in the z table are Laplace widths only [PB:327-347, Q:5594-5826].
+- The widths in the z table are Laplace widths only [PB:382-402, Q:5621-5853].
 
 D5. "chi2_rescale".
 - Older harness text (MER:152: "two-sided chi-square rescaling now corrects the magnitude") and
   the MFB docstring rely on a Birge-ratio rescale.
 - At 25f3e23, chi2_rescale defaults to False [Q:455], nothing in runner/ sets it, and
-  internal_coordinate_posterior applies no rescale [Q:5605-5610].
+  internal_coordinate_posterior applies no rescale [Q:5632-5637].
 - The reported widths are therefore not rescaled to the residuals.
 
 D6. The mixed-estimation docstring.
-- MEB:1-52 says σ_p is scanned. The paper uses one value, σ_p = σ_x [PB:431].
+- MEB:1-52 says σ_p is scanned. The paper uses one value, σ_p = σ_x [PB:505].
 - MEB:286-294 still describes the primary reference as r_s for "eight of the nine". That matches
   D1/D2, but contradicts the test_set.md wording.
 
 D7. The ozone ×3 correction width.
 - README.md:189-198 and novelty.md:90-91 describe it as part of earlier setups. The engine path the
-  paper calls applies no widening: there is no sigma_scale in Q:2047-2059, and it defaults to 1.0
+  paper calls applies no widening: there is no sigma_scale in Q:2074-2086, and it defaults to 1.0
   [HA:1425].
 - Only the old harness widened it, on a multireference probe [AUB:1276-1289].
 - Any README or proposal number with ozone at ×3 is not what the paper's tables compute.
@@ -60,30 +64,30 @@ D7. The ozone ×3 correction width.
 D8. Large-amplitude motion in dimethyl ether.
 - HA:1415-1423 says to set lam_freq_cm "above the torsional fundamental for molecules with an internal
   rotor".
-- The paper's configuration does not set it [PB:291-297], and it defaults to 0 [RG:2126, Q:617].
+- The paper's configuration does not set it [PB:342-348], and it defaults to 0 [RG:2126, Q:617].
 - DME's methyl torsions are therefore treated by plain VPT2, with no widening. No torsion
   replacement is used either [Q:618].
 
 D9. "One thread".
-- The cost table header says "one thread" [PB:615].
-- The script only records OMP_NUM_THREADS from the environment [PB:106]. It never sets it.
-- CPU time includes child processes [PB:87-89]. Whether the batch driver sets threads to 1 is
+- The cost table header says "one thread" [PB:712].
+- The script only records OMP_NUM_THREADS from the environment [PB:138]. It never sets it.
+- CPU time includes child processes [PB:119-121]. Whether the batch driver sets threads to 1 is
   [NOT DETERMINED] from the code at this commit.
 
 D10. "The hybrid against me_w differs only in the prior" [PB:32-33].
 - The angle predicates and symmetry equalities are taken from the script's own theory minimum. That
-  minimum is unsymmetrised, L-BFGS-B, from reference + N(0, 0.03 Å) [PB:232-245].
-- The tilt's bond targets come from the run's re-minimised and symmetrised minimum [TILT:704-708,
-  MS:358-449].
+  minimum is unsymmetrised, L-BFGS-B, from reference + N(0, 0.03 Å) [PB:264-277].
+- The tilt's bond targets come from the run's re-minimised and symmetrised minimum [TILT:705-709,
+  MS:359-450].
 - ME imposes symmetry by a 1e4 penalty in Cartesians. The hybrid uses exact projection and
   internal-coordinate steps.
 - The difference is small in practice, but "only in the prior" is not literally true.
 
 D11. The PB docstring says "Nothing is cached, so the times are those of a fresh run" [PB:5-6].
 - True of the run itself.
-- But the class-offset table is shipped data. It was generated at a598e6e and 6cff18b from cached
-  theory minima (output/theory_geometries_*.json) [OFF:116, OFF:141, OFF:252, OFF:275], not at
-  25f3e23.
+- But the class-offset table is shipped data. It was generated at 9e8a922 from cached
+  theory minima (output/theory_geometries_*.json) [OFF:410, OFF:454, OFF:850, OFF:892], one commit
+  before 6ea2e21.
 
 ## 2. Things a reviewer would find surprising (code as it ran)
 
@@ -111,24 +115,24 @@ S3. Bond classes ignore bond order [BO:63-72].
   hydrazoic acid, the triazole and SO2 (oxazole has no N-O bond; checked per molecule).
 
 S4. The tilt uses the tilted Hessian for α_q.
-- The fit's quantum backend is the TiltedBackend [Q:1624-1631]. Its Hessian adds −Σ τ_b ∇²r_b
-  [TILT:312-334, TILT:380-385].
+- The fit's quantum backend is the TiltedBackend [Q:1628-1635]. Its Hessian adds −Σ τ_b ∇²r_b
+  [TILT:313-335, TILT:381-386].
 - α_q is therefore matched to σ_x on the tilted curvature [SVD:414-488], not on the real one.
-- The correction table and the tilt's τ fit use the real-surface Hessian [Q:1973-2075,
-  TILT:434-535].
+- The correction table and the tilt's τ fit use the real-surface Hessian [Q:2000-2102,
+  TILT:435-536].
 
 S5. Selection effect in the tables.
-- A molecule enters every table at a level only if all ten legs are valid [PB:545-555].
-- So an MP2 search that fails to converge in 40 iterations [TILT:100], a tilt that fails to
+- A molecule enters every table at a level only if all ten legs are valid [PB:631-641].
+- So an MP2 search that fails to converge in 40 iterations [TILT:101], a tilt that fails to
   converge, or an MP2 fallback to offsets removes the molecule from the theory-alone and offsets
   tables too.
 - The n per group can therefore differ between levels. The table lists the dropped molecules
-  [PB:618-624].
+  [PB:715-721].
 
 S6. The pooled z.
-- It is the RMS over molecules of per-molecule RMS z [PB:586-596], not the RMS over all bonds.
+- It is the RMS over molecules of per-molecule RMS z [PB:683-693], not the RMS over all bonds.
   Small molecules weigh as much as benzene.
-- z is per atom pair, using the reference's pair length [PB:338-345]. The bond-RMS score uses
+- z is per atom pair, using the reference's pair length [PB:393-400]. The bond-RMS score uses
   symmetry-averaged names [MEB:286-300]. The two use different error definitions.
 - The reference's own uncertainty, up to 0.45 mÅ at 1σ (README.md:214), is not in z's denominator.
   At B3LYP widths of a few mÅ this is minor. At sub-mÅ widths it is not.
@@ -136,29 +140,29 @@ S6. The pooled z.
 
 S7. Automatic retuning mid-fit.
 - autoconfig retunes the trust radius, λ, the SVD threshold, sigma_floor_mhz and max_spectral_weight
-  at every iteration, from residual statistics [Q:4166-4221, AC:120-216].
-- α_q is exempt when calibrated [Q:4209-4216].
+  at every iteration, from residual statistics [Q:4193-4248, AC:120-216].
+- α_q is exempt when calibrated [Q:4236-4243].
 - The data-weight floors therefore change during the fit, although the 1e-3 relative floor (S1)
   usually dominates them.
 
 S8. The quantum part of the step-acceptance ratio comes from the quadratic model.
-- It is not re-evaluated on the surface [Q:4004-4080].
+- It is not re-evaluated on the surface [Q:4031-4107].
 - Within 0.005 Å RMS of the last quantum point, the fit is a Gauss–Newton fit on a quadratic
-  surface [Q:2868-2871, Q:432].
+  surface [Q:2895-2898, Q:432].
 - The real surface enters only through refreshed gradients and Hessians, and through the Hessian
-  refresh at each start's answer [Q:3391-3475].
+  refresh at each start's answer [Q:3418-3502].
 
 S9. BALANCED's settings are partly overridden.
-- max_workers 2 is unused: PySCF runs the starts in sequence [MS:863-871, PYB:169].
-- conv_freq 1000 MHz is removed in favour of 1 MHz [RG:2351-2362].
+- max_workers 2 is unused: PySCF runs the starts in sequence [MS:871-879, PYB:169].
+- conv_freq 1000 MHz is removed in favour of 1 MHz [RG:2356-2367].
 - use_internal_priors True is turned off, and the internal-prior weight is 0 when the quantum prior
-  is on [RG:2225-2335, Q:1466-1476].
+  is on [RG:2230-2340, Q:1470-1480].
 - use_conformer_mixture is a no-op, because conformer generation is disabled by default.
 - "Preset BALANCED" therefore describes the run only loosely. The settings that matter are 3 starts,
   a trust radius of 0.005, a floor of 0.02 MHz and a maximum weight of 100.
 
-S10. The correction is held at the fit level's real minimum for the whole run [MS:358-449,
-Q:3425-3428].
+S10. The correction is held at the fit level's real minimum for the whole run [MS:359-450,
+Q:3452-3455].
 - It is not re-evaluated at the fitted structure.
 - It is also not evaluated on the tilted surface's minimum, which is where the prior is centred.
 - This is defensible (VPT2 at the level's own stationary point), but should be stated.
@@ -167,23 +171,23 @@ S11. The theory minimum starts from the reference geometry plus noise [MFB:164-1
 - For a rigid molecule this only affects convergence.
 - For DME, starting from the reference geometry chooses the conformer for the method.
 
-S12. ME cost is the least-squares solve alone [PB:446-461].
+S12. ME cost is the least-squares solve alone [PB:520-538].
 - In practice ME needs the same theory minimum, Hessians and VPT2 corrections as the hybrid. Its
   column in the cost table is therefore not an end-to-end cost.
-- The hybrid's column also excludes the theory minimum [PB:406-410, PB:610-612]. Only the CCSD(T)
-  table adds the two [PB:637].
+- The hybrid's column also excludes the theory minimum [PB:469-475, PB:707-709]. Only the CCSD(T)
+  table adds the two [PB:734].
 
 ## 3. Things I could not settle from the code
 
 U1. Whether every component of every isotopologue receives a vibrational correction, with a stated
 sigma. If one does not, its row keeps the flat model error out of the weights, and the systematic
-sandwich term becomes nonzero [SP:1668-1705, Q:5900-5925].
+sandwich term becomes nonzero [SP:1668-1705, Q:5927-5952].
 
 U2. The typical termination reason: converged, stall or plateau. MHz RMS < 1 MHz under 10 MHz-scale
-floors may rarely be met. The result files record it [PB:422-428].
+floors may rarely be met. The result files record it [PB:487-493].
 
 U3. Which molecules the CCSD(T) rung was run on. It is a command-line argument [CL:80].
 
 U4. Whether `follows` in refresh_hessian_at_answer is True under a held table, which decides whether
-the 1e-5 Å "settled" criterion applies [Q:3450-3466]. I did not trace _corr_backend under a held
+the 1e-5 Å "settled" criterion applies [Q:3477-3493]. I did not trace _corr_backend under a held
 table.

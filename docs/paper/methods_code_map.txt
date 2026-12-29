@@ -1,9 +1,9 @@
-# II. METHODS  (draft; describes the code at commit 25f3e23)
+# II. METHODS  (draft; describes the code at commit 6ea2e21)
 
-Citation key. Brackets give file:line at commit 25f3e23 (worktree wt238). Abbreviations:
+Citation key. Brackets give file:line at commit 6ea2e21 (mapped from 25f3e23, where the default run's code is the same). Abbreviations:
 PB scripts/paper_benchmark.py; CL scripts/paper_cost_ladder.py; MEB scripts/mixed_estimation_baseline.py;
 AUB scripts/accuracy_upgrades_benchmark.py; MFB scripts/monofluoro_benchmark.py;
-BBT scripts/build_bond_offset_table.py; MER dev/monofluoro_references.py; VR dev/validation_references.py;
+BBT scripts/build_bond_offset_table.py; MER dev/monofluoro_references.py; OR dev/offset_references.py; VR dev/validation_references.py;
 PYB dev/pyscf_backend.py; RG runner/run_generic.py; RS runner/run_settings.py;
 MS .github/backend/multistart.py; Q .github/backend/quantize.py; AC .github/backend/autoconfig.py;
 SVD .github/backend/spectral/SVD.py; SP .github/backend/spectral/spectral.py;
@@ -15,27 +15,28 @@ Items marked [NOT DETERMINED] could not be settled from the code alone.
 
 ## A. Overview
 
-For each molecule and each of two levels of theory, RHF/6-31G and B3LYP/6-31G(d) [PB:67], three
-independent processes are run [PB:1-23, PB:68]: "theory", the level's own minimum; "hybrid", a joint
+For each molecule and each of two levels of theory, RHF/6-31G and B3LYP/6-31G(d) [PB:84], three
+independent processes are run [PB:1-23, PB:85]: "theory", the level's own minimum; "hybrid", a joint
 fit of equilibrium rotational constants and a tilted quantum energy surface whose tilt targets come
 from bond-class offsets; and "hybrid_mp2", the same fit with tilt targets from the molecule's own
 MP2(fc)/cc-pVTZ minimum. The hybrid processes call the entry point of the command-line program
-`quantize run` (runner.run_generic.main) with one fixed configuration [PB:291-307]. The mixed-estimation
+`quantize run` (runner.run_generic.main) with one fixed configuration [PB:342-362]. The mixed-estimation
 (ME) baselines are computed inside the hybrid processes, from the constants the hybrid fitted
-[PB:429-465]. All electronic-structure calculations use PySCF [PB:238, PB:293]. HF and DFT gradients
+[PB:503-545]. All electronic-structure calculations use PySCF [PB:270, PB:344]. HF and DFT gradients
 and Hessians are analytic [PYB:486-501].
 
 ## B. Molecules, data and reference structures
 
-The 28 molecules fall into five groups [PB:75-84]:
-- calibration (9): acetyl fluoride, chlorofluoromethane, fluoroacetylene, fluoroethane, formyl
-  fluoride, isocyanic acid, ozone, vinyl fluoride, water;
+The 28 molecules fall into six groups [PB:106-116]:
+- calibration (4): chlorofluoromethane, ozone, vinyl fluoride, water;
+- no equilibrium reference (5): acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride,
+  isocyanic acid;
 - held-out ten: aziridine, acrolein, pyridine, oxazole, furan, cyclopropanone, 1,2,4-triazole,
   pyrimidine, thiazole, thiophene;
 - held-out five: formaldehyde, formic acid, ketene, SO$_2$, thioformaldehyde;
 - out of sample: benzene, maleic anhydride, hydrazoic acid;
 - flexible: dimethyl ether.
-"All held out" is the union of the last four groups [PB:84].
+"All held out" is the union of the last four groups [PB:116].
 
 Data. Each isotopologue contributes only the components the original study determined [MFB:135-161].
 For the held-out molecules, only the species listed as scored are used [VR:226-234, VR:248-276].
@@ -43,15 +44,15 @@ A ground-state constant $B_0^K$ carries the weighting uncertainty
 $\sigma = [(f_K B_0^K)^2 + \sigma_m^2]^{1/2}$, with $f = (0.010, 0.005, 0.005)$ for $(A,B,C)$
 [MER:71, MER:136-161]. Here $\sigma_m$ is the larger of half a unit in the last quoted digit and any
 stated uncertainty [MER:161-166]. The term $f_K B_0^K$ is passed as the systematic part of $\sigma$
-[MER:168-182, PB:255-265]. The engine then strips it, keeping
-$\sigma_\mathrm{meas} = (\sigma^2-\sigma_\mathrm{sys}^2)^{1/2}$ [Q:864-970]. The relative term therefore
+[MER:168-182, PB:305-315]. The engine then strips it, keeping
+$\sigma_\mathrm{meas} = (\sigma^2-\sigma_\mathrm{sys}^2)^{1/2}$ [Q:868-974]. The relative term therefore
 stands in for the $B_0$–$B_e$ gap only until a vibrational correction replaces it (Sec. C).
 
 Reference structures. Each structure is scored against the molecule's equilibrium geometry where
-one exists, and against its primary reference geometry otherwise [PB:137-139]. Every result file
-records which was used [PB:395-396]. Every held-out entry is an $r_e$ structure [VR:1-140]. For
+one exists, and against its primary reference geometry otherwise [PB:169-171]. Every result file
+records which was used [PB:452-453]. Every held-out entry is an $r_e$ structure [VR:1-140]. For
 dimethyl ether that structure is an MP2-corrected semi-experimental one (docs/paper/test_set.md:34-36).
-In the calibration group:
+In the first two groups:
 - water is $r_e$ [MER:1060];
 - vinyl fluoride, chlorofluoromethane and ozone carry a separate $r_e$ [MER:416, MER:803, MER:1210];
 - acetyl fluoride, fluoroethane, formyl fluoride and fluoroacetylene have only an "effective"
@@ -64,7 +65,7 @@ The fitted targets are $B_e^K = B_0^K + \Delta B_\mathrm{vib}^K + \Delta B_\math
 No electronic term is applied, because the electronic correction is off by default [RG:2053-2057].
 
 Vibrational term. The configuration requests both harmonic and anharmonic contributions from Hessians
-[PB:295]. The schemes are "watson" for the harmonic part and "normal_mode" for the cubic part
+[PB:346]. The schemes are "watson" for the harmonic part and "normal_mode" for the cubic part
 [RG:2119-2120]. $\Delta B_\mathrm{vib}^K = \tfrac12\sum_r \alpha_r^K$, in the convention
 $B_0 = B_e - \tfrac12\sum_r\alpha_r$ [HA:15, CM:341-349]. Each $\alpha_r^K$ sums three parts
 [HA:1-30]:
@@ -80,15 +81,15 @@ treated by VPT2 like any other mode. The uncertainty of the summed term is
 $\sigma(\sum\alpha) = \max[0.15(|\sum\alpha_\mathrm{cent}| + |\sum\alpha_\mathrm{cor}| + |\sum\alpha_\mathrm{anh}|),\ \epsilon_\mathrm{FD},\ 1\ \mathrm{MHz}]$
 [HA:846-853], where $\epsilon_\mathrm{FD}$ is the finite-difference error of the cubic term. The
 correction table carries $\sigma_\mathrm{vib} = \tfrac12\sigma(\sum\alpha)$ [HA:1586]. No extra widening
-factor is applied on this path [Q:2047-2059].
+factor is applied on this path [Q:2074-2086].
 
 Where the correction is evaluated, and when it is built. The correction is evaluated at the fit
-level's own minimum on the untilted surface [RG:2100-2105, Q:1973-2075]. The table is built once
-per run [MS:358-449]:
+level's own minimum on the untilted surface [RG:2100-2105, Q:2000-2102]. The table is built once
+per run [MS:359-450]:
 - the first start (the theory minimum) is re-minimised on the real surface;
 - the minimum is checked to be stationary ($|g|_\max < 5\times10^{-4}$ Ha/bohr) and not a saddle;
 - the table is built from the Hessian there.
-It is held fixed for all starts and through the Hessian refresh at the answer [Q:3425-3428].
+It is held fixed for all starts and through the Hessian refresh at the answer [Q:3452-3455].
 
 Born–Oppenheimer breakdown. By default the built-in placeholder Watson parameters are applied
 [RG:2068-2075, CM:62-149]. They are $u = 0.015$ for H, 0.003 for C and N, and none for the $A$ axis of
@@ -105,7 +106,7 @@ After correction, each constant has:
 
 The fit minimises
 $$\Phi(\mathbf x) = \tfrac12\,\mathbf r_w(\mathbf x)^\mathsf T\mathbf r_w(\mathbf x) + \alpha_q\,E'(\mathbf x),$$
-the "joint" objective [RG:2225-2335, Q:4004-4080]. $E'$ is the tilted surface of Sec. E.
+the "joint" objective [RG:2230-2340, Q:4031-4107]. $E'$ is the tilted surface of Sec. E.
 
 Data term. $\mathbf r = \mathbf B_e - \mathbf B(\mathbf x)$ over all fitted constants
 [SP:1738-1848]. Correlated weighting is on by default [Q:498]. On rows that carry a vibrational
@@ -114,7 +115,7 @@ $$\Sigma_w = \mathrm{diag}(\tilde\sigma_\mathrm{meas}^2) + S R S,\qquad R_{ab} =
 [SP:1668-1705, SP:1651-1658], with:
 - $S = \mathrm{diag}(\sigma_\mathrm{vib})$;
 - $Q = I$ (no correlation between $A$, $B$ and $C$);
-- $\rho = 0.99$ [Q:489, Q:1137].
+- $\rho = 0.99$ [Q:489, Q:1141].
 The same constant type is thus correlated across isotopologues. This expresses one force-field
 error, shared by every isotopologue.
 
@@ -122,7 +123,7 @@ The measurement part is floored [SP:1116-1197, SP:1571-1578, Q:514]:
 $$\tilde\sigma_\mathrm{meas} = \max(\sigma_\mathrm{meas},\ 10^{-3}|B_e|,\ \sigma_\mathrm{floor},\ 1/w_\max).$$
 The defaults are $10^{-3}$ [SP:9, Q:459], $\sigma_\mathrm{floor} = 0.02$ MHz and $w_\max = 100$ from the
 BALANCED preset [RS:81-94]. The preset values are rescaled by factors of 1–2.5 at each iteration
-[AC:194-200, Q:4199-4203]. For the constants of these molecules the relative floor
+[AC:194-200, Q:4226-4230]. For the constants of these molecules the relative floor
 ($10^{-3}|B_e|$, about 10 MHz at 10 GHz) is far larger than the quoted measurement precision. In
 practice it, not the measurement, sets the weight of each constant [NOT DETERMINED per molecule;
 it follows from the numbers, and README.md:530-533 states it for the BOB width]. Rows without a
@@ -130,59 +131,59 @@ correction would be weighted by their own floored $\sigma$. The paper configurat
 correction for every isotopologue; I did not check, row by row, that every component received one.
 
 Quantum prior weight. $\alpha_q$ is set from the level's trusted displacement $\sigma_x$
-[Q:1198-1214, RG:2349-2350]. The values are 0.020 Å at HF/6-31G and 0.007 Å at B3LYP/6-31G(d)
+[Q:1202-1218, RG:2354-2355]. The values are 0.020 Å at HF/6-31G and 0.007 Å at B3LYP/6-31G(d)
 [PW:66-70]. The weight is fixed so that the prior alone gives each covalent bond, on average, a
 standard deviation of $\sigma_x$ [SVD:414-488, Q:631]:
 $$\alpha_q = \frac{1}{n_b\sigma_x^2}\sum_b \mathbf b_b^\mathsf T H^{+}\mathbf b_b .$$
 Here $\mathbf b_b$ is the unit bond-stretch row, $H$ the current quantum Hessian of $E'$, and $H^+$ its
 pseudo-inverse over the eigenvalues above a relative floor. $\alpha_q$ is recomputed whenever $H$ is.
-Neither the dynamic weighting nor autoconfig changes it [SVD:404-405, Q:4209-4216]. No
+Neither the dynamic weighting nor autoconfig changes it [SVD:404-405, Q:4236-4243]. No
 internal-coordinate prior is active, because its weight is zeroed when the quantum prior is on
-[RG:2225-2335, Q:1466-1476]. The surface is the only prior.
+[RG:2230-2340, Q:1470-1480]. The surface is the only prior.
 
 How the surface enters. The quantum energy, gradient and Hessian are computed at a reference point
 $\mathbf x_\mathrm{ref}$. Between quantum updates, $E'$ is replaced by its quadratic model,
 $E'(\mathbf x)\approx E'_\mathrm{ref} + \mathbf g^\mathsf T\Delta\mathbf x + \tfrac12\Delta\mathbf x^\mathsf T H\Delta\mathbf x$
-with $\mathbf g(\mathbf x)\approx\mathbf g_\mathrm{ref}+H\Delta\mathbf x$ [Q:3949-3989, Q:6530-6536].
+with $\mathbf g(\mathbf x)\approx\mathbf g_\mathrm{ref}+H\Delta\mathbf x$ [Q:3976-4016, Q:6557-6563].
 A new quantum gradient is computed when the RMS Cartesian displacement from $\mathbf x_\mathrm{ref}$
-exceeds 0.005 Å [Q:2868-2871, Q:4490-4491, Q:432]. A new Hessian comes with every $k$-th gradient
-[Q:2736-2781]. $k$ starts at 2 [RG:2225-2335] and moves within [1, 8] [Q:4985-4991]:
+exceeds 0.005 Å [Q:2895-2898, Q:4517-4518, Q:432]. A new Hessian comes with every $k$-th gradient
+[Q:2763-2808]. $k$ starts at 2 [RG:2230-2340] and moves within [1, 8] [Q:5012-5018]:
 - it rises after an accepted step that improved the MHz RMS by more than
   $\max(5\times10^{-3}, 0.01\,c_f)$ MHz, with $c_f = 1$ MHz the convergence scale;
 - it falls after a rejected step or a smaller improvement.
-The Hessian is also refreshed after five consecutive rejected steps [Q:4979-4980]. When a start
+The Hessian is also refreshed after five consecutive rejected steps [Q:5006-5007]. When a start
 converges, the Hessian is recomputed at the answer and the fit re-converged on it
-[MS:40-255, Q:3391-3475]. This runs for one to three passes. It stops when the answer is within
+[MS:41-256, Q:3418-3502]. This runs for one to three passes. It stops when the answer is within
 0.005 Å RMS of its Hessian's geometry and, where the corrections follow the Hessian, the last move
-was below $10^{-5}$ Å [Q:3389, Q:3454-3466]. The paper sets this refresh explicitly [PB:307].
+was below $10^{-5}$ Å [Q:3416, Q:3481-3493]. The paper sets this refresh explicitly [PB:362].
 
 Step. Each iteration solves [SVD:244-382]
 $$\big(J^\mathsf TJ + \alpha_q H_\mathrm{spd} + \lambda\,\tfrac{\|\alpha_q H_\mathrm{spd}\|}{n} I + K\big)\,\Delta\mathbf p = J^\mathsf T\mathbf r_w - \alpha_q\mathbf g .$$
 - $J$ is the Jacobian of the whitened rows.
 - $H_\mathrm{spd}$ is $H$ with eigenvalues floored at $10^{-8}\max|\lambda|$ [SVD:210-242].
 - $K$ is the exact-curvature term along directions where Gauss–Newton is flagged
-  [Q:629, Q:6840-6865].
+  [Q:629, Q:6867-6892].
 - By default $\Delta\mathbf p$ is in active internal coordinates (bonds, angles, and dihedrals where
-  bonds and angles do not reach every direction) [RG:2164-2166, Q:624-626, Q:3653-3660].
+  bonds and angles do not reach every direction) [RG:2169-2171, Q:624-626, Q:3680-3687].
   $J$, $\mathbf g$ and $H$ are carried there through a damped $B^+$ (damping $10^{-6}$)
-  [Q:4543, Q:4626], and the step is back-transformed to Cartesians.
+  [Q:4570, Q:4653], and the step is back-transformed to Cartesians.
 
 The point group is detected from each start (symmetry "auto", [RG:2142]). The step is confined to the
 group's symmetric subspace, and the geometry is symmetrised after each accepted step
-[SVD:244-382, Q:4855-4857]. Isotopic substitution therefore does not lower the symmetry of the
+[SVD:244-382, Q:4882-4884]. Isotopic substitution therefore does not lower the symmetry of the
 fitted equilibrium structure.
 
-A step is accepted when $\rho = \Delta\Phi_\mathrm{actual}/\Delta\Phi_\mathrm{pred} > 10^{-4}$ [Q:4004-4080,
-Q:4785-4787]. The quantum part of both changes is taken from the quadratic model. The trust radius
-starts at 0.005 (BALANCED, [RS:81-94]) and $\lambda$ at $1.637\times10^{-4}$ [RG:2225-2335]. Both are
+A step is accepted when $\rho = \Delta\Phi_\mathrm{actual}/\Delta\Phi_\mathrm{pred} > 10^{-4}$ [Q:4031-4107,
+Q:4812-4814]. The quantum part of both changes is taken from the quadratic model. The trust radius
+starts at 0.005 (BALANCED, [RS:81-94]) and $\lambda$ at $1.637\times10^{-4}$ [RG:2230-2340]. Both are
 retuned at each iteration by an automatic controller, and $\lambda$ is adapted after each step
-[Q:4166-4221, Q:4867]. Convergence requires all of [Q:5008]:
-- MHz RMS $< 1$ MHz (the engine default; BALANCED's 1000 MHz is removed [RG:2351-2362, Q:422]);
+[Q:4193-4248, Q:4894]. Convergence requires all of [Q:5035]:
+- MHz RMS $< 1$ MHz (the engine default; BALANCED's 1000 MHz is removed [RG:2356-2367, Q:422]);
 - range-space step $< 10^{-6}$;
 - null-space step $< 10^{-5}$;
 - null-space gradient $< 10^{-4}$ [Q:429-431].
-A fit also stops on a 20-iteration energy-and-spectrum stall [Q:5022], on a spectral plateau
-[Q:5053], or at 500 iterations [RG:2225-2335]. No $\chi^2$ rescaling is applied: `chi2_rescale`
+A fit also stops on a 20-iteration energy-and-spectrum stall [Q:5049], on a spectral plateau
+[Q:5080], or at 500 iterations [RG:2230-2340]. No $\chi^2$ rescaling is applied: `chi2_rescale`
 defaults to False [Q:455], and nothing in runner/ sets it.
 
 ## E. Bias tilt
@@ -190,26 +191,26 @@ defaults to False [Q:455], and nothing in runner/ sets it.
 The surface fitted is
 $$E'(\mathbf x) = E(\mathbf x) - \sum_b \tau_b\, r_b(\mathbf x),$$
 summed over the covalent bonds detected at the theory minimum. $\tau_b$ is in Ha/bohr and $r_b$ in bohr
-[TILT:312-334]. The tilt's energy, gradient and Hessian are added analytically to the real ones. The
-rovibrational correction stays on the real surface [TILT:355-388, Q:1624-1652].
+[TILT:313-335]. The tilt's energy, gradient and Hessian are added analytically to the real ones. The
+rovibrational correction stays on the real surface [TILT:356-389, Q:1628-1679].
 
 Targets. With class offsets (the default at both levels [RG:2144-2154]):
 - the target lengths come from an offset-corrected geometry, a least-squares structure in which every
   bond is driven to $r^\mathrm{theory} - \delta_\mathrm{class}$;
 - angles are held at their theory values with weight 0.02 Å/deg;
 - equivalent members are held separately, weighted $1/\sqrt n$;
-- the rigid motions are tethered [BO:241-300, TILT:204-222].
+- the rigid motions are tethered [BO:241-300, TILT:205-223].
 A class is the unordered element pair, so bond order is ignored [BO:63-72]. A bond whose class has
-no offset keeps its theory length, up to what its corrected neighbours do to it [TILT:204-211].
+no offset keeps its theory length, up to what its corrected neighbours do to it [TILT:205-212].
 
-With MP2 targets [PB:298-299, TILT:226-245], the targets are the bond lengths of the molecule's
-MP2(fc)/cc-pVTZ minimum [TILT:95, TILT:136-158]. That minimum is found by BFGS
-[TILT:98-101, TILT:249-310]:
+With MP2 targets [PB:351-352, TILT:227-246], the targets are the bond lengths of the molecule's
+MP2(fc)/cc-pVTZ minimum [TILT:96, TILT:137-159]. That minimum is found by BFGS
+[TILT:99-102, TILT:250-311]:
 - from the fit-level minimum, seeded with its Hessian;
 - in the rigid-free symmetric subspace;
 - to a convergence of $10^{-5}$ Ha/Å, in at most 40 iterations of at most 0.05 Å each.
 
-Fitting $\tau$ [TILT:434-535]. Let $S = B H_0^{+} B^\mathsf T$, with $B$ the bond rows and $H_0$ the
+Fitting $\tau$ [TILT:435-536]. Let $S = B H_0^{+} B^\mathsf T$, with $B$ the bond rows and $H_0$ the
 Hessian at the symmetrised real minimum. The first guess is $\tau = Z\,\mathrm{lstsq}(SZ,\ \mathbf r_t - \mathbf r)$,
 where $Z$ spans the tilts that keep the point group (equal $\tau$ on equivalent bonds). Then, for up to
 8 rounds:
@@ -217,33 +218,36 @@ where $Z$ spans the tilts that keep the point group (equal $\tau$ on equivalent 
   Hessian floored);
 - $\tau$ is corrected through the same model.
 The tilt is accepted when every bond is within $10^{-4}$ Å of its target and the largest tilted force
-is below $2\times10^{-4}$ Ha/bohr. Otherwise no tilt is applied [TILT:640-808]:
+is below $2\times10^{-4}$ Ha/bohr. Otherwise no tilt is applied [TILT:641-813]:
 - with offsets, the fit runs untilted;
-- with MP2, it falls back to class offsets [TILT:605-639].
-The paper drops a molecule from every table at that level in either case [PB:481-497, PB:545-555].
+- with MP2, it falls back to class offsets [TILT:606-640].
+The paper drops a molecule from every table at that level in either case [PB:564-583, PB:631-641].
 
 Class offsets and their calibration pool. Each class offset is the mean, over the pool, of
-(theory − reference) for every named bond of that class [BBT:40-64, BO:88-99]. The reference is each
-molecule's primary geometry [BO:93]. The pool is:
-- the nine calibration molecules;
-- the calibration-only set: methyl chloride, HCN, H$_2$O$_2$, thiirane, thioketene, three
+(theory − reference) for every named bond of that class [BBT:48-91]. The reference is always the
+molecule's equilibrium geometry, and a bond counts only with a stated uncertainty of at most 0.5 mÅ
+[MER:93, OR:105-124]. The pool [BBT:64-71] is:
+- the four calibration molecules;
+- nine earlier references: methyl chloride, HCN, H$_2$O$_2$, thiirane, thioketene, three
   thiadiazoles and isothiocyanic acid [MER:1689];
+- 23 molecules from Piccardo et al. 2015, Tables 1 and 4: every neutral closed-shell one that is not
+  held out, not a conformer of a held-out one, and has a bond within the bar [OR:1-26, OR:135-319];
 - minus any molecule whose theory minimum is a different conformer (> 0.10 Å) [AUB:1010-1022].
-This gives 18 molecules at B3LYP/6-31G(d). At HF/6-31G it gives 16, because H$_2$O$_2$ and HNCS are
-left out [OFF:116-141, OFF:252-275]. The table refuses any held-out molecule [BBT:52-54]. The shipped
-table was generated at commits a598e6e (B3LYP) and 6cff18b (HF) from cached theory minima
-[OFF:116, OFF:141, OFF:252, OFF:275]. It has no N–N, N–O or S–O class.
+This gives 36 molecules at B3LYP/6-31G(d). At HF/6-31G it gives 34, because H$_2$O$_2$ and HNCS are
+left out [OFF:415-452, OFF:855-890]. The table refuses any held-out molecule [BBT:104-106]. The shipped
+table was generated at commit 9e8a922 from cached theory minima [OFF:410, OFF:454, OFF:850, OFF:892].
+It has no N–N, N–O or S–O class.
 
 ## F. Multistart (preset BALANCED)
 
 BALANCED requests three starts [RS:81-94]. Start 1 is the given geometry, the theory minimum.
 Starts 2 and 3 add $N(0, 0.03\ \text{Å})$ to every coordinate except atom 1's (seed 42)
-[RG:2135, RG:2192-2198]. If the probe of Sec. C reached a minimum from start 1, starts 2 and 3 are
-projected onto start 1's point group [MS:514-665]. The held correction table and the tilt are
-shared by all starts [MS:825-925, MS:452-512]. PySCF does not support parallel workers, so the starts
-run in sequence in one process, whatever `max_workers` is set to [MS:863-871, PYB:169].
+[RG:2135, RG:2197-2203]. If the probe of Sec. C reached a minimum from start 1, starts 2 and 3 are
+projected onto start 1's point group [MS:515-666]. The held correction table and the tilt are
+shared by all starts [MS:826-937, MS:453-513]. PySCF does not support parallel workers, so the starts
+run in sequence in one process, whatever `max_workers` is set to [MS:871-879, PYB:169].
 
-Selection [MS:992-1083, RG:2598]:
+Selection [MS:1042-1133, RG:2605]:
 - the gate keeps the starts whose unweighted MHz RMS is at most $\max(0.05\ \mathrm{MHz},\ 2\times)$
   the best start's;
 - within the gate, the start with the lowest model energy of $E'$ at its answer wins, provided every
@@ -252,47 +256,47 @@ Selection [MS:992-1083, RG:2598]:
 
 ## G. Reported widths and the z score
 
-The widths are those of a Laplace approximation [Q:5594-5826, Q:6211-6260, Q:6322-6446]. The
+The widths are those of a Laplace approximation [Q:5621-5853, Q:6238-6287, Q:6349-6473]. The
 curvature of $\Phi$ at the answer is
 $$\mathcal H = J^\mathsf TJ + \alpha_q H_\mathrm{spd} + K .$$
 Its blocks are weighted exactly as in the step. $\mathcal H$ is inverted only over the physical
 directions (rigid-body and symmetry-forbidden directions removed), with a $10^{-8}$ ridge:
-$C = V(V^\mathsf T\mathcal H V + 10^{-8}I)^{-1}V^\mathsf T$ [Q:6385-6441].
+$C = V(V^\mathsf T\mathcal H V + 10^{-8}I)^{-1}V^\mathsf T$ [Q:6412-6468].
 
-A model-error sandwich term is added [Q:5659, Q:5828-5925]. Under whitening it is
+A model-error sandwich term is added [Q:5686, Q:5855-5952]. Under whitening it is
 $A(W\Sigma W^\mathsf T - I)A^\mathsf T$, which is zero when the weights equal the constants' error model.
 That is the case when every row is corrected. Each internal coordinate's width is
-$\sqrt{(B_q C B_q^\mathsf T)_{kk}}$ [Q:5675, Q:5712]. No $\chi^2$ rescaling is applied
-[Q:5605-5610, Q:455]. There is no bootstrap in the benchmark.
+$\sqrt{(B_q C B_q^\mathsf T)_{kk}}$ [Q:5702, Q:5739]. No $\chi^2$ rescaling is applied
+[Q:5632-5637, Q:455]. There is no bootstrap in the benchmark.
 
-$z$ is computed per bond pair [PB:327-347]:
+$z$ is computed per bond pair [PB:382-402]:
 $$z = \frac{r^\mathrm{fit}_{ij} - r^\mathrm{ref}_{ij}}{\sigma_{ij}},$$
 using the posterior entries named "bond i-j" (.github/backend/internal/internal_fit.py:136). The per-molecule $z_\mathrm{rms}$ is the RMS over that
 molecule's pairs. The table reports $[\mathrm{mean}_\mathrm{mol}(z_\mathrm{rms}^2)]^{1/2}$ over the
-molecules of a group [PB:586-596]. The reference's own uncertainty is not in the denominator.
+molecules of a group [PB:683-693]. The reference's own uncertainty is not in the denominator.
 
 ## H. Mixed-estimation baselines
 
-All ME variants minimise [PB:176-229], by trust-region least squares in Cartesians from the theory
+All ME variants minimise [PB:208-261], by trust-region least squares in Cartesians from the theory
 minimum (`xtol` = `ftol` = $10^{-12}$),
 $$\sum_k\Big(\frac{B_k(\mathbf x)-B_{e,k}}{\sigma_k}\Big)^2 + \sum_{\text{bonds}}\Big(\frac{\bar r_n-r_n^0}{\sigma_p}\Big)^2 + \sum_{\text{angles}}\Big(\frac{\bar\theta_n-\theta_n^0}{\sigma_a}\Big)^2 + \text{symmetry rows},$$
 where:
 - $\bar r_n, \bar\theta_n$ are symmetry-averaged named coordinates;
-- $\sigma_p = \sigma_x$ [PB:431];
+- $\sigma_p = \sigma_x$ [PB:505];
 - $\sigma_a = 75\ \mathrm{deg/Å}\times\sigma_p$, i.e. 1.5° at HF and 0.525° at B3LYP [MEB:138];
 - the symmetry rows are $10^4(d-\bar d)/\sigma$, with $d$ each member's change from its theory value
   [MEB:144];
 - $B_{e,k}$ and $\sigma_k$ are the hybrid's corrected constants and combined sigmas, from its
-  selected start, with no floor [PB:350-358, RC:1031, RC:1051].
+  selected start, with no floor [PB:405-413, RC:1031, RC:1051].
 The angle centres are always the theory minimum's. The variants differ only in the bond centres and
-the data term [PB:389-465]:
+the data term [PB:448-545]:
 - ME (theory) "me_raw": bond centres at the theory minimum.
-- ME (offsets) "me": bond centres at the per-name mean of the tilt's targets [PB:158-173].
+- ME (offsets) "me": bond centres at the per-name mean of the tilt's targets [PB:190-205].
 - ME, hybrid's data term "me_w": as "me", with the data sum replaced by the hybrid's own whitened rows
-  at its final state [PB:367-375].
+  at its final state [PB:422-430].
 - "me_mp2" and "me_w_mp2": the same with MP2 targets.
-- theory + offsets: the tilt's target bond lengths, scored directly (bonds only) [PB:151-155].
-- MP2/cc-pVTZ: the converged MP2 minimum [PB:378-381].
+- theory + offsets: the tilt's target bond lengths, scored directly (bonds only) [PB:183-187].
+- MP2/cc-pVTZ: the converged MP2 minimum [PB:433-436].
 
 What each comparison isolates:
 - theory → theory+offsets: the class offsets alone.
@@ -308,18 +312,18 @@ What each comparison isolates:
 The bond RMS is $[\mathrm{mean}_n(\bar r_n^\mathrm{fit}-\bar r_n^\mathrm{ref})^2]^{1/2}$ in mÅ, over named
 bonds, each averaged over its symmetry-equivalent members. The angle RMS is defined the same way, in
 degrees [MEB:286-322, MER:296-310]. A table entry is the mean over molecules, and a molecule enters
-only if all ten legs are valid at that level [PB:545-555, PB:562-585].
+only if all ten legs are valid at that level [PB:631-641, PB:659-682].
 
-CPU time is user plus system time of the process and its children [PB:87-89]:
+CPU time is user plus system time of the process and its children [PB:119-121]:
 - theory: the theory minimum (PySCF L-BFGS-B in Cartesians to a largest gradient component of $2\times10^{-5}$ Ha/Å, from the reference geometry plus
-  $N(0, 0.03\ \text{Å})$, seed 11 [PB:232-245, MFB:63-71, MFB:164-166, PYB:656-742]);
+  $N(0, 0.03\ \text{Å})$, seed 11 [PB:264-277, MFB:63-71, MFB:164-166, PYB:656-742]);
 - hybrid fit: the whole run_generic call. This includes the re-minimisation, the Hessian and the
   $2(3N-6)$ displaced Hessians, the tilt fit, any MP2 search, three starts and their refreshes
-  [PB:406-410]. It excludes the theory minimum;
-- MP2 search: reported separately [PB:281-285];
-- ME: the least-squares solve only [PB:446-461].
-Medians over molecules are reported [PB:597-616]. The script records `OMP_NUM_THREADS` but does not
-set it [PB:100-108].
+  [PB:469-475]. It excludes the theory minimum;
+- MP2 search: reported separately [PB:332-336];
+- ME: the least-squares solve only [PB:520-538].
+Medians over molecules are reported [PB:694-713]. The script records `OMP_NUM_THREADS` but does not
+set it [PB:132-140].
 
 CCSD(T) rung [CL:33-118]. Starting from the symmetrised B3LYP/6-31G(d) minimum and its Hessian, BFGS
 is run with analytic frozen-core RHF-CCSD(T)/cc-pVTZ gradients ($10^{-5}$ Ha/Å, ≤ 40 iterations).
