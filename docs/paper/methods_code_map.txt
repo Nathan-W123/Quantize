@@ -328,3 +328,24 @@ set it [PB:132-140].
 CCSD(T) rung [CL:33-118]. Starting from the symmetrised B3LYP/6-31G(d) minimum and its Hessian, BFGS
 is run with analytic frozen-core RHF-CCSD(T)/cc-pVTZ gradients ($10^{-5}$ Ha/Å, ≤ 40 iterations).
 Its CPU time includes the B3LYP start.
+
+## J. The analyses added after review (not part of the runs; they read the runs' saved arrays)
+
+PC = scripts/paper_controls.py, PS = scripts/paper_prior_shape.py. Unknowns: the k internal displacements that keep the
+point group [PS symmetric_space].
+- shared-error weights: a common 0.1% along each principal axis of the parent, 0.01% and the stated uncertainty
+  independent [PC Inputs.covariance("shared"), axis_shares].
+- electronic term: -(m_e/m_p) g B added to each constant, g from docs/paper/electronic_g.json [PC electronic_mhz].
+- ME with the symmetry held: the benchmark's predicates on symmetric structures [PC benchmark_prior].
+- matched diagonal prior: widths in proportion to the surface's own, scaled to its rms bond and rms angle standard
+  deviations over the symmetric displacements; angles fixed by symmetry are left out [PS matched_diagonal, PC matched_terms].
+- width per distinct bond: Eq. (5) with the average over the distinct bonds and symmetric displacements [PC fits, "distinct_width"].
+- frequency calculation only: Hessian at the uncorrected minimum, centre moved by linear response, Eq. (5) with that
+  Hessian [PC one_hessian, hessians].
+- MP2 predicates, tight: 3 mA and 0.3 deg about the MP2/cc-pVTZ minimum [PC fits, "practised"].
+- no prior: only where the constants alone give every bond a standard deviation below 0.1 A [PC UNDETERMINED_ANG].
+- verdicts: interval corrected for six, 10% margin, both baselines must agree [PC words, primary]; "disputed" references [PC DISPUTED].
+- simulation of the comparisons, and the band of the rms z [PC simulated, rates, power, pooled_z].
+- covariance test on the 23 reference molecules: residual in the distinct bonds and angles [PS displacement], four
+  candidate priors [PS residual], gain and simulation [PS compare], absolute check by fourth powers of the whitened errors [PS misfit].
+- checks: a refit from the saved arrays must return the stored baselines to 0.01 mA, or the table is refused [PC load, CHECK_MA].
