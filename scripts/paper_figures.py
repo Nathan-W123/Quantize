@@ -5,7 +5,9 @@ commit, clean tree) and runs no quantum chemistry:
 
     python -I scripts/paper_figures.py all     <out_dir> <dest_dir>      every full-data item below
     python -I scripts/paper_figures.py paired  <out_dir>                 the main comparison (D-499)
-    python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the scarce-data figure and its comparison
+    python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the comparison on reduced data, as run
+    python -I scripts/paper_figures.py scarce  <out_dir> <partial_dir> <dest_dir>  the reduced-data figure and its table
+                                                                         (after paper_controls.py fit on both folders)
     python -I scripts/paper_figures.py method  <dest_dir>                the drawing of the method (no results in it)
 
 ``all`` writes fig_errors, fig_cost and fig_widths (PDF and PNG), si_molecules.csv
@@ -39,6 +41,7 @@ MOLECULE_NAME = {
     "dimethyl_ether": "dimethyl ether"}
 #: One entity, one colour and marker, in every figure. Theory is context, so grey.
 STYLE = {"theory": ("#8a8a8a", "|", "theory alone"), "me_w": ("#f47230", "s", "separate predicates"),
+         "class_widths": ("#a34a12", "v", "separate predicates, class widths"),
          "hybrid": ("#257de0", "o", "hybrid fit, class offsets"), "hybrid_mp2": ("#00b894", "^", "hybrid fit, MP2 targets"),
          "ccsdt": ("#191919", "D", "CCSD(T)/cc-pVTZ")}
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
@@ -124,7 +127,7 @@ def paired_table(out_dir: Path) -> str:
     return "\n".join(lines)
 
 
-def _figure(n, width=6.9, height=3.6, **kw):
+def _figure(n, width=6.9, height=3.6, rows=1, **kw):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -132,13 +135,13 @@ def _figure(n, width=6.9, height=3.6, **kw):
                          "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": INK,
                          "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
                          "axes.axisbelow": True})
-    return plt.subplots(1, n, figsize=(width, height), squeeze=False, layout="constrained", **kw)
+    return plt.subplots(rows, n, figsize=(width, height), squeeze=False, layout="constrained", **kw)
 
 
 def _mark(ax, x, y, who, **kw):
     colour, marker, label = STYLE[who]
     ring = {} if marker == "|" else {"markeredgecolor": "white", "markeredgewidth": 0.8}
-    size = {"|": 8, "o": 6, "s": 5.5, "^": 6.5, "D": 5}[marker]
+    size = {"|": 8, "o": 6, "s": 5.5, "^": 6.5, "v": 6.5, "D": 5}[marker]
     ax.plot(x, y, marker, **{"color": colour, "markersize": size, "label": label, "linestyle": "none", **ring, **kw})
 
 
@@ -315,8 +318,8 @@ def partial_rows(partial_dir: Path):
     return by, out
 
 
-def partial_figure(partial_dir: Path, dest: Path) -> str:
-    """fig_scarce: mean bond error as isotopologues are taken away; returns the paired table."""
+def partial_text(partial_dir: Path) -> str:
+    """The paired table of the reduced data sets as run, with the weights of Eq. (7)."""
     by, valid = partial_rows(partial_dir)
     commit = next(iter(by.values()))["provenance"]["commit"] if by else "-"
     lines = [f"commit {commit}. Scarce data: the hybrid against each baseline (rule D-499).", "",
@@ -330,28 +333,69 @@ def partial_figure(partial_dir: Path, dest: Path) -> str:
                 b = [by[(lv, k, arm, d)][base]["bond_rms_ma"] for k in ok]
                 line = _paired_line(lv, targets, words, paired(a, b), ok)
                 lines.append(line.replace(f"| {LEVEL_NAME[lv]} |", f"| {LEVEL_NAME[lv]} | {d} |", 1))
-    if levels:
-        fig, axes = _figure(len(levels), height=3.0, sharey=True)
-        words = {"full": "full set", "natural": "parent + single\nheavy-atom species", "parent": "parent only"}
-        for ax, lv in zip(axes[0], levels):
-            sets, ok = valid[lv]
-            mean = lambda leg, arm, d: np.mean([by[(lv, k, arm, d)][leg]["bond_rms_ma"] for k in ok])  # noqa: E731
-            ax.axhline(mean("theory_offsets", "hybrid", sets[0]), color=MUTED, linewidth=1.2, dashes=(5, 3),
-                       label="bond targets alone (class offsets)")
-            for who, arm in (("me_w", "hybrid"), ("hybrid", "hybrid"), ("hybrid_mp2", "hybrid_mp2")):
-                y = [mean(who, arm, d) for d in sets]
-                ax.plot(range(len(sets)), y, color=STYLE[who][0], linewidth=1.8, zorder=2)
-                _mark(ax, range(len(sets)), y, who, zorder=3)
-            ax.set_xticks(range(len(sets)), [words[d] for d in sets])
-            ax.set_xlim(-0.3, len(sets) - 0.7)
+    return "\n".join(lines)
+
+
+def scarce_errors(controls: list, runs: list, weights: str) -> dict:
+    """{method: (bond RMS of every molecule, the same over its bonds to hydrogen)} for one level and data
+    set, class offsets. With Eq. (7) the hybrid's and the predicates' numbers are the runs' own."""
+    own, out = weights == "0.1%", {}
+    for who, fit in (("theory", None), ("me_w", "same_weights"), ("class_widths", "class_widths"), ("hybrid", "hybrid_quadratic")):
+        if fit is None:
+            legs = [r["theory_offsets"] for r in runs]
+        elif own and who != "class_widths":
+            legs = [r[who] for r in runs]
+        else:
+            legs = [c["fits"][fit][weights] for c in controls]
+        out[who] = tuple(np.array([np.sqrt(np.mean([v ** 2 for b, v in x["bond_err_ma"].items() if all_ or b in r["xh_bonds"]] or [np.nan]))
+                                   for x, r in zip(legs, runs)]) for all_ in (True, False))
+    return out
+
+
+def scarce(full_dir: Path, partial_dir: Path, dest: Path) -> str:
+    """fig_scarce: mean bond error as isotopologues are taken away, shared-error weights above and
+    Eq. (7) below; returns its table, bonds to hydrogen apart. One set of molecules per level."""
+    import paper_controls as pc
+    got, use = pc.load(full_dir), {k: v for k, v in pc.compared(full_dir).items() if k[1] == "full"}
+    late, late_use = pc.load(partial_dir), {k: v for k, v in pc.compared(partial_dir).items() if k[1] != "full"}
+    got, use = {**late, **got}, {**use, **late_use}
+    commits = {c["commit"] for c, _ in got.values()}
+    if len(commits) != 1:
+        raise SystemExit(f"runs of {len(commits)} commits: {', '.join(sorted(commits))}")
+    sets = {lv: [d for d in pb.DATA_SETS if use.get((lv, d))] for lv in pb.LEVELS}
+    keys = {lv: [k for k in pb.HELD_OUT if ds and all(k in use[lv, d] for d in ds)] for lv, ds in sets.items()}
+    levels = [lv for lv in pb.LEVELS if keys[lv] and len(sets[lv]) > 1]
+    if not levels:
+        return "no level has both full and reduced data"
+    names = {"theory": "bond targets alone", **{w: STYLE[w][2] for w in ("me_w", "class_widths", "hybrid")}}
+    lines = [f"commit {commits.pop()}. Mean bond RMS, mA (class offsets); in brackets, over bonds to hydrogen only.", "",
+             "| level | weights | data | n | " + " | ".join(names.values()) + " |", "|---|---|---|---:|" + "---:|" * len(names)]
+    fig, axes = _figure(len(levels), height=5.2, rows=2, sharey="col", sharex=True)
+    ticks = {"full": "full set", "natural": "single\nsubstitution", "parent": "parent only"}
+    for col, lv in enumerate(levels):
+        for row, (w, words) in enumerate((("shared", "shared-error weights"), ("0.1%", "weights of Eq. (7)"))):
+            ax, mean = axes[row][col], {who: [] for who in names}
+            for d in sets[lv]:
+                e = scarce_errors(*map(list, zip(*(got[lv, k, "hybrid", d] for k in keys[lv]))), w)
+                for who, (every, _) in e.items():
+                    mean[who].append(every.mean())
+                lines.append(f"| {LEVEL_NAME[lv]} | {words} | {ticks[d].replace(chr(10), ' ')} | {len(keys[lv])} | "
+                             + " | ".join(f"{e[who][0].mean():.3f} ({np.nanmean(e[who][1]):.3f})" for who in names) + " |")
+            ax.axhline(mean["theory"][0], color=MUTED, linewidth=1.2, dashes=(5, 3), label=names["theory"])
+            for who in ("me_w", "class_widths", "hybrid"):
+                ax.plot(range(len(sets[lv])), mean[who], color=STYLE[who][0], linewidth=1.8, zorder=2)
+                _mark(ax, range(len(sets[lv])), mean[who], who, zorder=3)
+            ax.set_xticks(range(len(sets[lv])), [ticks[d] for d in sets[lv]])
+            ax.set_xlim(-0.3, len(sets[lv]) - 0.7)
             ax.set_ylim(bottom=0)
-            ax.set_title(f"{LEVEL_NAME[lv]}, {len(ok)} molecules", loc="left", fontsize=9)
+            ax.set_title(f"{LEVEL_NAME[lv]}, {len(keys[lv])} molecules, {words}", loc="left", fontsize=8.5)
             ax.grid(axis="y", color=GRID, linewidth=0.6)
             ax.tick_params(length=0)
-        axes[0][0].set_ylabel("mean bond RMS error, mÅ")
-        h, names = axes[0][0].get_legend_handles_labels()
-        fig.legend(h, names, loc="outside upper left", ncols=2, frameon=False)
-        _save(fig, dest, "fig_scarce")
+            if col == 0:
+                ax.set_ylabel("mean bond RMS error, mÅ")
+    h, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, labels, loc="outside upper left", ncols=2, frameon=False)
+    _save(fig, dest, "fig_scarce")
     return "\n".join(lines)
 
 
@@ -430,8 +474,12 @@ def main(argv) -> None:
     elif len(argv) == 3 and argv[1] == "paired":
         print(paired_table(Path(argv[2])))
     elif len(argv) == 4 and argv[1] == "partial":
-        text = partial_figure(Path(argv[2]), Path(argv[3]))
+        text = partial_text(Path(argv[2]))
         (Path(argv[3]) / "paired_scarce.txt").write_text(text + "\n")
+        print(text)
+    elif len(argv) == 5 and argv[1] == "scarce":
+        text = scarce(*map(Path, argv[2:5]))
+        (Path(argv[4]) / "scarce.txt").write_text(text + "\n")
         print(text)
     else:
         raise SystemExit(__doc__)

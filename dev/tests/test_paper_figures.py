@@ -141,7 +141,7 @@ def test_widths_plot_counts_each_kind_of_bond_once(tmp_path):
     assert pf.bond_z(by, ["furan"], "hf") == pytest.approx([0.25, 0.5])       # C-H 1/4 (two equal bonds), C-O 1/2
 
 
-def test_scarce_figure_and_its_comparison(tmp_path):
+def test_the_comparison_on_reduced_data(tmp_path):
     rows = [r for d, s in (("natural", 1.0), ("parent", 3.0)) for i, k in enumerate(KEYS)
             for r in _rows(k, "hf", s + 0.1 * i, data=d)]
     d, dest = _write(tmp_path / "partial", rows), tmp_path / "dest"
@@ -150,7 +150,49 @@ def test_scarce_figure_and_its_comparison(tmp_path):
     text = (dest / "paired_scarce.txt").read_text()
     assert "| HF/6-31G | natural | offsets | ME, hybrid's data term | 5 | 5 | -2.800 |" in text
     assert "| HF/6-31G | parent | offsets | ME, hybrid's data term | 5 | 5 | -0.800 |" in text
+
+
+def _controls(run, shared):
+    leg = lambda v: {"bond_err_ma": {"C-O": v, "C-H": -2 * v}}  # noqa: E731
+    return {"commit": run["provenance"]["commit"], "fits": {n: {"0.1%": leg(v + 10), "shared": leg(v)} for n, v in shared.items()}}
+
+
+def test_scarce_figure_takes_each_number_from_the_right_fit(tmp_path, monkeypatch):
+    """Full data from one folder and reduced data from the other; one set of molecules; the runs' own
+    numbers under Eq. (7), the refits' under the shared-error weights."""
+    import paper_controls as pc
+    full, thin, dest = tmp_path / "full", tmp_path / "thin", tmp_path / "dest"
+    fit = {"same_weights": 3.0, "class_widths": 2.0, "hybrid_quadratic": 1.0}
+
+    def load(d):
+        out = {}
+        for data in ("full",) if d == full else ("full", "natural", "parent"):
+            for k in KEYS:
+                r = next(x for x in _rows(k, "hf", 6.0) if x["arm"] == "hybrid")
+                bump = {"full": 0.0 if d == full else 99.0, "natural": 1.0, "parent": 2.0}[data]      # a full run in the thin folder is not used
+                out["hf", k, "hybrid", data] = (_controls(r, {n: v + bump for n, v in fit.items()}), r)
+        return out
+    use = {full: {("hf", "full"): KEYS}, thin: {("hf", "full"): KEYS[:2], ("hf", "natural"): KEYS[:4], ("hf", "parent"): KEYS[:4]}}
+    monkeypatch.setattr(pc, "load", load)
+    monkeypatch.setattr(pc, "compared", use.get)
+    dest.mkdir()
+    pf.main(["x", "scarce", str(full), str(thin), str(dest)])
+    rows = {tuple(c.strip() for c in line.split("|")[2:4]): [c.strip() for c in line.split("|")[4:9]]
+            for line in (dest / "scarce.txt").read_text().splitlines() if line.startswith("| HF")}
+    k = np.sqrt(2.5)                                    # errors v and -2v
+    say = lambda *v: [f"{a:.3f} ({b:.3f})" for a, b in v]  # noqa: E731
+    assert rows["shared-error weights", "full set"] == ["4", *say((8, 8), (3 * k, 6), (2 * k, 4), (k, 2))]
+    assert rows["shared-error weights", "parent only"] == ["4", *say((8, 8), (5 * k, 10), (4 * k, 8), (3 * k, 6))]
+    assert rows["weights of Eq. (7)", "single substitution"] == ["4", *say((8, 8), (4, 4), (13 * k, 26), (6, 6))]
     assert (dest / "fig_scarce.pdf").stat().st_size > 2000
+
+
+def test_scarce_figure_refuses_runs_of_two_commits(tmp_path, monkeypatch):
+    import paper_controls as pc
+    monkeypatch.setattr(pc, "load", lambda d: {("hf", "furan", "hybrid", d.name): ({"commit": d.name}, {})})
+    monkeypatch.setattr(pc, "compared", lambda d: {})
+    with pytest.raises(SystemExit, match="2 commits"):
+        pf.scarce(Path("full"), Path("natural"), tmp_path)
 
 
 def test_every_held_out_molecule_has_a_name_and_one_style_each():
