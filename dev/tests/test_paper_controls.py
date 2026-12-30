@@ -210,16 +210,38 @@ def test_the_simulated_baseline_is_the_benchmarks_own(saved, version, level):
 
 
 def test_the_widths_of_the_separate_predicates(saved):
-    inp = _inputs(saved)                                                     # only the C=O has a target here
+    inp = _inputs(saved)
     plain, own = dict(pc.predicate_widths(inp, MOL)), dict(pc.predicate_widths(inp, MOL, "hf"))
     assert {plain[n] for n in MOL.bonds} == {0.02} and {plain[n] for n in MOL.angles} == {1.5}
     w = ps.class_widths("hf")
     co = next(n for n, q in MOL.bonds.items() if tuple(sorted(q[0])) == (0, 1))
-    assert own[co] == w["C-C, C-N, C-O"] and {own[n] for n in MOL.bonds if n != co} == {0.02} and {own[n] for n in MOL.angles} == {1.48}
-    inp.z = {**inp.z, "tilt_pairs": np.array([[0, 1], [2, 0], [0, 3]])}
-    assert {v for n, v in pc.predicate_widths(inp, MOL, "hf") if n in MOL.bonds} == {w["C-C, C-N, C-O"], w["to hydrogen"]}
+    assert own[co] == w["C-C, C-N, C-O"] and {own[n] for n in MOL.bonds if n != co} == {w["to hydrogen"]} and {own[n] for n in MOL.angles} == {1.48}
     twice = dict(pc.predicate_widths(inp, MOL, angle_times=2.0))
     assert {twice[n] for n in MOL.bonds} == {0.02} and {twice[n] for n in MOL.angles} == {3.0}
+
+
+@pytest.mark.parametrize("level", ["hf", "b3lyp"])
+def test_a_bond_without_an_offset_keeps_the_hybrids_width(saved, level):
+    """The runs shift the surface for every bond, so ``tilt_pairs`` holds N-N too; its class has no offset, and O-O's error is not its own."""
+    inp, w = _inputs(saved), ps.class_widths(level)
+    for key, lone in (("hydrazoic_acid", 2), ("triazole_124", 1), ("furan", 0)):
+        mol = pc.molecules()[key]
+        inp.z = {**inp.z, "tilt_pairs": np.array(sorted({tuple(sorted(p)) for q in mol.bonds.values() for p in q}))}
+        got = dict(pc.predicate_widths(inp, mol, level))
+        nn = [n for n, q in mol.bonds.items() if {mol.elems[i] for i in q[0]} == {"N"}]
+        assert len(nn) == lone and all(got[n] == 0.02 for n in nn) and 0.02 not in {got[n] for n in mol.bonds if n not in nn}
+        assert w["other"] not in {got[n] for n in mol.bonds}
+    assert pc.with_offset(level, "O", "O") and not pc.with_offset(level, "S", "O") and not pc.with_offset(level, "N", "N")
+
+
+def test_the_commands_find_the_engine_by_themselves(tmp_path):
+    """As S4 gives them: python -I, no path set. Without a run to read they must fail on the file, not on an import."""
+    import subprocess
+    run = lambda *a: subprocess.run([sys.executable, "-B", "-I", str(_ROOT / "scripts" / a[0]), *a[1:]], capture_output=True, text=True, cwd=tmp_path)  # noqa: E731
+    r = run("paper_shifted_corrections.py", "run", str(tmp_path), "hf", "furan", str(tmp_path / "s"))
+    assert r.returncode and "FileNotFoundError" in r.stderr and "ModuleNotFoundError" not in r.stderr, r.stderr[-300:]
+    r = run("paper_controls.py", "hessians", str(tmp_path))
+    assert r.returncode == 0, r.stderr[-300:]
 
 
 def test_the_errors_of_the_simulated_constants_have_the_covariance_asked_for(saved):

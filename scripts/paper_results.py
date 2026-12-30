@@ -35,16 +35,29 @@ WORDS = {"hybrid_quadratic": "hybrid, refitted on its quadratic surface", "hybri
 WEIGHTS = {"0.1%": "Eq. (7)", "shared": "shared-error"}
 
 
+def reason(run: dict, group: str | None, used: dict) -> str:
+    """Why the paper's averages leave this run out; empty if they do not. The blind test has averages of its own."""
+    own = pb.leg_status(run, {"theory": "theory", "hybrid": "me_w", "hybrid_mp2": "me_w_mp2"}[run["arm"]])     # the baseline needs the targets too
+    if own or group is None:
+        return own or ""
+    if run["key"] not in pb.HELD_OUT:
+        return "not one of the 19 test molecules"
+    # a theory minimum is one run for every data set
+    sets = [ks for (lv, d), ks in used.items() if lv == run["level"] and (run["arm"] == "theory" or d == run.get("data", "full"))]
+    return "" if any(run["key"] in ks for ks in sets) else "another fit the averages need is missing or not valid for this molecule and level"
+
+
 def results(folder: Path) -> tuple[list, list]:
     group = {k: g for g, ks in pb.GROUPS.items() for k in ks}
     fits, bonds = [], []
-    controls = {(c["level"], c["key"], c["arm"], c["data"]): c for c in (json.loads(p.read_text()) for p in sorted(folder.glob("*_controls.json")))}
+    controls = {k: c for k, (c, _) in pc.load(folder).items()}          # refuses refits of other runs or other scripts
+    used = pc.compared(folder)
     for run in sorted(pb.load_results(folder), key=lambda r: (list(pb.LEVELS).index(r["level"]), r["key"], r["arm"], r.get("data", "full"))):
         data, arm = run.get("data", "full"), run["arm"]
         if arm not in LEGS:                              # the ablation has its own table
             continue
         who = [LEVEL_NAME[run["level"]], data, run["key"], group.get(run["key"], "blind_test"), {"theory": "-", "hybrid": "class offsets"}.get(arm, "MP2")]
-        why = pb.leg_status(run, {"theory": "theory", "hybrid": "me_w", "hybrid_mp2": "me_w_mp2"}[arm]) or ""       # the baseline needs the targets too
+        why = reason(run, group.get(run["key"]), used)
 
         def line(words, weights, s):
             turn = s.get("angle_rms_deg")

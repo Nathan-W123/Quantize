@@ -42,7 +42,8 @@ def _saved(folder: Path, level: str, key: str, arm: str):
 
 def errors(folder: Path, level: str, mol) -> list:
     """One row per named bond: name, kind, class, reference (A) and the errors WHAT (mA; None: no such target).
-    A bond of a class without an offset keeps the theory length in no column but the first."""
+    "offset" says whether the bond's class has one. Without one the target of a shifted surface is the theory
+    length, which the ring step may still move; if no bond has one there is no shift and no target."""
     from backend.spectral.bond_offset_tilt import bond_class
     ref = mol.internal_coordinates(pb.reference_coords(mol))
     cls, mp2 = (_saved(folder, level, mol.key, arm) for arm in ("hybrid", "hybrid_mp2"))
@@ -58,7 +59,7 @@ def errors(folder: Path, level: str, mol) -> list:
         a, b = (mol.elems[i] for i in pairs[0])
         lengths = {"theory": float(np.mean([np.linalg.norm(x[i] - x[j]) for i, j in pairs])), "offsets_before": of(pairs, raw),
                    "offsets": of(pairs, cls and cls[1]), "mp2": of(pairs, mp2 and mp2[1])}
-        out.append({"bond": name, "kind": "O-O" if (a, b) == ("O", "O") else ps.table_3_kind(a, b), "class": bond_class(a, b), "n": len(pairs), "reference": ref[name],
+        out.append({"bond": name, "offset": pc.with_offset(level, a, b), "kind": "O-O" if (a, b) == ("O", "O") else ps.table_3_kind(a, b), "class": bond_class(a, b), "n": len(pairs), "reference": ref[name],
                     **{w: None if v is None else 1e3 * (v - ref[name]) for w, v in lengths.items()}})
     return out
 
@@ -68,26 +69,28 @@ def _rms(v) -> float:
 
 
 def summary(found: dict) -> dict:
-    """{row: value} from {molecule: rows}: a mean over molecules of each one's rms; untargeted bonds count at the
-    theory length only in the first row, as in the benchmark's own score."""
+    """{row: value} from {molecule: rows}: a mean over molecules of each one's rms. Where all bonds count, one without
+    a target counts at the theory length, as in the benchmark's own score."""
     kept = {k: r for k, r in found.items() if r}
-    some = {k: r for k, r in kept.items() if any(b["offsets"] is not None for b in r)}
+    some = {k: r for k, r in kept.items() if any(b["offset"] and b["offsets"] is not None for b in r)}
+    only = {k: [b for b in r if b["offset"]] for k, r in some.items()}
     mean = lambda rows, w, stay: float(np.mean([  # noqa: E731
         _rms([b[w] if b[w] is not None else b["theory"] for b in r if stay or b[w] is not None]) for r in rows.values()])) if rows else float("nan")
     whole = {k: r for k, r in kept.items() if all(b["mp2"] is not None for b in r)}
     return {f"theory, {len(kept)} molecules": mean(kept, "theory", True),
-            f"class offsets, {len(kept)} molecules, bonds without an offset at the theory length": mean(kept, "offsets", True),
-            f"the same without the molecules that have no offset at all, {len(some)}": mean(some, "offsets", True),
-            f"the same {len(some)}, only bonds with an offset, before the ring step": mean(some, "offsets_before", False),
-            f"the same {len(some)}, only bonds with an offset, after the ring step": mean(some, "offsets", False),
+            f"class offsets before the ring step, {len(kept)} molecules, all bonds": mean(kept, "offsets_before", True),
+            f"the same without the molecules that have no offset at all, {len(some)}": mean(some, "offsets_before", True),
+            f"the same {len(some)}, only bonds with an offset, before the ring step": mean(only, "offsets_before", False),
+            f"the same {len(some)}, only bonds with an offset, after the ring step": mean(only, "offsets", False),
+            f"the same {len(some)}, all bonds, after the ring step": mean(some, "offsets", True),
             f"MP2, {len(whole)} molecules": mean(whole, "mp2", False)}
 
 
 def by_kind(found: dict) -> dict:
-    """{kind: {what: (number of named bonds, rms error)}} over the test molecules."""
+    """{kind: {what: (number of named bonds, rms error)}} over the test molecules; class offsets: only bonds that have one."""
     rows = [b for r in found.values() for b in r]
-    return {k: {w: (sum(b[w] is not None for b in rows if b["kind"] == k), _rms([b[w] for b in rows if b["kind"] == k and b[w] is not None]))
-                for w in WHAT} for k in dict.fromkeys([*ps.TABLE_3[:4], "O-O", ps.TABLE_3[4]]) if any(b["kind"] == k for b in rows)}
+    has = lambda b, k, w: b["kind"] == k and b[w] is not None and (b["offset"] or not w.startswith("offsets"))  # noqa: E731
+    return {k: {w: (len(v := [b[w] for b in rows if has(b, k, w)]), _rms(v)) for w in WHAT} for k in dict.fromkeys([*ps.TABLE_3[:4], "O-O", ps.TABLE_3[4]]) if any(b["kind"] == k for b in rows)}
 
 
 def main(argv) -> None:
@@ -97,7 +100,7 @@ def main(argv) -> None:
     mols, out = pc.molecules(), []
     for level in pb.LEVELS:
         found = {k: errors(folder, level, mols[k]) for k in pb.HELD_OUT}
-        out += [[LEVEL_NAME[level], k, b["bond"], b["n"], b["class"], f"{b['reference']:.5f}",
+        out += [[LEVEL_NAME[level], k, b["bond"], b["n"], b["class"], "yes" if b["offset"] else "no", f"{b['reference']:.5f}",
                  *("" if b[w] is None else f"{b[w]:.2f}" for w in WHAT)] for k, r in found.items() for b in r]
         missing = [k for k, r in found.items() if not r]
         print(f"\n## {LEVEL_NAME[level]}" + (f" (not run: {', '.join(missing)})" if missing else ""))
@@ -113,7 +116,7 @@ def main(argv) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     with open(dest / "s1_targets.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["level", "molecule", "bond", "equal bonds", "class", "reference (A)", "theory minus reference (mA)",
+        w.writerow(["level", "molecule", "bond", "equal bonds", "class", "class has an offset", "reference (A)", "theory minus reference (mA)",
                     "class target before the ring step", "class target used", "MP2 target"])
         w.writerows(out)
 

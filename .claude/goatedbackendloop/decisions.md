@@ -4019,3 +4019,11 @@
 - Check: a second reader typed all numbers again from page images; no difference in the 12 files. Not checked: the original papers behind the constants of peroxyformic acid and pyruvic acid (only the 2015 compilation was read).
 - Registered in commit 0b1e802. The runs need the six g tensors first (a quantum job each), so they start after the main queue.
 - Source: details mine, unconfirmed by the user; the test itself is Q-342, D-516.
+
+### D-520 · T-238: class widths did not follow their own rule for N-N bonds (2026-12-30)
+- Found by the second independent check of the analysis scripts, before any result of the final runs was read. D-514 and the paper say a bond without an offset keeps sigma_x. The code asked whether the run had a target for the bond, and a shifted surface has one for every bond, so the N-N bonds of hydrazoic acid and 1,2,4-triazole got the O-O error (42.3 mA at HF, 8.0 mA at B3LYP).
+- Decision: the code now follows the registered rule (paper_controls.with_offset: does the pair of elements have a class offset). A correction of the code, not of the rule. The same question now decides which bonds count in "only bonds with an offset" of Table 2 and Table 3's columns for the test molecules.
+- Also fixed: two commands of S4 failed under `python -I`; S1's list left the reason empty for molecules that are in no average, and accepted refits of an older script version; the curvature table counted negative or unsteady curvatures as used; the breakdown term is now subtracted when the corrections are rebuilt (limit back to 2e-5).
+- Table 2, final theory minima: only bonds with an offset 7.9 / 2.5 mA (it said 7.8 / 2.5), after the ring step 7.9 / 2.6. "Slightly worse on average" was not true at HF (7.925 before, 7.920 after); the draft now says less than 0.1 mA.
+- Check: 22 faults put back one at a time, 20 caught at once, the other two closed with a test.
+- Source: mine; follows D-514, unconfirmed by the user

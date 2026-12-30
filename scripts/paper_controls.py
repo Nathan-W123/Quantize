@@ -251,6 +251,7 @@ def hessians(out_dir: Path) -> None:
     """One Hessian at the uncorrected theory minimum of every molecule with a saved full fit, and its CPU
     seconds: the vibrational corrections cost 2(3N-6) + 1 of them (3N-5 if linear), which the runs do not
     time apart from the fit."""
+    pool = molecules()                                   # first: it puts the engine on the path
     from backend.registry import get_backend
     for npz in sorted(out_dir.glob("*_hybrid*_inputs.npz")):
         run = json.loads((out_dir / f"{npz.name[:-len('_inputs.npz')]}.json").read_text())
@@ -258,7 +259,7 @@ def hessians(out_dir: Path) -> None:
         dest, x0 = out_dir / f"{level}_{key}_theory_hessian.npz", np.load(npz)["coords_theory"]
         if run["data"] != "full" or dest.exists():
             continue
-        (method, basis), mol = pb.LEVELS[level], molecules()[key]
+        (method, basis), mol = pb.LEVELS[level], pool[key]
         with contextlib.redirect_stdout(io.StringIO()):
             c0 = pb._cpu_seconds()
             H = get_backend("pyscf_hf")(elems=list(mol.elems), method=method, basis=basis).run_hessian(x0).hessian_bohr
@@ -277,14 +278,23 @@ def corrections_seconds(path: Path) -> float:
     return float(z["cpu_seconds"]) * (2 * (x.size - (5 if linear else 6)) + 1)
 
 
+def with_offset(level: str, a: str, b: str) -> bool:
+    """Has this pair of elements a class offset? A run's ``tilt_pairs`` do not tell: once one bond has an offset
+    the surface is shifted for every bond, those without one to their theory length (N-N in 1,2,4-triazole)."""
+    from backend.spectral.bond_offset_tilt import bond_class
+    return bond_class(a, b) in ps.pooled_errors(level)
+
+
 def predicate_widths(inp: Inputs, mol, level=None, angle_deg=None, angle_times=1.0) -> list:
     """[(name, width)] of the separate predicates, A and degrees: sigma_x and the benchmark's angle width, or with
     ``level`` the errors the reference pool shows, by kind of bond (for the angles ``angle_deg`` instead, if given).
-    A bond without a target keeps sigma_x. ``angle_times`` widens or narrows the angles alone."""
+    A bond whose class has no offset keeps sigma_x. ``angle_times`` widens or narrows the angles alone."""
     from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
     s, own = float(inp.z["sigma_x_ang"]), ps.class_widths(level) if level else {}
-    aimed = {tuple(sorted(map(int, p))) for p in inp.z["tilt_pairs"]}
-    bond = lambda pairs: own.get(ps.table_3_kind(*(mol.elems[i] for i in pairs[0])), s) if tuple(sorted(pairs[0])) in aimed else s  # noqa: E731
+
+    def bond(pairs):
+        a, b = (mol.elems[i] for i in pairs[0])
+        return own.get(ps.table_3_kind(a, b), s) if level and with_offset(level, a, b) else s
     return [*((n, bond(pairs)) for n, pairs in mol.bonds.items()),
             *((n, angle_times * ((angle_deg or ps.ANGLE_ERROR_DEG[level]) if level else s * _ANGLE_SIGMA_PER_ANG)) for n in mol.angles or {})]
 
@@ -508,7 +518,7 @@ def fit_all(out_dir: Path, keys=tuple(pb.HELD_OUT)) -> None:
         print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
 
-#: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 1).
+#: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 2).
 TARGET_ERROR_MA = {"hf": 10.4, "b3lyp": 3.8}
 MP2_ERROR_MA = 5.0    # assumed; the reference pool has no MP2 minima
 
@@ -579,9 +589,7 @@ def simulated(inp: Inputs, mol, level: str, truth: str, draws: int, rng, size_ma
 
 def has_offset(mol, level: str) -> bool:
     """Does any bond have a class offset? The averages leave out a molecule without one (sulfur dioxide), whatever its targets."""
-    from backend.spectral.bond_offset_tilt import bond_class
-    known = ps.pooled_errors(level)
-    return any(bond_class(mol.elems[i], mol.elems[j]) in known for pairs in mol.bonds.values() for i, j in pairs)
+    return any(with_offset(level, mol.elems[i], mol.elems[j]) for pairs in mol.bonds.values() for i, j in pairs)
 
 
 def power(out_dir: Path, draws=4000, seed=20261230) -> str:

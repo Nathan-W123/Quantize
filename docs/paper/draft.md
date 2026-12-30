@@ -224,23 +224,22 @@ Both weightings count three constants per species. Sixteen of the 19 test molecu
 *Class offsets.* A class is a pair of elements, so C–C and C=C share one offset: the mean theory-minus-reference error of the bonds of
 that class in a pool of reference molecules, 36 at B3LYP and 34 at HF. All are equilibrium or semi-experimental equilibrium structures, 24
 of them from Ref. [Piccardo2015], and a bond counts only if its stated uncertainty is at most 0.5 mÅ. The theory lengths less their offsets seldom close a ring at the theory's angles, so a least-squares step reconciles the two, with weights of 0.02 Å per degree. That step is not innocent. In thiophene and thiazole at HF, where the C–S offset is large, it takes about 14 mÅ of the 80 mÅ offset
-back and moves the opposite C–C or C–N bond by 20 mÅ; elsewhere it moves a target by at most 5 mÅ at HF and, everywhere, by at most 4 mÅ at B3LYP ⟨S1: every target before and after⟩. On average it makes the targets slightly worse (Table 2). We kept it, because it is the program's, and repeat the fits with the targets before it. Classes without a reference
+back and moves the opposite C–C or C–N bond by 20 mÅ; elsewhere it moves a target by at most 5 mÅ at HF and, everywhere, by at most 4 mÅ at B3LYP ⟨S1: every target before and after⟩. On average it changes their error by less than 0.1 mÅ (Table 2). We kept it, because it is the program's, and repeat the fits with the targets before it. Classes without a reference
 (N–N, N–O, S–O) get no offset. S3 lists the offsets and every contributing bond, S1 every target.
 
 *MP2 targets.* The targets are the bond lengths of the molecule's own frozen-core MP2/cc-pVTZ minimum. They need no reference
 molecules, although σₓ still rests on some.
 
-For either kind, the τ_b are found by Newton iteration on the real surface until every bond is within 0.1 mÅ of its target,
-with equal τ for symmetry-equivalent bonds. If that fails, or the MP2 search does, the molecule is excluded from every table
+For either kind, the τ_b are found by Newton iteration on the real surface, with equal τ for symmetry-equivalent bonds. The iteration aims at 0.01 mÅ, and its result is accepted if every bond is within 0.1 mÅ of its target. If it is not, or the MP2 search does, the molecule is excluded from every table
 at that level and listed.
 
-*How good the targets are.* On average the errors left after the offsets are 1.4 to 2.5 times smaller than σₓ (Table 2), but they differ fivefold between kinds of bond (Table 3). The offsets work for bonds to hydrogen, fluorine
+*How good the targets are.* On average the errors left after the offsets are 1.4 to 2.8 times smaller than σₓ (Table 2), but they differ fivefold between kinds of bond (Table 3). The offsets work for bonds to hydrogen, fluorine
 and chlorine. For bonds among C, N and O they help at B3LYP but barely at HF, where the error varies strongly within a class: in thiophene and thiazole the short ring bonds are still 19–21 mÅ too short after the offsets and the long ones 25–27 mÅ too long. For C–S the error left is as large as σₓ,
 mostly because C=S and C–S share an offset (thioketene ends 35 mÅ too short at HF and 10 at B3LYP). For O–O the offset makes matters worse. ⟨MP2 targets: Table 2 and, by kind of bond, S1.⟩ MP2/cc-pVTZ makes the C=O bonds of our references 5–7 mÅ too long, and the S–O bonds of sulfur dioxide 29 mÅ, partly because cc-pVTZ lacks the tight d functions sulfur needs
 [Martin1998; Martin1999SO3].
 
 *Table 2. Errors of bond lengths before any fit, against the prior width (mÅ). Pool rows are rms values over 94 (HF) or 97 (B3LYP) bonds;
-rows for the test molecules are means over molecules of each molecule's rms. The row for all 19 test molecules is the quantity by which the final offsets were accepted, so it is not an independent check. ⟨The last two rows for class offsets use the final runs' theory minima.⟩*
+rows for the test molecules are means over molecules of each molecule's rms. The row for all 19 test molecules is the quantity by which the final offsets were accepted, so it is not an independent check. The first three of these rows are before the step that closes the rings.*
 
 | | HF/6-31G | B3LYP/6-31G(d) |
 |---|---:|---:|
@@ -250,7 +249,7 @@ rows for the test molecules are means over molecules of each molecule's rms. The
 | reference pool, after offsets, each molecule left out in turn | 10.4 | 3.8 |
 | 19 test molecules, after offsets | 14.4 | 4.4 |
 | the same without sulfur dioxide, whose bond has no offset | 8.3 | 2.8 |
-| the same 18, only bonds that have an offset | 7.8 | 2.5 |
+| the same 18, only bonds that have an offset | 7.9 | 2.5 |
 | the same bonds, after the step that closes the rings | 7.9 | 2.6 |
 | 19 test molecules, MP2 targets | ⟨…⟩ | ⟨same⟩ |
 
@@ -272,7 +271,7 @@ displacements that keep the point group. Each step is solved inside the space of
 two copies displaced at random by 0.03 Å within the point group; S4 gives the rule that chooses among them, the step control and the convergence limits.
 
 The reported standard deviations are those of the Gaussian approximation to the posterior at the answer, over the symmetry-allowed internal directions. The data's part of the second derivative of Φ is the Gauss–Newton one. If along one of the three softest directions
-the exact curvature differs from it by more than half, the exact one is used there ⟨this happened in n of the main fits, S4⟩. The standard deviations are not rescaled by the residuals.
+using the exact one instead would change the whole curvature, prior included, by more than half, it is used there, unless it is negative or cannot be trusted (S4) ⟨this happened in n of the main fits, S4⟩. The standard deviations are not rescaled by the residuals.
 
 ### 3.6 Test molecules
 

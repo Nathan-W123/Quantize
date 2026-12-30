@@ -69,7 +69,11 @@ def folder(tmp_path, monkeypatch):
     z = dict(coords_answer=TRUE, coords_theory=TRUE, coords_tilted_minimum=low, masses=np.array([i["masses"] for i in isos], float),
              constant_species=sp, constant_axis=ax, electronic_mhz=1e-4 * b, tilt_pairs=np.array([[0, 1]]), tilt_ha_per_bohr=np.array([tau]))
     old = sh.corrections(_Backend(), TRUE, z)
-    B = b + old + z["electronic_mhz"]
+    from backend.spectral.correction_models import bob_delta_b, get_builtin_bob_params
+    u = get_builtin_bob_params(list(MOL.elems), None)
+    gone = np.array([bob_delta_b(list(MOL.elems), z["masses"][s], "ABC"[a], u, v)[0] for s, a, v in zip(sp, ax, b)])
+    assert 1e-6 < max(abs(gone) / b) < 1e-4
+    B = b + old + z["electronic_mhz"] + gone                         # as the engine sums them
     z |= dict(target_mhz=B, observed_mhz=B, sigma_stated_mhz=1e-6 * b, sigma_correction_mhz=2e-3 * b, axis_correlation=np.eye(3), rho=0.99,
               alpha_per_ha=300.0, sigma_x_ang=0.02, coords_gradient=low, gradient_ha_per_bohr=np.zeros(12), coords_hessian=low,
               hessian_ha_per_bohr2=_hessian(low, tau), tilt_targets_ang=np.array([1.24]))
@@ -91,15 +95,33 @@ def test_the_corrections_are_those_of_the_whole_shifted_surface(folder):
 def test_a_run_with_other_corrections_or_another_minimum_is_refused(folder):
     d, z, low, tau = folder
     p = d / "hf_formaldehyde_hybrid_inputs.npz"
-    np.savez(p, **{**z, "target_mhz": z["target_mhz"] * (1 + 3e-4)})
+    np.savez(p, **{**z, "target_mhz": z["target_mhz"] * (1 + 1e-5)})
+    assert sh.run(d, "hf", "formaldehyde", d / "s")["rebuilt_differs"] == pytest.approx(1e-5, rel=1e-3)
+    np.savez(p, **{**z, "target_mhz": z["target_mhz"] * (1 + 3e-5)})
     with pytest.raises(SystemExit, match="differ from the run's"):
         sh.run(d, "hf", "formaldehyde", d / "s")
+    for along, stops in ((1e-4, False), (1e-3, True)):               # the C=O is 1.5 Ha/bohr^2 stiff here: 3e-4 and 3e-3 Ha/bohr
+        moved = low + along * np.outer(np.eye(4)[1], (low[1] - low[0]) / np.linalg.norm(low[1] - low[0]))
+        np.savez(p, **{**z, "coords_tilted_minimum": moved})
+        if stops:
+            with pytest.raises(SystemExit, match="not stationary"):
+                sh.run(d, "hf", "formaldehyde", d / "s")
+        else:
+            assert 5e-5 < sh.run(d, "hf", "formaldehyde", d / "s")["largest_force_ha_per_bohr"] < 5e-4
     np.savez(p, **{**z, "coords_tilted_minimum": TRUE})
     with pytest.raises(SystemExit, match="not stationary"):
         sh.run(d, "hf", "formaldehyde", d / "s")
     np.savez(p, **{**z, "tilt_pairs": np.zeros((0, 2), int)})
     with pytest.raises(SystemExit, match="not shifted"):
         sh.run(d, "hf", "formaldehyde", d / "s")
+
+
+def test_a_correction_follows_its_axis_to_the_place_that_axis_has_at_the_answer(folder):
+    """At an answer with the hydrogens far apart the C=O axis is no longer A but B, so the two corrections change places."""
+    z, wide = folder[1], TRUE.copy()
+    wide[2:, 0] *= 3.4
+    here, there = (sh.corrections(_Backend(), TRUE, {**z, "coords_answer": x}).reshape(3, 3) for x in (TRUE, wide))
+    assert there == pytest.approx(here[:, [1, 0, 2]]) and np.abs(here[:, 0] - here[:, 1]).min() > 1
 
 
 def test_the_table_refits_with_the_difference_added(folder):
@@ -115,6 +137,10 @@ def test_the_table_refits_with_the_difference_added(folder):
     most = 1e3 * max(abs(then[n] - now[n]) for n in MOL.bonds)
     assert most > 0.05 and float(cells[6].split()[0]) == pytest.approx(most, abs=0.006)
     assert float(cells[7]) == pytest.approx(pb.score_coords(MOL, a)["bond_rms_ma"], abs=6e-4) and float(cells[8]) == pytest.approx(pb.score_coords(MOL, b)["bond_rms_ma"], abs=6e-4)
+    cells = [c.strip() for c in text[3].strip("|").split("|")]
+    a, b = (inp.fit(inp.data("shared", target=z["target_mhz"] + k * move), inp.surface()) for k in (0, 1))
+    assert cells[5] == "shared-error" and [float(c) for c in cells[7:9]] == pytest.approx([pb.score_coords(MOL, q)["bond_rms_ma"] for q in (a, b)], abs=6e-4)
+    assert cells[6:9] != [c.strip() for c in text[2].strip("|").split("|")][6:9]
     (d / "hf_formaldehyde_hybrid.json").write_text(json.dumps({"provenance": {"commit": "c1"}}))
     with pytest.raises(SystemExit, match="another commit"):
         sh.table(d, d / "s")

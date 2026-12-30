@@ -38,6 +38,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
+- 04:20 UTC (30 Dec): second independent check of the analysis scripts handled (D-520): seven defects fixed with tests, S4 and the draft corrected; 128 tests of the touched scripts pass. First check (blind test, fits, tables) still out. 58 of 177 runs, 4 lanes alive.
 - 03:52 UTC (30 Dec): blind test registered (0b1e802, D-519), S2 tables and eight sources added; 58 of 177 runs done, 4 lanes alive, no failures.
 - 02:47 UTC: round 6 closed (D-518): six major points, all in the analysis or the text, no change of the method; scripts 499a656 and 66037cf; draft, S2, S6, test_set.md revised; no comparison from the final runs read.
 - 02:2x UTC (30 Dec): draft rewritten after round 5 (8b4becb, 0692cb4: about 1,100 words shorter, one rule for every verdict, separate predicates with class widths as a rival, the correlation question as one number t from 0 to 3); S2, S6, code map and reviewer sheet brought up to date; the blind list fixed (D-516, a7ede8d); round 6 out with five fresh reviewers. The main runs were restarted at 9a72b86 with the electronic term and exact steps (01:48 UTC, four lanes, 177 jobs).

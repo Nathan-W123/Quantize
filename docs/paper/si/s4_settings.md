@@ -25,7 +25,7 @@ PySCF 2.15.1, NumPy 2.5.5, SciPy 1.18.1, Python 3.13.18; every version is pinned
 | cubic force constants | central differences of analytic Hessians along the 3N−6 normal coordinates of the parent, 2(3N−6) of them; step 0.175 of the zero-point amplitude, at least 0.005 and at most 0.05 Å amu^½ |
 | modes left out | below 50 cm⁻¹ (none in these molecules ⟨to be confirmed on the final runs⟩) |
 | their standard deviation (the matrix D of Eq. (7)) | 15% of the summed sizes of the harmonic, Coriolis and anharmonic parts, but at least 0.5 MHz and at least the numerical error of the finite differences |
-| warnings | the program prints that a series is "not converging" when the anharmonic part of a constant is more than 20 times the sum of the harmonic and Coriolis parts. In planar molecules that sum is almost nothing for *C*, so the message appears there; it says nothing about the size of the correction itself |
+| warnings | the program prints that a series is "not converging" when the anharmonic part of a constant is more than 20 times the sum of the harmonic and Coriolis parts. In planar molecules that sum is almost nothing for *C*, so the message appears there; it says nothing about the size of the correction itself. The same message appears when the numerical error of the anharmonic part exceeds that part (or 1 MHz, if that is larger) |
 
 ## The fit
 
@@ -35,18 +35,18 @@ PySCF 2.15.1, NumPy 2.5.5, SciPy 1.18.1, Python 3.13.18; every version is pinned
 | step | damped Gauss–Newton, solved inside the space of those displacements (option `optimizer.symmetric_subspace_step`, off by default in the program); trust radius 0.005 (Å or rad) and damping 1.6 × 10⁻⁴ at the start, both adapted at each step |
 | a step is accepted | if the objective falls by more than 10⁻⁴ of the predicted amount |
 | surface between quantum calculations | quadratic about the last gradient; a new gradient when the structure has moved by 0.005 Å (rms), a new Hessian with every second gradient at the start, then every first to eighth |
-| end of a search | rms misfit below 1 MHz, step below 10⁻⁶ along directions the constants determine and below 10⁻⁵ along the others; or energy converged and misfit unchanged over 20 steps; or misfit unchanged over 10 steps and structure settled; or 500 steps. The search after it and the check below matter more than which rule ended it |
+| end of a search | rms misfit below 1 MHz, step below 10⁻⁶ along directions the constants determine and below 10⁻⁵ along the others; or energy converged and misfit unchanged over 20 steps; or misfit unchanged over 10 steps and structure settled; or misfit unchanged at 40 steps in a row, even if the structure still moves; or 500 steps. The search after it and the check below matter more than which rule ended it |
 | after it | the Hessian is computed again at the answer and the search repeated from there, up to three times, until the structure is within 0.005 Å (rms) of the place of its Hessian |
 | check | a refit from the saved constants, weights, gradient and Hessian by a separate least-squares routine returns the answer to within ⟨…⟩ mÅ in the bond error (largest over all fits) |
 | starts | three: the theory minimum and two copies with normal random shifts of 0.03 Å (seed 42), projected onto the point group |
 | choice among them | of the starts whose rms misfit in MHz is at most twice the best one's (or 0.05 MHz), the one lowest in energy on the shifted surface |
-| τ_b | Newton iteration, at most eight rounds, until every bond is within 0.1 mÅ of its target and the largest force on the shifted surface is below 2 × 10⁻⁴ Ha/bohr |
+| τ_b | Newton iteration, at most eight rounds, until every bond is within 0.01 mÅ of its target, each round minimised to a largest force of 2 × 10⁻⁵ Ha/bohr on the shifted surface. The result is accepted if every bond is within 0.1 mÅ and the force below 2 × 10⁻⁴ Ha/bohr |
 | closing the rings | class-offset targets are fitted with the theory's angles, 0.02 Å per degree |
-| reported standard deviations | inverse of the second derivative of Eq. (1) over the same displacements; along the three softest directions the exact second derivative of the data's part replaces the Gauss–Newton one where they differ by more than half (`scripts/paper_curvature.py`: ⟨n⟩ of the main fits) |
+| reported standard deviations | inverse of the second derivative of Eq. (1) over the same displacements; along the three softest directions the exact second derivative of the data's part (by finite differences) replaces the Gauss–Newton one where that changes the whole curvature, prior included, by more than half. It is not used if the whole curvature becomes negative, if halving the finite-difference step changes the data's part by a quarter or more, or if the answer would then be more than two standard deviations from the optimum (`scripts/paper_curvature.py`: ⟨n⟩ of the main fits) |
 
 ## Separate predicates
 
-*As run*: least squares in Cartesian coordinates from the theory minimum (relative tolerances 10⁻¹²). Equivalent bonds and angles are tied by extra rows 10⁴ times stiffer than the predicates. *Held in symmetry*, and every other refit: the same kind of unknowns as the hybrid's, tolerances 10⁻¹³.
+*As run*: least squares in Cartesian coordinates from the theory minimum (relative tolerances 10⁻¹² on the step and on the sum of squares, 10⁻⁸ on the gradient). Equivalent bonds and angles are tied by extra rows 10⁴ times stiffer than the predicates. *Held in symmetry*, and every other refit: the same kind of unknowns as the hybrid's, tolerances 10⁻¹³.
 
 ## Commands
 

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_benchmark as pb  # noqa: E402
 import paper_controls as pc  # noqa: E402
 
-SAME = 1e-4          # the rebuilt corrections must return the run's to this share of a constant (the breakdown term, not rebuilt, is up to 4e-5)
+SAME = 2e-5          # the rebuilt corrections must return the run's to this share of a constant
 
 
 def corrections(backend, x, z) -> np.ndarray:
@@ -36,10 +36,19 @@ def corrections(backend, x, z) -> np.ndarray:
     return np.array([_entry_delta(made[str(int(s))]["ABC"[int(a)]]) for s, a in zip(z["constant_species"], z["constant_axis"])], dtype=float)
 
 
+def breakdown(mol, z, measured) -> np.ndarray:
+    """The placeholder for the breakdown of the Born-Oppenheimer approximation (MHz) the runs add, up to 5e-5 of a constant."""
+    from backend.spectral.correction_models import bob_delta_b, get_builtin_bob_params
+    with contextlib.redirect_stdout(io.StringIO()):
+        u = get_builtin_bob_params(list(mol.elems), None)
+    return np.array([bob_delta_b(list(mol.elems), z["masses"][int(s)], "ABC"[int(a)], u, b)[0]
+                     for s, a, b in zip(z["constant_species"], z["constant_axis"], measured)])
+
+
 def run(folder: Path, level: str, key: str, dest: Path) -> dict:
+    mol, (method, basis) = pc.molecules()[key], pb.LEVELS[level]      # first: it puts the engine on the path
     from backend.registry import get_backend
     from backend.spectral.bond_offset_tilt import TiltedBackend
-    mol, (method, basis) = pc.molecules()[key], pb.LEVELS[level]
     inp = pc.Inputs(folder / f"{level}_{key}_hybrid_inputs.npz", mol.elems)
     z = inp.z
     if not len(z["tilt_pairs"]):
@@ -52,7 +61,8 @@ def run(folder: Path, level: str, key: str, dest: Path) -> dict:
     if force > 5e-4:
         raise SystemExit(f"{level} {key}: the shifted surface is not stationary at the saved minimum ({force:.1e} Ha/bohr)")
     old, new = corrections(real, z["coords_theory"], z), corrections(shifted, z["coords_tilted_minimum"], z)
-    own = z["target_mhz"] - inp.measured_mhz(mol) - z["electronic_mhz"]
+    measured = inp.measured_mhz(mol)
+    own = z["target_mhz"] - measured - z["electronic_mhz"] - breakdown(mol, z, measured)
     off = float(np.max(np.abs(own - old) / np.abs(z["target_mhz"])))
     if off > SAME:
         raise SystemExit(f"{level} {key}: the corrections rebuilt at the theory minimum differ from the run's by {100 * off:.4f}% of a constant")
@@ -65,7 +75,7 @@ def run(folder: Path, level: str, key: str, dest: Path) -> dict:
 
 def table(folder: Path, dest: Path) -> str:
     pool = pc.molecules()
-    lines = ["| level | molecule | largest change of a constant (%): A | B | C | weights | largest change of a bond (mA) | bond RMS (mA), as run | with the corrections of the shifted minimum |",
+    lines = ["| level | molecule | largest change of a constant (%): A | B | C | weights | largest change of a bond (mA) | bond RMS (mA) of the hybrid on its quadratic surface | with the corrections of the shifted minimum |",
              "|---|---|---:|---:|---:|---|---:|---:|---:|"]
     for p in sorted(dest.glob("*_shifted.json")):
         s = json.loads(p.read_text())
