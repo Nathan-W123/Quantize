@@ -2,7 +2,7 @@
 paper's "analyses added later"). No quantum calculation is repeated.
 
     python -I scripts/paper_controls.py hessians <results_dir> (quantum: one Hessian per molecule and level, for one_hessian)
-    python -I scripts/paper_controls.py fit <results_dir>     (one *_controls.json beside each *_inputs.npz)
+    python -I scripts/paper_controls.py fit <results_dir> [processes]     (one *_controls.json beside each *_inputs.npz)
     python -I scripts/paper_controls.py table <results_dir> [<main_dir>]   (the main runs' folder, if <results_dir> has only the smaller data sets)
     python -I scripts/paper_controls.py power <results_dir>   (reads the saved inputs only, no score)
     python -I scripts/paper_controls.py correlations <results_dir>   (how strongly the prior couples bonds and angles; no score)
@@ -513,18 +513,33 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     return out
 
 
-def fit_all(out_dir: Path, keys=tuple(pb.HELD_OUT)) -> None:
+def fit_all(out_dir: Path, keys=tuple(pb.HELD_OUT), processes: int = 1) -> None:
     """The refits of the runs of ``keys``, the test molecules; the tables use no others. Those of other scripts are made again."""
+    todo = []
     for npz in sorted(out_dir.glob("*_inputs.npz")):
         stem = npz.name[:-len("_inputs.npz")]
-        run, dest = json.loads((out_dir / f"{stem}.json").read_text()), out_dir / f"{stem}_controls.json"
-        if run["key"] not in keys or dest.exists() and json.loads(dest.read_text()).get("scripts") == SCRIPTS:
-            continue
-        mol = molecules()[run["key"]]
-        h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"
-        r = fits(run, npz, mol, dict(np.load(h)) if h.exists() else None)
-        dest.write_text(json.dumps({**r, "scripts": SCRIPTS}, indent=1))
-        print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
+        result, done = out_dir / f"{stem}.json", out_dir / f"{stem}_controls.json"
+        if not result.exists():                                  # the arrays are saved first
+            print(f"{stem}: no result file, not refitted", flush=True)
+        elif json.loads(result.read_text())["key"] in keys and not (done.exists() and json.loads(done.read_text()).get("scripts") == SCRIPTS):
+            todo.append((out_dir, stem))
+    if processes == 1:
+        for x in todo:
+            _fit_one(*x)
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(processes) as pool:
+        for x in [pool.submit(_fit_one, *x) for x in todo]:
+            x.result()                                           # a failed refit stops the command
+
+
+def _fit_one(out_dir: Path, stem: str) -> None:
+    run = json.loads((out_dir / f"{stem}.json").read_text())
+    mol = molecules()[run["key"]]
+    h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"
+    r = fits(run, out_dir / f"{stem}_inputs.npz", mol, dict(np.load(h)) if h.exists() else None)
+    (out_dir / f"{stem}_controls.json").write_text(json.dumps({**r, "scripts": SCRIPTS}, indent=1))
+    print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
 
 #: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 2).
@@ -1021,8 +1036,8 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "fit":
-        fit_all(Path(sys.argv[2]).resolve())
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "fit":
+        fit_all(Path(sys.argv[2]).resolve(), processes=int((*sys.argv, 1)[3]))
     elif len(sys.argv) == 3 and sys.argv[1] == "hessians":
         hessians(Path(sys.argv[2]).resolve())
     elif len(sys.argv) in (3, 4) and sys.argv[1] == "table":

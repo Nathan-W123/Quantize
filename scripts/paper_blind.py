@@ -1,6 +1,6 @@
 """The paper's blind test (D-516): six molecules nobody had looked at, listed before any run, scored once.
 
-    python -I scripts/paper_blind.py fit <blind_dir>                 (paper_controls' refits of their runs)
+    python -I scripts/paper_blind.py fit <blind_dir> [processes]     (paper_controls' refits of their runs)
     python -I scripts/paper_blind.py table <blind_dir> [<main_dir>]  (beside the same numbers for the 19)
 
 The runs are ``paper_benchmark.py run`` with the settings of the main runs, in a
@@ -157,8 +157,8 @@ def table(folder: Path, main: Path | None = None) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "fit":
-        pc.fit_all(Path(sys.argv[2]).resolve(), blind_keys())
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "fit":
+        pc.fit_all(Path(sys.argv[2]).resolve(), blind_keys(), int((*sys.argv, 1)[3]))
     elif len(sys.argv) in (3, 4) and sys.argv[1] == "table":
         pb._setup("hf")
         print(table(*(Path(p).resolve() for p in sys.argv[2:])))

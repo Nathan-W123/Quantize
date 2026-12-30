@@ -76,6 +76,8 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 
 - 2026-12-30, 05:03 UTC: the first checker's nine defects fixed (D-521): one nearly linear angle in a blind molecule stopped every refit; the reduced-data table stopped without the full runs; the blind table had gaps; costs left out the electronic term. 80 planted faults, all caught now. 62 of 177 results, 4 lanes alive, no comparison read. When five HF molecules have all their fits: rehearse the analysis commands on a copy, output to a file, exit codes only.
 
+- 2026-12-30, 05:26 UTC: the checker's scripts, rerun on the fixes, found one more fault in the blind table (a row without angles); fixed (c892ff5). Rehearsal on copies of the first two finished molecules (exit codes only, no score read): fit, table, power, correlations, corrections, curvature, targets, results, si, bench and paired all run; `figures all` refuses until the g tensors are timed, as it should. Refits take 2 to 4 minutes each, so `fit <dir> 4` runs them side by side, bit for bit the same. Not rehearsed yet: paper_prior_shape run/table, paper_shifted_corrections, partial, scarce.
+
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged) · paused
 - Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; PAUSED 19:02 UTC (D-486): a machine restart at about 18:29 killed the lanes; the 18:44 check read the log, not the processes, and was wrong. Resume after the rebuild (B15).
 - Control: water 8e-11, aziridine 5.4e-5 mA (quantum noise floor; limit amended to BAR/10 before any counting S result).

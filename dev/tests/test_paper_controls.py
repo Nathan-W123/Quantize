@@ -454,6 +454,25 @@ def test_the_refit_gets_the_molecules_own_frequency_calculation(tmp_path, monkey
     assert seen[0] is None and seen[1]["coords"].shape == (9, 3)
 
 
+def test_refits_side_by_side_are_the_same_set_and_a_failed_one_stops_the_command(tmp_path, monkeypatch, capsys):
+    for k in ("furan", "ketene", "thiazole", "benzene"):
+        np.savez(tmp_path / f"hf_{k}_hybrid_inputs.npz", x=1)
+        if k != "benzene":                                        # its run has not finished: the arrays are saved first
+            (tmp_path / f"hf_{k}_hybrid.json").write_text(json.dumps({"key": k, "level": "hf"}))
+    monkeypatch.setattr(pc, "fits", lambda run, npz, mol, h: {"checks": {}, "of": f"{run['key']} {mol.key} {npz.name}"})     # inherited by the processes
+    pc.fit_all(tmp_path, processes=2)
+    assert "hf_benzene_hybrid: no result file, not refitted" in capsys.readouterr().out
+    assert {p.name: json.loads(p.read_text())["of"] for p in tmp_path.glob("*_controls.json")} == {
+        f"hf_{k}_hybrid_controls.json": f"{k} {k} hf_{k}_hybrid_inputs.npz" for k in ("furan", "ketene", "thiazole")}
+    (tmp_path / "hf_ketene_hybrid_controls.json").unlink()
+
+    def fails(run, npz, mol, h):
+        raise ValueError(f"{run['key']} failed")
+    monkeypatch.setattr(pc, "fits", fails)
+    with pytest.raises(ValueError, match="ketene failed"):         # and the two finished ones are not made again
+        pc.fit_all(tmp_path, processes=2)
+
+
 def _with_published(d, shift: dict, level="CCSD(T)"):
     """Published corrections for the class-offset refits of ``d``: the constants alone move a bond by shift[molecule]."""
     for p in d.glob("hf_*_hybrid*_controls.json"):

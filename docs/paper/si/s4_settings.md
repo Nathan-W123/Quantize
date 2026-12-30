@@ -63,7 +63,7 @@ python -I scripts/paper_controls.py hessians <results>      # one frequency calc
 python -I scripts/paper_controls.py power <results>         # the simulation of Sec. 3.9; reads no score
 python -I scripts/paper_targets.py <results>                # Tables 2 and 3, S1: targets; no fit
 python -I scripts/paper_prior_shape.py run hf|b3lyp <dir>   # Sec. 3.10; then `table <dir>`
-python -I scripts/paper_controls.py fit <results>           # the refits; then `table`, `correlations`, `corrections`
+python -I scripts/paper_controls.py fit <results> [processes]   # the refits, about two minutes each; then `table`, `correlations`, `corrections`
 python -I scripts/paper_controls.py fit <thin>; python -I scripts/paper_controls.py table <thin> <results>   # the same for the reduced data
 python -I scripts/paper_curvature.py <results>
 python -I scripts/paper_shifted_corrections.py run <results> hf|b3lyp <molecule> <dir>   # S2; then `table <results> <dir>`
