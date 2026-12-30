@@ -58,11 +58,12 @@ def why_not(runs: dict, level: str, key: str) -> list:
 
 
 def error(got: dict, runs: dict, level: str, key: str, method: tuple, of: str = "bond_rms_ma") -> float:
-    """The bond RMS error (mA) of one method, or its ``angle_rms_deg``; nan where the run has no valid one."""
+    """The bond RMS error (mA) of one method, or its ``angle_rms_deg``; nan where the run has no valid one, and for the angles of
+    the class offsets alone, which are bond lengths only."""
     _, arm, what, *w = method
     run = runs.get((level, key, arm))
     if isinstance(what, str):
-        return run[what][of] if pb.leg_status(run, what) is None else np.nan
+        return run[what].get(of, np.nan) if pb.leg_status(run, what) is None else np.nan
     if pb.leg_status(run, "me_w" if arm == "hybrid" else "me_w_mp2"):
         return np.nan
     if (level, key, arm, "full") not in got:
@@ -142,7 +143,7 @@ def table(folder: Path, main: Path | None = None) -> str:
                 cells = []
                 for _, s in sets:
                     n, mean, angle, d, span = s[m]
-                    cells.append(f"{n} | {mean:.2f} | {angle:.2f} | " + ("" if m == hybrid_of(m) else f"{d:+.2f}" + (" ({:+.2f} to {:+.2f})".format(*span) if span else ""))
+                    cells.append(f"{n} | {mean:.2f} | {f'{angle:.2f}' if np.isfinite(angle) else '-'} | " + ("" if m == hybrid_of(m) else f"{d:+.2f}" + (" ({:+.2f} to {:+.2f})".format(*span) if span else ""))
                                  if n else "0 | - | - | ")
                 lines.append(f"| {m[0]} | " + " | ".join(cells) + " |")
             lines += ["", "| each molecule | " + " | ".join(keys) + " |", "|---|" + "---:|" * len(keys)]

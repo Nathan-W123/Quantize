@@ -48,6 +48,7 @@ def test_the_table_gives_means_differences_and_no_verdict(tmp_path):
     assert _cells(text, "hybrid; MP2, Eq. (7)")[1] == "2.50"
     assert _cells(text, "separate predicates, in symmetry; MP2, Eq. (7)")[3].startswith("-0.50 (")  # against the MP2 hybrid
     assert _cells(text, "theory minimum")[1:4] == ["20.00", "2.00", "-18.75 (-18.95 to -18.55)"]
+    assert _cells(text, "bond lengths corrected by class offsets, no fit")[:3] == ["6", "8.00", "-"]           # it has no angles
     assert "accurate" not in text and "undecided" not in text and "## b3lyp: nothing to show" in text
     each = text[text.index("| each molecule"):]
     assert _cells(each, "hybrid; class offsets, Eq. (7)") == ["1.00", "1.10", "1.20", "1.30", "1.40", "1.50"]

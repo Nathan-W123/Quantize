@@ -31,6 +31,8 @@ def _rows(key, level, scale, data=None):
     for arm, ls in legs.items():
         r = {"key": key, "level": level, "arm": arm, **prov, "fit_seconds": {"cpu": 90.0}, "me_n_constants": 9,
              **{k: _leg(v) for k, v in ls.items()}}
+        for k in {"theory_offsets", "targets_mp2"} & set(r):               # bond lengths only, as in a real result
+            del r[k]["angle_rms_deg"]
         if arm == "hybrid_mp2":
             r["theory_mp2"]["seconds"] = {"cpu": 30.0}
         if arm != "theory":
