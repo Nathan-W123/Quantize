@@ -16,7 +16,8 @@ only along the displacements that keep the point group. The fits:
                     (a check: it must return the hybrid's structure)
   same_weights      the benchmark's me_w (me_w_mp2) held in the molecule's point group. As run,
                     that fit is free to leave it, and a planar molecule can pucker
-  class_widths      the same with the widths the reference pool gives: the error the class offsets
+  angles_half, angles_double  same_weights with the angles' widths alone halved or doubled
+  class_widths      same_weights with the widths the reference pool gives: the error the class offsets
                     leave in each kind of bond, and the angles' (class-offset runs)
   classic           the same for me (me_mp2): each constant weighted on its own
   classic_theory    the same for me_raw (class-offset runs): predicates on the theory minimum
@@ -276,25 +277,25 @@ def corrections_seconds(path: Path) -> float:
     return float(z["cpu_seconds"]) * (2 * (x.size - (5 if linear else 6)) + 1)
 
 
-def predicate_widths(inp: Inputs, mol, level=None, angle_deg=None) -> list:
+def predicate_widths(inp: Inputs, mol, level=None, angle_deg=None, angle_times=1.0) -> list:
     """[(name, width)] of the separate predicates, A and degrees: sigma_x and the benchmark's angle width, or with
     ``level`` the errors the reference pool shows, by kind of bond (for the angles ``angle_deg`` instead, if given).
-    A bond without a target keeps sigma_x."""
+    A bond without a target keeps sigma_x. ``angle_times`` widens or narrows the angles alone."""
     from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
     s, own = float(inp.z["sigma_x_ang"]), ps.class_widths(level) if level else {}
     aimed = {tuple(sorted(map(int, p))) for p in inp.z["tilt_pairs"]}
     bond = lambda pairs: own.get(ps.table_3_kind(*(mol.elems[i] for i in pairs[0])), s) if tuple(sorted(pairs[0])) in aimed else s  # noqa: E731
     return [*((n, bond(pairs)) for n, pairs in mol.bonds.items()),
-            *((n, (angle_deg or ps.ANGLE_ERROR_DEG[level]) if level else s * _ANGLE_SIGMA_PER_ANG) for n in mol.angles or {})]
+            *((n, angle_times * ((angle_deg or ps.ANGLE_ERROR_DEG[level]) if level else s * _ANGLE_SIGMA_PER_ANG)) for n in mol.angles or {})]
 
 
-def benchmark_prior(inp: Inputs, mol, centres, angles_at=None, level=None, angle_deg=None):
+def benchmark_prior(inp: Inputs, mol, centres, angles_at=None, level=None, angle_deg=None, angle_times=1.0):
     """The benchmark's baseline predicates (paper_benchmark.me_fit) on symmetric structures. The angles are
     centred on the fit level's own minimum, or on the structure ``angles_at``; the widths are
-    predicate_widths(level, angle_deg)."""
+    predicate_widths(level, angle_deg, angle_times)."""
     ref = {**mol.internal_coordinates(inp.z["coords_theory"] if angles_at is None else angles_at),
            **{k: v for k, v in centres.items() if k in mol.bonds}}
-    names = predicate_widths(inp, mol, level, angle_deg)
+    names = predicate_widths(inp, mol, level, angle_deg, angle_times)
 
     def rows(u):
         got = mol.internal_coordinates(inp.coords(u))
@@ -402,6 +403,8 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     pairs = {tuple(sorted(map(int, p))): float(t) for p, t in zip(z["tilt_pairs"], z["tilt_targets_ang"])}
     centres, _ = pb.bond_centres(mol, z["coords_theory"], pairs)
     scan("same_weights", benchmark_prior(inp, mol, centres))
+    scan("angles_half", benchmark_prior(inp, mol, centres, angle_times=0.5))
+    scan("angles_double", benchmark_prior(inp, mol, centres, angle_times=2.0))
     out["fits"]["classic"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, centres)))}
     if arm == "hybrid":
         scan("class_widths", benchmark_prior(inp, mol, centres, level=run["level"]))
@@ -663,6 +666,8 @@ def z_by_kind(keys, runs, arm: str) -> str:
 AGAINST = [("same_weights_mp2_angles", "separate predicates with MP2's angles too, in symmetry", ("hybrid_mp2",)),
            ("matched", "matched diagonal prior", ("hybrid", "hybrid_mp2")),
            ("same_weights", "separate predicates, in symmetry", ("hybrid", "hybrid_mp2")),
+           ("angles_half", "the same, the angles' widths halved", ("hybrid", "hybrid_mp2")),
+           ("angles_double", "the same, the angles' widths doubled", ("hybrid", "hybrid_mp2")),
            ("class_widths", "separate predicates, in symmetry, one width per kind of bond", ("hybrid",)),
            ("class_widths_less_ammonia", "the same, the angles' width taken without ammonia", ("hybrid",)),
            ("classic", "separate predicates, each constant weighted on its own, in symmetry", ("hybrid", "hybrid_mp2")),

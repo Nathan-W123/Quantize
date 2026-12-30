@@ -218,6 +218,8 @@ def test_the_widths_of_the_separate_predicates(saved):
     assert own[co] == w["C-C, C-N, C-O"] and {own[n] for n in MOL.bonds if n != co} == {0.02} and {own[n] for n in MOL.angles} == {1.48}
     inp.z = {**inp.z, "tilt_pairs": np.array([[0, 1], [2, 0], [0, 3]])}
     assert {v for n, v in pc.predicate_widths(inp, MOL, "hf") if n in MOL.bonds} == {w["C-C, C-N, C-O"], w["to hydrogen"]}
+    twice = dict(pc.predicate_widths(inp, MOL, angle_times=2.0))
+    assert {twice[n] for n in MOL.bonds} == {0.02} and {twice[n] for n in MOL.angles} == {3.0}
 
 
 def test_the_errors_of_the_simulated_constants_have_the_covariance_asked_for(saved):
@@ -770,6 +772,8 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     near = ps.ANGLE_ERROR_DEG["hf"] / ps.ANGLE_ERROR_LESS_AMMONIA_DEG["hf"]
     cases |= {("hybrid_pool_size", "0.1%"): (z["cov_mhz2"], lambda q: surface(q, part ** -2)), ("matched_pool_size", "shared"): (shared, lambda q: matched(q) / part),
               ("class_widths_less_ammonia", "0.1%"): (z["cov_mhz2"], lambda q: own_widths(q) * np.r_[1, 1, np.full(len(MOL.angles), near)])}
+    turn = lambda t: lambda q: pred(tilt, theory)(q) * np.r_[1, 1, np.full(len(MOL.angles), 1 / t)]  # noqa: E731
+    cases |= {("angles_half", "0.1%"): (z["cov_mhz2"], turn(0.5)), ("angles_double", "shared"): (shared, turn(2.0))}
     for name, cov, to in (("no electronic", z["cov_mhz2"], bare), ("shared", shared, z["target_mhz"])):
         W = np.linalg.cholesky(np.linalg.inv(cov)).T
         x = pb.me_fit(MOL, None, z["coords_theory"], s, centres=centres, data_rows=lambda c: W @ (to - _constants(c, z["masses"]).ravel()))

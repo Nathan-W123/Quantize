@@ -298,7 +298,7 @@ Peroxyformic acid has an O–O bond, for which the class offset is known to make
 
 All fits use the constants of Eq. (6), and all fits within a comparison the same data weights and bond targets.
 
-*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525° ⟨S1: the effect of halving and doubling them⟩. The angles are centred on the theory minimum. Besides the fit as run there are three versions:
+*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525° ⟨S1 gives the result with these halved and doubled⟩. The angles are centred on the theory minimum. Besides the fit as run there are three versions:
 
 - *Held in symmetry.* As run, the fit ties equivalent bonds and angles together but may leave the plane of a planar molecule. Angle predicates of one degree resist puckering only weakly, so errors in the constants can be absorbed that way ⟨largest movement out of the plane: … mÅ⟩. No analyst would accept such a structure, so the version held in symmetry is the main one.
 - *Class widths.* Whoever takes offsets from a reference pool can take the scatter around them as well. Each bond gets the error left for its kind in Table 3, and the angles the rms error of the pool's theory minima, 1.48° (HF) or 0.49° (B3LYP). More than half of the squared HF error comes from ammonia; a repeat uses 0.98° and 0.48°, the values without it. This uses only what the offsets use. Bonds without an offset keep σₓ.
