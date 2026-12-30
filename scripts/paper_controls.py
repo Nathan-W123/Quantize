@@ -163,6 +163,57 @@ class Inputs:
         return self.coords(sol.x)
 
 
+def aligned(x, ref):
+    """x moved and turned onto ref (least squares over the atoms, no reflection)."""
+    x, c = np.asarray(x, float), np.mean(ref, axis=0)
+    y = x - x.mean(axis=0)
+    u, _, vt = np.linalg.svd(y.T @ (ref - c))
+    u[:, -1] *= np.sign(np.linalg.det(u @ vt))
+    return y @ u @ vt + c
+
+
+def one_hessian(inp: Inputs, x0, H0, targets: dict, tol=1e-6):
+    """D-504 o: the prior an ordinary frequency calculation gives. Its Hessian ``H0`` (Ha/Bohr^2)
+    at the theory minimum ``x0``, Eq. (5)'s lambda, and a centre moved by linear response until
+    the bonds have their ``targets`` {(i, j): A}. Returns (rows, centre)."""
+    from backend.quantum import _detect_bonds
+    x0 = np.asarray(x0, float)
+    V, H = ps.symmetric_space(inp.elems, x0), np.asarray(H0, float).reshape(x0.size, -1) / ps.BOHR ** 2
+    H = V.T @ ((H + H.T) / 2) @ V
+    pairs = [(int(i), int(j)) for i, j in _detect_bonds(x0, inp.elems)]
+    lam = ps.KELVIN_PER_HARTREE / ps.prior_widths(x0, H0, pairs, ps.valence_angles(pairs, x0), float(inp.z["sigma_x_ang"]))["temperature_k"]
+    x = x0.copy()
+    for _ in range(50):
+        rows = ps.distinct(list(targets), V, x)
+        J, miss = np.array([q for _, q in rows]), np.array([targets[m] - ps.value(x, m) for m, _ in rows])
+        if np.abs(miss).max() < tol:
+            break
+        C = np.linalg.solve(H, J.T)
+        x = x + (V @ (C @ np.linalg.lstsq(J @ C, miss, rcond=None)[0])).reshape(x.shape)
+    else:
+        raise ValueError(f"the bonds do not reach their targets (off by {1e3 * np.abs(miss).max():.3f} mA)")
+    L = np.linalg.cholesky(lam * H)
+    return (lambda u: L.T @ (V.T @ (aligned(inp.coords(u), x) - x).ravel())), x
+
+
+def hessians(out_dir: Path) -> None:
+    """One Hessian at the uncorrected theory minimum of every molecule with a saved full fit."""
+    from backend.registry import get_backend
+    for npz in sorted(out_dir.glob("*_hybrid*_inputs.npz")):
+        run = json.loads((out_dir / f"{npz.name[:-len('_inputs.npz')]}.json").read_text())
+        level, key = run["level"], run["key"]
+        dest, x0 = out_dir / f"{level}_{key}_theory_hessian.npz", np.load(npz)["coords_theory"]
+        if run["data"] != "full" or dest.exists():
+            continue
+        method, basis, aub = pb._setup(level)
+        with contextlib.redirect_stdout(io.StringIO()):
+            H = get_backend("pyscf_hf")(elems=list(pb.molecule_pool(aub)[key].elems), method=method, basis=basis).run_hessian(x0).hessian_bohr
+        tmp = dest.with_name(f"{dest.stem}.tmp{os.getpid()}.npz")
+        np.savez(tmp, coords=x0, hessian_bohr=np.asarray(H, float).reshape(x0.size, x0.size))
+        os.replace(tmp, dest)
+        print(dest.name, flush=True)
+
+
 def benchmark_prior(inp: Inputs, mol, centres):
     """The benchmark's baseline predicates (paper_benchmark.me_fit) on symmetric structures."""
     from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
@@ -190,7 +241,7 @@ def g_table() -> dict:
     return json.loads((pb.ROOT / "docs" / "paper" / "electronic_g.json").read_text())
 
 
-def fits(run: dict, npz: Path, mol) -> dict:
+def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     inp, arm = Inputs(npz, mol.elems), run["arm"]
     kinds = (*FLOORS, "shared")
     z, data = inp.z, {f: inp.data(f) for f in kinds}
@@ -215,6 +266,14 @@ def fits(run: dict, npz: Path, mol) -> dict:
     scan("matched", inp.predicates(terms))
     alt = float(np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / float(z["sigma_x_ang"]) ** 2
     scan("distinct_width", inp.surface(alt))
+    if theory_hessian is not None:
+        if np.abs(theory_hessian["coords"] - z["coords_theory"]).max() > 1e-4:
+            raise SystemExit(f"{run['key']}: the frequency calculation is of another theory minimum")
+        prior, centre = one_hessian(inp, theory_hessian["coords"], theory_hessian["hessian_bohr"], pairs)
+        scan("one_hessian", prior)
+        c = z["coords_tilted_minimum"]
+        out["one_hessian_centre_differs_ma"] = 1e3 * max(abs(ps.value(centre, m) - ps.value(c, m)) for m, _ in inp.bonds)
+        out["one_hessian_centre_differs_deg"] = max((abs(ps.value(centre, m) - ps.value(c, m)) for m, _ in inp.angles), default=0.0)
     if arm == "hybrid_mp2" and run.get("theory_mp2"):
         c = np.asarray(run["theory_mp2"]["coords"], dtype=float)
         scan("practised", inp.predicates([(m, ps.value(c, m), PRACTISED[len(m) - 2]) for m, _ in inp.bonds + inp.angles]))
@@ -268,7 +327,8 @@ def fit_all(out_dir: Path) -> None:
         if dest.exists():
             continue
         mol = pb.molecule_pool(pb._setup(run["level"])[2])[run["key"]]
-        r = fits(run, npz, mol)
+        h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"
+        r = fits(run, npz, mol, dict(np.load(h)) if h.exists() else None)
         dest.write_text(json.dumps(r, indent=1))
         print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
@@ -366,7 +426,8 @@ AGAINST = [("matched", "matched diagonal prior", ("hybrid", "hybrid_mp2")),
            ("classic_theory", "mixed estimation about the uncorrected theory, symmetry held", ("hybrid",)),
            ("practised", "mixed estimation as practised (MP2, 3 mA, 0.3 deg)", ("hybrid_mp2",)),
            ("none", "the constants alone", ("hybrid", "hybrid_mp2")),
-           ("distinct_width", "the hybrid, width per distinct bond", ("hybrid", "hybrid_mp2"))]
+           ("distinct_width", "the hybrid, width per distinct bond", ("hybrid", "hybrid_mp2")),
+           ("one_hessian", "the frequency calculation only", ("hybrid", "hybrid_mp2"))]
 #: What the primary intervals are, at each level (D-499, D-502): (data, arm).
 PRIMARY = (("full", "hybrid"), ("natural", "hybrid"), ("full", "hybrid_mp2"))
 FAMILY = 6            # intervals the paper calls primary (D-502)
@@ -499,6 +560,8 @@ def table(out_dir: Path) -> str:
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "fit":
         fit_all(Path(sys.argv[2]).resolve())
+    elif len(sys.argv) == 3 and sys.argv[1] == "hessians":
+        hessians(Path(sys.argv[2]).resolve())
     elif len(sys.argv) == 3 and sys.argv[1] == "table":
         print(table(Path(sys.argv[2]).resolve()))
     elif len(sys.argv) == 3 and sys.argv[1] == "power":

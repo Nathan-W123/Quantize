@@ -303,3 +303,37 @@ def test_the_table_refuses_what_it_cannot_trust(tmp_path):
     (d / "hf_furan_hybrid_controls.json").rename(d / "hf_furan_hybrid_controls.txt")
     with pytest.raises(SystemExit, match="no controls for furan"):
         pc.table(d)
+
+
+def test_the_frequency_calculation_alone_gives_the_same_prior_on_a_quadratic_surface(saved):
+    inp = _inputs(saved)
+    H0 = inp.z["hessian_ha_per_bohr2"]
+    x0 = inp.z["coords_theory"]
+    r0 = ps.value(x0, (0, 1))
+    # no shift asked: the prior is the surface's own, at Eq. (5)'s scale, however the molecule is placed
+    rows, centre = pc.one_hessian(inp, x0, H0, {(0, 1): r0})
+    assert np.abs(centre - x0).max() < 1e-12
+    w = ps.prior_widths(x0, H0, [(0, 1), (0, 2), (0, 3)], [(1, 0, 2), (1, 0, 3), (2, 0, 3)], 0.02)
+    lam = ps.KELVIN_PER_HARTREE / w["temperature_k"]
+    u = np.array([0.002, -0.001, 0.0015])
+    assert np.sum(rows(u) ** 2) == pytest.approx(lam * u @ inp.H @ u, rel=2e-3)
+    q, _ = np.linalg.qr(np.random.default_rng(1).normal(size=(3, 3)))
+    q *= np.sign(np.linalg.det(q))
+    assert pc.aligned(x0 @ q.T + 2.0, x0) == pytest.approx(x0, abs=1e-12)
+    flipped = pc.aligned(np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1.0]]), np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]]))
+    assert np.abs(flipped[3] - [0, 0, 1]).max() > 0.1                        # no reflection
+    # a shift: the bond has its target and the rest relaxes as the surface says, to first order
+    _, centre = pc.one_hessian(inp, x0, H0, {(0, 1): r0 + 0.01})
+    assert ps.value(centre, (0, 1)) == pytest.approx(r0 + 0.01, abs=2e-6)
+    row = next(g for m, g in inp.bonds if m == (0, 1))
+    C = np.linalg.solve(inp.H, row)
+    for m, g in inp.bonds + inp.angles:
+        assert ps.value(centre, m) - ps.value(x0, m) == pytest.approx(0.01 * (g @ C) / (row @ C), abs=2e-2 if len(m) == 3 else 1e-4)
+
+
+def test_a_frequency_calculation_of_another_minimum_is_refused(saved):
+    run = {"key": "formaldehyde", "level": "hf", "arm": "hybrid", "data": "full", "provenance": {"commit": "a"}, "exact_step": True}
+    z = np.load(saved)
+    mol = pb.molecule_pool(pb._setup("hf")[2])["formaldehyde"]
+    with pytest.raises(SystemExit, match="another theory minimum"):
+        pc.fits(run, saved, mol, {"coords": z["coords_theory"] + 0.01, "hessian_bohr": z["hessian_ha_per_bohr2"]})
