@@ -83,4 +83,6 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 ## Pending question
 Q-341 (asked 2026-12-29, 23:3x UTC; never auto-picked: a change of method): review round 1 found two faults in the method's runs. 1 (Recommended) turn on symmetric_subspace_step for the paper's runs only, keep Eq. (5) and describe it, add a matched baseline; 2 also change Eq. (5) in the engine (new version, run restarts); 3 change neither, report both as limits. No deadline. 60 of 177 jobs wait for it (scratch t238/jobs_later.txt).
 
+Q-342 (asked 2026-12-30, 00:5x UTC; never auto-picked: extra computing and a new test set, D-507 y): 1 (Recommended) five or six molecules never run in any version, list fixed before the first run, scored once at 6531649, after the main queue (about 5 h on four lanes at the queue's average); 2 no such set, and the paper says that no molecule is unseen. No deadline.
+
 ## Handoff
