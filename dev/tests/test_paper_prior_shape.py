@@ -170,6 +170,18 @@ def test_angles_that_only_follow_the_surface_have_its_own_angle_errors():
     assert np.array_equal(ps.followed(R[:2, :2], k[:2], np.ones(5), 3, np.random.default_rng(3)), np.random.default_rng(3).standard_normal((2, 3)))
 
 
+def test_forces_through_the_hessian_keep_the_widths_and_raise_t():
+    w, R, k = _toy(30, 9)
+    mild = [0.6 * np.eye(4) + 0.4 * r for r in R]                            # couplings for which such forces exist
+    e = ps.pushed(mild[0], 200000, np.random.default_rng(1))
+    C = np.cov(e)
+    assert np.diag(C) == pytest.approx(np.ones(4), rel=0.02)
+    F = np.linalg.inv(mild[0]) @ C @ np.linalg.inv(mild[0])                  # the forces themselves are independent
+    assert np.abs(F - np.diag(np.diag(F))).max() < 0.03 * np.diag(F).max()
+    out = ps.strength([x[:, 0] for x in (ps.pushed(r, 1, np.random.default_rng(i)) for i, r in enumerate(mild))], [np.ones(4)] * 30, mild, k, draws=60)
+    assert out["through_forces"][1] > 0.8 and out["by_construction"][1] < out["through_forces"][1]
+
+
 def test_the_chosen_bonds_and_angles_fix_every_displacement_once():
     C = np.diag([1.0, 1.0, 1.0, 4.0])
     rows = np.array([[1.0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0.01], [1, 1, 0, 0.1], [0, 0, 0.5, 2.0], [1, 0, 0, 1.0]])

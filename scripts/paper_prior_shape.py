@@ -343,7 +343,8 @@ def strength(errors, widths, Rs, kinds, draws=400, seed=20261230) -> dict:
             # what the estimate does when the truth is known: its median and 95% range, and how often the other end is ruled out
             "if_none": found(sims[0]), "if_surface": found(sims[-1]),
             "tells_none": float(np.mean(ratio(sims[0])[:, -1] > cut_[-1])), "tells_surface": float(np.mean(ratio(sims[-1])[:, 0] > cut_[0])),
-            "by_construction": found(model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0])}
+            "by_construction": found(model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0]),
+            "through_forces": found(model.fit([pushed(R, draws, rng) for R in Rs])[0])}
 
 
 def followed(R, kinds, factors, n, rng):
@@ -357,6 +358,14 @@ def followed(R, kinds, factors, n, rng):
     out = e.copy()
     out[~b] = -np.linalg.solve(K[np.ix_(~b, ~b)], np.sqrt(np.diag(K)[~b])[:, None] * e[~b] + K[np.ix_(~b, b)] @ e[b])
     return out
+
+
+def pushed(R, n, rng):
+    """n sets of errors (over their widths) made by independent forces in the bonds and angles, the forces
+    sized so that every width is the prior's: correlated through the same Hessian, by R F R and not R."""
+    from scipy.optimize import nnls
+    f, _ = nnls(np.asarray(R) ** 2, np.ones(len(R)))
+    return R @ (np.sqrt(f)[:, None] * rng.standard_normal((len(R), n)))
 
 
 #: The pool's two largest errors, known before the test: ammonia's angles and dioxirane's O-O bond (D-512, D-514).
@@ -472,7 +481,8 @@ def table(out_dir: Path) -> str:
         span = lambda v: f"{v[1]:.2f} ({v[0]:.2f} to {v[2]:.2f})"  # noqa: E731
         lines += [f"  question 2, the strength t of the surface's correlations in the errors: {g['t']:.2f} (95% interval {g['interval'][0]:.2f} to {g['interval'][1]:.2f}); "
                   f"{g['coordinates']} independent bonds and angles of {g['molecules']} molecules, without {' and '.join(OUTLIERS)}; p {g['p_none']:.3f} for t = 0, {g['p_surface']:.3f} for t = 1",
-                  f"    the estimate's median and 95% range if the truth is 0: {span(g['if_none'])}; 1: {span(g['if_surface'])}; if only the angles follow the surface: {span(g['by_construction'])}",
+                  f"    the estimate's median and 95% range if the truth is 0: {span(g['if_none'])}; 1: {span(g['if_surface'])}; if only the angles follow the surface: {span(g['by_construction'])}; "
+                  f"if the errors come from independent forces through the same Hessian: {span(g['through_forces'])}",
                   f"    chance that the interval leaves out 1 when the truth is 0: {g['tells_none']:.0%}; 0 when it is 1: {g['tells_surface']:.0%}",
                   "    true width over the prior's, by kind: " + ", ".join(f"{k} {g['factors'][k]:.2f} ({n})" for k, n in g["counts"].items()),
                   *(f"    {n}: {v['t']:.2f} ({v['interval'][0]:.2f} to {v['interval'][1]:.2f}), {v['coordinates']} of {v['molecules']} molecules" for n, v in g["repeats"].items())]

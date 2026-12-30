@@ -445,6 +445,8 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
         "free_own_weights_differs_ma": abs(score(x_own)["bond_rms_ma"] - run["me" if arm == "hybrid" else "me_mp2"]["bond_rms_ma"]),
         "covariance_differs": float(np.abs((inp.covariance() - z["cov_mhz2"]) / np.outer(d, d)).max()),
         "same_rows": float(np.abs(f(np.zeros(V.shape[1])) - free(inp.x)).max())}
+    # The quadratic is the surface's at the answer, so its own minimum is not quite the shifted one (D-514).
+    out["quadratic_centre_differs_ma"] = max(1e3 * abs(ps.value(inp.coords(inp.u0), m) - ps.value(z["coords_tilted_minimum"], m)) for m, _ in inp.bonds)
     out["free_baseline_out_of_plane_ma"] = out_of_plane(x_free) if out_of_plane(inp.x) < 1e-3 else None
     return out
 
@@ -535,7 +537,7 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
     from scipy.stats import t as student
     lines = [f"Simulated with the saved inputs, no score read. Hybrid minus separate predicates, bond RMS (mA); paired t intervals adjusted for {FAMILY} (the study takes the "
              f"wider of it and the bootstrap). True bond lengths depart from the prior's centre by the errors of the class offsets ({TARGET_ERROR_MA['hf']} mA at HF, "
-             f"{TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed). The baseline that may leave the plane is not simulated.", "",
+             f"{TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed); in the third case each kind of bond has its own error. The baseline that may leave the plane is not simulated.", "",
              "| level, data, targets | molecules | true covariance of the structure | errors of the constants | "
              + " | ".join(f"{w}, {n}: difference (half-width)" for w in ("Eq. (7)", "shared") for n in ("in symmetry", "width per kind", "matched diagonal"))
              + " | clear of zero with Eq. (7), in symmetry | chance of: more accurate | less accurate | largest difference not excluded, Eq. (7), in symmetry, median (mA; share) |",
@@ -552,9 +554,10 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
         inputs, n = [(Inputs(p, pool[k].elems), pool[k]) for k, p in files], len(files)
         size, need = (MP2_ERROR_MA if arm == "hybrid_mp2" else None), ("same_weights", *(["class_widths"] if arm == "hybrid" else []))
         k_t = student.ppf(1 - 0.025 / FAMILY, n - 1)
-        for truth, word in (("surface", "the surface's"), ("matched", "the diagonal one")):
+        # With MP2 targets the pool's sizes say nothing, so the third truth is for the class offsets only.
+        for truth, word in (("surface", "the surface's"), ("matched", "the diagonal one"), ("class_widths", "independent, the pool's sizes"))[:3 if arm == "hybrid" else 2]:
             for errors, state in (("0.1%", "as Eq. (7) says"), ("shared", "as the shared-error weights say"), (None, "none")):
-                sims = [simulated(*i, level, truth, draws, np.random.default_rng([seed, j]), size, errors) for j, i in enumerate(inputs)]
+                sims = [simulated(*i, level, truth, draws, np.random.default_rng([seed, j]), 0 if truth == "class_widths" else size, errors) for j, i in enumerate(inputs)]
                 d = {(w, q): np.array([x[w, "surface"] - x[w, q] for x in sims]) for w in WEIGHTS for q in ("same_weights", "class_widths", "matched")}
                 half = {q: k_t * v.std(axis=0, ddof=1) / np.sqrt(n) for q, v in d.items()}
                 mean = {q: v.mean(axis=0) for q, v in d.items()}
@@ -740,7 +743,9 @@ def table(out_dir: Path) -> str:
                 each = [np.array([cell(x, n) for x in xs]) for n in names]
                 lines.append(f"{word} | | | | " + " | ".join(show(v.mean()) if len(v) and np.isfinite(v).all() else "-" for v in each))
         moved = max(zip((x["checks"]["hybrid_moves_ma"] for x in c), keys))
-        lines += ["", f"the hybrid refitted on a quadratic surface differs from the run's by at most {moved[0]:.3f} mA in bond RMS ({moved[1]})"]
+        lines += ["", f"the hybrid refitted on a quadratic surface differs from the run's by at most {moved[0]:.3f} mA in bond RMS ({moved[1]})",
+                  "a bond of that quadratic's own minimum differs from the shifted minimum's by at most {:.2f} mA ({}), median over the molecules {:.2f}".format(
+                      *max(zip((x["quadratic_centre_differs_ma"] for x in c), keys)), np.median([x["quadratic_centre_differs_ma"] for x in c]))]
         bent = [(k, x["free_baseline_out_of_plane_ma"]) for k, x in zip(keys, c) if x["free_baseline_out_of_plane_ma"]]
         lines += ["", "planar molecules whose baseline, as run, leaves the plane (mA): "
                   + (", ".join(f"{k} {v:.1f}" for k, v in bent if v > 0.1) or "none")]

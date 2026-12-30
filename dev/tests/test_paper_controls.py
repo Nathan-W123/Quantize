@@ -289,7 +289,7 @@ def _controls(run, value, **checks):
     return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0",
             "fits": {n: {f: fit(value - 1.5 * (n == "hybrid_quadratic")) for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
-            "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0,
+            "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0, "quadratic_centre_differs_ma": 0.1,
             "free_baseline": {n: {f: fit(value + 1.0) for f in ("0.1%", "shared", "no electronic")} for n in free},
             "checks": {"free_baseline_differs_ma": 0.0, "free_own_weights_differs_ma": 0.0, "covariance_differs": 0.0, "same_rows": 0.0,
                        "hybrid_moves_ma": 0.0, **checks}}
@@ -548,7 +548,8 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
         return {(r[0], r[2], r[3]): r[4:] for r in rows}
     text = pc.power(d, draws=300)
     got = cells(text)
-    assert len(got) == 3 * 2 * 3 and "parent" not in text
+    assert len(got) == (3 + 2 + 3) * 3 and "parent" not in text
+    assert ("hf, full, MP2", "independent, the pool's sizes", "none") not in got
     assert {k[0] for k in got} == {"hf, full, class offsets", "hf, full, MP2", "hf, natural, class offsets"}
     a, b = (got["hf, full, class offsets", "the surface's", e] for e in ("as Eq. (7) says", "none"))
     assert a != b and all(len(v) == 10 for v in got.values())
@@ -669,6 +670,9 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     want_2 = {n: fit[n] + 1e3 * (np.linalg.norm(main[i] - main[j]) - np.linalg.norm(ref[i] - ref[j])) for n, ((i, j), *_) in MOL.bonds.items()}
     assert got["second_bond_rms_ma"] == pytest.approx(np.sqrt(np.mean(np.square(list(want_2.values())))), abs=0.03) != got["bond_rms_ma"]
     assert pc.second_reference("furan") is None
+    # this surface is quadratic, so its expansion at the answer has the shifted minimum
+    assert out["quadratic_centre_differs_ma"] == pytest.approx(max(abs(1e3 * (ps.value(inp.coords(inp.u0), m) - ps.value(z["coords_tilted_minimum"], m))) for m, _ in inp.bonds))
+    assert out["quadratic_centre_differs_ma"] < 0.5
 
     # an MP2 run: the same predicates again with the angles of the MP2 minimum (D-512)
     mp2 = (1.215, 1.099, 121.9)
