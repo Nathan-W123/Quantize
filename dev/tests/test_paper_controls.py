@@ -512,8 +512,16 @@ def test_one_hessian_is_computed_once_per_molecule_and_level(saved, tmp_path, mo
     assert len(calls) == 1 and calls[0][1:] == pb._setup("hf")[:2]
     z = np.load(d / "hf_formaldehyde_theory_hessian.npz")
     assert z["coords"] == pytest.approx(np.load(saved)["coords_theory"]) and z["hessian_bohr"].shape == (12, 12)
+    assert 0 <= float(z["cpu_seconds"]) < 60
     pc.hessians(d)
     assert len(calls) == 1 and sorted(p.name for p in d.glob("*tmp*")) == []
+
+
+def test_the_corrections_cost_their_number_of_hessians(tmp_path):
+    bent, line = np.array([[0, 0, 0], [0.96, 0, 0], [-0.24, 0.93, 0]]), np.array([[0, 0, 1.0], [0, 0, 2.1], [0, 0, 3.3]])
+    for name, x, n in (("bent", bent, 7), ("line", line, 9)):                 # 2 per vibration, 3N-6 or 3N-5, and the one in the middle
+        np.savez(tmp_path / f"{name}.npz", coords=x, cpu_seconds=2.5)
+        assert pc.corrections_seconds(tmp_path / f"{name}.npz") == pytest.approx(2.5 * n)
 
 
 def test_single_substitution_data_have_their_own_comparison(tmp_path):

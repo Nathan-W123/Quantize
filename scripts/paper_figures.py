@@ -187,11 +187,12 @@ def fig_errors(by, ok, dest: Path):
     _save(fig, dest, "fig_errors")
 
 
-def fig_cost(by, ok, dest: Path, ccsdt=()):
+def fig_cost(by, ok, dest: Path, ccsdt=(), hessian_dir: Path | None = None):
     """Bond error against CPU seconds from nothing to the answer. Hollow marks are the improved bond
     lengths without a fit: class offsets cost nothing beyond the theory minimum, MP2 its own search.
-    Separate predicates are not drawn: it needs the hybrid's theory minimum and corrections, whose
-    share of the hybrid's time is not recorded apart."""
+    Separate predicates need the theory minimum, the corrections and a least-squares fit; they are drawn
+    if every molecule's Hessian was timed (paper_controls.py hessians)."""
+    import paper_controls as pc
     levels = [lv for lv in pb.LEVELS if ok[lv]]
     fig, axes = _figure(len(levels), height=3.4, sharey=True, sharex=True)
     for ax, lv in zip(axes[0], levels):
@@ -204,6 +205,11 @@ def fig_cost(by, ok, dest: Path, ccsdt=()):
             _mark(ax, [start[r["key"]] + (0.0 if arm == "hybrid" else r["theory_mp2"]["seconds"]["cpu"]) for r in rs],
                   [r[bare]["bond_rms_ma"] for r in rs], arm, markerfacecolor="white", markeredgecolor=STYLE[arm][0], markeredgewidth=1.2,
                   label="class offsets, no fit" if arm == "hybrid" else "MP2, no fit")
+        timed = {k: dest_h for k in ok[lv] if (dest_h := (hessian_dir or Path()) / f"{lv}_{k}_theory_hessian.npz").exists()}
+        if hessian_dir and len(timed) == len(ok[lv]):
+            rs = [by[(lv, k, "hybrid")] for k in ok[lv]]
+            _mark(ax, [start[r["key"]] + pc.corrections_seconds(timed[r["key"]]) + r["me_seconds"]["me_w"]["cpu"] for r in rs],
+                  [r["me_w"]["bond_rms_ma"] for r in rs], "me_w")
         cc = [c for c in ccsdt if c["key"] in pb.HELD_OUT and c["ccsdt"].get("converged")]
         if cc:
             _mark(ax, [c["total_seconds"]["cpu"] for c in cc], [c["ccsdt"]["bond_rms_ma"] for c in cc], "ccsdt")
@@ -464,7 +470,7 @@ def main(argv) -> None:
         si_tables(by, rows, dest)
         if any(ok.values()):
             fig_errors(by, ok, dest)
-            fig_cost(by, ok, dest, pb.load_ccsdt(out, rows[0]["provenance"]["commit"]))
+            fig_cost(by, ok, dest, pb.load_ccsdt(out, rows[0]["provenance"]["commit"]), out)
             fig_widths(by, ok, dest)
         text = paired_table(out)
         (dest / "paired.txt").write_text(text + "\n")

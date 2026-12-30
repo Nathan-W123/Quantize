@@ -242,7 +242,9 @@ def one_hessian(inp: Inputs, x0, H0, targets: dict, tol=1e-6):
 
 
 def hessians(out_dir: Path) -> None:
-    """One Hessian at the uncorrected theory minimum of every molecule with a saved full fit."""
+    """One Hessian at the uncorrected theory minimum of every molecule with a saved full fit, and its CPU
+    seconds: the vibrational corrections cost 2(3N-6) + 1 of them (3N-5 if linear), which the runs do not
+    time apart from the fit."""
     from backend.registry import get_backend
     for npz in sorted(out_dir.glob("*_hybrid*_inputs.npz")):
         run = json.loads((out_dir / f"{npz.name[:-len('_inputs.npz')]}.json").read_text())
@@ -252,11 +254,21 @@ def hessians(out_dir: Path) -> None:
             continue
         (method, basis), mol = pb.LEVELS[level], molecules()[key]
         with contextlib.redirect_stdout(io.StringIO()):
+            c0 = pb._cpu_seconds()
             H = get_backend("pyscf_hf")(elems=list(mol.elems), method=method, basis=basis).run_hessian(x0).hessian_bohr
+            seconds = pb._cpu_seconds() - c0
         tmp = dest.with_name(f"{dest.stem}.tmp{os.getpid()}.npz")
-        np.savez(tmp, coords=x0, hessian_bohr=np.asarray(H, float).reshape(x0.size, x0.size))
+        np.savez(tmp, coords=x0, hessian_bohr=np.asarray(H, float).reshape(x0.size, x0.size), cpu_seconds=seconds)
         os.replace(tmp, dest)
         print(dest.name, flush=True)
+
+
+def corrections_seconds(path: Path) -> float:
+    """CPU seconds the vibrational corrections take, from one timed Hessian (``hessians``)."""
+    z = np.load(path)
+    x = z["coords"] - z["coords"].mean(axis=0)
+    linear = np.linalg.matrix_rank(x, tol=1e-3) == 1
+    return float(z["cpu_seconds"]) * (2 * (x.size - (5 if linear else 6)) + 1)
 
 
 def predicate_widths(inp: Inputs, mol, level=None) -> list:

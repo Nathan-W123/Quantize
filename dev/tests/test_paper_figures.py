@@ -136,6 +136,23 @@ def test_all_writes_every_figure_and_table(tmp_path):
     assert "carry no verdict" in (dest / "paired.txt").read_text()
 
 
+def test_the_cost_figure_draws_separate_predicates_only_with_every_hessian_timed(tmp_path, monkeypatch):
+    rows = [r for k in KEYS for r in _rows(k, "hf", 1.0)]
+    for r in rows:
+        r["me_seconds"] = {"me_w": {"cpu": 1.0}}
+    by, ok, drawn = {(r["level"], r["key"], r["arm"]): r for r in rows}, {"hf": KEYS, "b3lyp": []}, []
+    real = pf._mark
+    monkeypatch.setattr(pf, "_mark", lambda ax, x, y, who, **kw: (drawn.append((who, list(x), list(y))), real(ax, x, y, who, **kw)))
+    for k in KEYS[1:]:
+        np.savez(tmp_path / f"hf_{k}_theory_hessian.npz", coords=np.eye(3), cpu_seconds=2.0)
+    pf.fig_cost(by, ok, tmp_path, hessian_dir=tmp_path)
+    assert "me_w" not in {w for w, _, _ in drawn}
+    np.savez(tmp_path / f"hf_{KEYS[0]}_theory_hessian.npz", coords=np.eye(3), cpu_seconds=4.0)
+    pf.fig_cost(by, ok, tmp_path, hessian_dir=tmp_path)
+    (_, x, y), = [d for d in drawn if d[0] == "me_w"]
+    assert x == pytest.approx([10 + 7 * 4 + 1] + [10 + 7 * 2 + 1] * 4) and y == [4.0] * 5
+
+
 def test_widths_plot_counts_each_kind_of_bond_once(tmp_path):
     by = {(r["level"], r["key"], r["arm"]): r for r in _rows("furan", "hf", 1.0)}
     assert pf.bond_z(by, ["furan"], "hf") == pytest.approx([0.25, 0.5])       # C-H 1/4 (two equal bonds), C-O 1/2
