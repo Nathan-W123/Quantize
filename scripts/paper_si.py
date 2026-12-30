@@ -6,7 +6,7 @@ against, the constants it is fitted to, and where every bond offset comes from.
 Everything is read from the code the runs use (the molecule entries and the
 shipped offsets table), so a table cannot differ from what was run:
 
-- s2_molecules.csv   every scored molecule: group, structure scored against, its
+- s2_molecules.csv   every scored molecule, the blind test's included: group, structure scored against, its
                      stated uncertainty, species and constants in each data set, sources
 - s2_constants.csv   every rotational constant fitted (MHz) and its measurement uncertainty
 - s3_offsets.csv     every pooled bond's theory-minus-reference error, with the class mean
@@ -52,9 +52,15 @@ def citations() -> dict:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
+def groups() -> dict:
+    """The benchmark's score groups and, last, the blind test's molecules, which belong to none."""
+    from dev.blind_references import BLIND_SET
+    return {**pb.GROUPS, "blind_test": [m.key for m in BLIND_SET]}
+
+
 def molecules(pool) -> tuple[list, list]:
     cite, rows, constants = citations(), [], []
-    for group, keys in pb.GROUPS.items():
+    for group, keys in groups().items():
         for key in keys:
             m = pool[key]
             has_re = m.equilibrium_geometry is not None

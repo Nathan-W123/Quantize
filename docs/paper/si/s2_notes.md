@@ -72,15 +72,15 @@ and two other molecules, will be given here.⟩ The comparison in `s2_correction
 
 ## The blind test
 
-⟨To be checked against the sources by a second reader before the runs.⟩ Uncertainty: the largest one stated for a bond, in mÅ.
+Transcribed from the sources by one reader and typed again from the page images by a second, without a difference. Uncertainty: the largest one stated for a bond, in mÅ.
 
-| molecule | species | structure's vibrational corrections | uncertainty (mÅ) | electronic term | note |
+| molecule | species (constants) used | structure's vibrational corrections | uncertainty (mÅ) | electronic term | note |
 |---|---:|---|---:|---|---|
-| cyclopentadiene | 9 | CCSD(T) | ⟨…⟩ | not stated | |
-| cyclopropenone | 6 | MP2 | 1.2 | not stated | |
-| methacrylonitrile | 34 | CCSD(T) | 0.8 (2σ) | included | methyl rotor; one angle held in the source |
-| peroxyformic acid | 8 | B2PLYP | ⟨…⟩ | included | its O–O bond has the class offset known to make matters worse (Table 3), so it is expected to fail at HF |
-| propadienylidene | 6 | CEPA-1 | 1.0 | not stated | A known only to 34 MHz or worse |
-| pyruvic acid | 11 | ⟨B2PLYP⟩ | none printed | not stated | methyl rotor |
+| cyclopentadiene [Bonah2025] | 9 (27) | CCSD(T) | 0.35, level not stated | not stated | |
+| cyclopropenone [Muller2021] | 6 (17) | MP2 | 1.2 (1σ) | not stated | *A* of the ¹⁸O species was held fixed in the source, so it is not used |
+| methacrylonitrile [Smith2023Thesis] | 32 (96) | CCSD(T) | 0.8 (2σ) | included | methyl rotor; one angle held at a computed value in the source; two more species, left out of the source's own structure, are not used |
+| peroxyformic acid [Penocchio2015; Oldani1983] | 8 (24) | B2PLYP | 0.3, level not stated | included | O–O bond; with B3LYP corrections the source's O–H bond is 4 mÅ longer |
+| propadienylidene [Gottlieb1993; Spezzano2016] | 6 (18) | CEPA-1 | 1 (authors' estimate) | not stated | *A* known to between 2 and 230 MHz of about 10⁵ |
+| pyruvic acid [Ceselin2021; Penocchio2015] | 11 (33) | not stated; the constants fit B2PLYP | none printed | not stated | methyl rotor |
 
 The class offset of O–O bonds is known to make matters worse (Table 3 of the paper), so peroxyformic acid was expected to fail at HF when the list was fixed. In the source of propadienylidene only B and C were fitted, and its corrections were printed for the parent alone.

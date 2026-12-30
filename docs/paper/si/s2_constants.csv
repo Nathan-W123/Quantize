@@ -1035,3 +1035,218 @@ isocyanic_acid,301 HNCO,B,11071.02,0.005
 isocyanic_acid,301 HNCO,C,10910.58,0.005
 isocyanic_acid,303 DNCO,B,10313.61,0.005
 isocyanic_acid,303 DNCO,C,10079.67,0.005
+cyclopentadiene,c-C5H6 (parent),A,8426.108825,3.5e-05
+cyclopentadiene,c-C5H6 (parent),B,8225.640352,3.3e-05
+cyclopentadiene,c-C5H6 (parent),C,4271.437296,3e-05
+cyclopentadiene,1-13C,A,8226.0534,0.0018
+cyclopentadiene,1-13C,B,8219.4832,0.0018
+cyclopentadiene,1-13C,C,4217.75907,0.0004
+cyclopentadiene,2-13C,A,8420.04351,0.00098
+cyclopentadiene,2-13C,B,8040.4326,0.0014
+cyclopentadiene,2-13C,C,4219.40981,0.00037
+cyclopentadiene,3-13C,A,8345.13300,0.00094
+cyclopentadiene,3-13C,B,8108.7105,0.0012
+cyclopentadiene,3-13C,C,4219.06493,0.00033
+cyclopentadiene,1-d1,A,8129.952,0.0005
+cyclopentadiene,1-d1,B,7859.534,0.0005
+cyclopentadiene,1-d1,C,4145.090,0.0005
+cyclopentadiene,1-d2,A,8414.045,0.0005
+cyclopentadiene,1-d2,B,7591.889,0.0005
+cyclopentadiene,1-d2,C,4091.154,0.0005
+cyclopentadiene,1-d3,A,8307.036,0.0005
+cyclopentadiene,1-d3,B,7678.126,0.0005
+cyclopentadiene,1-d3,C,4090.254,0.0005
+cyclopentadiene,"1,2,3,4,5-d5",A,7007.858,0.0005
+cyclopentadiene,"1,2,3,4,5-d5",B,6681.888,0.0005
+cyclopentadiene,"1,2,3,4,5-d5",C,3529.302,0.0005
+cyclopentadiene,d6,A,6608.398,0.0005
+cyclopentadiene,d6,B,6607.340,0.0005
+cyclopentadiene,d6,C,3444.129,0.0005
+cyclopropenone,main,A,32040.68588,0.00049
+cyclopropenone,main,B,7825.000761,5.3e-05
+cyclopropenone,main,C,6280.728112,5e-05
+cyclopropenone,13C1,A,32040.141,0.004
+cyclopropenone,13C1,B,7816.5529,0.0002
+cyclopropenone,13C1,C,6275.2893,0.0002
+cyclopropenone,13C2,A,31174.389,0.006
+cyclopropenone,13C2,B,7709.4761,0.0001
+cyclopropenone,13C2,C,6172.7465,0.0001
+cyclopropenone,18O,B,7344.8771,0.0003
+cyclopropenone,18O,C,5967.5319,0.0003
+cyclopropenone,HD,A,28049.092,0.003
+cyclopropenone,HD,B,7510.3156,0.0001
+cyclopropenone,HD,C,5916.1823,0.0001
+cyclopropenone,D2,A,24535.524,0.001
+cyclopropenone,D2,B,7254.9417,0.0001
+cyclopropenone,D2,C,5591.7853,0.0001
+methacrylonitrile,C4H5N (parent),A,9291.31630,0.00057
+methacrylonitrile,C4H5N (parent),B,4166.46243,0.00039
+methacrylonitrile,C4H5N (parent),C,2924.62307,0.00037
+methacrylonitrile,[1-13C],A,9020.083,0.015
+methacrylonitrile,[1-13C],B,4125.8424,0.0039
+methacrylonitrile,[1-13C],C,2877.50747,0.0002
+methacrylonitrile,[2-13C],A,9290.38,0.15
+methacrylonitrile,[2-13C],B,4158.383,0.033
+methacrylonitrile,[2-13C],C,2920.61811,0.00034
+methacrylonitrile,[3-13C],A,9053.0262,0.0044
+methacrylonitrile,[3-13C],B,4114.65224,0.00045
+methacrylonitrile,[3-13C],C,2875.38850,0.00023
+methacrylonitrile,[4-13C],A,9291.1635,0.0078
+methacrylonitrile,[4-13C],B,4136.4250,0.0013
+methacrylonitrile,[4-13C],C,2909.86401,0.00029
+methacrylonitrile,[15N],A,9289.40,0.12
+methacrylonitrile,[15N],B,4023.260,0.024
+methacrylonitrile,[15N],C,2853.16809,0.00037
+methacrylonitrile,[1-2Hcis],A,8535.431,0.011
+methacrylonitrile,[1-2Hcis],B,4157.5517,0.0038
+methacrylonitrile,[1-2Hcis],C,2841.10356,0.00056
+methacrylonitrile,[1-2Htrans],A,9004.7012,0.0097
+methacrylonitrile,[1-2Htrans],B,4007.94913,0.00091
+methacrylonitrile,[1-2Htrans],C,2818.22159,0.00054
+methacrylonitrile,[3-2Hanti],A,9121.4623,0.0078
+methacrylonitrile,[3-2Hanti],B,3990.10201,0.00059
+methacrylonitrile,[3-2Hanti],C,2821.10674,0.00047
+methacrylonitrile,[3-2Hgauche],A,8662.2963,0.0075
+methacrylonitrile,[3-2Hgauche],B,4109.79230,0.00054
+methacrylonitrile,[3-2Hgauche],C,2855.09844,0.00085
+methacrylonitrile,"[1,1-2H]",A,8317.002,0.01
+methacrylonitrile,"[1,1-2H]",B,3997.7138,0.0039
+methacrylonitrile,"[1,1-2H]",C,2742.23883,0.00051
+methacrylonitrile,"[1-2Hcis, 3-2Hanti]",A,8372.5638,0.0059
+methacrylonitrile,"[1-2Hcis, 3-2Hanti]",B,3985.15953,0.00057
+methacrylonitrile,"[1-2Hcis, 3-2Hanti]",C,2742.71271,0.00044
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche]",A,7979.3479,0.0049
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche]",B,4103.41515,0.00053
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche]",C,2773.79952,0.00091
+methacrylonitrile,"[1-2Htrans, 3-2Hanti]",A,8807.6456,0.0077
+methacrylonitrile,"[1-2Htrans, 3-2Hanti]",B,3854.65343,0.00068
+methacrylonitrile,"[1-2Htrans, 3-2Hanti]",C,2723.43244,0.00046
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche]",A,8381.8630,0.0053
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche]",B,3961.90597,0.00046
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche]",C,2753.34444,0.00079
+methacrylonitrile,"[3-2Hanti, 3-2Hgauche]",A,8538.1359,0.0058
+methacrylonitrile,"[3-2Hanti, 3-2Hgauche]",B,3936.47757,0.00045
+methacrylonitrile,"[3-2Hanti, 3-2Hgauche]",C,2758.10829,0.00086
+methacrylonitrile,"[3-2Hgauche, 3-2Hgauche]",A,8133.5728,0.0068
+methacrylonitrile,"[3-2Hgauche, 3-2Hgauche]",B,4048.00634,0.00064
+methacrylonitrile,"[3-2Hgauche, 3-2Hgauche]",C,2792.2682,0.001
+methacrylonitrile,"[1,1-2H, 3-2Hanti]",A,8128.2478,0.0049
+methacrylonitrile,"[1,1-2H, 3-2Hanti]",B,3848.55980,0.00051
+methacrylonitrile,"[1,1-2H, 3-2Hanti]",C,2651.85034,0.00033
+methacrylonitrile,"[1,1-2H, 3-2Hgauche]",A,7761.8518,0.0023
+methacrylonitrile,"[1,1-2H, 3-2Hgauche]",B,3953.96421,0.00033
+methacrylonitrile,"[1,1-2H, 3-2Hgauche]",C,2679.27762,0.00025
+methacrylonitrile,"[1-2Hcis, 3-2Hanti, 3-2Hgauche]",A,7859.1820,0.0026
+methacrylonitrile,"[1-2Hcis, 3-2Hanti, 3-2Hgauche]",B,3933.16927,0.00031
+methacrylonitrile,"[1-2Hcis, 3-2Hanti, 3-2Hgauche]",C,2681.63589,0.00026
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",A,7509.9655,0.0046
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",B,4043.86144,0.00061
+methacrylonitrile,"[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",C,2712.89483,0.00033
+methacrylonitrile,"[1-2Htrans, 3-2Hanti, 3-2Hgauche]",A,8233.2777,0.0034
+methacrylonitrile,"[1-2Htrans, 3-2Hanti, 3-2Hgauche]",B,3810.32470,0.00036
+methacrylonitrile,"[1-2Htrans, 3-2Hanti, 3-2Hgauche]",C,2664.43064,0.00027
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",A,7857.5728,0.0048
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",B,3910.97798,0.00055
+methacrylonitrile,"[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",C,2694.64853,0.00033
+methacrylonitrile,"[3,3,3-2H]",A,8043.2271,0.0057
+methacrylonitrile,"[3,3,3-2H]",B,3878.60036,0.00054
+methacrylonitrile,"[3,3,3-2H]",C,2700.99062,0.00034
+methacrylonitrile,"[1,1-2H, 3-2Hanti, 3-2Hgauche]",A,7618.2159,0.0018
+methacrylonitrile,"[1,1-2H, 3-2Hanti, 3-2Hgauche]",B,3805.84809,0.00023
+methacrylonitrile,"[1,1-2H, 3-2Hanti, 3-2Hgauche]",C,2594.48052,0.00019
+methacrylonitrile,"[1,1-2H, 3-2Hgauche, 3-2Hgauche]",A,7292.4046,0.0019
+methacrylonitrile,"[1,1-2H, 3-2Hgauche, 3-2Hgauche]",B,3905.21835,0.00031
+methacrylonitrile,"[1,1-2H, 3-2Hgauche, 3-2Hgauche]",C,2622.20420,0.00023
+methacrylonitrile,"[1-2Hcis, 3,3,3-2H]",A,7421.9306,0.002
+methacrylonitrile,"[1-2Hcis, 3,3,3-2H]",B,3876.69826,0.00018
+methacrylonitrile,"[1-2Hcis, 3,3,3-2H]",C,2626.15179,0.0002
+methacrylonitrile,"[1-2Htrans, 3,3,3-2H]",A,7745.4801,0.0024
+methacrylonitrile,"[1-2Htrans, 3,3,3-2H]",B,3761.85039,0.00018
+methacrylonitrile,"[1-2Htrans, 3,3,3-2H]",C,2610.84628,0.00021
+methacrylonitrile,"[1,1,3,3,3-2H]",A,7183.19528,0.00038
+methacrylonitrile,"[1,1,3,3,3-2H]",B,3758.866518,9.8e-05
+methacrylonitrile,"[1,1,3,3,3-2H]",C,2542.281042,7.3e-05
+methacrylonitrile,"[1,1,3,3,3-2H, 1-13C]",A,7009.2875,0.0095
+methacrylonitrile,"[1,1,3,3,3-2H, 1-13C]",B,3733.1688,0.0025
+methacrylonitrile,"[1,1,3,3,3-2H, 1-13C]",C,2508.53813,0.00027
+methacrylonitrile,"[1,1,3,3,3-2H, 2-13C]",A,7182.44,0.13
+methacrylonitrile,"[1,1,3,3,3-2H, 2-13C]",B,3754.723,0.041
+methacrylonitrile,"[1,1,3,3,3-2H, 2-13C]",C,2540.26821,0.00051
+methacrylonitrile,"[1,1,3,3,3-2H, 3-13C]",A,7050.323,0.014
+methacrylonitrile,"[1,1,3,3,3-2H, 3-13C]",B,3720.9148,0.0067
+methacrylonitrile,"[1,1,3,3,3-2H, 3-13C]",C,2508.19745,0.00034
+peroxyformic_acid,parent,A,20251.568,0.003
+peroxyformic_acid,parent,B,7624.382,0.001
+peroxyformic_acid,parent,C,5534.063,0.001
+peroxyformic_acid,HC(=O)OOD,A,19203.045,0.004
+peroxyformic_acid,HC(=O)OOD,B,7595.532,0.001
+peroxyformic_acid,HC(=O)OOD,C,5438.586,0.001
+peroxyformic_acid,DC(=O)OOH,A,18686.739,0.003
+peroxyformic_acid,DC(=O)OOH,B,7443.049,0.001
+peroxyformic_acid,DC(=O)OOH,C,5318.507,0.001
+peroxyformic_acid,H13C(=O)OOH,A,20049.981,0.002
+peroxyformic_acid,H13C(=O)OOH,B,7561.8883,0.0008
+peroxyformic_acid,H13C(=O)OOH,C,5486.0578,0.0007
+peroxyformic_acid,HC(=18O)OOH,A,19778.600,0.003
+peroxyformic_acid,HC(=18O)OOH,B,7278.364,0.001
+peroxyformic_acid,HC(=18O)OOH,C,5315.7569,0.0009
+peroxyformic_acid,HC(=O)18OOH,A,19489.021,0.008
+peroxyformic_acid,HC(=O)18OOH,B,7548.988,0.003
+peroxyformic_acid,HC(=O)18OOH,C,5436.370,0.002
+peroxyformic_acid,HC(=O)O18OH,A,19830.311,0.007
+peroxyformic_acid,HC(=O)O18OH,B,7266.697,0.003
+peroxyformic_acid,HC(=O)O18OH,C,5313.265,0.002
+peroxyformic_acid,HC(=O)18O18OH,A,19027.801,0.007
+peroxyformic_acid,HC(=O)18O18OH,B,7212.332,0.002
+peroxyformic_acid,HC(=O)18O18OH,C,5225.258,0.002
+propadienylidene,H2CCC,A,288783.0,34
+propadienylidene,H2CCC,B,10588.639,0.002
+propadienylidene,H2CCC,C,10203.966,0.002
+propadienylidene,D2CCC,A,145155.2,2.4
+propadienylidene,D2CCC,B,9402.840,0.005
+propadienylidene,D2CCC,C,8818.135,0.004
+propadienylidene,H2(13C)CC,A,288880.0,120
+propadienylidene,H2(13C)CC,B,10278.637,0.007
+propadienylidene,H2(13C)CC,C,9915.827,0.006
+propadienylidene,H2C(13C)C,A,288610.0,130
+propadienylidene,H2C(13C)C,B,10584.699,0.005
+propadienylidene,H2C(13C)C,C,10200.497,0.005
+propadienylidene,H2CC(13C),A,288860.0,130
+propadienylidene,H2CC(13C),B,10180.316,0.006
+propadienylidene,H2CC(13C),C,9824.222,0.007
+propadienylidene,HDCCC,A,199370.0,233
+propadienylidene,HDCCC,B,9934.22582,0.00081
+propadienylidene,HDCCC,C,9450.29872,0.00081
+pyruvic_acid,parent,A,5536.05036,0.00024
+pyruvic_acid,parent,B,3583.70727,0.00013
+pyruvic_acid,parent,C,2204.854868,8.9e-05
+pyruvic_acid,CH3C(18O)COOH,A,5340.633,0.086
+pyruvic_acid,CH3C(18O)COOH,B,3524.446,0.008
+pyruvic_acid,CH3C(18O)COOH,C,2151.239,0.008
+pyruvic_acid,CH3COC(18O)OH,A,5345.111,0.115
+pyruvic_acid,CH3COC(18O)OH,B,3515.273,0.012
+pyruvic_acid,CH3COC(18O)OH,C,2148.577,0.014
+pyruvic_acid,CH3COCO(18OH),A,5452.908,0.117
+pyruvic_acid,CH3COCO(18OH),B,3467.121,0.012
+pyruvic_acid,CH3COCO(18OH),C,2147.418,0.012
+pyruvic_acid,CH3(13C)OCOOH,A,5534.792,0.045
+pyruvic_acid,CH3(13C)OCOOH,B,3569.485,0.004
+pyruvic_acid,CH3(13C)OCOOH,C,2199.269,0.003
+pyruvic_acid,CH3CO(13C)OOH,A,5534.105,0.04
+pyruvic_acid,CH3CO(13C)OOH,B,3570.081,0.004
+pyruvic_acid,CH3CO(13C)OOH,C,2199.386,0.003
+pyruvic_acid,(13C)H3COCOOH,A,5482.437,0.036
+pyruvic_acid,(13C)H3COCOOH,B,3508.864,0.003
+pyruvic_acid,(13C)H3COCOOH,C,2167.946,0.003
+pyruvic_acid,CD3COCOOH,A,5181.898,0.055
+pyruvic_acid,CD3COCOOH,B,3255.022,0.005
+pyruvic_acid,CD3COCOOH,C,2049.608,0.004
+pyruvic_acid,CH2DpCOCOOH,A,5515.109,0.062
+pyruvic_acid,CH2DpCOCOOH,B,3402.324,0.005
+pyruvic_acid,CH2DpCOCOOH,C,2132.279,0.004
+pyruvic_acid,CH2DoCOCOOH,A,5347.164,0.064
+pyruvic_acid,CH2DoCOCOOH,B,3505.045,0.006
+pyruvic_acid,CH2DoCOCOOH,C,2157.937,0.005
+pyruvic_acid,CH3COCOOD,A,5377.903,0.181
+pyruvic_acid,CH3COCOOD,B,3560.768,0.028
+pyruvic_acid,CH3COCOOD,C,2170.810,0.039

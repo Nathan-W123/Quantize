@@ -68,7 +68,8 @@ case. It is not built. Because it is named here, it could not join the blind tes
 Six molecules that this project had never named: cyclopentadiene, cyclopropenone, methacrylonitrile, peroxyformic
 acid, propadienylidene and pyruvic acid. The list was fixed on 30 December before any calculation on
 them. They are run once, at the final settings, scored once, and never averaged with the 19. Their
-references are described in `si/s2_notes.md`.
+references are described in `si/s2_notes.md`. The transcriptions (`dev/validation_molecules/`) were typed twice,
+independently, and `dev/blind_references.py` keeps them out of every group and average.
 
 ## What the set does not cover
 

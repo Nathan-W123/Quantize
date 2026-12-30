@@ -42,7 +42,7 @@ def test_the_committed_tables_are_the_generated_ones(made):
 def test_every_fitted_constant_is_listed_once_with_its_value(made, pool):
     rows = {(r["molecule"], r["isotopologue"], r["constant"]): r for r in _rows(made / "s2_constants.csv")}
     seen = 0
-    for keys in pb.GROUPS.values():
+    for keys in si.groups().values():
         for key in keys:
             for it in pb.isotopologue_inputs(pool[key]):
                 for comp, v in zip(it["components"], it["obs_b0_mhz"], strict=True):
@@ -70,6 +70,7 @@ def test_the_species_counts_are_the_data_sets_the_runs_fit(made, pool):
 def test_which_references_include_the_electronic_term(made):
     says = {r["molecule"]: r["electronic term included in the structure"].split(":")[0] for r in _rows(made / "s2_molecules.csv")}
     assert {k for k in pb.HELD_OUT if says[k] != "yes"} == {"sulfur_dioxide"} and says["sulfur_dioxide"] == says["ozone"] == "not settled"
+    assert {k for k in si.groups()["blind_test"] if says[k].startswith("yes")} == {"methacrylonitrile", "peroxyformic_acid"}
     assert says["water"] == "no" and says["fluoroethane"] == "not an equilibrium structure" and all(says.values())
 
 

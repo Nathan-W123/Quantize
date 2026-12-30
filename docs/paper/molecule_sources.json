@@ -545,5 +545,69 @@
   ],
   "constants": [],
   "note": "Offsets pool only: no constants used. Piccardo2015's own fit, with its own corrections."
+ },
+ "cyclopentadiene": {
+  "structure": [
+   "Bonah2025"
+  ],
+  "constants": [
+   "Bonah2025"
+  ],
+  "note": "Blind test. Read in the arXiv version (2501.09678). The structure's uncertainty has no stated level.",
+  "electronic_term": "not stated"
+ },
+ "cyclopropenone": {
+  "structure": [
+   "Muller2021"
+  ],
+  "constants": [
+   "Muller2021"
+  ],
+  "note": "Blind test. Read in the arXiv version (2102.03570). The structure with ae-MP2 corrections. A0 of the 18O species was held fixed in the source and is not used.",
+  "electronic_term": "not stated"
+ },
+ "methacrylonitrile": {
+  "structure": [
+   "Smith2023Thesis"
+  ],
+  "constants": [
+   "Smith2023Thesis"
+  ],
+  "note": "Blind test. 32 of the 34 species: the two the source left out of its own structure are not used. The angle C2-C4-N was held at a computed value in the source.",
+  "electronic_term": "yes: electron-mass corrections named in the source"
+ },
+ "peroxyformic_acid": {
+  "structure": [
+   "Penocchio2015"
+  ],
+  "constants": [
+   "Penocchio2015",
+   "Oldani1983"
+  ],
+  "note": "Blind test. Structure and constants read in the supporting information of Penocchio2015, which compiles the constants of Oldani1983 (not read). The structure with B2PLYP corrections.",
+  "electronic_term": "yes: marked in Penocchio2015"
+ },
+ "propadienylidene": {
+  "structure": [
+   "Gottlieb1993"
+  ],
+  "constants": [
+   "Gottlieb1993",
+   "Spezzano2016"
+  ],
+  "note": "Blind test. The structure with the authors' recommended force field; only B and C were fitted there. HDCCC from Spezzano2016.",
+  "electronic_term": "not stated"
+ },
+ "pyruvic_acid": {
+  "structure": [
+   "Ceselin2021"
+  ],
+  "constants": [
+   "Penocchio2015",
+   "Kisiel2007",
+   "DyllickBrenzinger1977"
+  ],
+  "note": "Blind test. Structure read in the supporting information of Ceselin2021, constants in that of Penocchio2015, which compiles Kisiel2007 (parent) and DyllickBrenzinger1977 (ten others), neither read. The level of the structure's corrections is not stated; the constants fit B2PLYP.",
+  "electronic_term": "not stated"
  }
 }

@@ -4013,3 +4013,9 @@
 - (i) S6 completed with eight missing items; "every" replaced by a statement of what is left out.
 - Independent check of 1bc640a (rules and correlation test): no wrong verdict; nine defects, eight fixed in 66037cf (the ninth is cosmetic; the crash with a shared MP2 cache cannot occur in the main runs). Refits now carry a hash of the scripts.
 - Source: rules and thresholds are mine, unconfirmed by the user, except where a rule says otherwise; no change of the method, no default change.
+
+### D-519 · T-238: how the blind test's molecules were entered (2026-12-30)
+- Decision (all before any run on them): (a) constants a source held fixed are left out (A0 of cyclopropenone's 18O species); (b) the two methacrylonitrile species its source left out of its own structure are not used (32 of 34), as for the main set; (c) every other printed constant is kept, including propadienylidene's A0 at its printed uncertainty; (d) stated uncertainties are compared at 1 sigma (methacrylonitrile's 0.8 mA is 2 sigma, so 0.4); (e) the means are also given without cyclopropenone and propadienylidene, the two whose stated uncertainty is 1 mA or more; (f) the six are in no group, no pool and no main table.
+- Check: a second reader typed all numbers again from page images; no difference in the 12 files. Not checked: the original papers behind the constants of peroxyformic acid and pyruvic acid (only the 2015 compilation was read).
+- Registered in commit 0b1e802. The runs need the six g tensors first (a quantum job each), so they start after the main queue.
+- Source: details mine, unconfirmed by the user; the test itself is Q-342, D-516.
