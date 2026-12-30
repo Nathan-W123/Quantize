@@ -71,12 +71,13 @@ def test_a_molecule_is_corrected_by_the_others_only():
 
 def test_the_summary_pools_over_bonds_and_angles():
     row = {"bond_sd_ma": [6.0, 8.0], "temperature_k": 20.0}
-    rows = [{**row, "key": "ammonia", "angle_error_deg": [3.0, 4.0], "angle_sd_deg": [1.0, 1.0]},
-            {**row, "key": "propene", "angle_error_deg": [0.0], "angle_sd_deg": [2.0]}]
+    rows = [{**row, "key": "ammonia", "angle_error_deg": [3.0, 4.0], "angle_error_theory_deg": [1.0, 1.0], "angle_sd_deg": [1.0, 1.0]},
+            {**row, "key": "propene", "angle_error_deg": [0.0], "angle_error_theory_deg": [2.0], "angle_sd_deg": [2.0]}]
     s = ps.summary(rows, "b3lyp")
     assert s["error_angle_deg"] == pytest.approx(np.sqrt(25 / 3)) and s["n_angles"] == 3
     assert s["prior_angle_deg"] == pytest.approx(np.sqrt(2.0))
     assert s["prior_ratio"] == pytest.approx(np.sqrt(2.0) / np.sqrt(50.0))
+    assert s["error_angle_theory_deg"] == pytest.approx(np.sqrt(2.0))
     assert s["worst"] == "ammonia" and s["error_angle_without_worst"] == 0.0
 
 
@@ -137,15 +138,81 @@ def test_the_displacement_ignores_how_the_reference_is_placed():
     assert r[0][1] @ a == pytest.approx(ps.value(ref, (0, 1)) - ps.value(WATER, (0, 1)), abs=1e-4)
 
 
-def test_the_tilt_puts_the_bond_at_theory_minus_the_offset_of_the_others(monkeypatch):
-    npz = {"coords": WATER, "reference": WATER.copy(), "hessian_bohr": _hessian()}
-    monkeypatch.setattr(ps, "pooled_errors", lambda level: {"H-O": {"errors_ang": {"me": [9.0], "a": [0.01], "b": [0.02, 0.03]}}})
-    e, H, P = ps.residual("hf", "me", ["O", "H", "H"], PAIRS, TRI, npz)
-    V = ps.symmetric_space(["O", "H", "H"], WATER)
-    r = ps.distinct(PAIRS, V, WATER)[0][1]
-    assert r @ e == pytest.approx(0.02)            # reference = theory, so the residual is minus the tilt
-    a = ps.distinct(TRI, V, WATER)[0][1]
-    assert abs(a @ e) < 1e-6                       # this surface does not couple the bond to the angle
+class _Water:
+    """An anharmonic model of water: two Morse bonds, a harmonic angle and a coupling, with derivatives by differences."""
+    D, A, R0, T0 = 0.2, 2.2, 0.95, 108.0
+
+    def energy(self, x):
+        r = [np.linalg.norm(x[j] - x[0]) for j in (1, 2)]
+        a = np.radians(ps.angle(x, 1, 0, 2) - self.T0)
+        y = [1 - np.exp(-self.A * (q - self.R0)) for q in r]
+        return self.D * (y[0] ** 2 + y[1] ** 2) + 0.075 * a ** 2 + 0.12 * a * (sum(r) - 2 * self.R0)
+
+    def _grad(self, x, h=1e-5):
+        g = np.zeros(x.size)
+        for i in range(x.size):
+            d = np.zeros(x.size)
+            d[i] = h
+            d = d.reshape(x.shape)
+            g[i] = (self.energy(x + d) - self.energy(x - d)) / (2 * h)
+        return g
+
+    def run_gradient(self, x):
+        from types import SimpleNamespace
+        x = np.asarray(x, float)
+        return SimpleNamespace(energy=self.energy(x), gradient_bohr=self._grad(x) * ps.BOHR)
+
+    def run_hessian(self, x, h=1e-4):
+        from types import SimpleNamespace
+        x, H = np.asarray(x, float), []
+        for i in range(x.size):
+            d = np.zeros(x.size)
+            d[i] = h
+            H.append((self._grad(x + d.reshape(x.shape)) - self._grad(x - d.reshape(x.shape))) / (2 * h))
+        H = np.array(H) * ps.BOHR ** 2
+        return SimpleNamespace(hessian_bohr=(H + H.T) / 2)
+
+
+def _bent(r, deg):
+    h = np.radians(deg / 2)
+    return np.array([[0, 0, 0], [0, r * np.sin(h), r * np.cos(h)], [0, -r * np.sin(h), r * np.cos(h)]])
+
+
+def test_the_tilted_surface_has_its_minimum_on_the_target_and_its_own_curvature():
+    from scipy.optimize import minimize
+    w, elems = _Water(), ["O", "H", "H"]
+    x0 = _bent(w.R0, w.T0)
+    y, H, miss = ps.tilted(w, elems, x0, w.run_hessian(x0).hessian_bohr, {"H-O": 0.02})
+    r = np.linalg.norm(y[1] - y[0])
+    assert r == pytest.approx(w.R0 - 0.02, abs=2e-5) and miss < 1e-4
+    # E' is stationary there in the angle too: minimise E over the angle at that length
+    best = minimize(lambda q: w.energy(_bent(r, q[0])), [w.T0], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-14})
+    assert ps.angle(y, 1, 0, 2) == pytest.approx(best.x[0], abs=2e-3)
+    # and the Hessian is E's at the new geometry with the tilt's own curvature: it lets the molecule turn freely
+    turn = np.cross([1.0, 0, 0], y - y.mean(axis=0)).ravel()
+    assert np.abs(H @ turn).max() < 1e-4 * np.abs(H).max()
+    S = ps.symmetric_space(elems, y)
+    r_row = ps.distinct(PAIRS, S, y)[0][1]
+    k = 1 / (r_row @ np.linalg.inv(S.T @ H @ S) @ r_row)
+    S0 = ps.symmetric_space(elems, x0)
+    r0 = ps.distinct(PAIRS, S0, x0)[0][1]
+    H0 = w.run_hessian(x0).hessian_bohr
+    k0 = 1 / (r0 @ np.linalg.inv(S0.T @ H0 @ S0) @ r0)
+    assert k > 1.05 * k0                                                # a shorter Morse bond is stiffer
+
+
+def test_the_residual_is_the_reference_less_the_tilted_minimum():
+    x = _bent(0.95, 108.0)
+    e, H, P, Q = ps.residual(["O", "H", "H"], PAIRS, TRI, {"coords": x, "reference": _bent(0.96, 108.0), "hessian_bohr": _hessian()})
+    V = ps.symmetric_space(["O", "H", "H"], x)
+    assert ps.distinct(PAIRS, V, x)[0][1] @ e == pytest.approx(0.01, abs=1e-6)
+    assert abs(ps.distinct(TRI, V, x)[0][1] @ e) < 1e-6
+
+
+def test_a_molecules_offsets_come_from_the_others(monkeypatch):
+    monkeypatch.setattr(ps, "pooled_errors", lambda level: {"H-O": {"errors_ang": {"me": [9.0], "a": [0.01], "b": [0.02, 0.03]}},
+                                                            "O-O": {"errors_ang": {"me": [0.05]}}})
+    assert ps.offsets_without("hf", "me") == {"H-O": pytest.approx(0.02)}
 
 
 def test_the_backend_the_script_asks_for_exists_for_both_levels():
@@ -178,4 +245,29 @@ def test_angles_fixed_by_symmetry_do_not_enter_the_matched_prior():
         w, prec = ps.matched_diagonal(C, bonds, angles)
         got = np.sqrt(np.mean(ps.sd(np.linalg.inv(prec), bonds) ** 2))
         assert got == pytest.approx(np.sqrt(np.mean(ps.sd(C, bonds) ** 2)), rel=1e-6)
-    print(V.shape[1], len(bonds), len(angles))
+
+
+def test_random_bond_forces_give_the_covariance_they_should():
+    rng, a = np.random.default_rng(4), np.array([[3.0, 0.4, 0.2], [0.4, 2.0, -0.3], [0.2, -0.3, 0.6]])
+    bonds = [((0, 1), np.array([1.0, 0, 0])), ((0, 2), np.array([0.6, 0.8, 0]))]
+    R = np.array([r for _, r in bonds])
+    f = R.T @ rng.standard_normal((2, 400000)) + np.sqrt(0.01 * 2 / 3) * rng.standard_normal((3, 400000))
+    got = np.cov(np.linalg.solve(a, f))
+    assert np.linalg.inv(ps.force_precision(a, bonds)) == pytest.approx(got, rel=0.02, abs=1e-3)
+
+
+def test_the_whole_test_runs_and_repeats_without_the_largest(tmp_path):
+    rows = []
+    from dev.offset_references import CALIBRATION_RE
+    have = [m for m in CALIBRATION_RE if len(m.elems) == 3][:3]
+    rng = np.random.default_rng(1)
+    for m in have:
+        x = _bent(1.1, 110.0)[[0, 1, 2]]
+        ref = _bent(1.1 + 0.01 * rng.normal(), 110.0 + rng.normal())
+        np.savez(tmp_path / f"hf_{m.key}_shape.npz", coords=x, reference=ref, hessian_bohr=_hessian())
+        rows.append({"key": m.key, "pairs": PAIRS, "angles": TRI})
+    out = ps.shape_test(rows, "hf", tmp_path)
+    assert out["directions"] == sum(ps.symmetric_space(list(m.elems), _bent(1.1, 110.0)).shape[1] for m in have)
+    if len(rows) > 1:
+        assert set(out["without_largest"]) == {"loglik_gain", "p_if_diagonal", "p_if_surface", "verdict"}
+    assert np.isfinite(out["force_loglik_gain"])

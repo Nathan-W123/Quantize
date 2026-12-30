@@ -332,7 +332,7 @@ def resolve_corrections(
     a CorrectedSpectralTarget for each.
 
     The full correction sequence (matching the r_e^SE formula) is:
-        B_e,SE = B0 + DeltaB_vib - DeltaB_elec - DeltaB_BOB
+        B_e,SE = B0 + delta_vib + delta_elec + delta_bob      (each delta signed)
 
     Each term is recorded as a separate CorrectionRecord with its own provenance,
     source, and uncertainty.

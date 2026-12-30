@@ -1,13 +1,15 @@
 """Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
 
     python -I scripts/paper_prior_shape.py run <hf|b3lyp> <out_dir> [molecule ...]   (one JSON per molecule)
-    python -I scripts/paper_prior_shape.py table <out_dir>       (also the test of the covariance, D-502 g)
+    python -I scripts/paper_prior_shape.py table <out_dir>       (also the test of the covariance, D-502 g, D-504 n)
 
-On the reference molecules of dev/offset_references.py, none of them held out:
+On the reference molecules of dev/offset_references.py, none of them held out, and on the
+surface the method uses: E' = E - sum(tau r), tilted as the engine tilts it, but to class
+offsets taken from the other molecules only.
 - what the prior assumes: with alpha set from sigma_x (Eq. 5), the standard deviation the
-  surface alone gives each bond and each valence angle;
-- what the errors are: theory minus reference for the same angles, and for the bonds after
-  the class offset, each molecule corrected with an offset from the other molecules;
+  surface alone gives each bond and each valence angle at the tilted minimum;
+- what the errors are: the angles of that minimum minus the reference's (and the uncorrected
+  theory's), and the bonds after the class offset;
 - a direct test of the covariance, with no rotational data: how probable the displacement
   from the tilted minimum to the reference is under c/H, against a diagonal prior with the
   same average bond and angle widths, one scale c each for all molecules.
@@ -138,6 +140,36 @@ def prior_widths(x, hessian_bohr, pairs, tri, sigma_x) -> dict:
             "temperature_k": KELVIN_PER_HARTREE / alpha}
 
 
+def offsets_without(level: str, key: str) -> dict:
+    """{class: mean error (A) of the shipped pool's other molecules}. A class with no other molecule is left out."""
+    out = {}
+    for name, c in pooled_errors(level).items():
+        others = [e for k, v in c["errors_ang"].items() if k != key for e in v]
+        if others:
+            out[name] = float(np.mean(others))
+    return out
+
+
+def tilted(backend, elems, x, hess_bohr, offsets_ang: dict) -> tuple:
+    """(minimum of E', its Hessian in Ha/bohr^2, the largest miss in A), by the engine's own steps
+    (backend.spectral.bond_offset_tilt._setup_tilt) with these offsets."""
+    from backend.spectral import bond_offset_tilt as bt
+    from backend.symmetry import create_symmetry
+    x, H, sym = np.asarray(x, float), np.asarray(hess_bohr, float).reshape(3 * len(elems), -1), None
+    with contextlib.redirect_stdout(io.StringIO()):
+        s = create_symmetry("auto", list(elems), x)
+    if s.point_group != "C1":
+        sym = np.asarray(s.projection, dtype=float)
+        x, H = bt._symmetrised_minimum(s, x, H)
+    pairs, targets, _ = bt.bond_targets(list(elems), x, offsets_ang)
+    fit = bt.fit_tilt(backend, x, H, pairs, targets, sym_projection=sym)
+    if not fit["converged"]:
+        raise RuntimeError(f"the tilt did not converge (misses by {1e3 * fit['max_miss_ang']:.3f} mA)")
+    y = np.asarray(fit["coords_ang"], float)
+    K = bt.tilt_terms(y, pairs, fit["tau_ha_per_bohr"])[2]
+    return y, np.asarray(backend.run_hessian(y).hessian_bohr, float).reshape(K.shape) + K, fit["max_miss_ang"]
+
+
 def run(level: str, out_dir: Path, keys=()) -> None:
     method, basis, aub = pb._setup(level)
     from backend.registry import get_backend
@@ -152,18 +184,23 @@ def run(level: str, out_dir: Path, keys=()) -> None:
         if (keys and m.key not in keys) or path.exists():
             continue
         with contextlib.redirect_stdout(io.StringIO()):
-            x = np.asarray(pb.theory_minimum(aub, m, method, basis), float)
+            x0 = np.asarray(pb.theory_minimum(aub, m, method, basis), float)
             # "pyscf_hf" is the PySCF backend for every method, B3LYP included.
-            H = get_backend("pyscf_hf")(elems=list(m.elems), method=method, basis=basis).run_hessian(x).hessian_bohr
+            backend = get_backend("pyscf_hf")(elems=list(m.elems), method=method, basis=basis)
+            H0 = backend.run_hessian(x0).hessian_bohr
+            x, H, miss = tilted(backend, m.elems, x0, H0, offsets_without(level, m.key))
         ref = np.asarray(m.geometry, float)
         # The bonds the engine itself detects, as in its own prior weight.
         pairs = [(int(i), int(j)) for i, j in _detect_bonds(x, list(m.elems))]
-        tri = valence_angles(pairs, x, ref)
+        tri = valence_angles(pairs, x, x0, ref)
         out = {"key": m.key, "level": level, "sigma_x_ang": sigma_x, "provenance": pb.provenance(), "coords": x.tolist(),
-               "pairs": pairs, "angles": tri, "angle_error_deg": [angle(x, *t) - angle(ref, *t) for t in tri],
+               "tilt_miss_ma": 1e3 * miss, "pairs": pairs, "angles": tri,
+               "angle_error_deg": [angle(x, *t) - angle(ref, *t) for t in tri],
+               "angle_error_theory_deg": [angle(x0, *t) - angle(ref, *t) for t in tri],
                **prior_widths(x, H, pairs, tri, sigma_x)}
         out_dir.mkdir(parents=True, exist_ok=True)
-        np.savez(path.with_suffix(".npz"), coords=x, reference=ref, hessian_bohr=np.asarray(H, float).reshape(x.size, x.size))
+        np.savez(path.with_suffix(".npz"), coords=x, reference=ref, hessian_bohr=np.asarray(H, float).reshape(x.size, x.size),
+                 coords_theory=x0, hessian_theory_bohr=np.asarray(H0, float).reshape(x.size, x.size))
         path.write_text(json.dumps(out, indent=1))
         print(f"{level} {m.key}: {len(pairs)} bonds, {len(tri)} angles", flush=True)
 
@@ -196,27 +233,22 @@ def displacement(x, ref, V):
     return V.T @ (b @ u @ d @ vt - a).ravel()
 
 
-def residual(level, key, elems, pairs, tri, npz) -> tuple:
-    """(e, H, P): the reference less the tilted minimum over the symmetric displacements (A),
-    the surface's curvature there, and the matched diagonal prior's. The tilt puts each
-    distinct bond that has a class at theory minus the class's mean over the other molecules."""
-    from backend.spectral.bond_offsets import bond_class
-    x, ref = npz["coords"], npz["reference"]
+def residual(elems, pairs, tri, npz) -> tuple:
+    """(e, H, P, Q): the reference less the tilted minimum over the symmetric displacements (A),
+    the curvature of E' there, the matched diagonal prior's, and that of random bond forces."""
+    x = npz["coords"]
     V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
     H = V.T @ ((H + H.T) / 2) @ V
-    bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
-    classes, R, t = pooled_errors(level), [], []
-    for m, r in bonds:
-        c = classes.get(bond_class(elems[m[0]], elems[m[1]]), {"errors_ang": {}})
-        others = [e for k, v in c["errors_ang"].items() if k != key for e in v]
-        if others:
-            R.append(r)
-            t.append(-float(np.mean(others)))
-    C, tilt = np.linalg.inv(H), np.zeros(V.shape[1])
-    if R:
-        R = np.array(R)
-        tilt = C @ R.T @ np.linalg.pinv(R @ C @ R.T, rcond=1e-10) @ np.array(t)
-    return displacement(x, ref, V) - tilt, H, matched_diagonal(C, bonds, angles)[1]
+    bonds = distinct(pairs, V, x)
+    return (displacement(x, npz["reference"], V), H, matched_diagonal(np.linalg.inv(H), bonds, distinct(tri, V, x))[1],
+            force_precision(H, bonds))
+
+
+def force_precision(H, bonds):
+    """D-504 r: the precision if what the offsets leave is a random force along each bond,
+    covariance H^-1 (sum r r' + delta) H^-1, with delta 1% of the sum's mean eigenvalue."""
+    F = sum(np.outer(r, r) for _, r in bonds)
+    return H @ np.linalg.inv(F + 0.01 * np.trace(F) / len(F) * np.eye(len(F))) @ H
 
 
 def scaled_loglik(es, precs) -> tuple[float, float]:
@@ -250,7 +282,7 @@ def compare(es, Hs, Ps, draws=2000, seed=20261229) -> dict:
 def shape_test(rows, level, out_dir) -> dict:
     from dev.offset_references import CALIBRATION_RE
     elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
-    es, Hs, Ps = zip(*(residual(level, r["key"], elems[r["key"]], [tuple(p) for p in r["pairs"]],
+    es, Hs, Ps, Qs = zip(*(residual(elems[r["key"]], [tuple(p) for p in r["pairs"]],
                                 [tuple(a) for a in r["angles"]], dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")))
                        for r in rows))
     out = compare(es, Hs, Ps)
@@ -258,6 +290,11 @@ def shape_test(rows, level, out_dir) -> dict:
                    - e @ H @ e / out["c_surface"] + e @ P @ e / out["c_diagonal"]) for e, H, P in zip(es, Hs, Ps)]
     out["largest"] = max(((r["key"], float(v)) for r, v in zip(rows, each)), key=lambda k: abs(k[1]))
     out["favouring_surface"] = int(np.sum(np.array(each) > 0))
+    out["force_loglik_gain"] = scaled_loglik(es, Qs)[0] - scaled_loglik(es, Ps)[0]
+    k = [r["key"] for r in rows].index(out["largest"][0])
+    if len(rows) > 1:
+        rest = compare(*([v for i, v in enumerate(a) if i != k] for a in (es, Hs, Ps)))
+        out["without_largest"] = {q: rest[q] for q in ("loglik_gain", "p_if_diagonal", "p_if_surface", "verdict")}
     return out
 
 
@@ -272,6 +309,7 @@ def summary(rows: list, level: str) -> dict:
             "prior_ratio": rms(sd_a) / rms(sd_b), "temperature_k": float(np.median([r["temperature_k"] for r in rows])),
             "n_bonds": len(bonds), "error_bond_ma": rms(bonds), "n_angles": len(ang), "error_angle_deg": rms(ang),
             "error_ratio": rms(ang) / rms(bonds), "median_ratio": float(np.median(np.abs(ang)) / np.median(np.abs(bonds))),
+            "error_angle_theory_deg": rms([e for r in rows for e in r["angle_error_theory_deg"]]),
             "worst": worst["key"], "error_angle_without_worst": rms(rest) if rest else None}
 
 
@@ -288,12 +326,18 @@ def table(out_dir: Path) -> str:
                   f"{s['prior_angle_deg']:.2f} deg rms, {s['prior_ratio']:.3f} deg per mA; 1/alpha = {s['temperature_k']:.0f} K",
                   f"  the errors: {s['n_bonds']} bonds {s['error_bond_ma']:.2f} mA rms after offsets, {s['n_angles']} angles "
                   f"{s['error_angle_deg']:.2f} deg rms, {s['error_ratio']:.3f} deg per mA (medians {s['median_ratio']:.3f})",
-                  f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms"]
+                  f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms; "
+                  f"angles of the uncorrected minimum {s['error_angle_theory_deg']:.2f} deg rms"]
         g = shape_test(rows, level, out_dir)
         lines += [f"  the covariance itself: 1/H against a matched diagonal prior over {g['directions']} symmetric displacements: "
                   f"log-likelihood {g['loglik_gain']:+.2f}, {g['verdict']} (p {g['p_if_diagonal']:.3f} if diagonal, "
                   f"{g['p_if_surface']:.3f} if 1/H); better for {g['favouring_surface']} of {len(rows)} molecules; "
                   f"largest share {g['largest'][0]} {g['largest'][1]:+.2f}"]
+        lines += [f"  random forces along the bonds instead of 1/H: log-likelihood {g['force_loglik_gain']:+.2f} against the same diagonal prior"]
+        if "without_largest" in g:
+            w = g["without_largest"]
+            lines += [f"  without {g['largest'][0]}: log-likelihood {w['loglik_gain']:+.2f}, {w['verdict']} "
+                      f"(p {w['p_if_diagonal']:.3f} if diagonal, {w['p_if_surface']:.3f} if 1/H)"]
     return "\n".join(lines)
 
 

@@ -181,10 +181,58 @@ def test_the_controls_files_are_not_taken_for_results(tmp_path):
         pc.load(tmp_path)
 
 
+def test_the_shared_error_weights_let_a_common_error_cancel(saved):
+    """An error common to the species costs what SHARED[0] says; one that differs costs SHARED[1]."""
+    inp = _inputs(saved)
+    C = inp.covariance("shared")
+    assert inp.axis_shares() == pytest.approx(np.eye(3)[inp.z["constant_axis"]], abs=1e-9)      # no axis turns here
+    b = inp.z["observed_mhz"]
+    common = 1e-3 * b * (inp.z["constant_axis"] == 1)                    # one part in a thousand on every B
+    assert common @ np.linalg.solve(C, common) == pytest.approx(1.0, abs=0.02)
+    alone = 1e-3 * b * (np.arange(9) == 4)                               # the same on one species only
+    assert alone @ np.linalg.solve(C, alone) > 50
+    # Eq. (7) sees no such difference: its floor is independent
+    D = inp.covariance(1e-3)
+    assert alone @ np.linalg.solve(D, alone) < 2
+
+
+def test_a_turned_axis_shares_the_right_part_of_the_error(saved):
+    inp = _inputs(saved)
+    z = dict(inp.z)
+    z["masses"] = np.array([[12.0, 16.0, 1.0, 1.0], [12.0, 16.0, 40.0, 1.0]])            # one heavy H turns a and b
+    z["constant_species"], z["constant_axis"] = np.divmod(np.arange(6), 3)
+    inp.z = z
+    s = inp.axis_shares()
+    assert s[:3] == pytest.approx(np.eye(3), abs=1e-9)
+    assert s.sum(axis=1) == pytest.approx(1.0) and s[3, 1] > 0.1 and s[5] == pytest.approx([0, 0, 1], abs=1e-9)
+
+
+def test_the_electronic_term_raises_the_constants_when_g_is_negative(saved, monkeypatch):
+    inp = _inputs(saved)
+    m = inp.z["masses"]
+    monkeypatch.setattr(pb, "isotopologue_inputs", lambda mol: [{"name": n, "masses": list(v)} for n, v in zip("pqr", m)])
+    add = inp.electronic_mhz(None, {"p": [-3.0, -0.2, -0.1], "q": [-3.0, -0.2, -0.1], "r": [-1.5, 0.2, 0.0]})
+    b = inp.z["observed_mhz"]
+    assert add[0] / b[0] == pytest.approx(3.0 / 1836.15, rel=1e-4)       # +0.163% on A, as for formaldehyde
+    assert add[7] < 0 and add[8] == 0
+    f, g = inp.data(1e-3), inp.data(1e-3, add)
+    u = np.zeros(inp.V.shape[1])
+    L = np.linalg.cholesky(inp.covariance(1e-3))
+    assert L @ (g(u) - f(u)) == pytest.approx(add, rel=1e-9)
+
+
+def test_the_stored_g_tensors_cover_the_species_that_are_fitted():
+    table, aub = pc.g_table(), pb._setup("hf")[2]
+    pool = pb.molecule_pool(aub)
+    assert set(pb.HELD_OUT) - set(table) <= {"dimethyl_ether"}
+    for k in set(pb.HELD_OUT) & set(table):
+        assert {i["name"] for i in pb.isotopologue_inputs(pool[k])} <= set(table[k]), k
+
+
 def _controls(run, value, **checks):
     """A controls file for a made-up run: every fit scores ``value``."""
     names = [n for n, _, arms in pc.AGAINST if run["arm"] in arms] + ["hybrid_quadratic"]
-    floors = [f"{100 * f:g}%" for f in pc.FLOORS]
+    floors = [*map(pc.label, pc.FLOORS), "shared"]
     return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0",
             "fits": {n: {f: {"bond_rms_ma": value} for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
@@ -210,10 +258,24 @@ def test_the_table_averages_the_molecules_the_main_tables_do(tmp_path):
     assert "## hf, full data, hybrid: 4 molecules" in text and "## hf, full data, hybrid_mp2: 4 molecules" in text
     line = next(x for x in text.splitlines() if x.startswith("| matched diagonal prior |"))
     cells = [c.strip() for c in line.strip("|").split("|")]
-    assert cells[1:5] == ["4", "1.150", "3.000", "-1.850"] and cells[6] == "more accurate"
+    assert cells[1:5] == ["4", "1.150", "3.000", "-1.850"]
+    assert "more accurate" not in line                                      # a verdict only for the primary six
     as_run = next(x for x in text.splitlines() if x.startswith("| mixed estimation, same data term, as run |"))
     assert "| 4.000 | -2.850 |" in as_run                                   # the run's own me_w, not a refit
-    assert "| 0.1% | 3.000 | 3.000 | 3.000 | 3.000 (4) | 0.500 | 9.00 |" in text
+    assert "| 0.1% | 4 | 3.000 | 3.000 | 3.000 | +0.000 (+0.000 to +0.000) |" in text and "| shared | 4 |" in text
+
+
+def test_a_primary_verdict_needs_both_baselines_to_agree(tmp_path):
+    line = lambda d: next(x for x in pc.table(d).splitlines() if x.startswith("| hf, full, class offsets |"))  # noqa: E731
+    cells = [c.strip() for c in line(_folder(tmp_path / "a")).strip("|").split("|")]
+    assert cells[1:3] == ["4", "-2.850"] and cells[5] == cells[6] == "more accurate"
+    assert cells[7].startswith("-1.850") and cells[8].endswith("; 4)")       # none of these four is disputed
+    d = _folder(tmp_path / "b")
+    for p in d.glob("hf_*_hybrid_controls.json"):                             # the held baseline does as well as the hybrid
+        c = json.loads(p.read_text())
+        c["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] = 1.0 + 0.3 * (c["key"] == "furan")
+        p.write_text(json.dumps(c))
+    assert "undecided: more accurate as run" in line(d)
 
 
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):

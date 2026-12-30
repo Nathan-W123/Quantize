@@ -344,7 +344,7 @@ def vpt2_delta_b(alpha_sum_mhz: float) -> float:
 
     alpha_sum_mhz is the summed alpha_r over all vibrational modes for one
     rotational constant (A, B, or C).  Returns DeltaB_vib = 0.5 * alpha_sum.
-    This is added to B0: B_e,SE = B0 + DeltaB_vib - DeltaB_elec - DeltaB_BOB.
+    This is added to B0: B_e,SE = B0 + delta_vib + delta_elec + delta_bob      (each delta signed).
     """
     return 0.5 * float(alpha_sum_mhz)
 
@@ -364,7 +364,7 @@ def electronic_delta_b(
     Electronic correction to a rotational constant.
 
     Returns the signed delta_mhz to ADD to B0 when building B_e,SE:
-        B_e,SE = B0 + DeltaB_vib - DeltaB_elec - DeltaB_BOB
+        B_e,SE = B0 + delta_vib + delta_elec + delta_bob      (each delta signed)
 
     With ``g_value`` (the rotational g-tensor component g_alpha_alpha for this
     axis) the standard relation is used:
@@ -444,7 +444,7 @@ def bob_delta_b(
     Returns the signed (delta_mhz, sigma_mhz) to ADD to B0 when building B_e,SE.
     The correction is negative (for positive u-values) because DeltaB_BOB is
     subtracted in the r_e^SE formula:
-        B_e,SE = B0 + DeltaB_vib - DeltaB_elec - DeltaB_BOB
+        B_e,SE = B0 + delta_vib + delta_elec + delta_bob      (each delta signed)
         delta_bob = -B_obs * Σ_a (m_e / m_a) * u_a
 
     The u-parameters are dimensionless *relative* corrections, so they scale a
