@@ -139,7 +139,7 @@ def _mark(ax, x, y, who, **kw):
     colour, marker, label = STYLE[who]
     ring = {} if marker == "|" else {"markeredgecolor": "white", "markeredgewidth": 0.8}
     size = {"|": 8, "o": 6, "s": 5.5, "^": 6.5, "D": 5}[marker]
-    ax.plot(x, y, marker, color=colour, markersize=size, label=label, linestyle="none", **{**ring, **kw})
+    ax.plot(x, y, marker, **{"color": colour, "markersize": size, "label": label, "linestyle": "none", **ring, **kw})
 
 
 def _save(fig, dest: Path, name: str):
@@ -185,8 +185,9 @@ def fig_errors(by, ok, dest: Path):
 
 
 def fig_cost(by, ok, dest: Path, ccsdt=()):
-    """Bond error against CPU seconds from nothing to the answer. Mixed estimation
-    is not drawn: it needs the hybrid's theory minimum and corrections, whose
+    """Bond error against CPU seconds from nothing to the answer. Hollow marks are the improved bond
+    lengths without a fit: class offsets cost nothing beyond the theory minimum, MP2 its own search.
+    Mixed estimation is not drawn: it needs the hybrid's theory minimum and corrections, whose
     share of the hybrid's time is not recorded apart."""
     levels = [lv for lv in pb.LEVELS if ok[lv]]
     fig, axes = _figure(len(levels), height=3.4, sharey=True, sharex=True)
@@ -196,6 +197,10 @@ def fig_cost(by, ok, dest: Path, ccsdt=()):
         for arm in ("hybrid", "hybrid_mp2"):
             rs = [by[(lv, k, arm)] for k in ok[lv]]
             _mark(ax, [start[r["key"]] + r["fit_seconds"]["cpu"] for r in rs], [r[arm]["bond_rms_ma"] for r in rs], arm)
+            bare = "theory_offsets" if arm == "hybrid" else "theory_mp2"
+            _mark(ax, [start[r["key"]] + (0.0 if arm == "hybrid" else r["theory_mp2"]["seconds"]["cpu"]) for r in rs],
+                  [r[bare]["bond_rms_ma"] for r in rs], arm, markerfacecolor="white", markeredgecolor=STYLE[arm][0], markeredgewidth=1.2,
+                  label="class offsets, no fit" if arm == "hybrid" else "MP2, no fit")
         cc = [c for c in ccsdt if c["key"] in pb.HELD_OUT and c["ccsdt"].get("converged")]
         if cc:
             _mark(ax, [c["total_seconds"]["cpu"] for c in cc], [c["ccsdt"]["bond_rms_ma"] for c in cc], "ccsdt")

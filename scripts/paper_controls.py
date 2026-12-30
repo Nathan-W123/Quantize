@@ -311,6 +311,31 @@ def published_table() -> dict:
     return {k: v for k, v in json.loads(p.read_text()).items() if v["high_level"]}
 
 
+#: A reference structure that misses its own source's constants by more than this part of a constant
+#: cannot score a fit that trusts them to 0.01% (D-512).
+MISS = 5e-4
+
+
+def reference_misses(mol, species: dict, g: dict | None = None) -> list:
+    """[(species name, axis 0-2, relative difference)]: the measured constants with a source's corrections
+    and our electronic term (the source's own where we have none), against the rigid constants of the
+    reference structure the fits are scored by."""
+    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+    from backend.spectral.correction_models import M_E_OVER_M_P
+    x, out = pb.reference_coords(mol), []
+    for i in pb.isotopologue_inputs(mol):
+        s = species.get(i["name"])
+        if s is None:
+            continue
+        model = rotational_constants_mhz(x, np.asarray(i["masses"], float))
+        for c, b in zip(i["components"], i["obs_b0_mhz"]):
+            a = "ABC".index(c)
+            elec = -M_E_OVER_M_P * g[i["name"]][a] * b if g else (s.get("elec_mhz") or [0.0] * 3)[a]
+            if s["vib_mhz"][a] is not None and elec is not None:
+                out.append((i["name"], a, (b + s["vib_mhz"][a] + elec + (s.get("other_mhz") or [0.0] * 3)[a]) / float(model[a]) - 1.0))
+    return out
+
+
 def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     inp, arm = Inputs(npz, mol.elems), run["arm"]
     kinds, z, g = [*FLOORS, *SHARED][:-1], inp.z, g_table().get(mol.key)
@@ -323,7 +348,8 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
         target, keep = inp.published(mol, published_table()[mol.key]["species"], g)
         if keep.any():
             data["published"] = inp.data("published", target, keep)
-            printed = {"constants": int(keep.sum()), "of": len(keep), "level": published_table()[mol.key]["level"]}
+            printed = {"constants": int(keep.sum()), "of": len(keep), "level": published_table()[mol.key]["level"],
+                       "reference_misses": max((v for *_, v in reference_misses(mol, published_table()[mol.key]["species"], g)), key=abs)}
             kinds.append("published")
     out = {"key": run["key"], "level": run["level"], "arm": arm, "data": run["data"], "commit": run["provenance"]["commit"],
            "exact_step": run["exact_step"], "electronic_term": bool(g), "directions": int(inp.V.shape[1]), "published": printed,
@@ -704,12 +730,18 @@ def table(out_dir: Path) -> str:
             lines += ["", f"no computed electronic term (left out of the shared-error fits too): {', '.join(lacking)}"]
         own = [(k, x) for k, x in zip(keys, c) if x.get("published")]
         if own:
-            lines += ["", "published corrections | constants used | chi-squared of the constants alone (degrees of freedom) | hybrid | same data term | "
-                      "matched | constants alone, bond RMS, mA", "---|---:|---:|---:|---:|---:|---:"]
-            lines += [f"{k} ({x['published']['level']}) | {x['published']['constants']} of {x['published']['of']} | "
+            names = ("hybrid_quadratic", "same_weights", "matched", "none")
+            cell = lambda x, n: rms(x, n, "published") if "published" in x["fits"].get(n, {}) else np.nan  # noqa: E731
+            show = lambda v: f"{v:.3f}" if np.isfinite(v) else "-"  # noqa: E731
+            lines += ["", "published corrections | constants used | largest miss of the reference structure (%) | chi-squared of the constants alone (degrees of freedom) | "
+                      "hybrid | same data term | matched | constants alone, bond RMS, mA", "---|---:|---:|---:|---:|---:|---:|---:"]
+            lines += [f"{k} ({x['published']['level']}) | {x['published']['constants']} of {x['published']['of']} | {100 * x['published']['reference_misses']:+.3f} | "
                       + (f"{x['published']['chi2']:.0f} ({x['published']['freedom']}) | " if "chi2" in x["published"] else "- | ")
-                      + " | ".join(f"{rms(x, n, 'published'):.3f}" if "published" in x["fits"].get(n, {}) else "-"
-                                   for n in ("hybrid_quadratic", "same_weights", "matched", "none")) for k, x in own]
+                      + " | ".join(show(cell(x, n)) for n in names) for k, x in own]
+            fair = [x for _, x in own if abs(x["published"]["reference_misses"]) <= MISS]
+            for word, xs in ((f"mean of {len(own)}", [x for _, x in own]), (f"mean of the {len(fair)} whose reference is within {MISS:.2%} of its constants", fair)):
+                each = [np.array([cell(x, n) for x in xs]) for n in names]
+                lines.append(f"{word} | | | | " + " | ".join(show(v.mean()) if len(v) and np.isfinite(v).all() else "-" for v in each))
         moved = max(zip((x["checks"]["hybrid_moves_ma"] for x in c), keys))
         lines += ["", f"the hybrid refitted on a quadratic surface differs from the run's by at most {moved[0]:.3f} mA in bond RMS ({moved[1]})"]
         bent = [(k, x["free_baseline_out_of_plane_ma"]) for k, x in zip(keys, c) if x["free_baseline_out_of_plane_ma"]]
@@ -757,6 +789,8 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
     import csv
     g, published = g_table(), json.loads((pb.ROOT / "docs" / "paper" / "published_corrections.json").read_text())
     pool, rows, defects, parts, light = molecules(), [], [], {}, {}
+    misses = [[key, n, "ABC"[a], f"{100 * v:+.4f}"] for key in pb.HELD_OUT if key in published
+              for n, a, v in reference_misses(pool[key], published[key]["species"], g.get(key))]
     for level, key in itertools.product(pb.LEVELS, pb.HELD_OUT):
         p = out_dir / f"{level}_{key}_hybrid_inputs.npz"
         if not p.exists():
@@ -792,7 +826,9 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
         for name, head, body in (("s2_corrections.csv", ["level", "molecule", "isotopologue", "constant", "B0 (MHz)", "correction of the run (MHz)",
                                                          "published correction without the electronic term (MHz)", "electronic term (MHz)"], rows),
                                  ("s2_inertial_defects.csv", ["level", "molecule", "isotopologue", "ground state (uA^2)", "corrected by the run",
-                                                              "the same with the electronic term", "published corrections with the electronic term"], defects)):
+                                                              "the same with the electronic term", "published corrections with the electronic term"], defects),
+                                 ("s2_reference_misses.csv", ["molecule", "isotopologue", "constant", "constant from the measurement and the source's corrections, less "
+                                                              "that of the reference structure (%)"], misses)):
             with open(dest / name, "w", newline="") as f:
                 csv.writer(f, lineterminator="\n").writerows([head, *body])
     rms = lambda v: 100 * float(np.sqrt(np.mean(np.square(v)))) if len(v) else float("nan")  # noqa: E731

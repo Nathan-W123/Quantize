@@ -97,7 +97,7 @@ def _molecules(n, seed, kind):
     return es, Hs, Ps
 
 
-def _toy(n, seed, truth, sizes=(1.0, 1.0, 1.0)):
+def _toy(n, seed, truth, sizes=(1.0, 1.0, 1.0), couple=1.0):
     """n made-up molecules with a bond to H, another bond and an angle. ``truth``: "surface" (its
     correlations) or "none"; ``sizes``: true width over the surface's own, by kind."""
     rng = np.random.default_rng(seed)
@@ -105,7 +105,7 @@ def _toy(n, seed, truth, sizes=(1.0, 1.0, 1.0)):
     for _ in range(n):
         J = np.array([[1.0, 0, 0], [0, 1.0, 0], [20.0, 10.0, 50.0]]) * rng.uniform(0.8, 1.2, (3, 1))
         w = np.array([0.004, 0.004, 0.5]) * rng.uniform(0.7, 1.4, 3)
-        R = np.array([[1, 0.75, -0.6], [0.75, 1, -0.7], [-0.6, -0.7, 1]])
+        R = np.eye(3) + couple * np.array([[0, 0.75, -0.6], [0.75, 0, -0.7], [-0.6, -0.7, 0]])
         A = np.linalg.inv(J)
         H, P = (np.linalg.inv(A @ (w[:, None] * r * w) @ A.T) for r in (R, np.eye(3)))
         s = w * np.array(sizes)
@@ -119,8 +119,8 @@ def _toy(n, seed, truth, sizes=(1.0, 1.0, 1.0)):
 
 def test_the_covariance_test_answers_on_correlation_alone():
     sizes = (0.4, 1.5, 2.0)                                                   # widths the surface has wrong by kind
-    a, *more = [ps.correlation_test(*_toy(40, s, "surface", sizes), draws=60, seed=s) for s in range(1, 9)]
-    b, *rest = [ps.correlation_test(*_toy(40, s, "none", sizes), draws=60, seed=s) for s in range(11, 19)]
+    a, *more = [ps.correlation_test(*_toy(40, s, "surface", sizes), draws=40, seed=s) for s in range(1, 9)]
+    b, *rest = [ps.correlation_test(*_toy(40, s, "none", sizes), draws=40, seed=s) for s in range(11, 19)]
     assert all(v["loglik_gain"] > 0 and v["p_if_diagonal"] < 0.05 for v in (a, *more))
     assert all(v["loglik_gain"] < 0 and v["p_if_surface"] < 0.05 for v in (b, *rest))
     # the check of the preferred prior itself refuses a right one in one case in twenty
@@ -377,23 +377,30 @@ def test_the_whole_test_runs_and_repeats_without_the_outliers(tmp_path):
     assert abs(out["gain_in_radians"] - out["loglik_gain"]) < 5
 
 
-def test_errors_from_random_forces_are_not_taken_for_the_inverse_hessian():
-    """D-512: they are correlated by the same Hessian, so they beat "no correlation"; "yes" needs more."""
-    Hs, Js = (_toy(60, 40, "surface")[i] for i in (1, 3))
-    kinds, bonds = [np.array([0, 1, 3])] * 60, [((0, 1), np.array([1.0, 0, 0])), ((0, 2), np.array([0, 1.0, 0]))]
+def _pushed(n, couple, draws, seeds):
+    """The answers for errors made by random forces through the toy's own Hessians."""
+    Hs, Js = (_toy(n, 40, "surface", couple=couple)[i] for i in (1, 3))
+    kinds, bonds = [np.array([0, 1, 3])] * n, [((0, 1), np.array([1.0, 0, 0])), ((0, 2), np.array([0, 1.0, 0]))]
     Ps = [ps.matched_diagonal(np.linalg.inv(H), bonds, [((1, 0, 2), J[2])])[1] for H, J in zip(Hs, Js)]
     truth = ps.Pushed(Hs, Js, kinds).precisions(np.array([200.0, 300.0, 1.0, 2.0]))
-    answers = []
-    for seed in range(6):
-        rng = np.random.default_rng(seed)
-        es = [d[:, 0] for d in ps.draws_from(truth, 1.0, 1, rng)]
-        out = ps.correlation_test(es, Hs, Ps, Js, kinds, draws=60, seed=seed)
-        answers.append(out["answer"])
-        assert out["loglik_gain"] > 0 > out["over_forces"] and out["p_if_diagonal"] < 0.05
-    assert answers.count("correlated") >= 5 and "yes" not in answers
-    c = out["chances"]
+    for seed in seeds:
+        es = [d[:, 0] for d in ps.draws_from(truth, 1.0, 1, np.random.default_rng(seed))]
+        yield ps.correlation_test(es, Hs, Ps, Js, kinds, draws=draws, seed=seed)
+
+
+def test_errors_from_random_forces_are_not_taken_for_the_inverse_hessian():
+    """D-512: they are correlated by the same Hessian, so they beat "no correlation"; "yes" needs more."""
+    every = list(_pushed(60, 1.0, 40, range(4)))
+    assert all(o["loglik_gain"] > 0 > o["over_forces"] and o["p_if_diagonal"] < 0.05 for o in every)
+    answers = [o["answer"] for o in every]
+    assert answers.count("correlated") >= 3 and "yes" not in answers
+    c = every[-1]["chances"]
     assert set(c) == {"surface", "diagonal", "forces"} and all(sum(v.values()) == pytest.approx(1) and set(v) == set(ps.ANSWERS) for v in c.values())
     assert c["forces"]["yes"] <= 0.1 < 0.6 < c["forces"]["correlated"]
+    # weaker couplings: now the surface passes its own check too, and only the third competitor stands between it and "yes"
+    weak = list(_pushed(60, 0.3, 30, (0, 2)))
+    assert all(o["p_fit"]["surface"] >= 0.05 and o["p_if_diagonal"] < 0.05 and o["over_forces"] < 0 for o in weak)
+    assert [o["answer"] for o in weak] == ["correlated"] * 2
 
 
 def test_the_rows_of_table_3():

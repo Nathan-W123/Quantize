@@ -31,6 +31,8 @@ def _rows(key, level, scale, data=None):
     for arm, ls in legs.items():
         r = {"key": key, "level": level, "arm": arm, **prov, "fit_seconds": {"cpu": 90.0}, "me_n_constants": 9,
              **{k: _leg(v) for k, v in ls.items()}}
+        if arm == "hybrid_mp2":
+            r["theory_mp2"]["seconds"] = {"cpu": 30.0}
         if arm != "theory":
             r["tilt"] = {"applied": True, "targets": "mp2" if arm == "hybrid_mp2" else None, "fallback_from": None}
             r[arm]["per_bond"] = per

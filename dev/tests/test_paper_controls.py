@@ -396,6 +396,34 @@ def test_an_mp2_verdict_needs_the_baseline_that_takes_mp2s_angles_too(tmp_path):
         cells(_folder(tmp_path / "d"), lambda c, h: c["free_baseline"].pop("mp2_angles"))
 
 
+def test_only_test_molecules_are_refitted_and_only_once(tmp_path, monkeypatch):
+    """Isocyanic acid's nearly linear angle leaves its matched prior undefined; no table uses it (D-512)."""
+    for key in ("furan", "isocyanic_acid", "ketene"):
+        np.savez(tmp_path / f"hf_{key}_hybrid_inputs.npz", x=1)
+        (tmp_path / f"hf_{key}_hybrid.json").write_text(json.dumps({"key": key, "level": "hf"}))
+    (tmp_path / "hf_ketene_hybrid_controls.json").write_text("{}")
+    seen = []
+    monkeypatch.setattr(pc, "fits", lambda run, npz, mol, h: seen.append(run["key"]) or {"checks": {}})
+    pc.fit_all(tmp_path)
+    assert seen == ["furan"] and not (tmp_path / "hf_isocyanic_acid_hybrid_controls.json").exists()
+
+
+def test_published_corrections_are_averaged_with_and_without_the_references_that_miss_their_constants(tmp_path):
+    d, miss = _folder(tmp_path), {"furan": 1e-4, "ketene": -2e-4, "formaldehyde": 1.5e-3, "thiazole": None}
+    for i, (key, v) in enumerate(miss.items()):
+        p = d / f"hf_{key}_hybrid_controls.json"
+        c = json.loads(p.read_text())
+        if v is not None:
+            c["published"] = {"constants": 9, "of": 9, "level": "CCSD(T)", "reference_misses": v}
+            for n in ("hybrid_quadratic", "same_weights", "matched"):
+                c["fits"][n]["published"] = {"bond_rms_ma": float(i + 1), "angle_rms_deg": 0.1}
+        p.write_text(json.dumps(c))
+    text = pc.table(d)
+    row = lambda start: [q.strip() for q in next(x for x in text.splitlines() if x.startswith(start)).split("|")]  # noqa: E731
+    assert row("formaldehyde (CCSD(T))")[2] == "+0.150" and row("mean of 3 |")[4:7] == ["2.000"] * 3
+    assert row("mean of the 2 whose reference is within 0.05% of its constants")[4:8] == ["1.500"] * 3 + ["-"]
+
+
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):
     d = _folder(tmp_path / "a", free_own_weights_differs_ma=0.02)
     with pytest.raises(SystemExit, match="do not return the run's own baseline"):
@@ -686,8 +714,9 @@ def test_the_published_corrections_fit_the_published_structures():
     table, g = json.loads((_ROOT / "docs" / "paper" / "published_corrections.json").read_text()), pc.g_table()
     pool = pc.molecules()
     assert len(pc.published_table()) == 12 and set(pc.published_table()) < set(pb.HELD_OUT) and set(table) < set(pb.HELD_OUT)
-    # part in 10^4, rms. The looser ones: a reference without the electronic term (formaldehyde, sulfur
-    # dioxide, ketene), another level's structure, and HN3, whose A constant no published structure reproduces.
+    # part in 10^4, rms. The looser ones: the references of formaldehyde, sulfur dioxide and ketene, which
+    # miss their constants for reasons of their own (their sources, sulfur dioxide's unread, include the
+    # electronic term), another level's structure, and HN3, whose A constant no published structure reproduces.
     loose = {"formaldehyde": 9.0, "sulfur_dioxide": 5.0, "ketene": 5.5, "hydrazoic_acid": 6.0, "pyrimidine": 2.5, "dimethyl_ether": 2.5, "formic_acid": 1.5}
     for key, t in table.items():
         mol, dev = pool[key], []
@@ -705,6 +734,24 @@ def test_the_published_corrections_fit_the_published_structures():
         if t["high_level"]:
             assert set(t["species"]) == set(species), key
         assert np.sqrt(np.mean(np.square(dev))) < loose.get(key, 0.8), key
+
+
+def test_which_references_miss_their_own_constants():
+    """D-512, found by two reviewers apart: formaldehyde, HN3 and sulfur dioxide miss A by about 0.1%; the others do not."""
+    table, g, pool = pc.published_table(), pc.g_table(), pc.molecules()
+    worst = {}
+    for key, t in table.items():
+        got = pc.reference_misses(pool[key], t["species"], g.get(key))
+        assert len(got) == sum(len(i["components"]) for i in pb.isotopologue_inputs(pool[key])), key
+        parent = [v for n, a, v in got if n == next(iter(pb.isotopologue_inputs(pool[key])))["name"]]
+        worst[key] = max((v for *_, v in got), key=abs)
+        assert max(map(abs, parent)) <= abs(worst[key])
+    assert {k for k, v in worst.items() if abs(v) > pc.MISS} == {"formaldehyde", "hydrazoic_acid", "sulfur_dioxide"}
+    assert 0.0011 < abs(worst["formaldehyde"]) < 0.0018 and 0.0011 < abs(worst["hydrazoic_acid"]) < 0.0013
+    # moving a reference bond by 1 part in 1000 shows
+    mol = pool["thiophene"]
+    held = pc.reference_misses(mol, table["thiophene"]["species"], g["thiophene"])
+    assert all(abs(v) < pc.MISS for *_, v in held) and max(abs(v) for *_, v in held) > 0
 
 
 def test_the_corrections_table_splits_common_from_independent(saved, tmp_path, monkeypatch):
