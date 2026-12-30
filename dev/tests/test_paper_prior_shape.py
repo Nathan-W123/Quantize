@@ -100,12 +100,32 @@ def _molecules(n, seed, kind):
 def test_the_covariance_test_tells_the_two_priors_apart():
     a = ps.compare(*_molecules(40, 1, "surface"), draws=400)
     b = ps.compare(*_molecules(40, 2, "diagonal"), draws=400)
-    assert a["verdict"] == "supported" and a["loglik_gain"] > 0
-    assert b["verdict"] == "contradicted" and b["loglik_gain"] < 0
+    assert a["verdict"] == "preferred to the diagonal prior" and a["loglik_gain"] > 0
+    assert b["verdict"] == "the diagonal prior preferred" and b["loglik_gain"] < 0
     assert a["c_surface"] == pytest.approx(0.004 ** 2, rel=0.4)
+    assert a["p_fit"]["surface"] > 0.05 and b["p_fit"]["diagonal"] > 0.05
+    assert a["power"]["if_surface"] > 0.9 and b["power"]["if_diagonal"] > 0.9
     es, Hs, _ = _molecules(10, 5, "surface")
     same = ps.compare(es, Hs, [3.0 * H for H in Hs], draws=200)           # one prior against itself, rescaled
     assert same["verdict"] == "undecided" and same["loglik_gain"] == pytest.approx(0, abs=1e-9)
+    assert max(same["power"].values()) < 0.6
+
+
+def test_errors_that_neither_prior_describes_are_called_that():
+    es, Hs, Ps = _molecules(60, 7, "surface")
+    rng = np.random.default_rng(8)
+    wrong = [rng.standard_normal(3) * np.array([1.0, 0.02, 30.0]) for _ in es]      # neither shape
+    assert ps.compare(wrong, Hs, Ps, draws=300)["verdict"].endswith("neither describes the errors")
+    assert ps.misfit(es, Hs, draws=300) > 0.05
+
+
+def test_the_simulated_gain_is_the_one_the_test_uses():
+    es, Hs, Ps = _molecules(6, 9, "surface")
+    sets = ps.draws_from(Hs, 2.0, 5, np.random.default_rng(0))
+    want = [ps.scaled_loglik([s[:, k] for s in sets], Hs)[0] - ps.scaled_loglik([s[:, k] for s in sets], Ps)[0] for k in range(5)]
+    assert ps.gains(sets, Hs, Ps) == pytest.approx(want, abs=1e-9)
+    big = ps.draws_from(Hs[:1], 2.0, 200000, np.random.default_rng(1))[0]
+    assert np.cov(big) == pytest.approx(2.0 * np.linalg.inv(Hs[0]), rel=0.03, abs=0.02)
 
 
 def test_the_likelihood_is_the_gaussian_one():
@@ -126,16 +146,16 @@ def test_the_matched_prior_keeps_the_average_widths_and_drops_the_correlations()
     assert abs(corr(d)) < 0.5 * abs(corr(c))
 
 
-def test_the_displacement_ignores_how_the_reference_is_placed():
-    ref = WATER * np.array([1, 1.01, 0.99])
+def test_the_displacement_gives_the_reference_its_own_lengths_and_angles():
+    elems, x = ["O", "H", "H"], WATER
     q, _ = np.linalg.qr(np.random.default_rng(9).normal(size=(3, 3)))
-    V = ps.symmetric_space(["O", "H", "H"], WATER)
-    assert V.shape == (9, 2)
-    a, b = ps.displacement(WATER, ref, V), ps.displacement(WATER, ref @ q.T + 3.0, V)
-    assert np.abs(b) == pytest.approx(np.abs(a), abs=1e-10)
-    r = ps.distinct(PAIRS, V, WATER)
-    assert len(r) == 1
-    assert r[0][1] @ a == pytest.approx(ps.value(ref, (0, 1)) - ps.value(WATER, (0, 1)), abs=1e-4)
+    V = ps.symmetric_space(elems, x)
+    bonds, angles = ps.distinct(PAIRS, V, x), ps.distinct(TRI, V, x)
+    assert V.shape == (9, 2) and len(bonds) == 1
+    ref = _bent(ps.value(x, (0, 1)) + 0.0066, ps.angle(x, 1, 0, 2) - 9.0)          # as far as ammonia is at HF
+    a, b = ps.displacement(x, ref, bonds, angles), ps.displacement(x, ref @ q.T + 3.0, bonds, angles)
+    assert a == pytest.approx(b, abs=1e-10)
+    assert bonds[0][1] @ a == pytest.approx(0.0066, abs=1e-9) and angles[0][1] @ a == pytest.approx(-9.0, abs=1e-6)
 
 
 class _Water:
@@ -201,12 +221,20 @@ def test_the_tilted_surface_has_its_minimum_on_the_target_and_its_own_curvature(
     assert k > 1.05 * k0                                                # a shorter Morse bond is stiffer
 
 
-def test_the_residual_is_the_reference_less_the_tilted_minimum():
+def test_the_residual_and_its_priors():
     x = _bent(0.95, 108.0)
-    e, H, P, Q = ps.residual(["O", "H", "H"], PAIRS, TRI, {"coords": x, "reference": _bent(0.96, 108.0), "hessian_bohr": _hessian()})
+    e, P = ps.residual(["O", "H", "H"], PAIRS, TRI, {"coords": x, "reference": _bent(0.96, 108.0), "hessian_bohr": _hessian()}, 0.02)
     V = ps.symmetric_space(["O", "H", "H"], x)
-    assert ps.distinct(PAIRS, V, x)[0][1] @ e == pytest.approx(0.01, abs=1e-6)
-    assert abs(ps.distinct(TRI, V, x)[0][1] @ e) < 1e-6
+    b, a = ps.distinct(PAIRS, V, x), ps.distinct(TRI, V, x)
+    assert b[0][1] @ e == pytest.approx(0.01, abs=1e-6) and abs(a[0][1] @ e) < 1e-6
+    assert set(P) == set(ps.CANDIDATES)
+    # the surface's prior has Eq. (5)'s scale: the rms of the bond widths over all displacements is sigma_x
+    w = ps.prior_widths(x, _hessian(), PAIRS, TRI, 0.02)
+    H = V.T @ (_hessian() / ps.BOHR ** 2) @ V
+    assert P["surface"] == pytest.approx(H * ps.KELVIN_PER_HARTREE / w["temperature_k"])
+    # the baseline's: 20 mA for the bond and 1.5 deg for the angle, which do not overlap here
+    c = np.linalg.inv(P["predicates"])
+    assert ps.sd(c, b) == pytest.approx([0.02]) and ps.sd(c, a) == pytest.approx([1.5])
 
 
 def test_a_molecules_offsets_come_from_the_others(monkeypatch):
@@ -265,9 +293,9 @@ def test_the_whole_test_runs_and_repeats_without_the_largest(tmp_path):
         x = _bent(1.1, 110.0)[[0, 1, 2]]
         ref = _bent(1.1 + 0.01 * rng.normal(), 110.0 + rng.normal())
         np.savez(tmp_path / f"hf_{m.key}_shape.npz", coords=x, reference=ref, hessian_bohr=_hessian())
-        rows.append({"key": m.key, "pairs": PAIRS, "angles": TRI})
+        rows.append({"key": m.key, "pairs": PAIRS, "angles": TRI, "sigma_x_ang": 0.02})
     out = ps.shape_test(rows, "hf", tmp_path)
     assert out["directions"] == sum(ps.symmetric_space(list(m.elems), _bent(1.1, 110.0)).shape[1] for m in have)
     if len(rows) > 1:
         assert set(out["without_largest"]) == {"loglik_gain", "p_if_diagonal", "p_if_surface", "verdict"}
-    assert np.isfinite(out["force_loglik_gain"])
+    assert set(out["others"]) == {"predicates", "forces"} and all(0 < v["p_fit"] <= 1 for v in out["others"].values())

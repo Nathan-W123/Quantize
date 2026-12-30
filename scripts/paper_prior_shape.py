@@ -225,23 +225,14 @@ def errors_after_offsets(level: str, keys) -> list:
     return out
 
 
-def displacement(x, ref, V):
-    """The internal displacement along V that carries ``x`` to ``ref`` (first order after superposition)."""
-    a, b = x - x.mean(axis=0), ref - ref.mean(axis=0)
-    u, _, vt = np.linalg.svd(b.T @ a)
-    d = np.diag([1, 1, np.sign(np.linalg.det(u @ vt))])
-    return V.T @ (b @ u @ d @ vt - a).ravel()
-
-
-def residual(elems, pairs, tri, npz) -> tuple:
-    """(e, H, P, Q): the reference less the tilted minimum over the symmetric displacements (A),
-    the curvature of E' there, the matched diagonal prior's, and that of random bond forces."""
-    x = npz["coords"]
-    V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
-    H = V.T @ ((H + H.T) / 2) @ V
-    bonds = distinct(pairs, V, x)
-    return (displacement(x, npz["reference"], V), H, matched_diagonal(np.linalg.inv(H), bonds, distinct(tri, V, x))[1],
-            force_precision(H, bonds))
+def displacement(x, ref, bonds, angles):
+    """The displacement over the symmetric directions that gives the distinct bonds and angles
+    the reference's values: exact in those coordinates, not to first order in the atoms' moves."""
+    rows = np.array([r / (0.01 if len(m) == 2 else 1.0) for m, r in bonds + angles])          # 0.01 A counts as 1 deg
+    d = [(value(ref, m) - value(x, m)) / (0.01 if len(m) == 2 else 1.0) for m, _ in bonds + angles]
+    if np.linalg.matrix_rank(rows) < rows.shape[1]:
+        raise ValueError("the bonds and angles do not fix every symmetric displacement")
+    return np.linalg.lstsq(rows, np.array(d), rcond=None)[0]
 
 
 def force_precision(H, bonds):
@@ -251,6 +242,26 @@ def force_precision(H, bonds):
     return H @ np.linalg.inv(F + 0.01 * np.trace(F) / len(F) * np.eye(len(F))) @ H
 
 
+CANDIDATES = ("surface", "diagonal", "predicates", "forces")
+
+
+def residual(elems, pairs, tri, npz, sigma_x) -> tuple:
+    """(e, {candidate: precision}): the reference less the tilted minimum over the symmetric
+    displacements (A), and the priors around that minimum: the surface's lambda H with Eq. (5)'s
+    lambda, its matched diagonal one, the benchmark baseline's (one width per bond, one per
+    angle) and random forces along the bonds."""
+    from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
+    x = npz["coords"]
+    lam = KELVIN_PER_HARTREE / prior_widths(x, npz["hessian_bohr"], pairs, tri, sigma_x)["temperature_k"]
+    V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
+    H = lam * V.T @ ((H + H.T) / 2) @ V
+    bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
+    plain = sum(np.outer(r, r) / (sigma_x * (1 if len(m) == 2 else _ANGLE_SIGMA_PER_ANG)) ** 2 for m, r in bonds + angles)
+    return displacement(x, npz["reference"], bonds, angles), {
+        "surface": H, "diagonal": matched_diagonal(np.linalg.inv(H), bonds, angles)[1], "predicates": plain,
+        "forces": force_precision(H, bonds)}
+
+
 def scaled_loglik(es, precs) -> tuple[float, float]:
     """(log-likelihood, c) of residuals with precision P/c, the one scale c at its best value."""
     n = sum(len(e) for e in es)
@@ -258,39 +269,64 @@ def scaled_loglik(es, precs) -> tuple[float, float]:
     return 0.5 * (sum(np.linalg.slogdet(P)[1] for P in precs) - n * np.log(2 * np.pi * c) - n), c
 
 
-def compare(es, Hs, Ps, draws=2000, seed=20261229) -> dict:
-    """D-502 (g): the surface's covariance against the matched diagonal one."""
-    (la, ca), (lb, cb) = scaled_loglik(es, Hs), scaled_loglik(es, Ps)
-    rng = np.random.default_rng(seed)
+def draws_from(precs, c, n, rng) -> list:
+    """n sets of residuals, one (k x n) array per molecule, with precision P/c."""
+    return [np.linalg.solve(np.linalg.cholesky(P).T, rng.standard_normal((len(P), n))) * np.sqrt(c) for P in precs]
 
-    def simulated(precs, c):
-        L = [np.linalg.inv(np.linalg.cholesky(P)).T * np.sqrt(c) for P in precs]
-        out = []
-        for _ in range(draws):
-            s = [m @ rng.standard_normal(len(m)) for m in L]
-            out.append(scaled_loglik(s, Hs)[0] - scaled_loglik(s, Ps)[0])
-        return np.array(out)
-    d = la - lb
-    p_diag = float((1 + (simulated(Ps, cb) >= d).sum()) / (1 + draws))
-    p_surf = float((1 + (simulated(Hs, ca) <= d).sum()) / (1 + draws))
+
+def gains(sets, Hs, Ps) -> np.ndarray:
+    """The log-likelihood gain of H over P in each simulated set (scaled_loglik, vectorised)."""
+    n, out = sum(map(len, Hs)), []
+    for precs in (Hs, Ps):
+        q = sum(np.einsum("ij,ik,kj->j", s, P, s) for s, P in zip(sets, precs))
+        out.append(0.5 * (sum(np.linalg.slogdet(P)[1] for P in precs) - n * np.log(q / n)))
+    return out[0] - out[1]
+
+
+def misfit(es, precs, draws=2000, seed=20261230) -> float:
+    """D-505: the probability of whitened residuals this uneven (their fourth powers along the
+    prior's own eigenvectors, at its best scale) if this prior described the errors."""
+    def fourth(sets):
+        z = np.vstack([np.sqrt(w)[:, None] * (v.T @ s) for s, (w, v) in zip(sets, map(np.linalg.eigh, precs))])
+        return (z ** 4).sum(axis=0) / (z ** 2).sum(axis=0) ** 2
+    got = fourth([np.asarray(e)[:, None] for e in es])[0]
+    return float((1 + (fourth(draws_from(precs, 1.0, draws, np.random.default_rng(seed))) >= got).sum()) / (1 + draws))
+
+
+def compare(es, Hs, Ps, draws=2000, seed=20261229) -> dict:
+    """The surface's covariance against the matched diagonal one (D-502 g, D-505)."""
+    (la, ca), (lb, cb) = scaled_loglik(es, Hs), scaled_loglik(es, Ps)
+    rng, d = np.random.default_rng(seed), la - lb
+    if_diag, if_surf = gains(draws_from(Ps, cb, draws, rng), Hs, Ps), gains(draws_from(Hs, ca, draws, rng), Hs, Ps)
+    p_diag, p_surf = (float((1 + n) / (1 + draws)) for n in ((if_diag >= d).sum(), (if_surf <= d).sum()))
+    fits = {"surface": misfit(es, Hs), "diagonal": misfit(es, Ps)}
     # Below 1e-6 the two priors are the same one and the sign is rounding.
-    word = "supported" if d > 1e-6 and p_diag < 0.05 else "contradicted" if d < -1e-6 and p_surf < 0.05 else "undecided"
+    word = ("preferred to the diagonal prior" if d > 1e-6 and p_diag < 0.05 else
+            "the diagonal prior preferred" if d < -1e-6 and p_surf < 0.05 else "undecided")
+    if max(fits.values()) < 0.05:
+        word += "; neither describes the errors"
+    # How often the right prior would be preferred: the gain has to pass the other's 5% point.
+    power = {"if_surface": float(np.mean(if_surf > max(np.quantile(if_diag, 0.95), 0))),
+             "if_diagonal": float(np.mean(if_diag < min(np.quantile(if_surf, 0.05), 0)))}
     return {"directions": sum(map(len, es)), "loglik_gain": d, "c_surface": ca, "c_diagonal": cb,
-            "p_if_diagonal": p_diag, "p_if_surface": p_surf, "verdict": word}
+            "p_if_diagonal": p_diag, "p_if_surface": p_surf, "p_fit": fits, "power": power, "verdict": word}
 
 
 def shape_test(rows, level, out_dir) -> dict:
     from dev.offset_references import CALIBRATION_RE
     elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
-    es, Hs, Ps, Qs = zip(*(residual(elems[r["key"]], [tuple(p) for p in r["pairs"]],
-                                [tuple(a) for a in r["angles"]], dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")))
-                       for r in rows))
+    es, priors = zip(*(residual(elems[r["key"]], [tuple(p) for p in r["pairs"]], [tuple(a) for a in r["angles"]],
+                                dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"]) for r in rows))
+    P = {c: [p[c] for p in priors] for c in CANDIDATES}
+    Hs, Ps = P["surface"], P["diagonal"]
     out = compare(es, Hs, Ps)
     each = [0.5 * (np.linalg.slogdet(H)[1] - np.linalg.slogdet(P)[1] - len(e) * np.log(out["c_surface"] / out["c_diagonal"])
                    - e @ H @ e / out["c_surface"] + e @ P @ e / out["c_diagonal"]) for e, H, P in zip(es, Hs, Ps)]
     out["largest"] = max(((r["key"], float(v)) for r, v in zip(rows, each)), key=lambda k: abs(k[1]))
     out["favouring_surface"] = int(np.sum(np.array(each) > 0))
-    out["force_loglik_gain"] = scaled_loglik(es, Qs)[0] - scaled_loglik(es, Ps)[0]
+    best = scaled_loglik(es, Ps)[0]
+    out["others"] = {c: {"gain_over_diagonal": scaled_loglik(es, P[c])[0] - best, "p_fit": misfit(es, P[c])}
+                     for c in ("predicates", "forces")}
     k = [r["key"] for r in rows].index(out["largest"][0])
     if len(rows) > 1:
         rest = compare(*([v for i, v in enumerate(a) if i != k] for a in (es, Hs, Ps)))
@@ -329,15 +365,20 @@ def table(out_dir: Path) -> str:
                   f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms; "
                   f"angles of the uncorrected minimum {s['error_angle_theory_deg']:.2f} deg rms"]
         g = shape_test(rows, level, out_dir)
-        lines += [f"  the covariance itself: 1/H against a matched diagonal prior over {g['directions']} symmetric displacements: "
+        lines += [f"  the covariance itself: lambda H against a matched diagonal prior over {g['directions']} symmetric displacements: "
                   f"log-likelihood {g['loglik_gain']:+.2f}, {g['verdict']} (p {g['p_if_diagonal']:.3f} if diagonal, "
-                  f"{g['p_if_surface']:.3f} if 1/H); better for {g['favouring_surface']} of {len(rows)} molecules; "
-                  f"largest share {g['largest'][0]} {g['largest'][1]:+.2f}"]
-        lines += [f"  random forces along the bonds instead of 1/H: log-likelihood {g['force_loglik_gain']:+.2f} against the same diagonal prior"]
+                  f"{g['p_if_surface']:.3f} if the surface's); better for {g['favouring_surface']} of {len(rows)} molecules; "
+                  f"largest share {g['largest'][0]} {g['largest'][1]:+.2f}",
+                  f"  chance that the right one is preferred: {g['power']['if_surface']:.0%} if the surface's, "
+                  f"{g['power']['if_diagonal']:.0%} if the diagonal",
+                  "  does it describe the errors (p): " + ", ".join(
+                      f"{c} {p:.3f}" for c, p in [*g["p_fit"].items(), *((c, v["p_fit"]) for c, v in g["others"].items())]),
+                  "  log-likelihood over the diagonal prior: " + ", ".join(
+                      f"{c} {v['gain_over_diagonal']:+.2f}" for c, v in g["others"].items())]
         if "without_largest" in g:
             w = g["without_largest"]
             lines += [f"  without {g['largest'][0]}: log-likelihood {w['loglik_gain']:+.2f}, {w['verdict']} "
-                      f"(p {w['p_if_diagonal']:.3f} if diagonal, {w['p_if_surface']:.3f} if 1/H)"]
+                      f"(p {w['p_if_diagonal']:.3f} if diagonal, {w['p_if_surface']:.3f} if the surface's)"]
     return "\n".join(lines)
 
 

@@ -31,7 +31,8 @@ Each prior is also fitted with the 0.1% floor lowered (FLOORS), and (D-504)
 
 ``power`` asks what the comparisons can show at all: with structures drawn from one prior or
 the other (at the size of the errors the class offsets leave) and constants drawn from their
-covariance, what mean difference is expected and how often each verdict comes out.
+covariance, what mean difference is expected and how often each verdict comes out; and which
+rms z a perfectly calibrated posterior gives.
 """
 from __future__ import annotations
 
@@ -276,50 +277,86 @@ def fit_all(out_dir: Path) -> None:
 TARGET_ERROR_MA = {"hf": 10.4, "b3lyp": 3.8}
 
 
-def simulated(inp: Inputs, level: str, truth: str, draws: int, rng) -> dict:
+def linear_priors(inp: Inputs) -> dict:
+    """{name: precision over the symmetric displacements} of the priors the simulation compares."""
+    from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
+    s = float(inp.z["sigma_x_ang"])
+    alt = float(np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / s ** 2
+    return {"surface": inp.alpha * inp.H, "matched": inp.matched_terms()[1], "distinct_width": alt * inp.H,
+            "predicates": sum(np.outer(r, r) / (s * (1 if len(m) == 2 else _ANGLE_SIGMA_PER_ANG)) ** 2
+                              for m, r in inp.bonds + inp.angles)}
+
+
+def simulated(inp: Inputs, level: str, truth: str, draws: int, rng, size_ma=None) -> dict:
     """{prior: the bond RMS error (mA) of its fit in each draw}, in the linear model. The true
-    structure departs from the prior's centre as ``truth`` says, scaled to TARGET_ERROR_MA."""
+    structure departs from the prior's centre as ``truth`` says, its bonds by ``size_ma`` in all
+    (TARGET_ERROR_MA; 0 for the prior's own size). Also "z": the hybrid's mean square z."""
     F, k = inp.information(), inp.V.shape[1]
-    P = {"surface": inp.alpha * inp.H, "matched": inp.matched_terms()[1]}
+    P = linear_priors(inp)
     bonds = np.array([r for _, r in inp.bonds])
-    scale = TARGET_ERROR_MA[level] / (1e3 * float(inp.z["sigma_x_ang"]))
-    u = scale * np.linalg.cholesky(np.linalg.inv(P[truth])) @ rng.standard_normal((k, draws))
+    C = np.linalg.inv(P[truth])
+    size = TARGET_ERROR_MA[level] if size_ma is None else size_ma
+    scale = 1e-3 * size / float(np.sqrt(np.mean(ps.sd(C, inp.bonds) ** 2))) if size else 1.0
+    u = scale * np.linalg.cholesky(C) @ rng.standard_normal((k, draws))
     w, v = np.linalg.eigh(F)
     noise = (v * np.sqrt(np.clip(w, 0, None))) @ rng.standard_normal((k, draws))       # J' Sigma^-1 e, covariance F
     out = {}
     for name, p in P.items():
-        err = np.linalg.solve(F + p, F @ u + noise) - u
-        out[name] = 1e3 * np.sqrt(np.mean((bonds @ err) ** 2, axis=0))
+        err = bonds @ (np.linalg.solve(F + p, F @ u + noise) - u)
+        out[name] = 1e3 * np.sqrt(np.mean(err ** 2, axis=0))
+        if name == "surface":
+            out["z"] = np.sum((err / ps.sd(np.linalg.inv(F + p), inp.bonds)[:, None]) ** 2, axis=0), len(bonds)
     return out
 
 
 def power(out_dir: Path, draws=4000, seed=20261230) -> str:
-    """What the hybrid against the matched diagonal prior can show, whatever the scores are."""
-    from scipy.stats import t as student
+    """What the comparisons can show, whatever the scores are."""
     names = {}
     for npz in sorted(out_dir.glob("*_hybrid_inputs.npz")):
         level, rest = npz.name[:-len("_hybrid_inputs.npz")].split("_", 1)
         if rest in pb.HELD_OUT:
             names.setdefault(level, []).append((rest, npz))
-    lines = ["Hybrid minus matched diagonal prior, bond RMS (mA), full data; simulated, no score read. "
-             "'More accurate' and 'equivalent' by the 95% t interval.", "",
-             "| level | molecules | if the true covariance is | expected difference | half-width | more accurate | less accurate | "
-             f"within {SAME_MA:g} mA |", "|---|---:|---|---:|---:|---:|---:|---:|"]
+    lines = ["Simulated with the saved inputs, no score read. Hybrid minus the other prior, bond RMS (mA); verdicts by the paired "
+             "t interval corrected for six.", "",
+             "| level | molecules | against | if the true covariance is | expected difference | half-width | hybrid better | hybrid worse | "
+             f"within {MARGIN:.0%} |", "|---|---:|---|---|---:|---:|---:|---:|---:|"]
+    tail = []
     for level, files in names.items():
         aub = pb._setup(level)[2]
         inputs = [Inputs(p, pb.molecule_pool(aub)[k].elems) for k, p in files]
-        for truth, label in (("surface", "the surface's"), ("matched", "the diagonal one")):
+        n = len(inputs)
+        if n < 3:
+            lines.append(f"| {level} | {n} | too few molecules | | | | | | |")
+            continue
+        for truth, word in (("surface", "the surface's"), ("matched", "the diagonal one")):
             rng = np.random.default_rng(seed)
-            d = np.array([(s := simulated(i, level, truth, draws, rng))["surface"] - s["matched"] for i in inputs])
-            n, mean = len(d), d.mean(axis=0)
-            if n < 3:
-                lines.append(f"| {level} | {n} | {label} | {mean.mean():+.3f} | too few molecules | | | |")
-                continue
-            half = student.ppf(0.975, n - 1) * d.std(axis=0, ddof=1) / np.sqrt(n)
-            same = np.maximum(np.abs(mean - half), np.abs(mean + half)) <= SAME_MA
-            lines.append(f"| {level} | {n} | {label} | {mean.mean():+.3f} | {half.mean():.3f} | {np.mean(mean + half < 0):.0%} | "
-                         f"{np.mean(mean - half > 0):.0%} | {same.mean():.0%} |")
-    return "\n".join(lines)
+            s = [simulated(i, level, truth, draws, rng) for i in inputs]
+            for other, name in (("matched", "matched diagonal"), ("predicates", "separate predicates"),
+                                ("distinct_width", "width per distinct bond")):
+                lines.append(f"| {level} | {n} | {name} | {word} | " + rates(np.array([x["surface"] - x[other] for x in s]),
+                                                                              np.mean([x[other] for x in s], axis=0)) + " |")
+            tail.append(f"{level}: the hybrid's rms z expected at the target errors of Table 1, if {word}: "
+                        f"{np.median(pooled_z(s)):.2f}")
+        rng = np.random.default_rng(seed + 1)
+        z = pooled_z([simulated(i, level, "surface", draws, rng, size_ma=0) for i in inputs])
+        tail.append(f"{level}: rms z of a calibrated posterior on these {n} molecules, 95% band: "
+                    f"{np.quantile(z, 0.025):.2f} to {np.quantile(z, 0.975):.2f}")
+    return "\n".join([*lines, "", *tail])
+
+
+def pooled_z(sims: list) -> np.ndarray:
+    """The rms z over all the molecules' distinct bonds, in each draw."""
+    return np.sqrt(sum(s["z"][0] for s in sims) / sum(s["z"][1] for s in sims))
+
+
+def rates(d: np.ndarray, base: np.ndarray) -> str:
+    """d: (molecules x draws) differences; base: the other prior's mean error in each draw."""
+    from scipy.stats import t as student
+    n, mean = len(d), d.mean(axis=0)
+    half = student.ppf(1 - 0.025 / FAMILY, n - 1) * d.std(axis=0, ddof=1) / np.sqrt(n)
+    same = np.maximum(np.abs(mean - half), np.abs(mean + half)) <= MARGIN * base
+    return (f"{mean.mean():+.3f} | {half.mean():.3f} | {np.mean(mean + half < 0):.1%} | {np.mean(mean - half > 0):.1%} | "
+            f"{same.mean():.1%}")
 
 
 #: The fits the hybrid is set against: (name in the files, words, the arms that have it).
@@ -336,20 +373,19 @@ FAMILY = 6            # intervals the paper calls primary (D-502)
 #: D-504 k: held-out molecules whose source prints two structures from the same constants, with
 #: corrections of two methods, more than 0.5 mA apart in a bond.
 DISPUTED = ("aziridine", "formic_acid", "dimethyl_ether", "maleic_anhydride", "thioformaldehyde", "acrolein")
-SAME_MA = 0.5         # an interval inside +-SAME_MA is called equivalent (D-502)
+MARGIN = 0.1          # D-505: two methods closer than this share of the baseline's mean error are called equivalent
 CHECK_MA = 0.01       # D-502: how closely a refit must return the stored score
 
 
-def words(d) -> tuple[str, str]:
-    """D-502's wording for paired differences: the 95% verdict, and the same at the family level."""
+def words(d, base: float) -> str:
+    """D-505: the one verdict of a primary comparison, from the interval corrected for the
+    family. ``base`` is the baseline's mean error."""
     import paper_figures as pf
-    low, high = pf.interval(d)
-    v = pf.verdict(low, high)
-    if max(abs(low), abs(high)) <= SAME_MA:
-        v += f"; equivalent to {SAME_MA:g} mA"
-    elif v == "not distinguishable":
-        v += f"; resolves {(high - low) / 2:.2f} mA"
-    return v, pf.verdict(*pf.interval(d, 1 - 0.05 / FAMILY))
+    low, high = pf.interval(d, 1 - 0.05 / FAMILY)
+    v, small = pf.verdict(low, high), max(abs(low), abs(high)) <= MARGIN * base
+    if v == "not distinguishable":
+        return f"equivalent to within {MARGIN:.0%}" if small else "undecided"
+    return v + f", by less than {MARGIN:.0%}" * bool(small)
 
 
 def load(out_dir: Path) -> dict:
@@ -382,24 +418,25 @@ def primary(out_dir: Path, got: dict, use_keys: dict) -> list:
     import paper_figures as pf
     span = lambda d, conf=0.95: "{:+.3f} to {:+.3f}".format(*pf.interval(d, conf))  # noqa: E731
     lines = ["## The primary comparisons: hybrid minus mixed estimation with the same data term, bond RMS (mA)", "",
-             "| level, data, targets | n | difference | 95% interval | corrected for six | verdict at 95% | corrected | "
-             "baseline held in symmetry | without the disputed references (n) |", "|---|---:|---:|---|---|---|---|---|---|"]
+             "| level, data, targets | n | difference | 95% interval | corrected for six | verdict (corrected) | "
+             "baseline held in symmetry, corrected | without the disputed references, corrected (n) |",
+             "|---|---:|---:|---|---|---|---|---|"]
+    fam = 1 - 0.05 / FAMILY
     for level, (data, arm) in itertools.product(pb.LEVELS, PRIMARY):
         keys = use_keys.get((level, data), [])
         if len(keys) < 3:
             continue
         c, r = zip(*(got[level, k, arm, data] for k in keys))
         hyb = np.array([x[arm]["bond_rms_ma"] for x in r])
-        d = hyb - [x["me_w" if arm == "hybrid" else "me_w_mp2"]["bond_rms_ma"] for x in r]
-        held = hyb - [x["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] for x in c]
+        run = np.array([x["me_w" if arm == "hybrid" else "me_w_mp2"]["bond_rms_ma"] for x in r])
+        sym = np.array([x["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] for x in c])
+        d, held = hyb - run, hyb - sym
         rest = np.array([v for k, v in zip(keys, d) if k not in DISPUTED])
-        v95, vf = words(d)
-        one, two = (pf.verdict(*pf.interval(q)) for q in (d, held))
-        if one != two:
-            v95 = f"undecided: {one} as run, {two} with the baseline held in symmetry"
+        one, two = words(d, run.mean()), words(held, sym.mean())
+        v = one if one == two else f"undecided: {one} as run, {two} with the baseline held in symmetry"
         lines.append(f"| {level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'} | {len(d)} | {d.mean():+.3f} | {span(d)} | "
-                     f"{span(d, 1 - 0.05 / FAMILY)} | {v95} | {vf} | {held.mean():+.3f} ({span(held)}) | "
-                     + (f"{rest.mean():+.3f} ({span(rest)}; {len(rest)}) |" if len(rest) > 2 else f"too few ({len(rest)}) |"))
+                     f"{span(d, fam)} | {v} | {held.mean():+.3f} ({span(held, fam)}) | "
+                     + (f"{rest.mean():+.3f} ({span(rest, fam)}; {len(rest)}) |" if len(rest) > 2 else f"too few ({len(rest)}) |"))
     return lines
 
 

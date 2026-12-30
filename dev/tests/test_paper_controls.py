@@ -138,11 +138,10 @@ def test_in_the_simulation_the_right_prior_wins(saved, monkeypatch):
     weak = dict(np.load(saved))                                        # weak data, so that the prior matters
     weak["sigma_correction_mhz"] = 0.03 * weak["observed_mhz"]
     monkeypatch.setitem(inp.z, "sigma_correction_mhz", weak["sigma_correction_mhz"])
-    monkeypatch.setitem(pc.TARGET_ERROR_MA, "hf", 1e3 * float(inp.z["sigma_x_ang"]))
     mse = {}
     for truth in ("surface", "matched"):
-        s = pc.simulated(inp, "hf", truth, 40000, np.random.default_rng(2))
-        mse[truth] = {k: float(np.mean(v ** 2)) for k, v in s.items()}
+        s = pc.simulated(inp, "hf", truth, 40000, np.random.default_rng(2), size_ma=0)
+        mse[truth] = {k: float(np.mean(v ** 2)) for k, v in s.items() if k != "z"}
     assert mse["surface"]["surface"] < mse["surface"]["matched"]
     assert mse["matched"]["matched"] < mse["matched"]["surface"]
     # and its size is the posterior's own: the mean variance of the distinct bonds
@@ -161,16 +160,34 @@ def test_the_wording_follows_the_recorded_rule():
     rng = np.random.default_rng(0)
     e = rng.normal(0, 1, 18)
     e -= e.mean()
-    assert pc.words(-2.0 + e) == ("more accurate", "more accurate")
-    assert pc.words(2.0 + e)[0] == "less accurate"
-    v, _ = pc.words(4.0 * e)
-    assert v.startswith("not distinguishable; resolves")
-    assert pc.words(0.05 * e)[0] == "not distinguishable; equivalent to 0.5 mA"
-    # an interval clear of zero at 95% but not once six of them are allowed for
-    low, high = pf.interval(e)
-    shift = -high * 1.1
-    assert pc.words(e + shift) == ("more accurate", "not distinguishable")
-    assert pf.interval(e, 0.99)[1] > high
+    assert pc.words(-2.0 + e, 4.0) == "more accurate" and pc.words(2.0 + e, 4.0) == "less accurate"
+    assert pc.words(e, 4.0) == "undecided"
+    assert pc.words(0.05 * e, 4.0) == "equivalent to within 10%"
+    assert pc.words(0.05 * e, 0.1) == "undecided"                            # the margin is a share of the baseline's error
+    assert pc.words(-0.2 + 0.05 * e, 4.0) == "more accurate, by less than 10%"
+    # an interval clear of zero at 95% but not once six of them are allowed for carries no verdict
+    shift = -pf.interval(e)[1] * 1.1
+    assert pf.interval(e + shift)[1] < 0 and pc.words(e + shift, 4.0) == "undecided"
+
+
+def test_the_simulated_rates_are_what_they_say():
+    rng = np.random.default_rng(3)
+    nothing = pc.rates(rng.normal(0, 1, (18, 20000)), np.full(20000, 10.0)).split(" | ")
+    wrong = [float(v.strip("%")) for v in nothing[2:4]]
+    assert sum(wrong) == pytest.approx(100 * 0.05 / pc.FAMILY, abs=0.3)       # false verdicts at the corrected rate
+    sure = pc.rates(rng.normal(-3, 1, (18, 500)), np.full(500, 10.0)).split(" | ")
+    assert sure[2] == "100.0%" and sure[4] == "0.0%"
+    assert pc.rates(rng.normal(0, 0.1, (18, 500)), np.full(500, 10.0)).split(" | ")[4] == "100.0%"
+
+
+def test_a_calibrated_posterior_has_unit_z_and_the_error_size_is_the_asked_one(saved):
+    inp = _inputs(saved)
+    s = pc.simulated(inp, "hf", "surface", 40000, np.random.default_rng(5), size_ma=0)
+    assert float(np.mean(s["z"][0])) / s["z"][1] == pytest.approx(1.0, rel=0.02)
+    # with no information from the data, what is left is the error the prior's centre has
+    inp.information = lambda *a: np.zeros((inp.V.shape[1],) * 2)
+    s = pc.simulated(inp, "hf", "matched", 40000, np.random.default_rng(6))
+    assert np.sqrt(np.mean(s["surface"] ** 2)) == pytest.approx(pc.TARGET_ERROR_MA["hf"], rel=0.02)
 
 
 def test_the_controls_files_are_not_taken_for_results(tmp_path):
@@ -268,14 +285,14 @@ def test_the_table_averages_the_molecules_the_main_tables_do(tmp_path):
 def test_a_primary_verdict_needs_both_baselines_to_agree(tmp_path):
     line = lambda d: next(x for x in pc.table(d).splitlines() if x.startswith("| hf, full, class offsets |"))  # noqa: E731
     cells = [c.strip() for c in line(_folder(tmp_path / "a")).strip("|").split("|")]
-    assert cells[1:3] == ["4", "-2.850"] and cells[5] == cells[6] == "more accurate"
-    assert cells[7].startswith("-1.850") and cells[8].endswith("; 4)")       # none of these four is disputed
+    assert cells[1:3] == ["4", "-2.850"] and cells[5] == "more accurate"
+    assert cells[6].startswith("-1.850") and cells[7].endswith("; 4)")       # none of these four is disputed
     d = _folder(tmp_path / "b")
     for p in d.glob("hf_*_hybrid_controls.json"):                             # the held baseline does as well as the hybrid
         c = json.loads(p.read_text())
         c["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] = 1.0 + 0.3 * (c["key"] == "furan")
         p.write_text(json.dumps(c))
-    assert "undecided: more accurate as run" in line(d)
+    assert "undecided: more accurate as run, undecided with the baseline held in symmetry" in line(d)
 
 
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):
