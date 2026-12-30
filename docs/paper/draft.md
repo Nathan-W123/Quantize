@@ -337,10 +337,10 @@ most 18 molecules for both kinds of target: sulfur dioxide is left out because i
 |---|---|---|---|---|
 | 1(a) | separate predicates | full; class offsets, and MP2 targets | yes, by the rule below | Table 6 |
 | 1(b) | matched diagonal prior, at the hybrid's widths and at the size of the errors | full; class offsets, and MP2 targets | no, difference and interval | Table 6 |
-| 2 | (no fit) errors of 21 other molecules | none | t and its interval, Sec. 3.10 | Table 7 |
-| 3 | separate predicates | single substitution, class offsets | yes, by the rule below | Table 8 |
-| 3 | separate predicates | parent alone; published corrections | no, difference and interval | Tables 8, 9 |
-| 4 | its own stated uncertainties | full | no, rms z by kind of bond | Table 10 |
+| 2 | (no fit) errors of 21 other molecules | none | t and its interval, Sec. 3.10 | Table 8 |
+| 3 | separate predicates | single substitution, class offsets | yes, by the rule below | Table 9 |
+| 3 | separate predicates | parent alone; published corrections | no, difference and interval | Tables 9, 10 |
+| 4 | its own stated uncertainties | full | no, rms z by kind of bond | Table 11 |
 
 *One rule for "more accurate".* Six comparisons can be decided (full data with class offsets, full data with MP2 targets, and single substitution with class offsets, at two levels). In each we take the mean paired difference in bond error with an interval, at each end the wider of the paired
 t interval and a bootstrap over molecules, adjusted for six comparisons (99.2%). The hybrid is called more accurate only if this interval lies below zero
@@ -408,7 +408,7 @@ Two things pull t down, towards 1 when the truth is 2: errors of the references,
 
 ### 3.11 Uncertainties and cost
 
-*Uncertainties* are judged by z = (fitted − reference)/(reported standard deviation) for each distinct bond, pooled over molecules. The reference's own uncertainty is not included. Stated uncertainties that match the errors give an rms z near 1. We do not expect that: in earlier versions it was mostly near 0.5 (S6), so the stated uncertainties were about twice the errors. Table 10 gives it for all bonds and by kind of bond, because a width too large for one kind can hide one too small for another, each with the number of bonds and molecules and the 95% range a perfectly calibrated fit would show.
+*Uncertainties* are judged by z = (fitted − reference)/(reported standard deviation) for each distinct bond, pooled over molecules. The reference's own uncertainty is not included. Stated uncertainties that match the errors give an rms z near 1. We do not expect that: in earlier versions it was mostly near 0.5 (S6), so the stated uncertainties were about twice the errors. Table 11 gives it for all bonds and by kind of bond, because a width too large for one kind can hide one too small for another, each with the number of bonds and molecules and the 95% range a perfectly calibrated fit would show.
 Only bonds to hydrogen (37 bonds) and those among C, N and O (42) are numerous enough for a conclusion.
 
 *Times* are CPU times on one thread of one machine (⟨CPU; up to four jobs ran side by side⟩) for the theory minimum, whose search starts near the answer (Sec. 3.1), the
@@ -425,7 +425,7 @@ themselves a few milliångström too long, and about 20 mÅ for S–O, so they d
 
 ⟨Text for 1(a): the outcome by the rule, then the limit beside the expected one. The molecules the hybrid loses on, by name. Text for 1(b).⟩
 
-⟨The blind test: Table 6b, every method of Table 6 on the six molecules, means and differences with 95% intervals, and beside the same numbers for the 19.⟩
+⟨The blind test: Table 7, every method of Table 6 on the six molecules, means and differences with 95% intervals, and beside the same numbers for the 19.⟩
 
 ### 4.2 Do the errors follow the inverse Hessian?
 
@@ -439,12 +439,12 @@ bonds and angles much as the real errors do.
 *Among kinds of bond, not.* The prior gives all kinds of bond nearly the same width, while their errors differ fivefold. At HF its rms widths for individual bonds run only from 19 mÅ (bonds among C, N and O) over 20 mÅ (to hydrogen) and 22 mÅ (to F and Cl) to 25 mÅ (C–S); at B3LYP from 6.7 to 8.2 mÅ. The targets are off by 3.8 mÅ for bonds to hydrogen and by 20.9 mÅ for C–S at HF (Table 3). An energy
 surface knows how soft a bond is, not how well a level of theory describes it or how well an offset repairs it.
 
-*Correlations.* ⟨Table 7: t at each level with its interval, the p values of 0, 1 and 2, the width factors, the common errors of the angles and the repeats, beside the value if the angles follow independent errors of the bonds, computed with the fitted factors.⟩
+*Correlations.* ⟨Table 8: t at each level with its interval, the p values of 0, 1 and 2, the width factors, the common errors of the angles and the repeats, beside the value if the angles follow independent errors of the bonds, computed with the fitted factors.⟩
 
 ### 4.3 Reduced data
 
-⟨Table 8 and Figure 3: mean bond error of 17 molecules against data set for the hybrid, separate predicates (both widths) and the targets alone, with shared-error weights and with Eq. (7); bonds to
-hydrogen apart in the table. Table 9: the 11 and 10 molecules with published corrections, with χ² and how far the constants alone move the reference's bonds; averages with and without those above 0.5 mÅ.⟩
+⟨Table 9 and Figure 3: mean bond error of 17 molecules against data set for the hybrid, separate predicates (both widths) and the targets alone, with shared-error weights and with Eq. (7); bonds to
+hydrogen apart in the table. Table 10: the 11 and 10 molecules with published corrections, with χ² and how far the constants alone move the reference's bonds; averages with and without those above 0.5 mÅ.⟩
 
 ### 4.4 What the prior and the constants each decide
 
@@ -455,11 +455,11 @@ against 0.31 for the parent alone; with shared-error weights it is 0.51. ⟨To b
 
 ### 4.5 Uncertainties
 
-⟨Table 10: rms z by level and kind of bond, beside 1 and the earlier values. Figure 4: the cumulative distribution of |z| against the normal one.⟩
+⟨Table 11: rms z by level and kind of bond, beside 1 and the earlier values. Figure 4: the cumulative distribution of |z| against the normal one.⟩
 
 ### 4.6 Cost
 
-⟨Table 11 and Figure 5: median CPU time and bond error for the theory minimum, the improved bond lengths without a fit (class offsets, MP2), separate predicates, the hybrid with either target, and CCSD(T)/cc-pVTZ, on the same nine
+⟨Table 12 and Figure 5: median CPU time and bond error for the theory minimum, the improved bond lengths without a fit (class offsets, MP2), separate predicates, the hybrid with either target, and CCSD(T)/cc-pVTZ, on the same nine
 molecules; the hybrid's time for all 19 apart.⟩
 
 ## 5. Discussion
