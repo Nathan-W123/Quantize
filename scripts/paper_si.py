@@ -79,7 +79,8 @@ def molecules(pool) -> tuple[list, list]:
                          *[sizes[d] for d in pb.DATA_SETS],
                          _line(m.geometry_re_source if separate else m.structure_source), _line(m.constants_source),
                          "; ".join(c.get("structure", [])), "; ".join(c.get("constants", [])),
-                         c.get("electronic_term", "") if has_re else "not an equilibrium structure"])
+                         c.get("electronic_term", "") if has_re else "not an equilibrium structure",
+                         c.get("predicates", "not looked up")])
             # The measurement part alone: the rest of the fit's weight comes from the
             # corrections each run computes, not from the data.
             for sp in m.species:
@@ -122,7 +123,8 @@ def main(argv) -> None:
     _write(dest / "s2_molecules.csv",
            ["group", "molecule", "formula", "scored against", "stated bond uncertainty (mA)",
             *[f"{d} set: species / constants" for d in pb.DATA_SETS], "structure source", "constants source",
-            "structure citation", "constants citation", "electronic term included in the structure"], mols)
+            "structure citation", "constants citation", "electronic term included in the structure",
+            "predicates or fixed parameters in the structure's fit"], mols)
     _write(dest / "s2_constants.csv", ["molecule", "isotopologue", "constant", "B0 (MHz)", "measurement uncertainty (MHz)"],
            constants)
     _write(dest / "s3_offsets.csv", ["level", "class", "class offset (mA)", "bonds in class", "molecule",

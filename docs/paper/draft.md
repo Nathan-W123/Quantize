@@ -145,7 +145,7 @@ therefore about √p narrower than σₓ: at HF, 14 mÅ for the O–H bonds of w
 
 We use σₓ = 20 mÅ for HF/6-31G and 7 mÅ for B3LYP/6-31G(d), estimates of each level's bond error before any offset, made early in development (S6).
 They are now about twice the errors of the bond targets (Table 2). With MP2 targets the same widths are inherited, although those centres do not depend on the fit level and are probably good to about 5 mÅ.
-At HF the prior is then about four times too wide, so that comparison says little about MP2 bond lengths with the tight widths an analyst would give them.
+At HF the prior is then about four times too wide, so that comparison says little about MP2 bond lengths with the tight widths an analyst would give them. Recent mixed-estimation fits give predicates from better calculations 2 mÅ and 0.2–0.3° [Dindic2021; Dindic2022; Koziol2023].
 
 ### 2.5 The fits in brief
 
@@ -287,7 +287,7 @@ them when the rules of Sec. 3.9 were written. S6 gives the earlier results, choi
 
 The references are semi-experimental structures from the literature, most of them determined from the same published constants that we
 fit. With the full data the comparison tests whether an inexpensive force field, a prior and generic weights recover what a dedicated high-level analysis obtained from
-those constants; with reduced data, how much of it survives when most constants are withheld. Some references may themselves come from analyses with predicates ⟨S2 marks those that say so; the comparisons are repeated without them⟩.
+those constants; with reduced data, how much of it survives when most constants are withheld. A reference that itself rests on predicates would favour that method. We found no sign of this for 16 of the 19; for formic acid, maleic anhydride and dimethyl ether we could read only the abstracts (S2), and the repeat without disputed references (Sec. 3.9) leaves these three out too.
 
 *The blind test.* The list was fixed and recorded before any calculation on it. A search of open sources gave 13 candidates that this project had never named (propane had been, and is therefore out). The list holds all of them whose equilibrium structure has every distinct bond fitted, bonds to hydrogen included, with corrections from MP2 or better, and whose constants are all free to read. The fits use the final settings, are scored once, and give means and intervals but no verdict; they are never averaged with the 19. If one fails to run, it is reported and not replaced.
 
@@ -311,7 +311,7 @@ The two priors still have much in common: over ⟨six⟩ test molecules at HF th
 Since σₓ is about twice the errors of the targets, both priors are also compared at the size of those errors (10.4 and 3.8 mÅ), where a prior matters more.
 
 *A quadratic surface.* Only the fits with Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres the surface is replaced by its quadratic expansion at the hybrid's answer, which needs no new quantum calculation. ⟨The fit on the real surface
-differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues, which is closer to common practice.
+differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues. That is closer to common practice, where the weights of the constants are often found by iteration [Dindic2021; Koziol2023].
 
 ### 3.8 Reduced data
 

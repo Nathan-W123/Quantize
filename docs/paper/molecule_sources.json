@@ -12,7 +12,8 @@
    "Endres2016CDMS"
   ],
   "note": "H2C16O, H2C18O, H2C17O from Muller2017. H2(13)CO, HDCO and D2CO were read on CDMS documentation pages (tags 031503, 031501, 032502), so CDMS must be cited; Muller2000 (H2(13)CO) and Bocquet1999 / Zakharenko2015 (HDCO, D2CO) are the likely primary papers, not checked line by line. Alternate structure in the repository, not scored: Lohilahti thesis (Oulu 2006) as quoted in Morgan2018.",
-  "electronic_term": "yes: the source says it is included in all its computations"
+  "electronic_term": "yes: the source says it is included in all its computations",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "thioformaldehyde": {
   "structure": [
@@ -22,7 +23,8 @@
    "Muller2019"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "ketene": {
   "structure": [
@@ -33,7 +35,8 @@
    "Guarnieri2003"
   ],
   "note": "Guarnieri2003 only for [1,2-13C], reprinted in Smith2023 (its ref. 60). Alternate structure: East1995.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "sulfur_dioxide": {
   "structure": [
@@ -44,7 +47,8 @@
    "NISTTriatomic"
   ],
   "note": "Structure read as quoted in Demaison2007Structures (its ref. 89). Constants read in the NIST Triatomic Spectral Database, which credits Lovas1978 and, per species, older Belgian and French papers (Steenbeckeliers, Van Riet, Bellet, de Hemptinne 1963-68) that have no usable record.",
-  "electronic_term": "not settled: the source could not be read"
+  "electronic_term": "not settled: the source could not be read",
+  "predicates": "none: an experimental structure from the constants of one species; source not read, known from a review"
  },
  "pyrimidine": {
   "structure": [
@@ -54,7 +58,8 @@
    "Heim2020"
   ],
   "note": "Alternate structure: Penocchio2015.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "thiophene": {
   "structure": [
@@ -64,7 +69,8 @@
    "Orr2021"
   ],
   "note": "Orr2021 is also the comparison structure.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "thiazole": {
   "structure": [
@@ -76,7 +82,8 @@
    "Nygaard1971"
   ],
   "note": "[2-2H] and [2,5-2H] from Esselman2021IR (ref. 29 of Esselman2021), [4-2H] from Nygaard1971 (ref. 8); all read in Esselman2021 Table II.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "formic_acid": {
   "structure": [
@@ -92,7 +99,8 @@
    "Baskakov1991"
   ],
   "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Cite Piccardo2015 as the compilation.",
-  "electronic_term": "yes: marked in Piccardo2015"
+  "electronic_term": "yes: marked in Piccardo2015",
+  "predicates": "not settled: only the abstract could be read, which names none"
  },
  "aziridine": {
   "structure": [
@@ -103,7 +111,8 @@
    "Bak1971"
   ],
   "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Motiyenko2010 is the parent only, Bak1971 the other seven species.",
-  "electronic_term": "yes: marked in Piccardo2015"
+  "electronic_term": "yes: marked in Piccardo2015",
+  "predicates": "probably none: Piccardo2015, which quotes the structure, names the method for other molecules of the same source and not for this one; source not read in full"
  },
  "acrolein": {
   "structure": [
@@ -114,7 +123,8 @@
    "Blom1984"
   ],
   "note": "Structure is Piccardo2015's own fit. Constants read in its SI: Jaman2012 is the parent, Blom1984 the rest.",
-  "electronic_term": "yes: marked in Piccardo2015"
+  "electronic_term": "yes: marked in Piccardo2015",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "maleic_anhydride": {
   "structure": [
@@ -125,7 +135,8 @@
    "Stiefvater1977"
   ],
   "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. The SI credits the constants to Vogt2011. The abstract of Stiefvater1977 describes measurements of the same ten species (normal and d2, each with its 13C and 18O forms), so it is probably the primary measurement; Vogt2011 was not read. AMBIGUOUS.",
-  "electronic_term": "yes: marked in Piccardo2015"
+  "electronic_term": "yes: marked in Piccardo2015",
+  "predicates": "not settled: only the abstract could be read, which names none"
  },
  "pyridine": {
   "structure": [
@@ -135,7 +146,8 @@
    "Zdanovskaia2025"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "benzene": {
   "structure": [
@@ -148,7 +160,8 @@
    "Kunishige2015"
   ],
   "note": "Constants are Esselman2023's refit (Table 3) of lines measured in Oldani1984 (C6H5D), Oldani1988 (o- and m-C6H4D2) and Kunishige2015 (the d3, d4 and d5 species). The repository names only Esselman2023 in constants_source.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "furan": {
   "structure": [
@@ -158,7 +171,8 @@
    "Mehalko2026"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "cyclopropanone": {
   "structure": [
@@ -168,7 +182,8 @@
    "Styers2026"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "triazole_124": {
   "structure": [
@@ -178,7 +193,8 @@
    "Bunn2022"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "oxazole": {
   "structure": [
@@ -188,7 +204,8 @@
    "Esselman2026"
   ],
   "note": "",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only, and its fit output shows every parameter varied"
  },
  "hydrazoic_acid": {
   "structure": [
@@ -198,7 +215,8 @@
    "Amberger2015"
   ],
   "note": "Constants were read in A. N. Owen's dissertation (UW-Madison 2022, Table 2.6) and uncertainties in B. K. Amberger's dissertation (UW-Madison 2015). Neither has a Crossref, DataCite or OpenAlex record, so neither is in the bib file. Amberger2015 is the published measurement.",
-  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "dimethyl_ether": {
   "structure": [
@@ -208,7 +226,8 @@
    "Niide2003"
   ],
   "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper.",
-  "electronic_term": "yes: marked in Piccardo2015"
+  "electronic_term": "yes: marked in Piccardo2015",
+  "predicates": "not settled: only the abstract could be read, which discusses predicates without saying whether this structure used them"
  },
  "vinyl_fluoride": {
   "structure": [
@@ -554,7 +573,8 @@
    "Bonah2025"
   ],
   "note": "Blind test. Read in the arXiv version (2501.09678). The structure's uncertainty has no stated level.",
-  "electronic_term": "not stated"
+  "electronic_term": "not stated",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "cyclopropenone": {
   "structure": [
@@ -564,7 +584,8 @@
    "Muller2021"
   ],
   "note": "Blind test. Read in the arXiv version (2102.03570). The structure with ae-MP2 corrections. A0 of the 18O species was held fixed in the source and is not used.",
-  "electronic_term": "not stated"
+  "electronic_term": "not stated",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "methacrylonitrile": {
   "structure": [
@@ -574,7 +595,8 @@
    "Smith2023Thesis"
   ],
   "note": "Blind test. 32 of the 34 species: the two the source left out of its own structure are not used. The angle C2-C4-N was held at a computed value in the source.",
-  "electronic_term": "yes: electron-mass corrections named in the source"
+  "electronic_term": "yes: electron-mass corrections named in the source",
+  "predicates": "no predicates, but the angle C2-C4-N was held at a computed value"
  },
  "peroxyformic_acid": {
   "structure": [
@@ -585,7 +607,8 @@
    "Oldani1983"
   ],
   "note": "Blind test. Structure and constants read in the supporting information of Penocchio2015, which compiles the constants of Oldani1983 (not read). The structure with B2PLYP corrections.",
-  "electronic_term": "yes: marked in Penocchio2015"
+  "electronic_term": "yes: marked in Penocchio2015",
+  "predicates": "none named: the supporting information describes a fit to moments of inertia only; main text not read"
  },
  "propadienylidene": {
   "structure": [
@@ -596,7 +619,8 @@
    "Spezzano2016"
   ],
   "note": "Blind test. The structure with the authors' recommended force field; only B and C were fitted there. HDCCC from Spezzano2016.",
-  "electronic_term": "not stated"
+  "electronic_term": "not stated",
+  "predicates": "none named: the source describes a fit to moments of inertia or constants only"
  },
  "pyruvic_acid": {
   "structure": [
@@ -608,6 +632,7 @@
    "DyllickBrenzinger1977"
   ],
   "note": "Blind test. Structure read in the supporting information of Ceselin2021, constants in that of Penocchio2015, which compiles Kisiel2007 (parent) and DyllickBrenzinger1977 (ten others), neither read. The level of the structure's corrections is not stated; the constants fit B2PLYP.",
-  "electronic_term": "not stated"
+  "electronic_term": "not stated",
+  "predicates": "not described in the source; an almost identical structure (Barone2015) is a fit to moments of inertia with none named"
  }
 }

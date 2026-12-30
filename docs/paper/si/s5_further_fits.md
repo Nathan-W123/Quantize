@@ -36,7 +36,7 @@ The angle width of the fits as run is 75° per ångström of σₓ.
 | 1(b) at the size of the errors | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
 | each constant weighted on its own | `classic` | targets | theory minimum | as in "held in symmetry"; the data without the 0.1% floor and without correlation between species |
 | the same about the uncorrected theory | `classic_theory` | theory minimum | theory minimum | the same |
-| uncorrected MP2 values, tight | `practised` | MP2 minimum | MP2 minimum | 3 mÅ, 0.3° |
+| uncorrected MP2 values, tight | `practised` | MP2 minimum | MP2 minimum | 3 mÅ, 0.3° (published fits use 2 mÅ and 0.2–0.3° for values from better calculations [Dindic2021; Dindic2022; Koziol2023]) |
 | no prior | `none` | – | – | only where the constants leave no bond more uncertain than 0.1 Å |
 | σₓ for each distinct bond | `distinct_width` | as the hybrid | as the hybrid | the hybrid's λ, but with the average of Eq. (5) taken over distinct bonds and over displacements that keep the symmetry |
 | frequency calculation only | `one_hessian` | targets | where linear response puts them | the Hessian at the *unshifted* theory minimum, λ from Eq. (5) |

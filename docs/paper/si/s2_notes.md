@@ -9,6 +9,16 @@ prints 585 and 423 MHz [Muller2019], where our g tensors give 416 and 217 MHz. T
 
 Measured g tensors change A by at most 0.01% for formaldehyde, thioformaldehyde and sulfur dioxide, and by 0.06% for ozone, which is not a test molecule.
 
+## Predicates in the reference structures
+
+If a reference had itself been fitted with predicates, a comparison against it would favour separate predicates. `s2_molecules.csv` says for each test molecule what we found.
+
+- For 14 of the 19 the source describes a least-squares fit to moments of inertia or constants and names neither predicates nor a fixed structure parameter. For seven of these the authors' own fit output shows that every parameter was varied.
+- Two are settled only indirectly. The structure of aziridine comes from a paper that uses predicates for other molecules [Csaszar2015]; a later paper that quotes these structures [Piccardo2015] names the method for them and not for aziridine. Sulfur dioxide has an experimental equilibrium structure from one species [Flaud1993].
+- For formic acid, maleic anhydride and dimethyl ether we could read only the abstracts. That of dimethyl ether discusses predicates without saying whether this structure used them. All three are among the six disputed references, so the repeat without those leaves them out.
+
+Of the molecules of the blind test, one has a constrained reference: in methacrylonitrile the angle C2–C4–N was held at its computed value [Smith2023Thesis]. For pyruvic acid the source gives no details of the fit; an almost identical structure is a fit to moments of inertia [Barone2015].
+
 ## Small terms left out
 
 For H₂CS the authors of [Muller2019] estimate second-order vibrational terms at about 0.003% of A and up to 0.006% of B and C, and centrifugal contributions at up to 0.005% of C. Constants in the A and S reductions differ little: for methacrylonitrile, where both are printed, by at most 0.003% (one poorly determined A constant apart).

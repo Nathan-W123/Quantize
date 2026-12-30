@@ -74,6 +74,15 @@ def test_which_references_include_the_electronic_term(made):
     assert says["water"] == "no" and says["fluoroethane"] == "not an equilibrium structure" and all(says.values())
 
 
+def test_what_the_references_say_about_predicates(made):
+    import paper_controls as pc
+    says = {r["molecule"]: r["predicates or fixed parameters in the structure's fit"] for r in _rows(made / "s2_molecules.csv")}
+    unsettled = {k for k in pb.HELD_OUT if says[k].startswith("not")}
+    assert unsettled == {"formic_acid", "maleic_anhydride", "dimethyl_ether"} <= set(pc.DISPUTED)       # so one repeat leaves out both
+    assert {k for k in [*pb.HELD_OUT, *si.groups()["blind_test"]] if "held at a computed value" in says[k]} == {"methacrylonitrile"}
+    assert says["water"] == "not looked up"
+
+
 def test_the_offsets_table_reproduces_the_shipped_offsets(made):
     levels = json.loads((_ROOT / ".github/backend/spectral/data/bond_offsets_by_level.json").read_text())["levels"]
     rows = _rows(made / "s3_offsets.csv")
