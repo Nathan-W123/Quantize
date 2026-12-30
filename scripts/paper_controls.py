@@ -87,14 +87,16 @@ class Inputs:
         return f
 
     def classic_data(self):
-        """Each constant weighted on its own, as paper_benchmark.me_targets does."""
+        """Each constant weighted on its own, as paper_benchmark.me_targets does: the stated
+        and the correction uncertainty combined, with no floor."""
         from backend.spectral.centrifugal_distortion import rotational_constants_mhz
         z = self.z
+        sigma = np.hypot(z["sigma_stated_mhz"], z["sigma_correction_mhz"])
         rows = list(zip(z["constant_species"].tolist(), z["constant_axis"].tolist()))
 
         def f(u):
             abc = [rotational_constants_mhz(self.coords(u), m) for m in z["masses"]]
-            return (np.array([abc[s][a] for s, a in rows]) - z["target_mhz"]) / z["sigma_effective_mhz"]
+            return (np.array([abc[s][a] for s, a in rows]) - z["target_mhz"]) / sigma
         return f
 
     def information(self, floor=1e-3):
@@ -197,10 +199,15 @@ def fits(run: dict, npz: Path, mol) -> dict:
         calc = [abc[int(q)][int(a)] for q, a in zip(z["constant_species"], z["constant_axis"])]
         return solve_triangular(L, z["target_mhz"] - np.array(calc), lower=True)
     x_free = pb.me_fit(mol, None, z["coords_theory"], s, centres=centres, data_rows=free)
+    sigma = np.hypot(z["sigma_stated_mhz"], z["sigma_correction_mhz"])
+    targets = [{"masses": z["masses"][int(q)], "component": int(a), "value": float(v), "sigma": float(e)}
+               for q, a, v, e in zip(z["constant_species"], z["constant_axis"], z["target_mhz"], sigma)]
+    x_own = pb.me_fit(mol, targets, z["coords_theory"], s, centres=centres)
     d = np.sqrt(np.diag(z["cov_mhz2"]))
     out["checks"] = {
         "hybrid_moves_ma": abs(out["fits"]["hybrid_quadratic"]["0.1%"]["bond_rms_ma"] - run[arm]["bond_rms_ma"]),
         "free_baseline_differs_ma": abs(score(x_free)["bond_rms_ma"] - run[base]["bond_rms_ma"]),
+        "free_own_weights_differs_ma": abs(score(x_own)["bond_rms_ma"] - run["me" if arm == "hybrid" else "me_mp2"]["bond_rms_ma"]),
         "covariance_differs": float(np.abs((inp.covariance() - z["cov_mhz2"]) / np.outer(d, d)).max()),
         "same_rows": float(np.abs(f(np.zeros(V.shape[1])) - free(inp.x)).max())}
     out["free_baseline_out_of_plane_ma"] = out_of_plane(x_free) if out_of_plane(inp.x) < 1e-3 else None
@@ -253,22 +260,34 @@ def load(out_dir: Path) -> dict:
         k = (c["level"], c["key"], c["arm"], c["data"])
         if k not in runs or runs[k]["provenance"]["commit"] != c["commit"]:
             raise SystemExit(f"{p.name}: no run of the same commit beside it")
-        if c["checks"]["free_baseline_differs_ma"] > CHECK_MA:
+        if max(c["checks"]["free_baseline_differs_ma"], c["checks"]["free_own_weights_differs_ma"]) > CHECK_MA:
             raise SystemExit(f"{p.name}: the saved inputs do not return the run's own baseline")
         out[k] = (c, runs[k])
     return out
 
 
+def compared(out_dir: Path) -> dict:
+    """{(level, data): held-out molecules}, the very ones the paper's own tables average."""
+    import paper_figures as pf
+    rows = pb.load_results(out_dir)
+    if all(r.get("data", "full") == "full" for r in rows):
+        return {(lv, "full"): ok for lv, ok in pf.valid_rows(out_dir)[1].items()}
+    return {(lv, d): ok for lv, (sets, ok) in pf.partial_rows(out_dir)[1].items() for d in sets}
+
+
 def table(out_dir: Path) -> str:
     import paper_figures as pf
-    got = load(out_dir)
+    got, use_keys = load(out_dir), compared(out_dir)
     commit = next(iter(got.values()))[0]["commit"] if got else "-"
     lines = [f"commit {commit}. Analyses added after review (D-502, D-503). Negative differences favour the hybrid. "
              "'as run' is the paper's main comparison."]
     for level, data, arm in itertools.product(pb.LEVELS, pb.DATA_SETS, ("hybrid", "hybrid_mp2")):
-        keys = [k for k in pb.HELD_OUT if (level, k, arm, data) in got and got[level, k, arm, data][1][arm].get("valid", True)]
+        keys = use_keys.get((level, data), [])
         if not keys:
             continue
+        missing = [k for k in keys if (level, k, arm, data) not in got]
+        if missing:
+            raise SystemExit(f"{level} {data} {arm}: no controls for {', '.join(missing)}; run 'fit' first")
         c, r = zip(*(got[level, k, arm, data] for k in keys))
         base = "me_w" if arm == "hybrid" else "me_w_mp2"
         rms = lambda x, name, f="0.1%": x["fits"][name][f]["bond_rms_ma"]  # noqa: E731

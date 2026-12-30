@@ -16,6 +16,8 @@ import paper_controls as pc  # noqa: E402
 import paper_figures as pf  # noqa: E402
 import paper_prior_shape as ps  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 MASS = {"C": 12.0, "O": 15.99491462, "H": 1.00782503, "D": 2.01410178, "13C": 13.00335484}
 TRUE = np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.205], [0.94, 0.0, -0.58], [-0.94, 0.0, -0.58]])
 
@@ -157,3 +159,48 @@ def test_the_controls_files_are_not_taken_for_results(tmp_path):
     assert pb.load_results(tmp_path) == []
     with pytest.raises(SystemExit, match="no run of the same commit"):
         pc.load(tmp_path)
+
+
+def _controls(run, value, **checks):
+    """A controls file for a made-up run: every fit scores ``value``."""
+    names = [n for n, _, arms in pc.AGAINST if run["arm"] in arms] + ["hybrid_quadratic"]
+    floors = [f"{100 * f:g}%" for f in pc.FLOORS]
+    return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0",
+            "fits": {n: {f: {"bond_rms_ma": value} for f in floors} for n in names},
+            "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
+            "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0,
+            "checks": {"free_baseline_differs_ma": 0.0, "free_own_weights_differs_ma": 0.0, **checks}}
+
+
+def _folder(tmp_path, keys=("furan", "ketene", "formaldehyde", "thiazole", "sulfur_dioxide"), **checks):
+    from test_paper_figures import _rows, _write
+    rows = [r for i, k in enumerate(keys) for r in _rows(k, "hf", 1.0 + i / 10)]
+    for r in rows:
+        if r["key"] == "sulfur_dioxide" and r["arm"] == "hybrid":
+            r["tilt"] = {"applied": False, "reason": "no bond has an offset"}
+    _write(tmp_path, rows)
+    for r in rows:
+        if r["arm"] != "theory":
+            (tmp_path / f"hf_{r['key']}_{r['arm']}_controls.json").write_text(json.dumps(_controls(r, 3.0, **checks)))
+    return tmp_path
+
+
+def test_the_table_averages_the_molecules_the_main_tables_do(tmp_path):
+    text = pc.table(_folder(tmp_path))
+    assert "## hf, full data, hybrid: 4 molecules" in text and "## hf, full data, hybrid_mp2: 4 molecules" in text
+    line = next(x for x in text.splitlines() if x.startswith("| matched diagonal prior |"))
+    cells = [c.strip() for c in line.strip("|").split("|")]
+    assert cells[1:5] == ["4", "1.150", "3.000", "-1.850"] and cells[6] == "more accurate"
+    as_run = next(x for x in text.splitlines() if x.startswith("| mixed estimation, same data term, as run |"))
+    assert "| 4.000 | -2.850 |" in as_run                                   # the run's own me_w, not a refit
+    assert "| 0.1% | 3.000 | 3.000 | 3.000 | 3.000 (4) | 0.500 | 9.00 |" in text
+
+
+def test_the_table_refuses_what_it_cannot_trust(tmp_path):
+    d = _folder(tmp_path / "a", free_own_weights_differs_ma=0.02)
+    with pytest.raises(SystemExit, match="do not return the run's own baseline"):
+        pc.table(d)
+    d = _folder(tmp_path / "b")
+    (d / "hf_furan_hybrid_controls.json").rename(d / "hf_furan_hybrid_controls.txt")
+    with pytest.raises(SystemExit, match="no controls for furan"):
+        pc.table(d)
