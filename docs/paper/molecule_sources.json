@@ -11,7 +11,8 @@
    "Muller2005CDMS",
    "Endres2016CDMS"
   ],
-  "note": "H2C16O, H2C18O, H2C17O from Muller2017. H2(13)CO, HDCO and D2CO were read on CDMS documentation pages (tags 031503, 031501, 032502), so CDMS must be cited; Muller2000 (H2(13)CO) and Bocquet1999 / Zakharenko2015 (HDCO, D2CO) are the likely primary papers, not checked line by line. Alternate structure in the repository, not scored: Lohilahti thesis (Oulu 2006) as quoted in Morgan2018."
+  "note": "H2C16O, H2C18O, H2C17O from Muller2017. H2(13)CO, HDCO and D2CO were read on CDMS documentation pages (tags 031503, 031501, 032502), so CDMS must be cited; Muller2000 (H2(13)CO) and Bocquet1999 / Zakharenko2015 (HDCO, D2CO) are the likely primary papers, not checked line by line. Alternate structure in the repository, not scored: Lohilahti thesis (Oulu 2006) as quoted in Morgan2018.",
+  "electronic_term": "yes: the source says it is included in all its computations"
  },
  "thioformaldehyde": {
   "structure": [
@@ -20,7 +21,8 @@
   "constants": [
    "Muller2019"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "ketene": {
   "structure": [
@@ -30,7 +32,8 @@
    "Smith2023",
    "Guarnieri2003"
   ],
-  "note": "Guarnieri2003 only for [1,2-13C], reprinted in Smith2023 (its ref. 60). Alternate structure: East1995."
+  "note": "Guarnieri2003 only for [1,2-13C], reprinted in Smith2023 (its ref. 60). Alternate structure: East1995.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "sulfur_dioxide": {
   "structure": [
@@ -40,7 +43,8 @@
    "Lovas1978",
    "NISTTriatomic"
   ],
-  "note": "Structure read as quoted in Demaison2007Structures (its ref. 89). Constants read in the NIST Triatomic Spectral Database, which credits Lovas1978 and, per species, older Belgian and French papers (Steenbeckeliers, Van Riet, Bellet, de Hemptinne 1963-68) that have no usable record."
+  "note": "Structure read as quoted in Demaison2007Structures (its ref. 89). Constants read in the NIST Triatomic Spectral Database, which credits Lovas1978 and, per species, older Belgian and French papers (Steenbeckeliers, Van Riet, Bellet, de Hemptinne 1963-68) that have no usable record.",
+  "electronic_term": "not settled: the source could not be read"
  },
  "pyrimidine": {
   "structure": [
@@ -49,7 +53,8 @@
   "constants": [
    "Heim2020"
   ],
-  "note": "Alternate structure: Penocchio2015."
+  "note": "Alternate structure: Penocchio2015.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "thiophene": {
   "structure": [
@@ -58,7 +63,8 @@
   "constants": [
    "Orr2021"
   ],
-  "note": "Orr2021 is also the comparison structure."
+  "note": "Orr2021 is also the comparison structure.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "thiazole": {
   "structure": [
@@ -69,7 +75,8 @@
    "Esselman2021IR",
    "Nygaard1971"
   ],
-  "note": "[2-2H] and [2,5-2H] from Esselman2021IR (ref. 29 of Esselman2021), [4-2H] from Nygaard1971 (ref. 8); all read in Esselman2021 Table II."
+  "note": "[2-2H] and [2,5-2H] from Esselman2021IR (ref. 29 of Esselman2021), [4-2H] from Nygaard1971 (ref. 8); all read in Esselman2021 Table II.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "formic_acid": {
   "structure": [
@@ -84,7 +91,8 @@
    "Davis1980",
    "Baskakov1991"
   ],
-  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Cite Piccardo2015 as the compilation."
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Cite Piccardo2015 as the compilation.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "aziridine": {
   "structure": [
@@ -94,7 +102,8 @@
    "Motiyenko2010",
    "Bak1971"
   ],
-  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Motiyenko2010 is the parent only, Bak1971 the other seven species."
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. Motiyenko2010 is the parent only, Bak1971 the other seven species.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "acrolein": {
   "structure": [
@@ -104,7 +113,8 @@
    "Jaman2012",
    "Blom1984"
   ],
-  "note": "Structure is Piccardo2015's own fit. Constants read in its SI: Jaman2012 is the parent, Blom1984 the rest."
+  "note": "Structure is Piccardo2015's own fit. Constants read in its SI: Jaman2012 is the parent, Blom1984 the rest.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "maleic_anhydride": {
   "structure": [
@@ -114,7 +124,8 @@
    "Vogt2011",
    "Stiefvater1977"
   ],
-  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. The SI credits the constants to Vogt2011. The abstract of Stiefvater1977 describes measurements of the same ten species (normal and d2, each with its 13C and 18O forms), so it is probably the primary measurement; Vogt2011 was not read. AMBIGUOUS."
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper. The SI credits the constants to Vogt2011. The abstract of Stiefvater1977 describes measurements of the same ten species (normal and d2, each with its 13C and 18O forms), so it is probably the primary measurement; Vogt2011 was not read. AMBIGUOUS.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "pyridine": {
   "structure": [
@@ -123,7 +134,8 @@
   "constants": [
    "Zdanovskaia2025"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "benzene": {
   "structure": [
@@ -135,7 +147,8 @@
    "Oldani1988",
    "Kunishige2015"
   ],
-  "note": "Constants are Esselman2023's refit (Table 3) of lines measured in Oldani1984 (C6H5D), Oldani1988 (o- and m-C6H4D2) and Kunishige2015 (the d3, d4 and d5 species). The repository names only Esselman2023 in constants_source."
+  "note": "Constants are Esselman2023's refit (Table 3) of lines measured in Oldani1984 (C6H5D), Oldani1988 (o- and m-C6H4D2) and Kunishige2015 (the d3, d4 and d5 species). The repository names only Esselman2023 in constants_source.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "furan": {
   "structure": [
@@ -144,7 +157,8 @@
   "constants": [
    "Mehalko2026"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "cyclopropanone": {
   "structure": [
@@ -153,7 +167,8 @@
   "constants": [
    "Styers2026"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "triazole_124": {
   "structure": [
@@ -162,7 +177,8 @@
   "constants": [
    "Bunn2022"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "oxazole": {
   "structure": [
@@ -171,7 +187,8 @@
   "constants": [
    "Esselman2026"
   ],
-  "note": ""
+  "note": "",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "hydrazoic_acid": {
   "structure": [
@@ -180,7 +197,8 @@
   "constants": [
    "Amberger2015"
   ],
-  "note": "Constants were read in A. N. Owen's dissertation (UW-Madison 2022, Table 2.6) and uncertainties in B. K. Amberger's dissertation (UW-Madison 2015). Neither has a Crossref, DataCite or OpenAlex record, so neither is in the bib file. Amberger2015 is the published measurement."
+  "note": "Constants were read in A. N. Owen's dissertation (UW-Madison 2022, Table 2.6) and uncertainties in B. K. Amberger's dissertation (UW-Madison 2015). Neither has a Crossref, DataCite or OpenAlex record, so neither is in the bib file. Amberger2015 is the published measurement.",
+  "electronic_term": "yes: electron-mass or electronic corrections named in the source"
  },
  "dimethyl_ether": {
   "structure": [
@@ -189,7 +207,8 @@
   "constants": [
    "Niide2003"
   ],
-  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper."
+  "note": "Read by the repository in Piccardo2015 (paper or SI), not in the primary paper.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "vinyl_fluoride": {
   "structure": [
@@ -199,7 +218,8 @@
   "constants": [
    "Hayashi1989"
   ],
-  "note": "Scored r_e^SE is Piccardo2015's own fit; Hayashi1989 is the listed structure. Constants read in the Piccardo2015 SI. The CCH angle note in the module cites Demaison2006."
+  "note": "Scored r_e^SE is Piccardo2015's own fit; Hayashi1989 is the listed structure. Constants read in the Piccardo2015 SI. The CCH angle note in the module cites Demaison2006.",
+  "electronic_term": "yes: marked in Piccardo2015"
  },
  "chlorofluoromethane": {
   "structure": [
@@ -209,7 +229,8 @@
   "constants": [
    "NBS70IV"
   ],
-  "note": "Scored r_e^SE is Vogt2014Methanes, read on a web compilation of quadrupole couplings, not in the paper; Muller1953 is the listed structure."
+  "note": "Scored r_e^SE is Vogt2014Methanes, read on a web compilation of quadrupole couplings, not in the paper; Muller1953 is the listed structure.",
+  "electronic_term": "yes: electronic g factors named in the source's abstract"
  },
  "water": {
   "structure": [
@@ -220,7 +241,8 @@
   "constants": [
    "CCCBDB"
   ],
-  "note": "MISSING: no primary paper for the H2O and D2O constants, only the CCCBDB."
+  "note": "MISSING: no primary paper for the H2O and D2O constants, only the CCCBDB.",
+  "electronic_term": "no: the source says it was not computed"
  },
  "ozone": {
   "structure": [
@@ -229,7 +251,8 @@
   "constants": [
    "NBS70IV"
   ],
-  "note": "MISSING: the listed \"r_s\" structure (1.2717 A, 116.78 deg) has no citation. The scored r_e is Tyuterev1999."
+  "note": "MISSING: the listed \"r_s\" structure (1.2717 A, 116.78 deg) has no citation. The scored r_e is Tyuterev1999.",
+  "electronic_term": "not settled: the source could not be read"
  },
  "acetyl_fluoride": {
   "structure": [

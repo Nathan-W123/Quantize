@@ -67,6 +67,12 @@ def test_the_species_counts_are_the_data_sets_the_runs_fit(made, pool):
         assert (r["scored against"] == "equilibrium") == (r["group"] != "no_equilibrium_reference"), r["molecule"]
 
 
+def test_which_references_include_the_electronic_term(made):
+    says = {r["molecule"]: r["electronic term included in the structure"].split(":")[0] for r in _rows(made / "s2_molecules.csv")}
+    assert {k for k in pb.HELD_OUT if says[k] != "yes"} == {"sulfur_dioxide"} and says["sulfur_dioxide"] == says["ozone"] == "not settled"
+    assert says["water"] == "no" and says["fluoroethane"] == "not an equilibrium structure" and all(says.values())
+
+
 def test_the_offsets_table_reproduces_the_shipped_offsets(made):
     levels = json.loads((_ROOT / ".github/backend/spectral/data/bond_offsets_by_level.json").read_text())["levels"]
     rows = _rows(made / "s3_offsets.csv")

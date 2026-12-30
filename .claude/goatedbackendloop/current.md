@@ -29,13 +29,14 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N21 · verify · every reference in the draft against its publisher record · after: none · done · handoff: references.bib; nine more checked and added after round 2
 - N22 · build · reviewer questions and answers; email to a possible expert reader (the user sends it) · after: none · done · handoff: docs/paper/reviewer_questions.md, expert_email_draft.md
 - N20 · build · reproducibility: pinned versions, clean-install test, CITATION.cff (licence is the user's) · after: none · done · handoff: requirements-frozen.txt; repeat the clean install at the final commits
-- N23 · loop · write, swarm review, revise, repeat (D-498) · after: N18, N19, N21, N22 · running · handoff: rounds 1 to 3 closed (D-501, D-506, D-510); draft rewritten for round 3, history moved to docs/paper/si/s6_history.md; round 4 goes out with 5 fresh reviewers (brief in scratch review/BRIEF4.txt)
+- N23 · loop · write, swarm review, revise, repeat (D-498) · after: N18, N19, N21, N22 · running · handoff: rounds 1 to 4 closed (D-501, D-506, D-510, D-512); round 5 out with fresh reviewers (brief in scratch review/BRIEF5.txt)
 - N24 · build · published high-level corrections, transcribed from open sources (D-504 q) · after: none · done · handoff: docs/paper/published_corrections.json (12 molecules at CCSD(T) for every species, 6 lower or partial); the fit adds them to the measured B0; H2CS fits its structure 20 times better with our per-species g tensors
 - N25 · verify · independent check of the analysis scripts (a4057ac) · after: none · done · handoff: scratch review/r3/REPORT_verifier.txt; 9 findings, 3 already fixed, the rest fixed with tests; 24 of its kind of mutants rerun, none survives
 - N26 · run · after the lanes: paper_controls.py hessians, dimethyl ether's g tensor, paper_prior_shape.py run hf|b3lyp · after: N6 · pending · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
+- 01:3x UTC (30 Dec): round 4 closed (D-512): 5 reviews, 11 majors, all confirmed and handled (one, the electronic term in the main fits, is Q-343). Code 3233abb, 227000f and after; 19 faults put back, all caught; draft rewritten; S2 notes and a column on the electronic term added. Round 5 goes out with fresh reviewers.
 - 00:53 UTC (30 Dec): draft revised after round 3 (5447aeb, D-510); round 4 out with 5 fresh reviewers (reader, spectroscopy, statistics, quantum, referee). S2's corrections table added (D-511). 24 of 117 runs done, 4 lanes alive.
 - 00:46 UTC (30 Dec): round 3 closed: 5 reviews and the verifier in. Rules D-507 to D-509 recorded and coded before any comparison was read: verdict = direction only, bounds always, eight primaries, every primary repeated with the electronic term, question 2 tested on correlation alone. The draft is being rewritten.
 - 23:05 UTC: the user asked for the five waiting jobs (N18 to N22), then a loop on the paper: write, a swarm of agent reviewers, revise, repeat until nothing major is left (N23).

@@ -3932,3 +3932,21 @@
 - The design simulation now also prints exact constants: with constants as noisy as Eq. (7), the hybrid is expected to give slightly larger errors than the matched diagonal prior even if the surface's covariance is right (six molecules, HF).
 - Source: assumption, unconfirmed (an added description, no rule or default changes)
 
+
+### D-512 · T-238: outcome of review round 4 (2026-12-30)
+- State of knowledge: no comparison of the final runs read; the correlation test never run on the pool; the hybrid's own errors for a few HF molecules seen in the log.
+- Five fresh lenses: 11 majors, about 36 minors. Reports in the scratchpad, review/r4. All majors confirmed by my own check; none refuted.
+- (a) Random forces: errors H+ F H+ with independent forces in bonds and angles are correlated through the same Hessian, and the rule of D-508 answered "yes" for them in 57-88% of the reviewer's simulated cases. They are now a full third candidate with their own free sizes. "Yes" needs the surface to beat both rivals and pass its check; "correlated" is a new answer; with model Hessians a false "yes" is now 0-2%. The chances printed are those of the whole rule.
+- (b) A verdict with the Eq. (7) weights must also hold with the shared-error weights; one with MP2 targets must also hold against a baseline with MP2's angles.
+- (c) The matched diagonal prior becomes question 1(b), reported with an interval and no verdict (it was added after review).
+- (d) "Undecided" now has a stated meaning (Sec. 3.9): expected effect 7-10%, expected largest difference not excluded about twice that. A bound is called small below 0.5 mA, the uncertainty accepted for a reference bond; set now, before any result. It is a reading aid, not a verdict.
+- (e) What the intervals refer to: the mean over a hypothetical population of similar molecules, coverage not guaranteed. The old wording (they describe these molecules only) contradicted itself.
+- (f) Widths against correlations: the prior ranks bonds the wrong way round (bonds to H loosest, 20-24 mA, though their targets are good to 3.8 mA). Table 3 shows the prior's widths beside the errors, and Sec. 4.2 says it.
+- (g) At least 18 of 19 test references include the electronic term; the draft said the opposite was unclear. s2_molecules.csv has a column. Whether the main fits include it is Q-343, never auto-picked.
+- (h) Formaldehyde, hydrazoic acid and SO2 references miss their own constants by 0.17, 0.12 and 0.07% in A; the published-correction averages are given with and without references above 0.05% (seen before the limit was set; no molecule lies between 0.03 and 0.07%).
+- (i) S6 holds every earlier result of the main comparison and the corrected account of the data weights dropped on 18 Dec.
+- (j) The cost figure shows the improved bond lengths without a fit; refits cover the test molecules only (isocyanic acid's nearly linear angle would have stopped them).
+- Changes of method: none. Not taken: a real-surface rerun for the shared-error fits (costs quantum runs; planned for the two molecules that move most, after the lanes).
+- Round 4 does not count as clean. Round 5 needs fresh reviewers.
+- Source: assumption, unconfirmed (rules made stricter by me; no default changes)
+- Revisit if: the user chooses to put the electronic term in the main fits (Q-343).
