@@ -61,10 +61,17 @@ automated access, so these are not transcribed. Fluorocyclohexane's abstract quo
 accuracy, which would also fail the limit.
 
 **Propane (Molecules 2024, open access).** It has two rotors and is a usable second flexible
-case. It is not built yet.
+case. It is not built. Because it is named here, it could not join the blind test.
+
+## The blind test (D-516)
+
+Six molecules that this project had never named: cyclopentadiene, cyclopropenone, methacrylonitrile, peroxyformic
+acid, propadienylidene and pyruvic acid. The list was fixed on 30 December before any calculation on
+them. They are run once, at the final settings, scored once, and never averaged with the 19. Their
+references are described in `si/s2_notes.md`.
 
 ## What the set does not cover
 
 - No molecule has more than 14 atoms.
-- No molecule has more than one conformer.
+- Each molecule is treated in one known conformer; the choice between conformers is not tested.
 - Dimethyl ether's methyl torsions are the only large-amplitude motion in the set.

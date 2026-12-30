@@ -341,14 +341,18 @@ point group [PS symmetric_space]. Names in brackets are functions or constants.
 - published corrections: measured B0 plus published CCSD(T) corrections (docs/paper/published_corrections.json, 12 molecules)
   and our electronic term; common 0.01%, independent 0.001% (0.005% with deuterium) [PC Inputs.published, SHARED].
 - separate predicates held in symmetry: the benchmark's predicates on symmetric structures [PC benchmark_prior]; as run, refitted free from the saved arrays with each weighting [PC free_baseline].
-- class widths: the pool's leave-one-out errors by kind of bond, 1.48 and 0.49 deg for angles; bonds without a target keep sigma_x [PS class_widths, ANGLE_ERROR_DEG; PC predicate_widths].
+- class widths: the pool's leave-one-out errors by kind of bond, 1.48 and 0.49 deg for angles (0.98 and 0.48 without ammonia, a repeat); bonds without a target keep sigma_x [PS class_widths, ANGLE_ERROR_DEG, ANGLE_ERROR_LESS_AMMONIA_DEG; PC predicate_widths].
+- the step that fits the class-offset targets to the theory's ring angles, 0.02 A/deg [bond_offsets.py offset_corrected_geometry; bond_offset_tilt.py bond_targets]; the repeat without it [PC targets_before_the_rings, one_hessian_unadjusted, same_weights_unadjusted].
+- both priors of question 1(b) at the size of the pool's errors [PC hybrid_pool_size, matched_pool_size].
+- outcomes and the two quoted limits [PC outcome, limits, MAIN]; rms z by kind of bond and its calibrated band [PC z_by_kind, bands].
+- one common error for each kind of angle in the correlation test [PS Strength.shifted, common].
 - with MP2 targets also MP2's angles, as run and in symmetry [PC VERSIONS].
 - matched diagonal prior: widths in proportion to the surface's own, scaled to its rms bond and rms angle standard
   deviations over the symmetric displacements; angles fixed by symmetry are left out [PS matched_diagonal, PC matched_terms].
 - width per distinct bond: Eq. (5) with the average over the distinct bonds and symmetric displacements [PC fits, "distinct_width"].
 - frequency calculation only: Hessian at the uncorrected minimum, centre moved by linear response, Eq. (5) with that Hessian [PC one_hessian, hessians].
 - the surface as a quadratic about the hybrid's answer in every fit that does not use the Eq. (7) weights, and how far that quadratic's own minimum is from the shifted one [PC hybrid_quadratic, quadratic_centre_differs_ma].
-- the reference structure's misfit to the constants, averages with and without those above 0.05% [PC reference_misses, MISS]; formaldehyde's experimental structure [PC second_reference].
+- the reference structure's misfit to the constants [PC reference_misses]; averages with and without the molecules whose bonds the constants alone move by more than 0.5 mA [PC shift_of, SHIFT_MA]; formaldehyde's experimental structure [PC second_reference].
 - MP2 predicates, tight: 3 mA and 0.3 deg about the MP2/cc-pVTZ minimum [PC fits, "practised"].
 - no prior: only where the constants alone give every bond a standard deviation below 0.1 A [PC UNDETERMINED_ANG].
 - the rule of Sec. 3.9: both weightings and every version of the separate predicates, intervals adjusted for six [PC WEIGHTS, VERSIONS, COMPARISONS, FAMILY, outcome, primary]; the repeats, without verdict [PC primary, DISPUTED].

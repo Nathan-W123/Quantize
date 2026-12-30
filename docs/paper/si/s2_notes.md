@@ -5,14 +5,20 @@
 The last column of `s2_molecules.csv` says for each reference whether its structure was fitted with the electronic term. Of the 19 test molecules 18 say so. The source of the structure of sulfur dioxide could not be read.
 
 The fits include the term, from g tensors computed at B3LYP/6-31G(d) for every species (`docs/paper/electronic_g.json`). It changes A by 0.30% for thioformaldehyde, 0.22% for ozone, 0.16% for formaldehyde and less than 0.04% for the others. For HDCS and D₂CS the source of the H₂CS constants
-prints 585 and 423 MHz [Muller2019], where our g tensors give 416 and 217 MHz. The printed values fall with A itself; ΔB_el = −(m_e/m_p) g B with g proportional to B falls with its square. We use our own.
+prints 585 and 423 MHz [Muller2019], where our g tensors give 416 and 217 MHz. The printed values fall with A itself; ΔB_el = −(m_e/m_p) g B with g proportional to B falls with its square. We use our own. With them the reference structure misses A of these two species by 0.02% and 0.03%, with the printed ones by 0.10% and 0.17%.
+
+Measured g tensors change A by at most 0.01% for formaldehyde, thioformaldehyde and sulfur dioxide, and by 0.06% for ozone, which is not a test molecule.
+
+## Small terms left out
+
+For H₂CS the authors of [Muller2019] estimate second-order vibrational terms at about 0.003% of A and up to 0.006% of B and C, and centrifugal contributions at up to 0.005% of C. Constants in the A and S reductions differ little: for methacrylonitrile, where both are printed, by at most 0.003% (one poorly determined A constant apart).
 
 A structure that includes the term should agree better with constants that include it. With the published corrections that is so for thioformaldehyde and acrolein. It is not for formaldehyde (rms deviation 0.027% without the
 term, 0.085% with it) and sulfur dioxide (0.026% and 0.044%); the next section gives the likely reason.
 
 ## References that miss their own constants
 
-`s2_reference_misses.csv` ⟨written with the final runs⟩ compares each measured constant, corrected with published CCSD(T) vibrational corrections and our electronic term, with the constant of the reference structure taken as rigid. Largest difference per molecule:
+`s2_reference_misses.csv` ⟨written with the final runs⟩ gives every species, those with deuterium included. It compares each measured constant, corrected with published CCSD(T) vibrational corrections and our electronic term, with the constant of the reference structure taken as rigid. Largest difference per molecule:
 
 | molecule | species, constant | difference |
 |---|---|---:|
@@ -32,17 +38,30 @@ For two of the three, structure, corrections and constants come from different s
 
 An experimental structure of formaldehyde (thesis of J. Lohilahti, Oulu 2006, quoted in [Morgan2018]: C=O 1.20461 Å, C–H 1.10046 Å, H–C–H 116.72°) misses the same constants by 0.05% at most. It differs from the main reference by 0.3 mÅ in C–H. The main reference was chosen before this was known and stays; the fits are also judged by the other one.
 
-The fits with published corrections trust constants to 0.01%, so the first three references cannot judge them, and averages are given with and without them. The limit of 0.05% was set after these differences had been seen, and before any fit with published corrections had been run on
-the final data. No molecule lies between 0.03% and 0.07%.
+A miss in A says little about a bond, because A may hardly depend on it or the other constants may outvote it. What matters for the fits with published corrections, which trust constants to 0.01%, is how far those constants alone would move the reference. Largest change of a bond when all species are fitted without any prior, with the weights of those fits ⟨to be recomputed with the final runs⟩:
+
+| molecule | largest change (mÅ) |
+|---|---:|
+| 1,2,4-triazole | 0.71 |
+| formaldehyde | 0.30 |
+| furan | 0.20 |
+| pyridine | 0.19 |
+| acrolein, hydrazoic acid | 0.17 |
+| cyclopropanone, thiophene | 0.16 |
+| oxazole | 0.13 |
+| thioformaldehyde | 0.10 |
+| benzene, sulfur dioxide | 0.02 |
+
+Averages are given for all and without molecules above 0.5 mÅ. That limit is the one the test molecules' own references had to meet. An earlier version of the rule used the misses above, with a limit of 0.05%, and would have left out formaldehyde, hydrazoic acid and sulfur dioxide; it was replaced after the values of both tables had been seen, and before any fit with published corrections had been run on the final data.
 
 ## Where the shared-error weights come from
 
-For H₂CS the source prints corrections at B3LYP and at CCSD(T) [Muller2019]. They differ by 0.06 to 0.10% of the constant, but equally, to within 0.001%, in every species with one heavy atom substituted. In HDCS and D₂CS the difference departs from the parent's by 0.01 to 0.03%.
+For H₂CS the source prints corrections at B3LYP with a quadruple-zeta basis and at CCSD(T) [Muller2019], neither of them at a level fitted here. They differ by 0.06 to 0.10% of the constant, but equally, to within 0.001%, in every species with one heavy atom substituted. In HDCS and D₂CS the difference departs from the parent's by 0.01 to 0.03%.
 From this we took an error of 0.1% common to all species and an independent one of 0.01%, or 0.03% with deuterium. The rule I_c = I_a + I_b of a planar molecule holds nearly exactly for these differences (0.0017, 0.0162 and 0.0182 uÅ² along a, b and c), so the errors of the three constants of one species are not independent, as both weightings assume. A repeat of the fits therefore uses A and B only for planar molecules.
 H₂CS alone would allow an independent error of 0.001%, so results are given for that value too. The values were fixed before our corrections were compared with
 published ones for the other molecules, and have not been changed since.
 
-`s2_corrections.csv` ⟨written with the final runs⟩ holds that comparison. ⟨First four molecules, at HF: the part common to a molecule's species is 0.03–0.07% of the constant, except 0.6% for the A constant of hydrazoic acid, and what is left for species without
+`s2_corrections.csv` ⟨written with the final runs⟩ holds that comparison. ⟨First four molecules, at HF: the part common to a molecule's species is 0.03–0.07% of the constant, except 0.6% for the A constant of hydrazoic acid, about twice the whole published correction of that constant (0.33%), and what is left for species without
 deuterium is 0.001–0.03%.⟩
 
 ## Corrections and turned axes
@@ -50,3 +69,18 @@ deuterium is 0.001–0.03%.⟩
 The corrections are computed at the level's own minimum. If the principal axes there are turned against those of the true structure, part of the correction for A lands in B and the reverse [Esselman2026]. The programs exchange the corrections when two axes have changed places, but do not turn them by smaller angles. At HF/6-31G the *a* and *b* axes of furan are exchanged
 in the parent, and for its two singly ¹³C-substituted species 41° and 33° are left after the exchange. That moves about 0.05% of the constant between A and B, five times the independent error assumed in the shared-error weights. For pyridine at HF the shift is 0.01%, at B3LYP it is 0.002% or less for every molecule. ⟨A fit with corrections computed at the shifted minimum, for furan at HF
 and two other molecules, will be given here.⟩ The comparison in `s2_corrections.csv` is therefore limited to molecules whose axes do not turn.
+
+## The blind test
+
+⟨To be checked against the sources by a second reader before the runs.⟩ Uncertainty: the largest one stated for a bond, in mÅ.
+
+| molecule | species | structure's vibrational corrections | uncertainty (mÅ) | electronic term | note |
+|---|---:|---|---:|---|---|
+| cyclopentadiene | 9 | CCSD(T) | ⟨…⟩ | not stated | |
+| cyclopropenone | 6 | MP2 | 1.2 | not stated | |
+| methacrylonitrile | 34 | CCSD(T) | 0.8 (2σ) | included | methyl rotor; one angle held in the source |
+| peroxyformic acid | 8 | B2PLYP | ⟨…⟩ | included | its O–O bond has the class offset known to make matters worse (Table 3), so it is expected to fail at HF |
+| propadienylidene | 6 | CEPA-1 | 1.0 | not stated | A known only to 34 MHz or worse |
+| pyruvic acid | 11 | ⟨B2PLYP⟩ | none printed | not stated | methyl rotor |
+
+The class offset of O–O bonds is known to make matters worse (Table 3 of the paper), so peroxyformic acid was expected to fail at HF when the list was fixed. In the source of propadienylidene only B and C were fitted, and its corrections were printed for the parent alone.

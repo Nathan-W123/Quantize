@@ -14,7 +14,7 @@ should be, before submission.
 
 **2. Your comparison does not isolate the prior.**
 Correct for question 1(a), and Sec. 3.7 lists the differences. Question 1(b), the matched diagonal prior, removes most of them, but average
-bond errors cannot settle it: the difference expected there is below 1%. That is why question 2 is measured without rotational data (Sec. 3.10). ⟨results⟩
+bond errors cannot settle it: the difference expected there is below 1%, and still small when both priors are narrowed to the size of the errors. That is why question 2 is measured without rotational data (Sec. 3.10). ⟨results⟩
 
 **3. Nobody weights rotational data like that. A 0.1% floor throws the data away.**
 It does blunt them: with it, the constants alone fix a bond only to about 15 mÅ (median). It is there because the cheap
@@ -41,7 +41,7 @@ The rival with class widths shows what better widths would give. ⟨results⟩
 
 **8. Are thermal displacements on the surface a sensible model for the errors of the method?** That is the assumption under test.
 Sec. 3.10 measures one number, t, on 21 molecules with no rotational data in it: 0 for independent errors, 1 for the inverse Hessian, 2 for independent force errors. Its interval is expected to be about ±0.6 wide and to rule out a wrong case about nine times in ten.
-Part of the correlation is there by construction, because the angles follow the bonds on the surface. ⟨results⟩
+Part of the correlation is there by construction, because the angles follow the bonds on the surface; that alone gives t near 1.7, and the test can seldom tell it from 2. A result near 1 would mean compatible, not proven. ⟨results⟩
 The widths are a separate matter, and there the answer is already known: the prior gives all kinds of bond nearly the same width, while their errors differ fivefold (Table 3).
 
 **9. Your separate predicates let a planar molecule pucker.** They do, and we found it ourselves. Nothing is called more accurate unless it holds against the version as run and against the one held flat.
@@ -57,7 +57,7 @@ isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. The paper's ru
 
 ## Data and statistics
 
-**13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and Sec. 3.9 says so in advance. What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP.
+**13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and Sec. 3.9 says so in advance. What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP in the main version and wider over all versions. What we advise for each outcome was written down before the results, with 1 mÅ as the smallest difference that matters.
 
 **14. Your references come from the same constants you fit.** Yes, so the test is whether cheap corrections and generic weights
 recover the published structure, not whether the measurements are right. The reduced sets test it with most constants withheld.
@@ -65,7 +65,7 @@ recover the published structure, not whether the measurements are right. The red
 **15. Six comparisons and no correction?** The rule uses intervals adjusted for six.
 
 **16. Which analyses were added later?** S6 lists every version of the rules with its commit and what was known then. No comparison from the final runs had been read.
-*Why were they changed so often?* Five rounds of review found faults in them, each before any result. The last change made them fewer.
+*Why were they changed so often?* Six rounds of review found faults in them, each before any result. The sixth found that the limit to be quoted had not been defined.
 
 ## Practical
 

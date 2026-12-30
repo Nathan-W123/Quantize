@@ -3999,3 +3999,17 @@
 - Secondary: a third number beside the two levels of the paper, no verdict, reported whatever it shows.
 - After the main queue: `paper_prior_shape.py minima pbe0`, then `run pbe0`. Dropped, and said so, if the first molecules show it needs more than about 12 CPU-hours.
 - Source: mine, unconfirmed by the user
+
+### D-518 · T-238: outcome of review round 6, and the last rules before the results (2026-12-30)
+- Round 6 (reader, quantum, referee, spectroscopy, statistics; fresh readers) was not clean: six major points confirmed. No comparison from the final runs has been read. Phase A ends here (6 rounds, D-498); phase B starts when the tables are in. The rules below stand unless a result cannot be computed by them.
+- (a) The quoted limit was undefined. Two numbers: the largest difference the adjusted interval allows in the main version (Eq. (7), predicates in symmetry), and the largest any version allows. Means in the abstract are the main version's.
+- (b) A loss to one version with both weightings is named ("undecided; less accurate than ..."); a win still needs every version.
+- (c) Advice per outcome fixed now; 1 mA is the smallest difference that matters (published structures of one molecule differ by 0.6-1.3 mA). This replaces the 0.5 mA of round 4, whose removal in round 5 had not been recorded.
+- (d) Correlation test: one free common error per kind of angle (a common error of half a standard deviation moved t from 2 to about 1.2 in simulations). Repeats added: without it, without allene, without bonds of an uncertain reference. An interval with 1 "is compatible with", and supports only if it excludes 0.
+- (e) Question 1(b) also with both priors at the size of the pool's errors (10.4 / 3.8 mA); class widths also with the angle width without ammonia (0.98 / 0.48 deg).
+- (f) The bond targets as used differ from offset-corrected lengths: the step that closes the rings (0.02 A/deg) moves thiophene and thiazole at HF by up to 20 mA. Stated, tabulated, repeated without it. Changing the step is the user's call (backlog).
+- (g) Fits with published corrections: a reference is judged by the largest bond change when the constants alone are fitted (limit 0.5 mA), not by a miss in A (0.05%). Changed after both tables of values were seen, before any such fit on final data; only triazole fails now, against three before.
+- (h) Blind test: the real rule and a table of the six are written; means also without cyclopropenone and propadienylidene; peroxyformic acid at HF is expected to fail.
+- (i) S6 completed with eight missing items; "every" replaced by a statement of what is left out.
+- Independent check of 1bc640a (rules and correlation test): no wrong verdict; nine defects, eight fixed in 66037cf (the ninth is cosmetic; the crash with a shared MP2 cache cannot occur in the main runs). Refits now carry a hash of the scripts.
+- Source: rules and thresholds are mine, unconfirmed by the user, except where a rule says otherwise; no change of the method, no default change.
