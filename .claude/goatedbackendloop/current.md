@@ -77,6 +77,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - Control: water 8e-11, aziridine 5.4e-5 mA (quantum noise floor; limit amended to BAR/10 before any counting S result).
 - ETA: held-out ten about 23:00 UTC, all 19 about 23:35. The out-of-sample three are cut (18:44 UTC, D-481 amendment) to free the CPUs.
 - When done: score.py, verdict in D-481, worktree wt237 removed, what's-next question (turning it on is the user's call).
+- 2026-12-30 04:02 UTC: S4 (settings), S5 (every further fit, weight, repeat and the simulation) and scripts/paper_shifted_corrections.py written; main text shortened where S5 has the detail; two old source notes corrected. Left for the round after the verifier: the comment 'Table 1' in paper_controls.py (now Table 2).
 
 ## Observations
 - 2026-12-29: I copied two helper claims into the Doc unchecked and they were wrong or overstated (oxazole has no N-O bond; "no widths to choose" / "no calibration" ignored sigma_x, one width per level measured on references). A per-molecule check of the claim would have caught the first before publishing.

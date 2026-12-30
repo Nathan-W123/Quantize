@@ -306,13 +306,12 @@ All fits use the constants of Eq. (6), and all fits within a comparison the same
 
 The hybrid differs from separate predicates in more than correlation: in the angles' centres, in the angles' widths ⟨rms …° against …° at HF, …° against …° at B3LYP⟩, and in narrower widths for stiff bonds and for sets of equivalent ones (Sec. 2.4).
 
-*Matched diagonal prior, question 1(b).* It removes these differences as far as separate predicates can. It puts a predicate on every symmetry-distinct bond and valence angle that the symmetry
-leaves free, centred on the shifted minimum, with the standard deviations the surface gives, rescaled by one factor for the bonds and one for the angles so that their rms values equal the surface's.
+*Matched diagonal prior, question 1(b).* It removes these differences as far as separate predicates can: a predicate on every distinct bond and valence angle, centred on the shifted minimum, with the surface's own standard deviations scaled so that their rms values agree (S5).
 The two priors still have much in common: over ⟨six⟩ test molecules at HF the rms correlation is 0.06 between two bonds, 0.12 between a bond and an angle and 0.30 between two angles for the hybrid, and 0.03, 0.08 and 0.29 for the matched prior, because ring angles depend on one another. 1(b) therefore tests only what correlation the Hessian adds.
 Since σₓ is about twice the errors of the targets, both priors are also compared at the size of those errors (10.4 and 3.8 mÅ), where a prior matters more.
 
 *A quadratic surface.* Only the fits with Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres the surface is replaced by its quadratic expansion at the hybrid's answer, which needs no new quantum calculation. ⟨The fit on the real surface
-differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 has further fits. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues, which is closer to common practice.
+differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues, which is closer to common practice.
 
 ### 3.8 Reduced data
 
@@ -325,7 +324,7 @@ Under Eq. (7) a singly substituted species is little more than a repeat of the p
 
 *Published corrections.* An analyst with coupled-cluster corrections can trust the constants far more than we do. For the 12 test molecules whose sources print CCSD(T) corrections for every species we repeat the fits with those,
 an error of 0.01% common to all species and 0.001% independent (0.005% with deuterium). This shows how the priors behave under tight constants, not what an analyst would do, who would then also have the CCSD(T) geometry and Hessian and so a better prior. Most of these references were fitted with the same corrections, so the reduced sets are the test.
-A reference can judge such a fit only if the constants agree with it. We therefore fit the constants alone, with all species, and see how far the bonds move from the reference: at most 0.3 mÅ, except 0.7 mÅ for triazole ⟨to be recomputed⟩. Averages are given for all and without molecules above 0.5 mÅ. S2 has the details and the misfits, which are largest, 0.1–0.2% of A, for formaldehyde, hydrazoic acid and sulfur dioxide.
+A reference can judge such a fit only if the constants agree with it. We therefore fit the constants alone, with all species, and see how far the bonds move from the reference: at most 0.3 mÅ, except 0.7 mÅ for triazole ⟨to be recomputed⟩. Averages are given for all and without molecules above 0.5 mÅ (S2, S5).
 
 ### 3.9 Scores and rules
 
@@ -363,7 +362,7 @@ It is called less accurate if all these intervals lie above zero. Otherwise the 
 | undecided, no version allows more than 1 mÅ | the choice does not matter; separate predicates are simpler and need no special program |
 | undecided, some version allows more than 1 mÅ | no advice; more molecules or better weights are needed |
 
-Repeats carry no verdict and stand beside the result: without the electronic term, planar molecules with A and B only, with the bond targets before the step that closes the rings, without the most influential molecule, without the six molecules whose references are in dispute (Sec. 5.3), and with formaldehyde judged by its experimental structure. Angle errors are listed, but the rule is about bonds.
+Repeats that change one choice each (S5) stand beside the result without a verdict: no electronic term, A and B only, bond targets before the ring step, no most influential molecule, no disputed references (Sec. 5.3), and formaldehyde judged by its experimental structure. Angle errors are listed, but the rule is about bonds.
 All other differences have 95% intervals.
 
 The rules were fixed before any comparison from the final runs was read, and were changed after each of six rounds of review by an AI assistant; S6 has the versions. ⟨No outside spectroscopist has reviewed the work.⟩ An interval over molecules speaks about a population of similar molecules, but ours were chosen because data and references exist, and their scores shaped the program, so the stated coverage is not guaranteed.
@@ -394,7 +393,7 @@ Two things the Hessian cannot know are left free. Widths differ between kinds of
 kinds of coordinate (bonds to H; other bonds among C, N and O; bonds to other elements; angles with an H end; other angles), as in scaled quantum-mechanical force fields. And a level may get all angles of one kind wrong in the same direction; the offsets remove such an error from the bonds, but nothing removes it from the angles, so each of the two kinds of angle has a common error of its own.
 Factors, common errors and t are fitted by maximum likelihood, one t per level of theory. The 95% interval holds every t that a simulated likelihood-ratio test does not reject at 5%; the distribution of that ratio does not depend on the factors or the common errors.
 
-Two errors in the pool were known to be extreme before this test was designed: ammonia's angle, which HF makes too flat by 9°, and the O–O bond of dioxirane. The main version leaves both molecules out, which leaves 21. It is repeated with them, without common errors of the angles, with another choice of angles, with one width per kind of coordinate, without the bonds whose reference is uncertain by more than 0.5 mÅ, without allene (whose two equal ends the program counts apart), and at ⟨PBE0/def2-TZVP⟩.
+Two errors in the pool were known to be extreme before this test was designed: ammonia's angle, which HF makes too flat by 9°, and the O–O bond of dioxirane. The main version leaves both molecules out, which leaves 21. S5 lists the repeats: with them, with other choices in the model, without uncertain references, and at ⟨PBE0/def2-TZVP⟩.
 
 *Table 5. What the test can tell apart ⟨model force fields, 21 molecules, 179 bonds and angles, 1000 simulated studies each⟩.*
 
@@ -521,7 +520,7 @@ responsibility for the content. To be signed only when true; the journal's own p
 
 ## Supporting information
 
-S1, results for every molecule, method and level, bond targets, and the widths and correlations of each prior. S2, references, constants, corrections and the electronic term. S3, the offsets and the reference pool. S4, settings, limits and commands. S5, further fits and repeats. S6, how the test molecules shaped the program, and every version of the rules.
+S1, results for every molecule, method and level, bond targets, and the widths and correlations of each prior. S2, references, constants, corrections and the electronic term. S3, the offsets and the reference pool. S4, settings, limits and commands. S5, the definition of every further fit and repeat, and the simulations. S6, how the test molecules shaped the program, and every version of the rules.
 
 ## References
 
