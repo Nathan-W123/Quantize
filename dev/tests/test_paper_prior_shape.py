@@ -127,7 +127,7 @@ def test_the_covariance_test_answers_on_correlation_alone():
     assert [v["answer"] for v in (a, *more)].count("yes") >= 6 and [v["answer"] for v in (b, *rest)].count("no") >= 6
     f = a["width_factors"]["surface"]
     assert [f[0], f[1], f[3]] == pytest.approx(sizes, rel=0.35) and f[2] == 1.0          # that kind is absent
-    assert min(a["power"].values()) > 0.9 and sum(a["each"]) == pytest.approx(a["loglik_gain"], abs=1e-6)
+    assert a["chances"]["surface"]["yes"] > 0.75 and a["chances"]["diagonal"]["no"] > 0.75 and sum(a["each"]) == pytest.approx(a["loglik_gain"], abs=1e-6)
     es, Hs, Ps, Js, kinds = _toy(10, 5, "surface")
     same = ps.correlation_test(es, Ps, Ps, Js, kinds, draws=60)               # one prior against itself
     assert same["answer"] == "undecided" and abs(same["loglik_gain"]) < 1e-6
@@ -154,7 +154,7 @@ def test_errors_the_preferred_prior_cannot_describe_leave_the_question_open():
     rng = np.random.default_rng(8)
     burst = [e * (20.0 if i % 15 == 0 else 1.0) * rng.uniform(0.9, 1.1) for i, e in enumerate(es)]      # a few far too large
     out = ps.correlation_test(burst, Hs, Ps, Js, kinds, draws=100)
-    assert out["p_fit"]["surface"] < 0.05 and out["answer"].startswith("undecided")
+    assert out["p_fit"]["surface"] < 0.05 and out["p_fit"]["forces"] < 0.05 and out["answer"] == "undecided"
     assert ps.misfit(es, Hs, draws=300) > 0.05
 
 
@@ -328,28 +328,108 @@ def test_angles_fixed_by_symmetry_do_not_enter_the_matched_prior():
         assert got == pytest.approx(np.sqrt(np.mean(ps.sd(C, bonds) ** 2)), rel=1e-6)
 
 
-def test_random_bond_forces_give_the_covariance_they_should():
-    rng, a = np.random.default_rng(4), np.array([[3.0, 0.4, 0.2], [0.4, 2.0, -0.3], [0.2, -0.3, 0.6]])
-    bonds = [((0, 1), np.array([1.0, 0, 0])), ((0, 2), np.array([0.6, 0.8, 0]))]
-    R = np.array([r for _, r in bonds])
-    f = R.T @ rng.standard_normal((2, 400000)) + np.sqrt(0.01 * 2 / 3) * rng.standard_normal((3, 400000))
-    got = np.cov(np.linalg.solve(a, f))
-    assert np.linalg.inv(ps.force_precision(a, bonds)) == pytest.approx(got, rel=0.02, abs=1e-3)
+def test_random_forces_give_the_covariance_they_should():
+    """Pushed's precision is the inverse covariance of H^-1 J' f, f independent with one size per kind; its
+    likelihood is the Gaussian one, at its maximum; and it can be compared with Scaled's."""
+    rng = np.random.default_rng(4)
+    es, Hs, Ps, Js, kinds = _toy(30, 9, "none")
+    c, s = ps.Pushed(Hs, Js, kinds), np.array([0.3, 2.0, 1.0, 0.01])
+    H, J = Hs[0], Js[0]
+    moves = np.linalg.solve(H, J.T @ (s[[0, 1, 3]][:, None] * rng.standard_normal((3, 400000))))
+    assert np.linalg.inv(c.precisions(s)[0]) == pytest.approx(np.cov(moves), rel=0.02, abs=2e-3 * np.cov(moves).max())
+    top, f = c.fit(c.moments([e[:, None] for e in es])[0])
+
+    def loglik(precs):
+        return sum(0.5 * (np.linalg.slogdet(P)[1] - e @ P @ e) for P, e in zip(precs, es))
+    assert top == pytest.approx(loglik(c.precisions(f)), abs=1e-6)
+    assert all(loglik(c.precisions(f * np.array(q))) < top for q in ((1.05, 1, 1, 1), (1, 0.95, 1, 1), (1, 1, 1, 1.05), (1, 1, 1, 0.95)))
+    b = ps.Scaled(Hs, Js, kinds)
+    v, g = b.fit(b.moments([e[:, None] for e in es])[0])
+    assert v == pytest.approx(loglik(b.precisions(g)), abs=1e-6)              # both leave out the same constant
 
 
-def test_the_whole_test_runs_and_repeats_without_the_largest(tmp_path):
-    rows = []
+def test_the_whole_test_runs_and_repeats_without_the_outliers(tmp_path):
+    """Made-up errors for five real reference molecules with a made-up surface, through the files the run writes."""
     from dev.offset_references import CALIBRATION_RE
-    have = [m for m in CALIBRATION_RE if len(m.elems) == 3][:3]
-    rng = np.random.default_rng(1)
-    for m in have:
-        x = _bent(1.1, 110.0)[[0, 1, 2]]
-        ref = _bent(1.1 + 0.01 * rng.normal(), 110.0 + rng.normal())
-        np.savez(tmp_path / f"hf_{m.key}_shape.npz", coords=x, reference=ref, hessian_bohr=_hessian())
-        rows.append({"key": m.key, "pairs": PAIRS, "angles": TRI, "sigma_x_ang": 0.02})
+    from backend.quantum import _detect_bonds
+    rng, rows = np.random.default_rng(1), []
+    for m in CALIBRATION_RE:
+        if m.key not in ("ammonia", "dioxirane", "difluoromethane", "hydrogen_isocyanide", "vinyl_alcohol"):
+            continue
+        elems, ref = list(m.elems), np.asarray(m.geometry, float)
+        pairs = [(int(i), int(j)) for i, j in _detect_bonds(ref, elems)]
+        tri = ps.valence_angles(pairs, ref)
+        V = ps.symmetric_space(elems, ref)
+        x = ref + (V @ rng.normal(0, 0.003, V.shape[1])).reshape(-1, 3)
+        q = np.array([ps.bond_row(x, *p) for p in pairs] + [ps.angle_row(x, a) / 30 for a in tri])
+        H = (3.0 * q.T @ q + 0.3 * np.eye(x.size)) * ps.BOHR ** 2
+        np.savez(tmp_path / f"hf_{m.key}_shape.npz", coords=x, reference=ref, hessian_bohr=H, coords_theory=x)
+        rows.append({"key": m.key, "pairs": pairs, "angles": tri, "sigma_x_ang": 0.02, **ps.prior_widths(x, H, pairs, tri, 0.02)})
+    assert len(rows) == 5
     out = ps.shape_test(rows, "hf", tmp_path, draws=40)
-    assert out["directions"] == sum(ps.symmetric_space(list(m.elems), _bent(1.1, 110.0)).shape[1] for m in have)
-    if len(rows) > 1:
-        assert set(out["without_largest"]) == {"loglik_gain", "p_if_diagonal", "p_if_surface", "verdict"}
-    assert set(out["as_used"]) == {"surface", "predicates", *ps.FORCES} and all(0 < v["p_fit"] <= 1 for v in out["as_used"].values())
-    assert set(out["false_preference"]) == {"the fitted diagonal prior", "independent, sizes of Table 2", "independent, one size for bonds"}
+    assert set(out["repeats"]) == {"without the largest share", "without ammonia and dioxirane"}
+    rest = ps.shape_test([r for r in rows if r["key"] not in ps.OUTLIERS], "hf", tmp_path, draws=40)
+    got = out["repeats"]["without ammonia and dioxirane"]
+    assert got["loglik_gain"] == pytest.approx(rest["loglik_gain"], abs=1e-6) and got["over_forces"] == pytest.approx(rest["over_forces"], abs=1e-6)
+    assert out["directions"] > rest["directions"] and out["answer"] in ps.ANSWERS and "without ammonia and dioxirane" not in rest["repeats"]
+    assert set(out["as_used"]) == {"surface", "predicates"} and all(0 < v["p_fit"] <= 1 for v in out["as_used"].values())
+    assert set(out["false_preference"]) == {"the fitted diagonal prior", "independent, sizes of Table 3", "independent, one size for bonds"}
+    assert abs(out["gain_in_radians"] - out["loglik_gain"]) < 5
+
+
+def test_errors_from_random_forces_are_not_taken_for_the_inverse_hessian():
+    """D-512: they are correlated by the same Hessian, so they beat "no correlation"; "yes" needs more."""
+    Hs, Js = (_toy(60, 40, "surface")[i] for i in (1, 3))
+    kinds, bonds = [np.array([0, 1, 3])] * 60, [((0, 1), np.array([1.0, 0, 0])), ((0, 2), np.array([0, 1.0, 0]))]
+    Ps = [ps.matched_diagonal(np.linalg.inv(H), bonds, [((1, 0, 2), J[2])])[1] for H, J in zip(Hs, Js)]
+    truth = ps.Pushed(Hs, Js, kinds).precisions(np.array([200.0, 300.0, 1.0, 2.0]))
+    answers = []
+    for seed in range(6):
+        rng = np.random.default_rng(seed)
+        es = [d[:, 0] for d in ps.draws_from(truth, 1.0, 1, rng)]
+        out = ps.correlation_test(es, Hs, Ps, Js, kinds, draws=60, seed=seed)
+        answers.append(out["answer"])
+        assert out["loglik_gain"] > 0 > out["over_forces"] and out["p_if_diagonal"] < 0.05
+    assert answers.count("correlated") >= 5 and "yes" not in answers
+    c = out["chances"]
+    assert set(c) == {"surface", "diagonal", "forces"} and all(sum(v.values()) == pytest.approx(1) and set(v) == set(ps.ANSWERS) for v in c.values())
+    assert c["forces"]["yes"] <= 0.1 < 0.6 < c["forces"]["correlated"]
+
+
+def test_the_rows_of_table_3():
+    assert [ps.table_3_kind(*p) for p in (("H", "C"), ("O", "H"), ("C", "C"), ("O", "C"), ("F", "C"), ("C", "Cl"), ("S", "C"), ("O", "O"), ("N", "N"))] == \
+        ["to hydrogen"] * 2 + ["C-C, C-N, C-O"] * 2 + ["C-F, C-Cl"] * 2 + ["C-S", "other", "other"]
+
+
+def test_the_width_column_is_the_priors_own_beside_the_offsets_error(tmp_path, monkeypatch):
+    """Vinyl alcohol with stated force constants: each distinct bond once, its width over the
+    symmetric displacements, and theory less offset less reference."""
+    from dev.offset_references import CALIBRATION_RE
+    m = next(m for m in CALIBRATION_RE if m.key == "vinyl_alcohol")
+    name, elems, ref = m.key, list(m.elems), np.asarray(m.geometry, float)
+    from backend.quantum import _detect_bonds
+    pairs = [(int(i), int(j)) for i, j in _detect_bonds(ref, elems)]
+    tri = ps.valence_angles(pairs, ref)
+    k = {p: 2.0 + i for i, p in enumerate(pairs)}                                                          # Ha/A^2, all different
+    H = sum(k[p] * np.outer(ps.bond_row(ref, *p), ps.bond_row(ref, *p)) for p in pairs) \
+        + sum(1e-3 * np.outer(ps.angle_row(ref, a), ps.angle_row(ref, a)) for a in tri)
+    n = np.cross(ref[1] - ref[0], ref[2] - ref[0])
+    out = np.tile(n / np.linalg.norm(n), (len(ref), 1)) * np.array([1.0 if i == pairs[0][0] else -1 / 3 for i in range(len(ref))])[:, None]
+    H = (H + 0.1 * np.outer(out.ravel(), out.ravel())) * ps.BOHR ** 2                                      # and out of the plane
+    theory = ref.copy()
+    theory[pairs[0][1]] += 0.013 * (ref[pairs[0][1]] - ref[pairs[0][0]]) / np.linalg.norm(ref[pairs[0][1]] - ref[pairs[0][0]])
+    np.savez(tmp_path / f"hf_{name}_shape.npz", coords=ref, reference=ref, hessian_bohr=H, coords_theory=theory)
+    row = {"key": name, "pairs": pairs, "temperature_k": 300.0}
+    from backend.spectral.bond_offset_tilt import bond_class
+    classes = sorted({bond_class(elems[i], elems[j]) for i, j in pairs})
+    monkeypatch.setattr(ps, "offsets_without", lambda level, key: {c: 0.002 for c in classes[:2]})          # the third class has no other molecule
+    got = ps.bond_widths([row], "hf", tmp_path)
+    want = [p for p in pairs if bond_class(elems[p[0]], elems[p[1]]) in classes[:2]]
+    assert len(got) == len(want) < len(pairs)
+    for (what, width, err), p in zip(got, want):
+        assert what == ps.table_3_kind(elems[p[0]], elems[p[1]])
+        assert width == pytest.approx(1e3 * np.sqrt(300.0 / ps.KELVIN_PER_HARTREE / k[p]), rel=0.02)
+        assert err == pytest.approx(1e3 * (np.linalg.norm(theory[p[0]] - theory[p[1]]) - np.linalg.norm(ref[p[0]] - ref[p[1]])) - 2.0, abs=1e-6)
+    assert got[want.index(pairs[0])][2] == pytest.approx(11.0, abs=1e-6)
+    lines = ps.width_lines([("to hydrogen", 3.0, -1.0), ("to hydrogen", 4.0, 7.0), ("C-S", 1.0, 9.0)])
+    assert "to hydrogen (2) 3.5, 5.0; C-S (1) 1.0, 9.0" in lines[0] and lines[1].endswith("3 bonds: -0.50")

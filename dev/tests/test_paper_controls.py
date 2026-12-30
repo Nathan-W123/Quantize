@@ -171,12 +171,14 @@ def test_the_wording_follows_the_recorded_rule():
 def test_what_the_repeats_leave_of_a_verdict():
     e = np.linspace(-1, 1, 12)
     more, none, less = e - 5, e, e + 5
-    assert pc.final("more accurate", "more accurate", {"with a": more, "without b": more}) == "more accurate"
-    assert pc.final("more accurate", "more accurate", {"with a": more, "without b": none}) == "more accurate, but undecided without b"
-    assert pc.final("more accurate", "more accurate", {"with a": less, "without b": none}) == "withdrawn: more accurate, but the reverse with a"
-    assert pc.final("undecided", "undecided", {"with a": less}) == "undecided"
-    assert pc.final("more accurate", "less accurate", {}).startswith("undecided: more accurate as run, less accurate with")
-    assert pc.final("less accurate", "less accurate", {"with a": more[:2]}) == "less accurate"              # two molecules say nothing
+    held = {"with symmetry held": "more accurate"}
+    assert pc.final("more accurate", held, {"with a": more, "without b": more}) == "more accurate"
+    assert pc.final("more accurate", held, {"with a": more, "without b": none}) == "more accurate, but undecided without b"
+    assert pc.final("more accurate", held, {"with a": less, "without b": none}) == "withdrawn: more accurate, but the reverse with a"
+    assert pc.final("undecided", {"with symmetry held": "undecided"}, {"with a": less}) == "undecided"
+    assert pc.final("more accurate", {"with symmetry held": "less accurate"}, {}) == "undecided: more accurate as run, less accurate with symmetry held"
+    assert pc.final("more accurate", {**held, "with better angles": "undecided"}, {}) == "undecided: more accurate as run, undecided with better angles"
+    assert pc.final("less accurate", {"with symmetry held": "less accurate"}, {"with a": more[:2]}) == "less accurate"      # two molecules say nothing
 
 
 def test_the_simulated_rates_are_what_they_say():
@@ -186,6 +188,8 @@ def test_the_simulated_rates_are_what_they_say():
     assert float(nothing[2].strip("%")) == pytest.approx(10 * float(nothing[1]), abs=0.51)                      # the half-width's share of 10 mA
     sure = pc.rates(rng.normal(-3, 1, (18, 500)), np.full(500, 10.0)).split(" | ")
     assert sure[3] == "100.0%" and sure[4] == "0.0%"
+    half = float(sure[1])
+    assert float(sure[5].strip("%")) == pytest.approx(10 * (3 + half), abs=2.0)                                 # what the interval still allows
 
 
 def test_the_simulated_baseline_is_the_benchmarks_own(saved):
@@ -292,7 +296,7 @@ def _controls(run, value, **checks):
             "fits": {n: {f: fit(value - 1.5 * (n == "hybrid_quadratic")) for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
             "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0,
-            "free_baseline": {f: fit(value + 1.0) for f in ("shared", "electronic")},
+            "free_baseline": {f: fit(value + 1.0) for f in ("shared", "electronic", *(["mp2_angles"] if run["arm"] == "hybrid_mp2" else []))},
             "checks": {"free_baseline_differs_ma": 0.0, "free_own_weights_differs_ma": 0.0, "covariance_differs": 0.0, "same_rows": 0.0,
                        "hybrid_moves_ma": 0.0, **checks}}
 
@@ -323,15 +327,15 @@ def test_the_table_averages_the_molecules_the_main_tables_do(tmp_path):
 
 
 def test_a_primary_verdict_needs_both_baselines_and_the_repeats(tmp_path):
-    def line(d):
-        return [c.strip() for c in next(x for x in pc.table(d).splitlines() if x.startswith("| hf, full, class offsets, Eq. (7) |")).strip("|").split("|")]
+    def line(d, targets="class offsets"):
+        return [c.strip() for c in next(x for x in pc.table(d).splitlines() if x.startswith(f"| hf, full, {targets}, Eq. (7) |")).strip("|").split("|")]
 
-    def change(d, edit):
-        for p in d.glob("hf_*_hybrid_controls.json"):
+    def change(d, edit, arm="hybrid", targets="class offsets"):
+        for p in d.glob(f"hf_*_{arm}_controls.json"):
             c = json.loads(p.read_text())
             edit(c)
             p.write_text(json.dumps(c))
-        return line(d)[6]
+        return line(d, targets)[6]
     cells = line(_folder(tmp_path / "a"))
     assert cells[1:3] == ["4", "-2.850"] and cells[6] == "more accurate"
     low, high = (float(v) for v in cells[4].split(" to "))
@@ -339,6 +343,7 @@ def test_a_primary_verdict_needs_both_baselines_and_the_repeats(tmp_path):
     assert cells[7].startswith("-1.850") and cells[10].endswith("; 4")       # none of these four is disputed
     assert cells[8].startswith("-2.500") and "held -1.500" in cells[8] and cells[8].endswith("; 4")
     assert cells[9].startswith("-2.800") and cells[11].startswith("-0.285")
+    assert cells[12].startswith("-2.500") and "held -1.500" in cells[12] and cells[12].endswith("; 4") and cells[13] == "-"
 
     def as_good(c):                                                           # the held baseline does as well as the hybrid
         c["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] = 1.0 + 0.3 * (c["key"] == "furan")
@@ -350,6 +355,45 @@ def test_a_primary_verdict_needs_both_baselines_and_the_repeats(tmp_path):
         return edit
     assert change(_folder(tmp_path / "c"), electronic(1.5)) == "more accurate, but undecided with the electronic term"
     assert change(_folder(tmp_path / "d"), electronic(0.2)) == "withdrawn: more accurate, but the reverse with the electronic term"
+
+    # D-512: the shared-error weights are a repeat of every Eq. (7) comparison, with either baseline
+    def shared(leg, v):
+        def edit(c):
+            (c["free_baseline"] if leg == "free" else c["fits"]["same_weights"])["shared"]["bond_rms_ma"] = v + 0.3 * (c["key"] == "furan")
+        return edit
+    assert change(_folder(tmp_path / "e"), shared("free", 1.5)) == "more accurate, but undecided with the shared-error weights"
+    assert change(_folder(tmp_path / "f"), shared("held", 0.2)) == "withdrawn: more accurate, but the reverse with the shared-error weights and symmetry held"
+
+
+def test_an_mp2_verdict_needs_the_baseline_that_takes_mp2s_angles_too(tmp_path):
+    """D-512: a rival made with MP2's bonds but the cheap theory's angles is not what anyone would use."""
+    own = []
+
+    def cells(d, edit=lambda c, h: None):
+        for p in d.glob("hf_*_hybrid_mp2_controls.json"):
+            c = json.loads(p.read_text())
+            run = json.loads(Path(str(p).replace("_controls", "_full")).read_text())
+            own.append(run["hybrid_mp2"]["bond_rms_ma"])
+            for fit in [c["free_baseline"][k] for k in c["free_baseline"]] + [c["fits"][n][f] for n in ("same_weights", "same_weights_mp2_angles") for f in ("0.1%", "shared", "electronic")]:
+                fit["bond_rms_ma"] = own[-1] + 3.0                            # every rival clearly worse, the refits of the hybrid as the run
+            for f in ("shared", "electronic"):
+                c["fits"]["hybrid_quadratic"][f]["bond_rms_ma"] = own[-1]
+            edit(c, own[-1])
+            p.write_text(json.dumps(c))
+        return [c.strip() for c in next(x for x in pc.table(d).splitlines() if x.startswith("| hf, full, MP2, Eq. (7) |")).strip("|").split("|")]
+    row = cells(_folder(tmp_path / "a"))
+    assert row[6].startswith("more accurate") and row[13].startswith("-3.000") and "held -3.000" in row[13] and row[13].endswith("; 4")
+
+    def angles(leg):                                                         # as good as the hybrid with the better angles
+        def edit(c, h):
+            fit = c["free_baseline"]["mp2_angles"] if leg == "free" else c["fits"]["same_weights_mp2_angles"]["0.1%"]
+            fit["bond_rms_ma"] = h + (0.3 if c["key"] == "furan" else -0.1)
+        return edit
+    assert cells(_folder(tmp_path / "b"), angles("free"))[6] == "undecided: more accurate as run, undecided with MP2's angles in the baseline"
+    assert cells(_folder(tmp_path / "c"), angles("held"))[6] == \
+        "undecided: more accurate as run, undecided with MP2's angles in the baseline and symmetry held"
+    with pytest.raises(SystemExit, match="without the baseline that takes MP2's angles"):
+        cells(_folder(tmp_path / "d"), lambda c, h: c["free_baseline"].pop("mp2_angles"))
 
 
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):
@@ -575,6 +619,19 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
         for b_ in ref["bond_err_ma"]:
             assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), (name, floor, b_)
     assert len({round(v["0.1%"]["bond_rms_ma"], 2) for v in out["fits"].values()}) >= 5                     # not all one answer
+    assert "same_weights_mp2_angles" not in out["fits"] and "mp2_angles" not in out["free_baseline"]       # not in a class-offset run
+
+    # an MP2 run: the same predicates again with the angles of the MP2 minimum (D-512)
+    mp2 = (1.215, 1.099, 121.9)
+    run |= {"arm": "hybrid_mp2", "hybrid_mp2": run["hybrid"], "me_w_mp2": run["me_w"], "me_mp2": run["me"], "theory_mp2": {"coords": _bent(*mp2).tolist()}}
+    with contextlib.redirect_stdout(io.StringIO()):
+        out2 = pc.fits(run, saved, MOL)
+    ref = best(z["cov_mhz2"], z["target_mhz"], pred(tilt, mp2))
+    got = out2["fits"]["same_weights_mp2_angles"]["0.1%"]
+    for b_ in ref["bond_err_ma"]:
+        assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), b_
+        assert out2["free_baseline"]["mp2_angles"]["bond_err_ma"][b_] == pytest.approx(got["bond_err_ma"][b_], abs=0.05), b_
+    assert abs(got["bond_rms_ma"] - out2["fits"]["same_weights"]["0.1%"]["bond_rms_ma"]) > 0.05              # the angles matter here
 
 
 def _bent(co, ch, hco):

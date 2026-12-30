@@ -708,7 +708,9 @@ def _thin(key, data, scale):
     for arm, legs in (("hybrid", {"theory_offsets": 5.0, "me": 4.0, "me_w": 3.0, "hybrid": 1.0}),
                       ("hybrid_mp2", {"targets_mp2": 6.0, "me_mp2": 4.0, "me_w_mp2": 1.0, "hybrid_mp2": 2.0})):
         r = _row(key, "hf", arm, {}, data=data, xh_bonds=["C-H"], quantum_cache=True)
-        r.update({k: leg(v * scale, rms_z=0.5 * scale) for k, v in legs.items()})
+        r.update({k: leg(v * scale) for k, v in legs.items()})
+        # every bond at z = scale / 2; ketene's two C-H bonds are one distinct bond and furan has only C-O
+        r[arm]["per_bond"] = [{"bond": b, "err_ma": -scale, "sd_ma": 2.0} for b in (["C-O"] if key == "furan" else ["C-O", "C-H", "C-H"])]
         out.append(r)
     return out
 
@@ -739,17 +741,18 @@ def test_partial_table_compares_the_same_molecules_in_every_set(tmp_path):
     assert "| natural | offsets | theory+offsets | 2 | 2 | -8.000 | 4.000 |" in txt
     assert "| natural | MP2 | ME, hybrid's data term | 2 | 0 | +2.000 | 1.000 |" in txt
     assert "| parent | MP2 | MP2 targets | 2 | 2 | -16.000 | 8.000 |" in txt
-    assert "| natural | offsets | 2 | 1.12 |" in txt
+    assert "| natural | offsets | 3 | 1.26 |" in txt                          # rms of 0.5, 1.5, 1.5: over bonds, not molecules
     left = txt[txt.index("Left out at hf"):]
     assert "- oxazole: parent: theory_offsets (not run)" in left and "- furan:" not in left
     assert " s wall" not in txt and "CPU" not in txt
 
 
-def test_partial_table_says_how_many_molecules_have_widths(tmp_path):
+def test_partial_table_says_how_many_bonds_have_widths(tmp_path):
     rows = [x for k in ("furan", "ketene") for x in _thin(k, "parent", 1.0)]
     for r in rows:
         if r["key"] == "ketene":
-            del r[r["arm"]]["rms_z"]
+            for b in r[r["arm"]]["per_bond"]:
+                b["sd_ma"] = None
     th = [_row(k, "hf", "theory", {}, theory=dict(bond_rms_ma=9.0, bond_err_ma={"C-O": 9.0, "C-H": 3.0}))
           for k in ("furan", "ketene")]
     _thin_write(tmp_path, rows + th + [_row("water", "hf", "theory", {"theory": 1.0})])

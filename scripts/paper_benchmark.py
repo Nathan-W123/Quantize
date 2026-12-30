@@ -981,13 +981,15 @@ def partial_table(partial_dir: Path) -> str:
                     se = np.std(diff, ddof=1) / np.sqrt(len(diff)) if len(diff) > 1 else float("nan")
                     lines.append(f"| {d} | {name} | {bname} | {len(diff)} | {int((diff < 0).sum())} | "
                                  f"{diff.mean():+.3f} | {_fmt(se)} |")
-            lines += ["", f"## {level}: the hybrid's bond z rms (error / reported width)",
-                      "| data | targets | n | z rms |", "|---|---|---:|---:|"]
+            lines += ["", f"## {level}: the hybrid's bond z rms (error / reported width), over the distinct bonds of every molecule",
+                      "| data | targets | bonds | z rms |", "|---|---|---:|---:|"]
+            import paper_figures as pf                     # it imports this module
             for d in sets:
+                rows_d = {(lv, k, a): r for (lv, k, a, q), r in by.items() if q == d}
                 for arm, name in (("hybrid", "offsets"), ("hybrid_mp2", "MP2")):
-                    zs = [z for key in ok if (z := by[(level, key, arm, d)][arm].get("rms_z")) is not None]
+                    zs = pf.bond_z(rows_d, ok, level, arm)
                     lines.append(f"| {d} | {name} | {len(zs)} | "
-                                 f"{_fmt(np.sqrt(np.mean(np.square(zs))) if zs else None, '{:.2f}')} |")
+                                 f"{_fmt(np.sqrt(np.mean(np.square(zs))) if len(zs) else None, '{:.2f}')} |")
             lines.append("")
         if dropped:
             lines.append(f"Left out at {level}:")
