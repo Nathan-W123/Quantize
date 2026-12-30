@@ -1,0 +1,886 @@
+{
+ "molecule": "peroxyformic acid HC(=O)OOH (planar), 6 atoms",
+ "downloaded": "2026-12-30",
+ "files": {
+  "fs_2122879_ct5b00622_si_001.pdf": {
+   "url": "https://api.figshare.com/v2/articles/2122879 (file ct5b00622_si_001.pdf)",
+   "sha256": "6cfee34bcbea85693c0fa8281e9aa5288c295fa1ebd68cda483778e4640eb39f"
+  }
+ },
+ "text_extraction": "pdftotext -layout (24.02.0) -> fs_2122879_ct5b00622_si_001.txt; line_no is the line of that file",
+ "source": "Penocchio, Piccardo & Barone, J. Chem. Theory Comput. (2015), doi 10.1021/acs.jctc.5b00622, supporting information",
+ "constants_primary": {
+  "a": "SI ref. 138: Oldani, Ha & Bauder, J. Am. Chem. Soc. 1983, 105, 360-365; not read"
+ },
+ "atom_numbering": "module: 0 C, 1 O (carbonyl), 2 O (C-O), 3 O (O-H), 4 H (C), 5 H (O)",
+ "sigma_levels": {
+  "structure": "not stated (floored, footnote a)",
+  "constants": "not stated"
+ },
+ "structure_table_S2": {
+  "C-H": {
+   "re_SE_B3LYP_SNSD": "1.0901(1)",
+   "re_SE_B2PLYP_VTZ": "1.0905(1)",
+   "re_B2PLYP_VTZ": "1.0919",
+   "line_no": 530,
+   "line": "r(C-H)                 1.0901(1)†      1.0905(1)†      1.0919"
+  },
+  "C=O": {
+   "re_SE_B3LYP_SNSD": "1.2018(1)",
+   "re_SE_B2PLYP_VTZ": "1.2015(1)",
+   "re_B2PLYP_VTZ": "1.2042",
+   "line_no": 531,
+   "line": "r(C=O)                 1.2018(1)       1.2015(1)       1.2042"
+  },
+  "C-O": {
+   "re_SE_B3LYP_SNSD": "1.3374(1)",
+   "re_SE_B2PLYP_VTZ": "1.3368(1)",
+   "re_B2PLYP_VTZ": "1.3406",
+   "line_no": 532,
+   "line": "r(C-O)                 1.3374(1)       1.3368(1)       1.3406"
+  },
+  "O-O": {
+   "re_SE_B3LYP_SNSD": "1.4389(1)",
+   "re_SE_B2PLYP_VTZ": "1.4390(1)",
+   "re_B2PLYP_VTZ": "1.4414",
+   "line_no": 533,
+   "line": "r(O-O)                 1.4389(1)       1.4390(1)       1.4414"
+  },
+  "O-H": {
+   "re_SE_B3LYP_SNSD": "0.9762(3)",
+   "re_SE_B2PLYP_VTZ": "0.9720(3)",
+   "re_B2PLYP_VTZ": "0.9808",
+   "line_no": 534,
+   "line": "r(O-H)                 0.9762(3)       0.9720(3)       0.9808"
+  },
+  "H-C=O": {
+   "re_SE_B3LYP_SNSD": "126.98(2)",
+   "re_SE_B2PLYP_VTZ": "126.96(1)",
+   "re_B2PLYP_VTZ": "127.05",
+   "line_no": 535,
+   "line": "a(H-C=O)             126.98(2)       126.96(1)       127.05"
+  },
+  "H-C-O": {
+   "re_SE_B3LYP_SNSD": "108.73(1)",
+   "re_SE_B2PLYP_VTZ": "108.72(1)",
+   "re_B2PLYP_VTZ": "108.43",
+   "line_no": 536,
+   "line": "a(H-C-O)             108.73(1)       108.72(1)       108.43"
+  },
+  "O=C-O": {
+   "re_SE_B3LYP_SNSD": "124.29(2)",
+   "re_SE_B2PLYP_VTZ": "124.32(2)",
+   "re_B2PLYP_VTZ": "124.52",
+   "line_no": 537,
+   "line": "a(O=C-O)             124.29(2)       124.32(2)       124.52"
+  },
+  "C-O-O": {
+   "re_SE_B3LYP_SNSD": "110.29(1)",
+   "re_SE_B2PLYP_VTZ": "110.31(1)",
+   "re_B2PLYP_VTZ": "110.70",
+   "line_no": 538,
+   "line": "a(C-O-O)             110.29(1)       110.31(1)       110.70"
+  },
+  "O-O-H": {
+   "re_SE_B3LYP_SNSD": "100.56(1)",
+   "re_SE_B2PLYP_VTZ": "100.78(1)",
+   "re_B2PLYP_VTZ": "100.42",
+   "line_no": 539,
+   "line": "a(O-O-H)             100.56(1)       100.78(1)       100.42"
+  }
+ },
+ "structure_table_S2_quality": [
+  {
+   "line_no": 540,
+   "line": "Rms resid. [MHz]       0.0002          0.0002             -"
+  },
+  {
+   "line_no": 541,
+   "line": "Mean ∆e [uÅ2 ]      −0.01526        −0.00787             -"
+  }
+ ],
+ "ground_state_constants_and_corrections_table_S4": [
+  {
+   "table": "SI Table S4",
+   "entry_label": "parent",
+   "minus_dBvib_B3LYP_SNSD": 81.075,
+   "minus_dBvib_B2PLYP_VTZ": 90.21,
+   "dBel_B3LYP_AVTZ": -1.626,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 20251.568,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "20251.568(3)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1535,
+   "line": "parent           A           20251.568(3)a               81.075                90.210     −1.626"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "parent",
+   "minus_dBvib_B3LYP_SNSD": 105.305,
+   "minus_dBvib_B2PLYP_VTZ": 105.712,
+   "dBel_B3LYP_AVTZ": -0.27,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7624.382,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "7624.382(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1536,
+   "line": "B            7624.382(1)a              105.305               105.712     −0.270"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "parent",
+   "minus_dBvib_B3LYP_SNSD": 67.651,
+   "minus_dBvib_B2PLYP_VTZ": 68.1,
+   "dBel_B3LYP_AVTZ": -0.063,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5534.063,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "5534.063(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1537,
+   "line": "C            5534.063(1)a               67.651                68.100     −0.063"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)OOD",
+   "minus_dBvib_B3LYP_SNSD": 91.24,
+   "minus_dBvib_B2PLYP_VTZ": 99.12,
+   "dBel_B3LYP_AVTZ": -1.455,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 19203.045,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "19203.045(4)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1538,
+   "line": "HC(=O)OOD        A           19203.045(4)a               91.240                99.120     −1.455"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)OOD",
+   "minus_dBvib_B3LYP_SNSD": 100.994,
+   "minus_dBvib_B2PLYP_VTZ": 100.42,
+   "dBel_B3LYP_AVTZ": -0.267,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7595.532,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "7595.532(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1539,
+   "line": "B            7595.532(1)a              100.994               100.420     −0.267"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)OOD",
+   "minus_dBvib_B3LYP_SNSD": 64.29,
+   "minus_dBvib_B2PLYP_VTZ": 64.254,
+   "dBel_B3LYP_AVTZ": -0.061,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5438.586,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "5438.586(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1540,
+   "line": "C            5438.586(1)a               64.290                64.254     −0.061"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "DC(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 73.055,
+   "minus_dBvib_B2PLYP_VTZ": 81.417,
+   "dBel_B3LYP_AVTZ": -1.385,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 18686.739,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "18686.739(3)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1541,
+   "line": "DC(=O)OOH        A           18686.739(3)a               73.055                81.417     −1.385"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "DC(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 100.787,
+   "minus_dBvib_B2PLYP_VTZ": 101.043,
+   "dBel_B3LYP_AVTZ": -0.257,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7443.049,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "7443.049(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1542,
+   "line": "B            7443.049(1)a              100.787               101.043     −0.257"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "DC(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 62.815,
+   "minus_dBvib_B2PLYP_VTZ": 63.218,
+   "dBel_B3LYP_AVTZ": -0.059,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5318.507,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "5318.507(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1543,
+   "line": "C            5318.507(1)a               62.815                63.218     −0.059"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "H13C(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 76.569,
+   "minus_dBvib_B2PLYP_VTZ": 85.55,
+   "dBel_B3LYP_AVTZ": -1.595,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 20049.981,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "20049.981(2)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1544,
+   "line": "H13 C(=O)OOH     A           20049.981(2)a               76.569                85.550     −1.595"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "H13C(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 103.935,
+   "minus_dBvib_B2PLYP_VTZ": 104.374,
+   "dBel_B3LYP_AVTZ": -0.265,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7561.8883,
+   "decimals": 4,
+   "sigma": 0.0008,
+   "printed": "7561.8883(8)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1545,
+   "line": "B            7561.8883(8)a             103.935               104.374     −0.265"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "H13C(=O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 66.479,
+   "minus_dBvib_B2PLYP_VTZ": 66.935,
+   "dBel_B3LYP_AVTZ": -0.062,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5486.0578,
+   "decimals": 4,
+   "sigma": 0.0007,
+   "printed": "5486.0578(7)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1546,
+   "line": "C            5486.0578(7)a              66.479                66.935     −0.062"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=18O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 83.028,
+   "minus_dBvib_B2PLYP_VTZ": 91.805,
+   "dBel_B3LYP_AVTZ": -1.547,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 19778.6,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "19778.600(3)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1547,
+   "line": "HC(=18 O)OOH     A           19778.600(3)a               83.028                91.805     −1.547"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=18O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 98.581,
+   "minus_dBvib_B2PLYP_VTZ": 98.912,
+   "dBel_B3LYP_AVTZ": -0.246,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7278.364,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "7278.364(1)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1548,
+   "line": "B            7278.364(1)a               98.581                98.912     −0.246"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=18O)OOH",
+   "minus_dBvib_B3LYP_SNSD": 64.353,
+   "minus_dBvib_B2PLYP_VTZ": 64.762,
+   "dBel_B3LYP_AVTZ": -0.058,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5315.7569,
+   "decimals": 4,
+   "sigma": 0.0009,
+   "printed": "5315.7569(9)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1549,
+   "line": "C            5315.7569(9)a              64.353                64.762     −0.058"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18OOH",
+   "minus_dBvib_B3LYP_SNSD": 78.013,
+   "minus_dBvib_B2PLYP_VTZ": 86.625,
+   "dBel_B3LYP_AVTZ": -1.51,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 19489.021,
+   "decimals": 3,
+   "sigma": 0.008,
+   "printed": "19489.021(8)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1550,
+   "line": "HC(=O)18 OOH     A           19489.021(8)a               78.013                86.625     −1.510"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18OOH",
+   "minus_dBvib_B3LYP_SNSD": 102.024,
+   "minus_dBvib_B2PLYP_VTZ": 102.528,
+   "dBel_B3LYP_AVTZ": -0.264,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7548.988,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "7548.988(3)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1551,
+   "line": "B            7548.988(3)a              102.024               102.528     −0.264"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18OOH",
+   "minus_dBvib_B3LYP_SNSD": 65.048,
+   "minus_dBvib_B2PLYP_VTZ": 65.541,
+   "dBel_B3LYP_AVTZ": -0.061,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5436.37,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "5436.370(2)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1552,
+   "line": "C            5436.370(2)a               65.048                65.541     −0.061"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)O18OH",
+   "minus_dBvib_B3LYP_SNSD": 74.424,
+   "minus_dBvib_B2PLYP_VTZ": 83.753,
+   "dBel_B3LYP_AVTZ": -1.556,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 19830.311,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "19830.311(7)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1553,
+   "line": "HC(=O)O18 OH     A           19830.311(7)a               74.424                83.753     −1.556"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)O18OH",
+   "minus_dBvib_B3LYP_SNSD": 100.504,
+   "minus_dBvib_B2PLYP_VTZ": 100.718,
+   "dBel_B3LYP_AVTZ": -0.244,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7266.697,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "7266.697(3)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1554,
+   "line": "B            7266.697(3)a              100.504               100.718     −0.244"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)O18OH",
+   "minus_dBvib_B3LYP_SNSD": 64.869,
+   "minus_dBvib_B2PLYP_VTZ": 65.212,
+   "dBel_B3LYP_AVTZ": -0.058,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5313.265,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "5313.265(2)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1555,
+   "line": "C            5313.265(2)a               64.869                65.212     −0.058"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18O18OH",
+   "minus_dBvib_B3LYP_SNSD": 70.87,
+   "minus_dBvib_B2PLYP_VTZ": 79.403,
+   "dBel_B3LYP_AVTZ": -1.436,
+   "ref_letter": "a",
+   "comp": "A",
+   "value": 19027.801,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "19027.801(7)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1556,
+   "line": "HC(=O)18 O18 OH A            19027.801(7)a               70.870                79.403     −1.436"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18O18OH",
+   "minus_dBvib_B3LYP_SNSD": 97.643,
+   "minus_dBvib_B2PLYP_VTZ": 98.164,
+   "dBel_B3LYP_AVTZ": -0.24,
+   "ref_letter": "a",
+   "comp": "B",
+   "value": 7212.332,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "7212.332(2)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1557,
+   "line": "B            7212.332(2)a               97.643                98.164     −0.240"
+  },
+  {
+   "table": "SI Table S4",
+   "entry_label": "HC(=O)18O18OH",
+   "minus_dBvib_B3LYP_SNSD": 62.369,
+   "minus_dBvib_B2PLYP_VTZ": 62.85,
+   "dBel_B3LYP_AVTZ": -0.056,
+   "ref_letter": "a",
+   "comp": "C",
+   "value": 5225.258,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "5225.258(2)a",
+   "file": "fs_2122879_ct5b00622_si_001.txt",
+   "line_no": 1558,
+   "line": "C            5225.258(2)a               62.369                62.850     −0.056"
+  }
+ ],
+ "Be_printed": "no; computed below from the printed columns",
+ "semi_experimental_equilibrium_constants_computed_here": {
+  "parent": {
+   "B3LYP/SNSD": {
+    "A": 20334.269,
+    "B": 7729.957,
+    "C": 5601.777
+   },
+   "B2PLYP/VTZ": {
+    "A": 20343.404,
+    "B": 7730.364,
+    "C": 5602.226
+   }
+  },
+  "HC(=O)OOD": {
+   "B3LYP/SNSD": {
+    "A": 19295.74,
+    "B": 7696.793,
+    "C": 5502.937
+   },
+   "B2PLYP/VTZ": {
+    "A": 19303.62,
+    "B": 7696.219,
+    "C": 5502.901
+   }
+  },
+  "DC(=O)OOH": {
+   "B3LYP/SNSD": {
+    "A": 18761.179,
+    "B": 7544.093,
+    "C": 5381.381
+   },
+   "B2PLYP/VTZ": {
+    "A": 18769.541,
+    "B": 7544.349,
+    "C": 5381.784
+   }
+  },
+  "H13C(=O)OOH": {
+   "B3LYP/SNSD": {
+    "A": 20128.145,
+    "B": 7666.0883,
+    "C": 5552.5988
+   },
+   "B2PLYP/VTZ": {
+    "A": 20137.126,
+    "B": 7666.5273,
+    "C": 5553.0548
+   }
+  },
+  "HC(=18O)OOH": {
+   "B3LYP/SNSD": {
+    "A": 19863.175,
+    "B": 7377.191,
+    "C": 5380.1679
+   },
+   "B2PLYP/VTZ": {
+    "A": 19871.952,
+    "B": 7377.522,
+    "C": 5380.5769
+   }
+  },
+  "HC(=O)18OOH": {
+   "B3LYP/SNSD": {
+    "A": 19568.544,
+    "B": 7651.276,
+    "C": 5501.479
+   },
+   "B2PLYP/VTZ": {
+    "A": 19577.156,
+    "B": 7651.78,
+    "C": 5501.972
+   }
+  },
+  "HC(=O)O18OH": {
+   "B3LYP/SNSD": {
+    "A": 19906.291,
+    "B": 7367.445,
+    "C": 5378.192
+   },
+   "B2PLYP/VTZ": {
+    "A": 19915.62,
+    "B": 7367.659,
+    "C": 5378.535
+   }
+  },
+  "HC(=O)18O18OH": {
+   "B3LYP/SNSD": {
+    "A": 19100.107,
+    "B": 7310.215,
+    "C": 5287.683
+   },
+   "B2PLYP/VTZ": {
+    "A": 19108.64,
+    "B": 7310.736,
+    "C": 5288.164
+   }
+  }
+ },
+ "Be_convention": "Be^SE = B0 + (printed -dBvib column) - (printed dBel column)",
+ "text_quotes": {
+  "table_S2_footnote_a": [
+   {
+    "line_no": 593,
+    "line": "a) All fits have been performed on moments of inertia. The uncertainties on the geometrical parameters are"
+   },
+   {
+    "line_no": 594,
+    "line": "reported within parentheses, rounded to 1 · 10−4 Å for lengths and 1 · 10−2 degrees for angles if smaller"
+   },
+   {
+    "line_no": 595,
+    "line": "β"
+   },
+   {
+    "line_no": 596,
+    "line": "than these values. ∆e = I C − I B − I A is the inertial defect. † denotes the inclusion of ∆Bel ."
+   },
+   {
+    "line_no": 597,
+    "line": "SE"
+   },
+   {
+    "line_no": 598,
+    "line": "B3LYP/SNSD re taken from ref. 1 for all molecules, with the exception of peroxyformic acid, from this"
+   }
+  ],
+  "table_S4_references": [
+   {
+    "line_no": 1596,
+    "line": "Subscripts p and o stand for in plane and out of plane, respectively."
+   },
+   {
+    "line_no": 1597,
+    "line": "References: a) 138; b) 139; c) 140."
+   }
+  ],
+  "ref_138": [
+   {
+    "line_no": 2277,
+    "line": "(138) Oldani, M.; Ha, T. K.; Bauder, A. Microwave spectrum, dipole moment, and substi-"
+   },
+   {
+    "line_no": 2278,
+    "line": "tution structure of peroxyformic acid. J. Am. Chem. Soc. 1983, 105, 360–365."
+   }
+  ]
+ },
+ "corrections_and_electronic_term": {
+  "vibrational": "B2PLYP/VTZ (primary), B3LYP/SNSD (second)",
+  "electronic": "included, B3LYP/AVTZ",
+  "fixed_parameters": "no statement found"
+ },
+ "doubts": [
+  "no dihedral printed; planar form with O=C-O-O and C-O-O-H at 0 settled from the constants"
+ ],
+ "checks": {
+  "what": "rigid-rotor constants (A >= B >= C) of the entry's geometry and masses, K = 505379.009 MHz u A^2; percent = 100 (X - rigid) / rigid",
+  "transcription": "Tables S2 and S4 typed a second time from page images and compared by script: no difference",
+  "B0_minus_rigid_percent_range": {
+   "A": [
+    -0.519,
+    -0.421
+   ],
+   "B": [
+    -1.38,
+    -1.317
+   ],
+   "C": [
+    -1.214,
+    -1.166
+   ]
+  },
+  "Be_SE_minus_rigid_percent_max_and_median_abs": {
+   "B3LYP/SNSD": {
+    "A": [
+     0.04677,
+     0.04289
+    ],
+    "B": [
+     0.01534,
+     0.01344
+    ],
+    "C": [
+     0.00606,
+     0.00476
+    ]
+   },
+   "B2PLYP/VTZ": {
+    "A": [
+     0.00429,
+     0.00172
+    ],
+    "B": [
+     0.00875,
+     0.00828
+    ],
+    "C": [
+     0.00334,
+     0.00308
+    ]
+   }
+  },
+  "per_species": {
+   "parent": {
+    "rigid_rotor_mhz": [
+     20343.2778,
+     7731.0392,
+     5602.0839
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4508,
+     -1.3796,
+     -1.2142
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04428,
+      -0.014,
+      -0.00548
+     ],
+     "B2PLYP/VTZ": [
+      0.00062,
+      -0.00873,
+      0.00254
+     ]
+    }
+   },
+   "HC(=O)OOD": {
+    "rigid_rotor_mhz": [
+     19303.1815,
+     7696.8726,
+     5502.7345
+    ],
+    "B0_minus_rigid_percent": [
+     -0.5188,
+     -1.3166,
+     -1.1658
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.03855,
+      -0.00103,
+      0.00368
+     ],
+     "B2PLYP/VTZ": [
+      0.00227,
+      -0.00849,
+      0.00303
+     ]
+    }
+   },
+   "DC(=O)OOH": {
+    "rigid_rotor_mhz": [
+     18769.24,
+     7544.9383,
+     5381.6143
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4396,
+     -1.3504,
+     -1.1726
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04295,
+      -0.0112,
+      -0.00434
+     ],
+     "B2PLYP/VTZ": [
+      0.0016,
+      -0.00781,
+      0.00315
+     ]
+    }
+   },
+   "H13C(=O)OOH": {
+    "rigid_rotor_mhz": [
+     20136.8994,
+     7667.1464,
+     5552.8809
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4316,
+     -1.3728,
+     -1.2034
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04347,
+      -0.0138,
+      -0.00508
+     ],
+     "B2PLYP/VTZ": [
+      0.00113,
+      -0.00807,
+      0.00313
+     ]
+    }
+   },
+   "HC(=18O)OOH": {
+    "rigid_rotor_mhz": [
+     19871.0998,
+     7378.1558,
+     5380.4064
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4655,
+     -1.3525,
+     -1.2016
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.03988,
+      -0.01308,
+      -0.00443
+     ],
+     "B2PLYP/VTZ": [
+      0.00429,
+      -0.00859,
+      0.00317
+     ]
+    }
+   },
+   "HC(=O)18OOH": {
+    "rigid_rotor_mhz": [
+     19576.6823,
+     7652.4499,
+     5501.8125
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4478,
+     -1.352,
+     -1.1895
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04157,
+      -0.01534,
+      -0.00606
+     ],
+     "B2PLYP/VTZ": [
+      0.00242,
+      -0.00875,
+      0.0029
+     ]
+    }
+   },
+   "HC(=O)O18OH": {
+    "rigid_rotor_mhz": [
+     19915.6048,
+     7368.2433,
+     5378.3844
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4283,
+     -1.3782,
+     -1.2108
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04677,
+      -0.01083,
+      -0.00358
+     ],
+     "B2PLYP/VTZ": [
+      8e-05,
+      -0.00793,
+      0.0028
+     ]
+    }
+   },
+   "HC(=O)18O18OH": {
+    "rigid_rotor_mhz": [
+     19108.2897,
+     7311.3017,
+     5287.9876
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4212,
+     -1.3537,
+     -1.1863
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "B3LYP/SNSD": [
+      -0.04282,
+      -0.01486,
+      -0.00576
+     ],
+     "B2PLYP/VTZ": [
+      0.00183,
+      -0.00774,
+      0.00334
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,708 @@
+{
+ "molecule": "propadienylidene H2CCC (C2v), 5 atoms",
+ "downloaded": "2026-12-30",
+ "files": {
+  "cfa29.pdf": {
+   "url": "https://lweb.cfa.harvard.edu/mmw/mmwlab/websitepdf/29.pdf",
+   "sha256": "a821b1a5c0860aefb035d6c448f006fd43318b90deb6789283211569b028041e"
+  },
+  "ax_1511.04878.pdf": {
+   "url": "https://arxiv.org/pdf/1511.04878",
+   "sha256": "1ad9ab3f2d5b8672e69dd1bdc26f3ac0131c94f510737328bd0e85477db3d68d"
+  }
+ },
+ "text_extraction": "cfa29.pdf is a scan with an OCR text layer (pdftotext -layout -> cfa29.txt). Its numbers were read by eye from 200-dpi page images and typed; line_no / line quote the OCR text, which has errors. ax_1511.04878.txt is a real text layer.",
+ "source": "Gottlieb, Killian, Thaddeus, Botschwina, Fluegge & Oswald, J. Chem. Phys. 98, 4478-4485 (1993); HDCCC: Spezzano et al., Astron. Astrophys. (2016), arXiv 1511.04878v1",
+ "atom_numbering": "module: 0 C1 (CH2), 1 C2, 2 C3 (carbene), 3 H, 4 H",
+ "sigma_levels": {
+  "structure": "authors' error estimates",
+  "constants": "1 sigma"
+ },
+ "structures": {
+  "r_e recommended F66 (text p. 4484)": {
+   "r_e(CH)": 1.08276,
+   "alpha_e(HCH)": 117.643,
+   "R_1e": 1.32834,
+   "R_2e": 1.29103
+  },
+  "r_e unmodified CEPA-1 (text p. 4484)": {
+   "r_e(CH)": 1.08472,
+   "alpha_e(HCH)": 117.853,
+   "R_1e": 1.32863,
+   "R_2e": 1.29204
+  },
+  "Table IX": {
+   "columns": [
+    "r(H-C1)",
+    "r(C1-C2)",
+    "r(C2-C3)",
+    "HCH"
+   ],
+   "r_0": [
+    "1.098±0.007",
+    "1.324±0.003",
+    "1.291±0.003",
+    "118.8±0.5"
+   ],
+   "r_s": [
+    "1.084±0.004",
+    "1.326±0.003",
+    "1.287±0.003",
+    "117.7±0.2"
+   ],
+   "r_e recommended": [
+    "1.083±0.001",
+    "1.3283±0.0005",
+    "1.291±0.001",
+    "117.6±0.2"
+   ],
+   "r_e CEPA-1/131 cGTO (computed)": [
+    "1.085",
+    "1.326",
+    "1.292",
+    "117.4"
+   ]
+  },
+  "note added in proof (computed, CCSD(T)/108 cGTO, all electrons)": {
+   "r_e(CH)": 1.0815,
+   "alpha_e(HCH)": 117.35,
+   "R_1e": 1.3277,
+   "R_2e": 1.2893
+  }
+ },
+ "structure_ocr_lines": [
+  {
+   "line_no": 528,
+   "line": "given in Table VIII.                                                                                       r,=1.082    76 A, a,= 117.643”, R,,=1.328 34 A, and J?,,"
+  },
+  {
+   "line_no": 529,
+   "line": "Strong Coriolis interactions are to be expected between                                                 = 1.29103 A. This is currently our beat estimate of the"
+  },
+  {
+   "line_no": 530,
+   "line": "the y5 and vs bands, which correspond to the CH, wagging                                                    equilibrium geometry of propadienylidene (Fig. 1). The"
+  },
+  {
+   "line_no": 531,
+   "line": "RI, value should be accurate to 0.0005 A. R,, and r, may"
+  },
+  {
+   "line_no": 532,
+   "line": "have errors of -0.001 A and the uncertainty in a, should"
+  },
+  {
+   "line_no": 533,
+   "line": "TABLE VIII. Calculated vibration-rotation                                 coupling      constants (in       not exceed 0.2”."
+  },
+  {
+   "line_no": 534,
+   "line": "MHZ) for H2CCC (CEPA-l/131 cGTO).*~                                                                              The electric dipole moment of H,CCC has been calcu-"
+  },
+  {
+   "line_no": 535,
+   "line": "lated at the recommended equilibrium geometry by diier-"
+  }
+ ],
+ "ground_state_constants_table_III": [
+  {
+   "table": "Table III",
+   "entry_label": "H2CCC",
+   "read_from": "page image",
+   "comp": "A",
+   "value": 288783.0,
+   "decimals": 0,
+   "sigma": 34.0,
+   "printed": "288 783 ± 34",
+   "file": "cfa29.txt",
+   "line_no": 302,
+   "line": "A                    288 783 f 34                  145 155.2 f 2.4              288 880 f 120                      288 610 f 130        288 860 f 130"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2CCC",
+   "read_from": "page image",
+   "comp": "B",
+   "value": 10588.639,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "10 588.639 ± 0.002",
+   "file": "cfa29.txt",
+   "line_no": 303,
+   "line": "B                 10 588.639 f 0.002             9 402.840 f 0.005            10278.637 f 0.007                  10584.699 f 0.005    10 180.316 f 0.006"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2CCC",
+   "read_from": "page image",
+   "comp": "C",
+   "value": 10203.966,
+   "decimals": 3,
+   "sigma": 0.002,
+   "printed": "10 203.966 ± 0.002",
+   "file": "cfa29.txt",
+   "line_no": 304,
+   "line": "C                 10203.966 f 0.002              8 818.135 f 0.004            9 915.827 f 0.006                  10 200.497 f 0.005   9 824.222 f 0.007"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "D2CCC",
+   "read_from": "page image",
+   "comp": "A",
+   "value": 145155.2,
+   "decimals": 1,
+   "sigma": 2.4,
+   "printed": "145 155.2 ± 2.4",
+   "file": "cfa29.txt",
+   "line_no": 302,
+   "line": "A                    288 783 f 34                  145 155.2 f 2.4              288 880 f 120                      288 610 f 130        288 860 f 130"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "D2CCC",
+   "read_from": "page image",
+   "comp": "B",
+   "value": 9402.84,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "9 402.840 ± 0.005",
+   "file": "cfa29.txt",
+   "line_no": 303,
+   "line": "B                 10 588.639 f 0.002             9 402.840 f 0.005            10278.637 f 0.007                  10584.699 f 0.005    10 180.316 f 0.006"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "D2CCC",
+   "read_from": "page image",
+   "comp": "C",
+   "value": 8818.135,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "8 818.135 ± 0.004",
+   "file": "cfa29.txt",
+   "line_no": 304,
+   "line": "C                 10203.966 f 0.002              8 818.135 f 0.004            9 915.827 f 0.006                  10 200.497 f 0.005   9 824.222 f 0.007"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2(13C)CC",
+   "read_from": "page image",
+   "comp": "A",
+   "value": 288880.0,
+   "decimals": 0,
+   "sigma": 120.0,
+   "printed": "288 880 ± 120",
+   "file": "cfa29.txt",
+   "line_no": 302,
+   "line": "A                    288 783 f 34                  145 155.2 f 2.4              288 880 f 120                      288 610 f 130        288 860 f 130"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2(13C)CC",
+   "read_from": "page image",
+   "comp": "B",
+   "value": 10278.637,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "10 278.637 ± 0.007",
+   "file": "cfa29.txt",
+   "line_no": 303,
+   "line": "B                 10 588.639 f 0.002             9 402.840 f 0.005            10278.637 f 0.007                  10584.699 f 0.005    10 180.316 f 0.006"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2(13C)CC",
+   "read_from": "page image",
+   "comp": "C",
+   "value": 9915.827,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "9 915.827 ± 0.006",
+   "file": "cfa29.txt",
+   "line_no": 304,
+   "line": "C                 10203.966 f 0.002              8 818.135 f 0.004            9 915.827 f 0.006                  10 200.497 f 0.005   9 824.222 f 0.007"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2C(13C)C",
+   "read_from": "page image",
+   "comp": "A",
+   "value": 288610.0,
+   "decimals": 0,
+   "sigma": 130.0,
+   "printed": "288 610 ± 130",
+   "file": "cfa29.txt",
+   "line_no": 302,
+   "line": "A                    288 783 f 34                  145 155.2 f 2.4              288 880 f 120                      288 610 f 130        288 860 f 130"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2C(13C)C",
+   "read_from": "page image",
+   "comp": "B",
+   "value": 10584.699,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "10 584.699 ± 0.005",
+   "file": "cfa29.txt",
+   "line_no": 303,
+   "line": "B                 10 588.639 f 0.002             9 402.840 f 0.005            10278.637 f 0.007                  10584.699 f 0.005    10 180.316 f 0.006"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2C(13C)C",
+   "read_from": "page image",
+   "comp": "C",
+   "value": 10200.497,
+   "decimals": 3,
+   "sigma": 0.005,
+   "printed": "10 200.497 ± 0.005",
+   "file": "cfa29.txt",
+   "line_no": 304,
+   "line": "C                 10203.966 f 0.002              8 818.135 f 0.004            9 915.827 f 0.006                  10 200.497 f 0.005   9 824.222 f 0.007"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2CC(13C)",
+   "read_from": "page image",
+   "comp": "A",
+   "value": 288860.0,
+   "decimals": 0,
+   "sigma": 130.0,
+   "printed": "288 860 ± 130",
+   "file": "cfa29.txt",
+   "line_no": 302,
+   "line": "A                    288 783 f 34                  145 155.2 f 2.4              288 880 f 120                      288 610 f 130        288 860 f 130"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2CC(13C)",
+   "read_from": "page image",
+   "comp": "B",
+   "value": 10180.316,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "10 180.316 ± 0.006",
+   "file": "cfa29.txt",
+   "line_no": 303,
+   "line": "B                 10 588.639 f 0.002             9 402.840 f 0.005            10278.637 f 0.007                  10584.699 f 0.005    10 180.316 f 0.006"
+  },
+  {
+   "table": "Table III",
+   "entry_label": "H2CC(13C)",
+   "read_from": "page image",
+   "comp": "C",
+   "value": 9824.222,
+   "decimals": 3,
+   "sigma": 0.007,
+   "printed": "9 824.222 ± 0.007",
+   "file": "cfa29.txt",
+   "line_no": 304,
+   "line": "C                 10203.966 f 0.002              8 818.135 f 0.004            9 915.827 f 0.006                  10 200.497 f 0.005   9 824.222 f 0.007"
+  }
+ ],
+ "ground_state_constants_HDCCC": [
+  {
+   "table": "Table 2",
+   "entry_label": "HDCCC",
+   "comp": "A",
+   "value": 199370.0,
+   "decimals": 0,
+   "sigma": 233.0,
+   "printed": "199 370.(233)",
+   "file": "ax_1511.04878.txt",
+   "line_no": 156,
+   "line": "A              199 370.(233)               199 755"
+  },
+  {
+   "table": "Table 2",
+   "entry_label": "HDCCC",
+   "comp": "B",
+   "value": 9934.22582,
+   "decimals": 5,
+   "sigma": 0.00081,
+   "printed": "9 934.225 82(81)",
+   "file": "ax_1511.04878.txt",
+   "line_no": 157,
+   "line": "B                9 934.225 82(81)           9 936.8"
+  },
+  {
+   "table": "Table 2",
+   "entry_label": "HDCCC",
+   "comp": "C",
+   "value": 9450.29872,
+   "decimals": 5,
+   "sigma": 0.00081,
+   "printed": "9 450.298 72(81)",
+   "file": "ax_1511.04878.txt",
+   "line_no": 158,
+   "line": "C                9 450.298 72(81)           9 452.8"
+  }
+ ],
+ "table_IV_determinable_constants": {
+  "H2CCC": {
+   "A": "288 783(34)",
+   "B": "10 589.163(2)",
+   "C": "10 204.491(2)"
+  },
+  "H2(13C)CC": {
+   "A": "288 880(120)",
+   "B": "10 279.130(7)",
+   "C": "9 916.320(6)"
+  },
+  "H2C(13C)C": {
+   "A": "288 610(130)",
+   "B": "10 585.225(5)",
+   "C": "10 201.023(5)"
+  },
+  "H2CC(13C)": {
+   "A": "288 860(130)",
+   "B": "10 180.808(6)",
+   "C": "9 824.715(7)"
+  },
+  "D2CCC": {
+   "A": "145 155(2)",
+   "B": "9 403.215(5)",
+   "C": "8 818.511(4)"
+  }
+ },
+ "table_IV_ocr_lines": [
+  {
+   "line_no": 335,
+   "line": "H&CC            288 783(34)           10 589.163(2)         10 204.491(2)"
+  },
+  {
+   "line_no": 336,
+   "line": "H,‘3CCC         288880(120)           10 279.130(7)          9 916.320(6)       B. The r, structure"
+  },
+  {
+   "line_no": 337,
+   "line": "H,C’3CC         288610(130)           10 585.225(5)         10 201.023(5)"
+  },
+  {
+   "line_no": 338,
+   "line": "H CC13C         288 860( 130)         10 180.808(6)          g-824.715(7)            On the assumption of CZvsymmetry, a full substitution"
+  },
+  {
+   "line_no": 339,
+   "line": "D:CCC           145 155(2)             9 403.215(5)          8 818.511(4)       structure could, in pmrinciple,be obtained for H&CC be-"
+  }
+ ],
+ "table_V_moments_of_inertia": {
+  "unit": "u A^2, from Table IV with B x I = 505 376 MHz u A^2",
+  "H2CCC": {
+   "Ia": "1.750 02(21)",
+   "Ib": "47.725 774(9)",
+   "Ic": "49.524 861(10)",
+   "Delta": "0.049 07(21)"
+  },
+  "H2(13C)CC": {
+   "Ia": "1.749 43(73)",
+   "Ib": "49.165 250(33)",
+   "Ic": "50.964 067(31)",
+   "Delta": "0.049 39(73)"
+  },
+  "H2C(13C)C": {
+   "Ia": "1.751 07(79)",
+   "Ib": "47.743 529(23)",
+   "Ic": "49.541 698(24)",
+   "Delta": "0.047 10(79)"
+  },
+  "H2CC(13C)": {
+   "Ia": "1.749 55(79)",
+   "Ib": "49.640 068(29)",
+   "Ic": "51.439 253(37)",
+   "Delta": "0.049 64(79)"
+  },
+  "D2CCC": {
+   "Ia": "3.481 63(5)",
+   "Ib": "53.745 022(29)",
+   "Ic": "57.308 541(26)",
+   "Delta": "0.081 89(6)"
+  }
+ },
+ "table_VIII_alpha_constants_mhz": {
+  "species": "H2CCC only; CEPA-1/131 cGTO; deperturbed values in parentheses",
+  "modes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "alpha_A": [
+   "4788",
+   "247.4",
+   "-2967",
+   "159.5",
+   "-252 038(4281)",
+   "98 200(4197)",
+   "3 154",
+   "251 196(-5122)",
+   "-92 825(1178)"
+  ],
+  "alpha_B": [
+   "6.7",
+   "77.9",
+   "-17.7",
+   "25.2",
+   "12.0",
+   "-116.7",
+   "6.3",
+   "-16.2",
+   "-67.5"
+  ],
+  "alpha_C": [
+   "12.8",
+   "73.2",
+   "11.9",
+   "20.4",
+   "-14.6",
+   "-149.6",
+   "7.0",
+   "10.0",
+   "-32.1"
+  ],
+  "alpha_6 with the recommended F66 (footnote b)": {
+   "alpha_B": "-98.6",
+   "alpha_C": "-127.3"
+  }
+ },
+ "corrections_Be_minus_B0_computed_here": {
+  "formula": "sum(alpha_r)/2, Eq. (1)",
+  "recommended F66": {
+   "B": -35.95,
+   "C": -19.35
+  },
+  "unmodified CEPA-1": {
+   "B": -45.0,
+   "C": -30.5
+  }
+ },
+ "semi_experimental_equilibrium_constants_computed_here": {
+  "H2CCC": {
+   "recommended F66": {
+    "B": 10553.213,
+    "C": 10185.141
+   },
+   "unmodified CEPA-1": {
+    "B": 10544.163,
+    "C": 10173.991
+   }
+  }
+ },
+ "Be_convention": "Table IV determinable constant + sum(alpha)/2; normal species only, the alphas of the others are 'available upon request'; no A (not used by the authors)",
+ "Be_printed": "no",
+ "text_quotes": {
+  "HDCCC_table_2_notes": [
+   {
+    "line_no": 168,
+    "line": "Notes. (a) Spectroscopic constants in Watson’s S -reduced Hamiltonian"
+   },
+   {
+    "line_no": 169,
+    "line": "in the I r representation. (b) Numbers in parentheses are one standard"
+   },
+   {
+    "line_no": 170,
+    "line": "deviation in units of the least significant"
+   },
+   {
+    "line_no": 171,
+    "line": "digits. (c) Rotational constants calculated with the empirical equilibrium"
+   },
+   {
+    "line_no": 172,
+    "line": "structure of Gauss & Stanton (1999), and vibration-rotation interaction"
+   },
+   {
+    "line_no": 173,
+    "line": "constants from Wu et al. (2010). The fourth order centrifugal distortion"
+   },
+   {
+    "line_no": 174,
+    "line": "constants were calculated at the B3LYP/cc-pVTZ level of theory, and"
+   },
+   {
+    "line_no": 175,
+    "line": "scaled by the ratio of the corresponding measured (Gottlieb et al. 1993)"
+   },
+   {
+    "line_no": 176,
+    "line": "and theoretical constants of H2 CCC. (d) Constrained to the theoretical"
+   },
+   {
+    "line_no": 177,
+    "line": "value."
+   }
+  ],
+  "table_III_footnotes": [
+   {
+    "line_no": 319,
+    "line": "‘Rotational and centrifugal distortion constants for Watson’s S-reduced Hamiltonian in the I’ representation (Ref. 9) from least-squares fit to data in"
+   },
+   {
+    "line_no": 320,
+    "line": "Tables I and II, except HxCCC (see Ref. 1). Uncertainties are la."
+   },
+   {
+    "line_no": 321,
+    "line": "bConstants from Ref. 1."
+   },
+   {
+    "line_no": 322,
+    "line": "cConstrained to value for H&CO (Ref. 10) because of high correlation with A."
+   },
+   {
+    "line_no": 323,
+    "line": "dConstrained to value for D&CO (Ref. 11) because of high correlation with A."
+   }
+  ],
+  "read_from_image_p4484": [
+   "we are not convinced that the present ΔA0 values are very reliable. Therefore, we have used only I_b^(e) and I_c^(e) values in the determination of the equilibrium geometry.",
+   "This is currently our best estimate of the equilibrium geometry of propadienylidene (Fig. 1). The R1e value should be accurate to 0.0005 Å. R2e and re may have errors of ~0.001 Å and the uncertainty in αe should not exceed 0.2°."
+  ]
+ },
+ "corrections_and_electronic_term": {
+  "vibrational": "CEPA-1/131 cGTO second-order perturbation theory, F66 scaled to CCSD(T)",
+  "electronic": "no statement found",
+  "fixed_parameters": "none stated"
+ },
+ "doubts": [
+  "structure uncertainties are error estimates, not sigma",
+  "A0 has an uncertainty of 34 to 233 MHz except for D2CCC and depends on the assumed D_K",
+  "HDCCC is from a later paper"
+ ],
+ "checks": {
+  "what": "rigid-rotor constants (A >= B >= C) of the entry's geometry and masses, K = 505379.009 MHz u A^2; percent = 100 (X - rigid) / rigid",
+  "transcription": "1993 numbers read twice from page images; Table V equals 505376 / Table IV within its uncertainties for all 15 moments, and its defects follow from its moments: no difference",
+  "B0_minus_rigid_percent_range": {
+   "A": [
+    -1.219,
+    -0.695
+   ],
+   "B": [
+    0.328,
+    0.346
+   ],
+   "C": [
+    0.124,
+    0.198
+   ]
+  },
+  "Be_SE_minus_rigid_percent_max_and_median_abs": {
+   "recommended F66": {
+    "A": null,
+    "B": [
+     0.00355,
+     0.00355
+    ],
+    "C": [
+     0.00167,
+     0.00167
+    ]
+   },
+   "unmodified CEPA-1": {
+    "A": null,
+    "B": [
+     0.08221,
+     0.08221
+    ],
+    "C": [
+     0.10781,
+     0.10781
+    ]
+   }
+  },
+  "per_species": {
+   "H2CCC": {
+    "rigid_rotor_mhz": [
+     292171.6993,
+     10552.8381,
+     10184.971
+    ],
+    "B0_minus_rigid_percent": [
+     -1.1598,
+     0.3393,
+     0.1865
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "recommended F66": [
+      null,
+      0.00355,
+      0.00167
+     ],
+     "unmodified CEPA-1": [
+      null,
+      -0.08221,
+      -0.10781
+     ]
+    }
+   },
+   "D2CCC": {
+    "rigid_rotor_mhz": [
+     146198.1492,
+     9371.7728,
+     8807.2027
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7134,
+     0.3315,
+     0.1241
+    ]
+   },
+   "H2(13C)CC": {
+    "rigid_rotor_mhz": [
+     292171.6993,
+     10243.4528,
+     9896.485
+    ],
+    "B0_minus_rigid_percent": [
+     -1.1266,
+     0.3435,
+     0.1954
+    ]
+   },
+   "H2C(13C)C": {
+    "rigid_rotor_mhz": [
+     292171.6993,
+     10550.1402,
+     10182.4579
+    ],
+    "B0_minus_rigid_percent": [
+     -1.219,
+     0.3276,
+     0.1772
+    ]
+   },
+   "H2CC(13C)": {
+    "rigid_rotor_mhz": [
+     292171.6993,
+     10145.2282,
+     9804.772
+    ],
+    "B0_minus_rigid_percent": [
+     -1.1335,
+     0.3459,
+     0.1984
+    ]
+   },
+   "HDCCC": {
+    "rigid_rotor_mhz": [
+     200764.3988,
+     9901.7147,
+     9436.3149
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6945,
+     0.3283,
+     0.1482
+    ]
+   }
+  }
+ }
+}

@@ -491,12 +491,12 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     return out
 
 
-def fit_all(out_dir: Path) -> None:
-    """The refits of every test molecule's run; the tables use no others. Those of other scripts are made again."""
+def fit_all(out_dir: Path, keys=tuple(pb.HELD_OUT)) -> None:
+    """The refits of the runs of ``keys``, the test molecules; the tables use no others. Those of other scripts are made again."""
     for npz in sorted(out_dir.glob("*_inputs.npz")):
         stem = npz.name[:-len("_inputs.npz")]
         run, dest = json.loads((out_dir / f"{stem}.json").read_text()), out_dir / f"{stem}_controls.json"
-        if run["key"] not in pb.HELD_OUT or dest.exists() and json.loads(dest.read_text()).get("scripts") == SCRIPTS:
+        if run["key"] not in keys or dest.exists() and json.loads(dest.read_text()).get("scripts") == SCRIPTS:
             continue
         mol = molecules()[run["key"]]
         h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"

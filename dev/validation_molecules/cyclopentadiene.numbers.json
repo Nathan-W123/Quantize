@@ -1,0 +1,1289 @@
+{
+ "molecule": "cyclopentadiene c-C5H6 (C2v), 11 atoms",
+ "downloaded": "2026-12-30",
+ "files": {
+  "ax_2501.09678.pdf": {
+   "url": "https://arxiv.org/pdf/2501.09678",
+   "sha256": "f24ddc4771f7a54d2b6b9f944b63fc8df09e083f3f47c0f48bf05d70faf82cac"
+  }
+ },
+ "text_extraction": "pdftotext -layout (24.02.0) -> ax_2501.09678.txt; line_no is the line of that file; two-column pages, so a line can carry text of the other column",
+ "source": "Bonah, Helmstaedter, Guillemin, Schlemmer & Thorwirth, arXiv 2501.09678v1 (2025)",
+ "atom_numbering": "module: 0 C1 (CH2), 1 C2, 2 C3, 3 C4, 4 C5, 5 H2, 6 H3, 7 H4, 8 H5, 9 H1, 10 H1'",
+ "sigma_levels": {
+  "structure": "not stated",
+  "constants": "Table 1: standard errors; Table D.4: none printed"
+ },
+ "structure_appendix_D": {
+  "r1": {
+   "module_name": "C1-C2",
+   "meaning": "r1 = r(C1-C2)",
+   "re_fc-CCSD(T)/ANO0": "1.515110",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "1.500253",
+   "re_SE": {
+    "value": 1.49906,
+    "decimals": 5,
+    "sigma": 0.00034,
+    "printed": "1.49906(34)"
+   },
+   "line_no": 660,
+   "line": "r1   =               1.515110        /   1.500253 /   1.49906(34)         in exactly the same fit/frequency predictions. The"
+  },
+  "a1": {
+   "module_name": "axis-C1-C2",
+   "meaning": "a1 = angle(C2 axis, C1-C2) = half of C2-C1-C5",
+   "re_fc-CCSD(T)/ANO0": "51.526426",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "51.537508",
+   "re_SE": {
+    "value": 51.541,
+    "decimals": 3,
+    "sigma": 0.015,
+    "printed": "51.541(15)"
+   },
+   "line_no": 661,
+   "line": "a1   =              51.526426        / 51.537508 / 51.541(15)             triad, being ν26 , 2ν27 , and ν13 , has four equivalent"
+  },
+  "r2": {
+   "module_name": "C2=C3",
+   "meaning": "r2 = r(C2=C3)",
+   "re_fc-CCSD(T)/ANO0": "1.361296",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "1.346357",
+   "re_SE": {
+    "value": 1.34635,
+    "decimals": 5,
+    "sigma": 0.00035,
+    "printed": "1.34635(35)"
+   },
+   "line_no": 664,
+   "line": "r2   =               1.361296        /   1.346357 /   1.34635(35)            {G12   12    12    12      01    02"
+  },
+  "a2": {
+   "module_name": "C1-C2=C3",
+   "meaning": "a2 = a(C1-C2=C3)",
+   "re_fc-CCSD(T)/ANO0": "109.368447",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "109.329183",
+   "re_SE": {
+    "value": 109.33,
+    "decimals": 3,
+    "sigma": 0.024,
+    "printed": "109.330(24)"
+   },
+   "line_no": 666,
+   "line": "a2   =             109.368447        / 109.329183 / 109.330(24)              {G12   12    12    12       01     02"
+  },
+  "r3": {
+   "module_name": "C2-H",
+   "meaning": "r3 = r(C2-H)",
+   "re_fc-CCSD(T)/ANO0": "1.087290",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "1.078491",
+   "re_SE": {
+    "value": 1.07865,
+    "decimals": 5,
+    "sigma": 0.00024,
+    "printed": "1.07865(24)"
+   },
+   "line_no": 669,
+   "line": "r3   =               1.087290        /   1.078491 /   1.07865(24)            {−G12    12     12     12       01    02"
+  },
+  "a3": {
+   "module_name": "C1-C2-H",
+   "meaning": "a3 = a(C1-C2-H)",
+   "re_fc-CCSD(T)/ANO0": "124.008184",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "124.075312",
+   "re_SE": {
+    "value": 124.01,
+    "decimals": 2,
+    "sigma": 0.11,
+    "printed": "124.01(11)"
+   },
+   "line_no": 671,
+   "line": "a3   =             124.008184        / 124.075312 / 124.01(11)               {−G12    12     12     12      01     02"
+  },
+  "r4": {
+   "module_name": "C3-H",
+   "meaning": "r4 = r(C3-H)",
+   "re_fc-CCSD(T)/ANO0": "1.087975",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "1.079202",
+   "re_SE": {
+    "value": 1.07907,
+    "decimals": 5,
+    "sigma": 0.00022,
+    "printed": "1.07907(22)"
+   },
+   "line_no": 673,
+   "line": "r4   =               1.087975        /   1.079202 /   1.07907(22)"
+  },
+  "a4": {
+   "module_name": "C2=C3-H",
+   "meaning": "a4 = a(C2=C3-H)",
+   "re_fc-CCSD(T)/ANO0": "126.235302",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "126.127498",
+   "re_SE": {
+    "value": 126.082,
+    "decimals": 3,
+    "sigma": 0.06,
+    "printed": "126.082(60)"
+   },
+   "line_no": 674,
+   "line": "a4   =             126.235302        / 126.127498 / 126.082(60)            where for brevity the superscript indices specifying"
+  },
+  "r5": {
+   "module_name": "C1-H",
+   "meaning": "r5 = r(C1-H)",
+   "re_fc-CCSD(T)/ANO0": "1.102197",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "1.093823",
+   "re_SE": {
+    "value": 1.09441,
+    "decimals": 5,
+    "sigma": 0.00017,
+    "printed": "1.09441(17)"
+   },
+   "line_no": 675,
+   "line": "r5   =               1.102197        /   1.093823 /   1.09441(17)         the vibrational states are given as their respective"
+  },
+  "a5": {
+   "module_name": "axis-C1-H",
+   "meaning": "a5 = angle(C2 axis, C1-H); H-C1-H = 360 - 2 a5",
+   "re_fc-CCSD(T)/ANO0": "126.576616",
+   "re_ae-CCSD(T)/cc-pwCVQZ": "126.701234",
+   "re_SE": {
+    "value": 126.71,
+    "decimals": 3,
+    "sigma": 0.012,
+    "printed": "126.710(12)"
+   },
+   "line_no": 676,
+   "line": "a5   =             126.576616        / 126.701234 / 126.710(12)           vibrational identifiers used in the *.par file of SP-"
+  }
+ },
+ "structure_zmatrix": [
+  {
+   "line_no": 642,
+   "line": "states ν10 (left) and ν22 (right) show the same pattern when                                       X 1 rd"
+  },
+  {
+   "line_no": 643,
+   "line": "shifted by ∆Ka = 2. The center of the interactions increases                                       C 2 rd 1 a90"
+  },
+  {
+   "line_no": 644,
+   "line": "in Ka with increasing J value.                                                                     C 3 r1 2 a1 1 d90"
+  },
+  {
+   "line_no": 645,
+   "line": "C 3 r1 2 a1 4 d180"
+  },
+  {
+   "line_no": 646,
+   "line": "C 4 r2 3 a2 5 d0"
+  },
+  {
+   "line_no": 647,
+   "line": "C 5 r2 3 a2 4 d0"
+  },
+  {
+   "line_no": 648,
+   "line": "H 4 r3 3 a3 2 d180"
+  },
+  {
+   "line_no": 649,
+   "line": "H 5 r3 3 a3 2 d180"
+  },
+  {
+   "line_no": 650,
+   "line": "H 6 r4 4 a4 8 d0"
+  },
+  {
+   "line_no": 651,
+   "line": "H 7 r4 5 a4 9 d0"
+  },
+  {
+   "line_no": 652,
+   "line": "H 3 r5 2 a5 1 d0"
+  },
+  {
+   "line_no": 653,
+   "line": "H 3 r5 2 a5 12 d180"
+  }
+ ],
+ "ground_state_constants": [
+  {
+   "table": "Table 1",
+   "entry_label": "c-C5H6 (parent)",
+   "comp": "A",
+   "value": 8426.108825,
+   "decimals": 6,
+   "sigma": 3.5e-05,
+   "printed": "8426.108 825(35)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 146,
+   "line": "8426.108 825(35)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "c-C5H6 (parent)",
+   "comp": "B",
+   "value": 8225.640352,
+   "decimals": 6,
+   "sigma": 3.3e-05,
+   "printed": "8225.640 352(33)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 147,
+   "line": "8225.640 352(33)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "c-C5H6 (parent)",
+   "comp": "C",
+   "value": 4271.437296,
+   "decimals": 6,
+   "sigma": 3e-05,
+   "printed": "4271.437 296(30)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 159,
+   "line": "4271.437 296(30)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "1-13C",
+   "comp": "A",
+   "value": 8226.0534,
+   "decimals": 4,
+   "sigma": 0.0018,
+   "printed": "8226.0534(18)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 148,
+   "line": "8226.0534(18)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "1-13C",
+   "comp": "B",
+   "value": 8219.4832,
+   "decimals": 4,
+   "sigma": 0.0018,
+   "printed": "8219.4832(18)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 149,
+   "line": "8219.4832(18)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "1-13C",
+   "comp": "C",
+   "value": 4217.75907,
+   "decimals": 5,
+   "sigma": 0.0004,
+   "printed": "4217.759 07(40)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 161,
+   "line": "4217.759 07(40)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "2-13C",
+   "comp": "A",
+   "value": 8420.04351,
+   "decimals": 5,
+   "sigma": 0.00098,
+   "printed": "8420.043 51(98)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 150,
+   "line": "8420.043 51(98)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "2-13C",
+   "comp": "B",
+   "value": 8040.4326,
+   "decimals": 4,
+   "sigma": 0.0014,
+   "printed": "8040.4326(14)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 151,
+   "line": "8040.4326(14)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "2-13C",
+   "comp": "C",
+   "value": 4219.40981,
+   "decimals": 5,
+   "sigma": 0.00037,
+   "printed": "4219.409 81(37)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 163,
+   "line": "4219.409 81(37)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "3-13C",
+   "comp": "A",
+   "value": 8345.133,
+   "decimals": 5,
+   "sigma": 0.00094,
+   "printed": "8345.133 00(94)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 152,
+   "line": "8345.133 00(94)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "3-13C",
+   "comp": "B",
+   "value": 8108.7105,
+   "decimals": 4,
+   "sigma": 0.0012,
+   "printed": "8108.7105(12)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 153,
+   "line": "8108.7105(12)"
+  },
+  {
+   "table": "Table 1",
+   "entry_label": "3-13C",
+   "comp": "C",
+   "value": 4219.06493,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "4219.064 93(33)",
+   "file": "ax_2501.09678.txt",
+   "line_no": 165,
+   "line": "4219.064 93(33)"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d1",
+   "comp": "A",
+   "value": 8129.952,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "8129.952",
+   "file": "ax_2501.09678.txt",
+   "line_no": 590,
+   "line": "A0         8426.109   8226.053   8420.043   8345.132   8129.952   8414.045   8307.036    7007.858      6608.398"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d1",
+   "comp": "B",
+   "value": 7859.534,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "7859.534",
+   "file": "ax_2501.09678.txt",
+   "line_no": 591,
+   "line": "10                             22                                                    B0         8225.640   8219.483   8040.425   8108.714   7859.534   7591.889   7678.126    6681.888      6607.340"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d1",
+   "comp": "C",
+   "value": 4145.09,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "4145.090",
+   "file": "ax_2501.09678.txt",
+   "line_no": 592,
+   "line": "C0         4271.437   4217.759   4219.411   4219.065   4145.090   4091.154   4090.254    3529.302      3444.129"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d2",
+   "comp": "A",
+   "value": 8414.045,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "8414.045",
+   "file": "ax_2501.09678.txt",
+   "line_no": 590,
+   "line": "A0         8426.109   8226.053   8420.043   8345.132   8129.952   8414.045   8307.036    7007.858      6608.398"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d2",
+   "comp": "B",
+   "value": 7591.889,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "7591.889",
+   "file": "ax_2501.09678.txt",
+   "line_no": 591,
+   "line": "10                             22                                                    B0         8225.640   8219.483   8040.425   8108.714   7859.534   7591.889   7678.126    6681.888      6607.340"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d2",
+   "comp": "C",
+   "value": 4091.154,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "4091.154",
+   "file": "ax_2501.09678.txt",
+   "line_no": 592,
+   "line": "C0         4271.437   4217.759   4219.411   4219.065   4145.090   4091.154   4090.254    3529.302      3444.129"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d3",
+   "comp": "A",
+   "value": 8307.036,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "8307.036",
+   "file": "ax_2501.09678.txt",
+   "line_no": 590,
+   "line": "A0         8426.109   8226.053   8420.043   8345.132   8129.952   8414.045   8307.036    7007.858      6608.398"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d3",
+   "comp": "B",
+   "value": 7678.126,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "7678.126",
+   "file": "ax_2501.09678.txt",
+   "line_no": 591,
+   "line": "10                             22                                                    B0         8225.640   8219.483   8040.425   8108.714   7859.534   7591.889   7678.126    6681.888      6607.340"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1-d3",
+   "comp": "C",
+   "value": 4090.254,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "4090.254",
+   "file": "ax_2501.09678.txt",
+   "line_no": 592,
+   "line": "C0         4271.437   4217.759   4219.411   4219.065   4145.090   4091.154   4090.254    3529.302      3444.129"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1,2,3,4,5-d5",
+   "comp": "A",
+   "value": 7007.858,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "7007.858",
+   "file": "ax_2501.09678.txt",
+   "line_no": 590,
+   "line": "A0         8426.109   8226.053   8420.043   8345.132   8129.952   8414.045   8307.036    7007.858      6608.398"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1,2,3,4,5-d5",
+   "comp": "B",
+   "value": 6681.888,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "6681.888",
+   "file": "ax_2501.09678.txt",
+   "line_no": 591,
+   "line": "10                             22                                                    B0         8225.640   8219.483   8040.425   8108.714   7859.534   7591.889   7678.126    6681.888      6607.340"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "1,2,3,4,5-d5",
+   "comp": "C",
+   "value": 3529.302,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "3529.302",
+   "file": "ax_2501.09678.txt",
+   "line_no": 592,
+   "line": "C0         4271.437   4217.759   4219.411   4219.065   4145.090   4091.154   4090.254    3529.302      3444.129"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "d6",
+   "comp": "A",
+   "value": 6608.398,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "6608.398",
+   "file": "ax_2501.09678.txt",
+   "line_no": 590,
+   "line": "A0         8426.109   8226.053   8420.043   8345.132   8129.952   8414.045   8307.036    7007.858      6608.398"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "d6",
+   "comp": "B",
+   "value": 6607.34,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "6607.340",
+   "file": "ax_2501.09678.txt",
+   "line_no": 591,
+   "line": "10                             22                                                    B0         8225.640   8219.483   8040.425   8108.714   7859.534   7591.889   7678.126    6681.888      6607.340"
+  },
+  {
+   "table": "Table D.4",
+   "entry_label": "d6",
+   "comp": "C",
+   "value": 3444.129,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "3444.129",
+   "file": "ax_2501.09678.txt",
+   "line_no": 592,
+   "line": "C0         4271.437   4217.759   4219.411   4219.065   4145.090   4091.154   4090.254    3529.302      3444.129"
+  }
+ ],
+ "table_D4_all_species": {
+  "c-C5H6": {
+   "A": {
+    "B0": 8426.109,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 63.046,
+    "Be_SE": 8489.155,
+    "line_no": {
+     "B0": 590,
+     "correction": 595,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 8225.64,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 66.461,
+    "Be_SE": 8292.102,
+    "line_no": {
+     "B0": 591,
+     "correction": 596,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4271.437,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 34.228,
+    "Be_SE": 4305.665,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "1-13C1": {
+   "A": {
+    "B0": 8226.053,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 66.046,
+    "Be_SE": 8292.1,
+    "line_no": {
+     "B0": 590,
+     "correction": 597,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 8219.483,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 60.796,
+    "Be_SE": 8280.279,
+    "line_no": {
+     "B0": 591,
+     "correction": 598,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4217.759,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 33.512,
+    "Be_SE": 4251.271,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "2-13C": {
+   "A": {
+    "B0": 8420.043,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 62.748,
+    "Be_SE": 8482.792,
+    "line_no": {
+     "B0": 590,
+     "correction": 599,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 8040.425,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 64.627,
+    "Be_SE": 8105.053,
+    "line_no": {
+     "B0": 591,
+     "correction": 600,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4219.411,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 33.672,
+    "Be_SE": 4253.082,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "3-13C": {
+   "A": {
+    "B0": 8345.132,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 63.249,
+    "Be_SE": 8408.381,
+    "line_no": {
+     "B0": 590,
+     "correction": 601,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 8108.714,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 63.844,
+    "Be_SE": 8172.558,
+    "line_no": {
+     "B0": 591,
+     "correction": 602,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4219.065,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 33.58,
+    "Be_SE": 4252.645,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "1-d1": {
+   "A": {
+    "B0": 8129.952,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 65.66,
+    "Be_SE": 8195.612,
+    "line_no": {
+     "B0": 590,
+     "correction": 603,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 7859.534,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 58.864,
+    "Be_SE": 7918.399,
+    "line_no": {
+     "B0": 591,
+     "correction": 604,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4145.09,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 33.263,
+    "Be_SE": 4178.353,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "1-d2": {
+   "A": {
+    "B0": 8414.045,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 63.13,
+    "Be_SE": 8477.175,
+    "line_no": {
+     "B0": 590,
+     "correction": 605,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 7591.889,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 58.628,
+    "Be_SE": 7650.517,
+    "line_no": {
+     "B0": 591,
+     "correction": 606,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4091.154,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 32.018,
+    "Be_SE": 4123.172,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "1-d3": {
+   "A": {
+    "B0": 8307.036,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 64.793,
+    "Be_SE": 8371.829,
+    "line_no": {
+     "B0": 590,
+     "correction": 607,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 7678.126,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 56.982,
+    "Be_SE": 7735.108,
+    "line_no": {
+     "B0": 591,
+     "correction": 608,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 4090.254,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 31.969,
+    "Be_SE": 4122.222,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "1,2,3,4,5-d5": {
+   "A": {
+    "B0": 7007.858,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 49.69,
+    "Be_SE": 7057.549,
+    "line_no": {
+     "B0": 590,
+     "correction": 609,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 6681.888,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 48.475,
+    "Be_SE": 6730.363,
+    "line_no": {
+     "B0": 591,
+     "correction": 610,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 3529.302,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 25.954,
+    "Be_SE": 3555.255,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  },
+  "d6": {
+   "A": {
+    "B0": 6608.398,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 48.552,
+    "Be_SE": 6656.95,
+    "line_no": {
+     "B0": 590,
+     "correction": 611,
+     "Be_SE": 620
+    }
+   },
+   "B": {
+    "B0": 6607.34,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 46.425,
+    "Be_SE": 6653.765,
+    "line_no": {
+     "B0": 591,
+     "correction": 612,
+     "Be_SE": 624
+    }
+   },
+   "C": {
+    "B0": 3444.129,
+    "Be_minus_B0_fc-CCSD(T)/ANO0": 25.158,
+    "Be_SE": 3469.288,
+    "line_no": {
+     "B0": 592,
+     "correction": 613,
+     "Be_SE": 630
+    }
+   }
+  }
+ },
+ "table_B2_literature_constants_not_used": {
+  "A": {
+   "printed": [
+    "8426.1111(11)",
+    "8226.028(9)",
+    "8419.949(6)",
+    "8345.097(10)"
+   ],
+   "columns": [
+    "c-C5H6 (CDMS)",
+    "1-13C (Damiani)",
+    "2-13C (Damiani)",
+    "3-13C (Damiani)"
+   ],
+   "line_no": 559
+  },
+  "B": {
+   "printed": [
+    "8225.6387(11)",
+    "8219.434(7)",
+    "8040.358(6)",
+    "8108.662(7)"
+   ],
+   "columns": [
+    "c-C5H6 (CDMS)",
+    "1-13C (Damiani)",
+    "2-13C (Damiani)",
+    "3-13C (Damiani)"
+   ],
+   "line_no": 561
+  },
+  "C": {
+   "printed": [
+    "4271.4377(11)",
+    "4217.760(6)",
+    "4219.419(4)",
+    "4219.067(7)"
+   ],
+   "columns": [
+    "c-C5H6 (CDMS)",
+    "1-13C (Damiani)",
+    "2-13C (Damiani)",
+    "3-13C (Damiani)"
+   ],
+   "line_no": 562
+  }
+ },
+ "text_quotes": {
+  "structure_section": [
+   {
+    "line_no": 420,
+    "line": "ν̃2×27 − ν̃26       /cm−1       27.8671(2)                    Using the improved rotational constants obtained"
+   },
+   {
+    "line_no": 421,
+    "line": "ν26   2ν27   2100v1 v2     Fbc                 /MHz         2.521(16)                 in this work and refitting the line positions of the"
+   },
+   {
+    "line_no": 422,
+    "line": "ν̃22 − ν̃10         /cm−1        5.127 415(4)              deuterium substituted isotopologues (1-d1 , 1-d2 ,"
+   },
+   {
+    "line_no": 423,
+    "line": "6000v1 v2                         /MHz      4080.87(94)"
+   },
+   {
+    "line_no": 424,
+    "line": "ν10   ν22                  Gc"
+   },
+   {
+    "line_no": 425,
+    "line": "1-d3 , 1,2,3,4,5-d5 , and d6 ) from Damiani et al. [5], a"
+   },
+   {
+    "line_no": 426,
+    "line": "ν10   ν22    6200v1 v2     G2c                 /kHz      −136.5(73)"
+   },
+   {
+    "line_no": 427,
+    "line": "ν10   ν22    6210v1 v2     G2c,K               /Hz          2.88(19)                  semi-experimental equilibrium structure (reSE ) has"
+   },
+   {
+    "line_no": 428,
+    "line": "ν10   ν22    6100v1 v2     Fab                 /MHz         7.35(17)                  been derived. Refitting the deuterium isotopic"
+   },
+   {
+    "line_no": 429,
+    "line": "6110v1 v2                         /kHz         1.424(52)"
+   },
+   {
+    "line_no": 430,
+    "line": "ν10"
+   },
+   {
+    "line_no": 431,
+    "line": "ν10"
+   },
+   {
+    "line_no": 432,
+    "line": "ν22"
+   },
+   {
+    "line_no": 433,
+    "line": "ν22    6101v1 v2"
+   },
+   {
+    "line_no": 434,
+    "line": "Fab,K"
+   },
+   {
+    "line_no": 435,
+    "line": "Fab,J               /Hz        241(15)"
+   },
+   {
+    "line_no": 436,
+    "line": "data was essential due to a typo in the A con-"
+   },
+   {
+    "line_no": 437,
+    "line": "a"
+   },
+   {
+    "line_no": 438,
+    "line": "stant of cyclopentadiene 1,2,3,4,5-d5 in Damiani et"
+   },
+   {
+    "line_no": 439,
+    "line": "The specified IDs are the respective parameter IDs used in"
+   },
+   {
+    "line_no": 440,
+    "line": "the *.par and *.var files of SPFIT and SPCAT [12, 26].                                    al. (7707.857(5) MHz [5] vs. 7007.857(11) MHz ob-"
+   },
+   {
+    "line_no": 441,
+    "line": "tained here). For the deuterated isotopologues,"
+   },
+   {
+    "line_no": 442,
+    "line": "the A0 , B0 , and C0 rotational parameters were"
+   },
+   {
+    "line_no": 443,
+    "line": "values (see Tab. 1) and the harmonic wavenum-                                              floated while the quartic centrifugal distortion pa-"
+   },
+   {
+    "line_no": 444,
+    "line": "bers from the quantum chemical calculations (see                                           rameters were fixed to their calculated values (fc-"
+   },
+   {
+    "line_no": 445,
+    "line": "Tab. A.1) for the ω. For the dyad, this yields                                             CCSD(T)/ANO0 level). All experimental isotopic"
+   },
+   {
+    "line_no": 446,
+    "line": "Gc (ν22 , ν10 ) = 7854 MHz which is of same magni-                                         A0 , B0 , and C0 rotational constants were then cor-"
+   },
+   {
+    "line_no": 447,
+    "line": "tude as the experimental value of 4080.85(14) MHz.                                         rected for the effects of zero-point vibration calcu-"
+   },
+   {
+    "line_no": 448,
+    "line": "For the triad, only the interaction between the                                            lated at the fc-CCSD(T)/ANO0 level (see Tab. D.4)"
+   },
+   {
+    "line_no": 449,
+    "line": "two fundamentals ν13 and ν26 was estimated to                                              and the reSE structure was derived with the STR-"
+   },
+   {
+    "line_no": 450,
+    "line": "be Gc (ν13 , ν26 ) = 875 MHz. However, including                                           FIT software [28]. A comparison of the reSE struc-"
+   },
+   {
+    "line_no": 451,
+    "line": "Gc (ν13 , ν26 ) did not improve the fit which hints to-                                    ture against ab initio values calculated at the"
+   },
+   {
+    "line_no": 452,
+    "line": "ward the interaction parameters (especially for the                                        fc-CCSD(T)/ANO0 and ae-CCSD(T)/cc-pwCVQZ"
+   },
+   {
+    "line_no": 453,
+    "line": "triad) being effective.                                                                    levels is given in Appendix D. As can be seen,"
+   },
+   {
+    "line_no": 454,
+    "line": "The resulting weighted root mean square                                                 the agreement between the reSE and the high-level"
+   },
+   {
+    "line_no": 455,
+    "line": "(WRMS) values are around 0.8 indicating that our                                           ae-CCSD(T)/cc-pwCVQZ structural parameters is"
+   },
+   {
+    "line_no": 456,
+    "line": "uncertainties are slightly conservative. The analy-                                        excellent, to (well) within 10−3 Å and 0.1◦ for bond"
+   },
+   {
+    "line_no": 457,
+    "line": "ses of the singly 13C substituted isotopologues have                                       lengths and angles, respectively."
+   }
+  ],
+  "table1_notes": [
+   {
+    "line_no": 197,
+    "line": "Fits performed with SPFIT in the S-reduction and IIIl rep-                                         was straightforward due to literature data covering"
+   },
+   {
+    "line_no": 198,
+    "line": "resentation. Standard errors are given in parentheses. Pa-"
+   },
+   {
+    "line_no": 199,
+    "line": "rameters of the ground vibrational state are applied to all"
+   },
+   {
+    "line_no": 200,
+    "line": "frequencies up to 390 GHz [4] and readily visible"
+   },
+   {
+    "line_no": 201,
+    "line": "vibrationally excited states and difference values are fitted.                                     patterns. Literature data from frequency ranges"
+   },
+   {
+    "line_no": 202,
+    "line": "a"
+   },
+   {
+    "line_no": 203,
+    "line": "Parameter was fixed to the global value."
+   }
+  ],
+  "tableD4_caption": [
+   {
+    "line_no": 585,
+    "line": "Table D.4: Rotational constants (MHz) and zero-point"
+   },
+   {
+    "line_no": 586,
+    "line": "vibrational corrections (fc-CCSD(T)/ANO0, MHz) of cy-"
+   },
+   {
+    "line_no": 587,
+    "line": "Appendix C. Interaction hotspots                                                                   clopentadiene isotopologues."
+   }
+  ]
+ },
+ "corrections_and_electronic_term": {
+  "vibrational": "fc-CCSD(T)/ANO0 (Table D.4)",
+  "electronic": "no statement found",
+  "fixed_parameters": "no statement found"
+ },
+ "doubts": [
+  "labels 1-d2 and 1-d3 not explained in words",
+  "Table D.4 and Table 1 differ beyond rounding for 2-13C B0 and 3-13C A0, B0",
+  "d5 A0 7007.857(11) in the text, 7007.858 in Table D.4"
+ ],
+ "checks": {
+  "what": "rigid-rotor constants (A >= B >= C) of the entry's geometry and masses, K = 505379.009 MHz u A^2; percent = 100 (X - rigid) / rigid",
+  "transcription": "second reading from page images: Table 1 (4 species), Table D.4 (81 numbers); Appendix D parameters against a second extraction (pdftotext -raw): no difference",
+  "B0_minus_rigid_percent_range": {
+   "A": [
+    -0.804,
+    -0.706
+   ],
+   "B": [
+    -0.804,
+    -0.695
+   ],
+   "C": [
+    -0.799,
+    -0.727
+   ]
+  },
+  "Be_SE_minus_rigid_percent_max_and_median_abs": {
+   "D.4": {
+    "A": [
+     0.00286,
+     0.00215
+    ],
+    "B": [
+     0.00296,
+     0.00218
+    ],
+    "C": [
+     0.00266,
+     0.00122
+    ]
+   }
+  },
+  "per_species": {
+   "c-C5H6 (parent)": {
+    "rigid_rotor_mhz": [
+     8489.2309,
+     8292.3216,
+     4305.7122
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7436,
+     -0.8041,
+     -0.796
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00089,
+      -0.00265,
+      -0.0011
+     ]
+    }
+   },
+   "1-13C": {
+    "rigid_rotor_mhz": [
+     8292.3216,
+     8280.3395,
+     4251.3155
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7992,
+     -0.7349,
+     -0.7893
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00267,
+      -0.00073,
+      -0.00105
+     ]
+    }
+   },
+   "2-13C": {
+    "rigid_rotor_mhz": [
+     8482.8621,
+     8105.293,
+     4253.134
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7405,
+     -0.8002,
+     -0.7929
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00083,
+      -0.00296,
+      -0.00122
+     ]
+    }
+   },
+   "3-13C": {
+    "rigid_rotor_mhz": [
+     8408.4024,
+     8172.7906,
+     4252.6823
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7525,
+     -0.7841,
+     -0.7905
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00025,
+      -0.00285,
+      -0.00088
+     ]
+    }
+   },
+   "1-d1": {
+    "rigid_rotor_mhz": [
+     8195.8318,
+     7918.3579,
+     4178.4643
+    ],
+    "B0_minus_rigid_percent": [
+     -0.8038,
+     -0.7429,
+     -0.7987
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00268,
+      0.00052,
+      -0.00266
+     ]
+    }
+   },
+   "1-d2": {
+    "rigid_rotor_mhz": [
+     8477.2759,
+     7650.6837,
+     4123.2094
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7459,
+     -0.7685,
+     -0.7774
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00119,
+      -0.00218,
+      -0.00091
+     ]
+    }
+   },
+   "1-d3": {
+    "rigid_rotor_mhz": [
+     8372.0345,
+     7735.1794,
+     4122.2734
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7764,
+     -0.7376,
+     -0.7767
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00246,
+      -0.00092,
+      -0.00125
+     ]
+    }
+   },
+   "1,2,3,4,5-d5": {
+    "rigid_rotor_mhz": [
+     7057.7005,
+     6730.4891,
+     3555.3031
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7062,
+     -0.7221,
+     -0.7313
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00215,
+      -0.00187,
+      -0.00135
+     ]
+    }
+   },
+   "d6": {
+    "rigid_rotor_mhz": [
+     6657.1405,
+     6653.5976,
+     3469.3508
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7322,
+     -0.6952,
+     -0.727
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "D.4": [
+      -0.00286,
+      0.00252,
+      -0.00181
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,1228 @@
+{
+ "molecule": "cyclopropenone c-H2C3O (C2v), 6 atoms",
+ "downloaded": "2026-12-30",
+ "files": {
+  "ax_2102.03570.pdf": {
+   "url": "https://arxiv.org/pdf/2102.03570",
+   "sha256": "a352a329501418ef7a554486680bb90ab9b8ec899efc83a87c6ba3c736ec1edf"
+  }
+ },
+ "text_extraction": "pdftotext -layout (24.02.0) -> ax_2102.03570.txt; line_no is the line of that file; two-column pages, so a line can carry text of the other column",
+ "source": "Mueller, Brahmi M., Guillemin, Lewen & Schlemmer, Astron. Astrophys. (2021), doi 10.1051/0004-6361/202040088, arXiv 2102.03570v1",
+ "atom_numbering": "module: 0 C1 (carbonyl), 1 C2, 2 C3, 3 O, 4 H2, 5 H3 (the paper's C1, C2, C3)",
+ "sigma_levels": {
+  "structure": "one standard deviation",
+  "constants": "one standard deviation"
+ },
+ "structure_table_5": {
+  "ae-MP2": {
+   "columns_as_printed": [
+    "r(CO)",
+    "r(C−C)",
+    "r(C=C) [footnote b]",
+    "r(CH)",
+    "∠(OCC)",
+    "∠(C3C1C2) [footnote b]",
+    "∠(C1C2H)"
+   ],
+   "module_names": [
+    "r(CO)",
+    "r(C-C)",
+    "r(C=C)",
+    "r(CH)",
+    "O-C1-C2",
+    "C3-C1-C2",
+    "C1-C2-H"
+   ],
+   "units": "pm and deg",
+   "printed": [
+    "120.05 (12)",
+    "142.87 (10)",
+    "134.468 (4)",
+    "107.85 (2)",
+    "151.93 (2)",
+    "56.14 (4)",
+    "153.73 (3)"
+   ],
+   "line_no": 533,
+   "line": "reSE (ae-MP2)g         120.05 (12)      142.87 (10)      134.468 (4)     107.85 (2)       151.93 (2)       56.14 (4)         153.73 (3)"
+  },
+  "MP2": {
+   "columns_as_printed": [
+    "r(CO)",
+    "r(C−C)",
+    "r(C=C) [footnote b]",
+    "r(CH)",
+    "∠(OCC)",
+    "∠(C3C1C2) [footnote b]",
+    "∠(C1C2H)"
+   ],
+   "module_names": [
+    "r(CO)",
+    "r(C-C)",
+    "r(C=C)",
+    "r(CH)",
+    "O-C1-C2",
+    "C3-C1-C2",
+    "C1-C2-H"
+   ],
+   "units": "pm and deg",
+   "printed": [
+    "120.05 (10)",
+    "142.88 (8)",
+    "134.480 (4)",
+    "107.84 (2)",
+    "151.93 (2)",
+    "56.15 (3)",
+    "153.73 (3)"
+   ],
+   "line_no": 532,
+   "line": "reSE (MP2)g            120.05 (10)      142.88 (8)       134.480 (4)     107.84 (2)       151.93 (2)       56.15 (3)         153.73 (3)"
+  },
+  "B3LYP": {
+   "columns_as_printed": [
+    "r(CO)",
+    "r(C−C)",
+    "r(C=C) [footnote b]",
+    "r(CH)",
+    "∠(OCC)",
+    "∠(C3C1C2) [footnote b]",
+    "∠(C1C2H)"
+   ],
+   "module_names": [
+    "r(CO)",
+    "r(C-C)",
+    "r(C=C)",
+    "r(CH)",
+    "O-C1-C2",
+    "C3-C1-C2",
+    "C1-C2-H"
+   ],
+   "units": "pm and deg",
+   "printed": [
+    "120.04 (21)",
+    "142.91 (17)",
+    "134.532 (6)",
+    "107.77 (4)",
+    "151.92 (4)",
+    "56.16 (7)",
+    "153.74 (6)"
+   ],
+   "line_no": 531,
+   "line": "reSE (B3LYP)g          120.04 (21)      142.91 (17)      134.532 (6)     107.77 (4)       151.92 (4)       56.16 (7)         153.74 (6)"
+  }
+ },
+ "structure_table_6_this_work": {
+  "printed": [
+   "120.05 (12)",
+   "142.87 (10)",
+   "134.468 (4)",
+   "107.85 (2)",
+   "56.14 (4)",
+   "153.73 (3)"
+  ],
+  "line_no": 653,
+  "line": "c-H2 C3 Oa      120.05 (12)        142.87 (10)       134.468 (4)       107.85 (2)          56.14 (4)          153.73 (3)"
+ },
+ "ground_state_constants": [
+  {
+   "table": "Table 1 (S reduction, Present)",
+   "entry_label": "main",
+   "comp": "A",
+   "value": 32040.68588,
+   "decimals": 5,
+   "sigma": 0.00049,
+   "printed": "32040.68588 (49)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 222,
+   "line": "A                     32040.68588 (49)          32262.52            32262.52         32240.68387 (51)     32240.734 (25)                A"
+  },
+  {
+   "table": "Table 1 (S reduction, Present)",
+   "entry_label": "main",
+   "comp": "B",
+   "value": 7825.000761,
+   "decimals": 6,
+   "sigma": 5.3e-05,
+   "printed": "7825.000761 (53)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 223,
+   "line": "B                      7825.000761 (53)          7823.00             7823.01          7825.045789 (63)     7825.04620 (60)              B"
+  },
+  {
+   "table": "Table 1 (S reduction, Present)",
+   "entry_label": "main",
+   "comp": "C",
+   "value": 6280.728112,
+   "decimals": 6,
+   "sigma": 5e-05,
+   "printed": "6280.728112 (50)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 224,
+   "line": "C                      6280.728112 (50)          6287.49             6287.48          6287.684168 (62)     6287.68461 (57)              C"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C1",
+   "comp": "A",
+   "value": 32040.141,
+   "decimals": 3,
+   "sigma": 0.004,
+   "printed": "32040.141 (4)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 290,
+   "line": "A             32040.141 (4)          32040.176 (18)       32040.226"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C1",
+   "comp": "B",
+   "value": 7816.5529,
+   "decimals": 4,
+   "sigma": 0.0002,
+   "printed": "7816.5529 (2)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 291,
+   "line": "B              7816.5529 (2)          7816.5525 (2)        7816.565"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C1",
+   "comp": "C",
+   "value": 6275.2893,
+   "decimals": 4,
+   "sigma": 0.0002,
+   "printed": "6275.2893 (2)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 292,
+   "line": "C              6275.2893 (2)          6275.2894 (2)        6275.289"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C2",
+   "comp": "A",
+   "value": 31174.389,
+   "decimals": 3,
+   "sigma": 0.006,
+   "printed": "31174.389 (6)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 306,
+   "line": "A            31174.389 (6)           31173.391 (6)        31175.000"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C2",
+   "comp": "B",
+   "value": 7709.4761,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "7709.4761 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 307,
+   "line": "B             7709.4761 (1)           7709.4759 (2)        7709.598"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "13C2",
+   "comp": "C",
+   "value": 6172.7465,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "6172.7465 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 308,
+   "line": "C             6172.7465 (1)           6172.7466 (2)        6172.943"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "18O",
+   "comp": "A",
+   "value": 32040.339,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "32040.339",
+   "file": "ax_2102.03570.txt",
+   "line_no": 325,
+   "line": "A            32040.339               32240.323 (53)       32040.339        ter sets in the same table along with the initial parameters whose"
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "18O",
+   "comp": "B",
+   "value": 7344.8771,
+   "decimals": 4,
+   "sigma": 0.0003,
+   "printed": "7344.8771 (3)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 326,
+   "line": "B             7344.8771 (3)           7344.8759 (7)        7344.714        derivation was also described at the beginning of this section."
+  },
+  {
+   "table": "Table 2 (Minimum)",
+   "entry_label": "18O",
+   "comp": "C",
+   "value": 5967.5319,
+   "decimals": 4,
+   "sigma": 0.0003,
+   "printed": "5967.5319 (3)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 327,
+   "line": "C             5967.5319 (3)           5967.5326 (6)        5967.034"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "HD",
+   "comp": "A",
+   "value": 28049.092,
+   "decimals": 3,
+   "sigma": 0.003,
+   "printed": "28049.092 (3)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 365,
+   "line": "J” = 12 to 14 compared very well with the calculated split-                A           28049.092 (3)             28049.090 (4)        28035.946"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "HD",
+   "comp": "B",
+   "value": 7510.3156,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "7510.3156 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 366,
+   "line": "tings. We searched for R-branch transitions with equal or lower            B            7510.3156 (1)             7510.3156 (1)        7509.008"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "HD",
+   "comp": "C",
+   "value": 5916.1823,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "5916.1823 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 367,
+   "line": "Ka with an improved calculation of the rotational spectrum. Sub-           C            5916.1823 (1)             5916.1823 (1)        5915.416"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "D2",
+   "comp": "A",
+   "value": 24535.524,
+   "decimals": 3,
+   "sigma": 0.001,
+   "printed": "24535.524 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 383,
+   "line": "a satisfactory fit for 172 different frequencies of c-D2 C3 O after        A            24535.524 (1)            24535.521 (3)        24514.520"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "D2",
+   "comp": "B",
+   "value": 7254.9417,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "7254.9417 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 384,
+   "line": "floating only two of the five quartic centrifugal distortion param-        B             7254.9417 (1)            7254.9422 (1)        7252.557"
+  },
+  {
+   "table": "Table 3 (Minimum)",
+   "entry_label": "D2",
+   "comp": "C",
+   "value": 5591.7853,
+   "decimals": 4,
+   "sigma": 0.0001,
+   "printed": "5591.7853 (1)",
+   "file": "ax_2102.03570.txt",
+   "line_no": 386,
+   "line": "C             5591.7853 (1)            5591.7855 (1)        5590.549"
+  }
+ ],
+ "table_4": {
+  "main": {
+   "A": {
+    "B0": 32040.686,
+    "Be_minus_B0_B3LYP": 167.049,
+    "Be_SE_B3LYP": 32207.735,
+    "Be_minus_B0_MP2": 179.586,
+    "Be_SE_MP2": 32220.272,
+    "Be_minus_B0_ae-MP2": 183.294,
+    "Be_SE_ae-MP2": 32223.98,
+    "line_no": 442,
+    "line": "main          A         32040.686        167.049     32207.735             179.586      32220.272             183.294    32223.980"
+   },
+   "B": {
+    "B0": 7825.001,
+    "Be_minus_B0_B3LYP": 33.674,
+    "Be_SE_B3LYP": 7858.675,
+    "Be_minus_B0_MP2": 34.377,
+    "Be_SE_MP2": 7859.378,
+    "Be_minus_B0_ae-MP2": 34.577,
+    "Be_SE_ae-MP2": 7859.578,
+    "line_no": 443,
+    "line": "B          7825.001         33.674      7858.675              34.377       7859.378              34.577     7859.578"
+   },
+   "C": {
+    "B0": 6280.728,
+    "Be_minus_B0_B3LYP": 36.969,
+    "Be_SE_B3LYP": 6317.697,
+    "Be_minus_B0_MP2": 37.689,
+    "Be_SE_MP2": 6318.417,
+    "Be_minus_B0_ae-MP2": 37.999,
+    "Be_SE_ae-MP2": 6318.727,
+    "line_no": 444,
+    "line": "C          6280.728         36.969      6317.697              37.689       6318.417              37.999     6318.727"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1068",
+    "Be_B3LYP": "−0.00547",
+    "Be_MP2": "−0.00273",
+    "Be_ae-MP2": "−0.00321",
+    "line_no": 445,
+    "line": "∆             0.1068                      −0.00547                           −0.00273                         −0.00321"
+   }
+  },
+  "13C1": {
+   "A": {
+    "B0": 32040.141,
+    "Be_minus_B0_B3LYP": 167.513,
+    "Be_SE_B3LYP": 32207.654,
+    "Be_minus_B0_MP2": 180.11,
+    "Be_SE_MP2": 32220.251,
+    "Be_minus_B0_ae-MP2": 183.804,
+    "Be_SE_ae-MP2": 32223.945,
+    "line_no": 447,
+    "line": "C1       A         32040.141        167.513     32207.654             180.110      32220.251             183.804 32223.945"
+   },
+   "B": {
+    "B0": 7816.553,
+    "Be_minus_B0_B3LYP": 33.05,
+    "Be_SE_B3LYP": 7849.603,
+    "Be_minus_B0_MP2": 33.778,
+    "Be_SE_MP2": 7850.331,
+    "Be_minus_B0_ae-MP2": 33.969,
+    "Be_SE_ae-MP2": 7850.522,
+    "line_no": 448,
+    "line": "B          7816.553         33.050      7849.603              33.778       7850.331              33.969     7850.522"
+   },
+   "C": {
+    "B0": 6275.289,
+    "Be_minus_B0_B3LYP": 36.543,
+    "Be_SE_B3LYP": 6311.832,
+    "Be_minus_B0_MP2": 37.281,
+    "Be_SE_MP2": 6312.57,
+    "Be_minus_B0_ae-MP2": 37.584,
+    "Be_SE_ae-MP2": 6312.873,
+    "line_no": 449,
+    "line": "C          6275.289         36.543      6311.832              37.281       6312.570              37.584     6312.873"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1065",
+    "Be_B3LYP": "−0.00550",
+    "Be_MP2": "−0.00276",
+    "Be_ae-MP2": "−0.00324",
+    "line_no": 450,
+    "line": "∆             0.1065                      −0.00550                           −0.00276                         −0.00324"
+   }
+  },
+  "13C2": {
+   "A": {
+    "B0": 31174.389,
+    "Be_minus_B0_B3LYP": 161.272,
+    "Be_SE_B3LYP": 31335.661,
+    "Be_minus_B0_MP2": 173.586,
+    "Be_SE_MP2": 31347.975,
+    "Be_minus_B0_ae-MP2": 177.251,
+    "Be_SE_ae-MP2": 31351.64,
+    "line_no": 452,
+    "line": "C2       A         31174.389        161.272     31335.661             173.586      31347.975             177.251 31351.640"
+   },
+   "B": {
+    "B0": 7709.476,
+    "Be_minus_B0_B3LYP": 32.969,
+    "Be_SE_B3LYP": 7742.445,
+    "Be_minus_B0_MP2": 33.66,
+    "Be_SE_MP2": 7743.136,
+    "Be_minus_B0_ae-MP2": 33.863,
+    "Be_SE_ae-MP2": 7743.339,
+    "line_no": 453,
+    "line": "B          7709.476         32.969      7742.445              33.660       7743.136              33.863     7743.339"
+   },
+   "C": {
+    "B0": 6172.746,
+    "Be_minus_B0_B3LYP": 36.126,
+    "Be_SE_B3LYP": 6208.872,
+    "Be_minus_B0_MP2": 36.842,
+    "Be_SE_MP2": 6209.588,
+    "Be_minus_B0_ae-MP2": 37.155,
+    "Be_SE_ae-MP2": 6209.901,
+    "line_no": 454,
+    "line": "C          6172.746         36.126      6208.872              36.842       6209.588              37.155     6209.901"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1083",
+    "Be_B3LYP": "−0.00548",
+    "Be_MP2": "−0.00270",
+    "Be_ae-MP2": "−0.00321",
+    "line_no": 455,
+    "line": "∆             0.1083                      −0.00548                           −0.00270                         −0.00321"
+   }
+  },
+  "18O": {
+   "A": {
+    "B0": 32040.339,
+    "Be_minus_B0_B3LYP": 167.399,
+    "Be_SE_B3LYP": 32207.738,
+    "Be_minus_B0_MP2": 180.001,
+    "Be_SE_MP2": 32220.34,
+    "Be_minus_B0_ae-MP2": 183.743,
+    "Be_SE_ae-MP2": 32224.082,
+    "line_no": 457,
+    "line": "O        A         32040.339        167.399     32207.738             180.001      32220.340             183.743 32224.082"
+   },
+   "B": {
+    "B0": 7344.877,
+    "Be_minus_B0_B3LYP": 31.126,
+    "Be_SE_B3LYP": 7376.003,
+    "Be_minus_B0_MP2": 31.751,
+    "Be_SE_MP2": 7376.628,
+    "Be_minus_B0_ae-MP2": 31.941,
+    "Be_SE_ae-MP2": 7376.818,
+    "line_no": 458,
+    "line": "B          7344.877         31.126      7376.003              31.751       7376.628              31.941     7376.818"
+   },
+   "C": {
+    "B0": 5967.532,
+    "Be_minus_B0_B3LYP": 34.415,
+    "Be_SE_B3LYP": 6001.947,
+    "Be_minus_B0_MP2": 35.072,
+    "Be_SE_MP2": 6002.604,
+    "Be_minus_B0_ae-MP2": 35.363,
+    "Be_SE_ae-MP2": 6002.895,
+    "line_no": 459,
+    "line": "C          5967.532         34.415      6001.947              35.072       6002.604              35.363     6002.895"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1079",
+    "Be_B3LYP": "−0.00537",
+    "Be_MP2": "−0.00264",
+    "Be_ae-MP2": "−0.00314",
+    "line_no": 460,
+    "line": "∆             0.1079                      −0.00537                           −0.00264                         −0.00314"
+   }
+  },
+  "HD": {
+   "A": {
+    "B0": 28049.092,
+    "Be_minus_B0_B3LYP": 130.214,
+    "Be_SE_B3LYP": 28179.306,
+    "Be_minus_B0_MP2": 137.62,
+    "Be_SE_MP2": 28186.712,
+    "Be_minus_B0_ae-MP2": 140.33,
+    "Be_SE_ae-MP2": 28189.422,
+    "line_no": 461,
+    "line": "HD            A         28049.092        130.214     28179.306             137.620      28186.712             140.330 28189.422"
+   },
+   "B": {
+    "B0": 7510.316,
+    "Be_minus_B0_B3LYP": 31.968,
+    "Be_SE_B3LYP": 7542.284,
+    "Be_minus_B0_MP2": 32.521,
+    "Be_SE_MP2": 7542.837,
+    "Be_minus_B0_ae-MP2": 32.719,
+    "Be_SE_ae-MP2": 7543.035,
+    "line_no": 462,
+    "line": "B          7510.316         31.968      7542.284              32.521       7542.837              32.719     7543.035"
+   },
+   "C": {
+    "B0": 5916.182,
+    "Be_minus_B0_B3LYP": 34.032,
+    "Be_SE_B3LYP": 5950.214,
+    "Be_minus_B0_MP2": 34.48,
+    "Be_SE_MP2": 5950.662,
+    "Be_minus_B0_ae-MP2": 34.764,
+    "Be_SE_ae-MP2": 5950.946,
+    "line_no": 463,
+    "line": "C          5916.182         34.032      5950.214              34.480       5950.662              34.764     5950.946"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1142",
+    "Be_B3LYP": "−0.00590",
+    "Be_MP2": "−0.00267",
+    "Be_ae-MP2": "−0.00325",
+    "line_no": 464,
+    "line": "∆             0.1142                      −0.00590                           −0.00267                         −0.00325"
+   }
+  },
+  "D2": {
+   "A": {
+    "B0": 24535.524,
+    "Be_minus_B0_B3LYP": 98.171,
+    "Be_SE_B3LYP": 24633.695,
+    "Be_minus_B0_MP2": 102.77,
+    "Be_SE_MP2": 24638.294,
+    "Be_minus_B0_ae-MP2": 105.086,
+    "Be_SE_ae-MP2": 24640.61,
+    "line_no": 465,
+    "line": "D2            A         24535.524         98.171     24633.695             102.770      24638.294             105.086 24640.610"
+   },
+   "B": {
+    "B0": 7254.942,
+    "Be_minus_B0_B3LYP": 31.074,
+    "Be_SE_B3LYP": 7286.016,
+    "Be_minus_B0_MP2": 31.6,
+    "Be_SE_MP2": 7286.542,
+    "Be_minus_B0_ae-MP2": 31.729,
+    "Be_SE_ae-MP2": 7286.671,
+    "line_no": 466,
+    "line": "B          7254.942         31.074      7286.016              31.600       7286.542              31.729     7286.671"
+   },
+   "C": {
+    "B0": 5591.785,
+    "Be_minus_B0_B3LYP": 31.521,
+    "Be_SE_B3LYP": 5623.306,
+    "Be_minus_B0_MP2": 31.843,
+    "Be_SE_MP2": 5623.628,
+    "Be_minus_B0_ae-MP2": 32.081,
+    "Be_SE_ae-MP2": 5623.866,
+    "line_no": 467,
+    "line": "C          5591.785         31.521      5623.306              31.843       5623.628              32.081     5623.866"
+   },
+   "inertia_defect_uA2": {
+    "ground_state": "0.1210",
+    "Be_B3LYP": "−0.00641",
+    "Be_MP2": "−0.00272",
+    "Be_ae-MP2": "−0.00337",
+    "line_no": 468,
+    "line": "∆             0.1210                      −0.00641                           −0.00272                         −0.00337"
+   }
+  }
+ },
+ "not_used": {
+  "table_1_main_all_columns": {
+   "A": {
+    "columns": [
+     "S Present",
+     "S B3LYP/3a (a)",
+     "A B3LYP/3a (a)",
+     "A Present",
+     "A Previous (Guillemin 1990)"
+    ],
+    "printed": [
+     "32040.68588 (49)",
+     "32262.52",
+     "32262.52",
+     "32240.68387 (51)",
+     "32240.734 (25)"
+    ],
+    "line_no": 222
+   },
+   "B": {
+    "columns": [
+     "S Present",
+     "S B3LYP/3a (a)",
+     "A B3LYP/3a (a)",
+     "A Present",
+     "A Previous (Guillemin 1990)"
+    ],
+    "printed": [
+     "7825.000761 (53)",
+     "7823.00",
+     "7823.01",
+     "7825.045789 (63)",
+     "7825.04620 (60)"
+    ],
+    "line_no": 223
+   },
+   "C": {
+    "columns": [
+     "S Present",
+     "S B3LYP/3a (a)",
+     "A B3LYP/3a (a)",
+     "A Present",
+     "A Previous (Guillemin 1990)"
+    ],
+    "printed": [
+     "6280.728112 (50)",
+     "6287.49",
+     "6287.48",
+     "6287.684168 (62)",
+     "6287.68461 (57)"
+    ],
+    "line_no": 224
+   }
+  },
+  "maximum_or_full_columns": [
+   {
+    "entry_label": "13C1",
+    "table": "Table 2 (Maximum)",
+    "comp": "A",
+    "value": 32040.176,
+    "decimals": 3,
+    "sigma": 0.018,
+    "printed": "32040.176 (18)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 290,
+    "line": "A             32040.141 (4)          32040.176 (18)       32040.226"
+   },
+   {
+    "entry_label": "13C1",
+    "table": "Table 2 (Maximum)",
+    "comp": "B",
+    "value": 7816.5525,
+    "decimals": 4,
+    "sigma": 0.0002,
+    "printed": "7816.5525 (2)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 291,
+    "line": "B              7816.5529 (2)          7816.5525 (2)        7816.565"
+   },
+   {
+    "entry_label": "13C1",
+    "table": "Table 2 (Maximum)",
+    "comp": "C",
+    "value": 6275.2894,
+    "decimals": 4,
+    "sigma": 0.0002,
+    "printed": "6275.2894 (2)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 292,
+    "line": "C              6275.2893 (2)          6275.2894 (2)        6275.289"
+   },
+   {
+    "entry_label": "13C2",
+    "table": "Table 2 (Maximum)",
+    "comp": "A",
+    "value": 31173.391,
+    "decimals": 3,
+    "sigma": 0.006,
+    "printed": "31173.391 (6)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 306,
+    "line": "A            31174.389 (6)           31173.391 (6)        31175.000"
+   },
+   {
+    "entry_label": "13C2",
+    "table": "Table 2 (Maximum)",
+    "comp": "B",
+    "value": 7709.4759,
+    "decimals": 4,
+    "sigma": 0.0002,
+    "printed": "7709.4759 (2)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 307,
+    "line": "B             7709.4761 (1)           7709.4759 (2)        7709.598"
+   },
+   {
+    "entry_label": "13C2",
+    "table": "Table 2 (Maximum)",
+    "comp": "C",
+    "value": 6172.7466,
+    "decimals": 4,
+    "sigma": 0.0002,
+    "printed": "6172.7466 (2)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 308,
+    "line": "C             6172.7465 (1)           6172.7466 (2)        6172.943"
+   },
+   {
+    "entry_label": "18O",
+    "table": "Table 2 (Maximum)",
+    "comp": "A",
+    "value": 32240.323,
+    "decimals": 3,
+    "sigma": 0.053,
+    "printed": "32240.323 (53)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 325,
+    "line": "A            32040.339               32240.323 (53)       32040.339        ter sets in the same table along with the initial parameters whose"
+   },
+   {
+    "entry_label": "18O",
+    "table": "Table 2 (Maximum)",
+    "comp": "B",
+    "value": 7344.8759,
+    "decimals": 4,
+    "sigma": 0.0007,
+    "printed": "7344.8759 (7)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 326,
+    "line": "B             7344.8771 (3)           7344.8759 (7)        7344.714        derivation was also described at the beginning of this section."
+   },
+   {
+    "entry_label": "18O",
+    "table": "Table 2 (Maximum)",
+    "comp": "C",
+    "value": 5967.5326,
+    "decimals": 4,
+    "sigma": 0.0006,
+    "printed": "5967.5326 (6)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 327,
+    "line": "C             5967.5319 (3)           5967.5326 (6)        5967.034"
+   },
+   {
+    "entry_label": "HD",
+    "table": "Table 3 (Full)",
+    "comp": "A",
+    "value": 28049.09,
+    "decimals": 3,
+    "sigma": 0.004,
+    "printed": "28049.090 (4)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 365,
+    "line": "J” = 12 to 14 compared very well with the calculated split-                A           28049.092 (3)             28049.090 (4)        28035.946"
+   },
+   {
+    "entry_label": "HD",
+    "table": "Table 3 (Full)",
+    "comp": "B",
+    "value": 7510.3156,
+    "decimals": 4,
+    "sigma": 0.0001,
+    "printed": "7510.3156 (1)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 366,
+    "line": "tings. We searched for R-branch transitions with equal or lower            B            7510.3156 (1)             7510.3156 (1)        7509.008"
+   },
+   {
+    "entry_label": "HD",
+    "table": "Table 3 (Full)",
+    "comp": "C",
+    "value": 5916.1823,
+    "decimals": 4,
+    "sigma": 0.0001,
+    "printed": "5916.1823 (1)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 367,
+    "line": "Ka with an improved calculation of the rotational spectrum. Sub-           C            5916.1823 (1)             5916.1823 (1)        5915.416"
+   },
+   {
+    "entry_label": "D2",
+    "table": "Table 3 (Full)",
+    "comp": "A",
+    "value": 24535.521,
+    "decimals": 3,
+    "sigma": 0.003,
+    "printed": "24535.521 (3)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 383,
+    "line": "a satisfactory fit for 172 different frequencies of c-D2 C3 O after        A            24535.524 (1)            24535.521 (3)        24514.520"
+   },
+   {
+    "entry_label": "D2",
+    "table": "Table 3 (Full)",
+    "comp": "B",
+    "value": 7254.9422,
+    "decimals": 4,
+    "sigma": 0.0001,
+    "printed": "7254.9422 (1)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 384,
+    "line": "floating only two of the five quartic centrifugal distortion param-        B             7254.9417 (1)            7254.9422 (1)        7252.557"
+   },
+   {
+    "entry_label": "D2",
+    "table": "Table 3 (Full)",
+    "comp": "C",
+    "value": 5591.7855,
+    "decimals": 4,
+    "sigma": 0.0001,
+    "printed": "5591.7855 (1)",
+    "file": "ax_2102.03570.txt",
+    "line_no": 386,
+    "line": "C             5591.7853 (1)            5591.7855 (1)        5590.549"
+   }
+  ]
+ },
+ "text_quotes": {
+  "table5_notes": [
+   {
+    "line_no": 535,
+    "line": "Notes. All values from this work unless indicated otherwise. Numbers in parentheses are one standard deviation in units of the least significant"
+   },
+   {
+    "line_no": 536,
+    "line": "figures. (a) Quantum-chemical calculations as detailed in Sect. 3; structural parameter determinations as described in Sect. 6. (b) Derived parameter"
+   },
+   {
+    "line_no": 537,
+    "line": "in present calculations. (c) Benson et al. (1973); structural parameters derived from substitution coordinates; ∠(C1C2H) calculated from ∠(C2C3H)"
+   },
+   {
+    "line_no": 538,
+    "line": "and ∠(C3C1C2). (d) This work; rotational parameters from Benson et al. (1973), but A(13 C2) omitted; see also Sects. 6. (e) This work; rotational"
+   },
+   {
+    "line_no": 539,
+    "line": "parameter derived as described in Sect. 5 using data from Benson et al. (1973) and Guillemin et al. (1990). ( f ) This work; rotational parameters"
+   },
+   {
+    "line_no": 540,
+    "line": "from this work. (g) Quantum-chemical method in parentheses as detailed in Sect. 6; see also Table 4."
+   },
+   {
+    "line_no": 541,
+    "line": ""
+   }
+  ],
+  "table1_notes": [
+   {
+    "line_no": 250,
+    "line": "Notes. Watson’s S and A reductions were used in the representation I r . Numbers in parentheses are one standard deviation in units of the least"
+   },
+   {
+    "line_no": 251,
+    "line": "significant figures. Empty fields indicate parameters not used in the fit. (a) Ground-state rotational and equilibrium centrifugal distortion parameters."
+   }
+  ],
+  "table2_notes": [
+   {
+    "line_no": 344,
+    "line": "Notes. Watson’s S reduction was used in the representation I r . Numbers         The R-branch transitions with ∆Ka = 0 were recorded up to"
+   },
+   {
+    "line_no": 345,
+    "line": "in parentheses of parameters are one standard deviation in units of the     Ka = 9, transitions with ∆Ka = ∆J = 0 up to 2, and those with"
+   },
+   {
+    "line_no": 346,
+    "line": "least significant figures. Numbers in parentheses associated with num-      ∆Ka = 2 up to Ka = 5 ← 3."
+   },
+   {
+    "line_no": 347,
+    "line": "bers of quantum numbers, transitions, and lines, respectively, refer to          We employed a different strategy to search for transitions"
+   },
+   {
+    "line_no": 348,
+    "line": "data from the previous study (Benson et al. 1973). Parameters without       of the HD isotopolog because no previous data exist. A pat-"
+   },
+   {
+    "line_no": 349,
+    "line": "uncertainties were estimated and kept fixed in the analyses; see Sect. 5.   tern of two or more transitions is obviously more decisive than"
+   },
+   {
+    "line_no": 350,
+    "line": "(a)"
+   }
+  ],
+  "vibrational_corrections": [
+   {
+    "line_no": 500,
+    "line": "We used B3LYP, MP2, and ae-MP2 calculations with a triple                 7.1. Spectroscopic parameters"
+   },
+   {
+    "line_no": 501,
+    "line": "zeta basis set to evaluate the first-order vibrational corrections"
+   },
+   {
+    "line_no": 502,
+    "line": "for isotopologs of cyclopropenone which are summarized in Ta-                  As can be seen in Table 1, the J and Ka quantum number ranges"
+   },
+   {
+    "line_no": 503,
+    "line": "ble 4 together with ground-state values and the resulting semi-                and also the number of different transition frequencies of the"
+   },
+   {
+    "line_no": 504,
+    "line": "empirical equilibrium values. The inertia defect ∆ = Icc −Ibb −Iaa             main isotopolog of cyclopropenone have been greatly increased"
+   },
+   {
+    "line_no": 505,
+    "line": "is also given for each set of rotational parameters.                           in the course of the present investigation with respect to the pre-"
+   },
+   {
+    "line_no": 506,
+    "line": "Article number, page 7 of 11"
+   }
+  ],
+  "structure_fit": [
+   {
+    "line_no": 479,
+    "line": "symmetry-inequivalent atoms, and for each isotopolog we re-                         We employed the RU111J program (Rudolph 1995) to de-"
+   },
+   {
+    "line_no": 480,
+    "line": "quire the knowledge of several vibration-rotation parameters ac-               rive semi-empirical equilibrium structural parameters reSE for"
+   },
+   {
+    "line_no": 481,
+    "line": "cording to                                                                     each of the three quantum-chemical calculations. The results are"
+   },
+   {
+    "line_no": 482,
+    "line": "given in Table 5 together with structural parameters purely from"
+   },
+   {
+    "line_no": 483,
+    "line": "quantum-chemical calculations and with the r s parameters from"
+   },
+   {
+    "line_no": 484,
+    "line": "1X B 1X B                                                      Benson et al. (1973). The differences between the r s parameters"
+   },
+   {
+    "line_no": 485,
+    "line": "Be = B0 +          α −     γ − ...                                      (1)    and our reSE parameters turned out to be larger than expected and"
+   }
+  ],
+  "preferred_sets": [
+   {
+    "line_no": 318,
+    "line": "which are the preferred parameter sets. We also tested the num-"
+   }
+  ]
+ },
+ "corrections_and_electronic_term": {
+  "vibrational": "ae-MP2 (primary), MP2, B3LYP with a triple zeta basis (Table 4)",
+  "electronic": "no statement found",
+  "fixed_parameters": "no statement found (structure fit); A0(18O) fixed in the spectroscopic fit"
+ },
+ "doubts": [
+  "Table 1 A-reduction A and C 200 and 7 MHz off the S-reduction values",
+  "Table 2 Maximum: A(18O) 200 MHz and A(13C2) 1 MHz off the Minimum column",
+  "Table 2 footnote mark c not defined"
+ ],
+ "checks": {
+  "what": "rigid-rotor constants (A >= B >= C) of the entry's geometry and masses, K = 505379.009 MHz u A^2; percent = 100 (X - rigid) / rigid",
+  "transcription": "second reading from page images of Tables 1 to 5: no difference",
+  "B0_minus_rigid_percent_range": {
+   "A": [
+    -0.572,
+    -0.427
+   ],
+   "B": [
+    -0.446,
+    -0.438
+   ],
+   "C": [
+    -0.603,
+    -0.572
+   ]
+  },
+  "Be_SE_minus_rigid_percent_max_and_median_abs": {
+   "ae-MP2": {
+    "A": [
+     0.00142,
+     0.00116
+    ],
+    "B": [
+     0.0061,
+     0.00582
+    ],
+    "C": [
+     0.00114,
+     0.00096
+    ]
+   },
+   "MP2": {
+    "A": [
+     0.01289,
+     0.01205
+    ],
+    "B": [
+     0.00864,
+     0.00822
+    ],
+    "C": [
+     0.00605,
+     0.00577
+    ]
+   },
+   "B3LYP": {
+    "A": [
+     0.05198,
+     0.05124
+    ],
+    "B": [
+     0.01759,
+     0.01688
+    ],
+    "C": [
+     0.01744,
+     0.01694
+    ]
+   }
+  },
+  "per_species": {
+   "main": {
+    "rigid_rotor_mhz": [
+     32224.4032,
+     7860.0572,
+     6318.7991
+    ],
+    "B0_minus_rigid_percent": [
+     -0.5701,
+     -0.446,
+     -0.6025
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      -0.00131,
+      -0.0061,
+      -0.00114
+     ],
+     "MP2": [
+      -0.01282,
+      -0.00864,
+      -0.00605
+     ],
+     "B3LYP": [
+      -0.05173,
+      -0.01759,
+      -0.01744
+     ]
+    }
+   },
+   "13C1": {
+    "rigid_rotor_mhz": [
+     32224.4032,
+     7850.9512,
+     6312.9128
+    ],
+    "B0_minus_rigid_percent": [
+     -0.5718,
+     -0.4381,
+     -0.596
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      -0.00142,
+      -0.00547,
+      -0.00063
+     ],
+     "MP2": [
+      -0.01289,
+      -0.0079,
+      -0.00543
+     ],
+     "B3LYP": [
+      -0.05198,
+      -0.01717,
+      -0.01712
+     ]
+    }
+   },
+   "13C2": {
+    "rigid_rotor_mhz": [
+     31351.5791,
+     7743.7995,
+     6209.9499
+    ],
+    "B0_minus_rigid_percent": [
+     -0.5652,
+     -0.4432,
+     -0.5991
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      0.00019,
+      -0.00595,
+      -0.00079
+     ],
+     "MP2": [
+      -0.0115,
+      -0.00857,
+      -0.00583
+     ],
+     "B3LYP": [
+      -0.05077,
+      -0.01749,
+      -0.01736
+     ]
+    }
+   },
+   "18O": {
+    "rigid_rotor_mhz": [
+     32224.4032,
+     7377.2265,
+     6002.953
+    ],
+    "B0_minus_rigid_percent": [
+     -0.5712,
+     -0.4385,
+     -0.5901
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      -0.001,
+      -0.00554,
+      -0.00097
+     ],
+     "MP2": [
+      -0.01261,
+      -0.00811,
+      -0.00581
+     ],
+     "B3LYP": [
+      -0.05172,
+      -0.01659,
+      -0.01676
+     ]
+    }
+   },
+   "HD": {
+    "rigid_rotor_mhz": [
+     28189.7944,
+     7543.465,
+     5951.0028
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4991,
+     -0.4394,
+     -0.5851
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      -0.00132,
+      -0.0057,
+      -0.00095
+     ],
+     "MP2": [
+      -0.01093,
+      -0.00832,
+      -0.00573
+     ],
+     "B3LYP": [
+      -0.03721,
+      -0.01566,
+      -0.01325
+     ]
+    }
+   },
+   "D2": {
+    "rigid_rotor_mhz": [
+     24640.8347,
+     7287.1118,
+     5623.9294
+    ],
+    "B0_minus_rigid_percent": [
+     -0.4274,
+     -0.4415,
+     -0.5716
+    ],
+    "Be_SE_minus_rigid_percent": {
+     "ae-MP2": [
+      -0.00091,
+      -0.00605,
+      -0.00113
+     ],
+     "MP2": [
+      -0.01031,
+      -0.00782,
+      -0.00536
+     ],
+     "B3LYP": [
+      -0.02898,
+      -0.01504,
+      -0.01109
+     ]
+    }
+   }
+  }
+ }
+}

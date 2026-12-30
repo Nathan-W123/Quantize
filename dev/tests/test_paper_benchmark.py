@@ -176,6 +176,7 @@ def test_isotopologue_inputs_carry_the_flat_model_error():
 
 
 def test_groups_split_on_the_shipped_offsets_pool():
+    from dev.blind_references import BLIND_SET
     path = _ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json"
     levels = json.loads(path.read_text())["levels"]
     known = set(pb.molecule_pool(AUB))
@@ -183,7 +184,8 @@ def test_groups_split_on_the_shipped_offsets_pool():
         in_pool = set(levels[lv]["pool"]) & known
         assert in_pool == set(pb.GROUPS["calibration"]), lv
         assert not in_pool & set(pb.HELD_OUT), lv
-    assert set(sum(pb.GROUPS.values(), [])) == known
+        assert not set(levels[lv]["pool"]) & {m.key for m in BLIND_SET}, lv
+    assert set(sum(pb.GROUPS.values(), [])) == known - {m.key for m in BLIND_SET}      # those six are in no group and no average
 
 
 # ---- table, on made-up results (fast) ----------------------------------------
@@ -762,7 +764,8 @@ def _thin(key, data, scale):
         r = _row(key, "hf", arm, {}, data=data, xh_bonds=["C-H"], quantum_cache=True)
         r.update({k: leg(v * scale) for k, v in legs.items()})
         # every bond at z = scale / 2; ketene's two C-H bonds are one distinct bond and furan has only C-O
-        r[arm]["per_bond"] = [{"bond": b, "err_ma": -scale, "sd_ma": 2.0} for b in (["C-O"] if key == "furan" else ["C-O", "C-H", "C-H"])]
+        r[arm]["per_bond"] = [{"bond": b, "pair": [0, i + 1], "err_ma": -scale, "sd_ma": 2.0}
+                               for i, b in enumerate(["C-O"] if key == "furan" else ["C-O", "C-H", "C-H"])]
         out.append(r)
     return out
 

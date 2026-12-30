@@ -173,8 +173,9 @@ def _setup(level: str):
 
 
 def molecule_pool(aub) -> dict:
+    from dev.blind_references import BLIND_SET            # the blind test's six (D-516): runnable, in no group and no table here
     from dev.validation_references import VALIDATION_SET
-    pool = {m.key: m for m in list(aub.benchmark_pool()) + list(VALIDATION_SET)}
+    pool = {m.key: m for m in [*aub.benchmark_pool(), *VALIDATION_SET, *BLIND_SET]}
     return pool
 
 

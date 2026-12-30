@@ -1,0 +1,4495 @@
+{
+ "molecule": "methacrylonitrile CH2=C(CH3)CN (Cs), 10 atoms",
+ "downloaded": "2026-12-30",
+ "files": {
+  "th_1.pdf": {
+   "url": "https://asset.library.wisc.edu/1711.dl/RKQVOF6DG6X3S8D/R/file-2c898.pdf",
+   "sha256": "1c6e5e57b70b0662bd56c5ff4dc1eda3c71d6ae696d9a7964136e5426246980f"
+  }
+ },
+ "text_extraction": "pdftotext -layout (24.02.0) -> th_1.txt; line_no is the line of that file; PDF page = thesis page + 24",
+ "source": "H. H. Smith, PhD thesis, University of Wisconsin-Madison (2023), chapter 6 and Appendix A",
+ "atom_numbering": "module: 0 C1, 1 C2, 2 C3, 3 C4, 4 N, 5 H6 (cis), 6 H7 (trans), 7 H8 (anti), 8 H9, 9 H10 (gauche)",
+ "sigma_levels": {
+  "structure": "2 sigma",
+  "constants": "not stated"
+ },
+ "structure_table_6_4": {
+  "C1=C2": {
+   "value": 1.3368,
+   "decimals": 4,
+   "sigma": 0.0007,
+   "printed": "1.3368 (7)",
+   "line_no": 7506,
+   "line": "rC1-C2            1.3368 (7)        1.3370           1.3364"
+  },
+  "C2-C3": {
+   "value": 1.5001,
+   "decimals": 4,
+   "sigma": 0.0007,
+   "printed": "1.5001 (7)",
+   "line_no": 7507,
+   "line": "rC2-C3            1.5001 (7)        1.5003           1.5003"
+  },
+  "C2-C4": {
+   "value": 1.4396,
+   "decimals": 4,
+   "sigma": 0.0008,
+   "printed": "1.4396 (8)",
+   "line_no": 7508,
+   "line": "rC2-C4            1.4396 (8)        1.4395           1.4399"
+  },
+  "C4-N": {
+   "value": 1.1576,
+   "decimals": 4,
+   "sigma": 0.0006,
+   "printed": "1.1576 (6)",
+   "line_no": 7509,
+   "line": "rC4-N             1.1576 (6)        1.1590           1.1581"
+  },
+  "C1-H6": {
+   "value": 1.0795,
+   "decimals": 4,
+   "sigma": 0.0005,
+   "printed": "1.0795 (5)",
+   "line_no": 7510,
+   "line": "rC1-H6            1.0795 (5)        1.0793           1.0793"
+  },
+  "C1-H7": {
+   "value": 1.0801,
+   "decimals": 4,
+   "sigma": 0.0004,
+   "printed": "1.0801 (4)",
+   "line_no": 7511,
+   "line": "rC1-H7            1.0801 (4)        1.0803           1.0803"
+  },
+  "C3-H8": {
+   "value": 1.0865,
+   "decimals": 4,
+   "sigma": 0.0004,
+   "printed": "1.0865 (4)",
+   "line_no": 7512,
+   "line": "rC3-H8            1.0865 (4)        1.0870           1.0869"
+  },
+  "C3-H9/H10": {
+   "value": 1.0888,
+   "decimals": 4,
+   "sigma": 0.0002,
+   "printed": "1.0888 (2)",
+   "line_no": 7513,
+   "line": "rC3-H9/H10          1.0888 (2)        1.0891           1.0891"
+  },
+  "C3-C2=C1": {
+   "value": 124.575,
+   "decimals": 3,
+   "sigma": 0.053,
+   "printed": "124.575 (53)",
+   "line_no": 7514,
+   "line": "C3-C2-C1        124.575 (53)      124.562          124.585"
+  },
+  "C1=C2-C4": {
+   "value": 119.215,
+   "decimals": 3,
+   "sigma": 0.044,
+   "printed": "119.215 (44)",
+   "line_no": 7515,
+   "line": "C1-C2-C4        119.215 (44)      119.247          119.228"
+  },
+  "C2-C4-N": {
+   "value": 177.997,
+   "decimals": 3,
+   "sigma": null,
+   "printed": "[177.997]",
+   "line_no": 7516,
+   "line": "C2-C4-N       [177.997] a"
+  },
+  "C2=C1-H6": {
+   "value": 121.337,
+   "decimals": 3,
+   "sigma": 0.053,
+   "printed": "121.337 (53)",
+   "line_no": 7518,
+   "line": "C2-C1-H6        121.337 (53)      121.347          121.392"
+  },
+  "C2=C1-H7": {
+   "value": 120.242,
+   "decimals": 3,
+   "sigma": 0.048,
+   "printed": "120.242 (48)",
+   "line_no": 7519,
+   "line": "C2-C1-H7        120.242 (48)      120.226          120.257"
+  },
+  "C2-C3-H8": {
+   "value": 110.179,
+   "decimals": 3,
+   "sigma": 0.037,
+   "printed": "110.179 (37)",
+   "line_no": 7520,
+   "line": "C2-C3-H8        110.179 (37)      110.182          110.184"
+  },
+  "C2-C3-H9/H10": {
+   "value": 110.581,
+   "decimals": 3,
+   "sigma": 0.021,
+   "printed": "110.581 (21)",
+   "line_no": 7521,
+   "line": "C2-C3-H9/H10     110.581 (21)      110.571          110.573"
+  },
+  "C4-C2-C3-H9": {
+   "value": 59.505,
+   "decimals": 3,
+   "sigma": 0.027,
+   "printed": "59.505 (27)",
+   "line_no": 7522,
+   "line": "C4-C2-C3-H9       59.505 (27)       59.465           59.472"
+  }
+ },
+ "structure_table_S_V": {
+  "C1=C2": {
+   "this_work": "1.3368 (7)",
+   "this_work_all_varied_footnote_a": "1.340 (3)",
+   "line_no": 9122,
+   "line": "rC1-C2          1.3368 (7)             1.340 (3)              1.33703        1.33639     1.33705      1.33965"
+  },
+  "C2-C3": {
+   "this_work": "1.5001 (7)",
+   "this_work_all_varied_footnote_a": "1.497 (3)",
+   "line_no": 9123,
+   "line": "rC2-C3          1.5001 (7)             1.497 (3)              1.50026        1.50034     1.50099      1.50370"
+  },
+  "C2-C4": {
+   "this_work": "1.4397 (8)",
+   "this_work_all_varied_footnote_a": "1.4393 (9)",
+   "line_no": 9125,
+   "line": "rC2-C4          1.4397 (8)             1.4393 (9)             1.43946        1.43991     1.44045      1.44316"
+  },
+  "C4-N": {
+   "this_work": "1.1576 (6)",
+   "this_work_all_varied_footnote_a": "1.159 (1)",
+   "line_no": 9127,
+   "line": "rC4-N          1.1576 (6)             1.159 (1)              1.15896        1.15812     1.15886      1.16175"
+  },
+  "C1-H6": {
+   "this_work": "1.0795 (5)",
+   "this_work_all_varied_footnote_a": "1.0796 (5)",
+   "line_no": 9129,
+   "line": "rC1-H6          1.0795 (5)             1.0796 (5)             1.07930        1.07927     1.07954      1.08058"
+  },
+  "C1-H7": {
+   "this_work": "1.0802 (4)",
+   "this_work_all_varied_footnote_a": "1.0802 (4)",
+   "line_no": 9131,
+   "line": "rC1-H7          1.0802 (4)             1.0802 (4)             1.08033        1.08030     1.08057      1.08163"
+  },
+  "C3-H8": {
+   "this_work": "1.0865 (4)",
+   "this_work_all_varied_footnote_a": "1.0865 (4)",
+   "line_no": 9133,
+   "line": "rC3-H8          1.0865 (4)             1.0865 (4)             1.08696        1.08691     1.08726      1.08839"
+  },
+  "C3-H9/H10": {
+   "this_work": "1.0888 (2)",
+   "this_work_all_varied_footnote_a": "1.0888 (2)",
+   "line_no": 9135,
+   "line": "rC3-H9/H10        1.0888 (2)             1.0888 (2)             1.08915        1.08909     1.08945      1.09057"
+  },
+  "C3-C2=C1": {
+   "this_work": "124.577 (53)",
+   "this_work_all_varied_footnote_a": "124.578 (52)",
+   "line_no": 9124,
+   "line": "C3-C2-C1       124.577 (53)          124.578 (52)           124.562          124.58500   124.55900   124.53600"
+  },
+  "C1=C2-C4": {
+   "this_work": "119.213 (45)",
+   "this_work_all_varied_footnote_a": "118.71 (45)",
+   "line_no": 9126,
+   "line": "C1-C2-C4       119.213 (45)          118.71 (45)            119.247          119.22800   119.24100   119.25800"
+  },
+  "C2-C4-N": {
+   "this_work": "[177.997]",
+   "this_work_all_varied_footnote_a": "177.01 (88)",
+   "line_no": 9128,
+   "line": "C2-C4-N       [177.997]b            177.01 (88)            177.997          178.05400   178.08100   178.12800"
+  },
+  "C2=C1-H6": {
+   "this_work": "121.339 (53)",
+   "this_work_all_varied_footnote_a": "121.406 (78)",
+   "line_no": 9130,
+   "line": "C2-C1-H6       121.339 (53)          121.406 (78)           121.347          121.39200   121.41400   121.45000"
+  },
+  "C2=C1-H7": {
+   "this_work": "120.240 (48)",
+   "this_work_all_varied_footnote_a": "120.182 (68)",
+   "line_no": 9132,
+   "line": "C2-C1-H7       120.240 (48)          120.182 (68)           120.226          120.25700   120.27400   120.30400"
+  },
+  "C2-C3-H8": {
+   "this_work": "110.178 (37)",
+   "this_work_all_varied_footnote_a": "110.246 (73)",
+   "line_no": 9134,
+   "line": "C2-C3-H8       110.178 (37)          110.246 (73)           110.182          110.18400   110.18800   110.16700"
+  },
+  "C2-C3-H9/H10": {
+   "this_work": "110.582 (21)",
+   "this_work_all_varied_footnote_a": "110.554 (33)",
+   "line_no": 9136,
+   "line": "C2-C3-H9/H10 110.582 (21)              110.554 (33)           110.571          110.57300   110.58900   110.58600"
+  },
+  "C4-C2-C3-H9": {
+   "this_work": "59.505 (27)",
+   "this_work_all_varied_footnote_a": "59.483 (34)",
+   "line_no": 9137,
+   "line": "C4-C2-C3-H9      59.505 (27)           59.483 (34)             59.465         59.47200    59.47900     59.50000"
+  }
+ },
+ "ground_state_constants": [
+  {
+   "table": "Table S-I",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 194,
+   "comp": "A",
+   "value": 9291.3163,
+   "decimals": 5,
+   "sigma": 0.00057,
+   "printed": "9291.31630 (57)",
+   "file": "th_1.txt",
+   "line_no": 8144,
+   "line": "A0 (MHz)        9253                 9291.31630 (57)"
+  },
+  {
+   "table": "Table S-I",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 194,
+   "comp": "B",
+   "value": 4166.46243,
+   "decimals": 5,
+   "sigma": 0.00039,
+   "printed": "4166.46243 (39)",
+   "file": "th_1.txt",
+   "line_no": 8145,
+   "line": "B0 (MHz)        4143                 4166.46243 (39)"
+  },
+  {
+   "table": "Table S-I",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 194,
+   "comp": "C",
+   "value": 2924.62307,
+   "decimals": 5,
+   "sigma": 0.00037,
+   "printed": "2924.62307 (37)",
+   "file": "th_1.txt",
+   "line_no": 8146,
+   "line": "C0 (MHz)        2909                 2924.62307 (37)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-13C]",
+   "thesis_page": 204,
+   "comp": "A",
+   "value": 9020.083,
+   "decimals": 3,
+   "sigma": 0.015,
+   "printed": "9020.083 (15)",
+   "file": "th_1.txt",
+   "line_no": 8445,
+   "line": "A0 (MHz)     8983           9020.083 (15)     9252            9290.38 (15)        9016           9053.0262 (44)       9253         9291.1635 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-13C]",
+   "thesis_page": 204,
+   "comp": "B",
+   "value": 4125.8424,
+   "decimals": 4,
+   "sigma": 0.0039,
+   "printed": "4125.8424 (39)",
+   "file": "th_1.txt",
+   "line_no": 8446,
+   "line": "B0 (MHz)     4102           4125.8424 (39)    4135            4158.383 (33)       4091           4114.65224 (45)      4113         4136.4250 (13)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-13C]",
+   "thesis_page": 204,
+   "comp": "C",
+   "value": 2877.50747,
+   "decimals": 5,
+   "sigma": 0.0002,
+   "printed": "2877.50747 (20)",
+   "file": "th_1.txt",
+   "line_no": 8447,
+   "line": "C0 (MHz)     2862           2877.50747 (20)   2905            2920.61811 (34)     2860           2875.38850 (23)      2895         2909.86401 (29)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[2-13C]",
+   "thesis_page": 204,
+   "comp": "A",
+   "value": 9290.38,
+   "decimals": 2,
+   "sigma": 0.15,
+   "printed": "9290.38 (15)",
+   "file": "th_1.txt",
+   "line_no": 8445,
+   "line": "A0 (MHz)     8983           9020.083 (15)     9252            9290.38 (15)        9016           9053.0262 (44)       9253         9291.1635 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[2-13C]",
+   "thesis_page": 204,
+   "comp": "B",
+   "value": 4158.383,
+   "decimals": 3,
+   "sigma": 0.033,
+   "printed": "4158.383 (33)",
+   "file": "th_1.txt",
+   "line_no": 8446,
+   "line": "B0 (MHz)     4102           4125.8424 (39)    4135            4158.383 (33)       4091           4114.65224 (45)      4113         4136.4250 (13)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[2-13C]",
+   "thesis_page": 204,
+   "comp": "C",
+   "value": 2920.61811,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2920.61811 (34)",
+   "file": "th_1.txt",
+   "line_no": 8447,
+   "line": "C0 (MHz)     2862           2877.50747 (20)   2905            2920.61811 (34)     2860           2875.38850 (23)      2895         2909.86401 (29)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-13C]",
+   "thesis_page": 204,
+   "comp": "A",
+   "value": 9053.0262,
+   "decimals": 4,
+   "sigma": 0.0044,
+   "printed": "9053.0262 (44)",
+   "file": "th_1.txt",
+   "line_no": 8445,
+   "line": "A0 (MHz)     8983           9020.083 (15)     9252            9290.38 (15)        9016           9053.0262 (44)       9253         9291.1635 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-13C]",
+   "thesis_page": 204,
+   "comp": "B",
+   "value": 4114.65224,
+   "decimals": 5,
+   "sigma": 0.00045,
+   "printed": "4114.65224 (45)",
+   "file": "th_1.txt",
+   "line_no": 8446,
+   "line": "B0 (MHz)     4102           4125.8424 (39)    4135            4158.383 (33)       4091           4114.65224 (45)      4113         4136.4250 (13)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-13C]",
+   "thesis_page": 204,
+   "comp": "C",
+   "value": 2875.3885,
+   "decimals": 5,
+   "sigma": 0.00023,
+   "printed": "2875.38850 (23)",
+   "file": "th_1.txt",
+   "line_no": 8447,
+   "line": "C0 (MHz)     2862           2877.50747 (20)   2905            2920.61811 (34)     2860           2875.38850 (23)      2895         2909.86401 (29)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[4-13C]",
+   "thesis_page": 204,
+   "comp": "A",
+   "value": 9291.1635,
+   "decimals": 4,
+   "sigma": 0.0078,
+   "printed": "9291.1635 (78)",
+   "file": "th_1.txt",
+   "line_no": 8445,
+   "line": "A0 (MHz)     8983           9020.083 (15)     9252            9290.38 (15)        9016           9053.0262 (44)       9253         9291.1635 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[4-13C]",
+   "thesis_page": 204,
+   "comp": "B",
+   "value": 4136.425,
+   "decimals": 4,
+   "sigma": 0.0013,
+   "printed": "4136.4250 (13)",
+   "file": "th_1.txt",
+   "line_no": 8446,
+   "line": "B0 (MHz)     4102           4125.8424 (39)    4135            4158.383 (33)       4091           4114.65224 (45)      4113         4136.4250 (13)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[4-13C]",
+   "thesis_page": 204,
+   "comp": "C",
+   "value": 2909.86401,
+   "decimals": 5,
+   "sigma": 0.00029,
+   "printed": "2909.86401 (29)",
+   "file": "th_1.txt",
+   "line_no": 8447,
+   "line": "C0 (MHz)     2862           2877.50747 (20)   2905            2920.61811 (34)     2860           2875.38850 (23)      2895         2909.86401 (29)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[15N]",
+   "thesis_page": 205,
+   "comp": "A",
+   "value": 9289.4,
+   "decimals": 2,
+   "sigma": 0.12,
+   "printed": "9289.40 (12)",
+   "file": "th_1.txt",
+   "line_no": 8474,
+   "line": "A0 (MHz)     9252           9289.40 (12)        8500              8535.431 (11)        8967            9004.7012 (97)      9084              9121.4623 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[15N]",
+   "thesis_page": 205,
+   "comp": "B",
+   "value": 4023.26,
+   "decimals": 3,
+   "sigma": 0.024,
+   "printed": "4023.260 (24)",
+   "file": "th_1.txt",
+   "line_no": 8475,
+   "line": "B0 (MHz)     4000           4023.260 (24)       4134              4157.5517 (38)       3985            4007.94913 (91)     3968              3990.10201 (59)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[15N]",
+   "thesis_page": 205,
+   "comp": "C",
+   "value": 2853.16809,
+   "decimals": 5,
+   "sigma": 0.00037,
+   "printed": "2853.16809 (37)",
+   "file": "th_1.txt",
+   "line_no": 8476,
+   "line": "C0 (MHz)     2838           2853.16809 (37)     2826              2841.10356 (56)      2803            2818.22159 (54)     2806              2821.10674 (47)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 205,
+   "comp": "A",
+   "value": 8535.431,
+   "decimals": 3,
+   "sigma": 0.011,
+   "printed": "8535.431 (11)",
+   "file": "th_1.txt",
+   "line_no": 8474,
+   "line": "A0 (MHz)     9252           9289.40 (12)        8500              8535.431 (11)        8967            9004.7012 (97)      9084              9121.4623 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 205,
+   "comp": "B",
+   "value": 4157.5517,
+   "decimals": 4,
+   "sigma": 0.0038,
+   "printed": "4157.5517 (38)",
+   "file": "th_1.txt",
+   "line_no": 8475,
+   "line": "B0 (MHz)     4000           4023.260 (24)       4134              4157.5517 (38)       3985            4007.94913 (91)     3968              3990.10201 (59)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 205,
+   "comp": "C",
+   "value": 2841.10356,
+   "decimals": 5,
+   "sigma": 0.00056,
+   "printed": "2841.10356 (56)",
+   "file": "th_1.txt",
+   "line_no": 8476,
+   "line": "C0 (MHz)     2838           2853.16809 (37)     2826              2841.10356 (56)      2803            2818.22159 (54)     2806              2821.10674 (47)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 205,
+   "comp": "A",
+   "value": 9004.7012,
+   "decimals": 4,
+   "sigma": 0.0097,
+   "printed": "9004.7012 (97)",
+   "file": "th_1.txt",
+   "line_no": 8474,
+   "line": "A0 (MHz)     9252           9289.40 (12)        8500              8535.431 (11)        8967            9004.7012 (97)      9084              9121.4623 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 205,
+   "comp": "B",
+   "value": 4007.94913,
+   "decimals": 5,
+   "sigma": 0.00091,
+   "printed": "4007.94913 (91)",
+   "file": "th_1.txt",
+   "line_no": 8475,
+   "line": "B0 (MHz)     4000           4023.260 (24)       4134              4157.5517 (38)       3985            4007.94913 (91)     3968              3990.10201 (59)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 205,
+   "comp": "C",
+   "value": 2818.22159,
+   "decimals": 5,
+   "sigma": 0.00054,
+   "printed": "2818.22159 (54)",
+   "file": "th_1.txt",
+   "line_no": 8476,
+   "line": "C0 (MHz)     2838           2853.16809 (37)     2826              2841.10356 (56)      2803            2818.22159 (54)     2806              2821.10674 (47)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 205,
+   "comp": "A",
+   "value": 9121.4623,
+   "decimals": 4,
+   "sigma": 0.0078,
+   "printed": "9121.4623 (78)",
+   "file": "th_1.txt",
+   "line_no": 8474,
+   "line": "A0 (MHz)     9252           9289.40 (12)        8500              8535.431 (11)        8967            9004.7012 (97)      9084              9121.4623 (78)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 205,
+   "comp": "B",
+   "value": 3990.10201,
+   "decimals": 5,
+   "sigma": 0.00059,
+   "printed": "3990.10201 (59)",
+   "file": "th_1.txt",
+   "line_no": 8475,
+   "line": "B0 (MHz)     4000           4023.260 (24)       4134              4157.5517 (38)       3985            4007.94913 (91)     3968              3990.10201 (59)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 205,
+   "comp": "C",
+   "value": 2821.10674,
+   "decimals": 5,
+   "sigma": 0.00047,
+   "printed": "2821.10674 (47)",
+   "file": "th_1.txt",
+   "line_no": 8476,
+   "line": "C0 (MHz)     2838           2853.16809 (37)     2826              2841.10356 (56)      2803            2818.22159 (54)     2806              2821.10674 (47)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 206,
+   "comp": "A",
+   "value": 8662.2963,
+   "decimals": 4,
+   "sigma": 0.0075,
+   "printed": "8662.2963 (75)",
+   "file": "th_1.txt",
+   "line_no": 8506,
+   "line": "A0 (MHz)          8627          8662.2963 (75)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 206,
+   "comp": "B",
+   "value": 4109.7923,
+   "decimals": 5,
+   "sigma": 0.00054,
+   "printed": "4109.79230 (54)",
+   "file": "th_1.txt",
+   "line_no": 8507,
+   "line": "B0 (MHz)          4086          4109.79230 (54)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 206,
+   "comp": "C",
+   "value": 2855.09844,
+   "decimals": 5,
+   "sigma": 0.00085,
+   "printed": "2855.09844 (85)",
+   "file": "th_1.txt",
+   "line_no": 8508,
+   "line": "C0 (MHz)          2840           2855.09844 (85)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 207,
+   "comp": "A",
+   "value": 8317.002,
+   "decimals": 3,
+   "sigma": 0.01,
+   "printed": "8317.002 (10)",
+   "file": "th_1.txt",
+   "line_no": 8529,
+   "line": "A0 (MHz)     8282           8317.002 (10)     8338             8372.5638 (59)       7946             7979.3479 (49)       8771               8807.6456 (77)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 207,
+   "comp": "B",
+   "value": 3997.7138,
+   "decimals": 4,
+   "sigma": 0.0039,
+   "printed": "3997.7138 (39)",
+   "file": "th_1.txt",
+   "line_no": 8530,
+   "line": "B0 (MHz)     3975           3997.7138 (39)    3963             3985.15953 (57)      4080             4103.41515 (53)      3833               3854.65343 (68)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 207,
+   "comp": "C",
+   "value": 2742.23883,
+   "decimals": 5,
+   "sigma": 0.00051,
+   "printed": "2742.23883 (51)",
+   "file": "th_1.txt",
+   "line_no": 8531,
+   "line": "C0 (MHz)     2728           2742.23883 (51)   2728             2742.71271 (44)      2759             2773.79952 (91)      2709               2723.43244 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "A",
+   "value": 8372.5638,
+   "decimals": 4,
+   "sigma": 0.0059,
+   "printed": "8372.5638 (59)",
+   "file": "th_1.txt",
+   "line_no": 8529,
+   "line": "A0 (MHz)     8282           8317.002 (10)     8338             8372.5638 (59)       7946             7979.3479 (49)       8771               8807.6456 (77)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "B",
+   "value": 3985.15953,
+   "decimals": 5,
+   "sigma": 0.00057,
+   "printed": "3985.15953 (57)",
+   "file": "th_1.txt",
+   "line_no": 8530,
+   "line": "B0 (MHz)     3975           3997.7138 (39)    3963             3985.15953 (57)      4080             4103.41515 (53)      3833               3854.65343 (68)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "C",
+   "value": 2742.71271,
+   "decimals": 5,
+   "sigma": 0.00044,
+   "printed": "2742.71271 (44)",
+   "file": "th_1.txt",
+   "line_no": 8531,
+   "line": "C0 (MHz)     2728           2742.23883 (51)   2728             2742.71271 (44)      2759             2773.79952 (91)      2709               2723.43244 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 207,
+   "comp": "A",
+   "value": 7979.3479,
+   "decimals": 4,
+   "sigma": 0.0049,
+   "printed": "7979.3479 (49)",
+   "file": "th_1.txt",
+   "line_no": 8529,
+   "line": "A0 (MHz)     8282           8317.002 (10)     8338             8372.5638 (59)       7946             7979.3479 (49)       8771               8807.6456 (77)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 207,
+   "comp": "B",
+   "value": 4103.41515,
+   "decimals": 5,
+   "sigma": 0.00053,
+   "printed": "4103.41515 (53)",
+   "file": "th_1.txt",
+   "line_no": 8530,
+   "line": "B0 (MHz)     3975           3997.7138 (39)    3963             3985.15953 (57)      4080             4103.41515 (53)      3833               3854.65343 (68)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 207,
+   "comp": "C",
+   "value": 2773.79952,
+   "decimals": 5,
+   "sigma": 0.00091,
+   "printed": "2773.79952 (91)",
+   "file": "th_1.txt",
+   "line_no": 8531,
+   "line": "C0 (MHz)     2728           2742.23883 (51)   2728             2742.71271 (44)      2759             2773.79952 (91)      2709               2723.43244 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "A",
+   "value": 8807.6456,
+   "decimals": 4,
+   "sigma": 0.0077,
+   "printed": "8807.6456 (77)",
+   "file": "th_1.txt",
+   "line_no": 8529,
+   "line": "A0 (MHz)     8282           8317.002 (10)     8338             8372.5638 (59)       7946             7979.3479 (49)       8771               8807.6456 (77)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "B",
+   "value": 3854.65343,
+   "decimals": 5,
+   "sigma": 0.00068,
+   "printed": "3854.65343 (68)",
+   "file": "th_1.txt",
+   "line_no": 8530,
+   "line": "B0 (MHz)     3975           3997.7138 (39)    3963             3985.15953 (57)      4080             4103.41515 (53)      3833               3854.65343 (68)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 207,
+   "comp": "C",
+   "value": 2723.43244,
+   "decimals": 5,
+   "sigma": 0.00046,
+   "printed": "2723.43244 (46)",
+   "file": "th_1.txt",
+   "line_no": 8531,
+   "line": "C0 (MHz)     2728           2742.23883 (51)   2728             2742.71271 (44)      2759             2773.79952 (91)      2709               2723.43244 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "A",
+   "value": 8381.863,
+   "decimals": 4,
+   "sigma": 0.0053,
+   "printed": "8381.8630 (53)",
+   "file": "th_1.txt",
+   "line_no": 8557,
+   "line": "A0 (MHz)     8347              8381.8630 (53)      8504              8538.1359 (58)       8100             8133.5728 (68)     8095             8128.2478 (49)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "B",
+   "value": 3961.90597,
+   "decimals": 5,
+   "sigma": 0.00046,
+   "printed": "3961.90597 (46)",
+   "file": "th_1.txt",
+   "line_no": 8558,
+   "line": "B0 (MHz)     3940              3961.90597 (46)     3914              3936.47757 (45)      4025             4048.00634 (64)    3827             3848.55980 (51)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "C",
+   "value": 2753.34444,
+   "decimals": 5,
+   "sigma": 0.00079,
+   "printed": "2753.34444 (79)",
+   "file": "th_1.txt",
+   "line_no": 8559,
+   "line": "C0 (MHz)     2739              2753.34444 (79)     2744              2758.10829 (86)      2778             2792.2682 (10)     2638             2651.85034 (33)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "A",
+   "value": 8538.1359,
+   "decimals": 4,
+   "sigma": 0.0058,
+   "printed": "8538.1359 (58)",
+   "file": "th_1.txt",
+   "line_no": 8557,
+   "line": "A0 (MHz)     8347              8381.8630 (53)      8504              8538.1359 (58)       8100             8133.5728 (68)     8095             8128.2478 (49)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "B",
+   "value": 3936.47757,
+   "decimals": 5,
+   "sigma": 0.00045,
+   "printed": "3936.47757 (45)",
+   "file": "th_1.txt",
+   "line_no": 8558,
+   "line": "B0 (MHz)     3940              3961.90597 (46)     3914              3936.47757 (45)      4025             4048.00634 (64)    3827             3848.55980 (51)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "C",
+   "value": 2758.10829,
+   "decimals": 5,
+   "sigma": 0.00086,
+   "printed": "2758.10829 (86)",
+   "file": "th_1.txt",
+   "line_no": 8559,
+   "line": "C0 (MHz)     2739              2753.34444 (79)     2744              2758.10829 (86)      2778             2792.2682 (10)     2638             2651.85034 (33)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "A",
+   "value": 8133.5728,
+   "decimals": 4,
+   "sigma": 0.0068,
+   "printed": "8133.5728 (68)",
+   "file": "th_1.txt",
+   "line_no": 8557,
+   "line": "A0 (MHz)     8347              8381.8630 (53)      8504              8538.1359 (58)       8100             8133.5728 (68)     8095             8128.2478 (49)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "B",
+   "value": 4048.00634,
+   "decimals": 5,
+   "sigma": 0.00064,
+   "printed": "4048.00634 (64)",
+   "file": "th_1.txt",
+   "line_no": 8558,
+   "line": "B0 (MHz)     3940              3961.90597 (46)     3914              3936.47757 (45)      4025             4048.00634 (64)    3827             3848.55980 (51)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 208,
+   "comp": "C",
+   "value": 2792.2682,
+   "decimals": 4,
+   "sigma": 0.001,
+   "printed": "2792.2682 (10)",
+   "file": "th_1.txt",
+   "line_no": 8559,
+   "line": "C0 (MHz)     2739              2753.34444 (79)     2744              2758.10829 (86)      2778             2792.2682 (10)     2638             2651.85034 (33)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 208,
+   "comp": "A",
+   "value": 8128.2478,
+   "decimals": 4,
+   "sigma": 0.0049,
+   "printed": "8128.2478 (49)",
+   "file": "th_1.txt",
+   "line_no": 8557,
+   "line": "A0 (MHz)     8347              8381.8630 (53)      8504              8538.1359 (58)       8100             8133.5728 (68)     8095             8128.2478 (49)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 208,
+   "comp": "B",
+   "value": 3848.5598,
+   "decimals": 5,
+   "sigma": 0.00051,
+   "printed": "3848.55980 (51)",
+   "file": "th_1.txt",
+   "line_no": 8558,
+   "line": "B0 (MHz)     3940              3961.90597 (46)     3914              3936.47757 (45)      4025             4048.00634 (64)    3827             3848.55980 (51)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 208,
+   "comp": "C",
+   "value": 2651.85034,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "2651.85034 (33)",
+   "file": "th_1.txt",
+   "line_no": 8559,
+   "line": "C0 (MHz)     2739              2753.34444 (79)     2744              2758.10829 (86)      2778             2792.2682 (10)     2638             2651.85034 (33)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "A",
+   "value": 7761.8518,
+   "decimals": 4,
+   "sigma": 0.0023,
+   "printed": "7761.8518 (23)",
+   "file": "th_1.txt",
+   "line_no": 8585,
+   "line": "A0 (MHz)     7729            7761.8518 (23)       7827             7859.1820 (26)       7479            7509.9655 (46)        8199             8233.2777 (34)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "B",
+   "value": 3953.96421,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "3953.96421 (33)",
+   "file": "th_1.txt",
+   "line_no": 8586,
+   "line": "B0 (MHz)     3932            3953.96421 (33)      3911             3933.16927 (31)      4021            4043.86144 (61)       3789             3810.32470 (36)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "C",
+   "value": 2679.27762,
+   "decimals": 5,
+   "sigma": 0.00025,
+   "printed": "2679.27762 (25)",
+   "file": "th_1.txt",
+   "line_no": 8587,
+   "line": "C0 (MHz)     2665            2679.27762 (25)      2668             2681.63589 (26)      2699            2712.89483 (33)       2651             2664.43064 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "A",
+   "value": 7859.182,
+   "decimals": 4,
+   "sigma": 0.0026,
+   "printed": "7859.1820 (26)",
+   "file": "th_1.txt",
+   "line_no": 8585,
+   "line": "A0 (MHz)     7729            7761.8518 (23)       7827             7859.1820 (26)       7479            7509.9655 (46)        8199             8233.2777 (34)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "B",
+   "value": 3933.16927,
+   "decimals": 5,
+   "sigma": 0.00031,
+   "printed": "3933.16927 (31)",
+   "file": "th_1.txt",
+   "line_no": 8586,
+   "line": "B0 (MHz)     3932            3953.96421 (33)      3911             3933.16927 (31)      4021            4043.86144 (61)       3789             3810.32470 (36)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "C",
+   "value": 2681.63589,
+   "decimals": 5,
+   "sigma": 0.00026,
+   "printed": "2681.63589 (26)",
+   "file": "th_1.txt",
+   "line_no": 8587,
+   "line": "C0 (MHz)     2665            2679.27762 (25)      2668             2681.63589 (26)      2699            2712.89483 (33)       2651             2664.43064 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "A",
+   "value": 7509.9655,
+   "decimals": 4,
+   "sigma": 0.0046,
+   "printed": "7509.9655 (46)",
+   "file": "th_1.txt",
+   "line_no": 8585,
+   "line": "A0 (MHz)     7729            7761.8518 (23)       7827             7859.1820 (26)       7479            7509.9655 (46)        8199             8233.2777 (34)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "B",
+   "value": 4043.86144,
+   "decimals": 5,
+   "sigma": 0.00061,
+   "printed": "4043.86144 (61)",
+   "file": "th_1.txt",
+   "line_no": 8586,
+   "line": "B0 (MHz)     3932            3953.96421 (33)      3911             3933.16927 (31)      4021            4043.86144 (61)       3789             3810.32470 (36)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "C",
+   "value": 2712.89483,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "2712.89483 (33)",
+   "file": "th_1.txt",
+   "line_no": 8587,
+   "line": "C0 (MHz)     2665            2679.27762 (25)      2668             2681.63589 (26)      2699            2712.89483 (33)       2651             2664.43064 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "A",
+   "value": 8233.2777,
+   "decimals": 4,
+   "sigma": 0.0034,
+   "printed": "8233.2777 (34)",
+   "file": "th_1.txt",
+   "line_no": 8585,
+   "line": "A0 (MHz)     7729            7761.8518 (23)       7827             7859.1820 (26)       7479            7509.9655 (46)        8199             8233.2777 (34)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "B",
+   "value": 3810.3247,
+   "decimals": 5,
+   "sigma": 0.00036,
+   "printed": "3810.32470 (36)",
+   "file": "th_1.txt",
+   "line_no": 8586,
+   "line": "B0 (MHz)     3932            3953.96421 (33)      3911             3933.16927 (31)      4021            4043.86144 (61)       3789             3810.32470 (36)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 209,
+   "comp": "C",
+   "value": 2664.43064,
+   "decimals": 5,
+   "sigma": 0.00027,
+   "printed": "2664.43064 (27)",
+   "file": "th_1.txt",
+   "line_no": 8587,
+   "line": "C0 (MHz)     2665            2679.27762 (25)      2668             2681.63589 (26)      2699            2712.89483 (33)       2651             2664.43064 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "A",
+   "value": 7857.5728,
+   "decimals": 4,
+   "sigma": 0.0048,
+   "printed": "7857.5728 (48)",
+   "file": "th_1.txt",
+   "line_no": 8613,
+   "line": "A0 (MHz)     7825              7857.5728 (48)        8011            8043.2271 (57)      7587           7618.2159 (18)       7262           7292.4046 (19)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "B",
+   "value": 3910.97798,
+   "decimals": 5,
+   "sigma": 0.00055,
+   "printed": "3910.97798 (55)",
+   "file": "th_1.txt",
+   "line_no": 8614,
+   "line": "B0 (MHz)     3889              3910.97798 (55)       3857            3878.60036 (54)     3784           3805.84809 (23)      3883           3905.21835 (31)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "C",
+   "value": 2694.64853,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "2694.64853 (33)",
+   "file": "th_1.txt",
+   "line_no": 8615,
+   "line": "C0 (MHz)     2681              2694.64853 (33)       2687            2700.99062 (34)     2581           2594.48052 (19)      2609           2622.20420 (23)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 210,
+   "comp": "A",
+   "value": 8043.2271,
+   "decimals": 4,
+   "sigma": 0.0057,
+   "printed": "8043.2271 (57)",
+   "file": "th_1.txt",
+   "line_no": 8613,
+   "line": "A0 (MHz)     7825              7857.5728 (48)        8011            8043.2271 (57)      7587           7618.2159 (18)       7262           7292.4046 (19)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 210,
+   "comp": "B",
+   "value": 3878.60036,
+   "decimals": 5,
+   "sigma": 0.00054,
+   "printed": "3878.60036 (54)",
+   "file": "th_1.txt",
+   "line_no": 8614,
+   "line": "B0 (MHz)     3889              3910.97798 (55)       3857            3878.60036 (54)     3784           3805.84809 (23)      3883           3905.21835 (31)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 210,
+   "comp": "C",
+   "value": 2700.99062,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2700.99062 (34)",
+   "file": "th_1.txt",
+   "line_no": 8615,
+   "line": "C0 (MHz)     2681              2694.64853 (33)       2687            2700.99062 (34)     2581           2594.48052 (19)      2609           2622.20420 (23)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "A",
+   "value": 7618.2159,
+   "decimals": 4,
+   "sigma": 0.0018,
+   "printed": "7618.2159 (18)",
+   "file": "th_1.txt",
+   "line_no": 8613,
+   "line": "A0 (MHz)     7825              7857.5728 (48)        8011            8043.2271 (57)      7587           7618.2159 (18)       7262           7292.4046 (19)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "B",
+   "value": 3805.84809,
+   "decimals": 5,
+   "sigma": 0.00023,
+   "printed": "3805.84809 (23)",
+   "file": "th_1.txt",
+   "line_no": 8614,
+   "line": "B0 (MHz)     3889              3910.97798 (55)       3857            3878.60036 (54)     3784           3805.84809 (23)      3883           3905.21835 (31)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "C",
+   "value": 2594.48052,
+   "decimals": 5,
+   "sigma": 0.00019,
+   "printed": "2594.48052 (19)",
+   "file": "th_1.txt",
+   "line_no": 8615,
+   "line": "C0 (MHz)     2681              2694.64853 (33)       2687            2700.99062 (34)     2581           2594.48052 (19)      2609           2622.20420 (23)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "A",
+   "value": 7292.4046,
+   "decimals": 4,
+   "sigma": 0.0019,
+   "printed": "7292.4046 (19)",
+   "file": "th_1.txt",
+   "line_no": 8613,
+   "line": "A0 (MHz)     7825              7857.5728 (48)        8011            8043.2271 (57)      7587           7618.2159 (18)       7262           7292.4046 (19)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "B",
+   "value": 3905.21835,
+   "decimals": 5,
+   "sigma": 0.00031,
+   "printed": "3905.21835 (31)",
+   "file": "th_1.txt",
+   "line_no": 8614,
+   "line": "B0 (MHz)     3889              3910.97798 (55)       3857            3878.60036 (54)     3784           3805.84809 (23)      3883           3905.21835 (31)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 210,
+   "comp": "C",
+   "value": 2622.2042,
+   "decimals": 5,
+   "sigma": 0.00023,
+   "printed": "2622.20420 (23)",
+   "file": "th_1.txt",
+   "line_no": 8615,
+   "line": "C0 (MHz)     2681              2694.64853 (33)       2687            2700.99062 (34)     2581           2594.48052 (19)      2609           2622.20420 (23)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "A",
+   "value": 7421.9306,
+   "decimals": 4,
+   "sigma": 0.002,
+   "printed": "7421.9306 (20)",
+   "file": "th_1.txt",
+   "line_no": 8641,
+   "line": "A0 (MHz)     7392             7421.9306 (20)       7714            7745.4801 (24)       7154           7183.19528 (38)      6980             7009.2875 (95)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "B",
+   "value": 3876.69826,
+   "decimals": 5,
+   "sigma": 0.00018,
+   "printed": "3876.69826 (18)",
+   "file": "th_1.txt",
+   "line_no": 8642,
+   "line": "B0 (MHz)     3855             3876.69826 (18)      3741            3761.85039 (18)      3738           3758.866518 (98)     3712             3733.1688 (25)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "C",
+   "value": 2626.15179,
+   "decimals": 5,
+   "sigma": 0.0002,
+   "printed": "2626.15179 (20)",
+   "file": "th_1.txt",
+   "line_no": 8643,
+   "line": "C0 (MHz)     2612             2626.15179 (20)      2597            2610.84628 (21)      2529           2542.281042 (73)     2496             2508.53813 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "A",
+   "value": 7745.4801,
+   "decimals": 4,
+   "sigma": 0.0024,
+   "printed": "7745.4801 (24)",
+   "file": "th_1.txt",
+   "line_no": 8641,
+   "line": "A0 (MHz)     7392             7421.9306 (20)       7714            7745.4801 (24)       7154           7183.19528 (38)      6980             7009.2875 (95)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "B",
+   "value": 3761.85039,
+   "decimals": 5,
+   "sigma": 0.00018,
+   "printed": "3761.85039 (18)",
+   "file": "th_1.txt",
+   "line_no": 8642,
+   "line": "B0 (MHz)     3855             3876.69826 (18)      3741            3761.85039 (18)      3738           3758.866518 (98)     3712             3733.1688 (25)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "C",
+   "value": 2610.84628,
+   "decimals": 5,
+   "sigma": 0.00021,
+   "printed": "2610.84628 (21)",
+   "file": "th_1.txt",
+   "line_no": 8643,
+   "line": "C0 (MHz)     2612             2626.15179 (20)      2597            2610.84628 (21)      2529           2542.281042 (73)     2496             2508.53813 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "A",
+   "value": 7183.19528,
+   "decimals": 5,
+   "sigma": 0.00038,
+   "printed": "7183.19528 (38)",
+   "file": "th_1.txt",
+   "line_no": 8641,
+   "line": "A0 (MHz)     7392             7421.9306 (20)       7714            7745.4801 (24)       7154           7183.19528 (38)      6980             7009.2875 (95)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "B",
+   "value": 3758.866518,
+   "decimals": 6,
+   "sigma": 9.8e-05,
+   "printed": "3758.866518 (98)",
+   "file": "th_1.txt",
+   "line_no": 8642,
+   "line": "B0 (MHz)     3855             3876.69826 (18)      3741            3761.85039 (18)      3738           3758.866518 (98)     3712             3733.1688 (25)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 211,
+   "comp": "C",
+   "value": 2542.281042,
+   "decimals": 6,
+   "sigma": 7.3e-05,
+   "printed": "2542.281042 (73)",
+   "file": "th_1.txt",
+   "line_no": 8643,
+   "line": "C0 (MHz)     2612             2626.15179 (20)      2597            2610.84628 (21)      2529           2542.281042 (73)     2496             2508.53813 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 211,
+   "comp": "A",
+   "value": 7009.2875,
+   "decimals": 4,
+   "sigma": 0.0095,
+   "printed": "7009.2875 (95)",
+   "file": "th_1.txt",
+   "line_no": 8641,
+   "line": "A0 (MHz)     7392             7421.9306 (20)       7714            7745.4801 (24)       7154           7183.19528 (38)      6980             7009.2875 (95)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 211,
+   "comp": "B",
+   "value": 3733.1688,
+   "decimals": 4,
+   "sigma": 0.0025,
+   "printed": "3733.1688 (25)",
+   "file": "th_1.txt",
+   "line_no": 8642,
+   "line": "B0 (MHz)     3855             3876.69826 (18)      3741            3761.85039 (18)      3738           3758.866518 (98)     3712             3733.1688 (25)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 211,
+   "comp": "C",
+   "value": 2508.53813,
+   "decimals": 5,
+   "sigma": 0.00027,
+   "printed": "2508.53813 (27)",
+   "file": "th_1.txt",
+   "line_no": 8643,
+   "line": "C0 (MHz)     2612             2626.15179 (20)      2597            2610.84628 (21)      2529           2542.281042 (73)     2496             2508.53813 (27)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 212,
+   "comp": "A",
+   "value": 7182.44,
+   "decimals": 2,
+   "sigma": 0.13,
+   "printed": "7182.44(13)",
+   "file": "th_1.txt",
+   "line_no": 8669,
+   "line": "A0 (MHz)     7153            7182.44(13)      7021               7050.323(14)      7154            7182.79 (63)      7152              [7181.76]"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 212,
+   "comp": "B",
+   "value": 3754.723,
+   "decimals": 3,
+   "sigma": 0.041,
+   "printed": "3754.723(41)",
+   "file": "th_1.txt",
+   "line_no": 8670,
+   "line": "B0 (MHz)     3734            3754.723(41)     3700               3720.9148(67)     3708            3729.26 (17)      3611               3631.3217 (60)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 212,
+   "comp": "C",
+   "value": 2540.26821,
+   "decimals": 5,
+   "sigma": 0.00051,
+   "printed": "2540.26821(51)",
+   "file": "th_1.txt",
+   "line_no": 8671,
+   "line": "C0 (MHz)     2527            2540.26821(51)   2495               2508.19745(34)    2516            2528.69017 (77)   2470               2483.04381 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 212,
+   "comp": "A",
+   "value": 7050.323,
+   "decimals": 3,
+   "sigma": 0.014,
+   "printed": "7050.323(14)",
+   "file": "th_1.txt",
+   "line_no": 8669,
+   "line": "A0 (MHz)     7153            7182.44(13)      7021               7050.323(14)      7154            7182.79 (63)      7152              [7181.76]"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 212,
+   "comp": "B",
+   "value": 3720.9148,
+   "decimals": 4,
+   "sigma": 0.0067,
+   "printed": "3720.9148(67)",
+   "file": "th_1.txt",
+   "line_no": 8670,
+   "line": "B0 (MHz)     3734            3754.723(41)     3700               3720.9148(67)     3708            3729.26 (17)      3611               3631.3217 (60)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 212,
+   "comp": "C",
+   "value": 2508.19745,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2508.19745(34)",
+   "file": "th_1.txt",
+   "line_no": 8671,
+   "line": "C0 (MHz)     2527            2540.26821(51)   2495               2508.19745(34)    2516            2528.69017 (77)   2470               2483.04381 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 212,
+   "comp": "A",
+   "value": 7182.79,
+   "decimals": 2,
+   "sigma": 0.63,
+   "printed": "7182.79 (63)",
+   "file": "th_1.txt",
+   "line_no": 8669,
+   "line": "A0 (MHz)     7153            7182.44(13)      7021               7050.323(14)      7154            7182.79 (63)      7152              [7181.76]"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 212,
+   "comp": "B",
+   "value": 3729.26,
+   "decimals": 2,
+   "sigma": 0.17,
+   "printed": "3729.26 (17)",
+   "file": "th_1.txt",
+   "line_no": 8670,
+   "line": "B0 (MHz)     3734            3754.723(41)     3700               3720.9148(67)     3708            3729.26 (17)      3611               3631.3217 (60)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 212,
+   "comp": "C",
+   "value": 2528.69017,
+   "decimals": 5,
+   "sigma": 0.00077,
+   "printed": "2528.69017 (77)",
+   "file": "th_1.txt",
+   "line_no": 8671,
+   "line": "C0 (MHz)     2527            2540.26821(51)   2495               2508.19745(34)    2516            2528.69017 (77)   2470               2483.04381 (46)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 212,
+   "comp": "A",
+   "value": 7181.76,
+   "decimals": 2,
+   "sigma": null,
+   "printed": "[7181.76]",
+   "bracketed_fixed": true,
+   "file": "th_1.txt",
+   "line_no": 8669,
+   "line": "A0 (MHz)     7153            7182.44(13)      7021               7050.323(14)      7154            7182.79 (63)      7152              [7181.76]"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 212,
+   "comp": "B",
+   "value": 3631.3217,
+   "decimals": 4,
+   "sigma": 0.006,
+   "printed": "3631.3217 (60)",
+   "file": "th_1.txt",
+   "line_no": 8670,
+   "line": "B0 (MHz)     3734            3754.723(41)     3700               3720.9148(67)     3708            3729.26 (17)      3611               3631.3217 (60)"
+  },
+  {
+   "table": "Table S-III",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 212,
+   "comp": "C",
+   "value": 2483.04381,
+   "decimals": 5,
+   "sigma": 0.00046,
+   "printed": "2483.04381 (46)",
+   "file": "th_1.txt",
+   "line_no": 8671,
+   "line": "C0 (MHz)     2527            2540.26821(51)   2495               2508.19745(34)    2516            2528.69017 (77)   2470               2483.04381 (46)"
+  }
+ ],
+ "ground_state_constants_A_reduction": [
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit I",
+   "comp": "A",
+   "value": 9291.31245,
+   "decimals": 5,
+   "sigma": 0.00035,
+   "printed": "9291.31245 (35)",
+   "file": "th_1.txt",
+   "line_no": 7113,
+   "line": "A0 (MHz)         9253                   9291.31245 (35)      9291.32169 (66)        9291.3161 (28)        9297.48 (30)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit I",
+   "comp": "B",
+   "value": 4166.48697,
+   "decimals": 5,
+   "sigma": 0.00022,
+   "printed": "4166.48697 (22)",
+   "file": "th_1.txt",
+   "line_no": 7114,
+   "line": "B0 (MHz)         4143                   4166.48697 (22)      4166.48195 (41)        4166.43628 (79)       4166.33 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit I",
+   "comp": "C",
+   "value": 2924.60173,
+   "decimals": 5,
+   "sigma": 0.00021,
+   "printed": "2924.60173 (21)",
+   "file": "th_1.txt",
+   "line_no": 7115,
+   "line": "C0 (MHz)         2909                   2924.60173 (21)      2924.60355 (39)        2924.65852 (77)       2924.68 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit II",
+   "comp": "A",
+   "value": 9291.32169,
+   "decimals": 5,
+   "sigma": 0.00066,
+   "printed": "9291.32169 (66)",
+   "file": "th_1.txt",
+   "line_no": 7113,
+   "line": "A0 (MHz)         9253                   9291.31245 (35)      9291.32169 (66)        9291.3161 (28)        9297.48 (30)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit II",
+   "comp": "B",
+   "value": 4166.48195,
+   "decimals": 5,
+   "sigma": 0.00041,
+   "printed": "4166.48195 (41)",
+   "file": "th_1.txt",
+   "line_no": 7114,
+   "line": "B0 (MHz)         4143                   4166.48697 (22)      4166.48195 (41)        4166.43628 (79)       4166.33 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Fit II",
+   "comp": "C",
+   "value": 2924.60355,
+   "decimals": 5,
+   "sigma": 0.00039,
+   "printed": "2924.60355 (39)",
+   "file": "th_1.txt",
+   "line_no": 7115,
+   "line": "C0 (MHz)         2909                   2924.60173 (21)      2924.60355 (39)        2924.65852 (77)       2924.68 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Lopez et al.",
+   "comp": "A",
+   "value": 9291.3161,
+   "decimals": 4,
+   "sigma": 0.0028,
+   "printed": "9291.3161 (28)",
+   "file": "th_1.txt",
+   "line_no": 7113,
+   "line": "A0 (MHz)         9253                   9291.31245 (35)      9291.32169 (66)        9291.3161 (28)        9297.48 (30)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Lopez et al.",
+   "comp": "B",
+   "value": 4166.43628,
+   "decimals": 5,
+   "sigma": 0.00079,
+   "printed": "4166.43628 (79)",
+   "file": "th_1.txt",
+   "line_no": 7114,
+   "line": "B0 (MHz)         4143                   4166.48697 (22)      4166.48195 (41)        4166.43628 (79)       4166.33 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Lopez et al.",
+   "comp": "C",
+   "value": 2924.65852,
+   "decimals": 5,
+   "sigma": 0.00077,
+   "printed": "2924.65852 (77)",
+   "file": "th_1.txt",
+   "line_no": 7115,
+   "line": "C0 (MHz)         2909                   2924.60173 (21)      2924.60355 (39)        2924.65852 (77)       2924.68 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Norris et al.",
+   "comp": "A",
+   "value": 9297.48,
+   "decimals": 2,
+   "sigma": 0.3,
+   "printed": "9297.48 (30)",
+   "file": "th_1.txt",
+   "line_no": 7113,
+   "line": "A0 (MHz)         9253                   9291.31245 (35)      9291.32169 (66)        9291.3161 (28)        9297.48 (30)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Norris et al.",
+   "comp": "B",
+   "value": 4166.33,
+   "decimals": 2,
+   "sigma": 0.01,
+   "printed": "4166.33 (01)",
+   "file": "th_1.txt",
+   "line_no": 7114,
+   "line": "B0 (MHz)         4143                   4166.48697 (22)      4166.48195 (41)        4166.43628 (79)       4166.33 (01)"
+  },
+  {
+   "table": "Table 6.1",
+   "entry_label": "C4H5N (parent)",
+   "thesis_page": 165,
+   "column": "Norris et al.",
+   "comp": "C",
+   "value": 2924.68,
+   "decimals": 2,
+   "sigma": 0.01,
+   "printed": "2924.68 (01)",
+   "file": "th_1.txt",
+   "line_no": 7115,
+   "line": "C0 (MHz)         2909                   2924.60173 (21)      2924.60355 (39)        2924.65852 (77)       2924.68 (01)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-13C]",
+   "thesis_page": 195,
+   "comp": "A",
+   "value": 9020.071,
+   "decimals": 3,
+   "sigma": 0.015,
+   "printed": "9020.071 (15)",
+   "file": "th_1.txt",
+   "line_no": 8172,
+   "line": "A0 (MHz)     8983           9020.071 (15)     9252          9290.32 (11)       9016          9053.0230 (42)     9253           9291.1612 (74)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-13C]",
+   "thesis_page": 195,
+   "comp": "B",
+   "value": 4125.8648,
+   "decimals": 4,
+   "sigma": 0.004,
+   "printed": "4125.8648 (40)",
+   "file": "th_1.txt",
+   "line_no": 8173,
+   "line": "B0 (MHz)     4102           4125.8648 (40)    4135          4158.418 (25)      4091          4114.67031 (55)    4113           4136.4437 (12)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-13C]",
+   "thesis_page": 195,
+   "comp": "C",
+   "value": 2877.49168,
+   "decimals": 5,
+   "sigma": 0.00021,
+   "printed": "2877.49168 (21)",
+   "file": "th_1.txt",
+   "line_no": 8174,
+   "line": "C0 (MHz)     2862           2877.49168 (21)   2905          2920.60185 (32)    2860          2875.37323 (23)    2895           2909.84776 (22)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[2-13C]",
+   "thesis_page": 195,
+   "comp": "A",
+   "value": 9290.32,
+   "decimals": 2,
+   "sigma": 0.11,
+   "printed": "9290.32 (11)",
+   "file": "th_1.txt",
+   "line_no": 8172,
+   "line": "A0 (MHz)     8983           9020.071 (15)     9252          9290.32 (11)       9016          9053.0230 (42)     9253           9291.1612 (74)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[2-13C]",
+   "thesis_page": 195,
+   "comp": "B",
+   "value": 4158.418,
+   "decimals": 3,
+   "sigma": 0.025,
+   "printed": "4158.418 (25)",
+   "file": "th_1.txt",
+   "line_no": 8173,
+   "line": "B0 (MHz)     4102           4125.8648 (40)    4135          4158.418 (25)      4091          4114.67031 (55)    4113           4136.4437 (12)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[2-13C]",
+   "thesis_page": 195,
+   "comp": "C",
+   "value": 2920.60185,
+   "decimals": 5,
+   "sigma": 0.00032,
+   "printed": "2920.60185 (32)",
+   "file": "th_1.txt",
+   "line_no": 8174,
+   "line": "C0 (MHz)     2862           2877.49168 (21)   2905          2920.60185 (32)    2860          2875.37323 (23)    2895           2909.84776 (22)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-13C]",
+   "thesis_page": 195,
+   "comp": "A",
+   "value": 9053.023,
+   "decimals": 4,
+   "sigma": 0.0042,
+   "printed": "9053.0230 (42)",
+   "file": "th_1.txt",
+   "line_no": 8172,
+   "line": "A0 (MHz)     8983           9020.071 (15)     9252          9290.32 (11)       9016          9053.0230 (42)     9253           9291.1612 (74)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-13C]",
+   "thesis_page": 195,
+   "comp": "B",
+   "value": 4114.67031,
+   "decimals": 5,
+   "sigma": 0.00055,
+   "printed": "4114.67031 (55)",
+   "file": "th_1.txt",
+   "line_no": 8173,
+   "line": "B0 (MHz)     4102           4125.8648 (40)    4135          4158.418 (25)      4091          4114.67031 (55)    4113           4136.4437 (12)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-13C]",
+   "thesis_page": 195,
+   "comp": "C",
+   "value": 2875.37323,
+   "decimals": 5,
+   "sigma": 0.00023,
+   "printed": "2875.37323 (23)",
+   "file": "th_1.txt",
+   "line_no": 8174,
+   "line": "C0 (MHz)     2862           2877.49168 (21)   2905          2920.60185 (32)    2860          2875.37323 (23)    2895           2909.84776 (22)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[4-13C]",
+   "thesis_page": 195,
+   "comp": "A",
+   "value": 9291.1612,
+   "decimals": 4,
+   "sigma": 0.0074,
+   "printed": "9291.1612 (74)",
+   "file": "th_1.txt",
+   "line_no": 8172,
+   "line": "A0 (MHz)     8983           9020.071 (15)     9252          9290.32 (11)       9016          9053.0230 (42)     9253           9291.1612 (74)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[4-13C]",
+   "thesis_page": 195,
+   "comp": "B",
+   "value": 4136.4437,
+   "decimals": 4,
+   "sigma": 0.0012,
+   "printed": "4136.4437 (12)",
+   "file": "th_1.txt",
+   "line_no": 8173,
+   "line": "B0 (MHz)     4102           4125.8648 (40)    4135          4158.418 (25)      4091          4114.67031 (55)    4113           4136.4437 (12)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[4-13C]",
+   "thesis_page": 195,
+   "comp": "C",
+   "value": 2909.84776,
+   "decimals": 5,
+   "sigma": 0.00022,
+   "printed": "2909.84776 (22)",
+   "file": "th_1.txt",
+   "line_no": 8174,
+   "line": "C0 (MHz)     2862           2877.49168 (21)   2905          2920.60185 (32)    2860          2875.37323 (23)    2895           2909.84776 (22)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[15N]",
+   "thesis_page": 196,
+   "comp": "A",
+   "value": 9289.46,
+   "decimals": 2,
+   "sigma": 0.1,
+   "printed": "9289.46 (10)",
+   "file": "th_1.txt",
+   "line_no": 8200,
+   "line": "A0 (MHz)     9252           9289.46 (10)      8500           8535.428 (11)     8967           9004.6838 (83)    9084           9121.4543 (71)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[15N]",
+   "thesis_page": 196,
+   "comp": "B",
+   "value": 4023.271,
+   "decimals": 3,
+   "sigma": 0.021,
+   "printed": "4023.271 (21)",
+   "file": "th_1.txt",
+   "line_no": 8201,
+   "line": "B0 (MHz)     4000           4023.271 (21)     4134           4157.5686 (39)    3985           4007.96416 (88)   3968           3990.11748 (59)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[15N]",
+   "thesis_page": 196,
+   "comp": "C",
+   "value": 2853.15251,
+   "decimals": 5,
+   "sigma": 0.00028,
+   "printed": "2853.15251 (28)",
+   "file": "th_1.txt",
+   "line_no": 8202,
+   "line": "C0 (MHz)     2838           2853.15251 (28)   2826           2841.08838 (59)   2803           2818.20879 (66)   2806           2821.09365 (61)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 196,
+   "comp": "A",
+   "value": 8535.428,
+   "decimals": 3,
+   "sigma": 0.011,
+   "printed": "8535.428 (11)",
+   "file": "th_1.txt",
+   "line_no": 8200,
+   "line": "A0 (MHz)     9252           9289.46 (10)      8500           8535.428 (11)     8967           9004.6838 (83)    9084           9121.4543 (71)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 196,
+   "comp": "B",
+   "value": 4157.5686,
+   "decimals": 4,
+   "sigma": 0.0039,
+   "printed": "4157.5686 (39)",
+   "file": "th_1.txt",
+   "line_no": 8201,
+   "line": "B0 (MHz)     4000           4023.271 (21)     4134           4157.5686 (39)    3985           4007.96416 (88)   3968           3990.11748 (59)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis]",
+   "thesis_page": 196,
+   "comp": "C",
+   "value": 2841.08838,
+   "decimals": 5,
+   "sigma": 0.00059,
+   "printed": "2841.08838 (59)",
+   "file": "th_1.txt",
+   "line_no": 8202,
+   "line": "C0 (MHz)     2838           2853.15251 (28)   2826           2841.08838 (59)   2803           2818.20879 (66)   2806           2821.09365 (61)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 196,
+   "comp": "A",
+   "value": 9004.6838,
+   "decimals": 4,
+   "sigma": 0.0083,
+   "printed": "9004.6838 (83)",
+   "file": "th_1.txt",
+   "line_no": 8200,
+   "line": "A0 (MHz)     9252           9289.46 (10)      8500           8535.428 (11)     8967           9004.6838 (83)    9084           9121.4543 (71)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 196,
+   "comp": "B",
+   "value": 4007.96416,
+   "decimals": 5,
+   "sigma": 0.00088,
+   "printed": "4007.96416 (88)",
+   "file": "th_1.txt",
+   "line_no": 8201,
+   "line": "B0 (MHz)     4000           4023.271 (21)     4134           4157.5686 (39)    3985           4007.96416 (88)   3968           3990.11748 (59)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans]",
+   "thesis_page": 196,
+   "comp": "C",
+   "value": 2818.20879,
+   "decimals": 5,
+   "sigma": 0.00066,
+   "printed": "2818.20879 (66)",
+   "file": "th_1.txt",
+   "line_no": 8202,
+   "line": "C0 (MHz)     2838           2853.15251 (28)   2826           2841.08838 (59)   2803           2818.20879 (66)   2806           2821.09365 (61)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 196,
+   "comp": "A",
+   "value": 9121.4543,
+   "decimals": 4,
+   "sigma": 0.0071,
+   "printed": "9121.4543 (71)",
+   "file": "th_1.txt",
+   "line_no": 8200,
+   "line": "A0 (MHz)     9252           9289.46 (10)      8500           8535.428 (11)     8967           9004.6838 (83)    9084           9121.4543 (71)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 196,
+   "comp": "B",
+   "value": 3990.11748,
+   "decimals": 5,
+   "sigma": 0.00059,
+   "printed": "3990.11748 (59)",
+   "file": "th_1.txt",
+   "line_no": 8201,
+   "line": "B0 (MHz)     4000           4023.271 (21)     4134           4157.5686 (39)    3985           4007.96416 (88)   3968           3990.11748 (59)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti]",
+   "thesis_page": 196,
+   "comp": "C",
+   "value": 2821.09365,
+   "decimals": 5,
+   "sigma": 0.00061,
+   "printed": "2821.09365 (61)",
+   "file": "th_1.txt",
+   "line_no": 8202,
+   "line": "C0 (MHz)     2838           2853.15251 (28)   2826           2841.08838 (59)   2803           2818.20879 (66)   2806           2821.09365 (61)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 197,
+   "comp": "A",
+   "value": 8662.2956,
+   "decimals": 4,
+   "sigma": 0.005,
+   "printed": "8662.2956 (50)",
+   "file": "th_1.txt",
+   "line_no": 8232,
+   "line": "A0 (MHz)      8627             8662.2956 (50)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 197,
+   "comp": "B",
+   "value": 4109.80874,
+   "decimals": 5,
+   "sigma": 0.00048,
+   "printed": "4109.80874 (48)",
+   "file": "th_1.txt",
+   "line_no": 8233,
+   "line": "B0 (MHz)      4086             4109.80874 (48)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche]",
+   "thesis_page": 197,
+   "comp": "C",
+   "value": 2855.08247,
+   "decimals": 5,
+   "sigma": 0.00052,
+   "printed": "2855.08247 (52)",
+   "file": "th_1.txt",
+   "line_no": 8234,
+   "line": "C0 (MHz)      2840             2855.08247 (52)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 198,
+   "comp": "A",
+   "value": 8317.003,
+   "decimals": 3,
+   "sigma": 0.01,
+   "printed": "8317.003 (10)",
+   "file": "th_1.txt",
+   "line_no": 8255,
+   "line": "A0 (MHz)     8282         8317.003 (10)      8338              8372.5550 (62)     7946              7979.3456 (42)      8771              8807.6316 (68)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 198,
+   "comp": "B",
+   "value": 3997.7284,
+   "decimals": 4,
+   "sigma": 0.004,
+   "printed": "3997.7284 (40)",
+   "file": "th_1.txt",
+   "line_no": 8256,
+   "line": "B0 (MHz)     3975         3997.7284 (40)     3963              3985.17468 (57)    4080              4103.43120 (52)     3833              3854.66817 (66)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H]",
+   "thesis_page": 198,
+   "comp": "C",
+   "value": 2742.22544,
+   "decimals": 5,
+   "sigma": 0.00054,
+   "printed": "2742.22544 (54)",
+   "file": "th_1.txt",
+   "line_no": 8257,
+   "line": "C0 (MHz)     2728         2742.22544 (54)    2728              2742.7013 (10)     2759              2773.78490 (54)     2709              2723.42121 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "A",
+   "value": 8372.555,
+   "decimals": 4,
+   "sigma": 0.0062,
+   "printed": "8372.5550 (62)",
+   "file": "th_1.txt",
+   "line_no": 8255,
+   "line": "A0 (MHz)     8282         8317.003 (10)      8338              8372.5550 (62)     7946              7979.3456 (42)      8771              8807.6316 (68)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "B",
+   "value": 3985.17468,
+   "decimals": 5,
+   "sigma": 0.00057,
+   "printed": "3985.17468 (57)",
+   "file": "th_1.txt",
+   "line_no": 8256,
+   "line": "B0 (MHz)     3975         3997.7284 (40)     3963              3985.17468 (57)    4080              4103.43120 (52)     3833              3854.66817 (66)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "C",
+   "value": 2742.7013,
+   "decimals": 4,
+   "sigma": 0.001,
+   "printed": "2742.7013 (10)",
+   "file": "th_1.txt",
+   "line_no": 8257,
+   "line": "C0 (MHz)     2728         2742.22544 (54)    2728              2742.7013 (10)     2759              2773.78490 (54)     2709              2723.42121 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 198,
+   "comp": "A",
+   "value": 7979.3456,
+   "decimals": 4,
+   "sigma": 0.0042,
+   "printed": "7979.3456 (42)",
+   "file": "th_1.txt",
+   "line_no": 8255,
+   "line": "A0 (MHz)     8282         8317.003 (10)      8338              8372.5550 (62)     7946              7979.3456 (42)      8771              8807.6316 (68)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 198,
+   "comp": "B",
+   "value": 4103.4312,
+   "decimals": 5,
+   "sigma": 0.00052,
+   "printed": "4103.43120 (52)",
+   "file": "th_1.txt",
+   "line_no": 8256,
+   "line": "B0 (MHz)     3975         3997.7284 (40)     3963              3985.17468 (57)    4080              4103.43120 (52)     3833              3854.66817 (66)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "thesis_page": 198,
+   "comp": "C",
+   "value": 2773.7849,
+   "decimals": 5,
+   "sigma": 0.00054,
+   "printed": "2773.78490 (54)",
+   "file": "th_1.txt",
+   "line_no": 8257,
+   "line": "C0 (MHz)     2728         2742.22544 (54)    2728              2742.7013 (10)     2759              2773.78490 (54)     2709              2723.42121 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "A",
+   "value": 8807.6316,
+   "decimals": 4,
+   "sigma": 0.0068,
+   "printed": "8807.6316 (68)",
+   "file": "th_1.txt",
+   "line_no": 8255,
+   "line": "A0 (MHz)     8282         8317.003 (10)      8338              8372.5550 (62)     7946              7979.3456 (42)      8771              8807.6316 (68)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "B",
+   "value": 3854.66817,
+   "decimals": 5,
+   "sigma": 0.00066,
+   "printed": "3854.66817 (66)",
+   "file": "th_1.txt",
+   "line_no": 8256,
+   "line": "B0 (MHz)     3975         3997.7284 (40)     3963              3985.17468 (57)    4080              4103.43120 (52)     3833              3854.66817 (66)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "thesis_page": 198,
+   "comp": "C",
+   "value": 2723.42121,
+   "decimals": 5,
+   "sigma": 0.0006,
+   "printed": "2723.42121 (60)",
+   "file": "th_1.txt",
+   "line_no": 8257,
+   "line": "C0 (MHz)     2728         2742.22544 (54)    2728              2742.7013 (10)     2759              2773.78490 (54)     2709              2723.42121 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "A",
+   "value": 8381.8612,
+   "decimals": 4,
+   "sigma": 0.0046,
+   "printed": "8381.8612 (46)",
+   "file": "th_1.txt",
+   "line_no": 8283,
+   "line": "A0 (MHz)     8347             8381.8612 (46)     8504             8538.1328 (49)     8100               8133.5658 (58)     8095              8128.2452 (51)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "B",
+   "value": 3961.92121,
+   "decimals": 5,
+   "sigma": 0.00045,
+   "printed": "3961.92121 (45)",
+   "file": "th_1.txt",
+   "line_no": 8284,
+   "line": "B0 (MHz)     3940             3961.92121 (45)    3914             3936.49164 (45)    4025               4048.02050 (64)    3827              3848.57372 (52)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "C",
+   "value": 2753.33029,
+   "decimals": 5,
+   "sigma": 0.00048,
+   "printed": "2753.33029 (48)",
+   "file": "th_1.txt",
+   "line_no": 8285,
+   "line": "C0 (MHz)     2739             2753.33029 (48)    2744             2758.09552 (55)    2778               2792.25657 (60)    2638              2651.83802 (33)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "A",
+   "value": 8538.1328,
+   "decimals": 4,
+   "sigma": 0.0049,
+   "printed": "8538.1328 (49)",
+   "file": "th_1.txt",
+   "line_no": 8283,
+   "line": "A0 (MHz)     8347             8381.8612 (46)     8504             8538.1328 (49)     8100               8133.5658 (58)     8095              8128.2452 (51)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "B",
+   "value": 3936.49164,
+   "decimals": 5,
+   "sigma": 0.00045,
+   "printed": "3936.49164 (45)",
+   "file": "th_1.txt",
+   "line_no": 8284,
+   "line": "B0 (MHz)     3940             3961.92121 (45)    3914             3936.49164 (45)    4025               4048.02050 (64)    3827              3848.57372 (52)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "C",
+   "value": 2758.09552,
+   "decimals": 5,
+   "sigma": 0.00055,
+   "printed": "2758.09552 (55)",
+   "file": "th_1.txt",
+   "line_no": 8285,
+   "line": "C0 (MHz)     2739             2753.33029 (48)    2744             2758.09552 (55)    2778               2792.25657 (60)    2638              2651.83802 (33)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "A",
+   "value": 8133.5658,
+   "decimals": 4,
+   "sigma": 0.0058,
+   "printed": "8133.5658 (58)",
+   "file": "th_1.txt",
+   "line_no": 8283,
+   "line": "A0 (MHz)     8347             8381.8612 (46)     8504             8538.1328 (49)     8100               8133.5658 (58)     8095              8128.2452 (51)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "B",
+   "value": 4048.0205,
+   "decimals": 5,
+   "sigma": 0.00064,
+   "printed": "4048.02050 (64)",
+   "file": "th_1.txt",
+   "line_no": 8284,
+   "line": "B0 (MHz)     3940             3961.92121 (45)    3914             3936.49164 (45)    4025               4048.02050 (64)    3827              3848.57372 (52)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 199,
+   "comp": "C",
+   "value": 2792.25657,
+   "decimals": 5,
+   "sigma": 0.0006,
+   "printed": "2792.25657 (60)",
+   "file": "th_1.txt",
+   "line_no": 8285,
+   "line": "C0 (MHz)     2739             2753.33029 (48)    2744             2758.09552 (55)    2778               2792.25657 (60)    2638              2651.83802 (33)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 199,
+   "comp": "A",
+   "value": 8128.2452,
+   "decimals": 4,
+   "sigma": 0.0051,
+   "printed": "8128.2452 (51)",
+   "file": "th_1.txt",
+   "line_no": 8283,
+   "line": "A0 (MHz)     8347             8381.8612 (46)     8504             8538.1328 (49)     8100               8133.5658 (58)     8095              8128.2452 (51)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 199,
+   "comp": "B",
+   "value": 3848.57372,
+   "decimals": 5,
+   "sigma": 0.00052,
+   "printed": "3848.57372 (52)",
+   "file": "th_1.txt",
+   "line_no": 8284,
+   "line": "B0 (MHz)     3940             3961.92121 (45)    3914             3936.49164 (45)    4025               4048.02050 (64)    3827              3848.57372 (52)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "thesis_page": 199,
+   "comp": "C",
+   "value": 2651.83802,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "2651.83802 (33)",
+   "file": "th_1.txt",
+   "line_no": 8285,
+   "line": "C0 (MHz)     2739             2753.33029 (48)    2744             2758.09552 (55)    2778               2792.25657 (60)    2638              2651.83802 (33)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "A",
+   "value": 7761.8471,
+   "decimals": 4,
+   "sigma": 0.0023,
+   "printed": "7761.8471 (23)",
+   "file": "th_1.txt",
+   "line_no": 8312,
+   "line": "A0 (MHz)    7729            7761.8471 (23)      7827            7859.1776 (27)       7479            7509.9623 (47)       8199            8233.2754 (36)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "B",
+   "value": 3953.97836,
+   "decimals": 5,
+   "sigma": 0.00032,
+   "printed": "3953.97836 (32)",
+   "file": "th_1.txt",
+   "line_no": 8313,
+   "line": "B0 (MHz)    3932            3953.97836 (32)     3911            3933.18242 (31)      4021            4043.87547 (62)      3789            3810.33797 (37)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "C",
+   "value": 2679.26496,
+   "decimals": 5,
+   "sigma": 0.00025,
+   "printed": "2679.26496 (25)",
+   "file": "th_1.txt",
+   "line_no": 8314,
+   "line": "C0 (MHz)    2665            2679.26496 (25)     2668            2681.62402 (27)      2699            2712.88299 (34)      2651            2664.41880 (27)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "A",
+   "value": 7859.1776,
+   "decimals": 4,
+   "sigma": 0.0027,
+   "printed": "7859.1776 (27)",
+   "file": "th_1.txt",
+   "line_no": 8312,
+   "line": "A0 (MHz)    7729            7761.8471 (23)      7827            7859.1776 (27)       7479            7509.9623 (47)       8199            8233.2754 (36)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "B",
+   "value": 3933.18242,
+   "decimals": 5,
+   "sigma": 0.00031,
+   "printed": "3933.18242 (31)",
+   "file": "th_1.txt",
+   "line_no": 8313,
+   "line": "B0 (MHz)    3932            3953.97836 (32)     3911            3933.18242 (31)      4021            4043.87547 (62)      3789            3810.33797 (37)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "C",
+   "value": 2681.62402,
+   "decimals": 5,
+   "sigma": 0.00027,
+   "printed": "2681.62402 (27)",
+   "file": "th_1.txt",
+   "line_no": 8314,
+   "line": "C0 (MHz)    2665            2679.26496 (25)     2668            2681.62402 (27)      2699            2712.88299 (34)      2651            2664.41880 (27)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "A",
+   "value": 7509.9623,
+   "decimals": 4,
+   "sigma": 0.0047,
+   "printed": "7509.9623 (47)",
+   "file": "th_1.txt",
+   "line_no": 8312,
+   "line": "A0 (MHz)    7729            7761.8471 (23)      7827            7859.1776 (27)       7479            7509.9623 (47)       8199            8233.2754 (36)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "B",
+   "value": 4043.87547,
+   "decimals": 5,
+   "sigma": 0.00062,
+   "printed": "4043.87547 (62)",
+   "file": "th_1.txt",
+   "line_no": 8313,
+   "line": "B0 (MHz)    3932            3953.97836 (32)     3911            3933.18242 (31)      4021            4043.87547 (62)      3789            3810.33797 (37)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "C",
+   "value": 2712.88299,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2712.88299 (34)",
+   "file": "th_1.txt",
+   "line_no": 8314,
+   "line": "C0 (MHz)    2665            2679.26496 (25)     2668            2681.62402 (27)      2699            2712.88299 (34)      2651            2664.41880 (27)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "A",
+   "value": 8233.2754,
+   "decimals": 4,
+   "sigma": 0.0036,
+   "printed": "8233.2754 (36)",
+   "file": "th_1.txt",
+   "line_no": 8312,
+   "line": "A0 (MHz)    7729            7761.8471 (23)      7827            7859.1776 (27)       7479            7509.9623 (47)       8199            8233.2754 (36)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "B",
+   "value": 3810.33797,
+   "decimals": 5,
+   "sigma": 0.00037,
+   "printed": "3810.33797 (37)",
+   "file": "th_1.txt",
+   "line_no": 8313,
+   "line": "B0 (MHz)    3932            3953.97836 (32)     3911            3933.18242 (31)      4021            4043.87547 (62)      3789            3810.33797 (37)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 200,
+   "comp": "C",
+   "value": 2664.4188,
+   "decimals": 5,
+   "sigma": 0.00027,
+   "printed": "2664.41880 (27)",
+   "file": "th_1.txt",
+   "line_no": 8314,
+   "line": "C0 (MHz)    2665            2679.26496 (25)     2668            2681.62402 (27)      2699            2712.88299 (34)      2651            2664.41880 (27)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "A",
+   "value": 7857.5701,
+   "decimals": 4,
+   "sigma": 0.0049,
+   "printed": "7857.5701 (49)",
+   "file": "th_1.txt",
+   "line_no": 8342,
+   "line": "A0 (MHz)    7825             7857.5701 (49)        8011          8043.2251 (57)      7587           7618.2151 (27)      7262           7292.4000 (20)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "B",
+   "value": 3910.99132,
+   "decimals": 5,
+   "sigma": 0.00056,
+   "printed": "3910.99132 (56)",
+   "file": "th_1.txt",
+   "line_no": 8343,
+   "line": "B0 (MHz)    3889             3910.99132 (56)       3857          3878.61251 (55)     3784           3805.86045 (24)     3883           3905.23085 (31)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "C",
+   "value": 2694.63682,
+   "decimals": 5,
+   "sigma": 0.00033,
+   "printed": "2694.63682 (33)",
+   "file": "th_1.txt",
+   "line_no": 8344,
+   "line": "C0 (MHz)    2681             2694.63682 (33)       2687          2700.97991 (34)     2581           2594.46930 (21)     2609           2622.19322 (23)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 201,
+   "comp": "A",
+   "value": 8043.2251,
+   "decimals": 4,
+   "sigma": 0.0057,
+   "printed": "8043.2251 (57)",
+   "file": "th_1.txt",
+   "line_no": 8342,
+   "line": "A0 (MHz)    7825             7857.5701 (49)        8011          8043.2251 (57)      7587           7618.2151 (27)      7262           7292.4000 (20)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 201,
+   "comp": "B",
+   "value": 3878.61251,
+   "decimals": 5,
+   "sigma": 0.00055,
+   "printed": "3878.61251 (55)",
+   "file": "th_1.txt",
+   "line_no": 8343,
+   "line": "B0 (MHz)    3889             3910.99132 (56)       3857          3878.61251 (55)     3784           3805.86045 (24)     3883           3905.23085 (31)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[3,3,3-2H]",
+   "thesis_page": 201,
+   "comp": "C",
+   "value": 2700.97991,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2700.97991 (34)",
+   "file": "th_1.txt",
+   "line_no": 8344,
+   "line": "C0 (MHz)    2681             2694.63682 (33)       2687          2700.97991 (34)     2581           2594.46930 (21)     2609           2622.19322 (23)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "A",
+   "value": 7618.2151,
+   "decimals": 4,
+   "sigma": 0.0027,
+   "printed": "7618.2151 (27)",
+   "file": "th_1.txt",
+   "line_no": 8342,
+   "line": "A0 (MHz)    7825             7857.5701 (49)        8011          8043.2251 (57)      7587           7618.2151 (27)      7262           7292.4000 (20)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "B",
+   "value": 3805.86045,
+   "decimals": 5,
+   "sigma": 0.00024,
+   "printed": "3805.86045 (24)",
+   "file": "th_1.txt",
+   "line_no": 8343,
+   "line": "B0 (MHz)    3889             3910.99132 (56)       3857          3878.61251 (55)     3784           3805.86045 (24)     3883           3905.23085 (31)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "C",
+   "value": 2594.4693,
+   "decimals": 5,
+   "sigma": 0.00021,
+   "printed": "2594.46930 (21)",
+   "file": "th_1.txt",
+   "line_no": 8344,
+   "line": "C0 (MHz)    2681             2694.63682 (33)       2687          2700.97991 (34)     2581           2594.46930 (21)     2609           2622.19322 (23)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "A",
+   "value": 7292.4,
+   "decimals": 4,
+   "sigma": 0.002,
+   "printed": "7292.4000 (20)",
+   "file": "th_1.txt",
+   "line_no": 8342,
+   "line": "A0 (MHz)    7825             7857.5701 (49)        8011          8043.2251 (57)      7587           7618.2151 (27)      7262           7292.4000 (20)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "B",
+   "value": 3905.23085,
+   "decimals": 5,
+   "sigma": 0.00031,
+   "printed": "3905.23085 (31)",
+   "file": "th_1.txt",
+   "line_no": 8343,
+   "line": "B0 (MHz)    3889             3910.99132 (56)       3857          3878.61251 (55)     3784           3805.86045 (24)     3883           3905.23085 (31)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "thesis_page": 201,
+   "comp": "C",
+   "value": 2622.19322,
+   "decimals": 5,
+   "sigma": 0.00023,
+   "printed": "2622.19322 (23)",
+   "file": "th_1.txt",
+   "line_no": 8344,
+   "line": "C0 (MHz)    2681             2694.63682 (33)       2687          2700.97991 (34)     2581           2594.46930 (21)     2609           2622.19322 (23)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "A",
+   "value": 7421.9316,
+   "decimals": 4,
+   "sigma": 0.003,
+   "printed": "7421.9316 (30)",
+   "file": "th_1.txt",
+   "line_no": 8372,
+   "line": "A0 (MHz)    7392           7421.9316 (30)      7714           7745.4763 (25)      7154           7183.19513 (65)      6980          7009.271 (14)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "B",
+   "value": 3876.71022,
+   "decimals": 5,
+   "sigma": 0.00031,
+   "printed": "3876.71022 (31)",
+   "file": "th_1.txt",
+   "line_no": 8373,
+   "line": "B0 (MHz)    3855           3876.71022 (31)     3741           3761.86174 (29)     3738           3758.87771 (10)      3712          3733.1798 (25)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "C",
+   "value": 2626.14133,
+   "decimals": 5,
+   "sigma": 0.00025,
+   "printed": "2626.14133 (25)",
+   "file": "th_1.txt",
+   "line_no": 8374,
+   "line": "C0 (MHz)    2612           2626.14133 (25)     2597           2610.83600 (24)     2529           2542.271244 (76)     2496          2508.52903 (35)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "A",
+   "value": 7745.4763,
+   "decimals": 4,
+   "sigma": 0.0025,
+   "printed": "7745.4763 (25)",
+   "file": "th_1.txt",
+   "line_no": 8372,
+   "line": "A0 (MHz)    7392           7421.9316 (30)      7714           7745.4763 (25)      7154           7183.19513 (65)      6980          7009.271 (14)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "B",
+   "value": 3761.86174,
+   "decimals": 5,
+   "sigma": 0.00029,
+   "printed": "3761.86174 (29)",
+   "file": "th_1.txt",
+   "line_no": 8373,
+   "line": "B0 (MHz)    3855           3876.71022 (31)     3741           3761.86174 (29)     3738           3758.87771 (10)      3712          3733.1798 (25)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "C",
+   "value": 2610.836,
+   "decimals": 5,
+   "sigma": 0.00024,
+   "printed": "2610.83600 (24)",
+   "file": "th_1.txt",
+   "line_no": 8374,
+   "line": "C0 (MHz)    2612           2626.14133 (25)     2597           2610.83600 (24)     2529           2542.271244 (76)     2496          2508.52903 (35)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "A",
+   "value": 7183.19513,
+   "decimals": 5,
+   "sigma": 0.00065,
+   "printed": "7183.19513 (65)",
+   "file": "th_1.txt",
+   "line_no": 8372,
+   "line": "A0 (MHz)    7392           7421.9316 (30)      7714           7745.4763 (25)      7154           7183.19513 (65)      6980          7009.271 (14)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "B",
+   "value": 3758.87771,
+   "decimals": 5,
+   "sigma": 0.0001,
+   "printed": "3758.87771 (10)",
+   "file": "th_1.txt",
+   "line_no": 8373,
+   "line": "B0 (MHz)    3855           3876.71022 (31)     3741           3761.86174 (29)     3738           3758.87771 (10)      3712          3733.1798 (25)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H]",
+   "thesis_page": 202,
+   "comp": "C",
+   "value": 2542.271244,
+   "decimals": 6,
+   "sigma": 7.6e-05,
+   "printed": "2542.271244 (76)",
+   "file": "th_1.txt",
+   "line_no": 8374,
+   "line": "C0 (MHz)    2612           2626.14133 (25)     2597           2610.83600 (24)     2529           2542.271244 (76)     2496          2508.52903 (35)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 202,
+   "comp": "A",
+   "value": 7009.271,
+   "decimals": 3,
+   "sigma": 0.014,
+   "printed": "7009.271 (14)",
+   "file": "th_1.txt",
+   "line_no": 8372,
+   "line": "A0 (MHz)    7392           7421.9316 (30)      7714           7745.4763 (25)      7154           7183.19513 (65)      6980          7009.271 (14)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 202,
+   "comp": "B",
+   "value": 3733.1798,
+   "decimals": 4,
+   "sigma": 0.0025,
+   "printed": "3733.1798 (25)",
+   "file": "th_1.txt",
+   "line_no": 8373,
+   "line": "B0 (MHz)    3855           3876.71022 (31)     3741           3761.86174 (29)     3738           3758.87771 (10)      3712          3733.1798 (25)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "thesis_page": 202,
+   "comp": "C",
+   "value": 2508.52903,
+   "decimals": 5,
+   "sigma": 0.00035,
+   "printed": "2508.52903 (35)",
+   "file": "th_1.txt",
+   "line_no": 8374,
+   "line": "C0 (MHz)    2612           2626.14133 (25)     2597           2610.83600 (24)     2529           2542.271244 (76)     2496          2508.52903 (35)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 203,
+   "comp": "A",
+   "value": 7182.482,
+   "decimals": 3,
+   "sigma": 0.079,
+   "printed": "7182.482 (79)",
+   "file": "th_1.txt",
+   "line_no": 8401,
+   "line": "7182.482 (79)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 203,
+   "comp": "B",
+   "value": 3754.717,
+   "decimals": 3,
+   "sigma": 0.023,
+   "printed": "3754.717 (23)",
+   "file": "th_1.txt",
+   "line_no": 8403,
+   "line": "3754.717 (23)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "thesis_page": 203,
+   "comp": "C",
+   "value": 2540.25827,
+   "decimals": 5,
+   "sigma": 0.00041,
+   "printed": "2540.25827 (41)",
+   "file": "th_1.txt",
+   "line_no": 8405,
+   "line": "2540.25827 (41)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 203,
+   "comp": "A",
+   "value": 7050.341,
+   "decimals": 3,
+   "sigma": 0.013,
+   "printed": "7050.341 (13)",
+   "file": "th_1.txt",
+   "line_no": 8402,
+   "line": "A0 (MHz)    7153                              7021          7050.341 (13)      7154           7182.98 (74)      7152            [7181.76]"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 203,
+   "comp": "B",
+   "value": 3720.9253,
+   "decimals": 4,
+   "sigma": 0.0065,
+   "printed": "3720.9253 (65)",
+   "file": "th_1.txt",
+   "line_no": 8404,
+   "line": "B0 (MHz)    3734                              3700          3720.9253 (65)     3708           3729.21 (20)      3611             3631.3134 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "thesis_page": 203,
+   "comp": "C",
+   "value": 2508.18775,
+   "decimals": 5,
+   "sigma": 0.00034,
+   "printed": "2508.18775 (34)",
+   "file": "th_1.txt",
+   "line_no": 8406,
+   "line": "C0 (MHz)    2527                              2495          2508.18775 (34)    2516           2528.68030 (84)   2470             2483.03392 (49)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 203,
+   "comp": "A",
+   "value": 7182.98,
+   "decimals": 2,
+   "sigma": 0.74,
+   "printed": "7182.98 (74)",
+   "file": "th_1.txt",
+   "line_no": 8402,
+   "line": "A0 (MHz)    7153                              7021          7050.341 (13)      7154           7182.98 (74)      7152            [7181.76]"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 203,
+   "comp": "B",
+   "value": 3729.21,
+   "decimals": 2,
+   "sigma": 0.2,
+   "printed": "3729.21 (20)",
+   "file": "th_1.txt",
+   "line_no": 8404,
+   "line": "B0 (MHz)    3734                              3700          3720.9253 (65)     3708           3729.21 (20)      3611             3631.3134 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "thesis_page": 203,
+   "comp": "C",
+   "value": 2528.6803,
+   "decimals": 5,
+   "sigma": 0.00084,
+   "printed": "2528.68030 (84)",
+   "file": "th_1.txt",
+   "line_no": 8406,
+   "line": "C0 (MHz)    2527                              2495          2508.18775 (34)    2516           2528.68030 (84)   2470             2483.03392 (49)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 203,
+   "comp": "A",
+   "value": 7181.76,
+   "decimals": 2,
+   "sigma": null,
+   "printed": "[7181.76]",
+   "bracketed_fixed": true,
+   "file": "th_1.txt",
+   "line_no": 8402,
+   "line": "A0 (MHz)    7153                              7021          7050.341 (13)      7154           7182.98 (74)      7152            [7181.76]"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 203,
+   "comp": "B",
+   "value": 3631.3134,
+   "decimals": 4,
+   "sigma": 0.006,
+   "printed": "3631.3134 (60)",
+   "file": "th_1.txt",
+   "line_no": 8404,
+   "line": "B0 (MHz)    3734                              3700          3720.9253 (65)     3708           3729.21 (20)      3611             3631.3134 (60)"
+  },
+  {
+   "table": "Table S-II",
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "thesis_page": 203,
+   "comp": "C",
+   "value": 2483.03392,
+   "decimals": 5,
+   "sigma": 0.00049,
+   "printed": "2483.03392 (49)",
+   "file": "th_1.txt",
+   "line_no": 8406,
+   "line": "C0 (MHz)    2527                              2495          2508.18775 (34)    2516           2528.68030 (84)   2470             2483.03392 (49)"
+  }
+ ],
+ "table_S_IV_determinable_constants_as_printed": {
+  "note": "columns kept under their printed labels; [1-13C] and [3-13C], and [1,1,3,3,3-2H, 1-13C] and [1,1,3,3,3-2H, 3-13C], look swapped against Tables 6.2, S-II, S-III",
+  "values": {
+   "methacrylonitrile": {
+    "A": {
+     "printed": "9291.3194",
+     "printed_A_minus_S": "0.0077",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4166.469",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2924.629",
+     "printed_A_minus_S": "−0.022",
+     "line_no": 8716
+    }
+   },
+   "[1-13C]": {
+    "A": {
+     "printed": "9053.02503",
+     "printed_A_minus_S": "−0.00092",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4114.659",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2875.396",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8716
+    }
+   },
+   "[2-13C]": {
+    "A": {
+     "printed": "9290.356",
+     "printed_A_minus_S": "−0.066",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4158.399",
+     "printed_A_minus_S": "−0.002",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2920.625",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8716
+    }
+   },
+   "[3-13C]": {
+    "A": {
+     "printed": "9020.0773",
+     "printed_A_minus_S": "−0.0096",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4125.851",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2877.514",
+     "printed_A_minus_S": "−0.020",
+     "line_no": 8716
+    }
+   },
+   "[4-13C]": {
+    "A": {
+     "printed": "9291.162738",
+     "printed_A_minus_S": "−0.000043",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4136.432",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2909.871",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8716
+    }
+   },
+   "[15N]": {
+    "A": {
+     "printed": "9289.431",
+     "printed_A_minus_S": "0.062",
+     "line_no": 8714
+    },
+    "B": {
+     "printed": "4023.262",
+     "printed_A_minus_S": "−0.022",
+     "line_no": 8715
+    },
+    "C": {
+     "printed": "2853.174",
+     "printed_A_minus_S": "−0.016",
+     "line_no": 8716
+    }
+   },
+   "[1-2Hcis]": {
+    "A": {
+     "printed": "8535.42965",
+     "printed_A_minus_S": "−0.00036",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "4157.557",
+     "printed_A_minus_S": "−0.020",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2841.110",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8727
+    }
+   },
+   "[1-2Htrans]": {
+    "A": {
+     "printed": "9004.693",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "4007.954",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2818.229",
+     "printed_A_minus_S": "−0.016",
+     "line_no": 8727
+    }
+   },
+   "[3-2Hanti]": {
+    "A": {
+     "printed": "9121.4588",
+     "printed_A_minus_S": "−0.0061",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "3990.109",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2821.115",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8727
+    }
+   },
+   "[3-2Hgauche]": {
+    "A": {
+     "printed": "8662.2964",
+     "printed_A_minus_S": "0.0017",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "4109.798",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2855.105",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8727
+    }
+   },
+   "[1,1-2H]": {
+    "A": {
+     "printed": "8317.0026",
+     "printed_A_minus_S": "0.0032",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "3997.720",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2742.246",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8727
+    }
+   },
+   "[1-2Hcis, 3-2Hanti]": {
+    "A": {
+     "printed": "8372.5597",
+     "printed_A_minus_S": "−0.0066",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "3985.165",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2742.720",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8727
+    }
+   },
+   "[1-2Hcis, 3-2Hgauche]": {
+    "A": {
+     "printed": "7979.34697",
+     "printed_A_minus_S": "0.00045",
+     "line_no": 8725
+    },
+    "B": {
+     "printed": "4103.420",
+     "printed_A_minus_S": "−0.020",
+     "line_no": 8726
+    },
+    "C": {
+     "printed": "2773.805",
+     "printed_A_minus_S": "−0.020",
+     "line_no": 8727
+    }
+   },
+   "[1-2Htrans, 3-2Hanti]": {
+    "A": {
+     "printed": "8807.639",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "3854.660",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2723.440",
+     "printed_A_minus_S": "−0.011",
+     "line_no": 8741
+    }
+   },
+   "[1-2Htrans, 3-2Hgauche]": {
+    "A": {
+     "printed": "8381.86237",
+     "printed_A_minus_S": "0.00038",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "3961.911",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2753.350",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8741
+    }
+   },
+   "[3-2Hanti, 3-2Hgauche]": {
+    "A": {
+     "printed": "8538.1350",
+     "printed_A_minus_S": "−0.0012",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "3936.483",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2758.115",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8741
+    }
+   },
+   "[3-2Hgauche, 3-2Hgauche]": {
+    "A": {
+     "printed": "8133.5699",
+     "printed_A_minus_S": "−0.0048",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "4048.011",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2792.275",
+     "printed_A_minus_S": "−0.016",
+     "line_no": 8741
+    }
+   },
+   "[1,1-2H, 3-2Hanti]": {
+    "A": {
+     "printed": "8128.24668",
+     "printed_A_minus_S": "−0.00057",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "3848.565",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2651.856",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8741
+    }
+   },
+   "[1,1-2H, 3-2Hgauche]": {
+    "A": {
+     "printed": "7761.8495",
+     "printed_A_minus_S": "−0.0022",
+     "line_no": 8739
+    },
+    "B": {
+     "printed": "3953.968",
+     "printed_A_minus_S": "−0.019",
+     "line_no": 8740
+    },
+    "C": {
+     "printed": "2679.283",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8741
+    }
+   },
+   "[1-2Hcis, 3-2Hanti, 3-2Hgauche]": {
+    "A": {
+     "printed": "7859.1802",
+     "printed_A_minus_S": "−0.0022",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "3933.174",
+     "printed_A_minus_S": "−0.014",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2681.642",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8754
+    }
+   },
+   "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]": {
+    "A": {
+     "printed": "7509.9642",
+     "printed_A_minus_S": "−0.00057",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "4043.866",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2712.900",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8754
+    }
+   },
+   "[1-2Htrans, 3-2Hanti, 3-2Hgauche]": {
+    "A": {
+     "printed": "8233.27694",
+     "printed_A_minus_S": "−0.00049",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "3810.330",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2664.437",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8754
+    }
+   },
+   "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]": {
+    "A": {
+     "printed": "7857.57177",
+     "printed_A_minus_S": "−0.00058",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "3910.982",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2694.654",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8754
+    }
+   },
+   "[3,3,3-2H]": {
+    "A": {
+     "printed": "8043.22683",
+     "printed_A_minus_S": "−0.00022",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "3878.606",
+     "printed_A_minus_S": "−0.011",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2700.997",
+     "printed_A_minus_S": "−0.011",
+     "line_no": 8754
+    }
+   },
+   "[1,1-2H, 3-2Hanti, 3-2Hgauche]": {
+    "A": {
+     "printed": "7618.2157",
+     "printed_A_minus_S": "0.0013",
+     "line_no": 8752
+    },
+    "B": {
+     "printed": "3805.852",
+     "printed_A_minus_S": "−0.015",
+     "line_no": 8753
+    },
+    "C": {
+     "printed": "2594.486",
+     "printed_A_minus_S": "−0.014",
+     "line_no": 8754
+    }
+   },
+   "[1,1-2H, 3-2Hgauche, 3-2Hgauche]": {
+    "A": {
+     "printed": "7292.4024",
+     "printed_A_minus_S": "−0.0022",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3905.222",
+     "printed_A_minus_S": "−0.018",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2622.209",
+     "printed_A_minus_S": "−0.017",
+     "line_no": 8770
+    }
+   },
+   "[1-2Hcis, 3,3,3-2H]": {
+    "A": {
+     "printed": "7421.9316",
+     "printed_A_minus_S": "0.0031",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3876.703",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2626.157",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8770
+    }
+   },
+   "[1-2Htrans, 3,3,3-2H]": {
+    "A": {
+     "printed": "7745.4787",
+     "printed_A_minus_S": "−0.0021",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3761.855",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2610.852",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8770
+    }
+   },
+   "[1,1,3,3,3-2H]": {
+    "A": {
+     "printed": "7183.1955",
+     "printed_A_minus_S": "0.0019",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3758.870",
+     "printed_A_minus_S": "−0.014",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2542.286",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8770
+    }
+   },
+   "[1,1,3,3,3-2H, 1-13C]": {
+    "A": {
+     "printed": "7050.333",
+     "printed_A_minus_S": "0.019",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3720.918",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2508.202",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8770
+    }
+   },
+   "[1,1,3,3,3-2H, 2-13C]": {
+    "A": {
+     "printed": "7182.462",
+     "printed_A_minus_S": "0.044",
+     "line_no": 8768
+    },
+    "B": {
+     "printed": "3754.718",
+     "printed_A_minus_S": "−0.031",
+     "line_no": 8769
+    },
+    "C": {
+     "printed": "2540.273",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8770
+    }
+   },
+   "[1,1,3,3,3-2H, 3-13C]": {
+    "A": {
+     "printed": "7009.280",
+     "printed_A_minus_S": "−0.014",
+     "line_no": 8779
+    },
+    "B": {
+     "printed": "3733.172",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8780
+    },
+    "C": {
+     "printed": "2508.543",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8781
+    }
+   },
+   "[1,1,3,3,3-2H, 4-13C]": {
+    "A": {
+     "printed": "7182.89",
+     "printed_A_minus_S": "0.19",
+     "line_no": 8779
+    },
+    "B": {
+     "printed": "3729.240",
+     "printed_A_minus_S": "−0.076",
+     "line_no": 8780
+    },
+    "C": {
+     "printed": "2528.695",
+     "printed_A_minus_S": "−0.012",
+     "line_no": 8781
+    }
+   },
+   "[1,1,3,3,3-2H, 15N]": {
+    "A": {
+     "printed": "7181.7636",
+     "printed_A_minus_S": "0.0017",
+     "line_no": 8779
+    },
+    "B": {
+     "printed": "3631.316",
+     "printed_A_minus_S": "−0.032",
+     "line_no": 8780
+    },
+    "C": {
+     "printed": "2483.048",
+     "printed_A_minus_S": "−0.013",
+     "line_no": 8781
+    }
+   }
+  }
+ },
+ "table_6_3_inertial_defects": [
+  {
+   "entry_label": "C4H5N (parent)",
+   "delta_i0": "−2.8872",
+   "delta_ie": "−3.10984",
+   "Pcc": "1.55492",
+   "Pcc_over_mH": "1.54285",
+   "line_no": 7413,
+   "line": "C4H5N                              −2.8872      −3.10984      1.55492         1.54285"
+  },
+  {
+   "entry_label": "[1-13C]",
+   "delta_i0": "−2.8877",
+   "delta_ie": "−3.11419",
+   "Pcc": "1.55709",
+   "Pcc_over_mH": "1.54500",
+   "line_no": 7414,
+   "line": "[1-13C]                            −2.8877      −3.11419      1.55709         1.54500"
+  },
+  {
+   "entry_label": "[2-13C]",
+   "delta_i0": "−2.8915",
+   "delta_ie": "−3.11392",
+   "Pcc": "1.55696",
+   "Pcc_over_mH": "1.54487",
+   "line_no": 7416,
+   "line": "[2- C]                             −2.8915      −3.11392      1.55696         1.54487"
+  },
+  {
+   "entry_label": "[3-13C]",
+   "delta_i0": "−2.8875",
+   "delta_ie": "−3.11408",
+   "Pcc": "1.55704",
+   "Pcc_over_mH": "1.54495",
+   "line_no": 7417,
+   "line": "[3-13C]                            −2.8875      −3.11408      1.55704         1.54495"
+  },
+  {
+   "entry_label": "[4-13C]",
+   "delta_i0": "−2.8926",
+   "delta_ie": "−3.11423",
+   "Pcc": "1.55711",
+   "Pcc_over_mH": "1.54502",
+   "line_no": 7419,
+   "line": "[4- C]                             −2.8926      −3.11423      1.55711         1.54502"
+  },
+  {
+   "entry_label": "[15N]",
+   "delta_i0": "−2.8882",
+   "delta_ie": "−3.11383",
+   "Pcc": "1.55692",
+   "Pcc_over_mH": "1.54483",
+   "line_no": 7420,
+   "line": "[15N]                              −2.8882      −3.11383      1.55692         1.54483"
+  },
+  {
+   "entry_label": "[1-2Hcis]",
+   "delta_i0": "−2.8845",
+   "delta_ie": "−3.11418",
+   "Pcc": "1.55709",
+   "Pcc_over_mH": "1.54500",
+   "line_no": 7421,
+   "line": "[1-2Hcis]                          −2.8845      −3.11418      1.55709         1.54500"
+  },
+  {
+   "entry_label": "[1-2Htrans]",
+   "delta_i0": "−2.8920",
+   "delta_ie": "−3.11432",
+   "Pcc": "1.55716",
+   "Pcc_over_mH": "1.54507",
+   "line_no": 7423,
+   "line": "[1- Htrans]                        −2.8920      −3.11432      1.55716         1.54507"
+  },
+  {
+   "entry_label": "[3-2Hanti]",
+   "delta_i0": "−2.9209",
+   "delta_ie": "−3.11549",
+   "Pcc": "1.55775",
+   "Pcc_over_mH": "1.54565",
+   "line_no": 7424,
+   "line": "[3-2Hanti]                         −2.9209      −3.11549      1.55775         1.54565"
+  },
+  {
+   "entry_label": "[3-2Hgauche]",
+   "delta_i0": "−4.3018",
+   "delta_ie": "−4.53974",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7426,
+   "line": "[3- Hgauche]                       −4.3018      −4.53974"
+  },
+  {
+   "entry_label": "[1,1-2H]",
+   "delta_i0": "−2.8866",
+   "delta_ie": "−3.11409",
+   "Pcc": "1.55705",
+   "Pcc_over_mH": "1.54496",
+   "line_no": 7427,
+   "line": "[1,1-2H]                           −2.8866      −3.11409      1.55705         1.54496"
+  },
+  {
+   "entry_label": "[1-2Hcis, 3-2Hanti]",
+   "delta_i0": "−2.9135",
+   "delta_ie": "−3.11552",
+   "Pcc": "1.55776",
+   "Pcc_over_mH": "1.54567",
+   "line_no": 7429,
+   "line": "[1- Hcis,3- Hanti]                 −2.9135      −3.11552      1.55776         1.54567"
+  },
+  {
+   "entry_label": "[1-2Hcis, 3-2Hgauche]",
+   "delta_i0": "−4.2984",
+   "delta_ie": "−4.54383",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7430,
+   "line": "[1-2Hcis,3-2Hgauche]               −4.2984      −4.54383"
+  },
+  {
+   "entry_label": "[1-2Htrans, 3-2Hanti]",
+   "delta_i0": "−2.9209",
+   "delta_ie": "−3.11574",
+   "Pcc": "1.55787",
+   "Pcc_over_mH": "1.54578",
+   "line_no": 7431,
+   "line": "[1-2Htrans,3-2Hanti]               −2.9209      −3.11574      1.55787         1.54578"
+  },
+  {
+   "entry_label": "[1-2Htrans, 3-2Hgauche]",
+   "delta_i0": "−4.3023",
+   "delta_ie": "−4.54054",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7432,
+   "line": "[1-2Htrans,3-2Hgauche]             −4.3023      −4.54054"
+  },
+  {
+   "entry_label": "[3-2Hanti, 3-2Hgauche]",
+   "delta_i0": "−4.3398",
+   "delta_ie": "−4.54764",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7433,
+   "line": "[3-2Hanti,3-2Hgauche]              −4.3398      −4.54764"
+  },
+  {
+   "entry_label": "[3-2Hgauche, 3-2Hgauche]",
+   "delta_i0": "−5.9890",
+   "delta_ie": "−6.21804",
+   "Pcc": "3.10902",
+   "Pcc_over_mH": "1.54363",
+   "line_no": 7435,
+   "line": "[3- Hgauche,3- Hgauche]            −5.9890      −6.21804      3.10902         1.54363"
+  },
+  {
+   "entry_label": "[1,1-2H, 3-2Hanti]",
+   "delta_i0": "−2.9154",
+   "delta_ie": "−3.11569",
+   "Pcc": "1.55784",
+   "Pcc_over_mH": "1.54575",
+   "line_no": 7436,
+   "line": "[1,1-2H,3-2Hanti]                  −2.9154      −3.11569      1.55784         1.54575"
+  },
+  {
+   "entry_label": "[1,1-2H, 3-2Hgauche]",
+   "delta_i0": "−4.3006",
+   "delta_ie": "−4.54444",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7438,
+   "line": "[1,1- H,3- Hgauche]                −4.3006      −4.54444"
+  },
+  {
+   "entry_label": "[1-2Hcis, 3-2Hanti, 3-2Hgauche]",
+   "delta_i0": "−4.3360",
+   "delta_ie": "−4.55167",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7439,
+   "line": "[1-2Hcis,3-2Hanti,3-2Hgauche]      −4.3360      −4.55167"
+  },
+  {
+   "entry_label": "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]",
+   "delta_i0": "−5.980",
+   "delta_ie": "−6.21792",
+   "Pcc": "3.10896",
+   "Pcc_over_mH": "1.54360",
+   "line_no": 7441,
+   "line": "[1- Hcis,3- Hgauche,3- Hgauche]    −5.980       −6.21792      3.10896         1.54360"
+  },
+  {
+   "entry_label": "[1-2Htrans, 3-2Hanti, 3-2Hgauche]",
+   "delta_i0": "−4.3398",
+   "delta_ie": "−4.54850",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7442,
+   "line": "[1-2Htrans,3-2Hanti,3-2Hgauche]    −4.3398      −4.54850"
+  },
+  {
+   "entry_label": "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]",
+   "delta_i0": "−5.9883",
+   "delta_ie": "−6.21873",
+   "Pcc": "3.10937",
+   "Pcc_over_mH": "1.54380",
+   "line_no": 7443,
+   "line": "[1-2Htrans,3-2Hgauche,3-2Hgauche] −5.9883       −6.21873      3.10937         1.54380"
+  },
+  {
+   "entry_label": "[3,3,3-2H]",
+   "delta_i0": "−6.0229",
+   "delta_ie": "−6.21980",
+   "Pcc": "3.1099",
+   "Pcc_over_mH": "1.54406",
+   "line_no": 7444,
+   "line": "[3,3,3-2H]                         −6.0229      −6.21980      3.1099          1.54406"
+  },
+  {
+   "entry_label": "[1,1-2H, 3-2Hanti, 3-2Hgauche]",
+   "delta_i0": "−4.3377",
+   "delta_ie": "−4.55217",
+   "Pcc": null,
+   "Pcc_over_mH": null,
+   "line_no": 7446,
+   "line": "[1,1- H,3- Hanti,3- Hgauche]       −4.3377      −4.55217"
+  },
+  {
+   "entry_label": "[1,1-2H, 3-2Hgauche, 3-2Hgauche]",
+   "delta_i0": "−5.9821",
+   "delta_ie": "−6.21836",
+   "Pcc": "3.10918",
+   "Pcc_over_mH": "1.54370",
+   "line_no": 7447,
+   "line": "[1,1-2H,3-2Hgauche,3-2Hgauche]     −5.9821      −6.21836      3.10918         1.54370"
+  },
+  {
+   "entry_label": "[1-2Hcis, 3,3,3-2H]",
+   "delta_i0": "−6.0144",
+   "delta_ie": "−6.21854",
+   "Pcc": "3.10927",
+   "Pcc_over_mH": "1.54375",
+   "line_no": 7448,
+   "line": "[1-2Hcis,3,3,3-2H]                 −6.0144      −6.21854      3.10927         1.54375"
+  },
+  {
+   "entry_label": "[1-2Htrans, 3,3,3-2H]",
+   "delta_i0": "−6.0218",
+   "delta_ie": "−6.21912",
+   "Pcc": "3.10956",
+   "Pcc_over_mH": "1.54389",
+   "line_no": 7450,
+   "line": "[1- Htrans,3,3,3- H]               −6.0218      −6.21912      3.10956         1.54389"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H]",
+   "delta_i0": "−6.0154",
+   "delta_ie": "−6.22028",
+   "Pcc": "3.11014",
+   "Pcc_over_mH": "1.54418",
+   "line_no": 7452,
+   "line": "[1,1,3,3,3- H]                     −6.0154      −6.22028      3.11014         1.54418"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H, 1-13C]",
+   "delta_i0": "−6.0131",
+   "delta_ie": "−6.21962",
+   "Pcc": "3.10981",
+   "Pcc_over_mH": "1.54402",
+   "line_no": 7454,
+   "line": "[1,1,3,3,3- H,1- C]                −6.0131      −6.21962      3.10981         1.54402"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H, 2-13C]",
+   "delta_i0": "−6.0137",
+   "delta_ie": "−6.21703",
+   "Pcc": "3.10851",
+   "Pcc_over_mH": "1.54337",
+   "line_no": 7455,
+   "line": "[1,1,3,3,3-2H,2-13C]               −6.0137      −6.21703      3.10851         1.54337"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H, 3-13C]",
+   "delta_i0": "−6.0113",
+   "delta_ie": "−6.21824",
+   "Pcc": "3.10912",
+   "Pcc_over_mH": "1.54367",
+   "line_no": 7457,
+   "line": "[1,1,3,3,3- H,3- C]                −6.0113      −6.21824      3.10912         1.54367"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H, 4-13C]",
+   "delta_i0": "−6.0184",
+   "delta_ie": "−6.21102",
+   "Pcc": "3.10551",
+   "Pcc_over_mH": "1.54188",
+   "line_no": 7458,
+   "line": "[1,1,3,3,3-2H,4-13C]               −6.0184      −6.21102      3.10551         1.54188"
+  },
+  {
+   "entry_label": "[1,1,3,3,3-2H, 15N]",
+   "delta_i0": "−6.0096",
+   "delta_ie": "−6.21685",
+   "Pcc": "3.10843",
+   "Pcc_over_mH": "1.54333",
+   "line_no": 7459,
+   "line": "[1,1,3,3,3-2H,15N]                 −6.0096      −6.21685      3.10843         1.54333"
+  }
+ ],
+ "Be_and_corrections": "not printed in the thesis; only the inertial defects above",
+ "text_quotes": {
+  "corrections": [
+   {
+    "line_no": 7350,
+    "line": "distortion constants determined for all isotopologues are physically meaningful and gives"
+   },
+   {
+    "line_no": 7352,
+    "line": "confidence in their inclusion in the least-squares fit of the structure determination. The respective"
+   },
+   {
+    "line_no": 7354,
+    "line": "determinable rotational constants were averaged together and input into xrefit along with vibration-"
+   },
+   {
+    "line_no": 7356,
+    "line": "rotation interaction and electron-mass distribution corrections predicted at the CCSD(T)/cc-"
+   },
+   {
+    "line_no": 7358,
+    "line": "pCVTZ level of theory. Xrefit uses the given rotational constants and corrections to calculate the"
+   },
+   {
+    "line_no": 7360,
+    "line": "equilibrium rotational constants (Be) using Eq. (1), where the second term is the vibration-rotation"
+   }
+  ],
+  "fit_II_used": [
+   {
+    "line_no": 7193,
+    "line": "spectroscopic constants would be useful for the reSE structure determination. The rotational"
+   },
+   {
+    "line_no": 7195,
+    "line": "constants from Fit II will be used in the structure determination, because its fit value is similar to"
+   }
+  ],
+  "two_left_out": [
+   {
+    "line_no": 1132,
+    "line": "determine the rotational constants for two heavy-atom substituted isotopologues of the perdeuterio,"
+   },
+   {
+    "line_no": 1133,
+    "line": ""
+   },
+   {
+    "line_no": 1134,
+    "line": "32 isotopologues were utilized in the least-squares fit of the structure determination."
+   },
+   {
+    "line_no": 1135,
+    "line": ""
+   }
+  ],
+  "fig_6_6_caption": [
+   {
+    "line_no": 7475,
+    "line": "FIG. 6.6. Semi-experimental equilibrium structure (reSE) of methacrylonitrile with 2 statistical"
+   },
+   {
+    "line_no": 7476,
+    "line": "uncertainties from least-squares fitting of the moments of inertia from 32 isotopologues."
+   },
+   {
+    "line_no": 7477,
+    "line": "Distances are in Angstroms and the angles are in degrees."
+   },
+   {
+    "line_no": 7479,
+    "line": "The semi-experimental equilibrium structure (reSE) determined from 32 isotopologues is"
+   }
+  ],
+  "table_6_4_footnote": [
+   {
+    "line_no": 7526,
+    "line": "Parameter held fixed at BTE value."
+   }
+  ],
+  "table_S_V_footnotes": [
+   {
+    "line_no": 9141,
+    "line": "All structural parameters were varied during the least-squares fit of xrefit."
+   },
+   {
+    "line_no": 9142,
+    "line": "b"
+   },
+   {
+    "line_no": 9143,
+    "line": "Parameter held fixed at BTE value."
+   }
+  ]
+ },
+ "corrections_and_electronic_term": {
+  "vibrational": "CCSD(T)/cc-pCVTZ",
+  "electronic": "included (electron-mass distribution corrections, CCSD(T)/cc-pCVTZ)",
+  "fixed_parameters": "C2-C4-N at the BTE value"
+ },
+ "doubts": [
+  "cis/trans and the bend sense of C2-C4-N not stated, settled from the constants",
+  "the two species left out of the fit not named; read from the list in Fig. 6.7 (an image)",
+  "Table S-IV: the 1-13C and 3-13C columns are swapped, for the H and for the 1,1,3,3,3-2H species; its caption says ketene",
+  "Table 6.4 and Table S-V differ in last digits for the same fit"
+ ],
+ "checks": {
+  "what": "rigid-rotor constants (A >= B >= C) of the entry's geometry and masses, K = 505379.009 MHz u A^2; percent = 100 (X - rigid) / rigid",
+  "transcription": "second reading from page images: Tables 6.1, 6.3, 6.4, S-I, S-III, S-V; all constants found again in a second extraction (pdftotext -raw); the inertial defects printed in Tables S-II and S-III come out of the transcribed constants to 1.0e-4 u A^2 for all 33 species: no difference",
+  "B0_minus_rigid_percent_range": {
+   "A": [
+    -0.761,
+    -0.661
+   ],
+   "B": [
+    -0.243,
+    -0.183
+   ],
+   "C": [
+    -0.509,
+    -0.489
+   ]
+  },
+  "rigid_defect_minus_printed_delta_ie": {
+   "max_abs": 0.00587,
+   "note": "Table 6.3 is the only equilibrium quantity printed per species"
+  },
+  "per_species": {
+   "C4H5N (parent)": {
+    "rigid_rotor_mhz": [
+     9361.2387,
+     4175.0916,
+     2939.5715
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7469,
+     -0.2067,
+     -0.5085
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-13C]": {
+    "rigid_rotor_mhz": [
+     9087.4449,
+     4134.4289,
+     2892.1815
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7413,
+     -0.2077,
+     -0.5074
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[2-13C]": {
+    "rigid_rotor_mhz": [
+     9359.7321,
+     4166.7468,
+     2935.2842
+    ],
+    "B0_minus_rigid_percent": [
+     -0.741,
+     -0.2007,
+     -0.4996
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[3-13C]": {
+    "rigid_rotor_mhz": [
+     9120.4265,
+     4123.1201,
+     2889.9626
+    ],
+    "B0_minus_rigid_percent": [
+     -0.739,
+     -0.2054,
+     -0.5043
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[4-13C]": {
+    "rigid_rotor_mhz": [
+     9361.1922,
+     4145.0305,
+     2924.6333
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7481,
+     -0.2076,
+     -0.505
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[15N]": {
+    "rigid_rotor_mhz": [
+     9360.055,
+     4031.4164,
+     2867.505
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7549,
+     -0.2023,
+     -0.5
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-2Hcis]": {
+    "rigid_rotor_mhz": [
+     8597.2641,
+     4165.7741,
+     2855.3973
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7192,
+     -0.1974,
+     -0.5006
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-2Htrans]": {
+    "rigid_rotor_mhz": [
+     9068.7553,
+     4017.2947,
+     2832.549
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7063,
+     -0.2326,
+     -0.5058
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[3-2Hanti]": {
+    "rigid_rotor_mhz": [
+     9191.3637,
+     3998.9304,
+     2835.1814
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7605,
+     -0.2208,
+     -0.4964
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8726.1671,
+     4117.622,
+     2869.6084
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7319,
+     -0.1902,
+     -0.5056
+    ],
+    "rigid_inertial_defect": -4.53672
+   },
+   "[1,1-2H]": {
+    "rigid_rotor_mhz": [
+     8375.3425,
+     4006.5853,
+     2756.0838
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6966,
+     -0.2214,
+     -0.5023
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-2Hcis, 3-2Hanti]": {
+    "rigid_rotor_mhz": [
+     8433.9928,
+     3993.6713,
+     2756.2603
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7283,
+     -0.2131,
+     -0.4915
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-2Hcis, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8035.9333,
+     4110.9206,
+     2787.7659
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7042,
+     -0.1826,
+     -0.501
+    ],
+    "rigid_inertial_defect": -4.54103
+   },
+   "[1-2Htrans, 3-2Hanti]": {
+    "rigid_rotor_mhz": [
+     8871.5005,
+     3864.0291,
+     2736.9951
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7198,
+     -0.2426,
+     -0.4955
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1-2Htrans, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8440.1709,
+     3970.5183,
+     2767.3251
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6908,
+     -0.2169,
+     -0.5052
+    ],
+    "rigid_inertial_defect": -4.53705
+   },
+   "[3-2Hanti, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8602.2192,
+     3944.679,
+     2771.8808
+    ],
+    "B0_minus_rigid_percent": [
+     -0.745,
+     -0.2079,
+     -0.4969
+    ],
+    "rigid_inertial_defect": -4.54298
+   },
+   "[3-2Hgauche, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8191.6459,
+     4055.9138,
+     2806.3753
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7089,
+     -0.195,
+     -0.5027
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1-2H, 3-2Hanti]": {
+    "rigid_rotor_mhz": [
+     8186.1514,
+     3857.561,
+     2664.9955
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7073,
+     -0.2333,
+     -0.4933
+    ],
+    "rigid_inertial_defect": -3.10987
+   },
+   "[1,1-2H, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7815.1136,
+     3962.1931,
+     2692.8271
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6815,
+     -0.2077,
+     -0.5032
+    ],
+    "rigid_inertial_defect": -4.5412
+   },
+   "[1-2Hcis, 3-2Hanti, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7915.6698,
+     3941.155,
+     2694.9314
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7136,
+     -0.2026,
+     -0.4934
+    ],
+    "rigid_inertial_defect": -4.54713
+   },
+   "[1-2Hcis, 3-2Hgauche, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7561.5535,
+     4051.5456,
+     2726.5064
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6822,
+     -0.1897,
+     -0.4992
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1-2Htrans, 3-2Hanti, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     8291.7093,
+     3819.1368,
+     2677.7232
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7047,
+     -0.2307,
+     -0.4964
+    ],
+    "rigid_inertial_defect": -4.54339
+   },
+   "[1-2Htrans, 3-2Hgauche, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7910.502,
+     3919.6526,
+     2708.2564
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6691,
+     -0.2213,
+     -0.5025
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[3,3,3-2H]": {
+    "rigid_rotor_mhz": [
+     8101.8259,
+     3886.9807,
+     2714.4375
+    ],
+    "B0_minus_rigid_percent": [
+     -0.7233,
+     -0.2156,
+     -0.4954
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1-2H, 3-2Hanti, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7671.3467,
+     3814.3615,
+     2607.3964
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6926,
+     -0.2232,
+     -0.4954
+    ],
+    "rigid_inertial_defect": -4.54737
+   },
+   "[1,1-2H, 3-2Hgauche, 3-2Hgauche]": {
+    "rigid_rotor_mhz": [
+     7340.8971,
+     3913.5822,
+     2635.4219
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6606,
+     -0.2137,
+     -0.5015
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1-2Hcis, 3,3,3-2H]": {
+    "rigid_rotor_mhz": [
+     7473.7209,
+     3884.9474,
+     2639.1611
+    ],
+    "B0_minus_rigid_percent": [
+     -0.693,
+     -0.2123,
+     -0.4929
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1-2Htrans, 3,3,3-2H]": {
+    "rigid_rotor_mhz": [
+     7798.8586,
+     3770.8098,
+     2623.8366
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6844,
+     -0.2376,
+     -0.4951
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H]": {
+    "rigid_rotor_mhz": [
+     7231.8897,
+     3767.5897,
+     2554.9277
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6733,
+     -0.2315,
+     -0.495
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H, 1-13C]": {
+    "rigid_rotor_mhz": [
+     7056.3737,
+     3741.8483,
+     2521.0137
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6673,
+     -0.232,
+     -0.4949
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H, 2-13C]": {
+    "rigid_rotor_mhz": [
+     7230.4326,
+     3763.2388,
+     2552.7445
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6638,
+     -0.2263,
+     -0.4887
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H, 3-13C]": {
+    "rigid_rotor_mhz": [
+     7097.4392,
+     3729.5071,
+     2520.6046
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6638,
+     -0.2304,
+     -0.4922
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H, 4-13C]": {
+    "rigid_rotor_mhz": [
+     7231.8882,
+     3737.8154,
+     2541.2004
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6789,
+     -0.2289,
+     -0.4923
+    ],
+    "rigid_inertial_defect": -6.21496
+   },
+   "[1,1,3,3,3-2H, 15N]": {
+    "rigid_rotor_mhz": [
+     7230.3023,
+     3639.6931,
+     2495.2738
+    ],
+    "B0_minus_rigid_percent": [
+     -0.6714,
+     -0.23,
+     -0.4901
+    ],
+    "rigid_inertial_defect": -6.21496
+   }
+  }
+ }
+}
