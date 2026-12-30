@@ -481,6 +481,7 @@ def correlation_test(es, Hs, Ps, rows, kinds, truths=None, draws=500, seed=20261
             "answer": answer(d, over_forces, p_diag < 0.05, p_surf < 0.05, p_forces < 0.05,
                              *(own[n] >= 0.05 for n in ("surface", "diagonal", "forces"))),
             "p_if_diagonal": p_diag, "p_if_surface": p_surf, "p_if_forces": p_forces, "p_fit": own,
+            "five_percent": {"diagonal": float(high), "surface": float(low), "forces": float(high_forces)},
             "chances": {n: chances(f) for n, f in if_true.items()}, "p_without_correlation": p_none,
             "false_preference": {n: float(np.mean(v > high)) for n, v in without.items()},
             "gain_in_radians": a.fit(a.moments(one)[0])[0] - b.fit(b.moments(one)[0])[0],

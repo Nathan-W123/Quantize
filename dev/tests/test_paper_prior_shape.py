@@ -388,6 +388,15 @@ def _pushed(n, couple, draws, seeds):
         yield ps.correlation_test(es, Hs, Ps, Js, kinds, draws=draws, seed=seed)
 
 
+def test_the_gain_in_radians_is_the_same_test_with_angles_in_radians():
+    """The units matter only where an angle depends on the other coordinates, as in a ring."""
+    es, Hs, Ps, Js, _ = _toy(12, 3, "surface")
+    Js, kinds = [np.vstack([J, 18.0 * J[1] + 0.5 * J[2]]) for J in Js], [np.array([0, 1, 3, 4])] * 12
+    a = ps.correlation_test(es, Hs, Ps, Js, kinds, draws=5)
+    b = ps.correlation_test(es, Hs, Ps, [np.diag([1.0, 1.0, np.pi / 180, np.pi / 180]) @ J for J in Js], kinds, draws=5)
+    assert a["gain_in_radians"] == pytest.approx(b["loglik_gain"], abs=1e-4) and abs(a["gain_in_radians"] - a["loglik_gain"]) > 2e-3
+
+
 def test_errors_from_random_forces_are_not_taken_for_the_inverse_hessian():
     """D-512: they are correlated by the same Hessian, so they beat "no correlation"; "yes" needs more."""
     every = list(_pushed(60, 1.0, 40, range(4)))
@@ -397,6 +406,10 @@ def test_errors_from_random_forces_are_not_taken_for_the_inverse_hessian():
     c = every[-1]["chances"]
     assert set(c) == {"surface", "diagonal", "forces"} and all(sum(v.values()) == pytest.approx(1) and set(v) == set(ps.ANSWERS) for v in c.values())
     assert c["forces"]["yes"] <= 0.1 < 0.6 < c["forces"]["correlated"]
+    # the chances use the same 5% points as the answer
+    for o in every:
+        at = o["five_percent"]
+        assert (o["loglik_gain"] > at["diagonal"]) == (o["p_if_diagonal"] < 0.05) and o["over_forces"] < at["forces"] < 5.0 and at["forces"] > -200.0
     # weaker couplings: now the surface passes its own check too, and only the third competitor stands between it and "yes"
     weak = list(_pushed(60, 0.3, 30, (0, 2)))
     assert all(o["p_fit"]["surface"] >= 0.05 and o["p_if_diagonal"] < 0.05 and o["over_forces"] < 0 for o in weak)
