@@ -394,7 +394,7 @@ def fig_method(dest: Path) -> dict:
         _mark(b, *[[v] for v in answer[who]], who, zorder=5)
     line_to = {"arrowstyle": "-", "color": MUTED, "linewidth": 0.7}
     b.annotate("allowed by\nthe constants", (mid[1], 2.4), (2.75, 2.4), va="center", color=INK, arrowprops=line_to)
-    b.annotate("mixed estimation:\nseparate widths", answer["me_w"], (2.75, 0.9), va="center", color=INK, arrowprops=line_to)
+    b.annotate("mixed estimation:\nseparate widths,\nno correlation", answer["me_w"], (2.75, 0.9), va="center", color=INK, arrowprops=line_to)
     b.annotate("hybrid fit:\nwidths and\ncorrelation from\nthe Hessian", answer["hybrid"], (2.75, -0.9), va="center", color=INK,
                arrowprops=line_to)
     b.set(xlabel="bond length", ylabel="angle", xlim=(-2.4, 5.0), ylim=(-2.7, 2.8))

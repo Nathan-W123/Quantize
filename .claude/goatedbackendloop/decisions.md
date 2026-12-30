@@ -3869,3 +3869,11 @@
 - Main baseline: as D-504 (j). The draft no longer says which method holding the symmetry favours.
 - Source: assumption, unconfirmed (my choice; every change makes a favourable verdict harder)
 - Revisit if: the power calculation with real Hessians contradicts the reviewers' estimate.
+
+### D-506 · T-238: outcome of review round 2 (2026-12-30)
+- Seven lenses reported (clarity, editor, quantum, numbers, spectroscopy, novelty, statistics; the code verifier apart): 32 findings called major, many of them the same point. Reports in the scratchpad, review/r2.
+- Accepted and done in the draft: the 0.1% floor stated in the abstract and explained in Sec. 3.3; question 1 no longer credited to the Hessian's correlations; the omitted decisions listed with their numbers (D-217, D-228, D-275, D-283, D-317, D-363, D-469, D-496); errors split by kind of bond (HF C=O overshoots by 7-9 mA); closest prior work credited (DYNAMITE, SEMTEX, Hess2FF, Habeck 2006, Jack-Levitt, Krasnoshchekov 2006); Sec. 4.4 numbers corrected (HF 8.7, not 7.2: dioxirane's O-O bond had been dropped without a word); title true under either outcome; stricter verdict rules (D-505).
+- Accepted, still to run or build: D-504 o and q; benzene's C6H6 constant stays out (one constant); clean install at the final commits.
+- Not accepted: none of the major findings was refuted. No change of method was made; Eq. (5) and the 0.1% floor stay as the program has them (user's call).
+- Round 2 does not count as clean. Round 3 needs fresh reviewers.
+- Source: assumption, unconfirmed
