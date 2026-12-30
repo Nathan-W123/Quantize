@@ -295,7 +295,7 @@ def _controls(run, value, **checks):
     floors = [*map(pc.label, pc.FLOORS), "no electronic", "A and B", "shared", "shared, 0.001%"]
     fit = lambda v: {"bond_rms_ma": v, "angle_rms_deg": v / 10}  # noqa: E731
     free = ["same_weights"] + ["same_weights_mp2_angles"] * (run["arm"] == "hybrid_mp2")
-    return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0",
+    return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0", "scripts": pc.SCRIPTS,
             "fits": {n: {f: fit(value - 1.5 * (n == "hybrid_quadratic")) for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
             "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0, "quadratic_centre_differs_ma": 0.1,
@@ -408,7 +408,7 @@ def test_only_test_molecules_are_refitted_and_only_once(tmp_path, monkeypatch):
     for key in ("furan", "isocyanic_acid", "ketene"):
         np.savez(tmp_path / f"hf_{key}_hybrid_inputs.npz", x=1)
         (tmp_path / f"hf_{key}_hybrid.json").write_text(json.dumps({"key": key, "level": "hf"}))
-    (tmp_path / "hf_ketene_hybrid_controls.json").write_text("{}")
+    (tmp_path / "hf_ketene_hybrid_controls.json").write_text(json.dumps({"scripts": pc.SCRIPTS}))
     seen = []
     monkeypatch.setattr(pc, "fits", lambda run, npz, mol, h: seen.append(run["key"]) or {"checks": {}})
     pc.fit_all(tmp_path)
@@ -467,6 +467,31 @@ def test_the_frequency_calculation_alone_gives_the_same_prior_on_a_quadratic_sur
     C = np.linalg.solve(inp.H, row)
     for m, g in inp.bonds + inp.angles:
         assert ps.value(centre, m) - ps.value(x0, m) == pytest.approx(0.01 * (g @ C) / (row @ C), abs=2e-2 if len(m) == 3 else 1e-4)
+
+
+def test_a_molecule_without_an_offset_keeps_its_minimum(saved):
+    """Sulfur dioxide with class offsets has no target: the centre stays, and the prior is the surface's own."""
+    inp = _inputs(saved)
+    x0, H0 = inp.z["coords_theory"], inp.z["hessian_ha_per_bohr2"]
+    rows, centre = pc.one_hessian(inp, x0, H0, {})
+    assert np.array_equal(centre, x0) and np.sum(rows(np.array([0.001, 0.0, 0.0])) ** 2) > 0
+    pool = pc.molecules()
+    assert [k for k in pb.HELD_OUT if not pc.has_offset(pool[k], "hf")] == ["sulfur_dioxide"] == [k for k in pb.HELD_OUT if not pc.has_offset(pool[k], "b3lyp")]
+
+
+def test_refits_of_other_scripts_are_refused_and_made_again(tmp_path, monkeypatch):
+    d = _folder(tmp_path, keys=("furan", "ketene"))
+    p = d / "hf_furan_hybrid_controls.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "scripts": "old"}))
+    with pytest.raises(SystemExit, match="another version of the scripts"):
+        pc.table(d)
+    for k in ("furan", "ketene"):
+        (d / f"hf_{k}_hybrid_inputs.npz").write_bytes(b"")
+        (d / f"hf_{k}_hybrid.json").write_text(json.dumps({"key": k, "level": "hf"}))
+    made = []
+    monkeypatch.setattr(pc, "fits", lambda run, *a: made.append(run["key"]) or {"checks": {}})
+    pc.fit_all(d)
+    assert made == ["furan"] and json.loads(p.read_text())["scripts"] == pc.SCRIPTS
 
 
 def test_a_frequency_calculation_of_another_minimum_is_refused(saved):
@@ -633,6 +658,13 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
     assert all((v[9] == "-") == ("MP2" in k[0]) for k, v in got.items()) and text.count("both priors of 1(b)") == 2 * 3 * 3
     for v in got.values():                                                   # the whole rule is met no more often than its first line is clear
         assert percent(v[7]) + percent(v[8]) <= percent(v[6]) + 1e-9
+    # the half-widths are those of 99.2% intervals: the adjustment for six comparisons, from the spread over molecules
+    from scipy.stats import t as student
+    sims = [pc.simulated(pc.Inputs(d / f"hf_{k}_hybrid_inputs.npz", MOL.elems), MOL, "hf", "surface", 300, np.random.default_rng([20261230, j]), None, None)
+            for j, k in enumerate(k for k in pb.HELD_OUT if k in ("formaldehyde", "ketene", "furan"))]
+    v = np.array([x["0.1%", "surface"] - x["0.1%", "same_weights"] for x in sims])
+    half = student.ppf(1 - 0.05 / 6 / 2, 2) * v.std(axis=0, ddof=1) / np.sqrt(3)
+    assert got["hf, full, class offsets", "the surface's", "none"][0] == f"{v.mean():+.3f} ({half.mean():.3f})"
     # a rival that is far worse in every version is found out, one that equals the hybrid is not
     real = pc.simulated
 

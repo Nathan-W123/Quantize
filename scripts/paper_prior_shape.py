@@ -281,6 +281,12 @@ def pooled_errors(level: str) -> dict:
                       .read_text())["levels"][f"{method}/{basis}"]["classes"]
 
 
+def certain(key: str) -> set:
+    """The bonds of a pool molecule that its offsets use: those whose reference is stated to 0.5 mA or better."""
+    from dev.offset_references import CALIBRATION_RE
+    return {frozenset(map(int, p)) for m in CALIBRATION_RE if m.key == key for pairs in m.bonds.values() for p in pairs}
+
+
 def errors_after_offsets(level: str, keys) -> list:
     """The pooled bond errors of ``keys`` (mA), each less the mean of its class over
     the other molecules of the shipped pool. A class with no other molecule is skipped."""
@@ -328,10 +334,10 @@ def independent(rows, n_bonds, C) -> list:
     return took
 
 
-def coordinates(elems, pairs, tri, npz, sigma_x, euclidean=False) -> tuple:
+def coordinates(elems, pairs, tri, npz, sigma_x, euclidean=False, only=None) -> tuple:
     """(errors, widths, correlations, kinds) of an independent set of bonds (A) and angles (degrees): the
     tilted minimum less the reference, and what the surface's prior says of them. ``euclidean``
-    picks the angles by the atoms' displacements instead of the prior."""
+    picks the angles by the atoms' displacements instead of the prior; with ``only``, a set of bonds, the others are left out."""
     x = npz["coords"]
     lam = KELVIN_PER_HARTREE / prior_widths(x, npz["hessian_bohr"], pairs, tri, sigma_x)["temperature_k"]
     V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
@@ -339,6 +345,7 @@ def coordinates(elems, pairs, tri, npz, sigma_x, euclidean=False) -> tuple:
     bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
     both = bonds + angles
     took = [both[i] for i in independent([r for _, r in both], len(bonds), np.eye(len(C)) if euclidean else C)]
+    took = [q for q in took if only is None or len(q[0]) == 3 or frozenset(q[0]) in only]
     J = np.array([r for _, r in took])
     S = J @ C @ J.T
     w = np.sqrt(np.diag(S))
@@ -408,7 +415,7 @@ class Strength:
             grad = np.einsum("dkl,dl->dk", A, g) - self.n / g
             step = np.linalg.solve(A + np.einsum("dk,kl->dkl", self.n / g ** 2, np.eye(len(self.n))), grad[:, :, None])[:, :, 0]
             size = np.sqrt(np.maximum((grad * step).sum(axis=1), 0.0))
-            if size.max() < 1e-9:
+            if size.max() < 1e-6:                                                        # the step's own size; the error left is its square
                 return g
             g = g - step / (1 + np.where(size > 0.25, size, 0.0))[:, None]
         raise RuntimeError("the width factors did not converge")
@@ -471,14 +478,16 @@ def strength_test(rows, level, out_dir, draws=400) -> dict:
     from dev.offset_references import CALIBRATION_RE
     elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
 
-    def one(keep, euclidean=False, even=False, common=True):
+    def one(keep, euclidean=False, even=False, common=True, sure=False):
         got = [coordinates(elems[r["key"]], [tuple(p) for p in r["pairs"]], [tuple(a) for a in r["angles"]],
-                           dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"], euclidean) for r in rows if keep(r["key"])]
+                           dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"], euclidean, certain(r["key"]) if sure else None) for r in rows if keep(r["key"])]
         e, w, R, k = zip(*got)
         return {"molecules": len(got), **strength(e, [np.ones(len(v)) for v in w] if even else w, R, k, draws, common=common)}
     rest = lambda key: key not in OUTLIERS  # noqa: E731
     return {**one(rest), "repeats": {"with " + " and ".join(OUTLIERS): one(lambda key: True), "another choice of angles": one(rest, euclidean=True),
                                      "one width for each kind": one(rest, even=True), "no common error of the angles": one(rest, common=False),
+                                     # errors of the references themselves make t smaller
+                                     "without bonds of an uncertain reference": one(rest, sure=True),
                                      # found as C2v, not D2d, so its two equal ends count as two
                                      "without allene": one(lambda key: rest(key) and key != "allene")}}
 
@@ -513,7 +522,7 @@ def bond_widths(rows: list, level: str, out_dir: Path) -> list:
     """[(row of Table 3, the surface prior's width, the error its class's offset leaves), ...] in mA, one per
     distinct bond, over the symmetric displacements the fits move along. The offset is the mean of the other
     molecules'; a bond without one is left out, as in Table 3. Does the surface know which bonds are
-    uncertain? A description, no verdict (D-512)."""
+    uncertain? A description, no verdict (D-512). Only bonds the pool counts, those of a certain reference, as in Table 3."""
     from backend.spectral.bond_offset_tilt import bond_class
     from dev.offset_references import CALIBRATION_RE
     elems, out = {m.key: list(m.elems) for m in CALIBRATION_RE}, []
@@ -522,10 +531,10 @@ def bond_widths(rows: list, level: str, out_dir: Path) -> list:
         x, H = z["coords"], z["hessian_bohr"] / BOHR ** 2
         V, pairs = symmetric_space(e, x), [tuple(p) for p in r["pairs"]]
         H = KELVIN_PER_HARTREE / r["temperature_k"] * V.T @ ((H + H.T) / 2) @ V
-        bonds = distinct(pairs, V, x)
+        bonds, sure = distinct(pairs, V, x), certain(r["key"])
         for (m, _), w in zip(bonds, sd(np.linalg.inv(H), bonds)):
             c = bond_class(e[m[0]], e[m[1]])
-            if c in off:
+            if c in off and frozenset(m) in sure:
                 out.append((table_3_kind(e[m[0]], e[m[1]]), 1e3 * float(w), 1e3 * (value(z["coords_theory"], m) - off[c] - value(z["reference"], m))))
     return out
 

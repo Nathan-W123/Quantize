@@ -54,6 +54,7 @@ which rms z a perfectly calibrated posterior gives.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import itertools
 import json
@@ -217,6 +218,10 @@ def aligned(x, ref):
     return y @ u @ vt + c
 
 
+#: What the refits depend on. They are stored with it, so a table never mixes two versions.
+SCRIPTS = hashlib.sha256(b"".join((Path(__file__).resolve().parent / f).read_bytes() for f in ("paper_controls.py", "paper_prior_shape.py"))).hexdigest()[:16]
+
+
 def one_hessian(inp: Inputs, x0, H0, targets: dict, tol=1e-6):
     """D-504 o: the prior an ordinary frequency calculation gives. Its Hessian ``H0`` (Ha/Bohr^2)
     at the theory minimum ``x0``, Eq. (5)'s lambda, and a centre moved by linear response until
@@ -228,14 +233,14 @@ def one_hessian(inp: Inputs, x0, H0, targets: dict, tol=1e-6):
     pairs = [(int(i), int(j)) for i, j in _detect_bonds(x0, inp.elems)]
     lam = ps.KELVIN_PER_HARTREE / ps.prior_widths(x0, H0, pairs, ps.valence_angles(pairs, x0), float(inp.z["sigma_x_ang"]))["temperature_k"]
     x = x0.copy()
-    for _ in range(50):
+    for _ in range(50 if targets else 0):                                    # sulfur dioxide has no offset, so its minimum stays
         rows = ps.distinct(list(targets), V, x)
         J, miss = np.array([q for _, q in rows]), np.array([targets[m] - ps.value(x, m) for m, _ in rows])
         if np.abs(miss).max() < tol:
             break
         C = np.linalg.solve(H, J.T)
         x = x + (V @ (C @ np.linalg.lstsq(J @ C, miss, rcond=None)[0])).reshape(x.shape)
-    else:
+    if targets and np.abs(miss).max() >= tol:
         raise ValueError(f"the bonds do not reach their targets (off by {1e3 * np.abs(miss).max():.3f} mA)")
     L = np.linalg.cholesky(lam * H)
     return (lambda u: L.T @ (V.T @ (aligned(inp.coords(u), x) - x).ravel())), x
@@ -487,16 +492,16 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
 
 
 def fit_all(out_dir: Path) -> None:
-    """The refits of every test molecule's run; the tables use no others."""
+    """The refits of every test molecule's run; the tables use no others. Those of other scripts are made again."""
     for npz in sorted(out_dir.glob("*_inputs.npz")):
         stem = npz.name[:-len("_inputs.npz")]
         run, dest = json.loads((out_dir / f"{stem}.json").read_text()), out_dir / f"{stem}_controls.json"
-        if dest.exists() or run["key"] not in pb.HELD_OUT:
+        if run["key"] not in pb.HELD_OUT or dest.exists() and json.loads(dest.read_text()).get("scripts") == SCRIPTS:
             continue
         mol = molecules()[run["key"]]
         h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"
         r = fits(run, npz, mol, dict(np.load(h)) if h.exists() else None)
-        dest.write_text(json.dumps(r, indent=1))
+        dest.write_text(json.dumps({**r, "scripts": SCRIPTS}, indent=1))
         print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
 
@@ -569,12 +574,20 @@ def simulated(inp: Inputs, mol, level: str, truth: str, draws: int, rng, size_ma
     return out
 
 
+def has_offset(mol, level: str) -> bool:
+    """Does any bond have a class offset? The averages leave out a molecule without one (sulfur dioxide), whatever its targets."""
+    from backend.spectral.bond_offset_tilt import bond_class
+    known = ps.pooled_errors(level)
+    return any(bond_class(mol.elems[i], mol.elems[j]) in known for pairs in mol.bonds.values() for i, j in pairs)
+
+
 def power(out_dir: Path, draws=4000, seed=20261230) -> str:
     """What each comparison can show under its whole rule, whatever the scores are (D-507 v, D-514)."""
     from scipy.stats import t as student
     lines = [f"Simulated with the saved inputs, no score read. Hybrid minus separate predicates, bond RMS (mA); paired t intervals adjusted for {FAMILY} (the study takes the "
              f"wider of it and the bootstrap). True bond lengths depart from the prior's centre by the errors of the class offsets ({TARGET_ERROR_MA['hf']} mA at HF, "
-             f"{TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed); in the third case each kind of bond has its own error. The baseline that may leave the plane is not simulated.", "",
+             f"{TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed); in the third case each kind of bond has its own error. The baseline that may leave the plane is not simulated, nor, for MP2 targets, "
+             "the versions with MP2's angles, so the chances of a direction are upper bounds. Sulfur dioxide is left out, as in the tables.", "",
              "| level, data, targets | molecules | true covariance of the structure | errors of the constants | "
              + " | ".join(f"{w}, {n}: difference (half-width)" for w in ("Eq. (7)", "shared") for n in ("in symmetry", "width per kind", "matched diagonal"))
              + " | clear of zero with Eq. (7), in symmetry | chance of: more accurate | less accurate | less accurate than the width per kind, both weightings | largest difference not excluded, median (mA; share): Eq. (7), in symmetry | any version simulated, both weightings |",
@@ -582,7 +595,7 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
     tail, pool = [], molecules()
     for level, (data, arm) in itertools.product(pb.LEVELS, COMPARISONS):
         end = f"_{arm}{'' if data == 'full' else '_' + data}_inputs.npz"
-        files = [(k, p) for k in pb.HELD_OUT if (p := out_dir / f"{level}_{k}{end}").exists()]
+        files = [(k, p) for k in pb.HELD_OUT if (p := out_dir / f"{level}_{k}{end}").exists() and has_offset(pool[k], level)]
         what = f"{level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}"
         if len(files) < 3:
             if files:
@@ -702,6 +715,8 @@ def load(out_dir: Path) -> dict:
         k = (c["level"], c["key"], c["arm"], c["data"])
         if k not in runs or runs[k]["provenance"]["commit"] != c["commit"]:
             raise SystemExit(f"{p.name}: no run of the same commit beside it")
+        if c.get("scripts") != SCRIPTS:
+            raise SystemExit(f"{p.name}: made by another version of the scripts; run 'fit' again")
         if max(c["checks"]["free_baseline_differs_ma"], c["checks"]["free_own_weights_differs_ma"]) > CHECK_MA:
             raise SystemExit(f"{p.name}: the saved inputs do not return the run's own baseline")
         if max(c["checks"]["covariance_differs"], c["checks"]["same_rows"]) > 1e-6:

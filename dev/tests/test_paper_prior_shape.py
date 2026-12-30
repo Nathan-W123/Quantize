@@ -123,6 +123,38 @@ def test_the_strength_is_found_whatever_the_widths():
         assert abs(mid - t) < 0.2 and low <= mid <= high and min(out["rules_out"][n].values()) > 0.9 and n not in out["rules_out"][n]
 
 
+def test_the_interval_is_cut_at_five_percent_under_each_t():
+    """The printed interval against the same test written out: p at every t from draws at that very t."""
+    toy = _toy(20, 4)
+    w, R, k = toy
+    e = _errors(toy, 1.0, np.ones(5), np.random.default_rng(8))
+    out, model, rng = ps.strength(e, w, R, k, draws=200), ps.Strength(R, k, w), np.random.default_rng(20261230)
+    ll = model.fit([(x / v)[:, None] for x, v in zip(e, w)])[0][0]
+    p = []
+    for i in range(len(model.T)):
+        s = model.fit(model.draws(i, 200, rng))[0]
+        p.append((1 + np.sum(s.max(axis=1) - s[:, i] >= ll.max() - ll[i] - 1e-9)) / 201)
+    inside = model.T[np.array(p) >= 0.05]
+    assert out["interval"] == (inside.min(), inside.max()) and [out["p"][n] for n in model.CASES] == pytest.approx([p[i] for i in model.CASES.values()])
+    assert out["t"] == model.T[np.argmax(ll)] and out["factors"][ps.KINDS[0]] == pytest.approx(model.fit([(x / v)[:, None] for x, v in zip(e, w)])[1][0, np.argmax(ll), 0])
+
+
+def test_only_bonds_with_a_certain_reference_can_be_asked_for():
+    from dev.offset_references import CALIBRATION_RE
+    m = next(m for m in CALIBRATION_RE if m.key == "imidazole")
+    x, e = np.asarray(m.geometry), list(m.elems)
+    from backend.quantum import _detect_bonds
+    pairs = [(int(i), int(j)) for i, j in _detect_bonds(x, e)]
+    tri = ps.valence_angles(pairs, x)
+    q = np.array([ps.bond_row(x, *p) for p in pairs] + [ps.angle_row(x, a) / 30 for a in tri])
+    npz = {"coords": x, "reference": x, "hessian_bohr": (3.0 * q.T @ q + 0.3 * np.eye(x.size)) * ps.BOHR ** 2}
+    sure = ps.certain("imidazole")
+    every, some = (ps.coordinates(e, pairs, tri, npz, 0.02, only=o) for o in (None, sure))
+    bonds = lambda got: sum(got[3] < 3)  # noqa: E731
+    assert bonds(every) == len(pairs) == 9 and bonds(some) == len(sure) == 2 and sum(some[3] > 2) == sum(every[3] > 2)
+    assert some[2] == pytest.approx(some[2].T) and np.diag(some[2]) == pytest.approx(np.ones(len(some[2])))
+
+
 def test_the_last_row_of_table_5_counts_what_its_own_truth_rules_out(monkeypatch):
     """With draws of a known case in its place, the row must be that case's."""
     toy = _toy(40, 1)
@@ -262,7 +294,7 @@ def test_the_whole_test_runs_through_the_files_and_leaves_the_outliers_to_a_repe
     assert len(rows) == 5
     out = ps.strength_test(rows, "hf", tmp_path, draws=30)
     assert out["molecules"] == 3 and set(out["repeats"]) == {"with ammonia and dioxirane", "another choice of angles", "one width for each kind",
-                                                              "no common error of the angles", "without allene"}
+                                                              "no common error of the angles", "without allene", "without bonds of an uncertain reference"}
     assert out["repeats"]["no common error of the angles"]["common_deg"] == {} != out["common_deg"]
     everything = out["repeats"]["with ammonia and dioxirane"]
     assert everything["molecules"] == 5 and everything["coordinates"] == sum(ps.symmetric_space(list(m.elems), m.geometry).shape[1] for m in CALIBRATION_RE
@@ -412,13 +444,15 @@ def test_the_width_column_is_the_priors_own_beside_the_offsets_error(tmp_path, m
     classes = sorted({bond_class(elems[i], elems[j]) for i, j in pairs})
     monkeypatch.setattr(ps, "offsets_without", lambda level, key: {c: 0.002 for c in classes[:2]})          # the third class has no other molecule
     got = ps.bond_widths([row], "hf", tmp_path)
-    want = [p for p in pairs if bond_class(elems[p[0]], elems[p[1]]) in classes[:2]]
-    assert len(got) == len(want) < len(pairs)
+    offset = [p for p in pairs if bond_class(elems[p[0]], elems[p[1]]) in classes[:2]]
+    want = [p for p in offset if frozenset(p) in ps.certain(name)]            # C=C and a C-H are printed with more than 0.5 mA
+    assert len(got) == len(want) < len(offset) < len(pairs)
     for (what, width, err), p in zip(got, want):
         assert what == ps.table_3_kind(elems[p[0]], elems[p[1]])
         assert width == pytest.approx(1e3 * np.sqrt(300.0 / ps.KELVIN_PER_HARTREE / k[p]), rel=0.02)
         assert err == pytest.approx(1e3 * (np.linalg.norm(theory[p[0]] - theory[p[1]]) - np.linalg.norm(ref[p[0]] - ref[p[1]])) - 2.0, abs=1e-6)
-    assert got[want.index(pairs[0])][2] == pytest.approx(11.0, abs=1e-6)
+    monkeypatch.setattr(ps, "certain", lambda key: {frozenset(p) for p in pairs})
+    assert ps.bond_widths([row], "hf", tmp_path)[offset.index(pairs[0])][2] == pytest.approx(11.0, abs=1e-6)
     lines = ps.width_lines([("to hydrogen", 3.0, -1.0), ("to hydrogen", 4.0, 7.0), ("C-S", 1.0, 9.0)])
     assert "to hydrogen (2) 3.5, 5.0; C-S (1) 1.0, 9.0" in lines[0] and lines[1].endswith("3 bonds: -0.50")
 

@@ -89,6 +89,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))                     # the tables import the figures' module; -I leaves this folder out
+
 ROOT = Path(__file__).resolve().parent.parent
 LEVELS = {"hf": ("hf", "6-31g"), "b3lyp": ("b3lyp", "6-31g(d)")}
 ARMS = ("theory", "hybrid", "hybrid_mp2", "hybrid_bowl", "hybrid_mp2_bowl")
