@@ -5,6 +5,7 @@ paper's "analyses added later"). No quantum calculation is repeated.
     python -I scripts/paper_controls.py fit <results_dir>     (one *_controls.json beside each *_inputs.npz)
     python -I scripts/paper_controls.py table <results_dir>
     python -I scripts/paper_controls.py power <results_dir>   (reads the saved inputs only, no score)
+    python -I scripts/paper_controls.py correlations <results_dir>   (how strongly the prior couples bonds and angles; no score)
     python -I scripts/paper_controls.py corrections <results_dir> [dest]   (S2: each run's corrections beside the published ones,
                                                               and the inertial defects they leave; no score)
 
@@ -688,6 +689,37 @@ def table(out_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def correlations(out_dir: Path) -> str:
+    """How strongly the surface's prior couples the distinct bonds and angles, beside the matched diagonal prior
+    (whose few correlations come from coordinates that depend on each other, as in rings). No score."""
+    pool, kinds = molecules(), ("bond-bond", "bond-angle", "angle-angle")
+    lines = ["Correlation coefficients of the prior: largest and rms size", "",
+             "| level | molecule | prior | " + " | ".join(f"{k}, largest | {k}, rms" for k in kinds) + " |", "|---|---|---|" + "---:|" * 6]
+    every: dict = {}
+    for level, key in itertools.product(pb.LEVELS, pb.HELD_OUT):
+        p = out_dir / f"{level}_{key}_hybrid_inputs.npz"
+        if not p.exists():
+            continue
+        inp = Inputs(p, pool[key].elems)
+        rows, n = np.array([r for _, r in (*inp.bonds, *inp.angles)]), len(inp.bonds)
+        priors = linear_priors(inp, pool[key])
+        for name in ("surface", "matched"):
+            C = rows @ np.linalg.solve(priors[name][0], rows.T)
+            c = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
+            m = len(c) - n
+            v = dict(zip(kinds, (c[:n, :n][np.triu_indices(n, 1)], c[:n, n:].ravel(), c[n:, n:][np.triu_indices(m, 1)])))
+            for k in kinds:
+                every.setdefault((level, name, k), []).extend(v[k])
+            lines.append(f"| {level} | {key} | {name} | " + " | ".join(_size(v[k]) for k in kinds) + " |")
+    lines += [f"| {level} | all | {name} | " + " | ".join(_size(np.array(every[level, name, k])) for k in kinds) + " |"
+              for level, name in dict.fromkeys(q[:2] for q in every)]
+    return "\n".join(lines)
+
+
+def _size(v) -> str:
+    return f"{np.abs(v).max():.2f} | {np.sqrt(np.mean(np.square(v))):.2f}" if len(v) else "- | -"
+
+
 def corrections(out_dir: Path, dest: Path | None = None) -> str:
     """Each run's own corrections against the published ones, and the equilibrium inertial defects they leave.
     The difference of a constant's correction, as a part of the constant, is split into what the species without
@@ -758,6 +790,8 @@ if __name__ == "__main__":
         print(table(Path(sys.argv[2]).resolve()))
     elif len(sys.argv) == 3 and sys.argv[1] == "power":
         print(power(Path(sys.argv[2]).resolve()))
+    elif len(sys.argv) == 3 and sys.argv[1] == "correlations":
+        print(correlations(Path(sys.argv[2]).resolve()))
     elif len(sys.argv) in (3, 4) and sys.argv[1] == "corrections":
         print(corrections(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve() if len(sys.argv) == 4 else None))
     else:

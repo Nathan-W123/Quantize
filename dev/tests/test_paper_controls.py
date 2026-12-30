@@ -678,3 +678,24 @@ def test_the_corrections_table_splits_common_from_independent(saved, tmp_path, m
     # the printed constants are rounded to 1e-4; the electronic term is taken of the corrected constants
     assert float(first[6]) == pytest.approx(d((b0 + vib)[:3] - g * z["observed_mhz"][:3] / 1836.15267), abs=1e-4)
     assert abs(float(first[6])) < abs(float(first[3]))
+
+
+def test_the_correlation_table_is_the_inverse_hessians(saved, tmp_path):
+    """Formaldehyde has one distinct C=O, one C-H and one free angle: three coefficients, computed here
+    from the full Cartesian Hessian's pseudo-inverse."""
+    import shutil
+    shutil.copy(saved, tmp_path / "hf_formaldehyde_hybrid_inputs.npz")
+    z = dict(np.load(saved))
+    x, H = z["coords_answer"], z["hessian_ha_per_bohr2"]
+    V = ps.symmetric_space(MOL.elems, x)
+    C = V @ np.linalg.inv(V.T @ H @ V) @ V.T
+    rows = np.array([ps.bond_row(x, 0, 1), ps.bond_row(x, 0, 2), ps.angle_row(x, (1, 0, 2))])
+    c = rows @ C @ rows.T
+    c = np.abs(c / np.sqrt(np.outer(np.diag(c), np.diag(c))))
+    text = pc.correlations(tmp_path).splitlines()
+    row = [v.strip() for v in next(q for q in text if q.startswith("| hf | formaldehyde | surface")).split("|")]
+    assert float(row[4]) == pytest.approx(c[0, 1], abs=0.006)
+    assert c[:2, 2].max() > 0.05                                            # the made-up C=O to H-C-H coupling is seen
+    assert float(row[6]) == pytest.approx(c[:2, 2].max(), abs=0.006)
+    flat = [v.strip() for v in next(q for q in text if q.startswith("| hf | formaldehyde | matched")).split("|")]
+    assert float(flat[4]) < 0.01 and float(flat[6]) < 0.01                  # no correlation where nothing is redundant

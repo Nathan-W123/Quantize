@@ -375,7 +375,7 @@ def fig_method(dest: Path) -> dict:
     a.set(xlabel="bond length", ylabel="energy", ylim=(-0.1, 0.85), xlim=(-0.44, 0.44))
     a.set_title("(a) Moving the minimum of the surface", loc="left", fontsize=9)
     # (b) the two priors at 1 and 2 sd, a band of structures the constants allow, and the two answers.
-    sd, rho = np.array([1.0, 1.0]), -0.75
+    sd, rho = np.array([1.0, 1.0]), -0.4        # about the strongest bond-angle correlation in the test molecules (paper_controls.py correlations)
     full = np.outer(sd, sd) * np.array([[1, rho], [rho, 1]])
     diagonal = np.diag(sd ** 2)
     n, c, width = np.array([1.0, 0.45]) / np.hypot(1.0, 0.45), 1.15, 0.12
