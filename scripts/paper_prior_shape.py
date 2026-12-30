@@ -1,6 +1,7 @@
 """Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
 
-    python -I scripts/paper_prior_shape.py run <hf|b3lyp> <out_dir> [molecule ...]   (one JSON per molecule)
+    python -I scripts/paper_prior_shape.py run <hf|b3lyp|pbe0> <out_dir> [molecule ...]   (one JSON per molecule)
+    python -I scripts/paper_prior_shape.py minima pbe0 <out_dir> [molecule ...]      (first: its own offsets need every pool molecule)
     python -I scripts/paper_prior_shape.py table <out_dir>       (also the strength of the correlations, D-515)
 
 On the reference molecules of dev/offset_references.py, none of them held out, and on the
@@ -14,6 +15,8 @@ offsets taken from the other molecules only.
   estimates one number per level, t: 0 if the bonds and angles err independently, 1 if their errors
   have the correlations of c/H, 2 if independent forces made them (c/H F/H); whatever the widths
   of each kind of coordinate.
+The third level, PBE0/def2-TZVP, is one people use for structures (D-507 x). It has no shipped offsets:
+they come from its own minima of the same pool, by the rule of scripts/build_bond_offset_table.py.
 """
 from __future__ import annotations
 
@@ -32,6 +35,65 @@ import paper_benchmark as pb  # noqa: E402
 BOHR = 0.529177210903
 KELVIN_PER_HARTREE = 315775.02
 LINEAR_DEG = 175.0
+#: Levels of this test only: (method, basis, sigma_x in A). The width scales the printed widths, not t.
+OTHER_LEVELS = {"pbe0": ("pbe0", "def2-tzvp", 0.007)}
+#: {level: the classes of its own pool}, for OTHER_LEVELS; ``own_pool`` fills it.
+POOL: dict = {}
+
+
+def setup(level: str) -> tuple:
+    """(method, basis, sigma_x, the benchmark module) with the engine imported at this level."""
+    if level in pb.LEVELS:
+        method, basis, aub = pb._setup(level)
+        return method, basis, float(aub.SIGMA_X_ANG), aub
+    method, basis, sigma_x = OTHER_LEVELS[level]
+    known, pb.LEVELS = pb.LEVELS, {**pb.LEVELS, level: (method, basis)}
+    try:
+        return method, basis, sigma_x, pb._setup(level)[2]
+    finally:
+        pb.LEVELS = known
+
+
+def pool() -> list:
+    """The molecules the shipped offsets are taken over (scripts/build_bond_offset_table.py)."""
+    from scripts.build_bond_offset_table import pool_molecules
+    scored, references = pool_molecules()
+    return [*scored, *references]
+
+
+def minima(level: str, out_dir: Path, keys=()) -> None:
+    """The minimum of every pool molecule at a level without shipped offsets."""
+    method, basis, _, aub = setup(level)
+    known = {m.key for m in pool()}
+    if set(keys) - known:
+        raise SystemExit(f"not pool molecules: {', '.join(sorted(set(keys) - known))}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for m in pool():
+        path = out_dir / f"{level}_{m.key}_minimum.json"
+        if (keys and m.key not in keys) or path.exists():
+            continue
+        info: dict = {}
+        x = pb.theory_minimum(aub, m, method, basis, info)
+        path.write_text(json.dumps({"key": m.key, "level": level, "coords": np.asarray(x, float).tolist(), "provenance": pb.provenance(), **info}, indent=1))
+        print(f"{level} {m.key}: minimum", flush=True)
+
+
+def own_pool(level: str, out_dir: Path) -> dict:
+    """The classes of this level's own offsets, by the shipped table's code; refuses an incomplete pool."""
+    from dev.validation_references import VALIDATION_SET
+    from scripts.accuracy_upgrades_benchmark import usable_calibration
+    from scripts.build_bond_offset_table import pool_molecules, table_from
+    scored, references = pool_molecules()
+    paths = {m.key: out_dir / f"{level}_{m.key}_minimum.json" for m in [*scored, *references]}
+    missing = [k for k, p in paths.items() if not p.exists()]
+    if missing:
+        raise SystemExit(f"{level}: no minimum yet of {', '.join(missing)}; run 'minima' first")
+    theory = {k: json.loads(p.read_text()) for k, p in paths.items()}
+    classes, keys = table_from(theory, scored, usable_calibration(references, theory))
+    if set(keys) & {m.key for m in VALIDATION_SET}:
+        raise SystemExit("a test molecule is in the pool")
+    POOL[level] = classes
+    return classes
 
 
 def angle(x, i, j, k) -> float:
@@ -174,11 +236,12 @@ def tilted(backend, elems, x, hess_bohr, offsets_ang: dict) -> tuple:
 
 
 def run(level: str, out_dir: Path, keys=()) -> None:
-    method, basis, aub = pb._setup(level)
+    method, basis, sigma_x, aub = setup(level)
     from backend.registry import get_backend
     from backend.quantum import _detect_bonds
     from dev.offset_references import CALIBRATION_RE
-    sigma_x = float(aub.SIGMA_X_ANG)
+    if level in OTHER_LEVELS:
+        own_pool(level, out_dir)
     known = {m.key for m in CALIBRATION_RE}
     if set(keys) - known:
         raise SystemExit(f"not reference molecules: {', '.join(sorted(set(keys) - known))}")
@@ -187,7 +250,8 @@ def run(level: str, out_dir: Path, keys=()) -> None:
         if (keys and m.key not in keys) or path.exists():
             continue
         with contextlib.redirect_stdout(io.StringIO()):
-            x0 = np.asarray(pb.theory_minimum(aub, m, method, basis), float)
+            x0 = np.asarray(json.loads((out_dir / f"{level}_{m.key}_minimum.json").read_text())["coords"] if level in OTHER_LEVELS
+                            else pb.theory_minimum(aub, m, method, basis), float)
             # "pyscf_hf" is the PySCF backend for every method, B3LYP included.
             backend = get_backend("pyscf_hf")(elems=list(m.elems), method=method, basis=basis)
             H0 = backend.run_hessian(x0).hessian_bohr
@@ -209,7 +273,9 @@ def run(level: str, out_dir: Path, keys=()) -> None:
 
 
 def pooled_errors(level: str) -> dict:
-    """{class: {"errors_ang": {molecule: [error, ...]}, ...}} of the shipped offsets."""
+    """{class: {"errors_ang": {molecule: [error, ...]}, ...}} of the shipped offsets, or of the level's own pool."""
+    if level in OTHER_LEVELS:
+        return POOL[level]
     method, basis = pb.LEVELS[level]
     return json.loads((pb.ROOT / ".github" / "backend" / "spectral" / "data" / "bond_offsets_by_level.json")
                       .read_text())["levels"][f"{method}/{basis}"]["classes"]
@@ -475,10 +541,12 @@ def summary(rows: list, level: str) -> dict:
 def table(out_dir: Path) -> str:
     from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
     lines = [f"mixed estimation's rule: {1e-3 * _ANGLE_SIGMA_PER_ANG:.3f} deg per mA"]
-    for level in pb.LEVELS:
+    for level in [*pb.LEVELS, *OTHER_LEVELS]:
         rows = [json.loads(p.read_text()) for p in sorted(out_dir.glob(f"{level}_*_shape.json"))]
         if not rows:
             continue
+        if level in OTHER_LEVELS:
+            own_pool(level, out_dir)
         s = summary(rows, level)
         lines += [f"{level}: {s['molecules']} molecules",
                   f"  the prior: bonds {s['prior_bond_ma'][0]:.1f} to {s['prior_bond_ma'][1]:.1f} mA, angles "
@@ -502,8 +570,10 @@ def table(out_dir: Path) -> str:
 
 
 def main(argv) -> None:
-    if len(argv) >= 4 and argv[1] == "run" and argv[2] in pb.LEVELS:
+    if len(argv) >= 4 and argv[1] == "run" and argv[2] in {**pb.LEVELS, **OTHER_LEVELS}:
         run(argv[2], Path(argv[3]).resolve(), argv[4:])
+    elif len(argv) >= 4 and argv[1] == "minima" and argv[2] in OTHER_LEVELS:
+        minima(argv[2], Path(argv[3]).resolve(), argv[4:])
     elif len(argv) == 3 and argv[1] == "table":
         pb._setup("hf")
         print(table(Path(argv[2])))

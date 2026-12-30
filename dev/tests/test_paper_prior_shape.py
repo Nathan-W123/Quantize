@@ -392,3 +392,30 @@ def test_the_width_column_is_the_priors_own_beside_the_offsets_error(tmp_path, m
     assert got[want.index(pairs[0])][2] == pytest.approx(11.0, abs=1e-6)
     lines = ps.width_lines([("to hydrogen", 3.0, -1.0), ("to hydrogen", 4.0, 7.0), ("C-S", 1.0, 9.0)])
     assert "to hydrogen (2) 3.5, 5.0; C-S (1) 1.0, 9.0" in lines[0] and lines[1].endswith("3 bonds: -0.50")
+
+
+def test_a_level_without_shipped_offsets_builds_its_own_from_the_same_pool(tmp_path, monkeypatch):
+    """At HF/6-31G under another name the pool's own classes must be the shipped ones: same molecules, same
+    rule. The minima are the reference shapes with the shipped errors put into their bonds."""
+    import paper_benchmark as pb
+    from dev.validation_references import VALIDATION_SET
+    monkeypatch.setattr(ps, "OTHER_LEVELS", {"alt": ("hf", "6-31g", 0.02)})
+    monkeypatch.setattr(ps, "POOL", {})
+    method, basis, sigma_x, _ = ps.setup("alt")
+    assert (method, basis, sigma_x) == ("hf", "6-31g", 0.02) and "alt" not in pb.LEVELS
+    mols = ps.pool()
+    assert {m.key for m in mols} >= {"water", "ozone", "pyrrole"} and not {m.key for m in mols} & {m.key for m in VALIDATION_SET}
+    for m in mols:
+        ref = np.asarray(m.equilibrium_geometry if m.equilibrium_geometry is not None else m.geometry, float)
+        (tmp_path / f"alt_{m.key}_minimum.json").write_text(json.dumps({"coords": (1.01 * ref).tolist()}))       # every bond 1% long
+    got = ps.own_pool("alt", tmp_path)
+    shipped = ps.pooled_errors("hf")
+    assert ps.pooled_errors("alt") is got and set(got) >= set(shipped)
+    water = next(m for m in mols if m.key == "water")
+    r = np.asarray(water.equilibrium_geometry, float)
+    assert got["H-O"]["errors_ang"]["water"] == pytest.approx([0.01 * np.linalg.norm(r[1] - r[0])], rel=1e-6)
+    assert set(shipped["H-O"]["errors_ang"]) <= set(got["H-O"]["errors_ang"])
+    assert {k: len(v) for k, v in shipped["C-C"]["errors_ang"].items()} == {k: len(v) for k, v in got["C-C"]["errors_ang"].items() if k in shipped["C-C"]["errors_ang"]}
+    (tmp_path / "alt_ozone_minimum.json").unlink()
+    with pytest.raises(SystemExit, match="no minimum yet of ozone"):
+        ps.own_pool("alt", tmp_path)

@@ -3993,3 +3993,9 @@
 - How: both levels, class offsets and MP2 targets, full data, the same settings as the main runs (engine files unchanged from 9a72b86), after the main queue, in their own folder. Scored once with every method of Table 6. Means and paired differences of the six with 95% intervals, no verdict, never averaged with the 19. If a molecule fails to run, that is reported and it is not replaced.
 - Transcribed by one helper, re-read against the sources by another before any run.
 - Source: Q-342 (stated by the user: a blind test, list first, scored once); the rule is mine
+
+### D-517 · T-238: how the correlation test is repeated at PBE0/def2-TZVP (2026-12-30)
+- Fixes the details of D-507 (x) before any calculation at that level: offsets from the level's own minima of the whole pool the shipped offsets use (37 molecules, same code, same conformer rule), each reference molecule left out of its own; tilt, coordinates, scale of t, outliers and repeats as D-515. sigma_x is set to 7 mA for the printed widths only; t does not depend on it.
+- Secondary: a third number beside the two levels of the paper, no verdict, reported whatever it shows.
+- After the main queue: `paper_prior_shape.py minima pbe0`, then `run pbe0`. Dropped, and said so, if the first molecules show it needs more than about 12 CPU-hours.
+- Source: mine, unconfirmed by the user
