@@ -36,6 +36,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
+- 00:53 UTC (30 Dec): draft revised after round 3 (5447aeb, D-510); round 4 out with 5 fresh reviewers (reader, spectroscopy, statistics, quantum, referee). S2's corrections table added (D-511). 24 of 117 runs done, 4 lanes alive.
 - 00:46 UTC (30 Dec): round 3 closed: 5 reviews and the verifier in. Rules D-507 to D-509 recorded and coded before any comparison was read: verdict = direction only, bounds always, eight primaries, every primary repeated with the electronic term, question 2 tested on correlation alone. The draft is being rewritten.
 - 23:05 UTC: the user asked for the five waiting jobs (N18 to N22), then a loop on the paper: write, a swarm of agent reviewers, revise, repeat until nothing major is left (N23).
 - 22:50 UTC: refit adopted (D-497). The rebuild at 25f3e23 was stopped (18 of 177; kept in t238/out_25f3e23) and restarts from the adoption commit, which also serves the ablation and thin-data runs. The deferral list (refit/deferred.txt) no longer applies.

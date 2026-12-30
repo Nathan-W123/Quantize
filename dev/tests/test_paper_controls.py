@@ -648,3 +648,33 @@ def test_the_published_corrections_fit_the_published_structures():
         if t["high_level"]:
             assert set(t["species"]) == set(species), key
         assert np.sqrt(np.mean(np.square(dev))) < loose.get(key, 0.8), key
+
+
+def test_the_corrections_table_splits_common_from_independent(saved, tmp_path, monkeypatch):
+    """A made-up run whose corrections are the published ones plus 0.1% of A, B and C in every species, and
+    0.02% more for the last species without deuterium and 0.05% for the deuterated one."""
+    z, name = dict(np.load(saved)), "formaldehyde"
+    source = pc.published_table()[name]["species"]
+    every = [i for i in pb.isotopologue_inputs(MOL) if i["components"] == ["A", "B", "C"]]
+    light = [i for i in every if all(m < 1.5 for q, m in zip(MOL.elems, i["masses"]) if q == "H")][:3]
+    want = [*light, next(i for i in every if i["name"] not in {x["name"] for x in light} and any(1.5 < m < 3 for m in i["masses"]))]
+    extra = np.repeat([1e-3, 1e-3, 1.2e-3, 1.5e-3], 3)
+    b0 = np.concatenate([i["obs_b0_mhz"] for i in want])
+    vib = np.concatenate([np.array(source[i["name"]]["vib_mhz"]) + source[i["name"]].get("other_mhz", [0, 0, 0]) for i in want])
+    z |= {"masses": np.array([i["masses"] for i in want]), "constant_axis": np.tile(np.arange(3), 4), "constant_species": np.repeat(np.arange(4), 3),
+          "target_mhz": b0 + vib + extra * b0, "observed_mhz": b0 + vib + extra * b0,
+          "sigma_stated_mhz": np.zeros(12), "sigma_correction_mhz": np.zeros(12)}
+    np.savez(tmp_path / "hf_formaldehyde_hybrid_inputs.npz", **z)
+    text = pc.corrections(tmp_path, tmp_path)
+    row = [x.split("|") for x in text.splitlines() if x.startswith("| hf | CCSD(T)")][0]
+    assert float(row[4].strip(" %")) == pytest.approx(100 * (1e-3 + 2e-4 / 3), abs=1e-3)
+    assert float(row[5].strip(" %")) == pytest.approx(100 * np.std([0, 0, 2e-4], ddof=1), abs=1e-4)
+    assert float(row[6].strip(" %")) == pytest.approx(100 * (5e-4 - 2e-4 / 3), abs=1e-4)
+    import csv
+    first = list(csv.reader(open(tmp_path / "s2_inertial_defects.csv")))[1]
+    d = lambda B: 505379.0084 * (1 / B[2] - 1 / B[1] - 1 / B[0])  # noqa: E731
+    assert float(first[3]) == pytest.approx(d(b0[:3]), abs=1e-4) and float(first[4]) == pytest.approx(d(z["target_mhz"][:3]), abs=1e-4)
+    g = np.array(pc.g_table()[name][want[0]["name"]])
+    # the printed constants are rounded to 1e-4; the electronic term is taken of the corrected constants
+    assert float(first[6]) == pytest.approx(d((b0 + vib)[:3] - g * z["observed_mhz"][:3] / 1836.15267), abs=1e-4)
+    assert abs(float(first[6])) < abs(float(first[3]))

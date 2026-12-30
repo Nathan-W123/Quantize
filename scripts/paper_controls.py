@@ -5,6 +5,8 @@ paper's "analyses added later"). No quantum calculation is repeated.
     python -I scripts/paper_controls.py fit <results_dir>     (one *_controls.json beside each *_inputs.npz)
     python -I scripts/paper_controls.py table <results_dir>
     python -I scripts/paper_controls.py power <results_dir>   (reads the saved inputs only, no score)
+    python -I scripts/paper_controls.py corrections <results_dir> [dest]   (S2: each run's corrections beside the published ones,
+                                                              and the inertial defects they leave; no score)
 
 Each fit starts from the arrays a run saved (paper_benchmark.fit_inputs) and moves
 only along the displacements that keep the point group. The fits:
@@ -686,6 +688,67 @@ def table(out_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def corrections(out_dir: Path, dest: Path | None = None) -> str:
+    """Each run's own corrections against the published ones, and the equilibrium inertial defects they leave.
+    The difference of a constant's correction, as a part of the constant, is split into what the species without
+    deuterium share (their mean, per molecule and axis) and what is left for each species: the two numbers
+    that SHARED sets."""
+    import csv
+    g, published = g_table(), json.loads((pb.ROOT / "docs" / "paper" / "published_corrections.json").read_text())
+    pool, rows, defects, parts, light = molecules(), [], [], {}, {}
+    for level, key in itertools.product(pb.LEVELS, pb.HELD_OUT):
+        p = out_dir / f"{level}_{key}_hybrid_inputs.npz"
+        if not p.exists():
+            continue
+        inp, mol = Inputs(p, pool[key].elems), pool[key]
+        z, names, b0 = inp.z, inp.constant_names(mol), inp.measured_mhz(mol)
+        own = z["target_mhz"] - b0
+        elec = inp.electronic_mhz(mol, g[key]) if key in g else np.full(len(b0), np.nan)
+        listed, _ = inp.published(mol, published.get(key, {}).get("species", {}), {n: [0.0] * 3 for n, _ in names})
+        heavy = (z["masses"][:, np.array(inp.elems) == "H"] > 1.5).any(axis=1)[z["constant_species"]]
+        rel = (own - (listed - b0)) / b0
+        for (n, a), *v in zip(names, b0, own, listed - b0, elec):
+            rows.append([level, key, n, "ABC"[a], *[f"{x:.4f}" if np.isfinite(x) else "" for x in v]])
+        axis = z["constant_axis"].astype(int)
+        light[level, key] = [rel[(axis == a) & ~heavy & np.isfinite(rel)] for a in range(3)]
+        for a in range(3):
+            plain, deut = rel[(axis == a) & ~heavy & np.isfinite(rel)], rel[(axis == a) & heavy & np.isfinite(rel)]
+            if len(plain) > 1:
+                at = parts.setdefault((level, published[key]["high_level"]), {"common": [], "plain": [], "deuterated": [], "molecules": set()})
+                at["molecules"].add(key)
+                at["common"].append(plain.mean())
+                at["plain"].append(np.sum((plain - plain.mean()) ** 2) / (len(plain) - 1))
+                at["deuterated"] += list(deut - plain.mean())
+        if np.linalg.matrix_rank(inp.x - inp.x.mean(0), tol=1e-3) == 2:
+            for s in range(len(z["masses"])):
+                at = {int(a): i for i, a in enumerate(axis) if z["constant_species"][i] == s}
+                if len(at) == 3:
+                    ABC = [at[a] for a in range(3)]
+                    d = [505379.0084 * float(1 / B[2] - 1 / B[1] - 1 / B[0]) for B in
+                         (b0[ABC], z["target_mhz"][ABC], (z["target_mhz"] + elec)[ABC], (listed + elec)[ABC])]
+                    defects.append([level, key, names[ABC[0]][0], *[f"{x:.4f}" if np.isfinite(x) else "" for x in d]])
+    if dest is not None:
+        for name, head, body in (("s2_corrections.csv", ["level", "molecule", "isotopologue", "constant", "B0 (MHz)", "correction of the run (MHz)",
+                                                         "published correction without the electronic term (MHz)", "electronic term (MHz)"], rows),
+                                 ("s2_inertial_defects.csv", ["level", "molecule", "isotopologue", "ground state (uA^2)", "corrected by the run",
+                                                              "the same with the electronic term", "published corrections with the electronic term"], defects)):
+            with open(dest / name, "w", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows([head, *body])
+    rms = lambda v: 100 * float(np.sqrt(np.mean(np.square(v)))) if len(v) else float("nan")  # noqa: E731
+    lines = [f"{len(rows)} constants, {len(defects)} inertial defects", "",
+             "| level | published corrections | molecules | common part, rms | left for a species without deuterium | with deuterium |", "|---|---|---:|---:|---:|---:|"]
+    for (level, high), v in sorted(parts.items(), key=str):
+        lines.append(f"| {level} | {'CCSD(T)' if high else 'lower level or incomplete'} | {len(v['molecules'])} | {rms(v['common']):.3f}% | "
+                     f"{100 * float(np.sqrt(np.mean(v['plain']))):.4f}% | {rms(v['deuterated']):.4f}% |")
+    lines += ["", "| level | molecule | common part of A, B, C, species without deuterium (%) | rms left (%) | rms inertial defect: ground state, run, run + electronic, published + electronic (uA^2) |", "|---|---|---|---:|---|"]
+    for level, key in dict.fromkeys((x[0], x[1]) for x in rows):
+        shift = light[level, key]
+        d = np.array([[float(y) if y else np.nan for y in x[3:]] for x in defects if x[:2] == [level, key]])
+        lines.append(f"| {level} | {key} | {', '.join(f'{100 * np.mean(s):+.3f}' if len(s) else '-' for s in shift)} | "
+                     f"{rms([v - np.mean(s) for s in shift if len(s) > 1 for v in s]):.4f} | " + (", ".join(f"{x:.4f}" for x in np.sqrt(np.mean(d ** 2, axis=0))) if len(d) else "not planar") + " |")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "fit":
         fit_all(Path(sys.argv[2]).resolve())
@@ -695,5 +758,7 @@ if __name__ == "__main__":
         print(table(Path(sys.argv[2]).resolve()))
     elif len(sys.argv) == 3 and sys.argv[1] == "power":
         print(power(Path(sys.argv[2]).resolve()))
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == "corrections":
+        print(corrections(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve() if len(sys.argv) == 4 else None))
     else:
         raise SystemExit(__doc__)

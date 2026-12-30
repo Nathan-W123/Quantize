@@ -3925,3 +3925,10 @@
 - Round 3 does not count as clean. Round 4 needs fresh reviewers.
 - Source: assumption, unconfirmed (no change of method or default)
 
+### D-511 · T-238: corrections of the runs against the published ones, a new S2 table (2026-12-30)
+- Decision: `paper_controls.py corrections` splits each run's difference from the published CCSD(T) corrections into a part common to a molecule's species and a rest, and lists inertial defects (ground state, run, run with the electronic term, published with it). It reads no score. The shared-error weights (0.1%, 0.01%, 0.03% with deuterium) were fixed before (D-508 h) and are not changed by what it shows; the paper prints both.
+- First numbers (HF, four molecules with CCSD(T) corrections): common part 0.03-0.07% apart from HN3's A constant (0.6%); rest 0.001-0.03% without deuterium. So 0.01% is about right at HF, not cautious, as the draft says from H2CS alone.
+- Published corrections with our electronic term leave inertial defects of 0.001-0.006 uA^2, against 0.004-0.020 for the runs' own.
+- The design simulation now also prints exact constants: with constants as noisy as Eq. (7), the hybrid is expected to give slightly larger errors than the matched diagonal prior even if the surface's covariance is right (six molecules, HF).
+- Source: assumption, unconfirmed (an added description, no rule or default changes)
+
