@@ -3915,3 +3915,13 @@
 - (e) The absolute check of the preferred prior stays at 5%.
 - Source: assumption, unconfirmed (my choice; every part makes a favourable verdict harder)
 - Revisit if: the user chooses to put the electronic term in the main fits.
+
+### D-510 · T-238: outcome of review round 3 (2026-12-30)
+- Five fresh lenses (reader, editor, spectroscopy, statistics, quantum) and the code verifier: 8 findings called major, about 35 minor. Reports in the scratchpad, review/r3. All were checked against the data or the code; none was refuted.
+- Wrong statements of mine, corrected: the HF class errors do not change sign with bond order for C-O (all nine are positive); the electronic term is up to 0.30%, not 0.16%; an exact vibrational correction does not remove the negative inertial defect; Table 2's last row is the acceptance quantity, not a check; development gains with measured g tensors came from another data weighting.
+- Changed in the draft: new title and abstract; outcomes and bounds stated in Secs. 1 and 3.9; offsets shown by kind of bond with C-S apart (after offsets as large as sigma_x); question 3 answered by the shared-error comparison; question 2's test on correlation alone, with its odds (about 16% for a right yes, 35% for a right no) said beforehand; history moved to S6; about 900 words shorter in all.
+- With model Hessians and 300 simulated sets the stricter 5% point gives false preferences of 1-5% (aim 5%); 185 independent errors at both levels.
+- Rules D-507 to D-509 stand. The run of the shared code found no comparison read.
+- Round 3 does not count as clean. Round 4 needs fresh reviewers.
+- Source: assumption, unconfirmed (no change of method or default)
+

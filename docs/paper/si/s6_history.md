@@ -1,0 +1,40 @@
+# S6. How the test molecules shaped the program, and when the rules were fixed
+
+Dates come from the version history of the project; times are UTC. Errors are mean rms bond errors of test molecules in the version of that day.
+
+## What was decided with scores of test molecules in view
+
+| date (2026) | molecules added | decisions of the same period |
+|---|---|---|
+| 26–27 Nov | formaldehyde, ketene, pyrimidine, sulfur dioxide, thioformaldehyde, thiophene | present meaning of σₓ, Eq. (5) |
+| 1–4 Dec | formic acid, thiazole, aziridine, acrolein, maleic anhydride, pyridine, benzene | classes kept as pairs of elements, not split by bond order (12 molecules; splitting: HF 3.54 to 3.14 mÅ, B3LYP 1.87 to 1.93) |
+| 17–18 Dec | – | six C–S references added after the offsets had hurt the sulfur rings (three molecules, B3LYP 3.27 to 2.65 mÅ); class offsets and correlated weights become defaults; MP2 targets found better than class offsets (HF, 13 molecules, 3.20 to 2.21 mÅ; B3LYP, five, 1.29 to 0.95) but not made the default |
+| 24–25 Dec | cyclopropanone, furan, 1,2,4-triazole, oxazole, hydrazoic acid | a narrower prior tried and dropped; MP2 targets found no better under another data weighting (B3LYP, ten, 0.69 to 0.78 mÅ); class offsets stay the default |
+| 29 Dec | dimethyl ether | offsets refitted on equilibrium references; final version |
+
+- *Prior widths.* 20 and 7 mÅ were set early on nine molecules, the four also in the offsets pool and the five without an equilibrium reference, and have not changed. A
+  narrower width, set molecule by molecule, was tried at B3LYP under another data weighting and dropped: the mean error of the 19 molecules then scored (not
+  the present 19) rose from 1.05 to 1.15 mÅ, with ten of the present test molecules worse (1.08 to 1.29) and four of five others better.
+- *Data weights.* Without the correlated part of Eq. (7), or with the 0.1% floor used as a common error, some test molecules came out better. The second was dropped because its stated
+  uncertainties were too small. Outside the test molecules it also gave larger errors: 1.64 to 1.87 mÅ at HF (four molecules) and 0.87 to 1.22 mÅ at B3LYP (nine).
+- *Offsets.* The final offsets use equilibrium structures only; an earlier version had used some substitution and effective structures. The rule, set beforehand, was to adopt the new table if the mean
+  error of the test molecules' bond targets, before any fit, did not rise at either level. It fell from 17.35 to 14.42 mÅ at HF and from 4.94 to 4.41 mÅ at B3LYP (without sulfur
+  dioxide, 11.43 to 8.34 and 3.39 to 2.83).
+- *C–S offset.* Adding the C–S references helped the sulfur rings but raised the error of thioformaldehyde, whose bond is C=S: 0.71 to 1.58 mÅ at HF and 0.97 to 1.79 at B3LYP.
+- *Reduced data.* Before the reduced-data runs were fixed, one test on formaldehyde at HF had given larger errors for the hybrid than for mixed estimation: 1.6 against 0.3 mÅ with single substitution,
+  2.0 against 0.3 with the parent alone.
+- *Electronic term.* In a development version with another data weighting, measured g tensors changed the hybrid's bond error by −0.18 mÅ (formaldehyde), −0.51 (thioformaldehyde), −0.03 (sulfur
+  dioxide), +0.18 (ozone) and +0.01 (water).
+
+## The rules, version by version
+
+| recorded | what changed | known at the time |
+|---|---|---|
+| 29 Dec, 23:07 | first version: hybrid against mixed estimation with the same data weights, both kinds of target; 95% interval (the wider of paired t and bootstrap) over molecules; "more accurate" only if it excludes zero, otherwise "not distinguishable"; no correction for several comparisons | results of a near-final version for water, formaldehyde and dimethyl ether; tables of earlier versions for other test molecules, with the direction of this comparison |
+| 29 Dec, 23:39 | after review round 1: matched diagonal prior, no prior, tight MP2 predicates, other floors, a test of the covariance on the reference pool; single substitution joins as a primary comparison; "equivalent" for an interval within 0.5 mÅ | the same |
+| 29 Dec, 23:4x | the baseline held in symmetry reported beside the baseline as run | on formaldehyde at HF, holding the symmetry raised the baseline's error from 0.17 to 0.39 mÅ (hybrid 0.38) |
+| 30 Dec, 00:08 to 00:10 | after round 2: verdicts from intervals adjusted for six comparisons; the 0.5 mÅ margin replaced by 10% of the baseline's error; both baselines must agree; shared-error weights, electronic term and published corrections added; repeats without the disputed references; simulation of the comparisons | also the hybrid's own HF errors for acrolein and oxazole, read from the logs of the final runs |
+| 30 Dec, 00:45 | after round 3: eight comparisons (single substitution with shared-error weights added); a verdict is a direction only, "equivalent" and the margin are dropped, every comparison gives a bound; repeats with the electronic term; the correlation test gives both priors free width factors, because its earlier form preferred the surface in 41–55% of simulated cases without correlation | also the hybrid's own HF errors for hydrazoic acid (8.7 mÅ) and vinyl fluoride (3.6 mÅ), seen while the last of these rules were written |
+
+No comparison from the final runs had been read when any version was recorded. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
+and an editor's view. No outside spectroscopist has reviewed the rules.
