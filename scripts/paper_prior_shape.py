@@ -1,7 +1,7 @@
 """Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
 
     python -I scripts/paper_prior_shape.py run <hf|b3lyp> <out_dir> [molecule ...]   (one JSON per molecule)
-    python -I scripts/paper_prior_shape.py table <out_dir>       (also the test of the covariance, D-502 g, D-504 n)
+    python -I scripts/paper_prior_shape.py table <out_dir>       (also the strength of the correlations, D-514)
 
 On the reference molecules of dev/offset_references.py, none of them held out, and on the
 surface the method uses: E' = E - sum(tau r), tilted as the engine tilts it, but to class
@@ -10,9 +10,9 @@ offsets taken from the other molecules only.
   surface alone gives each bond and each valence angle at the tilted minimum;
 - what the errors are: the angles of that minimum minus the reference's (and the uncorrected
   theory's), and the bonds after the class offset;
-- a direct test of the covariance, with no rotational data: how probable the displacement
-  from the tilted minimum to the reference is under c/H, against a diagonal prior with the
-  same average bond and angle widths, one scale c each for all molecules.
+- do the errors correlate as the inverse Hessian says, with no rotational data: ``strength``
+  estimates one number per level, t, from 0 (the bonds and angles err independently) to 1 (their
+  errors have the correlations of c/H), whatever the widths of each kind of coordinate.
 """
 from __future__ import annotations
 
@@ -227,63 +227,6 @@ def errors_after_offsets(level: str, keys) -> list:
     return out
 
 
-def displacement(x, ref, bonds, angles):
-    """The displacement over the symmetric directions that gives the distinct bonds and angles
-    the reference's values: exact in those coordinates, not to first order in the atoms' moves."""
-    rows = np.array([r / (0.01 if len(m) == 2 else 1.0) for m, r in bonds + angles])          # 0.01 A counts as 1 deg
-    d = [(value(ref, m) - value(x, m)) / (0.01 if len(m) == 2 else 1.0) for m, _ in bonds + angles]
-    if np.linalg.matrix_rank(rows) < rows.shape[1]:
-        raise ValueError("the bonds and angles do not fix every symmetric displacement")
-    return np.linalg.lstsq(rows, np.array(d), rcond=None)[0]
-
-
-CANDIDATES = ("surface", "diagonal", "predicates")
-
-
-def residual(elems, pairs, tri, npz, sigma_x) -> tuple:
-    """(e, {candidate: precision}, J, kinds): the reference less the tilted minimum over the symmetric
-    displacements (A), and the priors around that minimum: the surface's lambda H with Eq. (5)'s
-    lambda, its matched diagonal one and the benchmark baseline's (one width per bond, one per
-    angle); and the bonds' and angles' rows and kinds."""
-    from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
-    x = npz["coords"]
-    lam = KELVIN_PER_HARTREE / prior_widths(x, npz["hessian_bohr"], pairs, tri, sigma_x)["temperature_k"]
-    V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
-    H = lam * V.T @ ((H + H.T) / 2) @ V
-    bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
-    plain = sum(np.outer(r, r) / (sigma_x * (1 if len(m) == 2 else _ANGLE_SIGMA_PER_ANG)) ** 2 for m, r in bonds + angles)
-    return displacement(x, npz["reference"], bonds, angles), {
-        "surface": H, "diagonal": matched_diagonal(np.linalg.inv(H), bonds, angles)[1], "predicates": plain}, np.array([q for _, q in bonds + angles]), \
-        np.array([kind(m, elems) for m, _ in bonds + angles])
-
-
-def scaled_loglik(es, precs) -> tuple[float, float]:
-    """(log-likelihood, c) of residuals with precision P/c, the one scale c at its best value."""
-    n = sum(len(e) for e in es)
-    c = sum(float(e @ P @ e) for e, P in zip(es, precs)) / n
-    return 0.5 * (sum(np.linalg.slogdet(P)[1] for P in precs) - n * np.log(2 * np.pi * c) - n), c
-
-
-def draws_from(precs, c, n, rng) -> list:
-    """n sets of residuals, one (k x n) array per molecule, with precision P/c."""
-    return [np.linalg.solve(np.linalg.cholesky(P).T, rng.standard_normal((len(P), n))) * np.sqrt(c) for P in precs]
-
-
-def fourth(sets, precs) -> np.ndarray:
-    """How uneven whitened residuals are: the sum of their fourth powers along each prior's own
-    eigenvectors over the squared sum of squares, for each set (scale-free)."""
-    z = np.vstack([np.sqrt(w)[:, None] * (v.T @ s) for s, (w, v) in zip(sets, map(np.linalg.eigh, precs))])
-    return (z ** 4).sum(axis=0) / (z ** 2).sum(axis=0) ** 2
-
-
-def misfit(es, precs, draws=2000, seed=20261230) -> float:
-    """The probability of whitened residuals this uneven if this prior, at its best scale, described the errors."""
-    got = fourth([np.asarray(e)[:, None] for e in es], precs)[0]
-    return float((1 + (fourth(draws_from(precs, 1.0, draws, np.random.default_rng(seed)), precs) >= got).sum()) / (1 + draws))
-
-
-# -- question 2: correlation alone (D-508) ----------------------------------------------
-
 KINDS = ("bonds to H", "other bonds of C, N, O", "bonds to other elements", "angles with an H end", "other angles")
 
 
@@ -294,233 +237,145 @@ def kind(member, elems) -> int:
     return 0 if "H" in ends else 1 if set(ends) <= set("CNO") else 2
 
 
-class Scaled:
-    """A prior whose force constants in the bonds and angles are multiplied by s_i s_j, one
-    factor per kind of coordinate, the factors fitted by maximum likelihood over all molecules.
+# -- question 2: how much of the surface's correlation the errors have (D-514) -----------
 
-    precs: each molecule's precision over its symmetric displacements; rows: (n_q x k) gradients
-    of its bonds and angles; kinds: the kind of each. The constants are F = J+' P J+, so that
-    J' F J = P and F of a diagonal prior stays its own."""
-
-    def __init__(self, precs, rows, kinds, constants=None):
-        self.K = 1 + max(int(np.max(k)) for k in kinds)
-        self.sizes = [J.shape for J in rows]
-        nq, k = max(s[0] for s in self.sizes), max(s[1] for s in self.sizes)
-        n = len(rows)
-        self.J, self.F, self.pad = np.zeros((n, nq, k)), np.zeros((n, nq, nq)), np.zeros((n, k, k))
-        self.kind = np.full((n, nq), self.K)                         # the last factor is 1: padding
-        for m, (P, J, kd) in enumerate(zip(precs, rows, kinds)):
-            a, b = J.shape
-            A = np.linalg.pinv(J)
-            self.J[m, :a, :b] = J
-            self.F[m, :a, :a] = A.T @ P @ A if constants is None else constants[m]
-            self.kind[m, :a] = kd
-            self.pad[m, range(b, k), range(b, k)] = 1.0
-        self.present = np.isin(np.arange(self.K), np.concatenate([np.asarray(q) for q in kinds]))
-        self.hot = (self.kind[:, :, None] == np.arange(self.K)).astype(float)
-
-    def constants(self, s):
-        f = np.append(s, 1.0)[self.kind]
-        return self.F * f[:, :, None] * f[:, None, :]
-
-    def precisions(self, s) -> list:
-        H = np.einsum("mai,mab,mbj->mij", self.J, self.constants(s), self.J, optimize=True)
-        return [h[:k, :k] for h, (_, k) in zip(H, self.sizes)]
-
-    def moments(self, sets) -> np.ndarray:
-        """(draws x K x K): the quadratic form of every set is s' M s."""
-        M = 0.0
-        for m, e in enumerate(sets):
-            q = (self.J[m, :, :len(e)] @ e)[:, :, None] * self.hot[m][:, None, :]        # each change, filed under its kind
-            M = M + np.einsum("ani,ab,bnj->nij", q, self.F[m], q, optimize=True)
-        return M
-
-    def fit(self, M) -> tuple[float, np.ndarray]:
-        """(log-likelihood without its constant, factors) for one set's moments."""
-        from scipy.optimize import minimize
-        use = np.flatnonzero(self.present)
-
-        def cost(v):
-            s = np.ones(self.K)
-            s[use] = np.exp(v)
-            G = self.constants(s)
-            H = np.einsum("mai,mab,mbj->mij", self.J, G, self.J, optimize=True) + self.pad
-            t = np.einsum("mab,mab->ma", self.J @ np.linalg.inv(H) @ self.J.transpose(0, 2, 1), G)
-            T = np.einsum("ma,mai->i", t, self.hot)
-            return 0.5 * (s @ M @ s - np.linalg.slogdet(H)[1].sum()), (s * (M @ s) - T)[use]
-        n = sum(k for _, k in self.sizes)
-        start = np.full(len(use), 0.5 * np.log(n / max(M.sum(), 1e-300)))
-        r = minimize(cost, start, jac=True, method="L-BFGS-B", bounds=[(v - 6, v + 6) for v in start], options={"ftol": 1e-12, "gtol": 1e-6})
-        s = np.ones(self.K)
-        s[use] = np.exp(r.x)
-        return -float(r.fun), s
+def independent(rows, n_bonds, C) -> list:
+    """Which bonds and angles fix every symmetric displacement once: the distinct bonds, then one at a
+    time the angle the ones taken settle least, as the share of its variance under ``C`` they leave."""
+    L = np.linalg.cholesky(C)
+    a = np.asarray(rows) @ L
+    a /= np.linalg.norm(a, axis=1)[:, None]
+    B, took = np.zeros((0, a.shape[1])), []
+    left = lambda i: a[i] - B.T @ (B @ a[i])  # noqa: E731
+    for i in range(n_bonds):
+        if np.linalg.norm(v := left(i)) > 1e-3:
+            B, took = np.vstack([B, v / np.linalg.norm(v)]), [*took, i]
+    while len(took) < a.shape[1]:
+        rest = [i for i in range(n_bonds, len(a)) if i not in took]
+        size = [np.linalg.norm(left(i)) for i in rest]
+        if not rest or max(size) < 1e-3:
+            raise ValueError("the bonds and angles do not fix every symmetric displacement")
+        i = rest[int(np.argmax(np.round(size, 9)))]
+        v = left(i)
+        B, took = np.vstack([B, v / np.linalg.norm(v)]), [*took, i]
+    return took
 
 
-class Pushed:
-    """Errors left by independent random forces in the bonds and angles, one force size per kind
-    of coordinate, fitted by maximum likelihood (D-512). With H the surface's Hessian and J the
-    rows of the bonds and angles, their covariance is H^-1 (J' D J) H^-1: the forces are what a
-    level of theory gets wrong, and H turns them into displacements (the paper's Sec. 2.2).
-    Such errors are correlated too, by the same Hessian, but not as its inverse says."""
-
-    def __init__(self, Hs, rows, kinds):
-        self.H, self.sizes = [np.asarray(H) for H in Hs], [len(H) for H in Hs]
-        self.K, n, k = 1 + max(int(np.max(q)) for q in kinds), len(Hs), max(self.sizes)
-        self.present = np.isin(np.arange(self.K), np.concatenate([np.asarray(q) for q in kinds]))
-        self.G, self.pad = np.zeros((n, self.K, k, k)), np.zeros((n, k, k))
-        self.to_forces = []                                             # each molecule's u -> forces, for the start values
-        for m, (J, q) in enumerate(zip(rows, kinds)):
-            b = self.sizes[m]
-            for i in np.unique(q):
-                self.G[m, i, :b, :b] = J[q == i].T @ J[q == i]
-            self.pad[m, range(b, k), range(b, k)] = 1.0
-            self.to_forces.append((np.linalg.pinv(J.T), np.asarray(q)))
-        self.logdet = sum(np.linalg.slogdet(H)[1] for H in self.H)
-
-    def precisions(self, s) -> list:
-        F = np.einsum("k,mkij->mij", np.square(s), self.G)
-        return [H @ np.linalg.solve(f[:b, :b], H) for H, f, b in zip(self.H, F, self.sizes)]
-
-    def moments(self, sets) -> np.ndarray:
-        """(draws x molecules x k): H e of every set."""
-        out = np.zeros((np.shape(sets[0])[1], len(self.H), self.G.shape[-1]))
-        for m, (H, e) in enumerate(zip(self.H, sets)):
-            out[:, m, :len(H)] = (H @ e).T
-        return out
-
-    def fit(self, u) -> tuple[float, np.ndarray]:
-        """(log-likelihood without its constant, as Scaled.fit gives it; the force sizes) for one set."""
-        from scipy.optimize import minimize
-        use = np.flatnonzero(self.present)
-        f = [A @ v[:b] for (A, _), v, b in zip(self.to_forces, u, self.sizes)]
-        square = [np.concatenate([g[q == i] for g, (_, q) in zip(f, self.to_forces)]) for i in use]
-        start = np.array([0.5 * np.log(max(float(np.mean(g ** 2)), 1e-300)) for g in square])
-
-        def cost(v):
-            s2 = np.zeros(self.K)
-            s2[use] = np.exp(2 * v)
-            F = np.einsum("k,mkij->mij", s2, self.G) + self.pad
-            A = np.linalg.inv(F)
-            w = np.einsum("mij,mj->mi", A, u)
-            g = np.einsum("mij,mkij->k", A, self.G) - np.einsum("mi,mkij,mj->k", w, self.G, w, optimize=True)
-            return 0.5 * (np.linalg.slogdet(F)[1].sum() + float((u * w).sum())), (s2 * g)[use]
-        r = minimize(cost, start, jac=True, method="L-BFGS-B", bounds=[(v - 6, v + 6) for v in start], options={"ftol": 1e-12, "gtol": 1e-6})
-        s = np.ones(self.K)
-        s[use] = np.exp(r.x)
-        return self.logdet - float(r.fun), s
+def coordinates(elems, pairs, tri, npz, sigma_x, euclidean=False) -> tuple:
+    """(errors, widths, correlations, kinds) of an independent set of bonds (A) and angles (degrees): the
+    tilted minimum less the reference, and what the surface's prior says of them. ``euclidean``
+    picks the angles by the atoms' displacements instead of the prior."""
+    x = npz["coords"]
+    lam = KELVIN_PER_HARTREE / prior_widths(x, npz["hessian_bohr"], pairs, tri, sigma_x)["temperature_k"]
+    V, H = symmetric_space(elems, x), npz["hessian_bohr"] / BOHR ** 2
+    C = np.linalg.inv(lam * V.T @ ((H + H.T) / 2) @ V)
+    bonds, angles = distinct(pairs, V, x), distinct(tri, V, x)
+    both = bonds + angles
+    took = [both[i] for i in independent([r for _, r in both], len(bonds), np.eye(len(C)) if euclidean else C)]
+    J = np.array([r for _, r in took])
+    S = J @ C @ J.T
+    w = np.sqrt(np.diag(S))
+    return np.array([value(x, m) - value(npz["reference"], m) for m, _ in took]), w, S / np.outer(w, w), np.array([kind(m, elems) for m, _ in took])
 
 
-#: The answers question 2 can have. "correlated" means better than no correlation, but the
-#: inverse Hessian is not told from random forces acting through the same Hessian.
-ANSWERS = ("yes", "correlated", "no", "undecided")
+class Strength:
+    """The errors of every molecule are normal, with covariance W ((1-t) 1 + t R) W: R the surface's
+    correlations, W its widths times one free factor per kind of coordinate. t = 0: independent
+    errors; t = 1: the inverse Hessian's correlations. The factors are at their best values for
+    each t. They only rescale the errors, so the distribution of the likelihood ratio does not
+    depend on them, and simulating with the factors at 1 gives exact p values."""
+    T = np.linspace(0.0, 1.0, 21)
+
+    def __init__(self, Rs, kinds):
+        self.kinds = [np.asarray(k) for k in kinds]
+        self.use = np.unique(np.concatenate(self.kinds))
+        self.hot = [(k[:, None] == self.use).astype(float) for k in self.kinds]
+        self.n = sum(h.sum(axis=0) for h in self.hot)
+        self.M = [[(1 - t) * np.eye(len(R)) + t * np.asarray(R) for R in Rs] for t in self.T]
+        self.inv = [[np.linalg.inv(m) for m in ms] for ms in self.M]
+        self.logdet = np.array([sum(np.linalg.slogdet(m)[1] for m in ms) for ms in self.M])
+
+    def draws(self, i, n, rng) -> list:
+        """n sets of errors over their widths, at T[i], the factors at 1."""
+        return [np.linalg.cholesky(m) @ rng.standard_normal((len(m), n)) for m in self.M[i]]
+
+    def fit(self, sets) -> tuple:
+        """(log-likelihood, up to a constant, for each set and t; the factors for each)."""
+        n_sets = np.shape(sets[0])[1]
+        ll, factors = np.zeros((n_sets, len(self.T))), np.zeros((n_sets, len(self.T), len(self.use)))
+        filed = [np.asarray(z)[:, :, None] * h[:, None, :] for z, h in zip(sets, self.hot)]      # each error under its kind
+        for i, invs in enumerate(self.inv):
+            A = sum(np.einsum("idk,idl->dkl", f, np.einsum("ij,jdl->idl", v, f)) for f, v in zip(filed, invs))
+            g = self._best(A)
+            ll[:, i] = np.log(g) @ self.n - 0.5 * np.einsum("dk,dkl,dl->d", g, A, g) - 0.5 * self.logdet[i]
+            factors[:, i] = 1 / g
+        return ll, factors
+
+    def _best(self, A):
+        """The g > 0 that minimises g'Ag/2 - n.log(g), by damped Newton steps (the function is self-concordant)."""
+        g = np.sqrt(self.n / np.einsum("dkk->dk", A))
+        for _ in range(200):
+            grad = np.einsum("dkl,dl->dk", A, g) - self.n / g
+            step = np.linalg.solve(A + np.einsum("dk,kl->dkl", self.n / g ** 2, np.eye(len(self.n))), grad[:, :, None])[:, :, 0]
+            size = np.sqrt(np.maximum((grad * step).sum(axis=1), 0.0))
+            if size.max() < 1e-9:
+                return g
+            g = g - step / (1 + np.where(size > 0.25, size, 0.0))[:, None]
+        raise RuntimeError("the width factors did not converge")
 
 
-def correlation_test(es, Hs, Ps, rows, kinds, truths=None, draws=500, seed=20261230) -> dict:
-    """Do the errors follow the surface's correlations (D-508 b, c; D-512)?
-
-    Hs and Ps: the surface's and the matched diagonal prior's precisions; the third candidate is
-    Pushed. Each has one factor per kind of coordinate, refitted in every simulated set. truths:
-    {name: precisions} of other independent errors: the 5% point against no correlation is the
-    highest over all the simulated cases without correlation (D-509 c)."""
-    diag = []
-    for J, P in zip(rows, Ps):                                       # the diagonal prior's own constants, 1/w^2
-        A = np.einsum("ai,aj->aij", J, J).reshape(len(J), -1).T
-        w, *_ = np.linalg.lstsq(A, P.ravel(), rcond=None)
-        diag.append(np.diag(w))
-    model = {"surface": Scaled(Hs, rows, kinds), "diagonal": Scaled(Ps, rows, kinds, constants=diag), "forces": Pushed(Hs, rows, kinds)}
-    rng = np.random.default_rng(seed)
-
-    def fitted(sets) -> dict:
-        """The log-likelihoods, factors and unevenness of every set under every candidate."""
-        out = {}
-        for n, c in model.items():
-            got = [c.fit(M) for M in c.moments(sets)]
-            out[n] = (np.array([v for v, _ in got]), [s for _, s in got],
-                      np.array([fourth([e[:, [i]] for e in sets], c.precisions(s))[0] for i, (_, s) in enumerate(got)]))
-        return out
-    gain = lambda f, other: f["surface"][0] - f[other][0]  # noqa: E731
-    seen = fitted([np.asarray(e)[:, None] for e in es])
-    best = {n: seen[n][1][0] for n in model}
-    d, over_forces = float(gain(seen, "diagonal")[0]), float(gain(seen, "forces")[0])
-    if_true = {n: fitted(draws_from(model[n].precisions(best[n]), 1.0, draws, rng)) for n in model}
-    others = {n: gain(fitted(draws_from(P, 1.0, draws, rng)), "diagonal") for n, P in (truths or {}).items()}
-    without = {"the fitted diagonal prior": gain(if_true["diagonal"], "diagonal"), **others}
-    share = lambda hits: float((1 + np.sum(hits)) / (1 + draws))  # noqa: E731
-    p_none = {n: share(v >= d) for n, v in without.items()}
-    p_diag, p_surf = max(p_none.values()), share(gain(if_true["surface"], "diagonal") <= d)
-    p_forces = share(gain(if_true["forces"], "forces") >= over_forces)
-    own = {n: share(if_true[n][n][2] >= seen[n][2][0]) for n in model}
-
-    def answer(d, over, better, worse, beats, even_s, even_d, even_f) -> str:
-        """better: than any error without correlation; worse: than the surface would do if it were
-        right; beats: more than random forces would let it; even_: the errors are as even as that
-        candidate would make them."""
-        if abs(d) < 1e-6:                                            # one prior twice: the sign is rounding
-            return "undecided"
-        if d > 0 and better:
-            return "yes" if even_s and over > 0 and beats else "correlated" if even_s or even_f else "undecided"
-        return "no" if d < 0 and worse and even_d else "undecided"
-    # The same rule for the simulated sets, by the 5% points of the distributions above.
-    high, low = max(np.quantile(v, 0.95) for v in without.values()), np.quantile(gain(if_true["surface"], "diagonal"), 0.05)
-    high_forces = np.quantile(gain(if_true["forces"], "forces"), 0.95)
-    even = {n: np.quantile(if_true[n][n][2], 0.95) for n in model}
-
-    def chances(f) -> dict:
-        a, b = gain(f, "diagonal"), gain(f, "forces")
-        got = [answer(x, y, x > high, x < low, y > high_forces, *(f[n][2][i] <= even[n] for n in ("surface", "diagonal", "forces")))
-               for i, (x, y) in enumerate(zip(a, b))]
-        return {q: got.count(q) / draws for q in ANSWERS}
-    x, y = (model[n].precisions(best[n]) for n in ("surface", "diagonal"))
-    each = [0.5 * (np.linalg.slogdet(H)[1] - np.linalg.slogdet(P)[1] - e @ H @ e + e @ P @ e) for e, H, P in zip(es, x, y)]
-    # The surface's constants depend on the units in which angles are compared with bonds; here they are degrees and A.
-    unit = [np.where(np.asarray(k) >= 3, np.pi / 180, 1.0) for k in kinds]
-    turned = [J * u[:, None] for J, u in zip(rows, unit)]
-    one = [np.asarray(e)[:, None] for e in es]
-    a, b = Scaled(Hs, turned, kinds), Scaled(Ps, turned, kinds, constants=[w / np.outer(u, u) for w, u in zip(diag, unit)])
-    return {"directions": sum(map(len, es)), "loglik_gain": d, "over_forces": over_forces,
-            "answer": answer(d, over_forces, p_diag < 0.05, p_surf < 0.05, p_forces < 0.05,
-                             *(own[n] >= 0.05 for n in ("surface", "diagonal", "forces"))),
-            "p_if_diagonal": p_diag, "p_if_surface": p_surf, "p_if_forces": p_forces, "p_fit": own,
-            "five_percent": {"diagonal": float(high), "surface": float(low), "forces": float(high_forces)},
-            "chances": {n: chances(f) for n, f in if_true.items()}, "p_without_correlation": p_none,
-            "false_preference": {n: float(np.mean(v > high)) for n, v in without.items()},
-            "gain_in_radians": a.fit(a.moments(one)[0])[0] - b.fit(b.moments(one)[0])[0],
-            "each": [float(v) for v in each], "width_factors": {n: list(1 / best[n]) for n in ("surface", "diagonal")}}
+def strength(errors, widths, Rs, kinds, draws=400, seed=20261230) -> dict:
+    """t with its 95% interval: every t whose likelihood ratio is not among the largest 5% when that t is true."""
+    model, rng = Strength(Rs, kinds), np.random.default_rng(seed)
+    ratio = lambda ll: 2 * (ll.max(axis=1)[:, None] - ll)  # noqa: E731
+    ll, factors = model.fit([(np.asarray(e) / w)[:, None] for e, w in zip(errors, widths)])
+    best, seen = int(np.argmax(ll[0])), ratio(ll)[0]
+    sims = [model.fit(model.draws(i, draws, rng))[0] for i in range(len(model.T))]
+    null = np.array([ratio(s)[:, i] for i, s in enumerate(sims)])
+    p = (1 + (null >= seen[:, None] - 1e-9).sum(axis=1)) / (1 + draws)
+    inside, cut_ = model.T[p >= 0.05], np.quantile(null, 0.95, axis=1)
+    found = lambda s: [float(v) for v in np.quantile(model.T[np.argmax(s, axis=1)], (0.025, 0.5, 0.975))]  # noqa: E731
+    f = np.ones(len(KINDS))
+    f[model.use] = factors[0, best]
+    return {"t": float(model.T[best]), "interval": (float(inside.min()), float(inside.max())), "p_none": float(p[0]), "p_surface": float(p[-1]),
+            "coordinates": int(sum(map(len, errors))), "factors": dict(zip(KINDS, map(float, f))),
+            "counts": {KINDS[k]: int(n) for k, n in zip(model.use, model.n)},
+            # what the estimate does when the truth is known: its median and 95% range, and how often the other end is ruled out
+            "if_none": found(sims[0]), "if_surface": found(sims[-1]),
+            "tells_none": float(np.mean(ratio(sims[0])[:, -1] > cut_[-1])), "tells_surface": float(np.mean(ratio(sims[-1])[:, 0] > cut_[0])),
+            "by_construction": found(model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0])}
 
 
-#: Sizes of independent errors for the false-preference rate: the paper's Table 3 (A) and the
-#: angle errors of the theory minima (degrees), by kind; and one size for all bonds.
-TABLE_3_SIZES = {"hf": (0.0038, 0.0106, 0.0137, 1.48, 1.48), "b3lyp": (0.0019, 0.0036, 0.0068, 0.49, 0.49)}
-ONE_SIZE = {"hf": (0.0087, 0.0087, 0.0087, 1.48, 1.48), "b3lyp": (0.0029, 0.0029, 0.0029, 0.49, 0.49)}
+def followed(R, kinds, factors, n, rng):
+    """n sets of errors (over their widths) when only the angles know the surface: the bonds miss their targets
+    independently, and the angles go to the minimum of the surface at those bonds, moved by independent
+    forces of their own. The shifted minimum does this by itself, whatever the targets' errors are."""
+    K, b = np.linalg.inv(R), np.asarray(kinds) < 3
+    e = factors[np.asarray(kinds)][:, None] * rng.standard_normal((len(R), n))
+    if b.all():
+        return e
+    out = e.copy()
+    out[~b] = -np.linalg.solve(K[np.ix_(~b, ~b)], np.sqrt(np.diag(K)[~b])[:, None] * e[~b] + K[np.ix_(~b, b)] @ e[b])
+    return out
 
 
-#: The pool's two largest errors, known before the test: ammonia's angles and dioxirane's O-O bond (D-512).
+#: The pool's two largest errors, known before the test: ammonia's angles and dioxirane's O-O bond (D-512, D-514).
 OUTLIERS = ("ammonia", "dioxirane")
 
 
-def shape_test(rows, level, out_dir, draws=500) -> dict:
+def strength_test(rows, level, out_dir, draws=400) -> dict:
+    """The main version leaves the two known outliers out; the repeats change one choice each."""
     from dev.offset_references import CALIBRATION_RE
     elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
-    es, priors, Js, kinds = zip(*(residual(elems[r["key"]], [tuple(p) for p in r["pairs"]], [tuple(a) for a in r["angles"]],
-                                           dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"]) for r in rows))
-    P = {c: [p[c] for p in priors] for c in CANDIDATES}
-    truths = {n: [J.T @ np.diag(1 / np.array(w[level])[k] ** 2) @ J for J, k in zip(Js, kinds)]
-              for n, w in (("independent, sizes of Table 3", TABLE_3_SIZES), ("independent, one size for bonds", ONE_SIZE))}
-    out = correlation_test(es, P["surface"], P["diagonal"], Js, kinds, truths, draws)
-    k = int(np.argmax(np.abs(out["each"])))
-    out["largest"], out["favouring_surface"] = (rows[k]["key"], out["each"][k]), int(np.sum(np.array(out["each"]) > 0))
-    out["repeats"] = {}
-    for name, left in (("without the largest share", {rows[k]["key"]}), ("without " + " and ".join(OUTLIERS), set(OUTLIERS))):
-        keep = [i for i, r in enumerate(rows) if r["key"] not in left]
-        if keep and len(keep) < len(rows):
-            less = lambda a: [a[i] for i in keep]  # noqa: E731
-            rest = correlation_test(*map(less, (es, P["surface"], P["diagonal"], Js, kinds)), {n: less(v) for n, v in truths.items()}, draws)
-            out["repeats"][name] = {q: rest[q] for q in ("loglik_gain", "over_forces", "p_if_diagonal", "p_if_surface", "p_if_forces", "p_fit", "answer")}
-    # The priors as the fits use them, one scale each: a description, no verdict (D-508 d).
-    best = scaled_loglik(es, P["diagonal"])[0]
-    out["as_used"] = {c: {"gain_over_diagonal": scaled_loglik(es, P[c])[0] - best, "p_fit": misfit(es, P[c])}
-                      for c in CANDIDATES if c != "diagonal"}
-    return out
+
+    def one(keep, euclidean=False, even=False):
+        got = [coordinates(elems[r["key"]], [tuple(p) for p in r["pairs"]], [tuple(a) for a in r["angles"]],
+                           dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"], euclidean) for r in rows if keep(r["key"])]
+        e, w, R, k = zip(*got)
+        return {"molecules": len(got), **strength(e, [np.ones(len(v)) for v in w] if even else w, R, k, draws)}
+    rest = lambda key: key not in OUTLIERS  # noqa: E731
+    return {**one(rest), "repeats": {"with " + " and ".join(OUTLIERS): one(lambda key: True), "another choice of angles": one(rest, euclidean=True),
+                                     "one width for each kind": one(rest, even=True)}}
 
 
 TABLE_3 = ("to hydrogen", "C-C, C-N, C-O", "C-F, C-Cl", "C-S", "other")
@@ -530,6 +385,21 @@ def table_3_kind(a: str, b: str) -> str:
     """The row of the paper's Table 3 that a bond between these elements belongs to."""
     pair = "-".join(sorted((a, b)))
     return TABLE_3[0] if "H" in (a, b) else next((k for k in TABLE_3[1:4] if pair in k.split(", ")), TABLE_3[4])
+
+
+#: rms error of the theory minimum's angles over the reference pool, degrees (D-509): the angle predicates of ``class_widths``.
+ANGLE_ERROR_DEG = {"hf": 1.48, "b3lyp": 0.49}
+
+
+def class_widths(level: str) -> dict:
+    """{row of Table 3: the rms error (A) the class offsets leave in the pool, each molecule left out in turn}."""
+    found: dict = {}
+    for name, c in pooled_errors(level).items():
+        for key, own in c["errors_ang"].items():
+            others = [e for k, v in c["errors_ang"].items() if k != key for e in v]
+            if others:
+                found.setdefault(table_3_kind(*name.split("-")), []).extend(e - float(np.mean(others)) for e in own)
+    return {k: float(np.sqrt(np.mean(np.square(v)))) for k, v in found.items()}
 
 
 def bond_widths(rows: list, level: str, out_dir: Path) -> list:
@@ -598,23 +468,14 @@ def table(out_dir: Path) -> str:
                   f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms; "
                   f"angles of the uncorrected minimum {s['error_angle_theory_deg']:.2f} deg rms"]
         lines += width_lines(bond_widths(rows, level, out_dir))
-        g = shape_test(rows, level, out_dir)
-        pct = lambda c: ", ".join(f"{q} {v:.0%}" for q, v in c.items())  # noqa: E731
-        lines += [f"  question 2, are the errors correlated as the inverse Hessian says: {g['answer']}",
-                  f"    log-likelihood of the surface over no correlation {g['loglik_gain']:+.2f} ({g['gain_in_radians']:+.2f} with angles in radians) and over random "
-                  f"forces {g['over_forces']:+.2f}, on {g['directions']} symmetric displacements, each with one factor per kind of coordinate "
-                  f"(p {g['p_if_diagonal']:.3f} if there is no correlation, {g['p_if_forces']:.3f} if the errors come from random forces, {g['p_if_surface']:.3f} "
-                  f"if the surface is right); better than no correlation for {g['favouring_surface']} of {len(rows)} molecules; "
-                  f"largest share {g['largest'][0]} {g['largest'][1]:+.2f}",
-                  "    are the errors as even as each would make them (p): " + ", ".join(f"{n} {v:.3f}" for n, v in g["p_fit"].items()),
-                  *(f"    chances of each answer if the truth is {n}: {pct(c)}" for n, c in g["chances"].items()),
-                  "    preferred to no correlation by chance: " + ", ".join(f"{v:.0%} ({n})" for n, v in g["false_preference"].items()),
-                  *(f"    width factors, {c}: " + ", ".join(f"{n} {v:.2f}" for n, v in zip(KINDS, w)) for c, w in g["width_factors"].items()),
-                  *(f"    {n}: {w['loglik_gain']:+.2f} over no correlation, {w['over_forces']:+.2f} over random forces, {w['answer']} (p {w['p_if_diagonal']:.3f}, "
-                    f"{w['p_if_forces']:.3f}, {w['p_if_surface']:.3f}; even: surface {w['p_fit']['surface']:.3f}, diagonal {w['p_fit']['diagonal']:.3f})"
-                    for n, w in g["repeats"].items()),
-                  "  the priors as the fits use them, one scale each, log-likelihood over the matched diagonal one (p that the errors are as even as it says): "
-                  + ", ".join(f"{c} {v['gain_over_diagonal']:+.2f} ({v['p_fit']:.3f})" for c, v in g["as_used"].items())]
+        g = strength_test(rows, level, out_dir)
+        span = lambda v: f"{v[1]:.2f} ({v[0]:.2f} to {v[2]:.2f})"  # noqa: E731
+        lines += [f"  question 2, the strength t of the surface's correlations in the errors: {g['t']:.2f} (95% interval {g['interval'][0]:.2f} to {g['interval'][1]:.2f}); "
+                  f"{g['coordinates']} independent bonds and angles of {g['molecules']} molecules, without {' and '.join(OUTLIERS)}; p {g['p_none']:.3f} for t = 0, {g['p_surface']:.3f} for t = 1",
+                  f"    the estimate's median and 95% range if the truth is 0: {span(g['if_none'])}; 1: {span(g['if_surface'])}; if only the angles follow the surface: {span(g['by_construction'])}",
+                  f"    chance that the interval leaves out 1 when the truth is 0: {g['tells_none']:.0%}; 0 when it is 1: {g['tells_surface']:.0%}",
+                  "    true width over the prior's, by kind: " + ", ".join(f"{k} {g['factors'][k]:.2f} ({n})" for k, n in g["counts"].items()),
+                  *(f"    {n}: {v['t']:.2f} ({v['interval'][0]:.2f} to {v['interval'][1]:.2f}), {v['coordinates']} of {v['molecules']} molecules" for n, v in g["repeats"].items())]
     return "\n".join(lines)
 
 

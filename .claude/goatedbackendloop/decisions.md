@@ -3959,3 +3959,18 @@
 - Six molecules had no g tensor (dimethyl ether and the five without an equilibrium reference); scripts/paper_electronic_g.py computes them and repeats water as a check.
 - Job order: theory, HF, CCSD(T), B3LYP, and last the five molecules without an equilibrium reference.
 - Source: stated by user (the three answers); the zero width, the rerun of the theory and the order are mine.
+
+### D-514 · T-238: outcome of review round 5, and simpler rules (2026-12-30)
+- State of knowledge: the final runs (commit 9a72b86) had three theory results and no fit when this was written; no comparison read; the correlation test never run on the pool.
+- Five fresh lenses: 11 majors, about 33 minors. Reports in the scratchpad, review/r5. The majors point the same way: the rules had grown until text, code and simulation disagreed, and some could not give the answers promised. So this round removes rules.
+- (a) One rule for "more accurate" (replaces D-507 v, D-508, D-509, D-512 b): both data weights (Eq. 7 and shared-error) and every version of the separate predicates (as run; in symmetry; class offsets: with the pool's own widths by kind of bond; MP2 targets: with MP2's angles, as run and in symmetry) must have the adjusted interval on the same side of zero. Six comparisons (full/class offsets, full/MP2, single substitution/class offsets; two levels), 99.2% intervals. Repeats carry no verdict: without the electronic term, planar molecules without C, without the most influential molecule, without the disputed references, formaldehyde against its experimental structure. The separate Eq. (7) single-substitution comparison is gone.
+- (b) Said in advance: with full data this rule almost never gives a direction (the statistician's simulation: at most 0.1% of studies), so question 1 will be answered by a bound. power() now simulates this exact rule.
+- (c) A stronger rival: separate predicates with the widths the reference pool gives (HF 3.8, 10.6, 7.1, 20.9 mA by kind, angles 1.48 deg; B3LYP 1.9, 3.6, 5.8, 7.9, 0.49 deg). It uses the pool only, as the offsets do. The hybrid must beat it too.
+- (d) Question 2 is now one estimated number per level: t, the strength of the surface's correlations in the real errors of the shifted minimum (0 none, 1 as the inverse Hessian says), with a 95% interval from inverted likelihood-ratio tests. One free width factor per kind of coordinate; the ratio's distribution does not depend on them, so the simulated p values are exact. Main version without ammonia and dioxirane, the pool's two known outliers, named before the run; repeats with them, with another choice of angles, with one width per kind, and with PBE0/def2-TZVP. The four answers and the random-forces rival are gone. Expected precision with model Hessians: about 0.35 at t = 0 and 0.25 at t = 1 (one standard deviation).
+- (e) Part of t is there by construction: the angles of the shifted minimum follow the surface when the bonds are moved. The script prints what t would be if only that were true.
+- (f) Question 4 has no yes or no: z by kind of bond beside 1, with the values known from earlier runs (0.51 HF, 0.46 B3LYP) stated.
+- (g) Formaldehyde: the main reference stays (chosen before), its experimental r_e (0.05% from the constants instead of 0.17%) is a repeat.
+- Not taken: replacing formaldehyde's main reference now; a third data weighting.
+- Changes of the method (the hybrid fit itself): none.
+- Round 5 does not count as clean. Round 6 is the last of phase A (D-498).
+- Source: assumption, unconfirmed (rules simplified and made stricter by me; no default changes)

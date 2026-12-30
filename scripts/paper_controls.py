@@ -15,8 +15,9 @@ only along the displacements that keep the point group. The fits:
   hybrid_quadratic  the hybrid itself, its surface taken as quadratic about its answer
                     (a check: it must return the hybrid's structure)
   same_weights      the benchmark's me_w (me_w_mp2) held in the molecule's point group. As run,
-                    that fit is free to leave it, and a planar molecule can pucker. The run's
-                    own score stays the main comparison (D-499, D-503); this one goes beside it
+                    that fit is free to leave it, and a planar molecule can pucker
+  class_widths      the same with the widths the reference pool gives: the error the class offsets
+                    leave in each kind of bond, and the angles' (class-offset runs)
   classic           the same for me (me_mp2): each constant weighted on its own
   classic_theory    the same for me_raw (class-offset runs): predicates on the theory minimum
   matched           a diagonal prior on every distinct bond and valence angle, centred on the
@@ -32,18 +33,23 @@ only along the displacements that keep the point group. The fits:
 Each prior is also fitted with the 0.1% floor lowered (FLOORS), and (D-504)
   "shared"          with weights that treat the correction's error as common to the species
                     (SHARED), along each of the parent's principal axes, beside the stated
-                    uncertainty and an independent part; the electronic contribution
-                    (docs/paper/electronic_g.json) is added to the constants
-  "electronic"      with Eq. (7) and the electronic contribution
+                    uncertainty and an independent part
+  "no electronic"   with Eq. (7) and without the electronic contribution the runs add
+  "A and B"         with Eq. (7), planar molecules only: without C, whose error a planar force
+                    field ties to those of A and B
   "published"       with the corrections the reference's own source prints, at a high level of
-                    theory (docs/paper/published_corrections.json), instead of the fit level's,
-                    the electronic contribution from the same g tensors as above, and weights of the same form as "shared", ten times tighter. Species and
-                    constants the source does not print are left out
+                    theory (docs/paper/published_corrections.json), instead of the fit level's, our
+                    electronic contribution, and weights of the same form as "shared", ten times
+                    tighter. Species and constants the source does not print are left out
 
-``power`` asks what the comparisons can show at all: with structures drawn from one prior or
-the other (at the size of the errors the class offsets leave) and constants drawn from their
-covariance, what mean difference is expected and how often each verdict comes out; and which
-rms z a perfectly calibrated posterior gives.
+The comparisons that can end in "more accurate" are COMPARISONS, by one rule (``outcome``): the
+adjusted interval lies on one side of zero for both data weights and every version of the
+separate predicates (D-514).
+
+``power`` asks what these comparisons can show at all: with structures drawn from one prior or
+the other (at the size of the errors the class offsets leave) and errors of the constants drawn
+from either data covariance, what mean difference is expected and how often the rule is met; and
+which rms z a perfectly calibrated posterior gives.
 """
 from __future__ import annotations
 
@@ -137,53 +143,37 @@ class Inputs:
         own = [next(b for m, b in known if np.allclose(m, q, atol=1e-6)) for q in z["masses"]]
         return np.array([own[int(q)]["ABC"[int(a)]] for q, a in zip(z["constant_species"], z["constant_axis"])], dtype=float)
 
-    def electronic_mhz(self, mol, table: dict):
-        """What the electronic contribution adds to each constant: -(m_e/m_p) g B."""
-        from backend.spectral.correction_models import M_E_OVER_M_P
-        g = np.array([table[n][a] for n, a in self.constant_names(mol)])
-        return -M_E_OVER_M_P * g * self.z["observed_mhz"]
-
-    def published(self, mol, species: dict, g: dict | None = None):
-        """(target, kept): the measured B0 with a source's printed corrections
-        {name: {"vib_mhz": [A, B, C], "elec_mhz": [...] or None, "other_mhz": [...]}}, and which of
-        them it prints. With ``g`` (the molecule's g tensors) the electronic part is our own."""
+    def published(self, mol, species: dict):
+        """(target, kept): the measured B0 with a source's printed corrections {name: {"vib_mhz":
+        [A, B, C], "other_mhz": [...]}} and the electronic term of the run, and which of them it prints."""
         z = self.z
         add = np.full(len(z["constant_axis"]), np.nan)
-        own = self.electronic_mhz(mol, g) if g else None
         for i, (n, a) in enumerate(self.constant_names(mol)):
             s = species.get(n) or {}
-            vib, elec = (s.get("vib_mhz") or [None] * 3)[a], (s.get("elec_mhz") or [0.0] * 3)[a]
-            elec = elec if own is None else own[i]
-            if vib is not None and elec is not None:
-                add[i] = vib + elec + (s.get("other_mhz") or [0.0] * 3)[a]
+            vib = (s.get("vib_mhz") or [None] * 3)[a]
+            if vib is not None:
+                add[i] = vib + z["electronic_mhz"][i] + (s.get("other_mhz") or [0.0] * 3)[a]
         return self.measured_mhz(mol) + add, np.isfinite(add)
 
-    def data(self, weights=1e-3, target=None, keep=None):
+    def model_mhz(self, u) -> np.ndarray:
+        """The rigid constants of the structure at u, in the order of the data."""
         from backend.spectral.centrifugal_distortion import rotational_constants_mhz
+        abc = [rotational_constants_mhz(self.coords(u), m) for m in self.z["masses"]]
+        return np.array([abc[int(s)][int(a)] for s, a in zip(self.z["constant_species"], self.z["constant_axis"])], float)
+
+    def data(self, weights=1e-3, target=None, keep=None):
         z = self.z
         keep = np.arange(len(z["target_mhz"])) if keep is None else np.flatnonzero(keep)
         L = np.linalg.cholesky(self.covariance(weights)[np.ix_(keep, keep)])
-        rows = [(int(z["constant_species"][i]), int(z["constant_axis"][i])) for i in keep]
-        target = (z["target_mhz"] if target is None else target)[keep]
-
-        def f(u):
-            c = self.coords(u)
-            abc = [rotational_constants_mhz(c, m) for m in z["masses"]]
-            return solve_triangular(L, target - np.array([abc[s][a] for s, a in rows]), lower=True)
-        return f
+        target = z["target_mhz"] if target is None else target
+        return lambda u: solve_triangular(L, (target - self.model_mhz(u))[keep], lower=True)
 
     def classic_data(self):
         """Each constant weighted on its own, as paper_benchmark.me_targets does: the stated
         and the correction uncertainty combined, with no floor."""
-        from backend.spectral.centrifugal_distortion import rotational_constants_mhz
         z = self.z
         sigma = np.hypot(z["sigma_stated_mhz"], z["sigma_correction_mhz"])
-        rows = list(zip(z["constant_species"].tolist(), z["constant_axis"].tolist()))
-
-        def f(u):
-            abc = [rotational_constants_mhz(self.coords(u), m) for m in z["masses"]]
-            return (np.array([abc[s][a] for s, a in rows]) - z["target_mhz"]) / sigma
-        return f
+        return lambda u: (self.model_mhz(u) - z["target_mhz"]) / sigma
 
     def information(self, weights=1e-3):
         return self.information_of(self.data(weights))
@@ -269,14 +259,24 @@ def hessians(out_dir: Path) -> None:
         print(dest.name, flush=True)
 
 
-def benchmark_prior(inp: Inputs, mol, centres, angles_at=None):
-    """The benchmark's baseline predicates (paper_benchmark.me_fit) on symmetric structures. The angles are
-    centred on the fit level's own minimum, or on the structure ``angles_at``."""
+def predicate_widths(inp: Inputs, mol, level=None) -> list:
+    """[(name, width)] of the separate predicates, A and degrees: sigma_x and the benchmark's angle width, or with
+    ``level`` the errors the reference pool shows, by kind of bond. A bond without a target keeps sigma_x."""
     from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
-    s = float(inp.z["sigma_x_ang"])
+    s, own = float(inp.z["sigma_x_ang"]), ps.class_widths(level) if level else {}
+    aimed = {tuple(sorted(map(int, p))) for p in inp.z["tilt_pairs"]}
+    bond = lambda pairs: own.get(ps.table_3_kind(*(mol.elems[i] for i in pairs[0])), s) if tuple(sorted(pairs[0])) in aimed else s  # noqa: E731
+    return [*((n, bond(pairs)) for n, pairs in mol.bonds.items()),
+            *((n, ps.ANGLE_ERROR_DEG[level] if level else s * _ANGLE_SIGMA_PER_ANG) for n in mol.angles or {})]
+
+
+def benchmark_prior(inp: Inputs, mol, centres, angles_at=None, level=None):
+    """The benchmark's baseline predicates (paper_benchmark.me_fit) on symmetric structures. The angles are
+    centred on the fit level's own minimum, or on the structure ``angles_at``; the widths are
+    predicate_widths(level)."""
     ref = {**mol.internal_coordinates(inp.z["coords_theory"] if angles_at is None else angles_at),
            **{k: v for k, v in centres.items() if k in mol.bonds}}
-    names = [*((n, s) for n in mol.bonds), *((n, s * _ANGLE_SIGMA_PER_ANG) for n in mol.angles or {})]
+    names = predicate_widths(inp, mol, level)
 
     def rows(u):
         got = mol.internal_coordinates(inp.coords(u))
@@ -300,10 +300,6 @@ def label(weights) -> str:
     return weights if isinstance(weights, str) else f"{100 * weights:g}%"
 
 
-def g_table() -> dict:
-    return json.loads((pb.ROOT / "docs" / "paper" / "electronic_g.json").read_text())
-
-
 def published_table() -> dict:
     """The molecules whose source prints CCSD(T) corrections for every species that is fitted. The file
     also holds lower-level and incomplete ones, for the comparison of corrections in S2."""
@@ -316,12 +312,12 @@ def published_table() -> dict:
 MISS = 5e-4
 
 
-def reference_misses(mol, species: dict, g: dict | None = None) -> list:
+def reference_misses(mol, species: dict) -> list:
     """[(species name, axis 0-2, relative difference)]: the measured constants with a source's corrections
-    and our electronic term (the source's own where we have none), against the rigid constants of the
-    reference structure the fits are scored by."""
+    and our electronic term, against the rigid constants of the reference structure the fits are scored by."""
     from backend.spectral.centrifugal_distortion import rotational_constants_mhz
     from backend.spectral.correction_models import M_E_OVER_M_P
+    g = json.loads((pb.ROOT / "docs" / "paper" / "electronic_g.json").read_text())[mol.key]
     x, out = pb.reference_coords(mol), []
     for i in pb.isotopologue_inputs(mol):
         s = species.get(i["name"])
@@ -330,31 +326,45 @@ def reference_misses(mol, species: dict, g: dict | None = None) -> list:
         model = rotational_constants_mhz(x, np.asarray(i["masses"], float))
         for c, b in zip(i["components"], i["obs_b0_mhz"]):
             a = "ABC".index(c)
-            elec = -M_E_OVER_M_P * g[i["name"]][a] * b if g else (s.get("elec_mhz") or [0.0] * 3)[a]
-            if s["vib_mhz"][a] is not None and elec is not None:
+            elec = -M_E_OVER_M_P * g[i["name"]][a] * b
+            if s["vib_mhz"][a] is not None:
                 out.append((i["name"], a, (b + s["vib_mhz"][a] + elec + (s.get("other_mhz") or [0.0] * 3)[a]) / float(model[a]) - 1.0))
     return out
 
 
+def second_reference(key: str):
+    """Formaldehyde's experimental r_e (Lohilahti 2006). Its main reference, a semi-experimental structure, misses
+    its own constants by up to 0.17%, this one by 0.05% (D-514)."""
+    from dev.validation_molecules.formaldehyde import GEOMETRY_RE_EXP
+    return {"formaldehyde": GEOMETRY_RE_EXP}.get(key)
+
+
 def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     inp, arm = Inputs(npz, mol.elems), run["arm"]
-    kinds, z, g = [*FLOORS, *SHARED][:-1], inp.z, g_table().get(mol.key)
-    with_g = z["target_mhz"] + (inp.electronic_mhz(mol, g) if g else 0.0)
-    data = {f: inp.data(f, with_g if f in SHARED else None) for f in kinds}
-    if g:
-        data["electronic"] = inp.data(1e-3, with_g)
+    if not run.get("electronic_term"):
+        raise SystemExit(f"{run['level']} {run['key']} {arm}: a run without the electronic contribution (PAPER_ELECTRONIC=1)")
+    kinds, z = [*FLOORS, *SHARED][:-1], inp.z
+    bare = z["target_mhz"] - z["electronic_mhz"]
+    data = {f: inp.data(f) for f in kinds}
+    data["no electronic"] = inp.data(1e-3, bare)
+    if out_of_plane(inp.x) < 1e-3:
+        data["A and B"] = inp.data(1e-3, keep=z["constant_axis"] != 2)
     printed = {}
     if mol.key in published_table():
-        target, keep = inp.published(mol, published_table()[mol.key]["species"], g)
+        target, keep = inp.published(mol, published_table()[mol.key]["species"])
         if keep.any():
             data["published"] = inp.data("published", target, keep)
             printed = {"constants": int(keep.sum()), "of": len(keep), "level": published_table()[mol.key]["level"],
-                       "reference_misses": max((v for *_, v in reference_misses(mol, published_table()[mol.key]["species"], g)), key=abs)}
+                       "reference_misses": max((v for *_, v in reference_misses(mol, published_table()[mol.key]["species"])), key=abs)}
             kinds.append("published")
     out = {"key": run["key"], "level": run["level"], "arm": arm, "data": run["data"], "commit": run["provenance"]["commit"],
-           "exact_step": run["exact_step"], "electronic_term": bool(g), "directions": int(inp.V.shape[1]), "published": printed,
+           "exact_step": run["exact_step"], "directions": int(inp.V.shape[1]), "published": printed,
            "distinct": {"bonds": len(inp.bonds), "angles": len(inp.angles)}, "fits": {}}
-    score = lambda x: pb.score_coords(mol, x)  # noqa: E731
+    second = second_reference(mol.key)
+
+    def score(x):
+        from scripts.mixed_estimation_baseline import rms_bond_error
+        return {**pb.score_coords(mol, x), **({} if second is None else {"second_bond_rms_ma": rms_bond_error(mol, x, second)[0]})}
 
     def scan(name, prior):
         out["fits"][name] = {label(f): score(inp.fit(d, prior)) for f, d in data.items()}
@@ -365,6 +375,7 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     scan("same_weights", benchmark_prior(inp, mol, centres))
     out["fits"]["classic"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, centres)))}
     if arm == "hybrid":
+        scan("class_widths", benchmark_prior(inp, mol, centres, level=run["level"]))
         out["fits"]["classic_theory"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, {})))}
     terms, prec = inp.matched_terms()
     scan("matched", inp.predicates(terms))
@@ -415,14 +426,14 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
         calc = [abc[int(q)][int(a)] for q, a in zip(z["constant_species"], z["constant_axis"])]
         return solve_triangular(np.linalg.cholesky(cov), target - np.array(calc), lower=True)
     x_free = pb.me_fit(mol, None, z["coords_theory"], s, centres=centres, data_rows=free)
-    # The same free fit with the shared-error weights, and with the electronic term (D-507 t, D-509 b).
-    out["free_baseline"] = {}
-    for name, cov_ in (("shared", inp.covariance("shared")), *([("electronic", z["cov_mhz2"])] if g else [])):
-        x = pb.me_fit(mol, None, z["coords_theory"], s, centres=centres, data_rows=lambda c: free(c, cov_, with_g))
-        out["free_baseline"][name] = {**score(x), "out_of_plane_ma": out_of_plane(x) if out_of_plane(inp.x) < 1e-3 else None}
+    # The baseline as run with the other weights and centres: a full refit, free to leave the point group.
+    out["free_baseline"], shared = {"same_weights": {"0.1%": score(x_free)}}, inp.covariance("shared")
+    again = lambda cov, target, at: score(pb.me_fit(mol, None, at, s, centres=centres, data_rows=lambda c: free(c, cov, target)))  # noqa: E731
+    out["free_baseline"]["same_weights"] |= {"shared": again(shared, z["target_mhz"], z["coords_theory"]),
+                                             "no electronic": again(z["cov_mhz2"], bare, z["coords_theory"])}
     if "same_weights_mp2_angles" in out["fits"]:                  # the MP2 minimum's angles too, not only its bonds (D-512)
         c = np.asarray(run["theory_mp2"]["coords"], dtype=float)
-        out["free_baseline"]["mp2_angles"] = score(pb.me_fit(mol, None, c, s, centres=centres, data_rows=free))
+        out["free_baseline"]["same_weights_mp2_angles"] = {w: again(cov_, z["target_mhz"], c) for w, cov_ in (("0.1%", z["cov_mhz2"]), ("shared", shared))}
     sigma = np.hypot(z["sigma_stated_mhz"], z["sigma_correction_mhz"])
     targets = [{"masses": z["masses"][int(q)], "component": int(a), "value": float(v), "sigma": float(e)}
                for q, a, v, e in zip(z["constant_species"], z["constant_axis"], z["target_mhz"], sigma)]
@@ -457,82 +468,105 @@ TARGET_ERROR_MA = {"hf": 10.4, "b3lyp": 3.8}
 MP2_ERROR_MA = 5.0    # assumed; the reference pool has no MP2 minima
 
 
-def linear_priors(inp: Inputs, mol) -> dict:
+def linear_priors(inp: Inputs, mol, level: str) -> dict:
     """{name: (precision, pull)} over the symmetric displacements from the tilted minimum of the
-    priors the simulation compares. Only the baseline's is pulled away from that minimum: its
-    angles are centred on the uncorrected theory (D-508 j)."""
-    from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
+    priors the simulation compares. Only the separate predicates are pulled away from that minimum:
+    their angles are centred on the uncorrected theory (D-508 j)."""
     s = float(inp.z["sigma_x_ang"])
     alt = float(np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / s ** 2
     pairs = {tuple(sorted(map(int, p))): float(v) for p, v in zip(inp.z["tilt_pairs"], inp.z["tilt_targets_ang"])}
     centres, _ = pb.bond_centres(mol, inp.z["coords_theory"], pairs)
     want = {**mol.internal_coordinates(inp.z["coords_theory"]), **{k: v for k, v in centres.items() if k in mol.bonds}}
     at, h, k = mol.internal_coordinates(inp.z["coords_tilted_minimum"]), 1e-5, inp.V.shape[1]
-    names = [*((n, s) for n in mol.bonds), *((n, s * _ANGLE_SIGMA_PER_ANG) for n in mol.angles or {})]
     ends = [(mol.internal_coordinates(inp.coords(h * e)), mol.internal_coordinates(inp.coords(-h * e))) for e in np.eye(k)]
-    J = np.array([[(a[n] - b[n]) / (2 * h * w) for a, b in ends] for n, w in names])
+
+    def named(at_level):
+        names = predicate_widths(inp, mol, at_level)
+        J = np.array([[(a[n] - b[n]) / (2 * h * w) for a, b in ends] for n, w in names])
+        return J.T @ J, J.T @ np.array([(want[n] - at[n]) / w for n, w in names])
     none = np.zeros(k)
     return {"surface": (inp.alpha * inp.H, none), "matched": (inp.matched_terms()[1], none), "distinct_width": (alt * inp.H, none),
-            "predicates": (J.T @ J, J.T @ np.array([(want[n] - at[n]) / w for n, w in names]))}
+            "same_weights": named(None), "class_widths": named(level)}
 
 
-def simulated(inp: Inputs, mol, level: str, truth: str, draws: int, rng, size_ma=None, weights=1e-3, exact=False) -> dict:
-    """{prior: the bond RMS error (mA) of its fit in each draw}, in the linear model. The true
+#: The two data covariances of a verdict: Eq. (7) and the shared-error weights.
+WEIGHTS = ("0.1%", "shared")
+#: The versions of the separate predicates a verdict must hold against: (words, where the fit is, its name).
+VERSIONS = {"hybrid": (("as run", "free_baseline", "same_weights"), ("in symmetry", "fits", "same_weights"),
+                       ("in symmetry, one width per kind of bond", "fits", "class_widths")),
+            "hybrid_mp2": (("as run", "free_baseline", "same_weights"), ("in symmetry", "fits", "same_weights"),
+                           ("MP2's angles", "free_baseline", "same_weights_mp2_angles"),
+                           ("MP2's angles, in symmetry", "fits", "same_weights_mp2_angles"))}
+#: What can end in "more accurate", at each level (D-514): (data, arm).
+COMPARISONS = (("full", "hybrid"), ("full", "hybrid_mp2"), ("natural", "hybrid"))
+FAMILY = 2 * len(COMPARISONS)       # both levels
+
+
+def simulated(inp: Inputs, mol, level: str, truth: str, draws: int, rng, size_ma=None, errors="0.1%") -> dict:
+    """{(weights, prior): the bond RMS error (mA) of its fit in each draw}, in the linear model. The true
     structure departs from the prior's centre as ``truth`` says, its bonds by ``size_ma`` in all
-    (TARGET_ERROR_MA; 0 for the prior's own size). Also "z": the hybrid's mean square z. ``exact``: constants without error."""
-    F, k = inp.information(weights), inp.V.shape[1]
-    P = linear_priors(inp, mol)
+    (TARGET_ERROR_MA; 0 for the prior's own size). ``errors``: the weights whose covariance the errors
+    of the constants really have, or None for exact constants. Also "z": the mean square z of the
+    hybrid with the weights of Eq. (7). All fits of a draw see the same truth and the same errors."""
+    h, k = 1e-5, inp.V.shape[1]
+    J = np.array([(inp.model_mhz(h * e) - inp.model_mhz(-h * e)) / (2 * h) for e in np.eye(k)]).T
+    P = linear_priors(inp, mol, level)
     bonds = np.array([r for _, r in inp.bonds])
     C = np.linalg.inv(P[truth][0])
     size = TARGET_ERROR_MA[level] if size_ma is None else size_ma
     scale = 1e-3 * size / float(np.sqrt(np.mean(ps.sd(C, inp.bonds) ** 2))) if size else 1.0
     u = scale * np.linalg.cholesky(C) @ rng.standard_normal((k, draws))
-    w, v = np.linalg.eigh(F)
-    noise = (v * np.sqrt(np.clip(w, 0, None))) @ rng.standard_normal((k, draws)) * (not exact)       # J' Sigma^-1 e, covariance F
+    cov = {w: inp.covariance(1e-3 if w == "0.1%" else w) for w in WEIGHTS}
+    wrong = np.linalg.cholesky(cov[errors]) @ rng.standard_normal((len(J), draws)) if errors else np.zeros((len(J), draws))
     out = {}
-    for name, (p, pull) in P.items():
-        err = bonds @ (np.linalg.solve(F + p, F @ u + noise + pull[:, None]) - u)
-        out[name] = 1e3 * np.sqrt(np.mean(err ** 2, axis=0))
-        if name == "surface":
-            out["z"] = np.sum((err / ps.sd(np.linalg.inv(F + p), inp.bonds)[:, None]) ** 2, axis=0), len(bonds)
+    for w, S in cov.items():
+        G = np.linalg.solve(S, J).T
+        F = G @ J
+        for name, (p, pull) in P.items():
+            err = bonds @ (np.linalg.solve(F + p, F @ u + G @ wrong + pull[:, None]) - u)
+            out[w, name] = 1e3 * np.sqrt(np.mean(err ** 2, axis=0))
+            if (w, name) == ("0.1%", "surface"):
+                out["z"] = np.sum((err / ps.sd(np.linalg.inv(F + p), inp.bonds)[:, None]) ** 2, axis=0), len(bonds)
     return out
 
 
 def power(out_dir: Path, draws=4000, seed=20261230) -> str:
-    """What each primary comparison can show, whatever the scores are (D-507 v)."""
-    lines = [f"Simulated with the saved inputs, no score read. Hybrid minus the other prior, bond RMS (mA); verdicts by the paired "
-             f"t interval corrected for {FAMILY} (the study takes the wider of it and the bootstrap). True bond lengths depart from the prior's centre by the errors of the class offsets "
-             f"({TARGET_ERROR_MA['hf']} mA at HF, {TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed).", "",
-             "| level, data, targets, weights | molecules | against | if the true covariance is | and the constants are | expected difference | half-width | "
-             f"half-width, share of the other's error | hybrid better | hybrid worse | largest difference not excluded, median share of the other's error |",
-             "|---|---:|---|---|---|---:|---:|---:|---:|---:|---:|"]
-    tail = []
-    for level, (data, arm, weights) in itertools.product(pb.LEVELS, PRIMARY):
+    """What each comparison can show under its whole rule, whatever the scores are (D-507 v, D-514)."""
+    from scipy.stats import t as student
+    lines = [f"Simulated with the saved inputs, no score read. Hybrid minus separate predicates, bond RMS (mA); paired t intervals adjusted for {FAMILY} (the study takes the "
+             f"wider of it and the bootstrap). True bond lengths depart from the prior's centre by the errors of the class offsets ({TARGET_ERROR_MA['hf']} mA at HF, "
+             f"{TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed). The baseline that may leave the plane is not simulated.", "",
+             "| level, data, targets | molecules | true covariance of the structure | errors of the constants | "
+             + " | ".join(f"{w}, {n}: difference (half-width)" for w in ("Eq. (7)", "shared") for n in ("in symmetry", "width per kind", "matched diagonal"))
+             + " | clear of zero with Eq. (7), in symmetry | chance of: more accurate | less accurate | largest difference not excluded, Eq. (7), in symmetry, median (mA; share) |",
+             "|---|---:|---|---|" + "---|" * 6 + "---:|---:|---:|---|"]
+    tail, pool = [], molecules()
+    for level, (data, arm) in itertools.product(pb.LEVELS, COMPARISONS):
         end = f"_{arm}{'' if data == 'full' else '_' + data}_inputs.npz"
         files = [(k, p) for k in pb.HELD_OUT if (p := out_dir / f"{level}_{k}{end}").exists()]
-        what = f"{level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}, {'Eq. (7)' if weights == '0.1%' else weights}"
+        what = f"{level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}"
         if len(files) < 3:
             if files:
-                lines.append(f"| {what} | {len(files)} | too few molecules | | | | | | | | |")
+                lines.append(f"| {what} | {len(files)} | too few molecules" + " |" * 12)
             continue
-        pool = molecules()
-        inputs = [(Inputs(p, pool[k].elems), pool[k]) for k, p in files]
-        w, n = (1e-3 if weights == "0.1%" else weights), len(inputs)
-        size = MP2_ERROR_MA if arm == "hybrid_mp2" else None
+        inputs, n = [(Inputs(p, pool[k].elems), pool[k]) for k, p in files], len(files)
+        size, need = (MP2_ERROR_MA if arm == "hybrid_mp2" else None), ("same_weights", *(["class_widths"] if arm == "hybrid" else []))
+        k_t = student.ppf(1 - 0.025 / FAMILY, n - 1)
         for truth, word in (("surface", "the surface's"), ("matched", "the diagonal one")):
-            rng, z = np.random.default_rng(seed), []
-            for exact, state in ((False, "as uncertain as their weights say"), (True, "exact")):
-                s = [simulated(*i, level, truth, draws, rng, size, w, exact) for i in inputs]
-                for other, name in (("matched", "matched diagonal"), ("predicates", "separate predicates"),
-                                    ("distinct_width", "width per distinct bond")):
-                    lines.append(f"| {what} | {n} | {name} | {word} | {state} | " + rates(np.array([x["surface"] - x[other] for x in s]),
-                                                                                         np.mean([x[other] for x in s], axis=0)) + " |")
-                z.append(f"{np.median(pooled_z(s)):.2f} with constants {state}")
-            tail.append(f"{what}: the hybrid's rms z expected at these errors, if {word}: {', '.join(z)}")
-        rng = np.random.default_rng(seed + 1)
-        z = pooled_z([simulated(*i, level, "surface", draws, rng, 0, w) for i in inputs])
-        tail.append(f"{what}: rms z of a calibrated posterior on these {n} molecules, 95% band: "
-                    f"{np.quantile(z, 0.025):.2f} to {np.quantile(z, 0.975):.2f}")
+            for errors, state in (("0.1%", "as Eq. (7) says"), ("shared", "as the shared-error weights say"), (None, "none")):
+                sims = [simulated(*i, level, truth, draws, np.random.default_rng([seed, j]), size, errors) for j, i in enumerate(inputs)]
+                d = {(w, q): np.array([x[w, "surface"] - x[w, q] for x in sims]) for w in WEIGHTS for q in ("same_weights", "class_widths", "matched")}
+                half = {q: k_t * v.std(axis=0, ddof=1) / np.sqrt(n) for q, v in d.items()}
+                mean = {q: v.mean(axis=0) for q, v in d.items()}
+                rule = [(w, q) for w in WEIGHTS for q in need]
+                better, worse = (np.all([sign * mean[q] + half[q] < 0 for q in rule], axis=0) for sign in (1, -1))
+                first, base = ("0.1%", "same_weights"), np.mean([x["0.1%", "same_weights"] for x in sims], axis=0)
+                bound = np.abs(mean[first]) + half[first]
+                lines.append(f"| {what} | {n} | {word} | {state} | " + " | ".join(f"{mean[q].mean():+.3f} ({half[q].mean():.3f})" if q[1] in (*need, "matched") else "-" for q in d)
+                             + f" | {np.mean(np.abs(mean[first]) > half[first]):.1%} | {better.mean():.1%} | {worse.mean():.1%} | {np.median(bound):.2f}; {np.median(bound / base):.0%} |")
+                tail.append(f"{what}: the hybrid's rms z expected at these errors, structure {word}, errors of the constants {state}: {np.median(pooled_z(sims)):.2f}")
+        z = pooled_z([simulated(*i, level, "surface", draws, np.random.default_rng([seed, 99, j]), 0) for j, i in enumerate(inputs)])
+        tail.append(f"{what}: rms z of a calibrated posterior on these {n} molecules, 95% band: {np.quantile(z, 0.025):.2f} to {np.quantile(z, 0.975):.2f}")
     return "\n".join([*lines, "", *tail])
 
 
@@ -541,29 +575,17 @@ def pooled_z(sims: list) -> np.ndarray:
     return np.sqrt(sum(s["z"][0] for s in sims) / sum(s["z"][1] for s in sims))
 
 
-def rates(d: np.ndarray, base: np.ndarray) -> str:
-    """d: (molecules x draws) differences; base: the other prior's mean error in each draw."""
-    from scipy.stats import t as student
-    n, mean = len(d), d.mean(axis=0)
-    half = student.ppf(1 - 0.025 / FAMILY, n - 1) * d.std(axis=0, ddof=1) / np.sqrt(n)
-    return (f"{mean.mean():+.3f} | {half.mean():.3f} | {np.mean(half / base):.0%} | {np.mean(mean + half < 0):.1%} | "
-            f"{np.mean(mean - half > 0):.1%} | {np.median((np.abs(mean) + half) / base):.0%}")
-
-
 #: The fits the hybrid is set against: (name in the files, words, the arms that have it).
-AGAINST = [("same_weights_mp2_angles", "mixed estimation with MP2's angles too, held in symmetry", ("hybrid_mp2",)),
+AGAINST = [("same_weights_mp2_angles", "separate predicates with MP2's angles too, in symmetry", ("hybrid_mp2",)),
            ("matched", "matched diagonal prior", ("hybrid", "hybrid_mp2")),
-           ("same_weights", "mixed estimation, same data term, symmetry held", ("hybrid", "hybrid_mp2")),
-           ("classic", "mixed estimation, own weights, symmetry held", ("hybrid", "hybrid_mp2")),
-           ("classic_theory", "mixed estimation about the uncorrected theory, symmetry held", ("hybrid",)),
-           ("practised", "mixed estimation as practised (MP2, 3 mA, 0.3 deg)", ("hybrid_mp2",)),
+           ("same_weights", "separate predicates, in symmetry", ("hybrid", "hybrid_mp2")),
+           ("class_widths", "separate predicates, in symmetry, one width per kind of bond", ("hybrid",)),
+           ("classic", "separate predicates, each constant weighted on its own, in symmetry", ("hybrid", "hybrid_mp2")),
+           ("classic_theory", "the same about the uncorrected theory", ("hybrid",)),
+           ("practised", "tight predicates on uncorrected MP2 values (3 mA, 0.3 deg)", ("hybrid_mp2",)),
            ("none", "the constants alone", ("hybrid", "hybrid_mp2")),
            ("distinct_width", "the hybrid, width per distinct bond", ("hybrid", "hybrid_mp2")),
            ("one_hessian", "the frequency calculation only", ("hybrid", "hybrid_mp2"))]
-#: What the primary intervals are, at each level (D-499, D-502, D-507 s): (data, arm, weights).
-PRIMARY = (("full", "hybrid", "0.1%"), ("natural", "hybrid", "0.1%"), ("natural", "hybrid", "shared"),
-           ("full", "hybrid_mp2", "0.1%"))
-FAMILY = 2 * len(PRIMARY)       # both levels
 #: D-504 k: held-out molecules whose source prints two structures from the same constants, with
 #: corrections of two methods, more than 0.5 mA apart in a bond.
 DISPUTED = ("aziridine", "formic_acid", "dimethyl_ether", "maleic_anhydride", "thioformaldehyde", "acrolein")
@@ -571,25 +593,15 @@ CHECK_MA = 0.01       # D-502: how closely a refit must return the stored score
 
 
 def words(d) -> str:
-    """D-508 e: the direction the interval corrected for the family allows, or "undecided"."""
+    """The direction one adjusted interval allows, or "undecided"."""
     import paper_figures as pf
     return pf.verdict(*pf.interval(d, 1 - 0.05 / FAMILY)).replace("not distinguishable", "undecided")
 
 
-def final(one: str, others: dict, repeats: dict) -> str:
-    """The verdict of a primary comparison: one direction against the baseline as run and against its
-    ``others`` {how it differs: verdict}, and what the ``repeats`` {what is changed: differences} leave of
-    it (D-508 e, f; D-509 b; D-512)."""
-    for name, word in others.items():
-        if word != one:
-            return f"undecided: {one} as run, {word} {name}"
-    if one == "undecided":
-        return one
-    got = {n: words(d) for n, d in repeats.items() if len(d) > 2}
-    against, lost = [n for n, v in got.items() if v not in (one, "undecided")], [n for n, v in got.items() if v == "undecided"]
-    if against:
-        return f"withdrawn: {one}, but the reverse {' and '.join(against)}"
-    return one + (f", but undecided {' and '.join(lost)}" if lost else "")
+def outcome(differences: list) -> str:
+    """The one rule (D-514): a direction only if every version's adjusted interval allows that same one."""
+    got = {words(d) for d in differences}
+    return got.pop() if len(got) == 1 else "undecided"
 
 
 def load(out_dir: Path) -> dict:
@@ -619,60 +631,46 @@ def compared(out_dir: Path) -> dict:
 
 
 def primary(out_dir: Path, got: dict, use_keys: dict) -> list:
-    """The comparisons that carry a verdict (D-499, D-502, D-507 to D-509): a direction or none, the
-    bound the interval gives, and the repeats that must not contradict the direction."""
+    """The comparisons that can end in "more accurate": every version of the rule with its intervals, and
+    repeats that carry no verdict."""
     import paper_figures as pf
     fam = 1 - 0.05 / FAMILY
-    span = lambda d, conf=fam: "{:+.3f} to {:+.3f}".format(*pf.interval(d, conf))  # noqa: E731
-    mean = lambda d: f"{d.mean():+.3f} ({span(d)})" if len(d) > 2 else f"too few ({len(d)})"  # noqa: E731
-    lines = [f"## The primary comparisons: hybrid minus mixed estimation with the same data term, bond RMS (mA); intervals corrected for {FAMILY}", "",
-             "| level, data, targets, weights | n | difference | 95% interval, uncorrected | corrected | as a share of the baseline's error | verdict | "
-             "baseline held in symmetry | with the electronic term (n) | without the most influential molecule | without the disputed references | "
-             "angle RMS, deg | with the shared-error weights (n) | baseline with MP2's angles too (n) |", "|---|---:|---:|---|---|---|---|---|---|---|---|---|---|---|"]
-    for level, (data, arm, weights) in itertools.product(pb.LEVELS, PRIMARY):
+    span = lambda d, conf: "{:+.3f} to {:+.3f}".format(*pf.interval(d, conf))  # noqa: E731
+    lines = [f"## The hybrid against separate predicates: bond RMS (mA), hybrid minus predicates; adjusted intervals allow for {FAMILY} comparisons", "",
+             "| level, data, targets | weights | separate predicates | n | hybrid | predicates | difference | 95% interval | adjusted | as a share of the predicates' error | angles, deg | outcome |",
+             "|---|---|---|---:|---:|---:|---:|---|---|---|---:|---|"]
+    repeats = ["", "Repeats, no verdict: the difference with the predicates held in symmetry, and its 95% interval.", "",
+               "| level, data, targets | as above, Eq. (7) | without the electronic term | planar molecules without C (n) | without the most influential molecule | without the disputed references (n) | formaldehyde against its experimental structure |",
+               "|---|---|---|---|---|---|---|"]
+    for level, (data, arm) in itertools.product(pb.LEVELS, COMPARISONS):
         keys = use_keys.get((level, data), [])
         if len(keys) < 3:
             continue
         c, r = zip(*(got[level, k, arm, data] for k in keys))
+        what = f"{level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}"
 
-        def errors(w, field="bond_rms_ma"):
-            """(hybrid, baseline as run, baseline held in symmetry): the runs' own scores, or refits."""
-            own = w == "0.1%"
-            legs = ([x[arm] if own else x["fits"]["hybrid_quadratic"].get(w) for x in r_or_c(own)],
-                    [x["me_w" if arm == "hybrid" else "me_w_mp2"] if own else x["free_baseline"].get(w) for x in r_or_c(own)],
-                    [x["fits"]["same_weights"].get(w) for x in c])
-            return [np.array([np.nan if x is None or x.get(field) is None else x[field] for x in leg], float) for leg in legs]
-        r_or_c = lambda own: r if own else c  # noqa: E731
-        hyb, run, sym = errors(weights)
-        d, held = hyb - run, hyb - sym
-        # The shared-error fits have the electronic term in them already.
-        eh, er, es = errors("electronic") if weights == "0.1%" else (hyb, run, sym)
-        ok = np.isfinite(eh + er + es)
-        sh, sr, ss = errors("shared")
-        good = np.isfinite(sh + sr + ss)
-        others = {"with the baseline held in symmetry": words(held)}
-        if arm == "hybrid_mp2":
-            pick = lambda x: x["bond_rms_ma"] if x else np.nan  # noqa: E731
-            mf = hyb - np.array([pick(x["free_baseline"].get("mp2_angles")) for x in c], float)
-            mh = hyb - np.array([pick(x["fits"].get("same_weights_mp2_angles", {}).get(weights)) for x in c], float)
-            if not np.isfinite(mf + mh).all():
-                raise SystemExit(f"{level} {data}: an MP2 run without the baseline that takes MP2's angles; run 'fit' again")
-            others |= {"with MP2's angles in the baseline": words(mf), "with MP2's angles in the baseline and symmetry held": words(mh)}
-        without, rest = np.delete(d, np.argmax(np.abs(d - d.mean()))), np.array([v for k, v in zip(keys, d) if k not in DISPUTED])
-        v = final(words(d), others, {"with the electronic term": (eh - er)[ok], "with the electronic term and symmetry held": (eh - es)[ok],
-                                     **({"with the shared-error weights": (sh - sr)[good], "with the shared-error weights and symmetry held": (sh - ss)[good]}
-                                        if weights == "0.1%" else {}),
-                                     "without the most influential molecule": without, "without the disputed references": rest})
-        ah, ar, _ = errors(weights, "angle_rms_deg")
-        angle = (ah - ar)[np.isfinite(ah + ar)]
-        elec = f"{mean((eh - er)[ok])}; held {mean((eh - es)[ok])}; {int(ok.sum())}" if weights == "0.1%" else "in it already"
-        lines.append(f"| {level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}, {'Eq. (7)' if weights == '0.1%' else weights} | "
-                     f"{len(d)} | {d.mean():+.3f} | {span(d, 0.95)} | {span(d)} | "
-                     + "{:+.0%} to {:+.0%}".format(*(np.array(pf.interval(d, fam)) / run.mean()))
-                     + f" | {v} | {mean(held)} | {elec} | {mean(without)} | {mean(rest)}; {len(rest)} | {mean(angle)} | "
-                     + (f"{mean((sh - sr)[good])}; held {mean((sh - ss)[good])}; {int(good.sum())}" if weights == "0.1%" else "these are they")
-                     + (f" | {mean(mf)}; held {mean(mh)}; {len(mf)} |" if arm == "hybrid_mp2" else " | - |"))
-    return lines
+        def error(where, name, w, field="bond_rms_ma"):
+            return np.array([x[where].get(name, {}).get(w, {}).get(field, np.nan) for x in c], float)
+
+        def own(w, field="bond_rms_ma"):                       # the run's own score, on the real surface, where there is one
+            return np.array([x[arm][field] for x in r], float) if w == "0.1%" else error("fits", "hybrid_quadratic", w, field)
+        body, every = [], []
+        for w, (words_, where, name) in itertools.product(WEIGHTS, VERSIONS[arm]):
+            a, b = own(w), error(where, name, w)
+            if not np.isfinite(a + b).all():
+                raise SystemExit(f"{what}: no fit '{words_}' with the weights {w} for every molecule; run 'fit' again")
+            d, turn = a - b, own(w, "angle_rms_deg") - error(where, name, w, "angle_rms_deg")
+            every.append(d)
+            body.append(f"| {what} | {'Eq. (7)' if w == '0.1%' else w} | {words_} | {len(d)} | {a.mean():.3f} | {b.mean():.3f} | {d.mean():+.3f} | {span(d, 0.95)} | {span(d, fam)} | "
+                        + "{:+.0%} to {:+.0%}".format(*(np.array(pf.interval(d, fam)) / b.mean())) + f" | {np.nanmean(turn):+.3f}")
+        lines += [f"{q} | {outcome(every) if i == 0 else ''} |" for i, q in enumerate(body)]
+        d = own("0.1%") - error("fits", "same_weights", "0.1%")
+        mean = lambda v: f"{v.mean():+.3f} ({span(v, 0.95)}); {len(v)}" if len(v) > 2 else f"too few ({len(v)})"  # noqa: E731
+        diff = lambda w: (lambda v: v[np.isfinite(v)])(error("fits", "hybrid_quadratic", w) - error("fits", "same_weights", w))  # noqa: E731
+        rest = np.array([v for k, v in zip(keys, d) if k not in DISPUTED])
+        other = np.where(np.array(keys) == "formaldehyde", error("fits", "hybrid_quadratic", "0.1%", "second_bond_rms_ma") - error("fits", "same_weights", "0.1%", "second_bond_rms_ma"), d)
+        repeats.append(f"| {what} | {mean(d)} | {mean(diff('no electronic'))} | {mean(diff('A and B'))} | {mean(np.delete(d, np.argmax(np.abs(d - d.mean()))))} | {mean(rest)} | {mean(other) if 'formaldehyde' in keys else '-'} |")
+    return lines + repeats
 
 
 def table(out_dir: Path) -> str:
@@ -684,7 +682,7 @@ def table(out_dir: Path) -> str:
             if missing:
                 raise SystemExit(f"{level} {data} {arm}: no controls for {', '.join(missing)}; run 'fit' first")
     commit = next(iter(got.values()))[0]["commit"] if got else "-"
-    lines = [f"commit {commit}. Analyses added later (D-502 to D-509). Negative differences favour the hybrid.", "",
+    lines = [f"commit {commit}. Analyses added later (D-502 to D-514). Negative differences favour the hybrid.", "",
              *primary(out_dir, got, use_keys)]
     for level, data, arm in itertools.product(pb.LEVELS, pb.DATA_SETS, ("hybrid", "hybrid_mp2")):
         keys = use_keys.get((level, data), [])
@@ -695,7 +693,7 @@ def table(out_dir: Path) -> str:
         rms = lambda x, name, f="0.1%": x["fits"][name][f]["bond_rms_ma"]  # noqa: E731
         lines += ["", f"## {level}, {data} data, {arm}: {len(keys)} molecules", "",
                   "| the hybrid against | n | its mean, mA | theirs, mA | difference | 95% interval |", "|---|---:|---:|---:|---:|---|"]
-        sets = [("mixed estimation, same data term, as run", [x[base]["bond_rms_ma"] for x in r])]
+        sets = [("separate predicates, as run", [x[base]["bond_rms_ma"] for x in r])]
         sets += [(w, [rms(x, n) if "0.1%" in x["fits"].get(n, {}) else None for x in c]) for n, w, arms in AGAINST if arm in arms]
         for w, b in sets:
             use = [i for i, v in enumerate(b) if v is not None]
@@ -705,10 +703,10 @@ def table(out_dir: Path) -> str:
                 continue
             low, high = pf.interval(a - v)
             lines.append(f"| {w} | {len(use)} | {a.mean():.3f} | {v.mean():.3f} | {(a - v).mean():+.3f} | {low:+.3f} to {high:+.3f} |")
-        lines += ["", "| weights | n | hybrid | same data term | matched | hybrid minus same data term | hybrid minus matched | "
+        lines += ["", "| weights | n | hybrid | separate predicates | matched | hybrid minus separate predicates | hybrid minus matched | "
                   "constants alone (n) | share of the structure from the data | a bond's sd from the data alone, median, mA |",
                   "|---|---:|---:|---:|---:|---|---|---:|---:|---:|"]
-        for f in [*map(label, FLOORS), "electronic", *SHARED]:
+        for f in [*map(label, FLOORS), "no electronic", *SHARED]:
             have = [x for x in c if f in x["fits"]["same_weights"]]
             if len(have) < 3:
                 continue
@@ -725,19 +723,18 @@ def table(out_dir: Path) -> str:
             else:
                 row += ["", ""]
             lines.append("| " + " | ".join(row) + " |")
-        lacking = [k for k, x in zip(keys, c) if not x["electronic_term"]]
-        if lacking:
-            lines += ["", f"no computed electronic term (left out of the shared-error fits too): {', '.join(lacking)}"]
         own = [(k, x) for k, x in zip(keys, c) if x.get("published")]
         if own:
             names = ("hybrid_quadratic", "same_weights", "matched", "none")
             cell = lambda x, n: rms(x, n, "published") if "published" in x["fits"].get(n, {}) else np.nan  # noqa: E731
             show = lambda v: f"{v:.3f}" if np.isfinite(v) else "-"  # noqa: E731
             lines += ["", "published corrections | constants used | largest miss of the reference structure (%) | chi-squared of the constants alone (degrees of freedom) | "
-                      "hybrid | same data term | matched | constants alone, bond RMS, mA", "---|---:|---:|---:|---:|---:|---:|---:"]
+                      "hybrid | separate predicates | matched | constants alone, bond RMS, mA", "---|---:|---:|---:|---:|---:|---:|---:"]
             lines += [f"{k} ({x['published']['level']}) | {x['published']['constants']} of {x['published']['of']} | {100 * x['published']['reference_misses']:+.3f} | "
                       + (f"{x['published']['chi2']:.0f} ({x['published']['freedom']}) | " if "chi2" in x["published"] else "- | ")
                       + " | ".join(show(cell(x, n)) for n in names) for k, x in own]
+            lines += [f"{k}, against its second reference | | | | " + " | ".join(show(x["fits"].get(n, {}).get("published", {}).get("second_bond_rms_ma", np.nan)) for n in names)
+                      for k, x in own if second_reference(k) is not None]
             fair = [x for _, x in own if abs(x["published"]["reference_misses"]) <= MISS]
             for word, xs in ((f"mean of {len(own)}", [x for _, x in own]), (f"mean of the {len(fair)} whose reference is within {MISS:.2%} of its constants", fair)):
                 each = [np.array([cell(x, n) for x in xs]) for n in names]
@@ -763,7 +760,7 @@ def correlations(out_dir: Path) -> str:
             continue
         inp = Inputs(p, pool[key].elems)
         rows, n = np.array([r for _, r in (*inp.bonds, *inp.angles)]), len(inp.bonds)
-        priors = linear_priors(inp, pool[key])
+        priors = linear_priors(inp, pool[key], level)
         for name in ("surface", "matched"):
             C = rows @ np.linalg.solve(priors[name][0], rows.T)
             c = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
@@ -787,19 +784,19 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
     deuterium share (their mean, per molecule and axis) and what is left for each species: the two numbers
     that SHARED sets."""
     import csv
-    g, published = g_table(), json.loads((pb.ROOT / "docs" / "paper" / "published_corrections.json").read_text())
+    published = json.loads((pb.ROOT / "docs" / "paper" / "published_corrections.json").read_text())
     pool, rows, defects, parts, light = molecules(), [], [], {}, {}
     misses = [[key, n, "ABC"[a], f"{100 * v:+.4f}"] for key in pb.HELD_OUT if key in published
-              for n, a, v in reference_misses(pool[key], published[key]["species"], g.get(key))]
+              for n, a, v in reference_misses(pool[key], published[key]["species"])]
     for level, key in itertools.product(pb.LEVELS, pb.HELD_OUT):
         p = out_dir / f"{level}_{key}_hybrid_inputs.npz"
         if not p.exists():
             continue
         inp, mol = Inputs(p, pool[key].elems), pool[key]
         z, names, b0 = inp.z, inp.constant_names(mol), inp.measured_mhz(mol)
-        own = z["target_mhz"] - b0
-        elec = inp.electronic_mhz(mol, g[key]) if key in g else np.full(len(b0), np.nan)
-        listed, _ = inp.published(mol, published.get(key, {}).get("species", {}), {n: [0.0] * 3 for n, _ in names})
+        elec = z["electronic_mhz"]
+        own = z["target_mhz"] - b0 - elec
+        listed = inp.published(mol, published.get(key, {}).get("species", {}))[0] - elec
         heavy = (z["masses"][:, np.array(inp.elems) == "H"] > 1.5).any(axis=1)[z["constant_species"]]
         rel = (own - (listed - b0)) / b0
         for (n, a), *v in zip(names, b0, own, listed - b0, elec):
@@ -820,13 +817,13 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
                 if len(at) == 3:
                     ABC = [at[a] for a in range(3)]
                     d = [505379.0084 * float(1 / B[2] - 1 / B[1] - 1 / B[0]) for B in
-                         (b0[ABC], z["target_mhz"][ABC], (z["target_mhz"] + elec)[ABC], (listed + elec)[ABC])]
+                         (b0[ABC], (z["target_mhz"] - elec)[ABC], z["target_mhz"][ABC], (listed + elec)[ABC])]
                     defects.append([level, key, names[ABC[0]][0], *[f"{x:.4f}" if np.isfinite(x) else "" for x in d]])
     if dest is not None:
-        for name, head, body in (("s2_corrections.csv", ["level", "molecule", "isotopologue", "constant", "B0 (MHz)", "correction of the run (MHz)",
+        for name, head, body in (("s2_corrections.csv", ["level", "molecule", "isotopologue", "constant", "B0 (MHz)", "correction of the run without the electronic term (MHz)",
                                                          "published correction without the electronic term (MHz)", "electronic term (MHz)"], rows),
-                                 ("s2_inertial_defects.csv", ["level", "molecule", "isotopologue", "ground state (uA^2)", "corrected by the run",
-                                                              "the same with the electronic term", "published corrections with the electronic term"], defects),
+                                 ("s2_inertial_defects.csv", ["level", "molecule", "isotopologue", "ground state (uA^2)", "corrected by the run, without the electronic term",
+                                                              "with it, as fitted", "published corrections with the electronic term"], defects),
                                  ("s2_reference_misses.csv", ["molecule", "isotopologue", "constant", "constant from the measurement and the source's corrections, less "
                                                               "that of the reference structure (%)"], misses)):
             with open(dest / name, "w", newline="") as f:
@@ -837,7 +834,7 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
     for (level, high), v in sorted(parts.items(), key=str):
         lines.append(f"| {level} | {'CCSD(T)' if high else 'lower level or incomplete'} | {len(v['molecules'])} | {rms(v['common']):.3f}% | "
                      f"{100 * float(np.sqrt(np.mean(v['plain']))):.4f}% | {rms(v['deuterated']):.4f}% |")
-    lines += ["", "| level | molecule | common part of A, B, C, species without deuterium (%) | rms left (%) | rms inertial defect: ground state, run, run + electronic, published + electronic (uA^2) |", "|---|---|---|---:|---|"]
+    lines += ["", "| level | molecule | common part of A, B, C, species without deuterium (%) | rms left (%) | rms inertial defect: ground state, run without the electronic term, run, published + electronic (uA^2) |", "|---|---|---|---:|---|"]
     for level, key in dict.fromkeys((x[0], x[1]) for x in rows):
         shift = light[level, key]
         d = np.array([[float(y) if y else np.nan for y in x[3:]] for x in defects if x[:2] == [level, key]])
