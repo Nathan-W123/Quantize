@@ -209,7 +209,7 @@ correlates the same constant (A, B or C) across isotopologues with coefficient 0
 for each of them. The independent part σ_ind combines the measurement and breakdown uncertainties, with a floor of 0.1% of the constant.
 
 The floor decides how much the data can say. With it, the constants alone leave a bond uncertain by 15 mÅ (median over the 87
-bonds of the test molecules), against the 7 mÅ (B3LYP) and 20 mÅ (HF) allowed by the prior. The prior
+bonds of the test molecules), against the 7 mÅ (B3LYP) and 20 mÅ (HF) allowed by the prior ⟨to be recomputed, and the same with shared-error weights⟩. The prior
 therefore takes part in every fit, also with full isotopic data.
 
 The floor treats the errors of the corrections as independent, which they are not: an error of the force field shifts the constants of all isotopologues by nearly the same fraction. Independent errors of that size blur the small differences
