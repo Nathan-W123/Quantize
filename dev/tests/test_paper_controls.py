@@ -199,7 +199,7 @@ def test_the_controls_files_are_not_taken_for_results(tmp_path):
 
 
 def test_the_shared_error_weights_let_a_common_error_cancel(saved):
-    """An error common to the species costs what SHARED[0] says; one that differs costs SHARED[1]."""
+    """An error common to the species costs what the first of SHARED says; one that differs costs the second."""
     inp = _inputs(saved)
     C = inp.covariance("shared")
     assert inp.axis_shares() == pytest.approx(np.eye(3)[inp.z["constant_axis"]], abs=1e-9)      # no axis turns here
@@ -232,7 +232,7 @@ def test_the_electronic_term_raises_the_constants_when_g_is_negative(saved, monk
     b = inp.z["observed_mhz"]
     assert add[0] / b[0] == pytest.approx(3.0 / 1836.15, rel=1e-4)       # +0.163% on A, as for formaldehyde
     assert add[7] < 0 and add[8] == 0
-    f, g = inp.data(1e-3), inp.data(1e-3, add)
+    f, g = inp.data(1e-3), inp.data(1e-3, inp.z["target_mhz"] + add)
     u = np.zeros(inp.V.shape[1])
     L = np.linalg.cholesky(inp.covariance(1e-3))
     assert L @ (g(u) - f(u)) == pytest.approx(add, rel=1e-9)
@@ -337,3 +337,49 @@ def test_a_frequency_calculation_of_another_minimum_is_refused(saved):
     mol = pb.molecule_pool(pb._setup("hf")[2])["formaldehyde"]
     with pytest.raises(SystemExit, match="another theory minimum"):
         pc.fits(run, saved, mol, {"coords": z["coords_theory"] + 0.01, "hessian_bohr": z["hessian_ha_per_bohr2"]})
+
+
+def test_published_corrections_replace_the_fits_own_and_missing_constants_are_left_out(saved, monkeypatch):
+    inp = _inputs(saved)
+    m, b = inp.z["masses"], inp.z["observed_mhz"]
+    monkeypatch.setattr(pb, "isotopologue_inputs", lambda mol: [{"name": n, "masses": list(v)} for n, v in zip("pqr", m)])
+    printed = {"p": {"vib_mhz": [10.0, 2.0, 3.0], "elec_mhz": [1.0, 0.5, None]}, "r": {"vib_mhz": [4.0, None, 5.0], "elec_mhz": None}}
+    target, keep = inp.published(None, printed)
+    assert keep.tolist() == [True, True, False, False, False, False, True, False, True]
+    assert target[keep] - b[keep] == pytest.approx([11.0, 2.5, 4.0, 5.0])
+    f = inp.data("published", target, keep)
+    u = np.zeros(inp.V.shape[1])
+    assert f(u).shape == (4,)
+    C = inp.covariance("published")[np.ix_(keep, keep)]
+    full = inp.z["target_mhz"] - np.linalg.cholesky(inp.covariance(1e-3)) @ inp.data(1e-3)(u)         # the model's constants
+    d = target[keep] - full[keep]
+    assert np.sum(f(u) ** 2) == pytest.approx(d @ np.linalg.solve(C, d), rel=1e-9)
+    # ten times tighter than the shared-error weights, apart from the stated uncertainty
+    own = np.diag(inp.z["sigma_stated_mhz"] ** 2)
+    assert inp.covariance("published") - own == pytest.approx((inp.covariance("shared") - own) / 100, rel=1e-6, abs=1e-9)
+
+
+def test_one_hessian_is_computed_once_per_molecule_and_level(saved, tmp_path, monkeypatch):
+    import shutil
+    from backend import registry
+    calls = []
+
+    class Fake:
+        def __init__(self, elems, method, basis):
+            calls.append((elems, method, basis))
+
+        def run_hessian(self, x):
+            return type("R", (), {"hessian_bohr": np.eye(np.size(x)) * x[0, 2]})()
+    monkeypatch.setattr(registry, "get_backend", lambda name: Fake)
+    d = tmp_path / "out"
+    d.mkdir()
+    for arm, data in (("hybrid", "full"), ("hybrid_mp2", "full"), ("hybrid", "parent")):
+        stem = f"hf_formaldehyde_{arm}" + ("" if data == "full" else "_parent")
+        shutil.copy(saved, d / f"{stem}_inputs.npz")
+        (d / f"{stem}.json").write_text(json.dumps({"level": "hf", "key": "formaldehyde", "data": data}))
+    pc.hessians(d)
+    assert len(calls) == 1 and calls[0][1:] == pb._setup("hf")[:2]
+    z = np.load(d / "hf_formaldehyde_theory_hessian.npz")
+    assert z["coords"] == pytest.approx(np.load(saved)["coords_theory"]) and z["hessian_bohr"].shape == (12, 12)
+    pc.hessians(d)
+    assert len(calls) == 1 and sorted(p.name for p in d.glob("*tmp*")) == []
