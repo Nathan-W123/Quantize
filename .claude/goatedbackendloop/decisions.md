@@ -4038,3 +4038,10 @@
 - Check: the missed faults and new ones in the new code put back one at a time (80: 78 caught at once, the other two after two tests were made sharper).
 - Later the same day: the checker's own end-to-end scripts, rerun on the fixed code, found one more: the blind table stopped at the row of the class offsets alone, which has bond lengths and no angles. The made-up runs of my tests had angles there; they now look like real result files. After that every number of the blind table, the verdict table and the repeats agreed with the checker's own calculation (made-up runs).
 - Source: mine; follows D-514, D-516 and D-518, unconfirmed by the user
+
+### D-522 · T-238: the HF results were read early, because the user asked (2026-12-30)
+- At 13:20 UTC the user asked for the results so far. Read then: the benchmark table of all finished runs (HF fits, theory minima, CCSD(T)), bond errors per molecule, and the paired differences of the hybrid from separate predicates as run (HF, both targets, both weightings). Not read: anything from the B3LYP fits (none finished), the refits (versions in symmetry, class widths, MP2's angles, matched prior), reduced data, blind runs, the correlation test.
+- State of the rules: all fixed before (D-513 to D-521, commit bafa0a3). From here no rule, threshold, version, molecule list or repeat changes because of a result; if a script needs a repair, the repair and this reading are both stated.
+- power() was to run before any score was read (N26). It uses no score, so its numbers are not affected, but the paper must not say it was run first.
+- HF, 18 molecules, mean bond error in mA: class offsets alone 8.35, separate predicates 4.72 (Eq. 7) and 5.40 (own weights), hybrid 3.83; MP2 alone 4.23, separate predicates 3.40 and 4.00, hybrid 2.66. Hybrid minus separate predicates, Eq. (7): -0.89 (99.2% -2.36 to 0.57) with class offsets, 18 molecules; -0.69 (-1.86 to 0.48) with MP2 targets, 19 molecules. Both intervals hold zero, as D-514 (b) said to expect.
+- Source: the reading was asked for by the user; the rest is mine
