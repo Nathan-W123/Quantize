@@ -483,10 +483,13 @@ def test_the_design_simulation_covers_every_primary_comparison(saved, tmp_path, 
     monkeypatch.setattr(pb, "molecule_pool", lambda aub: {k: pool["formaldehyde"] for k in ("formaldehyde", "ketene", "furan")})
     text = pc.power(d, draws=200)
     for what in ("hf, full, class offsets, Eq. (7)", "hf, natural, class offsets, Eq. (7)", "hf, natural, class offsets, shared", "hf, full, MP2, Eq. (7)"):
-        assert text.count(f"| {what} | 3 |") == 6, what
+        for state in ("as uncertain as their weights say", "exact"):       # two truths, three rivals each
+            assert sum(x.startswith(f"| {what} | 3 |") and f"| {state} |" in x for x in text.splitlines()) == 6, (what, state)
     assert "parent" not in text
-    rows = {x.split("|")[1].strip(): x for x in text.splitlines() if "| separate predicates | the surface's |" in x}
-    assert rows["hf, natural, class offsets, shared"].split("|")[5:] != rows["hf, natural, class offsets, Eq. (7)"].split("|")[5:]
+    rows = {(x.split("|")[1].strip(), x.split("|")[5].strip()): x.split("|")[6:] for x in text.splitlines() if "| separate predicates | the surface's |" in x}
+    noisy, exact = "as uncertain as their weights say", "exact"
+    assert rows["hf, natural, class offsets, shared", noisy] != rows["hf, natural, class offsets, Eq. (7)", noisy]
+    assert rows["hf, full, class offsets, Eq. (7)", noisy] != rows["hf, full, class offsets, Eq. (7)", exact]
 
 
 def test_every_stored_fit_is_the_least_squares_answer(saved):

@@ -463,8 +463,8 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
     lines = [f"Simulated with the saved inputs, no score read. Hybrid minus the other prior, bond RMS (mA); verdicts by the paired "
              f"t interval corrected for {FAMILY} (the study takes the wider of it and the bootstrap). True bond lengths depart from the prior's centre by the errors of the class offsets "
              f"({TARGET_ERROR_MA['hf']} mA at HF, {TARGET_ERROR_MA['b3lyp']} at B3LYP) or, for MP2 targets, by {MP2_ERROR_MA} mA (assumed).", "",
-             "| level, data, targets, weights | molecules | against | if the true covariance is | expected difference | half-width | "
-             f"half-width, share of the other's error | hybrid better | hybrid worse |", "|---|---:|---|---|---:|---:|---:|---:|---:|"]
+             "| level, data, targets, weights | molecules | against | if the true covariance is | and the constants are | expected difference | half-width | "
+             f"half-width, share of the other's error | hybrid better | hybrid worse |", "|---|---:|---|---|---|---:|---:|---:|---:|---:|"]
     tail = []
     for level, (data, arm, weights) in itertools.product(pb.LEVELS, PRIMARY):
         end = f"_{arm}{'' if data == 'full' else '_' + data}_inputs.npz"
@@ -472,22 +472,22 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
         what = f"{level}, {data}, {'class offsets' if arm == 'hybrid' else 'MP2'}, {'Eq. (7)' if weights == '0.1%' else weights}"
         if len(files) < 3:
             if files:
-                lines.append(f"| {what} | {len(files)} | too few molecules | | | | | | |")
+                lines.append(f"| {what} | {len(files)} | too few molecules | | | | | | | |")
             continue
         pool = molecules()
         inputs = [(Inputs(p, pool[k].elems), pool[k]) for k, p in files]
         w, n = (1e-3 if weights == "0.1%" else weights), len(inputs)
         size = MP2_ERROR_MA if arm == "hybrid_mp2" else None
         for truth, word in (("surface", "the surface's"), ("matched", "the diagonal one")):
-            rng = np.random.default_rng(seed)
-            s = [simulated(*i, level, truth, draws, rng, size, w) for i in inputs]
-            for other, name in (("matched", "matched diagonal"), ("predicates", "separate predicates"),
-                                ("distinct_width", "width per distinct bond")):
-                lines.append(f"| {what} | {n} | {name} | {word} | " + rates(np.array([x["surface"] - x[other] for x in s]),
-                                                                             np.mean([x[other] for x in s], axis=0)) + " |")
-            sure = [simulated(*i, level, truth, draws, rng, size, w, exact=True) for i in inputs]
-            tail.append(f"{what}: the hybrid's rms z expected at these errors, if {word}: {np.median(pooled_z(s)):.2f} "
-                        f"with constants as uncertain as their weights say, {np.median(pooled_z(sure)):.2f} with exact ones")
+            rng, z = np.random.default_rng(seed), []
+            for exact, state in ((False, "as uncertain as their weights say"), (True, "exact")):
+                s = [simulated(*i, level, truth, draws, rng, size, w, exact) for i in inputs]
+                for other, name in (("matched", "matched diagonal"), ("predicates", "separate predicates"),
+                                    ("distinct_width", "width per distinct bond")):
+                    lines.append(f"| {what} | {n} | {name} | {word} | {state} | " + rates(np.array([x["surface"] - x[other] for x in s]),
+                                                                                         np.mean([x[other] for x in s], axis=0)) + " |")
+                z.append(f"{np.median(pooled_z(s)):.2f} with constants {state}")
+            tail.append(f"{what}: the hybrid's rms z expected at these errors, if {word}: {', '.join(z)}")
         rng = np.random.default_rng(seed + 1)
         z = pooled_z([simulated(*i, level, "surface", draws, rng, 0, w) for i in inputs])
         tail.append(f"{what}: rms z of a calibrated posterior on these {n} molecules, 95% band: "
