@@ -67,8 +67,8 @@ deuterium is 0.001–0.03%.⟩
 ## Corrections and turned axes
 
 The corrections are computed at the level's own minimum. If the principal axes there are turned against those of the true structure, part of the correction for A lands in B and the reverse [Esselman2026]. The programs exchange the corrections when two axes have changed places, but do not turn them by smaller angles. At HF/6-31G the *a* and *b* axes of furan are exchanged
-in the parent, and for its two singly ¹³C-substituted species 41° and 33° are left after the exchange. That moves about 0.05% of the constant between A and B, five times the independent error assumed in the shared-error weights. For pyridine at HF the shift is 0.01%, at B3LYP it is 0.002% or less for every molecule. ⟨A fit with corrections computed at the shifted minimum, for furan at HF
-and two other molecules, will be given here.⟩ The comparison in `s2_corrections.csv` is therefore limited to molecules whose axes do not turn.
+in the parent, and for its two singly ¹³C-substituted species 41° and 33° are left after the exchange. That moves about 0.05% of the constant between A and B, five times the independent error assumed in the shared-error weights. For pyridine at HF the shift is 0.01%, at B3LYP it is 0.002% or less for every molecule. ⟨A fit with corrections computed at the shifted minimum, for furan, pyridine (the largest
+turns of the axes) and thiophene (the largest shift of the minimum) at HF, will be given here.⟩ The comparison in `s2_corrections.csv` is therefore limited to molecules whose axes do not turn.
 
 ## The blind test
 

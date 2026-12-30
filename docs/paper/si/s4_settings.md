@@ -32,7 +32,7 @@ PySCF 2.15.1, NumPy 2.5.5, SciPy 1.18.1, Python 3.13.18; every version is pinned
 | item | value |
 |---|---|
 | unknowns | internal displacements that keep the point group, which is detected at each start |
-| step | damped Gauss–Newton, solved inside the space of those displacements (option `optimizer.symmetric_subspace_step`, off by default in the program); trust radius 0.005 Å and damping 1.6 × 10⁻⁴ at the start, both adapted at each step |
+| step | damped Gauss–Newton, solved inside the space of those displacements (option `optimizer.symmetric_subspace_step`, off by default in the program); trust radius 0.005 (Å or rad) and damping 1.6 × 10⁻⁴ at the start, both adapted at each step |
 | a step is accepted | if the objective falls by more than 10⁻⁴ of the predicted amount |
 | surface between quantum calculations | quadratic about the last gradient; a new gradient when the structure has moved by 0.005 Å (rms), a new Hessian with every second gradient at the start, then every first to eighth |
 | end of a search | rms misfit below 1 MHz, step below 10⁻⁶ along directions the constants determine and below 10⁻⁵ along the others; or energy converged and misfit unchanged over 20 steps; or misfit unchanged over 10 steps and structure settled; or 500 steps. The search after it and the check below matter more than which rule ended it |
@@ -64,6 +64,7 @@ python -I scripts/paper_targets.py <results>                # Tables 2 and 3, S1
 python -I scripts/paper_prior_shape.py run hf|b3lyp <dir>   # Sec. 3.10; then `table <dir>`
 python -I scripts/paper_controls.py fit <results>           # the refits; then `table`, `correlations`, `corrections`
 python -I scripts/paper_curvature.py <results>
+python -I scripts/paper_shifted_corrections.py run <results> hf|b3lyp <molecule> <dir>   # S2; then `table <results> <dir>`
 python -I scripts/paper_figures.py all <results> <figures>
 python -I scripts/paper_results.py <results>                # S1: every fit and every bond
 python -I scripts/paper_si.py                               # S2 and S3

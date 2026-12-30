@@ -186,7 +186,7 @@ with B₀ the measured ground-state constant.
 and Coriolis parts from the Hessian, and the anharmonic part from cubic force constants obtained by central differences of
 analytic Hessians along the 3N−6 normal coordinates. They are computed once, at the level's own unshifted minimum, so that the same
 corrections serve every method and both kinds of target. When substitution exchanges the order of two principal axes, their
-corrections are exchanged with them, but a smaller turn of the axes between that minimum and the true structure is not corrected; it is largest for furan at HF (S2). ⟨S2 gives the change when the corrections are computed at the shifted minimum, for furan at HF and two other molecules.⟩
+corrections are exchanged with them, but a smaller turn of the axes between that minimum and the true structure is not corrected; it is largest for furan at HF (S2). ⟨S2 gives the change when the corrections are computed at the shifted minimum, for furan, thiophene and pyridine at HF.⟩
 B3LYP corrections are established in semi-experimental work, with larger basis sets than this one [Piccardo2015]; Hartree–Fock cubic constants have a longer history [Pulay1978] but are not used for accurate
 structures today. S2 compares both with published corrections.
 
