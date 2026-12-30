@@ -363,6 +363,15 @@ def electronic_g(mol, isos: list) -> dict | None:
     return out
 
 
+def electronic_cost(by: dict, level: str, key: str) -> float:
+    """CPU seconds the electronic term adds to every fit of the constants: the g tensors, timed on their own
+    (docs/paper/electronic_g.json), and at HF also the B3LYP minimum they are computed at. nan if not timed; 0 without the term."""
+    if not (by.get((level, key, "hybrid")) or {}).get("electronic_term"):
+        return 0.0
+    g = json.loads((ROOT / "docs" / "paper" / "electronic_g.json").read_text()).get("_seconds", {}).get(key, float("nan"))
+    return float(g) + (0.0 if level == "b3lyp" else float(((by.get(("b3lyp", key, "theory")) or {}).get("theory_seconds") or {}).get("cpu", "nan")))
+
+
 def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real",
                cache_dir=None, g: dict | None = None) -> dict:
     """quantize run's default path at ``start``, in its own run directory (as
@@ -825,12 +834,13 @@ def table(out_dir: Path) -> str:
                 return np.median(v) if v else None
             cells = [med("theory", ("theory_seconds", "cpu")), med("hybrid", ("fit_seconds", "cpu")),
                      med("hybrid_mp2", ("fit_seconds", "cpu")), med("hybrid_mp2", ("theory_mp2", "seconds", "cpu")),
-                     med("hybrid", ("me_seconds", "me", "cpu")), med("hybrid", ("me_seconds", "me_w", "cpu"))]
+                     med("hybrid", ("me_seconds", "me", "cpu")), med("hybrid", ("me_seconds", "me_w", "cpu")),
+                     float(np.median([electronic_cost(by, level, k) for k in ok]))]
             cost.append(f"| {g} | {len(ok)} | " + " | ".join(_fmt(c, "{:.1f}") for c in cells) + " |")
         if cost:
             lines += [f"## {level}: CPU seconds, median over the molecules; one thread",
                       "| group | n | theory minimum | hybrid fit | hybrid fit, MP2 targets | MP2 search alone | ME | "
-                      "ME, hybrid's data term |", "|---|---:|---:|---:|---:|---:|---:|---:|"] + cost + [""]
+                      "ME, hybrid's data term | electronic term |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"] + cost + [""]
         ran = {k for (lv, k, _a) in by if lv == level}
         partial = {k: v for k, v in dropped.items() if k in ran}
         if partial:
@@ -850,7 +860,7 @@ def table(out_dir: Path) -> str:
             good = hy is not None and leg_status(hy, "hybrid") is None and c["ccsdt"].get("converged")
             lines.append(f"| {c['key']} | {c['ccsdt']['bond_rms_ma']:.3f}{'' if c['ccsdt'].get('converged') else ' (not converged)'} | "
                          f"{c['ccsdt']['angle_rms_deg']:.3f} | {c['total_seconds']['cpu']:.0f} | "
-                         + (f"{hy['hybrid']['bond_rms_ma']:.3f} | {hy['fit_seconds']['cpu'] + hy['theory_seconds']['cpu']:.0f} |"
+                         + (f"{hy['hybrid']['bond_rms_ma']:.3f} | {_fmt(hy['fit_seconds']['cpu'] + hy['theory_seconds']['cpu'] + electronic_cost(by, 'b3lyp', c['key']), '{:.0f}')} |"
                             if good else "- | - |"))
         lines.append("")
     return "\n".join(lines)

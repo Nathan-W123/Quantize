@@ -5,9 +5,11 @@
 
 The runs are ``paper_benchmark.py run`` with the settings of the main runs, in a
 folder of their own. The table gives every method of the paper's Table 6: mean
-bond error, the hybrid's difference from each, 95% intervals, and no verdict. The
-six are never averaged with the 19. A molecule without a valid fit is named and
-is missing from every mean of its level; it is not replaced."""
+bond and angle error, the hybrid's difference from each in bond error, 95%
+intervals, and no verdict. The six are never averaged with the 19. A molecule
+without a valid fit is named with the reason and is missing from every mean of its
+level; it is not replaced. One without a matched diagonal prior (a nearly linear
+angle, D-521) is missing from that prior's rows alone."""
 from __future__ import annotations
 
 import sys
@@ -30,11 +32,15 @@ for _arm, _targets in (("hybrid", "class offsets"), ("hybrid_mp2", "MP2")):
                     (f"separate predicates, in symmetry; {_say}", _arm, ("fits", "same_weights"), _w),
                     (f"separate predicates, as run; {_say}", _arm, ("free_baseline", "same_weights"), _w)]
         if _arm == "hybrid":
-            METHODS += [(f"separate predicates, one width per kind of bond; {_say}", _arm, ("fits", "class_widths"), _w),
+            METHODS += [(f"separate predicates, one width per kind of bond, in symmetry; {_say}", _arm, ("fits", "class_widths"), _w),
                         (f"the constants alone; {_words}", _arm, ("fits", "none"), _w)]
         else:
-            METHODS += [(f"separate predicates, MP2's angles too; {_say}", _arm, ("fits", "same_weights_mp2_angles"), _w)]
+            METHODS += [(f"separate predicates, MP2's angles too, in symmetry; {_say}", _arm, ("fits", "same_weights_mp2_angles"), _w),
+                        (f"separate predicates, MP2's angles too, as run; {_say}", _arm, ("free_baseline", "same_weights_mp2_angles"), _w)]
         METHODS += [(f"matched diagonal prior; {_say}", _arm, ("fits", "matched"), _w)]
+        if _arm == "hybrid":                                     # question 1(b) again, both priors at the size of the pool's errors (D-518)
+            METHODS += [(f"hybrid at the size of the errors; {_say}", _arm, ("fits", "hybrid_pool_size"), _w),
+                        (f"matched diagonal prior at the size of the errors; {_say}", _arm, ("fits", "matched_pool_size"), _w)]
 METHODS += [("separate predicates, each constant weighted on its own; class offsets", "hybrid", ("fits", "classic"), "0.1%"),
             ("tight predicates on uncorrected MP2 values", "hybrid_mp2", ("fits", "practised"), "0.1%")]
 
@@ -45,76 +51,107 @@ def blind_keys() -> tuple:
     return tuple(m.key for m in BLIND_SET)
 
 
-def error(got: dict, runs: dict, level: str, key: str, method: tuple) -> float:
-    """The bond RMS error (mA) of one method, nan where the run has no valid one."""
+def why_not(runs: dict, level: str, key: str) -> list:
+    """Why a molecule has no valid hybrid, one reason per kind of target."""
+    legs = {"hybrid": ("class offsets", "me_w"), "hybrid_mp2": ("MP2 targets", "me_w_mp2")}           # those legs also say if the targets were used
+    return [f"{words}: {bad}" for arm, (words, leg) in legs.items() if (bad := pb.leg_status(runs.get((level, key, arm)), leg))]
+
+
+def error(got: dict, runs: dict, level: str, key: str, method: tuple, of: str = "bond_rms_ma") -> float:
+    """The bond RMS error (mA) of one method, or its ``angle_rms_deg``; nan where the run has no valid one."""
     _, arm, what, *w = method
     run = runs.get((level, key, arm))
     if isinstance(what, str):
-        return run[what]["bond_rms_ma"] if pb.leg_status(run, what) is None else np.nan
-    if (level, key, arm, "full") not in got or pb.leg_status(run, "me_w" if arm == "hybrid" else "me_w_mp2"):    # also: the targets were not used
+        return run[what][of] if pb.leg_status(run, what) is None else np.nan
+    if pb.leg_status(run, "me_w" if arm == "hybrid" else "me_w_mp2"):
         return np.nan
+    if (level, key, arm, "full") not in got:
+        raise SystemExit(f"{level} {key} {arm}: a valid run without its refits; run 'fit' first")
     c = got[level, key, arm, "full"][0]
     if what is None:                                             # the hybrid: the run's own answer, or its refit with the other weights
-        return run[arm]["bond_rms_ma"] if w[0] == "0.1%" else c["fits"]["hybrid_quadratic"][w[0]]["bond_rms_ma"]
-    return c[what[0]].get(what[1], {}).get(w[0], {}).get("bond_rms_ma", np.nan)
+        return run[arm][of] if w[0] == "0.1%" else c["fits"]["hybrid_quadratic"][w[0]][of]
+    return c[what[0]].get(what[1], {}).get(w[0], {}).get(of, np.nan)
 
 
-def errors(folder: Path, level: str, keys) -> dict:
+def read(folder: Path) -> tuple:
+    """(refits, runs) of a folder."""
+    return pc.load(folder), {(r["level"], r["key"], r["arm"]): r for r in pb.load_full_results(folder)}
+
+
+def errors(folder: tuple, level: str, keys, of: str = "bond_rms_ma") -> dict:
     """{method: its error for each of ``keys``}."""
-    got = pc.load(folder)
-    runs = {(r["level"], r["key"], r["arm"]): r for r in pb.load_full_results(folder)}
-    return {m: np.array([error(got, runs, level, k, m) for k in keys], float) for m in METHODS}
+    return {m: np.array([error(*folder, level, k, m, of) for k in keys], float) for m in METHODS}
 
 
 def hybrid_of(method: tuple) -> tuple:
-    """The hybrid a method is set against: the same targets and weights."""
+    """The hybrid a method is set against: the same targets, weights and size of the prior."""
     arm, w = ("hybrid_mp2" if method[1] == "hybrid_mp2" else "hybrid"), (method[3] if len(method) > 3 else "0.1%")
-    return next(m for m in METHODS if m[1] == arm and m[2] is None and m[3] == w)
+    what = ("fits", "hybrid_pool_size") if method[2] and method[2][1] in ("hybrid_pool_size", "matched_pool_size") else None
+    return next(m for m in METHODS if m[1] == arm and m[2] == what and m[3] == w)
 
 
-def summary(e: dict, keep) -> dict:
-    """{method: (n, mean, difference of its hybrid from it, interval)} over the molecules ``keep`` marks. A method some of
-    them lack (the constants alone do not always fix every bond) is averaged over those that have it, and n says so."""
+def summary(e: dict, angles: dict, keep) -> dict:
+    """{method: (n, mean bond error, mean angle error, difference of its hybrid from it in bond error, interval)} over the molecules
+    ``keep`` marks. A method some of them lack (the constants alone do not always fix every bond) is averaged over those that have
+    it, and n says so."""
     import paper_figures as pf
     out = {}
     for m, v in e.items():
         h = e[hybrid_of(m)]
         use = keep & np.isfinite(v) & np.isfinite(h)
         d = (h - v)[use]
-        out[m] = (int(use.sum()), float(v[use].mean()) if use.any() else np.nan, float(d.mean()) if use.any() else np.nan,
-                  pf.interval(d) if len(d) > 2 and m[2] is not None else None)
+        out[m] = (int(use.sum()), *(float(q[use].mean()) if use.any() else np.nan for q in (v, angles[m])), float(d.mean()) if use.any() else np.nan,
+                  pf.interval(d) if len(d) > 2 and m != hybrid_of(m) else None)
     return out
+
+
+def provenance(blind: dict, main: dict) -> list:
+    """Which commits the runs come from, refusing blind runs whose settings are not those of the main runs."""
+    first = lambda runs: next(r for k, r in runs.items() if k[2] != "theory")  # noqa: E731
+    a, b = first(blind), first(main)
+    for name in ("exact_step", "electronic_term"):
+        if a.get(name) != b.get(name):
+            raise SystemExit(f"the blind runs have {name} = {a.get(name)}, the main runs {b.get(name)}")
+    c, m = a["provenance"]["commit"], b["provenance"]["commit"]
+    changed = pb._git("diff", "--name-only", f"{m}..{c}", "--", ".github", "runner") if c != m else ""
+    return [f"Blind runs: commit {c}. Main runs: commit {m}. Engine files changed between them: {', '.join(changed.split()) or 'none'}."]
 
 
 def table(folder: Path, main: Path | None = None) -> str:
     import paper_figures as pf
     from dev.blind_references import COARSE
-    keys = blind_keys()
+    keys, blind = blind_keys(), read(folder)
+    theirs = None if main is None else read(main)
     lines = ["The blind test (D-516): bond RMS error (mA). The difference is the hybrid with the same targets and weights minus the method, so negative favours the hybrid. "
-             "95% intervals over the molecules, no verdict."]
+             "95% intervals over the molecules, no verdict.", *(provenance(blind[1], theirs[1]) if theirs else [])]
     for level in pb.LEVELS:
-        e = errors(folder, level, keys)
+        e, angles = errors(blind, level, keys), errors(blind, level, keys, "angle_rms_deg")
         hybrids = np.array([e[m] for m in METHODS if m[2] is None])
         ok = np.isfinite(hybrids).all(axis=0)
         fine = ok & np.array([k not in COARSE for k in keys])
-        if not ok.any():
-            lines += ["", f"## {level}: nothing to show"]
-            continue
-        sets = [(f"the {ok.sum()}", summary(e, ok)), (f"without {' and '.join(COARSE)} ({fine.sum()})", summary(e, fine))]
-        if main is not None:
-            theirs = pf.valid_rows(main)[1][level]               # the very ones the main tables average
-            sets.append((f"the main test molecules ({len(theirs)})", summary(errors(main, level, theirs), np.ones(len(theirs), bool))))
-        lines += ["", f"## {level}", "", "| method | " + " | ".join(f"{w}: n | mean | difference (95% interval)" for w, _ in sets) + " |", "|---|" + "---:|---:|---|" * len(sets)]
-        for m in METHODS:
-            cells = []
-            for _, s in sets:
-                n, mean, d, span = s[m]
-                cells.append(f"{n} | {mean:.2f} | " + ("" if m[2] is None else f"{d:+.2f}" + (" ({:+.2f} to {:+.2f})".format(*span) if span else "")) if n else "0 | - | ")
-            lines.append(f"| {m[0]} | " + " | ".join(cells) + " |")
-        lines += ["", "| each molecule | " + " | ".join(keys) + " |", "|---|" + "---:|" * len(keys)]
-        lines += [f"| {m[0]} | " + " | ".join(f"{v:.2f}" if np.isfinite(v) else "-" for v in e[m]) + " |" for m in METHODS]
+        lines += ["", f"## {level}" + ("" if ok.any() else ": nothing to show")]
+        if ok.any():
+            sets = [(f"the {ok.sum()}", summary(e, angles, ok)), (f"without {' and '.join(COARSE)} ({fine.sum()})", summary(e, angles, fine))]
+            if theirs:
+                use = pf.valid_rows(main)[1][level]              # the very ones the main tables average
+                sets.append((f"the main test molecules ({len(use)})",
+                             summary(errors(theirs, level, use), errors(theirs, level, use, "angle_rms_deg"), np.ones(len(use), bool))))
+            lines += ["", "| method | " + " | ".join(f"{w}: n | bonds, mean | angles, mean (deg) | difference (95% interval)" for w, _ in sets) + " |",
+                      "|---|" + "---:|---:|---:|---|" * len(sets)]
+            for m in METHODS:
+                cells = []
+                for _, s in sets:
+                    n, mean, angle, d, span = s[m]
+                    cells.append(f"{n} | {mean:.2f} | {angle:.2f} | " + ("" if m == hybrid_of(m) else f"{d:+.2f}" + (" ({:+.2f} to {:+.2f})".format(*span) if span else ""))
+                                 if n else "0 | - | - | ")
+                lines.append(f"| {m[0]} | " + " | ".join(cells) + " |")
+            lines += ["", "| each molecule | " + " | ".join(keys) + " |", "|---|" + "---:|" * len(keys)]
+            lines += [f"| {m[0]} | " + " | ".join(f"{v:.2f}" if np.isfinite(v) else "-" for v in e[m]) + " |" for m in METHODS]
         if not ok.all():
-            lines += ["", "No valid fit, so in no mean: " + ", ".join(k for k, o in zip(keys, ok) if not o)]
+            lines += ["", "No valid fit, so in no mean:", *(f"- {k} ({'; '.join(why_not(blind[1], level, k))})" for k, o in zip(keys, ok) if not o)]
+        bare = [k for k in keys if any((level, k, arm, "full") in blind[0] and not blind[0][level, k, arm, "full"][0]["matched_exists"] for arm in ("hybrid", "hybrid_mp2"))]
+        if bare:
+            lines += ["", f"No matched diagonal prior, because of a nearly linear angle: {', '.join(bare)}"]
     return "\n".join(lines)
 
 

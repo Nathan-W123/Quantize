@@ -229,6 +229,23 @@ def test_table_means_each_group_and_skips_other_json(tmp_path):
     assert "| water | 1.000 |" in txt
 
 
+def test_the_costs_count_the_minimum_and_the_electronic_term(tmp_path, monkeypatch):
+    root, out = tmp_path / "root", tmp_path / "out"
+    (root / "docs" / "paper").mkdir(parents=True)
+    out.mkdir()
+    monkeypatch.setattr(pb, "ROOT", root)
+    (root / "docs" / "paper" / "electronic_g.json").write_text(json.dumps({"_seconds": {"aziridine": 4.0, "pyridine": 8.0}}))
+    rows = [{**r, "level": lv, "electronic_term": True, "theory_seconds": {"cpu": 10.0 if lv == "hf" else 20.0}}
+            for lv in ("hf", "b3lyp") for r in _full("aziridine", 6.0) + _full("pyridine", 12.0)]
+    _write(out, rows)
+    (out / "ccsdt_aziridine.json").write_text(json.dumps({"key": "aziridine", "provenance": {"commit": "c0"}, "provenance_end": {"commit": "c0", "dirty": False},
+                                                          "ccsdt": {"bond_rms_ma": 1.0, "angle_rms_deg": 0.1, "converged": True}, "total_seconds": {"cpu": 30.0}}))
+    txt = pb.table(out)
+    assert next(x for x in txt.splitlines() if x.startswith("| aziridine | 1.000 |")).endswith("| 30 | 1.000 | 26 |")      # 20 + 2 + 4
+    last = {lv: next(x for x in txt.split(f"## {lv}: CPU seconds")[1].splitlines() if x.startswith("| held_out_ten")).split("|")[-2].strip() for lv in ("hf", "b3lyp")}
+    assert last == {"hf": "26.0", "b3lyp": "6.0"}                             # at HF also the B3LYP minimum
+
+
 def test_table_names_what_it_leaves_out(tmp_path):
     rows = _full("aziridine", 6.0) + _full("pyridine", 12.0)
     del rows[5]["theory_mp2"]                                       # pyridine's MP2 search failed

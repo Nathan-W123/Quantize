@@ -322,7 +322,7 @@ def _controls(run, value, **checks):
     return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0", "scripts": pc.SCRIPTS,
             "fits": {n: {f: fit(value - 1.5 * (n == "hybrid_quadratic")) for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
-            "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0, "quadratic_centre_differs_ma": 0.1,
+            "matched_exists": True, "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0, "quadratic_centre_differs_ma": 0.1,
             "free_baseline": {n: {f: fit(value + 1.0) for f in ("0.1%", "shared", "no electronic")} for n in free},
             "checks": {"free_baseline_differs_ma": 0.0, "free_own_weights_differs_ma": 0.0, "covariance_differs": 0.0, "same_rows": 0.0,
                        "hybrid_moves_ma": 0.0, **checks}}
@@ -351,6 +351,7 @@ def test_the_table_averages_the_molecules_the_main_tables_do(tmp_path):
     as_run = next(x for x in text.splitlines() if x.startswith("| separate predicates, as run |"))
     assert "| 4.000 | -2.850 |" in as_run                                   # the run's own me_w, not a refit
     assert "| 0.1% | 4 | 1.500 | 3.000 | 3.000 | -1.500 (-1.500 to -1.500) |" in text and "| shared | 4 |" in text
+    assert next(x for x in text.splitlines() if x.startswith("| 0.1% | 4 |")).endswith("| 0.500 | 9.00 |")       # of 1, 9 and a bond the data do not fix
 
 
 def _rows_of(d, what):
@@ -427,6 +428,69 @@ def test_the_repeats_never_change_the_outcome_and_formaldehydes_second_reference
     assert repeats[6].startswith(f"{d.mean():+.3f}")
 
 
+def test_the_repeat_leaves_out_the_molecule_farthest_from_the_mean_and_the_disputed_ones(tmp_path):
+    """Not the one with the largest difference (formaldehyde here), and not the one nearest the mean."""
+    want = {"furan": -5.0, "ketene": -4.8, "formaldehyde": -5.1, "thiazole": -1.0, "acrolein": -4.9}
+
+    def change(c, h):
+        if c["key"] in want:
+            c["fits"]["same_weights"]["0.1%"]["bond_rms_ma"] = h - want[c["key"]]
+    d = _edit(_folder(tmp_path, (*want, "sulfur_dioxide")), "hybrid", change)
+    _, repeats = _rows_of(d, "hf, full, class offsets")
+    assert repeats[4].startswith(f"{np.mean([-5.0, -4.8, -5.1, -4.9]):+.3f}") and repeats[4].endswith("; 4")
+    assert repeats[5].startswith(f"{np.mean([-5.0, -4.8, -5.1, -1.0]):+.3f}") and repeats[5].endswith("; 4")      # acrolein's source prints two structures
+    assert set(pc.DISPUTED) == {"aziridine", "formic_acid", "dimethyl_ether", "maleic_anhydride", "thioformaldehyde", "acrolein"}
+
+
+def test_the_refit_gets_the_molecules_own_frequency_calculation(tmp_path, monkeypatch):
+    np.savez(tmp_path / "hf_furan_hybrid_inputs.npz", x=1)
+    (tmp_path / "hf_furan_hybrid.json").write_text(json.dumps({"key": "furan", "level": "hf"}))
+    seen = []
+    monkeypatch.setattr(pc, "fits", lambda run, npz, mol, h: seen.append(h) or {"checks": {}})
+    pc.fit_all(tmp_path)
+    np.savez(tmp_path / "hf_furan_theory_hessian.npz", coords=np.ones((9, 3)))
+    (tmp_path / "hf_furan_hybrid_controls.json").unlink()
+    pc.fit_all(tmp_path)
+    assert seen[0] is None and seen[1]["coords"].shape == (9, 3)
+
+
+def _with_published(d, shift: dict, level="CCSD(T)"):
+    """Published corrections for the class-offset refits of ``d``: the constants alone move a bond by shift[molecule]."""
+    for p in d.glob("hf_*_hybrid*_controls.json"):
+        c = json.loads(p.read_text())
+        if c["arm"] == "hybrid" and c["key"] in shift:
+            c["published"] = {"constants": 9, "of": 9, "level": level, "reference_misses": 1e-4}
+            for n in ("hybrid_quadratic", "same_weights", "matched", "none"):
+                c["fits"][n]["published"] = {"bond_rms_ma": 2.0, "angle_rms_deg": 0.1}
+            c["fits"]["none"]["published"]["bond_err_ma"] = {"a": shift[c["key"]]}
+            p.write_text(json.dumps(c))
+    return d
+
+
+def test_the_reduced_data_take_the_test_of_the_references_from_the_full_runs(tmp_path):
+    """Their folder has no full runs. What the constants of one species alone do to a bond (here 5 mA) says nothing about the reference."""
+    from test_paper_figures import _rows, _write
+    keys = ("furan", "ketene", "formaldehyde", "thiazole")
+    main, thin = _with_published(_folder(tmp_path / "main"), {"furan": 0.1, "ketene": 0.9, "formaldehyde": 0.2}), tmp_path / "thin"
+    rows = [r for i, k in enumerate(keys) for d in ("natural", "parent") for r in _rows(k, "hf", 1.0 + i / 10, data=d)]
+    _write(thin, rows)
+    for r in rows:
+        if r["arm"] != "theory":
+            (thin / f"hf_{r['key']}_{r['arm']}_{r['data']}_controls.json").write_text(json.dumps(_controls(r, 3.0)))
+    _with_published(thin, {"furan": 5.0, "ketene": 5.0, "formaldehyde": 5.0})
+    with pytest.raises(SystemExit, match=r"no full-data refit of furan, formaldehyde, ketene here.*<main_dir>"):
+        pc.table(thin)
+    text = pc.table(thin, main)
+    assert text.count("mean of the 2 whose reference moves by at most 0.5 mA") == 2 and "| 0.900 |" in text and "| 5.000 |" not in text
+    assert "full data" not in text                                           # nothing of the main runs is averaged here
+    other = tmp_path / "other"
+    other.mkdir()
+    for p in main.glob("*.json"):
+        (other / p.name).write_text(p.read_text().replace('"c0"', '"c1"'))
+    with pytest.raises(SystemExit, match="another commit"):
+        pc.table(thin, other)
+
+
 def test_only_test_molecules_are_refitted_and_only_once(tmp_path, monkeypatch):
     """Isocyanic acid's nearly linear angle leaves its matched prior undefined; no table uses it (D-512)."""
     for key in ("furan", "isocyanic_acid", "ketene"):
@@ -455,6 +519,12 @@ def test_published_corrections_are_averaged_with_and_without_the_references_the_
     assert row("formaldehyde (CCSD(T))")[2] == "+0.150" and row("mean of 3 |")[5:8] == ["2.000"] * 3
     assert row("ketene (CCSD(T))")[2:4] == ["-0.020", "0.710"] and row("furan (CCSD(T))")[3] == "0.300"             # the size of the change, whatever its sign
     assert row("mean of the 2 whose reference moves by at most 0.5 mA")[5:9] == ["2.000"] * 3 + ["0.200"]           # furan and formaldehyde: a miss in A is no reason
+    p = d / "hf_furan_hybrid_controls.json"                                  # constants that do not fix the structure say nothing about the reference
+    c = json.loads(p.read_text())
+    del c["fits"]["none"]["published"]
+    p.write_text(json.dumps(c))
+    text = pc.table(d)
+    assert row("mean of the 1 whose reference moves by at most 0.5 mA")[5:8] == ["3.000"] * 3 and row("furan (CCSD(T))")[3] == "-"
 
 
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):
@@ -743,8 +813,9 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     run = {"key": "formaldehyde", "level": "hf", "arm": "hybrid", "data": "full", "exact_step": True, "electronic_term": True, "provenance": {"commit": "c0"},
            "hybrid": {"bond_rms_ma": 0.0}, "me_w": pb.score_coords(MOL, pb.me_fit(MOL, None, z["coords_theory"], s, centres=centres, data_rows=free)),
            "me": pb.score_coords(MOL, pb.me_fit(MOL, rows, z["coords_theory"], s, centres=centres))}
+    theory_h = _surface(z["coords_theory"]) * ps.BOHR ** 2
     with contextlib.redirect_stdout(io.StringIO()):
-        out = pc.fits(run, saved, MOL)
+        out = pc.fits(run, saved, MOL, {"coords": z["coords_theory"], "hessian_bohr": theory_h})
     assert max(out["checks"][k] for k in ("free_baseline_differs_ma", "free_own_weights_differs_ma")) < 1e-3
     assert max(out["checks"][k] for k in ("covariance_differs", "same_rows")) < 1e-9
 
@@ -796,6 +867,16 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
               ("class_widths_less_ammonia", "0.1%"): (z["cov_mhz2"], lambda q: own_widths(q) * np.r_[1, 1, np.full(len(MOL.angles), near)])}
     turn = lambda t: lambda q: pred(tilt, theory)(q) * np.r_[1, 1, np.full(len(MOL.angles), 1 / t)]  # noqa: E731
     cases |= {("angles_half", "0.1%"): (z["cov_mhz2"], turn(0.5)), ("angles_double", "shared"): (shared, turn(2.0))}
+    # before the step that closes the rings: theory less the offsets, not the targets of the run
+    raw = pc.targets_before_the_rings("hf", MOL, z["coords_theory"])
+    raw = (raw[0, 1], raw[0, 2], theory[2])
+    assert min(abs(raw[0] - tilt[0]), abs(raw[1] - tilt[1])) > 2e-3
+    x_raw = pc.one_hessian(inp, z["coords_theory"], theory_h, {(0, 1): raw[0], (0, 2): raw[1], (0, 3): raw[1]})[1]
+    K = np.linalg.cholesky(ps.KELVIN_PER_HARTREE / ps.prior_widths(z["coords_theory"], theory_h, [(0, 1), (0, 2), (0, 3)], [(1, 0, 2), (1, 0, 3), (2, 0, 3)], s)["temperature_k"]
+                           * theory_h / ps.BOHR ** 2 + 1e-9 * np.eye(12)).T
+    cases |= {("same_weights_unadjusted", "0.1%"): (z["cov_mhz2"], pred(raw, theory)),
+              ("one_hessian_unadjusted", "shared"): (shared, lambda q: K @ (pc.aligned(_bent(*q), x_raw) - x_raw).ravel())}
+    assert out["targets_moved_ma"] == pytest.approx(1e3 * max(abs(raw[0] - tilt[0]), abs(raw[1] - tilt[1])), abs=1e-6)
     for name, cov, to in (("no electronic", z["cov_mhz2"], bare), ("shared", shared, z["target_mhz"])):
         W = np.linalg.cholesky(np.linalg.inv(cov)).T
         x = pb.me_fit(MOL, None, z["coords_theory"], s, centres=centres, data_rows=lambda c: W @ (to - _constants(c, z["masses"]).ravel()))
@@ -805,6 +886,17 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
         for b_ in ref["bond_err_ma"]:
             assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), (name, floor, b_)
     assert len({round(v["0.1%"]["bond_rms_ma"], 2) for v in out["fits"].values()}) >= 5                     # not all one answer
+    # what the constants alone fix, and their share: the information matrix in the bond lengths and the angle, by differences
+    step = np.array([1e-5, 1e-5, 1e-3])
+    q0 = np.array([1.206, 1.101, 121.7])
+    J = np.array([(_constants(_bent(*(q0 + h)), z["masses"]) - _constants(_bent(*(q0 - h)), z["masses"])).ravel() for h in np.diag(step)]).T / (2 * step)
+    G = J.T @ np.linalg.solve(z["cov_mhz2"], J)
+    dx = np.array([(_bent(*(q0 + h)) - _bent(*(q0 - h))).ravel() for h in np.diag(step)]).T / (2 * step)
+    dx = inp.V @ (inp.V.T @ dx)                                              # the same displacements without translation
+    assert out["data_share"]["0.1%"] == pytest.approx(np.trace(np.linalg.solve(G + dx.T @ H3 @ dx, G)) / 3, abs=2e-3)
+    assert 0.02 < out["data_share"]["0.1%"] < 0.98
+    alone = 1e3 * np.sqrt(np.diag(np.linalg.inv(G)))[:2]
+    assert sorted(out["data_only"]["0.1%"]["bond_sd_ma"]) == pytest.approx(sorted(alone), rel=2e-3) and out["matched_exists"]
     assert "same_weights_mp2_angles" not in out["fits"] and "same_weights_mp2_angles" not in out["free_baseline"]       # not in a class-offset run
     got, ref = out["fits"]["same_weights"]["0.1%"], pc.second_reference("formaldehyde")                    # the same fit against the other reference
     fit = best(z["cov_mhz2"], z["target_mhz"], pred(tilt, theory))["bond_err_ma"]
@@ -826,9 +918,96 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     for b_ in ref["bond_err_ma"]:
         assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), b_
         assert out2["free_baseline"]["same_weights_mp2_angles"]["0.1%"]["bond_err_ma"][b_] == pytest.approx(got["bond_err_ma"][b_], abs=0.05), b_
+    ref = best(z["cov_mhz2"], z["target_mhz"], lambda q: np.array([*[(q[0 if 1 in m else 1] - mp2[0 if 1 in m else 1]) / 0.003 for m, _ in inp.bonds],
+                                                                    *[((q[2] if 1 in m else hch(q)) - (mp2[2] if 1 in m else hch(mp2))) / 0.3 for m, _ in inp.angles]]))
+    for b_ in ref["bond_err_ma"]:
+        assert out2["fits"]["practised"]["0.1%"]["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), b_
     assert out2["free_baseline"]["same_weights_mp2_angles"]["shared"]["bond_rms_ma"] == pytest.approx(out2["fits"]["same_weights_mp2_angles"]["shared"]["bond_rms_ma"], abs=0.05)
     assert "class_widths" not in out2["fits"]
     assert abs(got["bond_rms_ma"] - out2["fits"]["same_weights"]["0.1%"]["bond_rms_ma"]) > 0.05              # the angles matter here
+
+
+def test_a_fit_at_b3lyp_uses_its_own_widths(saved, monkeypatch):
+    """The errors of the B3LYP pool, not those of HF, and Hessian and data as they are."""
+    inp = _inputs(saved)
+    names = dict(pc.predicate_widths(inp, MOL, "b3lyp"))
+    assert {names[a] for a in MOL.angles} == {ps.ANGLE_ERROR_DEG["b3lyp"]} != {ps.ANGLE_ERROR_DEG["hf"]}
+    run = {"key": "formaldehyde", "level": "b3lyp", "arm": "hybrid", "data": "full", "exact_step": True, "electronic_term": True, "provenance": {"commit": "c0"},
+           "hybrid": {"bond_rms_ma": 0.0}, "me_w": {"bond_rms_ma": 0.0}, "me": {"bond_rms_ma": 0.0}}
+    asked = []
+    real = pc.Inputs.surface
+    monkeypatch.setattr(pc.Inputs, "surface", lambda self, *a: asked.append(a) or real(self, *a))
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = pc.fits(run, saved, MOL)
+    assert (pytest.approx(300.0 * (20 / pc.TARGET_ERROR_MA["b3lyp"]) ** 2),) in asked and "A and B" in out["fits"]["same_weights"]
+    # a molecule that is not planar keeps its three constants
+    monkeypatch.setattr(pc, "out_of_plane", lambda x: 5.0)
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = pc.fits(run, saved, MOL)
+    assert "A and B" not in out["fits"]["same_weights"] and out["free_baseline_out_of_plane_ma"] is None
+
+
+def test_the_constants_alone_are_fitted_only_where_they_fix_every_bond(saved, monkeypatch):
+    run = {"key": "formaldehyde", "level": "hf", "arm": "hybrid", "data": "parent", "exact_step": True, "electronic_term": True, "provenance": {"commit": "c0"},
+           "hybrid": {"bond_rms_ma": 0.0}, "me_w": {"bond_rms_ma": 0.0}, "me": {"bond_rms_ma": 0.0}}
+    fit = lambda: pc.fits(run, saved, MOL)  # noqa: E731
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = fit()
+        sd = out["data_only"]["0.1%"]["bond_sd_ma"]
+        assert out["data_only"]["0.1%"]["determined"] and "0.1%" in out["fits"]["none"] and max(sd) > 1.2 * min(sd)
+        monkeypatch.setattr(pc, "UNDETERMINED_ANG", 1e-3 * np.mean([max(sd), min(sd)]))             # between its best and its worst bond
+        out = fit()
+    assert not out["data_only"]["0.1%"]["determined"] and "0.1%" not in out["fits"].get("none", {})
+
+
+def test_the_fit_with_published_corrections_counts_its_degrees_of_freedom(saved, monkeypatch):
+    """Nine constants, three of them not printed, and three free displacements: six less three."""
+    z = dict(np.load(saved))
+    source = {"high_level": True, "level": "vib: CCSD(T)", "species": {}}
+    monkeypatch.setattr(pc, "published_table", lambda: {"formaldehyde": source})
+    keep = np.array([True] * 6 + [False] * 3)
+    monkeypatch.setattr(pc.Inputs, "published", lambda self, mol, printed: (z["observed_mhz"], keep))
+    monkeypatch.setattr(pc, "reference_misses", lambda mol, species: [("p", 0, 1e-4), ("p", 1, -7e-4), ("p", 2, 3e-4)])
+    run = {"key": "formaldehyde", "level": "hf", "arm": "hybrid", "data": "full", "exact_step": True, "electronic_term": True, "provenance": {"commit": "c0"},
+           "hybrid": {"bond_rms_ma": 0.0}, "me_w": {"bond_rms_ma": 0.0}, "me": {"bond_rms_ma": 0.0}}
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = pc.fits(run, saved, MOL)
+    assert out["published"]["constants"] == 6 and out["published"]["freedom"] == 6 - 3 and out["published"]["chi2"] < 1e-3       # they come from one structure
+    assert out["published"]["reference_misses"] == -7e-4                     # the largest in size
+
+
+def test_a_nearly_linear_angle_costs_a_molecule_its_matched_prior_alone(tmp_path, monkeypatch):
+    """Methacrylonitrile's C-C-N, 178 degrees, is a displacement that no bond and no counted angle reaches (D-521)."""
+    x = np.array([[0.0, 0, 0], [0.0, 0, 1.45], [0.04, 0, 2.61], [1.0, 0, -0.4]])                  # H-C-C-N, the last angle 178 degrees
+    elems = ["C", "C", "N", "H"]
+    V = ps.symmetric_space(elems, x)
+    inp = pc.Inputs.__new__(pc.Inputs)
+    inp.V, pairs = V, [(0, 1), (1, 2), (0, 3)]
+    inp.bonds, inp.angles = ps.distinct(pairs, V, x), ps.distinct(ps.valence_angles(pairs, x), V, x)
+    assert V.shape[1] == 5 and len(inp.bonds) + len(inp.angles) == 4 and not inp.spanned()
+    with pytest.raises(SystemExit, match="do not span"):
+        inp.matched_terms()
+    inp.angles = inp.angles + [((0, 1, 2), ps.angle_row(x, (0, 1, 2)) @ V)]
+    assert inp.spanned()
+
+
+def test_the_refit_goes_on_without_a_matched_prior_and_the_table_says_so(saved, tmp_path, monkeypatch):
+    run = {"key": "formaldehyde", "level": "hf", "arm": "hybrid", "data": "full", "exact_step": True, "electronic_term": True, "provenance": {"commit": "c0"},
+           "hybrid": {"bond_rms_ma": 0.0}, "me_w": {"bond_rms_ma": 0.0}, "me": {"bond_rms_ma": 0.0}}
+    monkeypatch.setattr(pc.Inputs, "spanned", lambda self: False)
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = pc.fits(run, saved, MOL)
+    assert out["matched_exists"] is False and not {"matched", "matched_pool_size"} & set(out["fits"]) and "hybrid_pool_size" in out["fits"]
+    assert "surface_bond_ma" in out["widths"] and "matched_bond_ma" not in out["widths"]
+
+    def without(c, h):
+        if c["key"] == "ketene":
+            c["matched_exists"] = False
+            del c["fits"]["matched"], c["fits"]["matched_pool_size"]
+    text = pc.table(_edit(_folder(tmp_path / "t"), "hybrid", without))
+    assert text.count("no matched diagonal prior, because of a nearly linear angle, so not in its rows: ketene") == 1
+    text = text[text.index("## hf, full data, hybrid: "):text.index("## hf, full data, hybrid_mp2: ")]
+    assert "| matched diagonal prior | 3 |" in text and "| 0.1% | 4 | 1.500 | 3.000 | 3.000 | -1.500 (-1.500 to -1.500) | -1.500 (-1.500 to -1.500) |" in text
 
 
 def _bent(co, ch, hco):
@@ -927,6 +1106,13 @@ def test_which_references_miss_their_own_constants():
         assert max(abs(v) for *_, v in pc.reference_misses(Other, table["formaldehyde"]["species"])) < miss
     finally:
         pb.isotopologue_inputs = keep
+    # one constant by hand, with its sign: H2CO's A, corrected, against the rigid structure
+    i = next(i for i in pb.isotopologue_inputs(MOL))
+    s, g = table["formaldehyde"]["species"][i["name"]], json.loads((_ROOT / "docs" / "paper" / "electronic_g.json").read_text())["formaldehyde"][i["name"]]
+    b, a = i["obs_b0_mhz"][0], _constants(pb.reference_coords(MOL), [i["masses"]])[0][0]
+    want = (b + s["vib_mhz"][0] + (s.get("other_mhz") or [0.0])[0] - g[0] * b / 1836.15267) / a - 1
+    got = next(v for n, ax, v in pc.reference_misses(MOL, table["formaldehyde"]["species"]) if (n, ax) == (i["name"], 0))
+    assert i["components"][0] == "A" and got == pytest.approx(want, abs=1e-7) and got > 1e-4 and -g[0] > 1   # the term raises A
     # moving a reference bond by 1 part in 1000 shows
     mol = pool["thiophene"]
     held = pc.reference_misses(mol, table["thiophene"]["species"])
@@ -955,6 +1141,18 @@ def test_the_corrections_table_splits_common_from_independent(saved, tmp_path, m
     assert float(row[5].strip(" %")) == pytest.approx(100 * np.std([0, 0, 2e-4], ddof=1), abs=1e-4)
     assert float(row[6].strip(" %")) == pytest.approx(100 * (5e-4 - 2e-4 / 3), abs=1e-4)
     import csv
+    # the constants one by one: the axis by its letter, the run's own correction before the published one
+    head, *rows = csv.reader(open(tmp_path / "s2_corrections.csv"))
+    assert head[5].startswith("correction of the run") and head[6].startswith("published") and len(rows) == 12
+    for q, r in enumerate(rows):
+        assert r[:4] == ["hf", name, want[q // 3]["name"], "ABC"[q % 3]]
+        assert [float(v) for v in r[4:]] == pytest.approx([b0[q], vib[q] + extra[q] * b0[q], vib[q], z["electronic_mhz"][q]], abs=1e-3)
+    # every miss of a reference: the level of the source's corrections, percent, the axis by its letter
+    head, *rows = csv.reader(open(tmp_path / "s2_reference_misses.csv"))
+    level = {r[0]: r[1] for r in rows}
+    assert level["formaldehyde"] == "CCSD(T)/CVQZ" and level["pyrimidine"] == "B2PLYP/VTZ" and level["aziridine"].startswith("MP2") and "(%)" in head[4]
+    miss = pc.reference_misses(MOL, source)
+    assert [r[2:] for r in rows if r[0] == name] == [[n, "ABC"[a], f"{100 * v:+.4f}"] for n, a, v in miss] and max(abs(v) for *_, v in miss) > 1e-3
     first = list(csv.reader(open(tmp_path / "s2_inertial_defects.csv")))[1]
     d = lambda B: 505379.0084 * (1 / B[2] - 1 / B[1] - 1 / B[0])  # noqa: E731
     want_ = (b0, z["observed_mhz"], z["target_mhz"], b0 + vib + z["electronic_mhz"])                       # the printed constants are rounded to 1e-4

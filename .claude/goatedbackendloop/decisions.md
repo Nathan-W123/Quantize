@@ -4027,3 +4027,13 @@
 - Table 2, final theory minima: only bonds with an offset 7.9 / 2.5 mA (it said 7.8 / 2.5), after the ring step 7.9 / 2.6. "Slightly worse on average" was not true at HF (7.925 before, 7.920 after); the draft now says less than 0.1 mA.
 - Check: 22 faults put back one at a time, 20 caught at once, the other two closed with a test.
 - Source: mine; follows D-514, unconfirmed by the user
+
+### D-521 · T-238: fixes after the first independent check of the analysis scripts; what happens without a matched prior (2026-12-30)
+- Found before any comparison of the final runs was read (check of commit 3a545ae: nine defects, 45 of its 72 planted faults not noticed by the tests).
+- Decision (a), a rule for a case nobody had thought of: a molecule whose nearly linear angle (over 175 degrees) has a displacement of its own has no matched diagonal prior. Only that comparison goes without it; the tables name the molecule and give the smaller n. It is one of the blind six, methacrylonitrile (C-C-N 178 degrees), and none of the 19. Before, one such molecule stopped every refit.
+- Decision (b), a correction of Table 4: question 1(b) at the size of the errors is asked with class offsets only. MP2 targets have no reference pool, and the 5 mA of the simulation is an assumption. No script ever computed it for them.
+- Decision (c): the cost of the electronic term counts in every fit of the constants, as Sec. 3.11 says: the g tensors' own time and, for HF fits, the B3LYP minimum they need. The table keeps the seconds (`_seconds`); they are measured for all molecules after the queue, and the repeat checks the stored tensors.
+- Also fixed: the reduced-data table takes the test of the references from the main runs' folder (it stopped before); the blind table has every row of Table 6, angle errors, the reason for each missing molecule, the commits, and refuses other settings or a valid run without its refits; the file of the references' misses gives the level of each source's corrections; the round numbers of Sec. 4.2 are printed for the 21 molecules they are about.
+- Alternatives considered for (a): a signed in-plane coordinate for nearly linear angles. More code and one more choice, for one molecule.
+- Check: the missed faults and new ones in the new code put back one at a time (80: 78 caught at once, the other two after two tests were made sharper).
+- Source: mine; follows D-514, D-516 and D-518, unconfirmed by the user

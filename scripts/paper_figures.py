@@ -190,17 +190,21 @@ def fig_errors(by, ok, dest: Path):
 def fig_cost(by, ok, dest: Path, ccsdt=(), hessian_dir: Path | None = None):
     """Bond error against CPU seconds from nothing to the answer. Hollow marks are the improved bond
     lengths without a fit: class offsets cost nothing beyond the theory minimum, MP2 its own search.
-    Separate predicates need the theory minimum, the corrections and a least-squares fit; they are drawn
+    Separate predicates need the theory minimum, the corrections and a least-squares fit; every fit of the
+    constants also needs the electronic term. The predicates are drawn
     if every molecule's Hessian was timed (paper_controls.py hessians)."""
     import paper_controls as pc
     levels = [lv for lv in pb.LEVELS if ok[lv]]
     fig, axes = _figure(len(levels), height=3.4, sharey=True, sharex=True)
     for ax, lv in zip(axes[0], levels):
         start = {k: by[(lv, k, "theory")]["theory_seconds"]["cpu"] for k in ok[lv]}
+        extra = {k: pb.electronic_cost(by, lv, k) for k in ok[lv]}
+        if bad := [k for k, v in extra.items() if not np.isfinite(v)]:
+            raise SystemExit(f"{lv}: no time of the electronic term for {', '.join(bad)}: paper_electronic_g.py run and add")
         _mark(ax, list(start.values()), [by[(lv, k, "theory")]["theory"]["bond_rms_ma"] for k in ok[lv]], "theory")
         for arm in ("hybrid", "hybrid_mp2"):
             rs = [by[(lv, k, arm)] for k in ok[lv]]
-            _mark(ax, [start[r["key"]] + r["fit_seconds"]["cpu"] for r in rs], [r[arm]["bond_rms_ma"] for r in rs], arm)
+            _mark(ax, [start[r["key"]] + extra[r["key"]] + r["fit_seconds"]["cpu"] for r in rs], [r[arm]["bond_rms_ma"] for r in rs], arm)
             bare = "theory_offsets" if arm == "hybrid" else "theory_mp2"
             _mark(ax, [start[r["key"]] + (0.0 if arm == "hybrid" else r["theory_mp2"]["seconds"]["cpu"]) for r in rs],
                   [r[bare]["bond_rms_ma"] for r in rs], arm, markerfacecolor="white", markeredgecolor=STYLE[arm][0], markeredgewidth=1.2,
@@ -208,7 +212,7 @@ def fig_cost(by, ok, dest: Path, ccsdt=(), hessian_dir: Path | None = None):
         timed = {k: dest_h for k in ok[lv] if (dest_h := (hessian_dir or Path()) / f"{lv}_{k}_theory_hessian.npz").exists()}
         if hessian_dir and len(timed) == len(ok[lv]):
             rs = [by[(lv, k, "hybrid")] for k in ok[lv]]
-            _mark(ax, [start[r["key"]] + pc.corrections_seconds(timed[r["key"]]) + r["me_seconds"]["me_w"]["cpu"] for r in rs],
+            _mark(ax, [start[r["key"]] + extra[r["key"]] + pc.corrections_seconds(timed[r["key"]]) + r["me_seconds"]["me_w"]["cpu"] for r in rs],
                   [r["me_w"]["bond_rms_ma"] for r in rs], "me_w")
         cc = [c for c in ccsdt if c["key"] in pb.HELD_OUT and c["ccsdt"].get("converged")]
         if cc:

@@ -14,7 +14,7 @@ PySCF 2.15.1, NumPy 2.5.5, SciPy 1.18.1, Python 3.13.18; every version is pinned
 | theory minimum | L-BFGS-B in Cartesian coordinates, largest gradient component below 2 × 10⁻⁵ Ha/Å, started from the reference structure plus normal random shifts of 0.03 Å (seed 11) |
 | MP2 targets | frozen-core MP2/cc-pVTZ minimum by BFGS from the fit level's minimum and Hessian, within the point group, to 10⁻⁵ Ha/Å, at most 40 steps of at most 0.05 Å |
 | CCSD(T) rung | frozen-core CCSD(T)/cc-pVTZ minimum with analytic gradients, same search, from the B3LYP minimum |
-| g tensors | B3LYP/6-31G(d), every species, in `docs/paper/electronic_g.json` |
+| g tensors | B3LYP/6-31G(d) at that level's own minimum, every species, in `docs/paper/electronic_g.json` with the CPU time of each molecule |
 | bonded atoms | two atoms closer than 1.2 times the sum of their covalent radii |
 
 ## Corrections to the constants
@@ -58,11 +58,13 @@ python -I scripts/paper_benchmark.py run <molecule> hf|b3lyp theory|hybrid|hybri
 python -I scripts/paper_benchmark.py run <molecule> hf|b3lyp hybrid|hybrid_mp2 <thin> natural|parent      # reduced data
 python -I scripts/paper_benchmark.py run <molecule> hf|b3lyp hybrid_bowl|hybrid_mp2_bowl <ablation>       # quadratic surface
 python -I scripts/paper_cost_ladder.py <molecule> <results>                                               # CCSD(T)
+python -I scripts/paper_electronic_g.py run <molecule> <file>; python -I scripts/paper_electronic_g.py add docs/paper/electronic_g.json <file>   # the g tensors; needed before the runs
 python -I scripts/paper_controls.py hessians <results>      # one frequency calculation per molecule and level
 python -I scripts/paper_controls.py power <results>         # the simulation of Sec. 3.9; reads no score
 python -I scripts/paper_targets.py <results>                # Tables 2 and 3, S1: targets; no fit
 python -I scripts/paper_prior_shape.py run hf|b3lyp <dir>   # Sec. 3.10; then `table <dir>`
 python -I scripts/paper_controls.py fit <results>           # the refits; then `table`, `correlations`, `corrections`
+python -I scripts/paper_controls.py fit <thin>; python -I scripts/paper_controls.py table <thin> <results>   # the same for the reduced data
 python -I scripts/paper_curvature.py <results>
 python -I scripts/paper_shifted_corrections.py run <results> hf|b3lyp <molecule> <dir>   # S2; then `table <results> <dir>`
 python -I scripts/paper_figures.py all <results> <figures>

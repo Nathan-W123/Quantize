@@ -288,7 +288,7 @@ The references are semi-experimental structures from the literature, most of the
 fit. With the full data the comparison tests whether an inexpensive force field, a prior and generic weights recover what a dedicated high-level analysis obtained from
 those constants; with reduced data, how much of it survives when most constants are withheld. A reference that itself rests on predicates would favour that method. We found no sign of this for 16 of the 19; for formic acid, maleic anhydride and dimethyl ether we could read only the abstracts (S2), and the repeat without disputed references (Sec. 3.9) leaves these three out too.
 
-*The blind test.* The list was fixed and recorded before any calculation on it. A search of open sources gave 13 candidates that this project had never named (propane had been, and is therefore out). The list holds all of them whose equilibrium structure has every distinct bond fitted, bonds to hydrogen included, with corrections from MP2 or better, and whose constants are all free to read. The fits use the final settings, are scored once, and give means and intervals but no verdict; they are never averaged with the 19. If one fails to run, it is reported and not replaced.
+*The blind test.* The list was fixed and recorded before any calculation on it. A search of open sources gave 13 candidates that this project had never named (propane had been, and is therefore out). The list holds all of them whose equilibrium structure has every distinct bond fitted, bonds to hydrogen included, with corrections from MP2 or better, and whose constants are all free to read. The fits use the final settings, are scored once, and give means and intervals but no verdict; they are never averaged with the 19. If one fails to run, it is reported and not replaced. Methacrylonitrile has a nearly linear C–C–N angle (178°), which no predicate of the matched prior can hold, so it is missing from that comparison alone (S5).
 
 It holds cyclopentadiene, cyclopropenone, methacrylonitrile, peroxyformic acid, propadienylidene and pyruvic acid. Their references are less certain than those of the 19 (S2 has a table), so means are also given without cyclopropenone and propadienylidene, whose stated uncertainty is 1 mÅ or more.
 Peroxyformic acid has an O–O bond, for which the class offset is known to make matters worse (Table 3); we expect it to fail at HF.
@@ -307,7 +307,7 @@ The hybrid differs from separate predicates in more than correlation: in the ang
 
 *Matched diagonal prior, question 1(b).* It removes these differences as far as separate predicates can: a predicate on every distinct bond and valence angle, centred on the shifted minimum, with the surface's own standard deviations scaled so that their rms values agree (S5).
 The two priors still have much in common: over ⟨six⟩ test molecules at HF the rms correlation is 0.06 between two bonds, 0.12 between a bond and an angle and 0.30 between two angles for the hybrid, and 0.03, 0.08 and 0.29 for the matched prior, because ring angles depend on one another. 1(b) therefore tests only what correlation the Hessian adds.
-Since σₓ is about twice the errors of the targets, both priors are also compared at the size of those errors (10.4 and 3.8 mÅ), where a prior matters more.
+With class offsets σₓ is about twice the errors left in the reference pool, so both priors are also compared at the size of those errors (10.4 and 3.8 mÅ), where a prior matters more. For MP2 targets there is no such pool.
 
 *A quadratic surface.* Only the fits with Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres the surface is replaced by its quadratic expansion at the hybrid's answer, which needs no new quantum calculation. ⟨The fit on the real surface
 differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues. That is closer to common practice, where the weights of the constants are often found by iteration [Dindic2021; Koziol2023].
@@ -336,7 +336,7 @@ most 18 molecules for both kinds of target: sulfur dioxide is left out because i
 | question | the hybrid against | data | can it be decided? | result |
 |---|---|---|---|---|
 | 1(a) | separate predicates | full; class offsets, and MP2 targets | yes, by the rule below | Table 6 |
-| 1(b) | matched diagonal prior, at the hybrid's widths and at the size of the errors | full; class offsets, and MP2 targets | no, difference and interval | Table 6 |
+| 1(b) | matched diagonal prior, at the hybrid's widths; with class offsets also at the size of the errors | full; class offsets, and MP2 targets | no, difference and interval | Table 6 |
 | 2 | (no fit) errors of 21 other molecules | none | t and its interval, Sec. 3.10 | Table 8 |
 | 3 | separate predicates | single substitution, class offsets | yes, by the rule below | Table 9 |
 | 3 | separate predicates | parent alone; published corrections | no, difference and interval | Tables 9, 10 |
@@ -412,7 +412,7 @@ Two things pull t down, towards 1 when the truth is 2: errors of the references,
 Only bonds to hydrogen (37 bonds) and those among C, N and O (42) are numerous enough for a conclusion.
 
 *Times* are CPU times on one thread of one machine (⟨CPU; up to four jobs ran side by side⟩) for the theory minimum, whose search starts near the answer (Sec. 3.1), the
-corrections, the g tensor, the shift, any MP2 search and all three starts of the fit. Separate predicates need the minimum, the corrections and a fit of their own that takes seconds, and we give their cost beside the hybrid's; the part due to the corrections is estimated from the time of one Hessian and the number needed, 2(3N − 6) + 1. The cheapest rivals are the improved bond lengths without any fit. As a marker of cost we also give frozen-core CCSD(T)/cc-pVTZ minima of nine small molecules ⟨names⟩; their bonds are
+corrections, the g tensors, the shift, any MP2 search and all three starts of the fit. The g tensors were timed on their own, with the B3LYP minimum they need added for the HF fits; every fit of the constants bears that cost. Separate predicates need the minimum, the corrections and a fit of their own that takes seconds, and we give their cost beside the hybrid's; the part due to the corrections is estimated from the time of one Hessian and the number needed, 2(3N − 6) + 1. The cheapest rivals are the improved bond lengths without any fit. As a marker of cost we also give frozen-core CCSD(T)/cc-pVTZ minima of nine small molecules ⟨names⟩; their bonds are
 themselves a few milliångström too long, and about 20 mÅ for S–O, so they do not show what CCSD(T) can reach.
 
 ## 4. Results

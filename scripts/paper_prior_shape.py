@@ -565,7 +565,9 @@ def summary(rows: list, level: str) -> dict:
             "n_bonds": len(bonds), "error_bond_ma": rms(bonds), "n_angles": len(ang), "error_angle_deg": rms(ang),
             "error_ratio": rms(ang) / rms(bonds), "median_ratio": float(np.median(np.abs(ang)) / np.median(np.abs(bonds))),
             "error_angle_theory_deg": rms([e for r in rows for e in r["angle_error_theory_deg"]]),
-            "worst": worst["key"], "error_angle_without_worst": rms(rest) if rest else None}
+            "worst": worst["key"], "error_angle_without_worst": rms(rest) if rest else None,
+            "round": {words: (rms(errors_after_offsets(level, [r["key"] for r in use])), rms([e for r in use for e in r["angle_error_theory_deg"]]))
+                      for words, use in ((f"without {' and '.join(OUTLIERS)}", [r for r in rows if r["key"] not in OUTLIERS]), ("all", rows)) if use}}
 
 
 def table(out_dir: Path) -> str:
@@ -584,7 +586,9 @@ def table(out_dir: Path) -> str:
                   f"  the errors: {s['n_bonds']} bonds {s['error_bond_ma']:.2f} mA rms after offsets, {s['n_angles']} angles "
                   f"{s['error_angle_deg']:.2f} deg rms, {s['error_ratio']:.3f} deg per mA (medians {s['median_ratio']:.3f})",
                   f"  largest angle error in {s['worst']}; without it {s['error_angle_without_worst']:.2f} deg rms; "
-                  f"angles of the uncorrected minimum {s['error_angle_theory_deg']:.2f} deg rms"]
+                  f"angles of the uncorrected minimum {s['error_angle_theory_deg']:.2f} deg rms",
+                  "  bonds after offsets and angles of the uncorrected minimum, rms: "
+                  + "; ".join(f"{w} {b:.2f} mA, {a:.2f} deg, {a / b:.3f} deg per mA" for w, (b, a) in s["round"].items())]
         lines += width_lines(bond_widths(rows, level, out_dir))
         g = strength_test(rows, level, out_dir)
         span = lambda v: f"{v[1]:.2f} ({v[0]:.2f} to {v[2]:.2f})"  # noqa: E731

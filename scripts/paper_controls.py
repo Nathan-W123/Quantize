@@ -3,7 +3,7 @@ paper's "analyses added later"). No quantum calculation is repeated.
 
     python -I scripts/paper_controls.py hessians <results_dir> (quantum: one Hessian per molecule and level, for one_hessian)
     python -I scripts/paper_controls.py fit <results_dir>     (one *_controls.json beside each *_inputs.npz)
-    python -I scripts/paper_controls.py table <results_dir>
+    python -I scripts/paper_controls.py table <results_dir> [<main_dir>]   (the main runs' folder, if <results_dir> has only the smaller data sets)
     python -I scripts/paper_controls.py power <results_dir>   (reads the saved inputs only, no score)
     python -I scripts/paper_controls.py correlations <results_dir>   (how strongly the prior couples bonds and angles; no score)
     python -I scripts/paper_controls.py corrections <results_dir> [dest]   (S2: each run's corrections beside the published ones,
@@ -195,10 +195,15 @@ class Inputs:
         """terms: (member, centre, width)."""
         return lambda u: np.array([(ps.value(self.coords(u), m) - c) / w for m, c, w in terms])
 
+    def spanned(self) -> bool:
+        """Do the bonds and angles reach every symmetric displacement? Not if an angle above LINEAR_DEG, which is not among
+        them, has one of its own (C-C-N in methacrylonitrile, 178 degrees)."""
+        rows = np.array([r / np.linalg.norm(r) for _, r in (*self.bonds, *self.angles)])
+        return bool(np.linalg.matrix_rank(rows, tol=1e-6) == self.V.shape[1])
+
     def matched_terms(self):
         """The matched diagonal prior (D-502 a), centred on the tilted minimum."""
-        rows = np.array([r / np.linalg.norm(r) for _, r in (*self.bonds, *self.angles)])
-        if np.linalg.matrix_rank(rows, tol=1e-6) < self.V.shape[1]:          # an angle above LINEAR_DEG is not among them
+        if not self.spanned():
             raise SystemExit("the bonds and angles do not span the symmetric displacements (a nearly linear angle?): no diagonal prior to match")
         w, prec = ps.matched_diagonal(np.linalg.inv(self.alpha * self.H), self.bonds, self.angles)
         c = self.z["coords_tilted_minimum"]
@@ -420,12 +425,15 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
         scan("class_widths", benchmark_prior(inp, mol, centres, level=run["level"]))
         out["fits"]["classic_theory"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, {})))}
         scan("class_widths_less_ammonia", benchmark_prior(inp, mol, centres, level=run["level"], angle_deg=ps.ANGLE_ERROR_LESS_AMMONIA_DEG[run["level"]]))
-    terms, prec = inp.matched_terms()
-    scan("matched", inp.predicates(terms))
+    part = 1e-3 * TARGET_ERROR_MA[run["level"]] / float(z["sigma_x_ang"])
     if arm == "hybrid":                                           # D-518: both priors of question 1(b) at the size of the pool's errors
-        part = 1e-3 * TARGET_ERROR_MA[run["level"]] / float(z["sigma_x_ang"])
         scan("hybrid_pool_size", inp.surface(inp.alpha / part ** 2))
-        scan("matched_pool_size", inp.predicates([(m, c, part * w) for m, c, w in terms]))
+    out["matched_exists"] = inp.spanned()                         # else this molecule goes without that prior, and the tables say so (D-521)
+    if out["matched_exists"]:
+        terms, prec = inp.matched_terms()
+        scan("matched", inp.predicates(terms))
+        if arm == "hybrid":
+            scan("matched_pool_size", inp.predicates([(m, c, part * w) for m, c, w in terms]))
     alt = float(np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2)) / float(z["sigma_x_ang"]) ** 2
     scan("distinct_width", inp.surface(alt))
     if theory_hessian is not None:
@@ -464,10 +472,11 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
                 printed |= {"chi2": float(e(y) @ e(y)), "freedom": int(keep.sum()) - inp.V.shape[1]}
     out["data_share"] = {label(f): float(np.trace(np.linalg.solve(F[f] + inp.alpha * inp.H, F[f]))) / inp.V.shape[1]
                          for f in kinds}
-    diag = np.linalg.inv(prec)
     out["widths"] = {"bonds": [list(map(int, m)) for m, _ in inp.bonds], "angles": [list(map(int, m)) for m, _ in inp.angles],
-                     "surface_bond_ma": list(1e3 * ps.sd(cov, inp.bonds)), "surface_angle_deg": list(ps.sd(cov, inp.angles)),
-                     "matched_bond_ma": list(1e3 * ps.sd(diag, inp.bonds)), "matched_angle_deg": list(ps.sd(diag, inp.angles))}
+                     "surface_bond_ma": list(1e3 * ps.sd(cov, inp.bonds)), "surface_angle_deg": list(ps.sd(cov, inp.angles))}
+    if out["matched_exists"]:
+        diag = np.linalg.inv(prec)
+        out["widths"] |= {"matched_bond_ma": list(1e3 * ps.sd(diag, inp.bonds)), "matched_angle_deg": list(ps.sd(diag, inp.angles))}
     # The checks. The benchmark's baseline, refitted free of the point group from the
     # saved arrays, must be the stored one; and how far from planar or symmetric it is.
     base, s = ("me_w" if arm == "hybrid" else "me_w_mp2"), float(z["sigma_x_ang"])
@@ -816,9 +825,21 @@ def pairs_of_refits(c) -> list:
     return lines
 
 
-def table(out_dir: Path) -> str:
+def full_fits(out_dir: Path, got: dict, main_dir: Path | None) -> dict:
+    """The refits with every species, which say how far the published constants move a reference: those of this folder,
+    or, for a folder with only the smaller data sets, of the main runs (same commit)."""
+    if main_dir is None:
+        return got
+    main = load(main_dir)
+    if {c["commit"] for c, _ in (*main.values(), *got.values())} != {c["commit"] for c, _ in got.values()}:
+        raise SystemExit(f"{main_dir} holds runs of another commit than {out_dir}")
+    return {**main, **got}
+
+
+def table(out_dir: Path, main_dir: Path | None = None) -> str:
     import paper_figures as pf
     got, use_keys = load(out_dir), compared(out_dir)
+    full = full_fits(out_dir, got, main_dir)
     for (level, data), keys in use_keys.items():
         for arm in ("hybrid", "hybrid_mp2"):
             missing = [k for k in keys if (level, k, arm, data) not in got]
@@ -856,11 +877,12 @@ def table(out_dir: Path) -> str:
             have = [x for x in c if f in x["fits"]["same_weights"]]
             if len(have) < 3:
                 continue
-            v = {n: np.array([rms(x, n, f) for x in have]) for n in ("hybrid_quadratic", "same_weights", "matched")}
+            v = {n: np.array([rms(x, n, f) if f in x["fits"].get(n, {}) else np.nan for x in have]) for n in ("hybrid_quadratic", "same_weights", "matched")}
             none = [rms(x, "none", f) for x in have if f in x["fits"].get("none", {})]
-            row = [f, str(len(have)), *(f"{q.mean():.3f}" for q in v.values())]
+            row = [f, str(len(have)), *(f"{np.nanmean(q):.3f}" for q in v.values())]
             for n in ("same_weights", "matched"):
                 d = v["hybrid_quadratic"] - v[n]
+                d = d[np.isfinite(d)]
                 row.append("{:+.3f} ({:+.3f} to {:+.3f})".format(d.mean(), *pf.interval(d)))
             row.append(f"{np.mean(none):.3f} ({len(none)})" if none else "- (0)")
             if f in have[0]["data_share"]:
@@ -874,7 +896,10 @@ def table(out_dir: Path) -> str:
             names = ("hybrid_quadratic", "same_weights", "matched", "none")
             cell = lambda x, n: rms(x, n, "published") if "published" in x["fits"].get(n, {}) else np.nan  # noqa: E731
             show = lambda v: f"{v:.3f}" if np.isfinite(v) else "-"  # noqa: E731
-            shift = {k: shift_of(got[level, k, "hybrid", "full"][0]) for k, _ in own}
+            lost = [k for k, _ in own if (level, k, "hybrid", "full") not in full]
+            if lost:
+                raise SystemExit(f"{level}: no full-data refit of {', '.join(lost)} here; give the folder of the main runs too: table <dir> <main_dir>")
+            shift = {k: shift_of(full[level, k, "hybrid", "full"][0]) for k, _ in own}
             lines += ["", "published corrections | constants used | largest miss of the reference structure (%) | largest change of a bond of the reference when all the constants alone are fitted (mA) | "
                       "chi-squared of the constants alone (degrees of freedom) | hybrid | separate predicates | matched | constants alone, bond RMS, mA", "---|---:|---:|---:|---:|---:|---:|---:|---:"]
             lines += [f"{k} ({x['published']['level']}) | {x['published']['constants']} of {x['published']['of']} | {100 * x['published']['reference_misses']:+.3f} | {show(shift[k])} | "
@@ -886,6 +911,9 @@ def table(out_dir: Path) -> str:
             for word, xs in ((f"mean of {len(own)}", [x for _, x in own]), (f"mean of the {len(fair)} whose reference moves by at most {SHIFT_MA} mA", fair)):
                 each = [np.array([cell(x, n) for x in xs]) for n in names]
                 lines.append(f"{word} | | | | | " + " | ".join(show(v.mean()) if len(v) and np.isfinite(v).all() else "-" for v in each))
+        without = [k for k, x in zip(keys, c) if not x["matched_exists"]]
+        if without:
+            lines += ["", "no matched diagonal prior, because of a nearly linear angle, so not in its rows: " + ", ".join(without)]
         moved = max(zip((x["checks"]["hybrid_moves_ma"] for x in c), keys))
         lines += ["", f"the hybrid refitted on a quadratic surface differs from the run's by at most {moved[0]:.3f} mA in bond RMS ({moved[1]})",
                   "a bond of that quadratic's own minimum differs from the shifted minimum's by at most {:.2f} mA ({}), median over the molecules {:.2f}".format(
@@ -935,7 +963,7 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
     import csv
     published = json.loads((pb.ROOT / "docs" / "paper" / "published_corrections.json").read_text())
     pool, rows, defects, parts, light = molecules(), [], [], {}, {}
-    misses = [[key, n, "ABC"[a], f"{100 * v:+.4f}"] for key in pb.HELD_OUT if key in published
+    misses = [[key, published[key]["level"].split(";")[0].removeprefix("vib: "), n, "ABC"[a], f"{100 * v:+.4f}"] for key in pb.HELD_OUT if key in published
               for n, a, v in reference_misses(pool[key], published[key]["species"])]
     for level, key in itertools.product(pb.LEVELS, pb.HELD_OUT):
         p = out_dir / f"{level}_{key}_hybrid_inputs.npz"
@@ -973,7 +1001,7 @@ def corrections(out_dir: Path, dest: Path | None = None) -> str:
                                                          "published correction without the electronic term (MHz)", "electronic term (MHz)"], rows),
                                  ("s2_inertial_defects.csv", ["level", "molecule", "isotopologue", "ground state (uA^2)", "corrected by the run, without the electronic term",
                                                               "with it, as fitted", "published corrections with the electronic term"], defects),
-                                 ("s2_reference_misses.csv", ["molecule", "isotopologue", "constant", "constant from the measurement and the source's corrections, less "
+                                 ("s2_reference_misses.csv", ["molecule", "level of the source's vibrational corrections", "isotopologue", "constant", "constant from the measurement and the source's corrections, less "
                                                               "that of the reference structure (%)"], misses)):
             with open(dest / name, "w", newline="") as f:
                 csv.writer(f, lineterminator="\n").writerows([head, *body])
@@ -997,8 +1025,8 @@ if __name__ == "__main__":
         fit_all(Path(sys.argv[2]).resolve())
     elif len(sys.argv) == 3 and sys.argv[1] == "hessians":
         hessians(Path(sys.argv[2]).resolve())
-    elif len(sys.argv) == 3 and sys.argv[1] == "table":
-        print(table(Path(sys.argv[2]).resolve()))
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == "table":
+        print(table(*(Path(p).resolve() for p in sys.argv[2:])))
     elif len(sys.argv) == 3 and sys.argv[1] == "power":
         print(power(Path(sys.argv[2]).resolve()))
     elif len(sys.argv) == 3 and sys.argv[1] == "correlations":

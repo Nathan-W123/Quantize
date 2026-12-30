@@ -57,6 +57,9 @@ def test_paired_is_the_mean_difference_with_its_interval():
     assert p["low"] < p["mean"] < p["high"] < 0 and p["verdict"] == "more accurate"
     assert p["ratio"] == pytest.approx(np.exp(np.mean(np.log(a / b))))
     assert p["ratio_low"] < p["ratio"] < p["ratio_high"] < 1
+    # the most influential one lies farthest from the mean; here it is not the largest difference
+    q = pf.paired(np.array([1.0, 1.1, 0.9, 5.0]), np.array([6.0, 6.0, 6.0, 6.1]))
+    assert q["influential"] == 3 and q["mean_without"] == pytest.approx(-5.0)
     back = pf.paired(b, a)
     assert back["verdict"] == "less accurate" and back["mean"] == pytest.approx(-p["mean"])
     assert back["better"] == 0
@@ -118,6 +121,9 @@ def test_a_molecule_missing_one_leg_is_not_compared(tmp_path):
 def test_all_writes_every_figure_and_table(tmp_path):
     rows = [r for lv in ("hf", "b3lyp") for i, k in enumerate(KEYS) for r in _rows(k, lv, 1.0 + 0.1 * i)]
     rows += _rows("water", "hf", 0.5)
+    for r in rows:
+        if r["arm"] == "hybrid_mp2":                                         # other widths than the class offsets' run
+            r["hybrid_mp2"]["per_bond"] = [{**b, "sd_ma": 2 * b["sd_ma"]} for b in r["hybrid_mp2"]["per_bond"]]
     out, dest = _write(tmp_path / "out", rows), tmp_path / "dest"
     (out / "ccsdt_ketene.json").write_text(json.dumps(
         {"key": "ketene", "provenance": {"commit": "c0", "dirty": False}, "total_seconds": {"cpu": 5000.0},
@@ -132,7 +138,7 @@ def test_all_writes_every_figure_and_table(tmp_path):
     bonds = [r for r in csv.DictReader(open(dest / "si_bonds.csv")) if r["molecule"] == "ketene"]
     assert {(r["level"], r["bond"]) for r in bonds} == {(lv, b) for lv in pf.LEVEL_NAME.values() for b in ("C-O", "C-H")}
     ch = next(r for r in bonds if r["bond"] == "C-H")
-    assert ch["hybrid: error (mA)"] == "-1.100" and ch["hybrid width (mA)"] == "4.000"
+    assert ch["hybrid: error (mA)"] == "-1.100" and ch["hybrid width (mA)"] == "4.000" and ch["hybrid (MP2) width (mA)"] == "8.000"
     assert "carry no verdict" in (dest / "paired.txt").read_text()
 
 
@@ -151,6 +157,35 @@ def test_the_cost_figure_draws_separate_predicates_only_with_every_hessian_timed
     pf.fig_cost(by, ok, tmp_path, hessian_dir=tmp_path)
     (_, x, y), = [d for d in drawn if d[0] == "me_w"]
     assert x == pytest.approx([10 + 7 * 4 + 1] + [10 + 7 * 2 + 1] * 4) and y == [4.0] * 5
+    # from nothing to the answer: the theory minimum (10) in every cost, MP2's own search (30) in its hollow mark
+    cost = {(w, y[0]): x[0] for w, x, y in drawn}
+    assert cost["theory", 20.0] == 10 and cost["hybrid", 1.0] == cost["hybrid_mp2", 2.0] == 100 and cost["hybrid", 8.0] == 10 and cost["hybrid_mp2", 7.0] == 40
+
+
+def test_the_cost_of_every_fit_of_the_constants_includes_the_electronic_term(tmp_path, monkeypatch):
+    """The g tensors' own time, and for HF runs the B3LYP minimum they need."""
+    rows = [r for lv, t in (("hf", 10.0), ("b3lyp", 25.0)) for k in KEYS for r in _rows(k, lv, 1.0)]
+    for r in rows:
+        r.update(electronic_term=True, me_seconds={"me_w": {"cpu": 1.0}}, theory_seconds={"cpu": 10.0 if r["level"] == "hf" else 25.0})
+    by, ok, drawn = {(r["level"], r["key"], r["arm"]): r for r in rows}, {"hf": KEYS, "b3lyp": KEYS}, []
+    root = tmp_path / "root"
+    (root / "docs" / "paper").mkdir(parents=True)
+    table = root / "docs" / "paper" / "electronic_g.json"
+    monkeypatch.setattr(pb, "ROOT", root)
+    monkeypatch.setattr(pf, "_mark", lambda ax, x, y, who, **kw: drawn.append((who, list(x), list(y))) or ax.plot([1], [1], label=who))
+    for lv in ("hf", "b3lyp"):
+        for k in KEYS:
+            np.savez(tmp_path / f"{lv}_{k}_theory_hessian.npz", coords=np.eye(3), cpu_seconds=2.0)
+    table.write_text(json.dumps({"_seconds": {k: 3.0 for k in KEYS[1:]}}))
+    with pytest.raises(SystemExit, match=f"no time of the electronic term for {KEYS[0]}:"):
+        pf.fig_cost(by, ok, tmp_path, hessian_dir=tmp_path)
+    table.write_text(json.dumps({"_seconds": {k: 3.0 for k in KEYS}}))
+    drawn.clear()
+    pf.fig_cost(by, ok, tmp_path, hessian_dir=tmp_path)
+    got = [{(w, y[0]): x[0] for w, x, y in part} for part in (drawn[:len(drawn) // 2], drawn[len(drawn) // 2:])]
+    for cost, theory, extra in zip(got, (10, 25), (3 + 25, 3)):
+        assert cost["theory", 20.0] == cost["hybrid", 8.0] == theory and cost["hybrid_mp2", 7.0] == theory + 30
+        assert cost["hybrid", 1.0] == cost["hybrid_mp2", 2.0] == theory + extra + 90 and cost["me_w", 4.0] == theory + extra + 7 * 2 + 1
 
 
 def test_widths_plot_counts_each_kind_of_bond_once(tmp_path):

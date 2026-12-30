@@ -33,7 +33,7 @@ The angle width of the fits as run is 75° per ångström of σₓ.
 | class widths without ammonia's angle | `class_widths_less_ammonia` | targets | theory minimum | the same with 0.98° and 0.48° |
 | MP2's angles | `same_weights_mp2_angles` | MP2 minimum | MP2 minimum | as in "held in symmetry" |
 | matched diagonal prior | `matched` | shifted minimum | shifted minimum | see below |
-| 1(b) at the size of the errors | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
+| 1(b) at the size of the errors, class offsets only | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
 | each constant weighted on its own | `classic` | targets | theory minimum | as in "held in symmetry"; the data without the 0.1% floor and without correlation between species |
 | the same about the uncorrected theory | `classic_theory` | theory minimum | theory minimum | the same |
 | uncorrected MP2 values, tight | `practised` | MP2 minimum | MP2 minimum | 3 mÅ, 0.3° (published fits use 2 mÅ and 0.2–0.3° for values from better calculations [Dindic2021; Dindic2022; Koziol2023]) |
@@ -47,7 +47,10 @@ free (benzene's 120° angles, for instance, are not). Each is centred on the shi
 deviation the surface's prior gives that coordinate, times one factor for all bonds or one for all angles. The two factors
 are iterated until the prior made of these predicates has the same rms standard deviation as the surface's, for bonds and
 for angles. There are usually more bonds and angles than free displacements, so the coordinates remain correlated through
-geometry, although the predicates are independent.
+geometry, although the predicates are independent. Angles above 175° get no predicate, because their derivative is not defined at
+180°. If one of them has a displacement of its own, the predicates leave that displacement free and the molecule has no matched
+prior. That is so for none of the 19 test molecules, and for one of the blind ones, methacrylonitrile (C–C–N 178°); every other fit
+of it is made.
 
 *Frequency calculation only.* This asks whether the energy surface is needed at all, or only the output of an ordinary
 frequency calculation. The Hessian at the theory minimum is kept fixed, and the centre is moved along the displacements that

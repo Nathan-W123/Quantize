@@ -79,6 +79,11 @@ def test_the_summary_pools_over_bonds_and_angles():
     assert s["prior_ratio"] == pytest.approx(np.sqrt(2.0) / np.sqrt(50.0))
     assert s["error_angle_theory_deg"] == pytest.approx(np.sqrt(2.0))
     assert s["worst"] == "ammonia" and s["error_angle_without_worst"] == 0.0
+    assert s["error_ratio"] == pytest.approx(s["error_angle_deg"] / s["error_bond_ma"]) != pytest.approx(1, abs=0.5)
+    # Sec. 4.2's round numbers: the angles of the uncorrected minimum, with and without the two known outliers
+    rms = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731
+    assert s["round"] == {"without ammonia and dioxirane": (pytest.approx(rms(ps.errors_after_offsets("b3lyp", ["propene"]))), 2.0),
+                          "all": (pytest.approx(s["error_bond_ma"]), pytest.approx(np.sqrt(2.0)))}
 
 
 def test_the_matched_prior_keeps_the_average_widths_and_drops_the_correlations():
@@ -164,6 +169,37 @@ def test_the_last_row_of_table_5_counts_what_its_own_truth_rules_out(monkeypatch
     row, same = got["only the angles follow the surface"], got["independent forces"]
     assert row["independent forces"] < 0.12 and same["inverse Hessian"] > 0.5
     assert all(row[n] == pytest.approx(v, abs=0.1) for n, v in same.items())
+    out = ps.strength(_errors(toy, 1.0, np.ones(5), np.random.default_rng(3)), w, R, k, draws=200)
+    assert out["by_construction"] == pytest.approx(out["if"]["independent forces"], abs=0.31) and out["if"]["inverse Hessian"][1] < 1.4
+
+
+def test_the_angles_that_follow_by_construction_do_so_with_the_fitted_factors(monkeypatch):
+    toy, seen = _toy(40, 1), []
+    w, R, k = toy
+    real = ps.followed
+    monkeypatch.setattr(ps, "followed", lambda R, kinds, factors, n, rng: seen.append(factors) or real(R, kinds, factors, n, rng))
+    out = ps.strength(_errors(toy, 1.0, np.array([0.3, 2.0, 1.0, 0.7, 1.0]), np.random.default_rng(3)), w, R, k, draws=20)
+    assert len(seen) == 40 and all(f == pytest.approx(list(out["factors"].values())) for f in seen) and max(seen[0]) > 2 * min(seen[0])
+
+
+def test_each_repeat_changes_the_one_thing_it_names(tmp_path, monkeypatch):
+    keys, rows = ("ammonia", "dioxirane", "allene", "imidazole", "pyrrole"), []
+    for i, key in enumerate(keys):
+        np.savez(tmp_path / f"hf_{key}_shape.npz", which=i)
+        rows.append({"key": key, "pairs": [(0, 1)], "angles": [], "sigma_x_ang": 0.02})
+    monkeypatch.setattr(ps, "coordinates", lambda elems, pairs, tri, npz, s, euclidean=False, only=None: (
+        [(keys[int(npz["which"])], euclidean, only)], np.array([0.5]), np.eye(1), np.array([0])))
+    monkeypatch.setattr(ps, "strength", lambda e, w, R, k, draws, common=True: {"got": [q[0] for q in e], "width": w[0][0], "common": common})
+    out = ps.strength_test(rows, "hf", tmp_path)
+    named = lambda ks, **kw: [(k, kw.get("euclidean", False), ps.certain(k) if kw.get("sure") else None) for k in ks]  # noqa: E731
+    rest = keys[2:]
+    same = {"molecules": 3, "got": named(rest), "width": 0.5, "common": True}
+    assert {k: v for k, v in out.items() if k != "repeats"} == same
+    assert out["repeats"] == {
+        "with ammonia and dioxirane": {**same, "molecules": 5, "got": named(keys)}, "another choice of angles": {**same, "got": named(rest, euclidean=True)},
+        "one width for each kind": {**same, "width": 1.0}, "no common error of the angles": {**same, "common": False},
+        "without bonds of an uncertain reference": {**same, "got": named(rest, sure=True)}, "without allene": {**same, "molecules": 2, "got": named(rest[1:])}}
+    assert ps.certain("imidazole") is not None
 
 
 def test_a_common_error_of_the_angles_does_not_move_t():

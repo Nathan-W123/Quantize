@@ -28,7 +28,7 @@ term, 0.085% with it) and sulfur dioxide (0.026% and 0.044%); the next section g
 
 ## References that miss their own constants
 
-`s2_reference_misses.csv` ⟨written with the final runs⟩ gives every species, those with deuterium included. It compares each measured constant, corrected with published CCSD(T) vibrational corrections and our electronic term, with the constant of the reference structure taken as rigid. Largest difference per molecule:
+`s2_reference_misses.csv` ⟨written with the final runs⟩ gives every species, those with deuterium included. It compares each measured constant, corrected with the source's published vibrational corrections and our electronic term, with the constant of the reference structure taken as rigid. A column gives the level of those corrections, because six molecules have only lower-level or incomplete ones (MP2, B2PLYP, or a scaled force field for ketene), whose larger differences say little about the reference. Largest difference for each of the twelve with CCSD(T) corrections:
 
 | molecule | species, constant | difference |
 |---|---|---:|

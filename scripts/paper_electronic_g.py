@@ -9,8 +9,9 @@ electronic contribution to the rotational constants, -(m_e/m_p) g B, from here.
     python -I scripts/paper_electronic_g.py add <docs/paper/electronic_g.json> <out.json> ...
 
 ``run`` writes {molecule: {species: [g_A, g_B, g_C]}} and the CPU seconds;
-``add`` puts molecules that the table does not hold into it and refuses to
-change one it does.
+``add`` puts molecules that the table does not hold into it, keeps the values of
+one it does and refuses if the new ones differ. The seconds go into the
+table's ``_seconds``, from where the paper's costs take them.
 """
 from __future__ import annotations
 
@@ -37,16 +38,27 @@ def compute(key: str) -> dict:
     return {key: {name: row(t) for name, t in g.items()}, "seconds": round(pb._cpu_seconds() - c0, 1)}
 
 
+def same(a: dict, b: dict) -> bool:
+    """The same species with the same g, but for the last digits: a repeat of the calculation differs there."""
+    flat = lambda t: np.array([np.nan if v is None else v for row in t.values() for v in row], float)  # noqa: E731
+    return list(a) == list(b) and bool(np.allclose(flat(a), flat(b), rtol=1e-4, atol=2e-5, equal_nan=True))
+
+
 def add(table: Path, parts: list) -> list:
     out, new = json.loads(table.read_text()), []
+    took = out.pop("_seconds", {})
     for p in parts:
-        for key, g in json.loads(Path(p).read_text()).items():
-            if key == "seconds":
-                continue
-            if key in out and out[key] != g:
+        part = json.loads(Path(p).read_text())
+        s = part.pop("seconds", None)
+        for key, g in part.items():
+            if key in out and not same(out[key], g):
                 raise SystemExit(f"{key} is in {table} with other values")
             new += [key] * (key not in out)
-            out[key] = g
+            out.setdefault(key, g)
+            if s is not None:
+                took[key] = s
+    if took:
+        out["_seconds"] = dict(sorted(took.items()))
     head = {k: v for k, v in out.items() if k.startswith("_")}
     rows = [f" {json.dumps(k)}: {json.dumps(v)}" for k, v in [*head.items(), *sorted((k, v) for k, v in out.items() if k not in head)]]
     table.write_text("{\n" + ",\n".join(rows) + "\n}\n")
