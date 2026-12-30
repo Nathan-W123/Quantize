@@ -276,7 +276,8 @@ except aziridine, cyclopropanone and dimethyl ether, and dimethyl ether is the o
 
 *The test molecules are not unseen.* No parameter was fitted to them, but their scores were in view when the bond classes, the data weights, the default targets and
 the meaning of σₓ were settled, all 19 were used to accept the final offsets, and earlier versions of the main comparison had been read on many of
-them when the rules of Sec. 3.9 were written. S6 gives every earlier result, choice and date. ⟨Five or six further molecules, never run in any version and drawn from a list before any run, are scored once and reported in Sec. 4.1.⟩
+them when the rules of Sec. 3.9 were written. S6 gives every earlier result, choice and date. Six further molecules that no version had been run on (cyclopentadiene, cyclopropenone, methacrylonitrile, peroxyformic acid, propadienylidene and pyruvic acid) were
+fixed as a list before any calculation on them: all those found in open sources with a complete equilibrium structure, bonds to hydrogen included. ⟨They are scored once and reported in Sec. 4.1, apart from the 19.⟩
 
 The references are semi-experimental structures from the literature, most of them determined from the same published constants that we
 fit. With the full data the comparison tests whether an inexpensive force field, a prior and generic weights recover what a dedicated high-level analysis obtained from
