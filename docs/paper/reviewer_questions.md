@@ -1,6 +1,6 @@
 # Questions a reviewer will probably ask, with honest answers
 
-For the author's preparation, not for submission. Brought up to date after review round 4. Answers that need the
+For the author's preparation, not for submission. Brought up to date after review round 5. Answers that need the
 final runs are marked ⟨results⟩. Section numbers are those of `draft.md`.
 
 ## The ones most likely to decide the outcome
@@ -13,14 +13,13 @@ whether that helps. The test is the contribution, whichever way it comes out.
 should be, before submission.
 
 **2. Your comparison does not isolate the prior.**
-Correct for question 1(a), and Sec. 3.7 lists the five differences. Question 1(b), the matched diagonal prior, removes most of them, but average
-bond errors cannot settle it: with noisy constants the correct correlated prior can even give the larger error. That is
-why question 2 is tested without rotational data (Sec. 3.10). ⟨results⟩
+Correct for question 1(a), and Sec. 3.7 lists the differences. Question 1(b), the matched diagonal prior, removes most of them, but average
+bond errors cannot settle it: the difference expected there is below 1%. That is why question 2 is measured without rotational data (Sec. 3.10). ⟨results⟩
 
 **3. Nobody weights rotational data like that. A 0.1% floor throws the data away.**
 It does blunt them: with it, the constants alone fix a bond only to about 15 mÅ (median). It is there because the cheap
-corrections are not good to a part in 10⁴. Every method compared has the same floor. The fits are repeated with errors shared between
-isotopologues, and for 12 molecules with published CCSD(T) corrections and much tighter weights (Table 9). A verdict reached with the 0.1% floor must also hold with the shared errors. ⟨results⟩
+corrections are not good to a part in 10⁴. Every method compared has the same floor. All fits are repeated with errors shared between
+isotopologues, and nothing is called more accurate unless both weightings agree. *You knew better weightings.* Yes: S6 lists them, some with half the error at B3LYP. They were tuned while looking at these molecules, and need a second level of theory. ⟨results⟩
 
 **4. You developed the program on the test set.**
 Partly true. S6 gives the dates and the numbers. No parameter was fitted to those molecules, but choices were kept after looking at them.
@@ -35,41 +34,38 @@ A double-hybrid level would be the fair competitor at the cost of our MP2 step. 
 **6. Why these two levels?** They are cheap and have large, regular errors, which makes the prior matter. They are not recommended
 levels for structures. Nothing here shows what happens at a better level.
 
-**7. Why is σₓ 20 and 7 mÅ, when the errors after the offsets are about 8 and 3?** They were set early as round numbers and
+**7. Why is σₓ 20 and 7 mÅ, when the errors after the offsets are about 10 and 4?** They were set early as round numbers and
 left alone. Narrowing them would fit a second quantity to the same molecules. A narrower prior was tried in December and gave
-worse structures on ten of the held-out molecules and better ones on four of five others. The stated uncertainties come out too wide as a result. ⟨results⟩
+worse structures on ten of the test molecules and better ones on four of five others. The stated uncertainties come out about twice too large as a result, as earlier versions already showed (rms z 0.51 and 0.46).
+The rival with class widths shows what better widths would give. ⟨results⟩
 
 **8. Are thermal displacements on the surface a sensible model for the errors of the method?** That is the assumption under test.
-Sec. 3.10 describes a direct test on 23 molecules with no rotational data in it. The surface has two rivals there: no correlation, and random
-force errors, which are correlated through the same Hessian in another way. We said beforehand that the test will probably stay
-open: the right answer comes out in about 15% of cases if the surface is right, 34% if there is no correlation and 29% if the errors are random forces. ⟨results⟩
-The widths are a separate matter, and there the answer is already known: the prior gives bonds to hydrogen the widest margins although they need them least (Table 3).
+Sec. 3.10 measures one number, t, on 21 molecules with no rotational data in it: 0 for independent errors, 1 for the inverse Hessian, 2 for independent force errors. Its interval is expected to be about ±0.6 wide and to rule out a wrong case about nine times in ten.
+Part of the correlation is there by construction, because the angles follow the bonds on the surface. ⟨results⟩
+The widths are a separate matter, and there the answer is already known: the prior gives all kinds of bond nearly the same width, while their errors differ fivefold (Table 3).
 
-**9. Your mixed-estimation fits let formaldehyde pucker.** They do, and we found it ourselves. The puckering absorbs the negative inertial defect
-that the omitted electronic term leaves behind. A verdict counts only if it holds against the baseline as run and against the baseline held flat.
+**9. Your separate predicates let a planar molecule pucker.** They do, and we found it ourselves. Nothing is called more accurate unless it holds against the version as run and against the one held flat.
 
 **10. The corrections come from HF/6-31G?** Yes, or from B3LYP/6-31G(d). It is the largest departure from normal practice and the
 weakest physical input. The inertial defects in S2 show how good they are.
 
-**11. Why leave out the electronic term?** It is off in the program's default and the main runs were set up that way. It matters for thioformaldehyde (0.30% of A), ozone (0.22%)
-and formaldehyde (0.16%). At least 18 of the 19 reference structures include it, so the main fits are not compared like with like. Every comparison with a verdict is repeated with it, from computed g tensors. *A reviewer may well ask for it in the main fits.* That is
-the author's decision.
+**11. Is the electronic term included?** Yes, from g tensors computed at B3LYP/6-31G(d). It matters for thioformaldehyde (0.30% of A), ozone (0.22%)
+and formaldehyde (0.16%). The fits are repeated without it. The program's default leaves it out, so a plain run does not repeat the paper's numbers; the benchmark script's setting does.
 
-**12. Why does the fit not reach its minimum by default?** The default projects a step that was solved in the full space. When an
-isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. ⟨The paper's runs use the exact step; pending the author's
-decision.⟩
+**12. Is the program's default the method of the paper?** Not quite. The default projects a step that was solved in the full space, and when an
+isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. The paper's runs take the exact step.
 
 ## Data and statistics
 
-**13. Eighteen molecules is few.** Yes. An undecided verdict was the expected outcome, and Sec. 3.9 says so with numbers: even if the Hessian were exactly right, the gain would be 7–10% of the error, and the interval reaches 16–18% to either side. The bound
-is called small only below 0.5 mÅ, a yardstick set in advance.
+**13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and Sec. 3.9 says so in advance. What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP.
 
 **14. Your references come from the same constants you fit.** Yes, so the test is whether cheap corrections and generic weights
 recover the published structure, not whether the measurements are right. The reduced sets test it with most constants withheld.
 
-**15. Eight comparisons and no correction?** Every verdict rests on the interval adjusted for eight.
+**15. Six comparisons and no correction?** The rule uses intervals adjusted for six.
 
-**16. Which analyses were added later?** S6 lists every version of the rules with its time and what was known then. No comparison from the final runs had been read.
+**16. Which analyses were added later?** S6 lists every version of the rules with its commit and what was known then. No comparison from the final runs had been read.
+*Why were they changed so often?* Five rounds of review found faults in them, each before any result. The last change made them fewer.
 
 ## Practical
 

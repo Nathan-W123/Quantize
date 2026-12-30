@@ -62,7 +62,9 @@ In the first two groups:
 ## C. Ground-state to equilibrium constants
 
 The fitted targets are $B_e^K = B_0^K + \Delta B_\mathrm{vib}^K + \Delta B_\mathrm{BOB}^K$ [RC:315-612].
-No electronic term is applied, because the electronic correction is off by default [RG:2053-2057].
+Electronic term: off in the program's default [RG:2053-2057]; the paper's runs switch it on with PAPER_ELECTRONIC=1, which gives
+each species' three diagonal g elements from docs/paper/electronic_g.json (scripts/paper_electronic_g.py) and a zero width [PB, electronic_g].
+Exact step: PAPER_EXACT_STEP=1 [PB].
 
 Vibrational term. The configuration requests both harmonic and anharmonic contributions from Hessians
 [PB:346]. The schemes are "watson" for the harmonic part and "normal_mode" for the cubic part
@@ -332,32 +334,26 @@ Its CPU time includes the B3LYP start.
 ## J. The analyses added later (not part of the runs; they read the runs' saved arrays)
 
 PC = scripts/paper_controls.py, PS = scripts/paper_prior_shape.py. Unknowns: the k internal displacements that keep the
-point group [PS symmetric_space].
+point group [PS symmetric_space]. Names in brackets are functions or constants.
 - shared-error weights: a common 0.1% along each principal axis of the parent, the stated uncertainty and an independent
-  0.01% (0.03% for a species with deuterium); electronic term included; repeated with 0.001% [PC SHARED, Inputs.covariance, axis_shares].
-- electronic term: -(m_e/m_p) g B added to each constant, g from docs/paper/electronic_g.json [PC electronic_mhz].
-- published corrections: measured B0 plus the source's CCSD(T) corrections (docs/paper/published_corrections.json, 12 molecules)
-  and our electronic term; common 0.01%, independent 0.001% (0.005% with deuterium) [PC published, published_table, measured_mhz].
-- ME with the symmetry held: the benchmark's predicates on symmetric structures [PC benchmark_prior].
+  0.01% (0.03% for a species with deuterium); repeated with 0.001% [PC SHARED, Inputs.covariance, axis_shares].
+- repeats of the data: without the electronic term, and planar molecules with A and B only [PC fits, "no electronic", "A and B"].
+- published corrections: measured B0 plus published CCSD(T) corrections (docs/paper/published_corrections.json, 12 molecules)
+  and our electronic term; common 0.01%, independent 0.001% (0.005% with deuterium) [PC Inputs.published, SHARED].
+- separate predicates held in symmetry: the benchmark's predicates on symmetric structures [PC benchmark_prior]; as run, refitted free from the saved arrays with each weighting [PC free_baseline].
+- class widths: the pool's leave-one-out errors by kind of bond, 1.48 and 0.49 deg for angles; bonds without a target keep sigma_x [PS class_widths, ANGLE_ERROR_DEG; PC predicate_widths].
+- with MP2 targets also MP2's angles, as run and in symmetry [PC VERSIONS].
 - matched diagonal prior: widths in proportion to the surface's own, scaled to its rms bond and rms angle standard
   deviations over the symmetric displacements; angles fixed by symmetry are left out [PS matched_diagonal, PC matched_terms].
 - width per distinct bond: Eq. (5) with the average over the distinct bonds and symmetric displacements [PC fits, "distinct_width"].
-- frequency calculation only: Hessian at the uncorrected minimum, centre moved by linear response, Eq. (5) with that
-  Hessian [PC one_hessian, hessians].
-- with MP2 targets the baseline also takes MP2's angles [PC benchmark_prior angles_at, fits "same_weights_mp2_angles", free_baseline "mp2_angles"].
-- the surface as a quadratic about the hybrid's answer in every fit that does not use the Eq. (7) weights [PC hybrid_quadratic].
-- the reference structure's own misfit to its source's constants; averages with and without those above 0.05% [PC reference_misses, MISS].
+- frequency calculation only: Hessian at the uncorrected minimum, centre moved by linear response, Eq. (5) with that Hessian [PC one_hessian, hessians].
+- the surface as a quadratic about the hybrid's answer in every fit that does not use the Eq. (7) weights, and how far that quadratic's own minimum is from the shifted one [PC hybrid_quadratic, quadratic_centre_differs_ma].
+- the reference structure's misfit to the constants, averages with and without those above 0.05% [PC reference_misses, MISS]; formaldehyde's experimental structure [PC second_reference].
 - MP2 predicates, tight: 3 mA and 0.3 deg about the MP2/cc-pVTZ minimum [PC fits, "practised"].
 - no prior: only where the constants alone give every bond a standard deviation below 0.1 A [PC UNDETERMINED_ANG].
-- verdicts: a direction, from the interval adjusted for eight comparisons, if both baselines agree; repeats with the electronic
-  term, without the most influential molecule and without the disputed references; an Eq. (7) verdict must hold with the shared-error weights too,
-  and an MP2 one against MP2's angles [PC PRIMARY, words, final, primary, DISPUTED].
-- simulation of the comparisons with the baseline's named predicates and theory-centred angles, and the band of the rms z
-  [PC linear_priors, simulated, rates, power, pooled_z].
-- correlation test on the 23 reference molecules: residual in the distinct bonds and angles [PS displacement, distinct]; three
-  candidates with one factor per kind of coordinate, the surface and the matched diagonal prior [PS kind, Scaled] and random forces [PS Pushed];
-  simulated 5% point over three cases without correlation, the answers and their chances under each truth, the gain in radians,
-  and the absolute check by fourth powers of the whitened errors [PS correlation_test, ANSWERS, fourth]; repeats without the largest share and the two outliers [PS shape_test, OUTLIERS];
-  the prior's rms width beside the error by kind of bond [PS bond_widths, width_lines]; the priors as used, one scale each,
-  without a verdict [PS shape_test "as_used", scaled_loglik, misfit].
+- the rule of Sec. 3.9: both weightings and every version of the separate predicates, intervals adjusted for six [PC WEIGHTS, VERSIONS, COMPARISONS, FAMILY, outcome, primary]; the repeats, without verdict [PC primary, DISPUTED].
+- the simulation of that same rule, the limit it should give and the rms z to expect [PC linear_priors, simulated, power, pooled_z].
+- the correlations of the errors, Sec. 3.10: as many bonds and angles as symmetric displacements [PS independent, coordinates]; Eq. (8) [PS powered, Strength];
+  t, its interval, the p values of 0, 1 and 2 and what the estimate does for each truth [PS strength]; the case where only the angles follow [PS followed]; the main version and its repeats [PS strength_test, OUTLIERS].
+- the prior's rms width beside the error by kind of bond [PS bond_widths, width_lines].
 - checks: a refit from the saved arrays must return the stored baselines to 0.01 mA and the run's own weights, or the table is refused [PC load, CHECK_MA].

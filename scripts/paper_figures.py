@@ -38,17 +38,17 @@ MOLECULE_NAME = {
     "benzene": "benzene", "maleic_anhydride": "maleic anhydride", "hydrazoic_acid": "hydrazoic acid",
     "dimethyl_ether": "dimethyl ether"}
 #: One entity, one colour and marker, in every figure. Theory is context, so grey.
-STYLE = {"theory": ("#8a8a8a", "|", "theory alone"), "me_w": ("#f47230", "s", "mixed estimation"),
-         "hybrid": ("#257de0", "o", "this work, class offsets"), "hybrid_mp2": ("#00b894", "^", "this work, MP2 targets"),
+STYLE = {"theory": ("#8a8a8a", "|", "theory alone"), "me_w": ("#f47230", "s", "separate predicates"),
+         "hybrid": ("#257de0", "o", "hybrid fit, class offsets"), "hybrid_mp2": ("#00b894", "^", "hybrid fit, MP2 targets"),
          "ccsdt": ("#191919", "D", "CCSD(T)/cc-pVTZ")}
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 #: (arm, leg, baseline leg, words): what the hybrid is compared with on full data.
-PAIRS = [("hybrid", "me_w", "class offsets", "mixed estimation, same data term"),
-         ("hybrid", "me", "class offsets", "mixed estimation, own weights"),
-         ("hybrid", "me_raw", "class offsets", "mixed estimation about the uncorrected theory"),
+PAIRS = [("hybrid", "me_w", "class offsets", "separate predicates, same data weights"),
+         ("hybrid", "me", "class offsets", "separate predicates, own weights"),
+         ("hybrid", "me_raw", "class offsets", "separate predicates about the uncorrected theory"),
          ("hybrid", "theory_offsets", "class offsets", "the bond targets alone"),
-         ("hybrid_mp2", "me_w_mp2", "MP2 targets", "mixed estimation, same data term"),
-         ("hybrid_mp2", "me_mp2", "MP2 targets", "mixed estimation, own weights"),
+         ("hybrid_mp2", "me_w_mp2", "MP2 targets", "separate predicates, same data weights"),
+         ("hybrid_mp2", "me_mp2", "MP2 targets", "separate predicates, own weights"),
          ("hybrid_mp2", "theory_mp2", "MP2 targets", "the MP2 minimum alone")]
 RESAMPLES, SEED = 20000, 20261229
 
@@ -114,7 +114,7 @@ def paired_table(out_dir: Path) -> str:
     by, ok, rows = valid_rows(out_dir)
     commit = rows[0]["provenance"]["commit"] if rows else "-"
     lines = [f"commit {commit}. The hybrid against each baseline, bond RMS, held-out molecules with every leg "
-             "(D-499: the main comparison is 'mixed estimation, same data term'). The intervals are not corrected "
+             "(D-499: the main comparison is 'separate predicates, same data weights'). The intervals are not corrected "
              "for their number and carry no verdict: those are in paper_controls.py's table.", "", *HEAD]
     for level, keys in ok.items():
         for arm, base, targets, words in PAIRS if keys else ():
@@ -157,7 +157,7 @@ def _log_ticks(axis):
 
 
 def fig_errors(by, ok, dest: Path):
-    """Each held-out molecule's bond error: theory, mixed estimation, the hybrid."""
+    """Each held-out molecule's bond error: theory, separate predicates, the hybrid."""
     levels = [lv for lv in pb.LEVELS if ok[lv]]
     keys = [k for k in pb.HELD_OUT if any(k in ok[lv] for lv in levels)]
     fig, axes = _figure(len(levels), height=0.24 * len(keys) + 1.1, sharey=True, sharex=True)
@@ -187,7 +187,7 @@ def fig_errors(by, ok, dest: Path):
 def fig_cost(by, ok, dest: Path, ccsdt=()):
     """Bond error against CPU seconds from nothing to the answer. Hollow marks are the improved bond
     lengths without a fit: class offsets cost nothing beyond the theory minimum, MP2 its own search.
-    Mixed estimation is not drawn: it needs the hybrid's theory minimum and corrections, whose
+    Separate predicates are not drawn: it needs the hybrid's theory minimum and corrections, whose
     share of the hybrid's time is not recorded apart."""
     levels = [lv for lv in pb.LEVELS if ok[lv]]
     fig, axes = _figure(len(levels), height=3.4, sharey=True, sharex=True)

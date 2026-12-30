@@ -98,9 +98,9 @@ def test_paired_table_compares_each_arm_with_its_own_baselines(tmp_path):
     text = pf.paired_table(d)
     rows = [ln for ln in text.splitlines() if ln.startswith("| HF")]
     assert len(rows) == len(pf.PAIRS) and "B3LYP" not in text
-    main = next(r for r in rows if "same data term" in r and "class offsets" in r)
+    main = next(r for r in rows if "same data weights" in r and "class offsets" in r)
     assert "| 5 | 5 | -2.800 |" in main and "accurate" not in text           # mean(1.0..1.4) - 4
-    mp2 = next(r for r in rows if "same data term" in r and "MP2 targets" in r)
+    mp2 = next(r for r in rows if "same data weights" in r and "MP2 targets" in r)
     assert "| 5 | 5 | -1.600 |" in mp2                                       # mean(2.0..2.8) - 4
     alone = next(r for r in rows if "MP2 minimum alone" in r)
     assert "| -4.600 |" in alone
