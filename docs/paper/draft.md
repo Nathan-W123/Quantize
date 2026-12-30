@@ -154,8 +154,8 @@ shifted minimum is that of E′.*
 | hybrid fit | targets | the shifted minimum | from H, Eq. (5) | the method |
 | separate predicates (the *baseline*) | targets | theory minimum; with MP2 targets also the MP2 minimum | σₓ; 1.5° (HF), 0.525° (B3LYP) | **question 1(a)** |
 | matched diagonal prior | targets | the shifted minimum | nearly the hybrid's, uncorrelated | **question 1(b)**: mainly the correlations |
-| targets alone | targets | – | no data | what the data add |
-| no prior | – | – | only where the constants fix every bond to 0.1 Å; ⟨n⟩ molecules | what the prior adds |
+| targets alone | targets | – | – | what the data add (no fit) |
+| no prior | – | – | – | what the prior adds; only for the ⟨n⟩ molecules whose constants fix every bond to 0.1 Å |
 
 ## 3. Methods
 
@@ -238,8 +238,8 @@ at that level and listed.
 *How good the targets are.* Table 2 sets the errors of the targets against the width of the prior centred on them. After the offsets
 the errors are 1.4 to 2.5 times smaller than σₓ. Table 3 shows that this average hides large differences. The offsets work for bonds to hydrogen, fluorine
 and chlorine. For bonds among C, N and O they help at B3LYP but barely at HF, because the HF error varies strongly within a class: C–C errors run from −22 to
-+12 mÅ and C–O errors from +3 to +32 mÅ. The four C=O bonds of the pool, 5–7 mÅ too long at HF before the offset, are 7–9 mÅ too short after it; at B3LYP the offset brings them from 4–6 mÅ too long to within 2 mÅ. In thiophene and thiazole at HF, C–C bonds
-err by −21 to +27 mÅ on alternating bonds, which one offset cannot follow. For C–S the error left is as large as σₓ at both levels. That is partly because C=S and C–S share an offset, and mostly thiirane, whose C–S bonds end 30 mÅ too long at HF and 23 mÅ too long at B3LYP. For O–O the offset makes matters worse.
++12 mÅ and C–O errors from +3 to +32 mÅ. The four C=O bonds of the pool, 5–7 mÅ too long at HF before the offset, are 7–9 mÅ too short after it; at B3LYP the offset brings them from 4–6 mÅ too long to within 2 mÅ. In thiophene and thiazole at HF, after the offsets, the short C–C and C–N bonds
+of the ring are still 19–21 mÅ too short and the long ones 25–27 mÅ too long, which one offset per class cannot follow. For C–S the error left is as large as σₓ at both levels. That is partly because C=S and C–S share an offset, and mostly thiirane, whose C–S bonds end 30 mÅ too long at HF and 23 mÅ too long at B3LYP. For O–O the offset makes matters worse.
 
 *MP2 targets* have errors of their own, ⟨given in Table 2 and, by kind of bond, in S1⟩. MP2/cc-pVTZ makes the C=O bonds of our references 5–7 mÅ too long, ⟨the N–N bonds …,⟩ and the S–O bonds of sulfur dioxide 29 mÅ too long, partly because cc-pVTZ lacks the tight d functions sulfur needs
 [Martin1998; Martin1999SO3].
