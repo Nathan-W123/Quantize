@@ -25,11 +25,14 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N16 · verify · independent check of 961b3dd and d440744 · after: N14 · done · handoff: main paths confirmed (default run unchanged, thin constants identical for the hybrid and mixed estimation, all 75 pooled reference bonds match the paper). Fixed: the ablation table took thin or cached rows; a cached full run shared the frozen run's file name; no comparison with the MP2 targets themselves; z rms printed without its own n. 15 faults put back one at a time, all caught (7 + 5 had survived). Left for the refit's adoption: the two tests of the shipped table follow the old rule
 - N15 · run · thin-data arms, 18 molecules x 2 levels x (natural, parent) x (offsets, MP2) plus theory · after: N13, N6, N16 · pending · handoff: -
 - N18 · build · figure and table scripts (scripts/paper_figures.py) · after: N14 · done · handoff: fbd30a5; previews looked at; intervals are the wider of paired t and bootstrap (D-499); no independent verifier yet
-- N19 · build · supporting information generated from the data · after: N13 · running · handoff: scripts/paper_si.py and docs/paper/si (cd59a81); the citation columns wait for N21
-- N20 · build · reproducibility: pinned versions, clean-install test, CITATION.cff (licence is the user's) · after: none · done · handoff: requirements-frozen.txt; a new environment and clone gave HF water (hybrid) and HF formaldehyde (MP2 targets) digit for digit
-- N21 · verify · every reference in the draft against its publisher record (helper) · after: none · running · handoff: -
-- N22 · build · reviewer questions and answers; email to a possible expert reader (the user sends it) · after: none · running · handoff: email drafted in scratch expert_email.md; the questions sheet follows the first review round
-- N23 · loop · write, swarm review, revise, repeat (D-498) · after: N18, N19, N21, N22 · running · handoff: full text in docs/paper/draft.md (f0dfb6f); round 1 out with 7 fresh reviewers (brief in scratch review/BRIEF.txt, copy read is review/r1/draft.md); the Doc is synced after the round
+- N19 · build · supporting information generated from the data · after: N13 · done · handoff: scripts/paper_si.py, docs/paper/si; S1 and S5 fill from the runs
+- N21 · verify · every reference in the draft against its publisher record · after: none · done · handoff: references.bib; nine more checked and added after round 2
+- N22 · build · reviewer questions and answers; email to a possible expert reader (the user sends it) · after: none · done · handoff: docs/paper/reviewer_questions.md, expert_email_draft.md
+- N20 · build · reproducibility: pinned versions, clean-install test, CITATION.cff (licence is the user's) · after: none · done · handoff: requirements-frozen.txt; repeat the clean install at the final commits
+- N23 · loop · write, swarm review, revise, repeat (D-498) · after: N18, N19, N21, N22 · running · handoff: round 1 D-501, round 2 D-506 (draft rewritten, 7d41679); round 3 out with 5 fresh reviewers on f0d9c06 (brief in scratch review/BRIEF3.txt); the Doc is synced after the rounds
+- N24 · build · published high-level corrections, transcribed from open sources (D-504 q) · after: none · running (helper) · handoff: scratch pubcorr/corrections.json, then a refit in paper_controls.py
+- N25 · verify · independent check of the analysis scripts (a4057ac) · after: none · running (helper) · handoff: scratch verify2; the scripts changed since (b7f0980, 5edf831)
+- N26 · run · after the lanes: paper_controls.py hessians, dimethyl ether's g tensor, paper_prior_shape.py run hf|b3lyp · after: N6 · pending · handoff: -
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
 ## Progress
@@ -58,6 +61,7 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - 2026-12-29, 23:2x UTC: clean install reproduces two results; supporting tables and full draft text done; the prior's shape matches theory's real errors (D-500, scripts/paper_prior_shape.py; rerun on the pool goes in the queue after the rebuild). Review round 1 running.
 - 2026-12-29, 23:23 UTC check-in: 4 lanes alive (same boot), 16 of 177 results; 11 of 11 repeated theory and MP2-target runs match the earlier commit bit for bit. Next check 00:53 UTC.
 - 2026-12-29, 23:37 UTC: rebuild restarted from 6531649 (wt240; the engine is 6ea2e21's, one comment differs) so that every fit saves its inputs; PAPER_EXACT_STEP=1 on the 117 jobs it cannot change; earlier results kept in t238/out_6ea2e21 (16). Review round 1: D-501; added analyses: D-502.
+- 2026-12-30, 00:17 UTC: round 2 triaged and the draft rewritten; stricter verdict rules (D-505) and a repaired covariance test, both before their results; 4 lanes alive (same boot), 4 of 117 results. Round 3 running.
 
 ## Background: T-237 (D-481, measure symmetric_subspace_step; default unchanged) · paused
 - Lanes detached (setsid nohup) since 17:34 UTC, t237/lane.sh, engine wt237 = 579772b; PAUSED 19:02 UTC (D-486): a machine restart at about 18:29 killed the lanes; the 18:44 check read the log, not the processes, and was wrong. Resume after the rebuild (B15).
