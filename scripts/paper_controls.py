@@ -3,6 +3,7 @@ paper's "analyses added after review"). No quantum calculation is repeated.
 
     python -I scripts/paper_controls.py fit <results_dir>     (one *_controls.json beside each *_inputs.npz)
     python -I scripts/paper_controls.py table <results_dir>
+    python -I scripts/paper_controls.py power <results_dir>   (reads the saved inputs only, no score)
 
 Each fit starts from the arrays a run saved (paper_benchmark.fit_inputs) and moves
 only along the displacements that keep the point group. The fits:
@@ -22,6 +23,10 @@ only along the displacements that keep the point group. The fits:
   distinct_width    the hybrid with sigma_x applied to each distinct bond over the
                     symmetric displacements instead of Eq. (5)
 Each prior is also fitted with the 0.1% floor lowered (FLOORS).
+
+``power`` asks what the comparisons can show at all: with structures drawn from one prior or
+the other (at the size of the errors the class offsets leave) and constants drawn from their
+covariance, what mean difference is expected and how often each verdict comes out.
 """
 from __future__ import annotations
 
@@ -226,6 +231,56 @@ def fit_all(out_dir: Path) -> None:
         print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
 
+#: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 1).
+TARGET_ERROR_MA = {"hf": 10.4, "b3lyp": 3.8}
+
+
+def simulated(inp: Inputs, level: str, truth: str, draws: int, rng) -> dict:
+    """{prior: the bond RMS error (mA) of its fit in each draw}, in the linear model. The true
+    structure departs from the prior's centre as ``truth`` says, scaled to TARGET_ERROR_MA."""
+    F, k = inp.information(), inp.V.shape[1]
+    P = {"surface": inp.alpha * inp.H, "matched": inp.matched_terms()[1]}
+    bonds = np.array([r for _, r in inp.bonds])
+    scale = TARGET_ERROR_MA[level] / (1e3 * float(inp.z["sigma_x_ang"]))
+    u = scale * np.linalg.cholesky(np.linalg.inv(P[truth])) @ rng.standard_normal((k, draws))
+    w, v = np.linalg.eigh(F)
+    noise = (v * np.sqrt(np.clip(w, 0, None))) @ rng.standard_normal((k, draws))       # J' Sigma^-1 e, covariance F
+    out = {}
+    for name, p in P.items():
+        err = np.linalg.solve(F + p, F @ u + noise) - u
+        out[name] = 1e3 * np.sqrt(np.mean((bonds @ err) ** 2, axis=0))
+    return out
+
+
+def power(out_dir: Path, draws=4000, seed=20261230) -> str:
+    """What the hybrid against the matched diagonal prior can show, whatever the scores are."""
+    from scipy.stats import t as student
+    names = {}
+    for npz in sorted(out_dir.glob("*_hybrid_inputs.npz")):
+        level, rest = npz.name[:-len("_hybrid_inputs.npz")].split("_", 1)
+        if rest in pb.HELD_OUT:
+            names.setdefault(level, []).append((rest, npz))
+    lines = ["Hybrid minus matched diagonal prior, bond RMS (mA), full data; simulated, no score read. "
+             "'More accurate' and 'equivalent' by the 95% t interval.", "",
+             "| level | molecules | if the true covariance is | expected difference | half-width | more accurate | less accurate | "
+             f"within {SAME_MA:g} mA |", "|---|---:|---|---:|---:|---:|---:|---:|"]
+    for level, files in names.items():
+        aub = pb._setup(level)[2]
+        inputs = [Inputs(p, pb.molecule_pool(aub)[k].elems) for k, p in files]
+        for truth, label in (("surface", "the surface's"), ("matched", "the diagonal one")):
+            rng = np.random.default_rng(seed)
+            d = np.array([(s := simulated(i, level, truth, draws, rng))["surface"] - s["matched"] for i in inputs])
+            n, mean = len(d), d.mean(axis=0)
+            if n < 3:
+                lines.append(f"| {level} | {n} | {label} | {mean.mean():+.3f} | too few molecules | | | |")
+                continue
+            half = student.ppf(0.975, n - 1) * d.std(axis=0, ddof=1) / np.sqrt(n)
+            same = np.maximum(np.abs(mean - half), np.abs(mean + half)) <= SAME_MA
+            lines.append(f"| {level} | {n} | {label} | {mean.mean():+.3f} | {half.mean():.3f} | {np.mean(mean + half < 0):.0%} | "
+                         f"{np.mean(mean - half > 0):.0%} | {same.mean():.0%} |")
+    return "\n".join(lines)
+
+
 #: The fits the hybrid is set against: (name in the files, words, the arms that have it).
 AGAINST = [("matched", "matched diagonal prior", ("hybrid", "hybrid_mp2")),
            ("same_weights", "mixed estimation, same data term, symmetry held", ("hybrid", "hybrid_mp2")),
@@ -326,5 +381,7 @@ if __name__ == "__main__":
         fit_all(Path(sys.argv[2]).resolve())
     elif len(sys.argv) == 3 and sys.argv[1] == "table":
         print(table(Path(sys.argv[2]).resolve()))
+    elif len(sys.argv) == 3 and sys.argv[1] == "power":
+        print(power(Path(sys.argv[2]).resolve()))
     else:
         raise SystemExit(__doc__)

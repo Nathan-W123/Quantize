@@ -84,10 +84,13 @@ def value(x, m) -> float:
 
 
 def distinct(members, V, x) -> list:
-    """[(member, its row over V)], one per symmetry class of bonds or angles."""
+    """[(member, its row over V)], one per symmetry class of bonds or angles. An angle that
+    the symmetry fixes (benzene's 120 degrees) cannot change and is left out."""
     out = []
     for m in members:
         r = V.T @ (bond_row(x, *m) if len(m) == 2 else angle_row(x, m))
+        if np.linalg.norm(r) < (1e-6 if len(m) == 2 else 1e-3):       # an angle row is 40 to 100 deg/A when free
+            continue
         if not any(abs(value(x, m) - value(x, k)) < 1e-5 and np.abs(r - q).max() < 1e-5 for k, q in out):
             out.append((tuple(map(int, m)), r))
     return out

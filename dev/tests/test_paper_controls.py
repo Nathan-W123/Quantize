@@ -28,9 +28,10 @@ def _constants(x, masses):
 
 
 def _surface(x):
-    """A stiff symmetric quadratic: bonds, angles and the plane."""
-    rows = [2.0 * ps.bond_row(x, *b) for b in ((0, 1), (0, 2), (0, 3))]
-    rows += [0.02 * ps.angle_row(x, a) for a in ((1, 0, 2), (1, 0, 3), (2, 0, 3))]
+    """A stiff symmetric quadratic: bonds, angles, a coupling between them, and the plane."""
+    rows = [1.0 * ps.bond_row(x, *b) for b in ((0, 1), (0, 2), (0, 3))]
+    rows += [0.01 * ps.angle_row(x, a) for a in ((1, 0, 2), (1, 0, 3), (2, 0, 3))]
+    rows += [2.0 * ps.bond_row(x, 0, 1) + 0.015 * ps.angle_row(x, (2, 0, 3))]
     out = np.zeros(12)
     out[1::3] = (1.0, -0.4, -0.3, -0.3)
     return sum(np.outer(r, r) for r in rows) + np.outer(out, out) * 0.1
@@ -128,6 +129,25 @@ def test_the_width_per_distinct_bond_is_sigma_x(saved):
     alt = np.mean(ps.sd(np.linalg.inv(inp.H), inp.bonds) ** 2) / inp.z["sigma_x_ang"] ** 2
     sd = ps.sd(np.linalg.inv(alt * inp.H), inp.bonds)
     assert np.sqrt(np.mean(sd ** 2)) == pytest.approx(0.02, rel=1e-9)
+
+
+def test_in_the_simulation_the_right_prior_wins(saved, monkeypatch):
+    """Drawn from one of the two priors at its own size, the structure is best recovered (in the
+    mean square, which the posterior mean minimises) by that prior."""
+    inp = _inputs(saved)
+    weak = dict(np.load(saved))                                        # weak data, so that the prior matters
+    weak["sigma_correction_mhz"] = 0.03 * weak["observed_mhz"]
+    monkeypatch.setitem(inp.z, "sigma_correction_mhz", weak["sigma_correction_mhz"])
+    monkeypatch.setitem(pc.TARGET_ERROR_MA, "hf", 1e3 * float(inp.z["sigma_x_ang"]))
+    mse = {}
+    for truth in ("surface", "matched"):
+        s = pc.simulated(inp, "hf", truth, 40000, np.random.default_rng(2))
+        mse[truth] = {k: float(np.mean(v ** 2)) for k, v in s.items()}
+    assert mse["surface"]["surface"] < mse["surface"]["matched"]
+    assert mse["matched"]["matched"] < mse["matched"]["surface"]
+    # and its size is the posterior's own: the mean variance of the distinct bonds
+    post = np.linalg.inv(inp.information() + inp.alpha * inp.H)
+    assert mse["surface"]["surface"] == pytest.approx(1e6 * np.mean(ps.sd(post, inp.bonds) ** 2), rel=0.03)
 
 
 def test_out_of_plane_is_the_height_above_the_best_plane():

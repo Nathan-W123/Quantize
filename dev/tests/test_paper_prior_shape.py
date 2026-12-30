@@ -155,3 +155,27 @@ def test_the_backend_the_script_asks_for_exists_for_both_levels():
     for method, basis in pb.LEVELS.values():
         b = get_backend("pyscf_hf")(elems=["O", "H", "H"], method=method, basis=basis)
         assert callable(b.run_hessian)
+
+
+def _benzene():
+    a = np.radians(60 * np.arange(6))
+    ring = np.array([np.cos(a), np.sin(a), np.zeros(6)]).T
+    return ["C"] * 6 + ["H"] * 6, np.vstack([1.39 * ring, 2.47 * ring])
+
+
+def test_angles_fixed_by_symmetry_do_not_enter_the_matched_prior():
+    elems, x = _benzene()
+    pairs = [(i, (i + 1) % 6) for i in range(6)] + [(i, i + 6) for i in range(6)]
+    V = ps.symmetric_space(elems, x)
+    bonds, angles = ps.distinct(pairs, V, x), ps.distinct(ps.valence_angles(pairs, x), V, x)
+    assert V.shape[1] >= 2 and len(bonds) >= 2
+    if V.shape[1] == 2:                            # D6h in full: only the two lengths can change
+        assert angles == [] and len(bonds) == 2
+    rng = np.random.default_rng(0)
+    for _ in range(5):
+        a = rng.normal(size=(V.shape[1],) * 2)
+        C = a @ a.T + np.eye(len(a))
+        w, prec = ps.matched_diagonal(C, bonds, angles)
+        got = np.sqrt(np.mean(ps.sd(np.linalg.inv(prec), bonds) ** 2))
+        assert got == pytest.approx(np.sqrt(np.mean(ps.sd(C, bonds) ** 2)), rel=1e-6)
+    print(V.shape[1], len(bonds), len(angles))
