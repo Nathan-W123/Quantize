@@ -9,7 +9,7 @@ The idea: instead of adding computed bond lengths and angles as predicates, as i
 isotopologue constants together with the energy surface of one inexpensive level of theory, HF/6-31G or B3LYP/6-31G(d),
 after shifting its minimum to corrected bond lengths. The Hessian then sets how the uncertainty is shared between
 coordinates. I compare it with mixed estimation on the same data for 19 molecules with published r_e(SE) structures, with
-the full set of isotopologues and with the parent alone. ⟨One sentence with the main result, whichever way it goes.⟩
+the full set of isotopologues, with a few of them and with the parent alone. ⟨One sentence with the main result, whichever way it goes.⟩
 
 I read your paper on ⟨title⟩, and ⟨one specific reason you are writing to this person⟩.
 

@@ -1,6 +1,6 @@
 # Questions a reviewer will probably ask, with honest answers
 
-For the author's preparation, not for submission. Written after the first internal review round. Answers that need the
+For the author's preparation, not for submission. Brought up to date after review round 3. Answers that need the
 final runs are marked ⟨results⟩. Section numbers are those of `draft.md`.
 
 ## The ones most likely to decide the outcome
@@ -13,16 +13,17 @@ whether that helps. The test is the contribution, whichever way it comes out.
 should be, before submission.
 
 **2. Your comparison does not isolate the prior.**
-Correct for the main comparison, and Sec. 3.7 says so: the hybrid is tighter on sets of equal bonds and looser on angles, and
-its angles have another centre. The matched diagonal prior removes those three differences. ⟨results⟩
+Correct for the main comparison, and Sec. 3.7 lists the five differences. The matched diagonal prior removes most of them, but average
+bond errors cannot settle the question: with noisy constants the correct correlated prior can even give the larger error. That is
+why question 2 is tested without rotational data (Sec. 3.10). ⟨results⟩
 
 **3. Nobody weights rotational data like that. A 0.1% floor throws the data away.**
 It does blunt them: with it, the constants alone fix a bond only to about 15 mÅ (median). It is there because the cheap
-corrections are not good to a part in 10⁴. Every method compared has the same floor, and Sec. 4.5 shows the result at lower
-floors. What we cannot claim is anything about analyses with high-level corrections.
+corrections are not good to a part in 10⁴. Every method compared has the same floor. The fits are repeated with errors shared between
+isotopologues, and for 12 molecules with published CCSD(T) corrections and much tighter weights (Table 8). ⟨results⟩
 
 **4. You developed the program on the test set.**
-Partly true. Table 2 gives the dates. No parameter was fitted to those molecules, but choices were kept after looking at them.
+Partly true. S6 gives the dates and the numbers. No parameter was fitted to those molecules, but choices were kept after looking at them.
 The rule for the comparison was written before the final runs, with some earlier results already seen, and the paper says which.
 
 **5. Why not simply run a better calculation?**
@@ -39,18 +40,18 @@ left alone. Narrowing them would fit a second quantity to the same molecules. A 
 worse structures on ten of the held-out molecules and better ones on four of five others. The stated uncertainties come out too wide as a result. ⟨results⟩
 
 **8. Are thermal displacements on the surface a sensible model for the errors of the method?** That is the assumption under test.
-Sec. 3.9 describes a direct test on 23 molecules with no rotational data in it. ⟨results⟩
+Sec. 3.10 describes a direct test on 23 molecules with no rotational data in it. We said beforehand that it will probably stay
+undecided: with 23 molecules the right answer comes out in about 16% of cases if the correlations are real, 35% if not. ⟨results⟩
 
-**9. Your mixed-estimation fits let formaldehyde pucker.** They do, and we found it ourselves. Holding the symmetry makes mixed
-estimation *worse* on that molecule, which would favour our method, so the main comparison keeps the fits as they were and both
-are given.
+**9. Your mixed-estimation fits let formaldehyde pucker.** They do, and we found it ourselves. The puckering absorbs the negative inertial defect
+that the omitted electronic term leaves behind. A verdict counts only if it holds against the baseline as run and against the baseline held flat.
 
 **10. The corrections come from HF/6-31G?** Yes, or from B3LYP/6-31G(d). It is the largest departure from normal practice and the
 weakest physical input. The inertial defects in S2 show how good they are.
 
-**11. Why leave out the electronic term?** The program can add it from measured or computed g tensors, but it is off by default and
-measured ones exist for few of the molecules. On five where we tried measured ones, the bond error changed by up to about 0.5 mÅ, better for
-three and worse for two. *A reviewer may well ask for it to be switched on.*
+**11. Why leave out the electronic term?** It is off in the program's default and the main runs were set up that way. It matters for thioformaldehyde (0.30% of A), ozone (0.22%)
+and formaldehyde (0.16%). Every main comparison is repeated with it, from g tensors computed for every species. *A reviewer may well ask for it in the main fits.* That is
+the author's decision.
 
 **12. Why does the fit not reach its minimum by default?** The default projects a step that was solved in the full space. When an
 isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. ⟨The paper's runs use the exact step; pending the author's
@@ -58,15 +59,15 @@ decision.⟩
 
 ## Data and statistics
 
-**13. Eighteen molecules is few.** Yes. The paper gives, with each interval, the smallest difference the set could resolve.
+**13. Eighteen molecules is few.** Yes. An undecided verdict was the expected outcome, and Sec. 3.9 says so with numbers. The paper leads with
+the bound: how large a difference the data still allow.
 
 **14. Your references come from the same constants you fit.** Yes, so the test is whether cheap corrections and generic weights
 recover the published structure, not whether the measurements are right. The reduced sets test it with most constants withheld.
 
-**15. Six intervals and no correction?** Each verdict is also given at the level corrected for six.
+**15. Eight comparisons and no correction?** Every verdict rests on the interval adjusted for eight.
 
-**16. Which analyses were added later?** Those marked "added after review" in Table 3, with the three extra rules in Sec. 3.9.
-They were written down before any result of the final version was read.
+**16. Which analyses were added later?** S6 lists every version of the rules with its time and what was known then. No comparison from the final runs had been read.
 
 ## Practical
 
