@@ -3982,3 +3982,14 @@
 - Expected with model force fields (23 molecules): 95% range 0 to 0.7 if the truth is 0, 0.4 to 1.7 if 1, 1.4 to 2.6 if 2; each case rules out each other in 88 to 100% of studies; if only the angles follow the surface, 1.7 (1.0 to 2.2).
 - What the paper may say: whether the interval holds 0, 1 or 2. An interval with 1 supports the prior's correlations; it does not say where they come from.
 - Source: assumption, unconfirmed (analysis of the paper only; no change to the program)
+
+### D-516 · T-238: the list of the blind test, fixed before any run (2026-12-30)
+- State of knowledge: none of these molecules appears anywhere in the project (names searched in every .py, .md, .json, .txt and .csv); no calculation of any kind has been made on them.
+- Source of candidates: a search by an AI helper, told only to look for equilibrium structures and constants in free sources (13 passed, 24 near misses; scratchpad blind/candidates.json).
+- Rule: every candidate whose published equilibrium structure is complete, that is, has every distinct bond fitted, bonds to hydrogen included, with corrections from MP2 or better, and all of whose constants are free to read. No draw, because the rule leaves six and six were agreed (Q-342).
+- In: cyclopentadiene, cyclopropenone, methacrylonitrile, peroxyformic acid, propadienylidene, pyruvic acid.
+- Out by the rule: cyclobutenone, 2- and 3-fluoropyridine, uracil (no deuterated species, or H atoms held at computed positions), 2-thiouracil (two species), vinyl cyanide and vinylacetylene (part of the constants not free).
+- Known weak points, written now: the references are less certain than those of the 19 (cyclopropenone 1.2 mA and propadienylidene 1.0 mA stated, pyruvic acid none printed where it was read, peroxyformic acid's O-H differs by 4 mA between two columns); methacrylonitrile and pyruvic acid have a methyl rotor; peroxyformic acid has an O-O bond, for which the class offset is known to make matters worse; three references do not mention the electronic term.
+- How: both levels, class offsets and MP2 targets, full data, the same settings as the main runs (engine files unchanged from 9a72b86), after the main queue, in their own folder. Scored once with every method of Table 6. Means and paired differences of the six with 95% intervals, no verdict, never averaged with the 19. If a molecule fails to run, that is reported and it is not replaced.
+- Transcribed by one helper, re-read against the sources by another before any run.
+- Source: Q-342 (stated by the user: a blind test, list first, scored once); the rule is mine
