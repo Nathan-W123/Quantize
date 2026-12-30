@@ -3974,3 +3974,11 @@
 - Changes of the method (the hybrid fit itself): none.
 - Round 5 does not count as clean. Round 6 is the last of phase A (D-498).
 - Source: assumption, unconfirmed (rules simplified and made stricter by me; no default changes)
+
+### D-515 · T-238: one scale for the three cases of question 2 (2026-12-30)
+- State of knowledge: as for D-514; the test has still never been run on the pool's real errors. No comparison read.
+- What was wrong with D-514 (d): t ran from 0 to 1, (1-t) 1 + t R. With model force fields the estimate was 1.00 (95% range 1.00 to 1.00) both when only the angles follow the surface and when independent forces make the errors. So t = 1 could not have been read as "the inverse Hessian is right", and that case had no place on the scale.
+- Decision: the correlations are those of R to the power t, with R the inverse Hessian's correlation matrix: 0 independent errors, 1 the inverse Hessian, 2 errors made by equal independent forces. Grid 0 to 3 in steps of 0.1. Still one number per level with an exact 95% interval; p values for 0, 1 and 2. Everything else in D-514 (d) stays (main version without ammonia and dioxirane, factors by kind, repeats).
+- Expected with model force fields (23 molecules): 95% range 0 to 0.7 if the truth is 0, 0.4 to 1.7 if 1, 1.4 to 2.6 if 2; each case rules out each other in 88 to 100% of studies; if only the angles follow the surface, 1.7 (1.0 to 2.2).
+- What the paper may say: whether the interval holds 0, 1 or 2. An interval with 1 supports the prior's correlations; it does not say where they come from.
+- Source: assumption, unconfirmed (analysis of the paper only; no change to the program)

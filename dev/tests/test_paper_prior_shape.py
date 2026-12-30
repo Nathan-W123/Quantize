@@ -106,20 +106,30 @@ def _toy(n, seed):
 
 def _errors(toy, t, factors, rng):
     w, R, k = toy
-    return [np.linalg.cholesky((1 - t) * np.eye(4) + t * r) @ rng.standard_normal(4) * v * np.array(factors)[q] for v, r, q in zip(w, R, k)]
+    return [np.linalg.cholesky(ps.powered(r, t)) @ rng.standard_normal(4) * v * np.array(factors)[q] for v, r, q in zip(w, R, k)]
 
 
 def test_the_strength_is_found_whatever_the_widths():
     toy, factors = _toy(60, 1), (0.3, 1.0, 1.0, 4.0, 1.0)
     w, R, k = toy
-    for t in (0.0, 0.5, 1.0):
+    for t in (0.0, 1.0, 2.0):
         out = ps.strength(_errors(toy, t, factors, np.random.default_rng(3)), w, R, k, draws=100)
-        assert abs(out["t"] - t) < 0.2 and out["interval"][0] <= t <= out["interval"][1] and out["interval"][1] - out["interval"][0] < 0.5
+        assert abs(out["t"] - t) < 0.4 and out["interval"][0] <= t <= out["interval"][1] and out["interval"][1] - out["interval"][0] < 1.2
         assert [out["factors"][ps.KINDS[i]] for i in (0, 1, 3)] == pytest.approx([0.3, 1.0, 4.0], rel=0.3) and out["factors"][ps.KINDS[2]] == 1.0
-        assert (out["p_none"] < 0.05) == (t > 0) and (out["p_surface"] < 0.05) == (t < 1)
+        assert [n for n, p in out["p"].items() if p >= 0.05] == [list(out["p"])[int(t)]]
     assert out["coordinates"] == 240 and out["counts"] == {ps.KINDS[0]: 60, ps.KINDS[1]: 120, ps.KINDS[3]: 60}
     # with the truth known, the estimate sits near it and tells the two ends apart
-    assert out["if_none"][1] < 0.1 and out["if_surface"][1] > 0.9 and min(out["tells_none"], out["tells_surface"]) > 0.95
+    for t, (n, (low, mid, high)) in enumerate(out["if"].items()):
+        assert abs(mid - t) < 0.2 and low <= mid <= high and min(out["rules_out"][n].values()) > 0.9 and n not in out["rules_out"][n]
+
+
+def test_the_powers_of_the_correlations_are_the_three_cases():
+    R = np.asarray(_toy(1, 3)[1][0])
+    assert ps.powered(R, 0) == pytest.approx(np.eye(4), abs=1e-12) and ps.powered(R, 1) == pytest.approx(R, abs=1e-12)
+    # 2: unit forces in each coordinate, in units of its width, move the minimum of z' R^-1 z / 2 by R f
+    e = R @ np.random.default_rng(1).standard_normal((4, 200000))
+    assert np.corrcoef(e) == pytest.approx(ps.powered(R, 2), abs=0.01)
+    assert {n: ps.Strength.T[i] for n, i in ps.Strength.CASES.items()} == pytest.approx({"independent errors": 0, "inverse Hessian": 1, "independent forces": 2})
 
 
 def test_the_interval_covers_the_truth_as_often_as_it_says_and_does_not_depend_on_the_widths():
@@ -133,12 +143,11 @@ def test_the_interval_covers_the_truth_as_often_as_it_says_and_does_not_depend_o
     assert np.mean(2 * (ll.max(axis=1) - ll[:, 8]) <= cut) == pytest.approx(0.95, abs=0.015)
     es = [d[:, 0] * v for d, v in zip(sets, w)]
     a, b = (ps.strength(e, w, R, k, draws=30) for e in (es, [e * np.array((5.0, 5.0, 5.0, 0.1)) for e in es]))
-    assert (a["t"], a["interval"], a["p_none"]) == (b["t"], b["interval"], b["p_none"])
+    assert (a["t"], a["interval"], a["p"]) == (b["t"], b["interval"], b["p"])
 
 
 def test_the_likelihood_is_the_gaussian_one_at_its_best_factors():
     from scipy.optimize import minimize
-    from scipy.stats import multivariate_normal
     w, R, k = _toy(6, 4)
     z = [np.random.default_rng(7 + i).standard_normal(4) for i in range(6)]
     model = ps.Strength(R, k)
@@ -147,10 +156,11 @@ def test_the_likelihood_is_the_gaussian_one_at_its_best_factors():
     def direct(i, factors):
         W = [np.diag(factors[np.searchsorted(model.use, q)]) for q in k]
         t = model.T[i]
-        return sum(multivariate_normal(np.zeros(4), v @ ((1 - t) * np.eye(4) + t * r) @ v).logpdf(e) for v, r, e in zip(W, R, z))
-    both = [direct(i, f[0, i]) for i in (0, 9, 20)]
-    assert np.diff(both) == pytest.approx(np.diff(ll[0, [0, 9, 20]]), abs=1e-8)
-    for i, top in zip((0, 9, 20), both):
+        S = [v @ ps.powered(r, t) @ v for v, r in zip(W, R)]
+        return -0.5 * sum(e @ np.linalg.solve(c, e) + np.linalg.slogdet(c)[1] for c, e in zip(S, z))
+    both = [direct(i, f[0, i]) for i in (0, 9, 30)]
+    assert np.diff(both) == pytest.approx(np.diff(ll[0, [0, 9, 30]]), abs=1e-8)
+    for i, top in zip((0, 9, 30), both):
         best = minimize(lambda v: -direct(i, np.exp(v)), np.zeros(3), method="Nelder-Mead", options={"xatol": 1e-7, "fatol": 1e-11, "maxiter": 4000})
         assert -best.fun == pytest.approx(top, abs=1e-7)
 
@@ -179,7 +189,7 @@ def test_forces_through_the_hessian_keep_the_widths_and_raise_t():
     F = np.linalg.inv(mild[0]) @ C @ np.linalg.inv(mild[0])                  # the forces themselves are independent
     assert np.abs(F - np.diag(np.diag(F))).max() < 0.03 * np.diag(F).max()
     out = ps.strength([x[:, 0] for x in (ps.pushed(r, 1, np.random.default_rng(i)) for i, r in enumerate(mild))], [np.ones(4)] * 30, mild, k, draws=60)
-    assert out["through_forces"][1] > 0.8 and out["by_construction"][1] < out["through_forces"][1]
+    assert out["through_forces"][1] == pytest.approx(2, abs=0.35) and out["by_construction"][1] < out["through_forces"][1]
 
 
 def test_the_chosen_bonds_and_angles_fix_every_displacement_once():
@@ -229,7 +239,7 @@ def test_the_whole_test_runs_through_the_files_and_leaves_the_outliers_to_a_repe
     assert everything["molecules"] == 5 and everything["coordinates"] == sum(ps.symmetric_space(list(m.elems), m.geometry).shape[1] for m in CALIBRATION_RE
                                                                              if m.key in [r["key"] for r in rows])
     assert out["repeats"]["one width for each kind"]["factors"] != out["factors"]
-    assert 0 <= out["interval"][0] <= out["t"] <= out["interval"][1] <= 1
+    assert 0 <= out["interval"][0] <= out["t"] <= out["interval"][1] <= 3
 
 
 def test_the_class_widths_are_the_errors_the_offsets_leave(monkeypatch):

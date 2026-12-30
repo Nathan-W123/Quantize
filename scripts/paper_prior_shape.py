@@ -1,7 +1,7 @@
 """Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
 
     python -I scripts/paper_prior_shape.py run <hf|b3lyp> <out_dir> [molecule ...]   (one JSON per molecule)
-    python -I scripts/paper_prior_shape.py table <out_dir>       (also the strength of the correlations, D-514)
+    python -I scripts/paper_prior_shape.py table <out_dir>       (also the strength of the correlations, D-515)
 
 On the reference molecules of dev/offset_references.py, none of them held out, and on the
 surface the method uses: E' = E - sum(tau r), tilted as the engine tilts it, but to class
@@ -11,8 +11,9 @@ offsets taken from the other molecules only.
 - what the errors are: the angles of that minimum minus the reference's (and the uncorrected
   theory's), and the bonds after the class offset;
 - do the errors correlate as the inverse Hessian says, with no rotational data: ``strength``
-  estimates one number per level, t, from 0 (the bonds and angles err independently) to 1 (their
-  errors have the correlations of c/H), whatever the widths of each kind of coordinate.
+  estimates one number per level, t: 0 if the bonds and angles err independently, 1 if their errors
+  have the correlations of c/H, 2 if independent forces made them (c/H F/H); whatever the widths
+  of each kind of coordinate.
 """
 from __future__ import annotations
 
@@ -278,20 +279,30 @@ def coordinates(elems, pairs, tri, npz, sigma_x, euclidean=False) -> tuple:
     return np.array([value(x, m) - value(npz["reference"], m) for m, _ in took]), w, S / np.outer(w, w), np.array([kind(m, elems) for m, _ in took])
 
 
+def powered(R, t):
+    """The correlations of R to the power t. In units of the widths R is the inverse Hessian, so 0 gives none, 1 the
+    surface's own and 2 those of errors made by equal, independent forces, which move the minimum by R f."""
+    lam, v = np.linalg.eigh(np.asarray(R, float))
+    C = (v * lam ** t) @ v.T
+    d = np.sqrt(np.diag(C))
+    return C / np.outer(d, d)
+
+
 class Strength:
-    """The errors of every molecule are normal, with covariance W ((1-t) 1 + t R) W: R the surface's
-    correlations, W its widths times one free factor per kind of coordinate. t = 0: independent
-    errors; t = 1: the inverse Hessian's correlations. The factors are at their best values for
-    each t. They only rescale the errors, so the distribution of the likelihood ratio does not
-    depend on them, and simulating with the factors at 1 gives exact p values."""
-    T = np.linspace(0.0, 1.0, 21)
+    """The errors of every molecule are normal, with covariance W powered(R, t) W: R the surface's
+    correlations, W its widths times one free factor per kind of coordinate. The factors are at
+    their best values for each t. They only rescale the errors, so the distribution of the
+    likelihood ratio does not depend on them, and simulating with the factors at 1 gives exact p values."""
+    T = np.linspace(0.0, 3.0, 31)
+    #: The three cases of Sec. 2.2 and where they sit in T.
+    CASES = {"independent errors": 0, "inverse Hessian": 10, "independent forces": 20}
 
     def __init__(self, Rs, kinds):
         self.kinds = [np.asarray(k) for k in kinds]
         self.use = np.unique(np.concatenate(self.kinds))
         self.hot = [(k[:, None] == self.use).astype(float) for k in self.kinds]
         self.n = sum(h.sum(axis=0) for h in self.hot)
-        self.M = [[(1 - t) * np.eye(len(R)) + t * np.asarray(R) for R in Rs] for t in self.T]
+        self.M = [[powered(R, t) for R in Rs] for t in self.T]
         self.inv = [[np.linalg.inv(m) for m in ms] for ms in self.M]
         self.logdet = np.array([sum(np.linalg.slogdet(m)[1] for m in ms) for ms in self.M])
 
@@ -337,12 +348,12 @@ def strength(errors, widths, Rs, kinds, draws=400, seed=20261230) -> dict:
     found = lambda s: [float(v) for v in np.quantile(model.T[np.argmax(s, axis=1)], (0.025, 0.5, 0.975))]  # noqa: E731
     f = np.ones(len(KINDS))
     f[model.use] = factors[0, best]
-    return {"t": float(model.T[best]), "interval": (float(inside.min()), float(inside.max())), "p_none": float(p[0]), "p_surface": float(p[-1]),
+    return {"t": float(model.T[best]), "interval": (float(inside.min()), float(inside.max())), "p": {n: float(p[i]) for n, i in model.CASES.items()},
             "coordinates": int(sum(map(len, errors))), "factors": dict(zip(KINDS, map(float, f))),
             "counts": {KINDS[k]: int(n) for k, n in zip(model.use, model.n)},
-            # what the estimate does when the truth is known: its median and 95% range, and how often the other end is ruled out
-            "if_none": found(sims[0]), "if_surface": found(sims[-1]),
-            "tells_none": float(np.mean(ratio(sims[0])[:, -1] > cut_[-1])), "tells_surface": float(np.mean(ratio(sims[-1])[:, 0] > cut_[0])),
+            # what the estimate does when the truth is known: its median and 95% range, and how often each other case is ruled out
+            "if": {n: found(sims[i]) for n, i in model.CASES.items()},
+            "rules_out": {n: {o: float(np.mean(ratio(sims[i])[:, j] > cut_[j])) for o, j in model.CASES.items() if o != n} for n, i in model.CASES.items()},
             "by_construction": found(model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0]),
             "through_forces": found(model.fit([pushed(R, draws, rng) for R in Rs])[0])}
 
@@ -480,10 +491,11 @@ def table(out_dir: Path) -> str:
         g = strength_test(rows, level, out_dir)
         span = lambda v: f"{v[1]:.2f} ({v[0]:.2f} to {v[2]:.2f})"  # noqa: E731
         lines += [f"  question 2, the strength t of the surface's correlations in the errors: {g['t']:.2f} (95% interval {g['interval'][0]:.2f} to {g['interval'][1]:.2f}); "
-                  f"{g['coordinates']} independent bonds and angles of {g['molecules']} molecules, without {' and '.join(OUTLIERS)}; p {g['p_none']:.3f} for t = 0, {g['p_surface']:.3f} for t = 1",
-                  f"    the estimate's median and 95% range if the truth is 0: {span(g['if_none'])}; 1: {span(g['if_surface'])}; if only the angles follow the surface: {span(g['by_construction'])}; "
-                  f"if the errors come from independent forces through the same Hessian: {span(g['through_forces'])}",
-                  f"    chance that the interval leaves out 1 when the truth is 0: {g['tells_none']:.0%}; 0 when it is 1: {g['tells_surface']:.0%}",
+                  f"{g['coordinates']} independent bonds and angles of {g['molecules']} molecules, without {' and '.join(OUTLIERS)}; p " + ", ".join(f"{v:.3f} for {n} (t = {Strength.T[Strength.CASES[n]]:.0f})" for n, v in g["p"].items()),
+                  "    the estimate's median and 95% range if the truth is: " + "; ".join(f"{n} {span(v)}" for n, v in g["if"].items())
+                  + f"; only the angles follow the surface {span(g['by_construction'])}; independent forces that give the prior's widths {span(g['through_forces'])}",
+                  "    chance that the interval leaves a case out when another is true: " + "; ".join(
+                      f"{n}: " + ", ".join(f"{o} {v:.0%}" for o, v in d.items()) for n, d in g["rules_out"].items()),
                   "    true width over the prior's, by kind: " + ", ".join(f"{k} {g['factors'][k]:.2f} ({n})" for k, n in g["counts"].items()),
                   *(f"    {n}: {v['t']:.2f} ({v['interval'][0]:.2f} to {v['interval'][1]:.2f}), {v['coordinates']} of {v['molecules']} molecules" for n, v in g["repeats"].items())]
     return "\n".join(lines)
