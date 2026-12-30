@@ -3877,3 +3877,41 @@
 - Not accepted: none of the major findings was refuted. No change of method was made; Eq. (5) and the 0.1% floor stay as the program has them (user's call).
 - Round 2 does not count as clean. Round 3 needs fresh reviewers.
 - Source: assumption, unconfirmed
+
+### D-507 · T-238: the practical case becomes primary, and what "undecided" concludes (2026-12-30)
+- State of knowledge: scores of the hybrid itself have scrolled past in the run log for a few HF molecules; no comparison of the final runs has been read. The thin runs of the final version have not started. Known from development: thin formaldehyde at HF favours mixed estimation under Eq. (7) (D-496).
+- (s) Two primary comparisons are added, at both levels: single-substitution data, class offsets, shared-error weights (D-504 h). Nothing is removed: the single-substitution comparison under Eq. (7) stays primary. The family is now eight, and the intervals 99.375%.
+- (t) For it the "as run" baseline is the benchmark's own free mixed-estimation fit repeated with those weights, so that the agreement rule (D-504 j) applies as elsewhere.
+- (u) An undecided comparison is reported as a bound: the ends of the corrected interval, in mA and as a share of the baseline's error. The introduction names three outcomes (better, equivalent, undecided with a bound).
+- (v) The design simulation covers every primary comparison, from the saved inputs of that data set, and is printed before the scores.
+- (w) The rival covariance "random forces along the bonds" is singular without a small term in the other directions; it is shown with 0.1%, 1% and 10% of the mean eigenvalue. The gain is quoted at 1%.
+- (x) After the main runs: the covariance test repeated at one level people do use for structures, PBE0/def2-TZVP, on the same 23 reference molecules with offsets from its own minima over the pool. Secondary; reported whatever it shows.
+- (y) A small blind set: molecules never run in any version, chosen from the literature by availability of published ground-state constants and an equilibrium structure, list fixed before the first run, scored once at commit 6531649 and reported apart. To be put to the user (extra computing).
+- Source: assumption, unconfirmed (from round 3, editor)
+- Revisit if: (x) needs more than about 12 CPU-hours.
+
+### D-508 · T-238: question 2 tested on correlation alone; verdicts reduced to a direction and a bound (2026-12-30)
+- State of knowledge as in D-507: no comparison of the final runs read, the covariance test never run on the pool. From two reviewers of round 3, who simulated with model Hessians.
+- (a) Fault: with errors that are independent but differ in size by kind of bond (Table 2), the test of D-502 g / D-505 calls the surface "preferred" in 41-55% of simulated data sets, because both candidates give all kinds similar widths. It tested widths as much as correlation.
+- (b) New test: both candidates get the same freedom in widths. Coordinates fall into five kinds: bonds to H; other bonds among C, N, O; bonds to other elements; valence angles with an H end; other angles. Each candidate's force constants in the bonds and angles are multiplied by s_i s_j, one factor per kind, as in scaled quantum-mechanical force fields; the matched diagonal prior is the same thing with its off-diagonal constants zero. Each candidate's five factors are fitted by maximum likelihood over the 23 molecules, and refitted in every simulated data set.
+- (c) Question 2 is answered yes only if (1) the surface's likelihood is higher and the simulated diagonal model reaches the gain in fewer than 5% of cases, and (2) the surface passes its own absolute check at 5%. No if the reverse holds for the diagonal prior. Otherwise undecided. False-preference rates are printed beside the power: under independent errors of the Table 2 sizes, and under errors uniform within a kind.
+- (d) The one-scale comparison of the priors as used in the fits (with the baseline's predicates and the random forces) is kept as a description, without a verdict.
+- (e) Primary comparisons: a verdict is a direction, given only if the corrected interval (eight, 99.375%) excludes zero for the baseline as run and as held in symmetry. The label "equivalent" and the 10% margin of D-505 are dropped (the design can hardly reach them). Every comparison, whatever the verdict, is reported as a bound: the interval as a share of the baseline's error.
+- (f) A direction that is lost without the most influential molecule or without the disputed references is reported as depending on them; one that reverses is withdrawn.
+- (g) Verdicts are about bond lengths; the paired angle difference and its interval stand beside each.
+- (h) Shared-error weights: the electronic term (computed g tensors) is part of them; the independent error is 0.01% for species without deuterium and 0.03% with it (Muller 2019, Table 6: B3LYP minus CCSD(T) differs from the parent's by up to 0.0005% for heavy atoms, 0.01-0.03% for HDCS and D2CS). Repeated with 0.001% for species without deuterium.
+- (i) Published corrections: common 0.01%, independent 0.001% without deuterium and 0.005% with it; the electronic term always from our computed g tensors, per species (the H2CS source scales it by one fraction for all species, which is wrong for HDCS and D2CS). Chi-squared of the constants alone printed for each.
+- (j) The simulation uses the baseline's named predicates and its theory-centred angles.
+- (k) rms z: one statistic everywhere, pooled over the distinct bonds; expectations given with and without error in the constants.
+- Source: assumption, unconfirmed (my choice; (a) to (c) make a favourable answer to question 2 harder)
+- Revisit if: the simulated false-preference rate of (c) with real Hessians is above 10%.
+
+### D-509 · T-238: the omitted electronic term, and the critical value of the correlation test (2026-12-30)
+- State of knowledge as in D-508 (no comparison read; the correlation test run only on made-up errors with model Hessians).
+- (a) Finding (two reviewers of round 3, checked): the electronic term left out of Eq. (6) is up to 0.30% (A of thioformaldehyde, g_aa -5.445 in docs/paper/electronic_g.json), not 0.16%. In synthetic fits its omission alone puckers the free baseline by 22-29 mA (formaldehyde) and 37-47 mA (thioformaldehyde), so it does not act on every method alike.
+- (b) Every primary comparison is repeated with the computed electronic term added to the constants, the free baseline included. A direction that is lost with it is reported as depending on it; one that reverses is withdrawn. Never auto-picked: putting the term into the main fits (a change of method; the user's call).
+- (c) The correlation test's 5% point is the highest over three simulated cases without correlation: the fitted diagonal prior, independent errors of the Table 2 sizes, and independent errors of one size for all bonds. With the 23 reference molecules and model Hessians, the fitted case alone gave false preferences of 14-15% and 8-11% in the other two.
+- (d) Power of the correlation test on the same model: about 25% at either level, if either candidate is right. So question 2 is likely to stay undecided, and the draft says so before the results.
+- (e) The absolute check of the preferred prior stays at 5%.
+- Source: assumption, unconfirmed (my choice; every part makes a favourable verdict harder)
+- Revisit if: the user chooses to put the electronic term in the main fits.

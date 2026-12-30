@@ -57,7 +57,7 @@ the point group, the step is solved inside the group's symmetric directions (T-2
 
 1. One frozen code version, and one rebuild of every table at it: theory, mixed
    estimation and hybrid, at both levels, on all 22 molecules (9 + 10 held out +
-   3 out of sample). About 1-2 days of computing on this machine.
+   3 more). About 1-2 days of computing on this machine.
 2. A fair mixed-estimation baseline: the same rovibrational corrections and offsets, and
    predicate weights as Demaison and Vogt set them. An earlier baseline broke symmetry
    (README correction, 2026-11-26).

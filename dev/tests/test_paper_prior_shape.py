@@ -97,35 +97,88 @@ def _molecules(n, seed, kind):
     return es, Hs, Ps
 
 
-def test_the_covariance_test_tells_the_two_priors_apart():
-    a = ps.compare(*_molecules(40, 1, "surface"), draws=400)
-    b = ps.compare(*_molecules(40, 2, "diagonal"), draws=400)
-    assert a["verdict"] == "preferred to the diagonal prior" and a["loglik_gain"] > 0
-    assert b["verdict"] == "the diagonal prior preferred" and b["loglik_gain"] < 0
-    assert a["c_surface"] == pytest.approx(0.004 ** 2, rel=0.4)
-    assert a["p_fit"]["surface"] > 0.05 and b["p_fit"]["diagonal"] > 0.05
-    assert a["power"]["if_surface"] > 0.9 and b["power"]["if_diagonal"] > 0.9
-    es, Hs, _ = _molecules(10, 5, "surface")
-    same = ps.compare(es, Hs, [3.0 * H for H in Hs], draws=200)           # one prior against itself, rescaled
-    assert same["verdict"] == "undecided" and same["loglik_gain"] == pytest.approx(0, abs=1e-9)
-    assert max(same["power"].values()) < 0.6
+def _toy(n, seed, truth, sizes=(1.0, 1.0, 1.0)):
+    """n made-up molecules with a bond to H, another bond and an angle. ``truth``: "surface" (its
+    correlations) or "none"; ``sizes``: true width over the surface's own, by kind."""
+    rng = np.random.default_rng(seed)
+    es, Hs, Ps, Js = [], [], [], []
+    for _ in range(n):
+        J = np.array([[1.0, 0, 0], [0, 1.0, 0], [20.0, 10.0, 50.0]]) * rng.uniform(0.8, 1.2, (3, 1))
+        w = np.array([0.004, 0.004, 0.5]) * rng.uniform(0.7, 1.4, 3)
+        R = np.array([[1, 0.75, -0.6], [0.75, 1, -0.7], [-0.6, -0.7, 1]])
+        A = np.linalg.inv(J)
+        H, P = (np.linalg.inv(A @ (w[:, None] * r * w) @ A.T) for r in (R, np.eye(3)))
+        s = w * np.array(sizes)
+        q = np.linalg.cholesky(s[:, None] * (R if truth == "surface" else np.eye(3)) * s) @ rng.standard_normal(3)
+        es.append(A @ q)
+        Hs.append(H)
+        Ps.append(P)
+        Js.append(J)
+    return es, Hs, Ps, Js, [np.array([0, 1, 3])] * n
 
 
-def test_errors_that_neither_prior_describes_are_called_that():
-    es, Hs, Ps = _molecules(60, 7, "surface")
+def test_the_covariance_test_answers_on_correlation_alone():
+    sizes = (0.4, 1.5, 2.0)                                                   # widths the surface has wrong by kind
+    a, *more = [ps.correlation_test(*_toy(40, s, "surface", sizes), draws=60, seed=s) for s in range(1, 9)]
+    b, *rest = [ps.correlation_test(*_toy(40, s, "none", sizes), draws=60, seed=s) for s in range(11, 19)]
+    assert all(v["loglik_gain"] > 0 and v["p_if_diagonal"] < 0.05 for v in (a, *more))
+    assert all(v["loglik_gain"] < 0 and v["p_if_surface"] < 0.05 for v in (b, *rest))
+    # the check of the preferred prior itself refuses a right one in one case in twenty
+    assert [v["answer"] for v in (a, *more)].count("yes") >= 6 and [v["answer"] for v in (b, *rest)].count("no") >= 6
+    f = a["width_factors"]["surface"]
+    assert [f[0], f[1], f[3]] == pytest.approx(sizes, rel=0.35) and f[2] == 1.0          # that kind is absent
+    assert min(a["power"].values()) > 0.9 and sum(a["each"]) == pytest.approx(a["loglik_gain"], abs=1e-6)
+    es, Hs, Ps, Js, kinds = _toy(10, 5, "surface")
+    same = ps.correlation_test(es, Ps, Ps, Js, kinds, draws=60)               # one prior against itself
+    assert same["answer"] == "undecided" and abs(same["loglik_gain"]) < 1e-6
+
+
+def test_independent_errors_of_other_sizes_are_not_taken_for_correlation():
+    """What the test of D-505 got wrong: 41 to 55% false preference in the reviewers' simulation."""
+    sizes, hits, old = (0.3, 1.0, 3.0), 0, 0
+    for seed in range(40):
+        es, Hs, Ps, Js, kinds = _toy(12, 100 + seed, "none", sizes)
+        a, b = ps.Scaled(Hs, Js, kinds), ps.Scaled(Ps, Js, kinds)
+        data = [e[:, None] for e in es]
+        hits += a.fit(a.moments(data)[0])[0] > b.fit(b.moments(data)[0])[0]
+        old += ps.scaled_loglik(es, Hs)[0] > ps.scaled_loglik(es, Ps)[0]
+    assert hits <= 6
+    truth = [J.T @ np.diag(1 / np.array([0.0012, 0.004, 1.5]) ** 2) @ J for J in Js]
+    out = ps.correlation_test(es, Hs, Ps, Js, kinds, {"t": truth}, draws=100)
+    assert max(out["false_preference"].values()) <= 0.05 and len(out["false_preference"]) == 2
+    assert out["p_if_diagonal"] == max(out["p_without_correlation"].values())
+
+
+def test_errors_the_preferred_prior_cannot_describe_leave_the_question_open():
+    es, Hs, Ps, Js, kinds = _toy(60, 7, "surface")
     rng = np.random.default_rng(8)
-    wrong = [rng.standard_normal(3) * np.array([1.0, 0.02, 30.0]) for _ in es]      # neither shape
-    assert ps.compare(wrong, Hs, Ps, draws=300)["verdict"].endswith("neither describes the errors")
+    burst = [e * (20.0 if i % 15 == 0 else 1.0) * rng.uniform(0.9, 1.1) for i, e in enumerate(es)]      # a few far too large
+    out = ps.correlation_test(burst, Hs, Ps, Js, kinds, draws=100)
+    assert out["p_fit"]["surface"] < 0.05 and out["answer"].startswith("undecided")
     assert ps.misfit(es, Hs, draws=300) > 0.05
 
 
-def test_the_simulated_gain_is_the_one_the_test_uses():
-    es, Hs, Ps = _molecules(6, 9, "surface")
-    sets = ps.draws_from(Hs, 2.0, 5, np.random.default_rng(0))
-    want = [ps.scaled_loglik([s[:, k] for s in sets], Hs)[0] - ps.scaled_loglik([s[:, k] for s in sets], Ps)[0] for k in range(5)]
-    assert ps.gains(sets, Hs, Ps) == pytest.approx(want, abs=1e-9)
-    big = ps.draws_from(Hs[:1], 2.0, 200000, np.random.default_rng(1))[0]
-    assert np.cov(big) == pytest.approx(2.0 * np.linalg.inv(Hs[0]), rel=0.03, abs=0.02)
+def test_the_scaled_prior_is_the_one_it_says():
+    es, Hs, Ps, Js, kinds = _toy(4, 11, "surface")
+    c = ps.Scaled(Hs, Js, kinds)
+    assert all(np.allclose(p, H, rtol=1e-9) for p, H in zip(c.precisions(np.ones(c.K)), Hs))
+    s = np.array([2.0, 0.5, 1.0, 3.0])
+    H = c.precisions(s)
+    for h, H0, J in zip(H, Hs, Js):                                           # widths divided by the factor, correlations kept
+        q, q0 = J @ np.linalg.inv(h) @ J.T, J @ np.linalg.inv(H0) @ J.T
+        assert np.sqrt(np.diag(q)) == pytest.approx(np.sqrt(np.diag(q0)) / s[[0, 1, 3]], rel=1e-9)
+        assert q[0, 1] / np.sqrt(q[0, 0] * q[1, 1]) == pytest.approx(q0[0, 1] / np.sqrt(q0[0, 0] * q0[1, 1]), rel=1e-9)
+    M = c.moments([e[:, None] for e in es])[0]
+    ll = lambda v: 0.5 * (sum(np.linalg.slogdet(h)[1] for h in c.precisions(v)) - v @ M @ v)  # noqa: E731
+    assert s @ M @ s == pytest.approx(sum(e @ h @ e for e, h in zip(es, H)), rel=1e-9)
+    best, at = c.fit(M)
+    assert best == pytest.approx(ll(at), abs=1e-8)
+    assert all(ll(at) >= ll(at * np.exp(d)) - 1e-9 for d in 0.05 * np.random.default_rng(0).normal(size=(20, 4)))
+
+
+def test_the_kinds_of_coordinate():
+    e = ["C", "H", "N", "S", "O"]
+    assert [ps.kind(m, e) for m in ((0, 1), (0, 2), (0, 3), (1, 0, 2), (2, 0, 4), (2, 4))] == [0, 1, 2, 3, 4, 1]
 
 
 def test_the_likelihood_is_the_gaussian_one():
@@ -223,7 +276,7 @@ def test_the_tilted_surface_has_its_minimum_on_the_target_and_its_own_curvature(
 
 def test_the_residual_and_its_priors():
     x = _bent(0.95, 108.0)
-    e, P = ps.residual(["O", "H", "H"], PAIRS, TRI, {"coords": x, "reference": _bent(0.96, 108.0), "hessian_bohr": _hessian()}, 0.02)
+    e, P, J, kinds = ps.residual(["O", "H", "H"], PAIRS, TRI, {"coords": x, "reference": _bent(0.96, 108.0), "hessian_bohr": _hessian()}, 0.02)
     V = ps.symmetric_space(["O", "H", "H"], x)
     b, a = ps.distinct(PAIRS, V, x), ps.distinct(TRI, V, x)
     assert b[0][1] @ e == pytest.approx(0.01, abs=1e-6) and abs(a[0][1] @ e) < 1e-6
@@ -294,8 +347,9 @@ def test_the_whole_test_runs_and_repeats_without_the_largest(tmp_path):
         ref = _bent(1.1 + 0.01 * rng.normal(), 110.0 + rng.normal())
         np.savez(tmp_path / f"hf_{m.key}_shape.npz", coords=x, reference=ref, hessian_bohr=_hessian())
         rows.append({"key": m.key, "pairs": PAIRS, "angles": TRI, "sigma_x_ang": 0.02})
-    out = ps.shape_test(rows, "hf", tmp_path)
+    out = ps.shape_test(rows, "hf", tmp_path, draws=40)
     assert out["directions"] == sum(ps.symmetric_space(list(m.elems), _bent(1.1, 110.0)).shape[1] for m in have)
     if len(rows) > 1:
         assert set(out["without_largest"]) == {"loglik_gain", "p_if_diagonal", "p_if_surface", "verdict"}
-    assert set(out["others"]) == {"predicates", "forces"} and all(0 < v["p_fit"] <= 1 for v in out["others"].values())
+    assert set(out["as_used"]) == {"surface", "predicates", *ps.FORCES} and all(0 < v["p_fit"] <= 1 for v in out["as_used"].values())
+    assert set(out["false_preference"]) == {"the fitted diagonal prior", "independent, sizes of Table 2", "independent, one size for bonds"}

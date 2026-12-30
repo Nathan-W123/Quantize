@@ -105,7 +105,8 @@ MAIN_ISOTOPE = {"H": 1, "C": 12, "N": 14, "O": 16, "F": 19, "S": 32, "Cl": 35}
 #: Score groups. "calibration" are the molecules in the shipped offsets pool
 #: (bond_offsets_by_level.json, both levels): their offsets legs are in-sample.
 #: Every other group is held out of that pool. "held_out_ten" is T-231's ten;
-#: "out_of_sample" were added after every setting was chosen; "flexible" was
+#: "held_out_three" were added between 2 and 25 December, two of them before the
+#: class offsets and the correlated weights became defaults; "flexible" was
 #: added for the paper (D-485). "no_equilibrium_reference" are scored against an
 #: r_s or effective structure, so their rows are not equilibrium errors; they left
 #: the pool with the refit of the offsets against r_e only (D-493).
@@ -113,13 +114,13 @@ GROUPS = {
     "held_out_ten": ["aziridine", "acrolein", "pyridine", "oxazole", "furan", "cyclopropanone",
                      "triazole_124", "pyrimidine", "thiazole", "thiophene"],
     "held_out_five": ["formaldehyde", "formic_acid", "ketene", "sulfur_dioxide", "thioformaldehyde"],
-    "out_of_sample": ["benzene", "maleic_anhydride", "hydrazoic_acid"],
+    "held_out_three": ["benzene", "maleic_anhydride", "hydrazoic_acid"],
     "flexible": ["dimethyl_ether"],
     "calibration": ["chlorofluoromethane", "ozone", "vinyl_fluoride", "water"],
     "no_equilibrium_reference": ["acetyl_fluoride", "fluoroacetylene", "fluoroethane", "formyl_fluoride",
                                  "isocyanic_acid"],
 }
-HELD_OUT = [k for g in ("held_out_ten", "held_out_five", "out_of_sample", "flexible") for k in GROUPS[g]]
+HELD_OUT = [k for g in ("held_out_ten", "held_out_five", "held_out_three", "flexible") for k in GROUPS[g]]
 
 
 def _cpu_seconds() -> float:
@@ -455,8 +456,9 @@ def fit_inputs(opt, theory_coords, bond_offsets: dict | None = None) -> dict:
     another floor) can be done later without repeating the quantum work.
 
     constants: one row per fitted constant, in the order of ``cov_mhz2``: the
-    species (row of ``masses``), the axis (0, 1, 2 for A, B, C), the measured
-    value, the corrected target and the parts of its uncertainty. The energy is
+    species (row of ``masses``), the axis (0, 1, 2 for A, B, C), the value the
+    engine takes as observed (its corrections already added, so the same as the
+    target, not the measured B0), the target and the parts of its uncertainty. The energy is
     the fit's own (tilted) surface: its gradient at ``coords_gradient`` and
     Hessian at ``coords_hessian``, in Hartree and bohr; ``alpha`` per Hartree."""
     spec = opt.spectral
@@ -759,13 +761,13 @@ def table(out_dir: Path) -> str:
         z = []
         for g, ok, _ in groups:
             for arm in ("hybrid", "hybrid_mp2"):
-                zs = [by[(level, k, arm)][arm].get("rms_z") for k in ok]
-                zs = [v for v in zs if v is not None]
-                if zs:
+                import paper_figures as pf             # it imports this module
+                zs = pf.bond_z(by, ok, level, arm)
+                if len(zs):
                     z.append(f"| {g} | {arm} | {len(zs)} | {np.sqrt(np.mean(np.square(zs))):.2f} |")
         if z:
-            lines += [f"## {level}: bond z rms (error / reported width), pooled over molecules",
-                      "| group | arm | n | z rms |", "|---|---|---:|---:|"] + z + [""]
+            lines += [f"## {level}: bond z rms (error / reported width), over the distinct bonds of every molecule",
+                      "| group | arm | bonds | z rms |", "|---|---|---:|---:|"] + z + [""]
         cost = []
         for g, ok, _ in groups:
             if not ok:

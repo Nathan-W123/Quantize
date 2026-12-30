@@ -61,6 +61,10 @@ the two JSON files.
   "normalized finite-dimensional spaces", which could hide a per-parameter scaling. Nothing in
   either full text suggests a Hessian weighting, but only the 1999 original or the group's
   monograph settles it. Both need library access.
+- **Closest by kind of data, also unread:** Krasnoshchekov & Stepanov 2006 (Russ. J. Phys. Chem. A,
+  10.1134/s0036024406090160) regularise a fit to rotational constants alone. Only the abstract could
+  be read; it does not say what the stabiliser is. This and the 1999 Kochikov paper (J. Mol. Struct.
+  485-486, 421) have to be read before submission, through a library.
 
 **Mixed estimation.** Demaison, Vogt, Rudolph, Craig; JCP 148, 064306 (2018) and earlier.
 - What they do: add computed bond lengths and angles as predicates with hand-set widths. This is

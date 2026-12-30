@@ -34,7 +34,7 @@ The 28 molecules fall into six groups [PB:106-116]:
 - held-out ten: aziridine, acrolein, pyridine, oxazole, furan, cyclopropanone, 1,2,4-triazole,
   pyrimidine, thiazole, thiophene;
 - held-out five: formaldehyde, formic acid, ketene, SO$_2$, thioformaldehyde;
-- out of sample: benzene, maleic anhydride, hydrazoic acid;
+- three more: benzene, maleic anhydride, hydrazoic acid;
 - flexible: dimethyl ether.
 "All held out" is the union of the last four groups [PB:116].
 
@@ -329,13 +329,15 @@ CCSD(T) rung [CL:33-118]. Starting from the symmetrised B3LYP/6-31G(d) minimum a
 is run with analytic frozen-core RHF-CCSD(T)/cc-pVTZ gradients ($10^{-5}$ Ha/Å, ≤ 40 iterations).
 Its CPU time includes the B3LYP start.
 
-## J. The analyses added after review (not part of the runs; they read the runs' saved arrays)
+## J. The analyses added later (not part of the runs; they read the runs' saved arrays)
 
 PC = scripts/paper_controls.py, PS = scripts/paper_prior_shape.py. Unknowns: the k internal displacements that keep the
 point group [PS symmetric_space].
-- shared-error weights: a common 0.1% along each principal axis of the parent, 0.01% and the stated uncertainty
-  independent [PC Inputs.covariance("shared"), axis_shares].
+- shared-error weights: a common 0.1% along each principal axis of the parent, the stated uncertainty and an independent
+  0.01% (0.03% for a species with deuterium); electronic term included; repeated with 0.001% [PC SHARED, Inputs.covariance, axis_shares].
 - electronic term: -(m_e/m_p) g B added to each constant, g from docs/paper/electronic_g.json [PC electronic_mhz].
+- published corrections: measured B0 plus the source's CCSD(T) corrections (docs/paper/published_corrections.json, 12 molecules)
+  and our electronic term; common 0.01%, independent 0.001% (0.005% with deuterium) [PC published, published_table, measured_mhz].
 - ME with the symmetry held: the benchmark's predicates on symmetric structures [PC benchmark_prior].
 - matched diagonal prior: widths in proportion to the surface's own, scaled to its rms bond and rms angle standard
   deviations over the symmetric displacements; angles fixed by symmetry are left out [PS matched_diagonal, PC matched_terms].
@@ -344,8 +346,12 @@ point group [PS symmetric_space].
   Hessian [PC one_hessian, hessians].
 - MP2 predicates, tight: 3 mA and 0.3 deg about the MP2/cc-pVTZ minimum [PC fits, "practised"].
 - no prior: only where the constants alone give every bond a standard deviation below 0.1 A [PC UNDETERMINED_ANG].
-- verdicts: interval corrected for six, 10% margin, both baselines must agree [PC words, primary]; "disputed" references [PC DISPUTED].
-- simulation of the comparisons, and the band of the rms z [PC simulated, rates, power, pooled_z].
-- covariance test on the 23 reference molecules: residual in the distinct bonds and angles [PS displacement], four
-  candidate priors [PS residual], gain and simulation [PS compare], absolute check by fourth powers of the whitened errors [PS misfit].
-- checks: a refit from the saved arrays must return the stored baselines to 0.01 mA, or the table is refused [PC load, CHECK_MA].
+- verdicts: a direction, from the interval adjusted for eight comparisons, if both baselines agree; repeats with the electronic
+  term, without the most influential molecule and without the disputed references [PC PRIMARY, words, final, primary, DISPUTED].
+- simulation of the comparisons with the baseline's named predicates and theory-centred angles, and the band of the rms z
+  [PC linear_priors, simulated, rates, power, pooled_z].
+- correlation test on the 23 reference molecules: residual in the distinct bonds and angles [PS displacement, distinct], both
+  priors with one width factor per kind of coordinate [PS kind, Scaled], simulated 5% point over three cases without correlation,
+  and the absolute check by fourth powers of the whitened errors [PS correlation_test, fourth]; the priors as used, one scale each,
+  without a verdict [PS shape_test "as_used", scaled_loglik, misfit].
+- checks: a refit from the saved arrays must return the stored baselines to 0.01 mA and the run's own weights, or the table is refused [PC load, CHECK_MA].

@@ -77,9 +77,11 @@ def paired(a, b) -> dict:
     rlow, rhigh = np.exp(interval(lr))
     i = int(np.argmax(np.abs(d - d.mean())))
     rest = np.delete(d, i)
+    low2, high2 = interval(rest)
     return {**out, "low": low, "high": high, "ratio": float(np.exp(lr.mean())),
             "ratio_low": float(rlow), "ratio_high": float(rhigh), "verdict": verdict(low, high),
-            "influential": i, "mean_without": float(rest.mean()), "verdict_without": verdict(*interval(rest))}
+            "influential": i, "mean_without": float(rest.mean()), "low_without": low2, "high_without": high2,
+            "verdict_without": verdict(low2, high2)}
 
 
 def verdict(low, high) -> str:
@@ -96,24 +98,24 @@ def valid_rows(out_dir: Path):
 
 
 HEAD = ["| level | targets | against | n | better on | mean difference, mA | 95% interval | ratio of errors | "
-        "95% interval | verdict | without the most influential molecule |",
-        "|---|---|---|---:|---:|---:|---|---:|---|---|---|"]
+        "95% interval | without the most influential molecule |",
+        "|---|---|---|---:|---:|---:|---|---:|---|---|"]
 
 
 def _paired_line(level, targets, against, p, keys) -> str:
-    who = "-" if p["influential"] is None else (f"{p['mean_without']:+.2f}, {p['verdict_without']} "
+    who = "-" if p["influential"] is None else (f"{p['mean_without']:+.2f}, {p['low_without']:+.2f} to {p['high_without']:+.2f} "
                                                 f"(without {MOLECULE_NAME[keys[p['influential']]]})")
     return (f"| {LEVEL_NAME[level]} | {targets} | {against} | {p['n']} | {p['better']} | {p['mean']:+.3f} | "
             f"{p['low']:+.3f} to {p['high']:+.3f} | {p['ratio']:.2f} | {p['ratio_low']:.2f} to {p['ratio_high']:.2f} | "
-            f"{p['verdict']} | {who} |")
+            f"{who} |")
 
 
 def paired_table(out_dir: Path) -> str:
     by, ok, rows = valid_rows(out_dir)
     commit = rows[0]["provenance"]["commit"] if rows else "-"
     lines = [f"commit {commit}. The hybrid against each baseline, bond RMS, held-out molecules with every leg "
-             "(rule D-499: the main comparison is 'mixed estimation, same data term'; the intervals are not "
-             "corrected for their number).", "", *HEAD]
+             "(D-499: the main comparison is 'mixed estimation, same data term'). The intervals are not corrected "
+             "for their number and carry no verdict: those are in paper_controls.py's table.", "", *HEAD]
     for level, keys in ok.items():
         for arm, base, targets, words in PAIRS if keys else ():
             a = [by[(level, k, arm)][arm]["bond_rms_ma"] for k in keys]

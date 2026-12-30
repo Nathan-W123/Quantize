@@ -23,8 +23,9 @@ structure is not an equilibrium error.
 - Ten from the earlier T-231 benchmark: aziridine, acrolein, pyridine, oxazole, furan,
   cyclopropanone, 1,2,4-triazole, pyrimidine, thiazole and thiophene.
 - Five more: formaldehyde, formic acid, ketene, sulfur dioxide and thioformaldehyde.
-- Three out of sample, added after every setting was chosen: benzene, maleic anhydride and
-  hydrazoic acid.
+- Three more: maleic anhydride (2 December) and benzene (4 December), both before the class offsets
+  and the correlated weights became defaults, and hydrazoic acid (25 December). The draft's table of
+  dates has the whole history.
 - One flexible molecule, dimethyl ether, added for the paper (D-485).
 
 `scripts/paper_benchmark.py` defines these groups (`GROUPS`), and a test checks them against the
