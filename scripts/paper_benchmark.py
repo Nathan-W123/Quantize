@@ -61,6 +61,9 @@ CPU times are then not a cost, and ``partial`` prints none.
 
 PAPER_EXACT_STEP=1 solves each step within the point group (see exact_step);
 every fit records the setting as ``exact_step`` and the tables refuse a mix.
+PAPER_ELECTRONIC=1 adds the electronic contribution to the constants through the
+optimiser's own option (see electronic_g); recorded as ``electronic_term``, and
+a mix is refused too.
 A full or thin hybrid run also leaves <name>_inputs.npz: the constants, their
 covariance, the surface's gradient and Hessian and the weight it was fitted
 with (see fit_inputs), from which other fits to the same data can be made.
@@ -333,8 +336,32 @@ def exact_step() -> bool:
     return v == "1"
 
 
+def electronic_g(mol, isos: list) -> dict | None:
+    """PAPER_ELECTRONIC=1: the molecule's rotational g tensors per species,
+    {name: {"A": g_aa, ...}}, from docs/paper/electronic_g.json
+    (scripts/paper_electronic_g.py). The optimiser then adds -(m_e/m_p) g B0 to
+    each constant (correction_elec, off by default in the engine), as the
+    published structures do. It gets no width of its own: where g is measured,
+    the computed one is off by at most 0.01% of a constant, a tenth of the 0.1%
+    floor. A species without a tensor stops the run: with correction_elec alone
+    the engine would leave its term out."""
+    v = os.environ.get("PAPER_ELECTRONIC", "")
+    if v not in ("", "0", "1"):
+        raise ValueError(f"PAPER_ELECTRONIC is 0 or 1, not {v!r}")
+    if v != "1":
+        return None
+    table = json.loads((ROOT / "docs" / "paper" / "electronic_g.json").read_text()).get(mol.key)
+    out = {}
+    for it in isos:
+        row = dict(zip("ABC", (table or {}).get(it["name"], [None] * 3)))
+        if any(row[c] is None for c in it["components"]):
+            raise SystemExit(f"{mol.key}: no g tensor for {it['name']} in docs/paper/electronic_g.json")
+        out[it["name"]] = {c: float(row[c]) for c in it["components"]}
+    return out
+
+
 def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surface: str = "real",
-               cache_dir=None) -> dict:
+               cache_dir=None, g: dict | None = None) -> dict:
     """quantize run's default path at ``start``, in its own run directory (as
     the CLI's prepare_run_directory gives each run). With the pyscf backend the
     starts run one after another in this process, so each MP2 reference search
@@ -354,6 +381,8 @@ def run_hybrid(mol, method, basis, start, isos, mp2: bool, run_dir: Path, surfac
         return r
 
     def init_rec(self, *a, **k):
+        if g:       # per species, which a run config cannot state
+            k.update(correction_elec=True, correction_g_tensor=g, correction_sigma_elec_fraction=0.0)
         init0(self, *a, **k)
         opts.append(self)
 
@@ -458,7 +487,8 @@ def fit_inputs(opt, theory_coords, bond_offsets: dict | None = None) -> dict:
     constants: one row per fitted constant, in the order of ``cov_mhz2``: the
     species (row of ``masses``), the axis (0, 1, 2 for A, B, C), the value the
     engine takes as observed (its corrections already added, so the same as the
-    target, not the measured B0), the target and the parts of its uncertainty. The energy is
+    target, not the measured B0), the target, how much of it is the electronic
+    contribution, and the parts of its uncertainty. The energy is
     the fit's own (tilted) surface: its gradient at ``coords_gradient`` and
     Hessian at ``coords_hessian``, in Hartree and bohr; ``alpha`` per Hartree."""
     spec = opt.spectral
@@ -471,6 +501,8 @@ def fit_inputs(opt, theory_coords, bond_offsets: dict | None = None) -> dict:
     cat = lambda f: np.concatenate([np.asarray(f(iso), dtype=float).ravel() for iso in isos])  # noqa: E731
     bo = bond_offsets or {}
     tilted = bool(bo.get("applied"))
+    elec = {(t.isotopologue_label, int(t.component_index)): sum(r.delta_mhz for r in t.correction_records if r.method == "elec")
+            for t in opt._corrected_targets or []}
     rho, q = spec.correlated_weighting or (np.nan, None)
     x = np.asarray(opt.coords, dtype=float)
     return {
@@ -479,6 +511,8 @@ def fit_inputs(opt, theory_coords, bond_offsets: dict | None = None) -> dict:
         "masses": np.array([np.asarray(iso["masses"], dtype=float) for iso in isos]),
         "constant_species": np.asarray(parts["iso"], dtype=int), "constant_axis": np.asarray(parts["comp"], dtype=int),
         "observed_mhz": cat(lambda iso: iso["obs_constants"]), "target_mhz": cat(spec._be_target),
+        "electronic_mhz": np.array([elec.get((str(isos[int(i)]["name"]), int(a)), 0.0)
+                                    for i, a in zip(parts["iso"], parts["comp"])], dtype=float),
         "sigma_stated_mhz": np.concatenate([np.asarray(s, dtype=float).ravel() for s in raw]),
         "sigma_independent_mhz": np.asarray(parts["sig_meas"], dtype=float),
         "sigma_correction_mhz": np.asarray(parts["s_corr"], dtype=float),
@@ -535,12 +569,14 @@ def run(key: str, level: str, arm: str, out_dir: Path, data: str = "full") -> di
         cache = os.environ.get("PAPER_CACHE_DIR") or None
         out["quantum_cache"] = cache is not None
         out["exact_step"] = exact_step()
+        g = electronic_g(mol, isos)
+        out["electronic_term"] = g is not None
         root = Path(os.environ.get("PAPER_RUN_ROOT") or (out_dir / "work"))
         w1, c1 = time.time(), _cpu_seconds()
         base = BOWL_OF.get(arm, arm)
         h = run_hybrid(mol, method, basis, th, isos, mp2=(base == "hybrid_mp2"),
                        run_dir=root / f"{level}_{key}_{arm}{'' if data == 'full' else '_' + data}_{os.getpid()}",
-                       surface="harmonic" if arm in BOWL_OF else "real", cache_dir=cache)
+                       surface="harmonic" if arm in BOWL_OF else "real", cache_dir=cache, g=g)
         out["fit_seconds"] = {"wall": time.time() - w1, "cpu": _cpu_seconds() - c1}
         res = h["res"]
         best, x = res["best"], h["coords"]
@@ -681,6 +717,8 @@ def load_results(out_dir: Path) -> list:
         raise SystemExit(f"results come from more than one commit: {sorted(commits)}")
     if len({bool(r["exact_step"]) for r in rows if "exact_step" in r}) > 1:
         raise SystemExit("results mix runs with and without PAPER_EXACT_STEP")
+    if len({bool(r.get("electronic_term")) for r in rows if "exact_step" in r}) > 1:
+        raise SystemExit("results mix runs with and without PAPER_ELECTRONIC")
     return rows
 
 

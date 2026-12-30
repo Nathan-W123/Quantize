@@ -646,6 +646,58 @@ def test_a_mistyped_exact_step_is_refused_and_a_mix_too(tmp_path, monkeypatch):
         pb.load_results(tmp_path)
 
 
+def test_the_electronic_term_reaches_the_constants(tmp_path, monkeypatch):
+    """PAPER_ELECTRONIC adds -(m_e/m_p) g B0 of each species to its constants and
+    changes nothing else of the data; the record and the side file say so."""
+    from backend.spectral.correction_models import M_E_OVER_M_P
+    mol = pb.molecule_pool(pb._setup("hf")[2])["water"]
+    z, rec = {}, {}
+    for v in ("", "1"):
+        monkeypatch.setenv("PAPER_ELECTRONIC", v)
+        rec[v] = pb.run("water", "hf", "hybrid", tmp_path / f"e{v}")
+        z[v] = dict(np.load(tmp_path / f"e{v}" / rec[v]["fit_inputs"]))
+    assert [rec[v]["electronic_term"] for v in ("", "1")] == [False, True]
+    table = json.loads((pb.ROOT / "docs" / "paper" / "electronic_g.json").read_text())["water"]
+    want = [-M_E_OVER_M_P * table[i["name"]]["ABC".index(c)] * b
+            for i in pb.isotopologue_inputs(mol) for c, b in zip(i["components"], i["obs_b0_mhz"])]
+    assert min(np.abs(want)) > 1.0                                     # MHz: not lost in rounding
+    np.testing.assert_allclose(z["1"]["electronic_mhz"], want, rtol=1e-9)
+    assert not z[""]["electronic_mhz"].any()
+    np.testing.assert_allclose(z["1"]["target_mhz"] - z[""]["target_mhz"], want, atol=0.02)
+    for k in ("sigma_stated_mhz", "sigma_correction_mhz"):
+        np.testing.assert_allclose(z["1"][k], z[""][k], rtol=1e-3)
+    assert rec["1"]["hybrid"]["bond_rms_ma"] != rec[""]["hybrid"]["bond_rms_ma"]
+
+
+def test_the_electronic_term_is_never_left_out_quietly(tmp_path, monkeypatch):
+    mol = pb.molecule_pool(pb._setup("hf")[2])["water"]
+    isos = pb.isotopologue_inputs(mol)
+    monkeypatch.delenv("PAPER_ELECTRONIC", raising=False)
+    assert pb.electronic_g(mol, isos) is None
+    monkeypatch.setenv("PAPER_ELECTRONIC", "on")
+    with pytest.raises(ValueError, match="PAPER_ELECTRONIC"):
+        pb.electronic_g(mol, isos)
+    monkeypatch.setenv("PAPER_ELECTRONIC", "1")
+    assert set(pb.electronic_g(mol, isos)) == {i["name"] for i in isos}
+    with pytest.raises(SystemExit, match="no g tensor for T2-16O"):
+        pb.electronic_g(mol, isos + [dict(isos[0], name="T2-16O")])
+    a, b = (_row(k, "hf", "hybrid", {"hybrid": 1.0}) for k in ("water", "ozone"))
+    a.update(exact_step=True, electronic_term=True)
+    b.update(exact_step=True)                                          # as the runs before the option
+    _write(tmp_path, [a, b])
+    with pytest.raises(SystemExit, match="PAPER_ELECTRONIC"):
+        pb.load_results(tmp_path)
+
+
+def test_every_scored_molecule_has_a_g_tensor(monkeypatch):
+    monkeypatch.setenv("PAPER_ELECTRONIC", "1")
+    pool = pb.molecule_pool(pb._setup("hf")[2])
+    for key in [k for g in pb.GROUPS.values() for k in g]:
+        mol = pool[key]
+        g = pb.electronic_g(mol, pb.isotopologue_inputs(mol))
+        assert all(abs(v) < 10 for row in g.values() for v in row.values()), key
+
+
 def test_only_the_full_arms_leave_a_side_file(water_runs):
     out, runs = water_runs
     assert sorted(p.name for p in out.glob("*.npz")) == ["hf_water_hybrid_inputs.npz", "hf_water_hybrid_mp2_inputs.npz"]
@@ -795,8 +847,8 @@ def test_run_fits_and_files_the_data_set_it_was_asked_for(tmp_path, monkeypatch,
     x = np.asarray(mol.geometry, dtype=float)
     seen = {}
 
-    def fake_hybrid(m, method, basis, start, isos, mp2, run_dir, surface="real", cache_dir=None):
-        seen.update(isos=isos, mp2=mp2, cache_dir=cache_dir, run_dir=run_dir)
+    def fake_hybrid(m, method, basis, start, isos, mp2, run_dir, surface="real", cache_dir=None, g=None):
+        seen.update(isos=isos, mp2=mp2, cache_dir=cache_dir, run_dir=run_dir, g=g)
         bonds = [{"pair": list(p), "target_ang": 1.25} for ps in mol.bonds.values() for p in ps]
         return {"res": {"best": {}, "bond_offsets": {"applied": True, "bonds": bonds}}, "coords": x, "searches": [],
                 "log": "", "starts": [], "best_opt": None, "preset": "BALANCED"}
@@ -805,8 +857,10 @@ def test_run_fits_and_files_the_data_set_it_was_asked_for(tmp_path, monkeypatch,
     monkeypatch.delenv("PAPER_CACHE_DIR", raising=False)
     if cache:
         monkeypatch.setenv("PAPER_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("PAPER_ELECTRONIC", "1" if cache else "")       # each setting once per arm and more
     pb.run("formaldehyde", "hf", arm, tmp_path / "out", data)
     names = [i["name"] for i in seen["isos"]]
+    assert (seen["g"] and list(seen["g"])) == (names if cache else None)
     want = {"full": 6, "natural": 4, "parent": 1}[data]
     assert len(names) == want and names[0] == "H2C16O parent"
     assert not (data == "natural" and any("D" in n for n in names))

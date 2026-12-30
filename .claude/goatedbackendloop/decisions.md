@@ -3950,3 +3950,12 @@
 - Round 4 does not count as clean. Round 5 needs fresh reviewers.
 - Source: assumption, unconfirmed (rules made stricter by me; no default changes)
 - Revisit if: the user chooses to put the electronic term in the main fits (Q-343).
+
+### D-513 · T-238: the user's answers to Q-341, Q-342 and Q-343 (2026-12-30, 01:36 UTC)
+- Decision (user: "111"): (Q-343) the paper's main fits include the electronic term; (Q-341) the stopping fault is fixed for the paper's runs only (PAPER_EXACT_STEP=1), Eq. (5) stays and is described; (Q-342) a blind test on five or six molecules never run, list fixed first, scored once.
+- How the term enters: PAPER_ELECTRONIC=1 in scripts/paper_benchmark.py hands docs/paper/electronic_g.json to the optimiser's own option (correction_elec, correction_g_tensor), per species. A run config can state only one tensor for all species, so a plain `quantize run` cannot repeat this; the paper says so. Engine code and defaults are unchanged.
+- Its width is set to zero: where g is measured, the computed one is off by at most 0.01% of a constant, a tenth of the 0.1% floor, which would hide any smaller width. So Eq. (7) does not change.
+- Everything is rerun at one new commit, the theory runs too (26 CPU-minutes), so every table still comes from one version. The runs without the term (76 of 117 done) are kept in the scratchpad, t238/out_6531649, unread except the log lines.
+- Six molecules had no g tensor (dimethyl ether and the five without an equilibrium reference); scripts/paper_electronic_g.py computes them and repeats water as a check.
+- Job order: theory, HF, CCSD(T), B3LYP, and last the five molecules without an equilibrium reference.
+- Source: stated by user (the three answers); the zero width, the rerun of the theory and the order are mine.
