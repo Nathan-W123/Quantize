@@ -271,8 +271,8 @@ Equation (1) is minimised by damped Gauss–Newton steps with the gradient and H
 displacements that keep the point group. Each step is solved inside the space of those displacements; the program's default, which projects a step solved in the full space, can stop up to 0.7 mÅ short of the optimum when an isotopologue breaks the symmetry. The Hessian is recomputed at the answer and the fit is converged again. Three starts are used, the theory minimum and
 two copies displaced at random by 0.03 Å within the point group; S4 gives the rule that chooses among them, the step control and the convergence limits.
 
-The reported standard deviations are those of the Gaussian approximation to the posterior at the answer, over the symmetry-allowed internal directions. The data's part of the second derivative of Φ is the Gauss–Newton one, except along a soft direction where
-the exact curvature differs from it by more than half; there the exact one is used ⟨S4 lists the fits concerned⟩. The standard deviations are not rescaled by the residuals.
+The reported standard deviations are those of the Gaussian approximation to the posterior at the answer, over the symmetry-allowed internal directions. The data's part of the second derivative of Φ is the Gauss–Newton one. If along one of the three softest directions
+the exact curvature differs from it by more than half, the exact one is used there ⟨this happened in n of the main fits, S4⟩. The standard deviations are not rescaled by the residuals.
 
 ### 3.6 Test molecules
 
