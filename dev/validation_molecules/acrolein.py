@@ -138,7 +138,8 @@ SIGMA_LEVEL_CONSTANTS = "not stated by the source (printed parenthesised uncerta
 #: label (the SI's), subs {atom index: mass}, (A0, B0, C0) MHz as printed, decimals, the printed
 #: parenthesised uncertainty in MHz, and the primary study the SI cites. Parent first.
 SPECIES = [
-    # SI Table 1 'parent': 47353.729(9)c | 4659.4894(4)c | 4242.7034(4)c  (ref. 72 Jaman & Bhattacharya, J. At. Mol. Opt. Phys. 2012, 9 (2012))
+    # SI Table 1 'parent': 47353.729(9)c | 4659.4894(4)c | 4242.7034(4)c  (ref. 72 Jaman & Bhattacharya, J. At. Mol. Opt. Phys. 2012, 9 (2012);
+    # the 9 the SI prints is the page count: the article is 363247, pages 1-9, doi 10.1155/2012/363247)
     {"label": 'trans-acrolein', "subs": {},
      "abc_mhz": (47353.729, 4659.4894, 4242.7034), "decimals": (3, 4, 4),
      "measured_sigma_mhz": (0.009, 0.0004, 0.0004),

@@ -923,8 +923,10 @@ def _bent_xy(r_ang: float, theta_deg: float) -> np.ndarray:
 #
 # Two further notes from the review, for whoever continues this:
 #   - fluorobenzene has an rm(1)/rm(2) structure (13 parameters, 9
-#     isotopologues): Tinti, Bizzocchi, Degli Esposti & Dore, 2006,
-#     J. Mol. Spectrosc. 240, 202. rm approximates re and is worth chasing,
+#     isotopologues), which the review credits to Tinti, Bizzocchi, Degli
+#     Esposti & Dore, 2006, J. Mol. Spectrosc. 240, 202. That article is about
+#     the sulfonium ion, so the credit is wrong and the source is still to be
+#     found. rm approximates re and is worth chasing,
 #     though fluorobenzene's data is 18 observables short of determining it.
 #   - Table 21 lists rm structures for CH2=CHCl and CH2=CHBr but NOT
 #     CH2=CHF, which is the "no second F isotope" problem again, in the one
