@@ -221,8 +221,9 @@ corrections differ by 0.06 to 0.10% of the constant, but equally, to within 0.00
 [Muller2019]. In HDCS and D₂CS the difference departs from the parent's by 0.01 to 0.03%. Independent errors blur the small differences
 between isotopologues, which carry the structural information: one heavy atom changes a constant by about 1%. We kept Eq. (7) for the main results because it was in use when
 the comparison was fixed, and add *shared-error weights*: an error of 0.1% common to all species along each principal axis of the parent, and an
-independent error of 0.01%, or 0.03% for a species with deuterium. These fits include the electronic term. The 0.01% is a cautious choice; the H₂CS numbers would allow
-0.001%, and we give the results with that value too. One molecule is thin support for either, and Eq. (7) has a further weakness that the
+independent error of 0.01%, or 0.03% for a species with deuterium. These fits include the electronic term. The values were fixed from H₂CS alone, whose numbers would allow an independent error of 0.001%, so we give the results with that value too.
+S2 then compares our corrections with published CCSD(T) ones for 12 test molecules. ⟨First four, at HF: the part common to a molecule's species is 0.03–0.07% of the constant, except 0.6% for the
+A constant of hydrazoic acid, and what is left for species without deuterium is 0.001–0.03%. At HF, then, 0.01% is about right and 0.001% too tight. To be completed at both levels; the weights are not adjusted to it.⟩ Eq. (7) has a further weakness that the
 shared-error weights avoid: R goes by the label of a constant, although substitution can turn the principal axes, as is known for heterocycles
 [Demaison2011Heterocycles; Esselman2026; Mehalko2026]. In seven of our rings some species has its *a* axis turned by more than 20°; among the singly substituted
 species without deuterium this happens only in furan.
@@ -381,7 +382,9 @@ comparison from the final runs had been read. The hybrid's own HF errors for fou
 *What to expect.* Before reading any score we simulated the comparisons with the actual constants, data weights and Hessians, drawing true structures around the prior's
 centre with errors of the size in Table 2. ⟨To be repeated with all Hessians of the final runs; so far with model Hessians: if the inverse Hessian were exactly the right covariance, the
 hybrid would be better than mixed estimation by 7–10% of the latter's error, the adjusted interval would extend 16–18% to either side, and a verdict would be reached in about 5% of such studies.⟩ An
-"undecided" is thus the expected outcome, and does not mean "no better".
+"undecided" is thus the expected outcome, and does not mean "no better". The simulation also shows why average bond errors cannot answer question 2. ⟨Six molecules at HF so far:⟩ when the constants
+are as noisy as Eq. (7) says, a correlated prior passes part of the noise from the angles to the bonds, and the hybrid is expected to give slightly *larger* bond errors than the
+matched diagonal prior even if the surface's covariance is the true one; with exact constants the order reverses.
 
 ### 3.10 A direct test of the correlations
 
