@@ -357,15 +357,21 @@ def powered(R, t):
 class Strength:
     """The errors of every molecule are normal, with covariance W powered(R, t) W: R the surface's
     correlations, W its widths times one free factor per kind of coordinate. The factors are at
-    their best values for each t. They only rescale the errors, so the distribution of the
-    likelihood ratio does not depend on them, and simulating with the factors at 1 gives exact p values."""
+    their best values for each t, and so is one common error for each kind of angle (D-518): the class offsets
+    take the mean out of the bonds, nothing takes it out of the angles. Factors and common errors only
+    rescale and shift, so the distribution of the likelihood ratio does not depend on them, and
+    simulating with the factors at 1 and no common error gives exact p values."""
     T = np.linspace(0.0, 3.0, 31)
     #: The three cases of Sec. 2.2 and where they sit in T.
     CASES = {"independent errors": 0, "inverse Hessian": 10, "independent forces": 20}
 
-    def __init__(self, Rs, kinds):
+    def __init__(self, Rs, kinds, widths=None):
         self.kinds = [np.asarray(k) for k in kinds]
         self.use = np.unique(np.concatenate(self.kinds))
+        # a common error of so many degrees, over the widths; none without ``widths`` or for a kind with one or two angles
+        self.shifted = [] if widths is None else [k for k in self.use if k > 2 and sum((q == k).sum() for q in self.kinds) > 2]
+        self.common = [np.array([(q == k) / np.asarray(w) for k in self.shifted]).reshape(len(self.shifted), len(q)).T
+                       for q, w in zip(self.kinds, widths or [np.ones(len(q)) for q in self.kinds])]
         self.hot = [(k[:, None] == self.use).astype(float) for k in self.kinds]
         self.n = sum(h.sum(axis=0) for h in self.hot)
         self.M = [[powered(R, t) for R in Rs] for t in self.T]
@@ -377,16 +383,23 @@ class Strength:
         return [np.linalg.cholesky(m) @ rng.standard_normal((len(m), n)) for m in self.M[i]]
 
     def fit(self, sets) -> tuple:
-        """(log-likelihood, up to a constant, for each set and t; the factors for each)."""
+        """(log-likelihood, up to a constant, for each set and t; the factors for each; the common errors)."""
         n_sets = np.shape(sets[0])[1]
         ll, factors = np.zeros((n_sets, len(self.T))), np.zeros((n_sets, len(self.T), len(self.use)))
+        shifts = np.zeros((n_sets, len(self.T), len(self.shifted)))
         filed = [np.asarray(z)[:, :, None] * h[:, None, :] for z, h in zip(sets, self.hot)]      # each error under its kind
         for i, invs in enumerate(self.inv):
             A = sum(np.einsum("idk,idl->dkl", f, np.einsum("ij,jdl->idl", v, f)) for f, v in zip(filed, invs))
+            if self.shifted:
+                B = sum(np.einsum("idk,ic->dkc", f, v @ c) for f, v, c in zip(filed, invs, self.common))
+                D = np.linalg.inv(sum(c.T @ v @ c for v, c in zip(invs, self.common)))
+                A = A - np.einsum("dkc,ce,dle->dkl", B, D, B)
             g = self._best(A)
+            if self.shifted:
+                shifts[:, i] = np.einsum("dk,dkc,ce->de", g, B, D) / g[:, np.searchsorted(self.use, self.shifted)]
             ll[:, i] = np.log(g) @ self.n - 0.5 * np.einsum("dk,dkl,dl->d", g, A, g) - 0.5 * self.logdet[i]
             factors[:, i] = 1 / g
-        return ll, factors
+        return ll, factors, shifts
 
     def _best(self, A):
         """The g > 0 that minimises g'Ag/2 - n.log(g), by damped Newton steps (the function is self-concordant)."""
@@ -401,11 +414,11 @@ class Strength:
         raise RuntimeError("the width factors did not converge")
 
 
-def strength(errors, widths, Rs, kinds, draws=400, seed=20261230) -> dict:
+def strength(errors, widths, Rs, kinds, draws=400, seed=20261230, common=True) -> dict:
     """t with its 95% interval: every t whose likelihood ratio is not among the largest 5% when that t is true."""
-    model, rng = Strength(Rs, kinds), np.random.default_rng(seed)
+    model, rng = Strength(Rs, kinds, widths if common else None), np.random.default_rng(seed)
     ratio = lambda ll: 2 * (ll.max(axis=1)[:, None] - ll)  # noqa: E731
-    ll, factors = model.fit([(np.asarray(e) / w)[:, None] for e, w in zip(errors, widths)])
+    ll, factors, shifts = model.fit([(np.asarray(e) / w)[:, None] for e, w in zip(errors, widths)])
     best, seen = int(np.argmax(ll[0])), ratio(ll)[0]
     sims = [model.fit(model.draws(i, draws, rng))[0] for i in range(len(model.T))]
     null = np.array([ratio(s)[:, i] for i, s in enumerate(sims)])
@@ -414,13 +427,17 @@ def strength(errors, widths, Rs, kinds, draws=400, seed=20261230) -> dict:
     found = lambda s: [float(v) for v in np.quantile(model.T[np.argmax(s, axis=1)], (0.025, 0.5, 0.975))]  # noqa: E731
     f = np.ones(len(KINDS))
     f[model.use] = factors[0, best]
+    lost = lambda s: {o: float(np.mean(ratio(s)[:, j] > cut_[j])) for o, j in model.CASES.items()}  # noqa: E731
+    alone = model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0]
     return {"t": float(model.T[best]), "interval": (float(inside.min()), float(inside.max())), "p": {n: float(p[i]) for n, i in model.CASES.items()},
             "coordinates": int(sum(map(len, errors))), "factors": dict(zip(KINDS, map(float, f))),
+            "common_deg": {KINDS[k]: float(v) for k, v in zip(model.shifted, shifts[0, best])},
             "counts": {KINDS[k]: int(n) for k, n in zip(model.use, model.n)},
             # what the estimate does when the truth is known: its median and 95% range, and how often each other case is ruled out
             "if": {n: found(sims[i]) for n, i in model.CASES.items()},
-            "rules_out": {n: {o: float(np.mean(ratio(sims[i])[:, j] > cut_[j])) for o, j in model.CASES.items() if o != n} for n, i in model.CASES.items()},
-            "by_construction": found(model.fit([followed(R, k, f, draws, rng) for R, k in zip(Rs, kinds)])[0]),
+            "rules_out": {**{n: {o: v for o, v in lost(sims[i]).items() if o != n} for n, i in model.CASES.items()},
+                          "only the angles follow the surface": lost(alone)},
+            "by_construction": found(alone),
             "through_forces": found(model.fit([pushed(R, draws, rng) for R in Rs])[0])}
 
 
@@ -454,14 +471,16 @@ def strength_test(rows, level, out_dir, draws=400) -> dict:
     from dev.offset_references import CALIBRATION_RE
     elems = {m.key: list(m.elems) for m in CALIBRATION_RE}
 
-    def one(keep, euclidean=False, even=False):
+    def one(keep, euclidean=False, even=False, common=True):
         got = [coordinates(elems[r["key"]], [tuple(p) for p in r["pairs"]], [tuple(a) for a in r["angles"]],
                            dict(np.load(out_dir / f"{level}_{r['key']}_shape.npz")), r["sigma_x_ang"], euclidean) for r in rows if keep(r["key"])]
         e, w, R, k = zip(*got)
-        return {"molecules": len(got), **strength(e, [np.ones(len(v)) for v in w] if even else w, R, k, draws)}
+        return {"molecules": len(got), **strength(e, [np.ones(len(v)) for v in w] if even else w, R, k, draws, common=common)}
     rest = lambda key: key not in OUTLIERS  # noqa: E731
     return {**one(rest), "repeats": {"with " + " and ".join(OUTLIERS): one(lambda key: True), "another choice of angles": one(rest, euclidean=True),
-                                     "one width for each kind": one(rest, even=True)}}
+                                     "one width for each kind": one(rest, even=True), "no common error of the angles": one(rest, common=False),
+                                     # found as C2v, not D2d, so its two equal ends count as two
+                                     "without allene": one(lambda key: rest(key) and key != "allene")}}
 
 
 TABLE_3 = ("to hydrogen", "C-C, C-N, C-O", "C-F, C-Cl", "C-S", "other")
@@ -475,6 +494,8 @@ def table_3_kind(a: str, b: str) -> str:
 
 #: rms error of the theory minimum's angles over the reference pool, degrees (D-509): the angle predicates of ``class_widths``.
 ANGLE_ERROR_DEG = {"hf": 1.48, "b3lyp": 0.49}
+#: The same without ammonia, whose three angles make up more than half of the square sum at HF (D-518).
+ANGLE_ERROR_LESS_AMMONIA_DEG = {"hf": 0.98, "b3lyp": 0.48}
 
 
 def class_widths(level: str) -> dict:
@@ -564,6 +585,7 @@ def table(out_dir: Path) -> str:
                   + f"; only the angles follow the surface {span(g['by_construction'])}; independent forces that give the prior's widths {span(g['through_forces'])}",
                   "    chance that the interval leaves a case out when another is true: " + "; ".join(
                       f"{n}: " + ", ".join(f"{o} {v:.0%}" for o, v in d.items()) for n, d in g["rules_out"].items()),
+                  "    common error of the angles, deg: " + ", ".join(f"{k} {v:+.2f}" for k, v in g["common_deg"].items()),
                   "    true width over the prior's, by kind: " + ", ".join(f"{k} {g['factors'][k]:.2f} ({n})" for k, n in g["counts"].items()),
                   *(f"    {n}: {v['t']:.2f} ({v['interval'][0]:.2f} to {v['interval'][1]:.2f}), {v['coordinates']} of {v['molecules']} molecules" for n, v in g["repeats"].items())]
     return "\n".join(lines)

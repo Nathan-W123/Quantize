@@ -227,16 +227,18 @@ def fig_cost(by, ok, dest: Path, ccsdt=(), hessian_dir: Path | None = None):
     _save(fig, dest, "fig_cost")
 
 
+def named_z(run: dict, arm="hybrid") -> dict:
+    """{bond name: (|error| / reported width, one of its atom pairs)}, the rms over a name's equal bonds."""
+    seen = {}
+    for b in run[arm].get("per_bond") or []:
+        if b.get("sd_ma"):
+            seen.setdefault(b["bond"], []).append((abs(b["err_ma"]) / b["sd_ma"], b["pair"]))
+    return {n: (float(np.sqrt(np.mean([z ** 2 for z, _ in v]))), v[0][1]) for n, v in seen.items()}
+
+
 def bond_z(by, keys, level, arm="hybrid"):
     """|error| / reported width of every named bond (once per class of equal bonds)."""
-    z = []
-    for k in keys:
-        seen = {}
-        for b in by[(level, k, arm)][arm].get("per_bond") or []:
-            if b.get("sd_ma"):
-                seen.setdefault(b["bond"], []).append(abs(b["err_ma"]) / b["sd_ma"])
-        z += [float(np.sqrt(np.mean(np.square(v)))) for v in seen.values()]
-    return np.sort(z)
+    return np.sort([z for k in keys for z, _ in named_z(by[(level, k, arm)], arm).values()])
 
 
 def fig_widths(by, ok, dest: Path):

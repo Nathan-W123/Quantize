@@ -123,6 +123,31 @@ def test_the_strength_is_found_whatever_the_widths():
         assert abs(mid - t) < 0.2 and low <= mid <= high and min(out["rules_out"][n].values()) > 0.9 and n not in out["rules_out"][n]
 
 
+def test_the_last_row_of_table_5_counts_what_its_own_truth_rules_out(monkeypatch):
+    """With draws of a known case in its place, the row must be that case's."""
+    toy = _toy(40, 1)
+    w, R, k = toy
+    monkeypatch.setattr(ps, "followed", lambda R, kinds, factors, n, rng: np.linalg.cholesky(ps.powered(R, 2)) @ rng.standard_normal((len(R), n)))
+    got = ps.strength(_errors(toy, 1.0, np.ones(5), np.random.default_rng(3)), w, R, k, draws=200)["rules_out"]
+    row, same = got["only the angles follow the surface"], got["independent forces"]
+    assert row["independent forces"] < 0.12 and same["inverse Hessian"] > 0.5
+    assert all(row[n] == pytest.approx(v, abs=0.1) for n, v in same.items())
+
+
+def test_a_common_error_of_the_angles_does_not_move_t():
+    """D-518: angles of every kind off by the same amount. The test without the free common error is misled by it."""
+    toy = _toy(60, 1)
+    w, R, k = toy
+    e = _errors(toy, 2.0, np.ones(5), np.random.default_rng(3))
+    off = [x + np.array([0, 0, 0, 0.7]) for x in e]                          # degrees, more than the angles' own spread
+    a, b, c = (ps.strength(x, w, R, k, draws=100, common=q) for x, q in ((e, True), (off, True), (off, False)))
+    assert (a["t"], a["interval"], a["p"], a["factors"]) == (b["t"], b["interval"], b["p"], pytest.approx(b["factors"]))
+    assert b["common_deg"][ps.KINDS[3]] - a["common_deg"][ps.KINDS[3]] == pytest.approx(0.7) and abs(a["common_deg"][ps.KINDS[3]]) < 0.2
+    assert b["interval"][0] <= 2.0 <= b["interval"][1] and c["interval"][1] < 2.0 and c["common_deg"] == {}
+    few = ps.Strength(R[:2], k[:2], w[:2])                                   # two angles cannot show an error in common
+    assert few.shifted == [] and ps.Strength(R[:3], k[:3], w[:3]).shifted == [3]
+
+
 def test_the_powers_of_the_correlations_are_the_three_cases():
     R = np.asarray(_toy(1, 3)[1][0])
     assert ps.powered(R, 0) == pytest.approx(np.eye(4), abs=1e-12) and ps.powered(R, 1) == pytest.approx(R, abs=1e-12)
@@ -135,7 +160,7 @@ def test_the_powers_of_the_correlations_are_the_three_cases():
 def test_the_interval_covers_the_truth_as_often_as_it_says_and_does_not_depend_on_the_widths():
     toy = _toy(12, 2)
     w, R, k = toy
-    model, rng = ps.Strength(R, k), np.random.default_rng(5)
+    model, rng = ps.Strength(R, k, w), np.random.default_rng(5)
     null = np.sort(2 * (lambda ll: ll.max(axis=1) - ll[:, 8])(model.fit(model.draws(8, 2000, rng))[0]))
     cut = null[1900]
     sets = [d * np.array((0.2, 3.0, 1.0, 10.0, 1.0))[q][:, None] for d, q in zip(model.draws(8, 2000, np.random.default_rng(6)), k)]
@@ -150,19 +175,21 @@ def test_the_likelihood_is_the_gaussian_one_at_its_best_factors():
     from scipy.optimize import minimize
     w, R, k = _toy(6, 4)
     z = [np.random.default_rng(7 + i).standard_normal(4) for i in range(6)]
-    model = ps.Strength(R, k)
-    ll, f = model.fit([e[:, None] for e in z])
+    model = ps.Strength(R, k, w)
+    ll, f, m = model.fit([e[:, None] for e in z])
 
-    def direct(i, factors):
+    def direct(i, factors, common):
         W = [np.diag(factors[np.searchsorted(model.use, q)]) for q in k]
         t = model.T[i]
         S = [v @ ps.powered(r, t) @ v for v, r in zip(W, R)]
-        return -0.5 * sum(e @ np.linalg.solve(c, e) + np.linalg.slogdet(c)[1] for c, e in zip(S, z))
-    both = [direct(i, f[0, i]) for i in (0, 9, 30)]
+        left = [e - np.array([0, 0, 0, common / v[3]]) for e, v in zip(z, w)]
+        return -0.5 * sum(e @ np.linalg.solve(c, e) + np.linalg.slogdet(c)[1] for c, e in zip(S, left))
+    both = [direct(i, f[0, i], m[0, i, 0]) for i in (0, 9, 30)]
     assert np.diff(both) == pytest.approx(np.diff(ll[0, [0, 9, 30]]), abs=1e-8)
     for i, top in zip((0, 9, 30), both):
-        best = minimize(lambda v: -direct(i, np.exp(v)), np.zeros(3), method="Nelder-Mead", options={"xatol": 1e-7, "fatol": 1e-11, "maxiter": 4000})
-        assert -best.fun == pytest.approx(top, abs=1e-7)
+        best = minimize(lambda v: -direct(i, np.exp(v[:3]), v[3]), np.zeros(4), method="Nelder-Mead", options={"xatol": 1e-8, "fatol": 1e-12, "maxiter": 9000, "maxfev": 9000})
+        assert -best.fun == pytest.approx(top, abs=1e-6)
+    assert model.shifted == [3] and ps.Strength(R, k).fit([e[:, None] for e in z])[0].max() < ll.max()          # the common error is worth something
 
 
 def test_angles_that_only_follow_the_surface_have_its_own_angle_errors():
@@ -234,7 +261,9 @@ def test_the_whole_test_runs_through_the_files_and_leaves_the_outliers_to_a_repe
         rows.append({"key": m.key, "pairs": pairs, "angles": tri, "sigma_x_ang": 0.02, **ps.prior_widths(x, H, pairs, tri, 0.02)})
     assert len(rows) == 5
     out = ps.strength_test(rows, "hf", tmp_path, draws=30)
-    assert out["molecules"] == 3 and set(out["repeats"]) == {"with ammonia and dioxirane", "another choice of angles", "one width for each kind"}
+    assert out["molecules"] == 3 and set(out["repeats"]) == {"with ammonia and dioxirane", "another choice of angles", "one width for each kind",
+                                                              "no common error of the angles", "without allene"}
+    assert out["repeats"]["no common error of the angles"]["common_deg"] == {} != out["common_deg"]
     everything = out["repeats"]["with ammonia and dioxirane"]
     assert everything["molecules"] == 5 and everything["coordinates"] == sum(ps.symmetric_space(list(m.elems), m.geometry).shape[1] for m in CALIBRATION_RE
                                                                              if m.key in [r["key"] for r in rows])

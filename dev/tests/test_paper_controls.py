@@ -171,8 +171,12 @@ def test_the_wording_follows_the_recorded_rule():
 def test_a_direction_needs_every_version_of_the_comparison():
     e = np.linspace(-1, 1, 12)
     more, none, less = e - 5, e, e + 5
-    assert pc.outcome([more, more - 1, more + 1]) == "more accurate" and pc.outcome([less, less]) == "less accurate"
-    assert pc.outcome([more, more, none]) == pc.outcome([more, less]) == pc.outcome([none, none]) == "undecided"
+    said = lambda *d: pc.outcome({(w, v): x for (w, v), x in zip(((w, v) for w in pc.WEIGHTS for v in "ab"), d)})  # noqa: E731
+    assert said(more, more - 1, more + 1, more) == "more accurate" and said(less, less, less, less) == "less accurate"
+    assert said(more, more, more, none) == said(more, less, more, more) == said(none, none, none, none) == "undecided"
+    # a clear loss to one rival with both weightings is named; a win over one rival is not (D-518)
+    assert said(none, less, more, less) == "undecided; less accurate than the predicates 'b'" and said(none, less, none, none) == "undecided"
+    assert said(none, more, none, more) == "undecided"
 
 
 def test_the_family_is_what_can_end_in_a_direction():
@@ -234,7 +238,12 @@ def test_the_errors_of_the_simulated_constants_have_the_covariance_asked_for(sav
 def test_a_calibrated_posterior_has_unit_z_and_the_error_size_is_the_asked_one(saved):
     inp = _inputs(saved)
     s = pc.simulated(inp, MOL, "hf", "surface", 40000, np.random.default_rng(5), size_ma=0)
-    assert float(np.mean(s["z"][0])) / s["z"][1] == pytest.approx(1.0, rel=0.02)
+    assert s["z"].shape == (2, 40000) and float(np.mean(s["z"])) == pytest.approx(1.0, rel=0.02)
+    # its band, for all bonds and by kind: the 95% range of the rms of one normal error for a kind with one bond
+    text = pc.bands([inp, inp], [s["z"], s["z"][::-1]])
+    assert text.startswith("all 4 bonds of 2 molecules ") and "to hydrogen (2 of 2)" in text and "C-C, C-N, C-O (2 of 2)" in text and "C-S" not in text
+    low, high = map(float, pc.bands([inp], [s["z"]]).split("to hydrogen (1 of 1) ")[1].split(";")[0].split(" to "))
+    assert low == pytest.approx(0.031, abs=0.012) and high == pytest.approx(2.24, abs=0.05)
     # constants that say nothing leave the error the prior's centre has
     keep = inp.covariance
     inp.covariance = lambda *a: 1e12 * keep(*a)
@@ -282,7 +291,7 @@ def test_a_turned_axis_shares_the_right_part_of_the_error(saved):
 
 def _controls(run, value, **checks):
     """A controls file for a made-up run: every fit scores ``value``, the hybrid's refits 1.5 less, the free baseline 1 more."""
-    names = [n for n, _, arms in pc.AGAINST if run["arm"] in arms] + ["hybrid_quadratic"]
+    names = {n for n, _, arms in pc.AGAINST if run["arm"] in arms} | {"hybrid_quadratic"} | {n for q in pc.PAIRS for n in q[1:] if run["arm"] == "hybrid"}
     floors = [*map(pc.label, pc.FLOORS), "no electronic", "A and B", "shared", "shared, 0.001%"]
     fit = lambda v: {"bond_rms_ma": v, "angle_rms_deg": v / 10}  # noqa: E731
     free = ["same_weights"] + ["same_weights_mp2_angles"] * (run["arm"] == "hybrid_mp2")
@@ -343,7 +352,7 @@ def test_the_comparison_shows_every_version_and_one_outcome(tmp_path):
     rows, repeats = _rows_of(d, "hf, full, class offsets")
     assert set(rows) == {(w, v[0]) for w in ("Eq. (7)", "shared") for v in pc.VERSIONS["hybrid"]}
     first = rows["Eq. (7)", "as run"]
-    assert first[3:7] == ["4", "1.150", "4.000", "-2.850"] and first[11] == "more accurate"
+    assert first[3:7] == ["4", "1.150", "4.000", "-2.850"] and first[11].split(";")[0] == "more accurate"
     assert [c[11] for k, c in rows.items() if k != ("Eq. (7)", "as run")] == [""] * 5
     low, high = (float(v) for v in first[8].split(" to "))
     assert first[9] == f"{low / 4:+.0%} to {high / 4:+.0%}" and first[10] == "-0.285"
@@ -363,7 +372,7 @@ def test_every_version_can_undo_the_outcome(tmp_path, arm, what):
             for n in c[where]:
                 for w in c[where][n]:
                     c[where][n][w]["bond_rms_ma"] = h + (0.0 if n == "hybrid_quadratic" else 3.0)
-    assert _rows_of(_edit(_folder(tmp_path / "0"), arm, clear), what)[0]["Eq. (7)", "as run"][11] == "more accurate"
+    assert _rows_of(_edit(_folder(tmp_path / "0"), arm, clear), what)[0]["Eq. (7)", "as run"][11].split(";")[0] == "more accurate"
     for i, (w, (_, where, name)) in enumerate(((w, v) for w in pc.WEIGHTS for v in pc.VERSIONS[arm])):
         if (w, where, name) == ("0.1%", "free_baseline", "same_weights"):
             continue                                                         # changing the run's own baseline is caught by load()
@@ -371,7 +380,7 @@ def test_every_version_can_undo_the_outcome(tmp_path, arm, what):
         def as_good(c, h):
             clear(c, h)
             c[where][name][w]["bond_rms_ma"] = h + (0.3 if c["key"] == "furan" else -0.1)
-        assert _rows_of(_edit(_folder(tmp_path / str(i + 1)), arm, as_good), what)[0]["Eq. (7)", "as run"][11] == "undecided", (w, where, name)
+        assert _rows_of(_edit(_folder(tmp_path / str(i + 1)), arm, as_good), what)[0]["Eq. (7)", "as run"][11].split(";")[0] == "undecided", (w, where, name)
 
     def gone(c, h):
         clear(c, h)
@@ -388,7 +397,7 @@ def test_the_repeats_never_change_the_outcome_and_formaldehydes_second_reference
         if c["key"] == "ketene":
             del c["fits"]["hybrid_quadratic"]["A and B"]
     rows, repeats = _rows_of(_edit(_folder(tmp_path), "hybrid", other), "hf, full, class offsets")
-    assert rows["Eq. (7)", "as run"][11] == "more accurate" and repeats[2].startswith("+1.400") and repeats[3].endswith("; 3")
+    assert rows["Eq. (7)", "as run"][11].split(";")[0] == "more accurate" and repeats[2].startswith("+1.400") and repeats[3].endswith("; 3")
     d = np.array([1.0, 1.1, 1.2, 1.3]) - 3.0                                 # furan, ketene, formaldehyde, thiazole
     d[2] = 8.0
     assert repeats[6].startswith(f"{d.mean():+.3f}")
@@ -406,7 +415,7 @@ def test_only_test_molecules_are_refitted_and_only_once(tmp_path, monkeypatch):
     assert seen == ["furan"] and not (tmp_path / "hf_isocyanic_acid_hybrid_controls.json").exists()
 
 
-def test_published_corrections_are_averaged_with_and_without_the_references_that_miss_their_constants(tmp_path):
+def test_published_corrections_are_averaged_with_and_without_the_references_the_constants_move(tmp_path):
     d, miss = _folder(tmp_path), {"furan": 1e-4, "ketene": -2e-4, "formaldehyde": 1.5e-3, "thiazole": None}
     for i, (key, v) in enumerate(miss.items()):
         p = d / f"hf_{key}_hybrid_controls.json"
@@ -415,11 +424,13 @@ def test_published_corrections_are_averaged_with_and_without_the_references_that
             c["published"] = {"constants": 9, "of": 9, "level": "CCSD(T)", "reference_misses": v}
             for n in ("hybrid_quadratic", "same_weights", "matched"):
                 c["fits"][n]["published"] = {"bond_rms_ma": float(i + 1), "angle_rms_deg": 0.1}
+            c["fits"]["none"]["published"] = {"bond_rms_ma": 0.2, "angle_rms_deg": 0.1, "bond_err_ma": {"a": 0.1, "b": {"furan": -0.3, "ketene": -0.71}.get(key, 0.5)}}
         p.write_text(json.dumps(c))
     text = pc.table(d)
     row = lambda start: [q.strip() for q in next(x for x in text.splitlines() if x.startswith(start)).split("|")]  # noqa: E731
-    assert row("formaldehyde (CCSD(T))")[2] == "+0.150" and row("mean of 3 |")[4:7] == ["2.000"] * 3
-    assert row("mean of the 2 whose reference is within 0.05% of its constants")[4:8] == ["1.500"] * 3 + ["-"]
+    assert row("formaldehyde (CCSD(T))")[2] == "+0.150" and row("mean of 3 |")[5:8] == ["2.000"] * 3
+    assert row("ketene (CCSD(T))")[2:4] == ["-0.020", "0.710"] and row("furan (CCSD(T))")[3] == "0.300"             # the size of the change, whatever its sign
+    assert row("mean of the 2 whose reference moves by at most 0.5 mA")[5:9] == ["2.000"] * 3 + ["0.200"]           # furan and formaldehyde: a miss in A is no reason
 
 
 def test_the_table_refuses_what_it_cannot_trust(tmp_path):
@@ -524,6 +535,60 @@ def test_the_corrections_cost_their_number_of_hessians(tmp_path):
         assert pc.corrections_seconds(tmp_path / f"{name}.npz") == pytest.approx(2.5 * n)
 
 
+def test_the_quoted_limits_are_the_main_versions_and_the_widest(tmp_path):
+    """D-518: the end farthest from zero of the adjusted interval, of the version named in advance and of the one that allows most."""
+    import paper_figures as pf
+    e = np.array([-0.3, 0.1, 0.4, -0.2, 0.15])
+    names = [("0.1%", "as run"), ("shared", "in symmetry"), ("0.1%", "in symmetry")]
+    sets, bases = dict(zip(names, [e, e - 2.0, 3 * e + 0.1])), dict(zip(names, [np.full(5, 4.0), np.full(5, 8.0), np.full(5, 5.0)]))
+    ends = [max(map(abs, pf.interval(d, 1 - 0.05 / pc.FAMILY))) for d in sets.values()]
+    got = pc.limits(sets, bases)
+    assert got[0] == pytest.approx((ends[2], ends[2] / 5.0)) and got[1] == pytest.approx((ends[1], ends[1] / 8.0)) and ends[1] == max(ends) > 2
+    assert np.array(pc.limits({k: -d for k, d in sets.items()}, bases)) == pytest.approx(np.array(got))
+    rows = _rows_of(_folder(tmp_path), "hf, full, class offsets")[0]
+    at = {k: (-float(c[8].split(" to ")[0]), float(c[5])) for k, c in rows.items()}
+    (own, base), (far, other) = at["Eq. (7)", "in symmetry"], max(at.values())
+    assert rows["Eq. (7)", "as run"][11] == (f"more accurate; Eq. (7) in symmetry allows up to {own:.2f} mA ({own / base:.0%}), "
+                                             f"no version more than {far:.2f} mA ({far / other:.0%})") and far > own > 1.85
+
+
+def test_the_errors_over_widths_are_split_by_kind_of_bond():
+    """One value per distinct bond: formaldehyde's two equal C-H bonds count once."""
+    per = lambda *v: {"hybrid": {"per_bond": [{"bond": n, "pair": p, "err_ma": e, "sd_ma": s} for n, p, e, s in v]}}  # noqa: E731
+    runs = [per(("CO", [0, 1], 3.0, 2.0), ("CH", [0, 2], -1.0, 2.0), ("CH", [0, 3], 1.0, 2.0)), per(("SO", [0, 1], 4.0, 1.0), ("x", [0, 2], 4.0, None))]
+    text = pc.z_by_kind(["formaldehyde", "sulfur_dioxide"], runs, "hybrid")
+    rms = np.sqrt((1.5 ** 2 + 0.5 ** 2 + 4.0 ** 2) / 3)
+    assert text == f"all (3 of 2) {rms:.2f}; to hydrogen (1 of 1) 0.50; C-C, C-N, C-O (1 of 1) 1.50; other (1 of 1) 4.00"
+
+
+def test_the_pairs_of_refits_are_taken_from_the_same_fits(tmp_path):
+    def change(c, h):
+        i = {"furan": 0.0, "ketene": 0.1, "formaldehyde": 0.2, "thiazole": 0.3}.get(c["key"], 9.0)
+        c["fits"]["hybrid_pool_size"]["0.1%"]["bond_rms_ma"], c["fits"]["matched_pool_size"]["0.1%"]["bond_rms_ma"] = 2.0 + i, 2.5
+        if c["key"] == "ketene":
+            del c["fits"]["one_hessian_unadjusted"]
+    text = pc.table(_edit(_folder(tmp_path), "hybrid", change)).splitlines()
+    rows = {(c[0], c[1]): c[2:] for x in text if x.startswith("| ") and len(c := [q.strip() for q in x.strip("|").split("|")]) == 7 and c[1] in ("Eq. (7)", "shared")}
+    assert len(rows) == 2 * len(pc.PAIRS) and not any("accurate" in x for r in rows.values() for x in r)
+    assert rows[pc.PAIRS[0][0], "Eq. (7)"][:4] == ["4", "2.150", "2.500", "-0.350"] and rows[pc.PAIRS[0][0], "shared"][3] == "+0.000"
+    assert rows[pc.PAIRS[1][0], "Eq. (7)"][3] == "-0.850" and rows[pc.PAIRS[2][0], "Eq. (7)"][0] == "3" and rows[pc.PAIRS[3][0], "Eq. (7)"][0] == "4"
+
+
+def test_the_targets_before_the_ring_step_are_theory_less_offset():
+    from backend.spectral.bond_offset_tilt import bond_targets, offsets_for_level
+    pool = pc.molecules()
+    moved = {}
+    for key in ("formaldehyde", "thiophene"):
+        x, off = pb.reference_coords(pool[key]), offsets_for_level(*pb.LEVELS["hf"])[0]
+        raw = pc.targets_before_the_rings("hf", pool[key], x)
+        pairs, used, rows = bond_targets(list(pool[key].elems), x, off)
+        assert set(raw) == {tuple(sorted(p)) for p in pairs}
+        for p, r in zip(pairs, rows):
+            assert raw[tuple(sorted(p))] == pytest.approx(r["theory_ang"] - 1e-3 * r["offset_ma"], abs=1e-9)
+        moved[key] = max(1e3 * abs(raw[tuple(sorted(p))] - t) for p, t in zip(pairs, used))
+    assert moved["formaldehyde"] < 0.01 and 15 < moved["thiophene"] < 30
+
+
 def test_single_substitution_data_have_their_own_comparison(tmp_path):
     from test_paper_figures import _rows, _write
     keys = ("furan", "ketene", "formaldehyde", "thiazole")
@@ -538,7 +603,7 @@ def test_single_substitution_data_have_their_own_comparison(tmp_path):
         c["fits"]["same_weights"]["shared"]["bond_rms_ma"] = 2.5
         (tmp_path / f"hf_{r['key']}_{r['arm']}_{r.get('data', 'full')}_controls.json").write_text(json.dumps(c))
     got, _ = _rows_of(tmp_path, "hf, natural, class offsets")
-    assert got["shared", "as run"][6] == "-1.985" and got["shared", "in symmetry"][6] == "-0.485" and got["Eq. (7)", "as run"][11] == "more accurate"
+    assert got["shared", "as run"][6] == "-1.985" and got["shared", "in symmetry"][6] == "-0.485" and got["Eq. (7)", "as run"][11].split(";")[0] == "more accurate"
     assert "hf, natural, MP2" not in pc.table(tmp_path) and "parent, class offsets" not in pc.table(tmp_path)
 
 
@@ -560,9 +625,12 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
     assert ("hf, full, MP2", "independent, the pool's sizes", "none") not in got
     assert {k[0] for k in got} == {"hf, full, class offsets", "hf, full, MP2", "hf, natural, class offsets"}
     a, b = (got["hf, full, class offsets", "the surface's", e] for e in ("as Eq. (7) says", "none"))
-    assert a != b and all(len(v) == 10 for v in got.values())
+    assert a != b and all(len(v) == 12 for v in got.values())
     assert all((v[1] == v[4] == "-") == ("MP2" in k[0]) for k, v in got.items())                    # the pool's widths are the offsets' own
     percent = lambda v: float(v.strip("%"))  # noqa: E731
+    for v in got.values():                                                   # the widest version is never below the first
+        assert float(v[11].split(";")[0]) >= float(v[10].split(";")[0]) - 0.005
+    assert all((v[9] == "-") == ("MP2" in k[0]) for k, v in got.items()) and text.count("both priors of 1(b)") == 2 * 3 * 3
     for v in got.values():                                                   # the whole rule is met no more often than its first line is clear
         assert percent(v[7]) + percent(v[8]) <= percent(v[6]) + 1e-9
     # a rival that is far worse in every version is found out, one that equals the hybrid is not
@@ -573,7 +641,7 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
             out = real(*a, **k)
             for w in pc.WEIGHTS:
                 for q in ("same_weights", "class_widths"):
-                    out[w, q] = out[w, "surface"] + shift * (1 if (w, q) != ("shared", "class_widths") else (shift > 5))
+                    out[w, q] = out[w, "surface"] + shift * (1 if (w, q) != ("shared", "class_widths") else (abs(shift) > 5))
             return out
         return run
     for shift, full, mp2 in ((9.0, 100.0, 100.0), (1.0, 0.0, 100.0)):         # the class widths count where there are class offsets
@@ -581,6 +649,10 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
         got = cells(pc.power(d, draws=100))
         assert percent(got["hf, full, class offsets", "the surface's", "none"][7]) == full, shift
         assert percent(got["hf, full, MP2", "the surface's", "none"][7]) == mp2, shift
+        assert percent(got["hf, full, class offsets", "the surface's", "none"][9]) == 0.0            # the hybrid is the better one here
+    monkeypatch.setattr(pc, "simulated", fake(-9.0))
+    got = cells(pc.power(d, draws=100))
+    assert percent(got["hf, full, class offsets", "the surface's", "none"][9]) == percent(got["hf, full, class offsets", "the surface's", "none"][8]) == 100.0
 
 
 def test_every_stored_fit_is_the_least_squares_answer(saved):
@@ -662,6 +734,10 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     cases |= {(n, "no electronic"): (z["cov_mhz2"], q, bare) for n, q in (("hybrid_quadratic", surface), ("matched", matched))}
     cases |= {(n, "shared"): (shared, q) for n, q in (("hybrid_quadratic", surface), ("same_weights", pred(tilt, theory)), ("class_widths", own_widths))}
     cases |= {("class_widths", "0.1%"): (z["cov_mhz2"], own_widths), ("same_weights", "A and B"): (big, pred(tilt, theory))}
+    part = 1e-3 * pc.TARGET_ERROR_MA["hf"] / s
+    near = ps.ANGLE_ERROR_DEG["hf"] / ps.ANGLE_ERROR_LESS_AMMONIA_DEG["hf"]
+    cases |= {("hybrid_pool_size", "0.1%"): (z["cov_mhz2"], lambda q: surface(q, part ** -2)), ("matched_pool_size", "shared"): (shared, lambda q: matched(q) / part),
+              ("class_widths_less_ammonia", "0.1%"): (z["cov_mhz2"], lambda q: own_widths(q) * np.r_[1, 1, np.full(len(MOL.angles), near)])}
     for name, cov, to in (("no electronic", z["cov_mhz2"], bare), ("shared", shared, z["target_mhz"])):
         W = np.linalg.cholesky(np.linalg.inv(cov)).T
         x = pb.me_fit(MOL, None, z["coords_theory"], s, centres=centres, data_rows=lambda c: W @ (to - _constants(c, z["masses"]).ravel()))
@@ -781,7 +857,8 @@ def test_which_references_miss_their_own_constants():
         parent = [v for n, a, v in got if n == next(iter(pb.isotopologue_inputs(pool[key])))["name"]]
         worst[key] = max((v for *_, v in got), key=abs)
         assert max(map(abs, parent)) <= abs(worst[key])
-    assert {k for k, v in worst.items() if abs(v) > pc.MISS} == {"formaldehyde", "hydrazoic_acid", "sulfur_dioxide"}
+    miss = 5e-4
+    assert {k for k, v in worst.items() if abs(v) > miss} == {"formaldehyde", "hydrazoic_acid", "sulfur_dioxide"}
     assert 0.0011 < abs(worst["formaldehyde"]) < 0.0018 and 0.0011 < abs(worst["hydrazoic_acid"]) < 0.0013
     # formaldehyde's experimental structure misses the same constants by a third as much
     class Other:
@@ -789,13 +866,13 @@ def test_which_references_miss_their_own_constants():
     keep = pb.isotopologue_inputs
     pb.isotopologue_inputs = lambda mol: keep(MOL)
     try:
-        assert max(abs(v) for *_, v in pc.reference_misses(Other, table["formaldehyde"]["species"])) < pc.MISS
+        assert max(abs(v) for *_, v in pc.reference_misses(Other, table["formaldehyde"]["species"])) < miss
     finally:
         pb.isotopologue_inputs = keep
     # moving a reference bond by 1 part in 1000 shows
     mol = pool["thiophene"]
     held = pc.reference_misses(mol, table["thiophene"]["species"])
-    assert all(abs(v) < pc.MISS for *_, v in held) and max(abs(v) for *_, v in held) > 0
+    assert all(abs(v) < miss for *_, v in held) and max(abs(v) for *_, v in held) > 0
 
 
 def test_the_corrections_table_splits_common_from_independent(saved, tmp_path, monkeypatch):

@@ -22,8 +22,8 @@ def _leg(v, **kw):
 def _rows(key, level, scale, data=None):
     prov = {"provenance": {"commit": "c0", "dirty": False}, "provenance_end": {"commit": "c0", "dirty": False},
             "theory_seconds": {"cpu": 10.0}, "reference": "equilibrium_geometry"}
-    per = [{"bond": "C-O", "err_ma": scale, "sd_ma": 2.0}, {"bond": "C-H", "err_ma": -scale, "sd_ma": 4.0},
-           {"bond": "C-H", "err_ma": -scale, "sd_ma": 4.0}]
+    per = [{"bond": "C-O", "pair": [0, 1], "err_ma": scale, "sd_ma": 2.0}, {"bond": "C-H", "pair": [0, 2], "err_ma": -scale, "sd_ma": 4.0},
+           {"bond": "C-H", "pair": [0, 3], "err_ma": -scale, "sd_ma": 4.0}]
     legs = {"theory": {"theory": 20.0},
             "hybrid": {"theory_offsets": 8.0, "me_raw": 6.0, "me": 5.0, "me_w": 4.0, "hybrid": scale},
             "hybrid_mp2": {"theory_mp2": 7.0, "targets_mp2": 7.0, "me_mp2": 5.0, "me_w_mp2": 4.0, "hybrid_mp2": 2 * scale}}
