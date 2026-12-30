@@ -85,4 +85,6 @@ Q-341 (asked 2026-12-29, 23:3x UTC; never auto-picked: a change of method): revi
 
 Q-342 (asked 2026-12-30, 00:5x UTC; never auto-picked: extra computing and a new test set, D-507 y): 1 (Recommended) five or six molecules never run in any version, list fixed before the first run, scored once at 6531649, after the main queue (about 5 h on four lanes at the queue's average); 2 no such set, and the paper says that no molecule is unseen. No deadline.
 
+Q-343 (asked 2026-12-30, 01:0x UTC; never auto-picked: it changes the paper's main fits, D-509 b): round 4's referee and D-358 agree that at least 18 of the 19 test references include the electronic term (sulfur dioxide unknown), which the main fits leave out. 1 (Recommended) switch it on for the paper's runs, through the engine's own option (correction_g_tensor) and docs/paper/electronic_g.json, defaults unchanged; the 20 hybrid runs done so far (4.5 lane-hours) are redone; needs dimethyl ether's g tensor and a flag in paper_benchmark.py, so a new frozen commit; 2 keep the main fits without it and give the repeat with the term equal standing. No deadline; every hour of hybrid runs makes 1 dearer.
+
 ## Handoff
