@@ -12,6 +12,7 @@ Equilibrium structures are fitted to the rotational constants of several isotopo
 bond lengths and angles are added as extra observations with uncertainties set by hand (separate predicates, as in mixed estimation). The force constants of a
 frequency calculation could supply those uncertainties, and also the correlations that are normally left out. We test whether they help. In the *hybrid fit* the
 energy surface of one HF/6-31G or B3LYP/6-31G(d) calculation is added to the misfit, after its minimum has been moved to better bond lengths; one overall uncertainty per level is still set by hand.
+On reference molecules, and without any rotational data, we also measure how strongly the errors of such a surface follow the correlations of its Hessian.
 
 With the full data of 18 molecules and the HF surface, the mean bond error of the hybrid fit is 3.8 mÅ with bond targets corrected by class of bond, and 2.7 mÅ with MP2/cc-pVTZ bond lengths as targets.
 Separate predicates on the same targets give 4.7 and 3.4 mÅ, and the HF minimum alone 14.1 mÅ. The 95% intervals of both differences between the fits include zero, so these results do not show that either fit is better.
@@ -37,7 +38,7 @@ geometry and the force field close to their ab initio values [Kochikov1998; Koch
 
 We call *prior* what is assumed about the structure before the constants are used: a most likely structure (its centre), how far each
 bond and angle may depart from it (its widths), and how those departures go together (its correlations). Predicates with uncertainties
-are one such prior. The analyst sets the widths and nearly always leaves out the correlations. A frequency calculation offers
+are one such prior. The analyst sets the widths and nearly always leaves out the correlations. A recent program makes the choices of coordinates, constraints and parameter classes explicit, and in one example varies the widths of the predicates [Barone2026]. A frequency calculation offers
 both. Its Hessian, the matrix of force constants, says that a bond is stiff and a ring angle is not, and that moving one coordinate relaxes others.
 Whether the *errors* of a calculation follow the same pattern is another matter (Sec. 2.2).
 
@@ -52,8 +53,9 @@ C–F bonds 26–35 mÅ too long in our reference molecules. Much of it is regul
 and a quantum energy [Sigfridsson2002; Ryde2003]. Bond lengths improved by pair of elements [Penocchio2015] have been proposed as predicates
 [Ceselin2021], as has an offset taken from the same bond in another molecule [DemaisonLievin2024].
 
-Every ingredient of this paper is therefore known. What we have not found is a fit to rotational constants whose prior covariance is the
-inverse Hessian of a quantum calculation, or a controlled test, in such fits, of whether that covariance helps. ⟨pending: the original papers of 1998–2001 and 2006, so far read only as abstracts⟩
+Every ingredient of this paper is therefore known, and so is the general form, because mixed estimation allows any covariance for the predicates [TheilGoldberger1961]. We claim no new method.
+Two things we have not found. The first is a measurement of how the errors of an inexpensive surface are correlated: not at all, as its inverse Hessian says, or as independent errors of its forces would make them (Sec. 2.2). The errors of predicted rotational constants have been calibrated statistically [Lee2020], but that is another question.
+The second is a controlled test, in fits to rotational constants, of whether the inverse Hessian helps as the covariance of the prior. ⟨pending: the original papers of 1998–2001 and 2006, so far read only as abstracts⟩
 
 In the *hybrid fit* the quantum energy surface itself, moved to better bond lengths and scaled by one factor, is the prior. With *separate predicates* each bond and angle has its own computed value and its own width, and no
 correlation is stated. We ask four questions:
@@ -77,7 +79,7 @@ Let x be the nuclear coordinates and B(x) the rigid-rotor constants of every iso
   Φ(x) = ½ d(x)ᵀ Σ⁻¹ d(x) + λ E′(x),  d(x) = Bₑ − B(x).  (1)
 
 Bₑ are the measured constants corrected to equilibrium, Σ is their covariance (Sec. 3.3), E′ is the shifted energy surface (Sec. 2.3) and
-λ, in inverse energy, sets how much the surface counts. In Bayesian terms [Rieping2005; Habeck2006] the first term is the likelihood, how probable the measured constants are for a given
+λ, in inverse energy, sets how much the surface counts. Both terms act in every step of the fit; the surface is not only its starting point. In Bayesian terms [Rieping2005; Habeck2006] the first term is the likelihood, how probable the measured constants are for a given
 structure, and exp(−λE′) near one minimum of the surface is the prior. Together they give the posterior, how probable a structure is once both are known, and the x that minimises Φ is the most
 probable structure. The prior has the form of a classical Boltzmann distribution with 1/λ in the place of k_BT. At the widths used here 1/λ corresponds to
 roughly 20 K at B3LYP and 200 K at HF ⟨pending: final values⟩; this is a measure of firmness, not the temperature of the sample.
@@ -296,7 +298,7 @@ Peroxyformic acid has an O–O bond, for which the class offset is known to make
 
 All fits use the constants of Eq. (6), and all fits within a comparison the same data weights and bond targets.
 
-*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525°; S1 gives the result with these halved and doubled. The angles are centred on the theory minimum. Besides the fit as run there are three versions:
+*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525°; S1 gives the result with these halved and doubled, and a curve over σₓ from a quarter to four times its value for both kinds of fit (S5; added after the HF results, without a verdict). The angles are centred on the theory minimum. Besides the fit as run there are three versions:
 
 - *Held in symmetry.* As run, the fit ties equivalent bonds and angles together but may leave the plane of a planar molecule. Angle predicates of one degree resist puckering only weakly, so errors in the constants can be absorbed that way. No analyst would accept such a structure, so the version held in symmetry is the main one.
 - *Class widths.* Whoever takes offsets from a reference pool can take the scatter around them as well. Each bond gets the error left for its kind in Table 3, and the angles the rms error of the pool's theory minima, 1.48° (HF) or 0.49° (B3LYP). More than half of the squared HF error comes from ammonia; a repeat uses 0.98° and 0.48°, the values without it. This uses only what the offsets use. Bonds without an offset keep σₓ.
@@ -527,6 +529,8 @@ molecules. Each molecule is treated in one known conformer; the choice between c
 
 *Two levels of theory.* The conclusions hold for HF/6-31G and B3LYP/6-31G(d). With a triple-zeta basis only question 2 is asked, not 1, 3 or 4. A double-hybrid functional gives better geometries and force fields. Its minimum costs about as much as the MP2 step used
 here, its Hessian and cubic constants far more. Whether an energy prior still helps there is open.
+
+*One correlated prior is tested.* Independent errors of the forces would make the covariance H⁺FH⁺ and not H⁺ (Sec. 2.2). We measure which is closer to the errors (Sec. 4.2), but no fit uses the first as its prior: the comparisons were fixed before the results, and this one would have been chosen after some of them. It is left for later work.
 
 ## 6. Conclusions
 

@@ -39,6 +39,7 @@ The angle width of the fits as run is 75° per ångström of σₓ.
 | uncorrected MP2 values, tight | `practised` | MP2 minimum | MP2 minimum | 3 mÅ, 0.3° (published fits use 2 mÅ and 0.2–0.3° for values from better calculations [Dindic2021; Dindic2022; Koziol2023]) |
 | no prior | `none` | – | – | only where the constants leave no bond more uncertain than 0.1 Å |
 | σₓ for each distinct bond | `distinct_width` | as the hybrid | as the hybrid | the hybrid's λ, but with the average of Eq. (5) taken over distinct bonds and over displacements that keep the symmetry |
+| width curve (added later, see below) | `width_curve` | as the hybrid; as "held in symmetry" | the same | all widths of either prior times 0.25, 0.35, 0.5, 0.71, 1, 1.41, 2, 2.83 and 4 |
 | frequency calculation only | `one_hessian` | targets | where linear response puts them | the Hessian at the *unshifted* theory minimum, λ from Eq. (5) |
 | targets before the ring step | `same_weights_unadjusted`, `one_hessian_unadjusted` | theory lengths less their offsets | as in `same_weights`, `one_hessian` | the same |
 
@@ -51,6 +52,8 @@ geometry, although the predicates are independent. Angles above 175° get no pre
 180°. If one of them has a displacement of its own, the predicates leave that displacement free and the molecule has no matched
 prior. That is so for none of the 19 test molecules, and for one of the blind ones, methacrylonitrile (C–C–N 178°); every other fit
 of it is made.
+
+*Width curve.* The paper sets one σₓ per level by hand, so a reader should see what other values would have given. This curve was added on 31 December, at the suggestion of a review from outside the project and after the HF results of the main fits had been read. It carries no verdict, and σₓ was not changed because of it. The best point of the curve is chosen with the test molecules in view and is not a fair estimate of the error of either method.
 
 *Frequency calculation only.* This asks whether the energy surface is needed at all, or only the output of an ordinary
 frequency calculation. The Hessian at the theory minimum is kept fixed, and the centre is moved along the displacements that

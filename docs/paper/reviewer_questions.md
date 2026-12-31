@@ -8,7 +8,9 @@ final runs are marked ⟨results⟩. Section numbers are those of `draft.md`.
 **1. What is new? Offset forces, quantum refinement and corrected predicates all exist.**
 All three do, and Sec. 1 says so (Fogarasi 1992; Ryde 2002, 2003; Sigfridsson 2002; Ceselin 2021). What we did not find is a fit
 to rotational constants whose prior covariance is the inverse Hessian of one cheap calculation, or a controlled test of
-whether that helps. The test is the contribution, whichever way it comes out.
+whether that helps. The test is the contribution, whichever way it comes out, together with the measurement of how the errors of a cheap surface are correlated
+(Sec. 3.10), for which we found no earlier example. That a correlated prior is *possible* is not new: mixed estimation has allowed any covariance since
+Theil and Goldberger, and the field's own reviews are said to print it (Demaison 2007, Sec. 4.5, to be read).
 *Weak spot:* the 1998–2001 papers of the Moscow group have not been read in the original. One of them (Kochikov 1999)
 should be, before submission.
 
@@ -28,6 +30,11 @@ The rule for the comparison was written before the final runs, with some earlier
 **5. Why not simply run a better calculation?**
 For a single small molecule that is the better way to get a structure, and the paper does not claim otherwise. The marker level, CCSD(T)/cc-pVTZ, shows the cost.
 A double-hybrid level would be the fair competitor at the cost of our MP2 step. We have not run it. *This is a real gap.*
+
+**5a. You derive that independent force errors give H⁺FH⁺, and then test H⁺.**
+Yes. The inverse Hessian is what the fit uses, because the energy itself is the prior. Sec. 3.10 measures which pattern the errors follow, and t = 2 is
+the other candidate. No fit with it is reported, because the comparisons were fixed first; Sec. 5.3 says so and leaves it for later. A value of t near 1.7 to 2 would not
+show by itself that forces are the cause: errors of the bond targets that the angles follow give about 1.7 too. ⟨results⟩
 
 ## Method
 

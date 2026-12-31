@@ -322,6 +322,7 @@ def _controls(run, value, **checks):
     return {"key": run["key"], "level": run["level"], "arm": run["arm"], "data": run.get("data", "full"), "commit": "c0", "scripts": pc.SCRIPTS,
             "fits": {n: {f: fit(value - 1.5 * (n == "hybrid_quadratic")) for f in floors} for n in names},
             "data_only": {f: {"bond_sd_ma": [1.0, None, 9.0], "determined": True} for f in floors},
+            "sigma_x_ang": 0.02, "width_curve": {w: {f"{k:g}": {f: fit(value) for f in pc.WEIGHTS} for k in pc.WIDTH_TIMES} for w in ("hybrid", "separate")},
             "matched_exists": True, "data_share": {f: 0.5 for f in floors}, "free_baseline_out_of_plane_ma": 12.0, "quadratic_centre_differs_ma": 0.1,
             "free_baseline": {n: {f: fit(value + 1.0) for f in ("0.1%", "shared", "no electronic")} for n in free},
             "checks": {"free_baseline_differs_ma": 0.0, "free_own_weights_differs_ma": 0.0, "covariance_differs": 0.0, "same_rows": 0.0,
@@ -699,6 +700,20 @@ def test_the_errors_over_widths_are_split_by_kind_of_bond():
     assert text == f"all (3 of 2) {rms:.2f}; to hydrogen (1 of 1) 0.50; C-C, C-N, C-O (1 of 1) 1.50; other (1 of 1) 4.00"
 
 
+def test_the_width_curve_is_averaged_over_the_same_molecules(tmp_path):
+    def change(c, h):
+        i = {"furan": 0.0, "ketene": 0.1, "formaldehyde": 0.2, "thiazole": 0.7}.get(c["key"], 99.0)          # sulfur dioxide is in no average
+        for n, k in enumerate(pc.WIDTH_TIMES):
+            c["width_curve"]["hybrid"][f"{k:g}"] = {"0.1%": {"bond_rms_ma": n + i}, "shared": {"bond_rms_ma": 20 + n + i}}
+            c["width_curve"]["separate"][f"{k:g}"] = {"0.1%": {"bond_rms_ma": 40 + n + i}, "shared": {"bond_rms_ma": 60 + n + i}}
+    text = pc.table(_edit(_folder(tmp_path), "hybrid", change))
+    part = text[text.index("Every width times a factor"):].splitlines()[2:4 + len(pc.WIDTH_TIMES)]
+    rows = [[q.strip() for q in x.strip("|").split("|")] for x in part[2:]]
+    assert "no verdict" in text and [float(r[0]) for r in rows] == list(pc.WIDTH_TIMES) and rows[0][1] == "5.0" and rows[-1][1] == "80.0"
+    assert rows[0][2:] == ["0.250", "40.250", "20.250", "60.250"] and rows[4][2:] == ["4.250", "44.250", "24.250", "64.250"]
+    assert "hybrid, Eq. (7) | separate predicates, in symmetry, Eq. (7) | hybrid, shared | separate predicates, shared" in part[0]
+
+
 def test_the_pairs_of_refits_are_taken_from_the_same_fits(tmp_path):
     def change(c, h):
         i = {"furan": 0.0, "ketene": 0.1, "formaldehyde": 0.2, "thiazole": 0.3}.get(c["key"], 9.0)
@@ -905,6 +920,17 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
         for b_ in ref["bond_err_ma"]:
             assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), (name, floor, b_)
     assert len({round(v["0.1%"]["bond_rms_ma"], 2) for v in out["fits"].values()}) >= 5                     # not all one answer
+    # the width curve (D-524): both priors, bonds and angles alike, times one factor
+    curve = out["width_curve"]
+    assert out["sigma_x_ang"] == s and set(curve) == {"hybrid", "separate"} and all(len(v) == len(pc.WIDTH_TIMES) for v in curve.values())
+    for who, t_, word, cov in (("hybrid", 0.5, "0.1%", z["cov_mhz2"]), ("hybrid", 4.0, "shared", shared), ("separate", 0.25, "shared", shared), ("separate", 2.0, "0.1%", z["cov_mhz2"])):
+        prior = (lambda q: surface(q, t_ ** -2)) if who == "hybrid" else (lambda q: pred(tilt, theory)(q) / t_)
+        got, ref = curve[who][f"{t_:g}"][word], best(cov, z["target_mhz"], prior)
+        for b_ in ref["bond_err_ma"]:
+            assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), (who, t_, b_)
+    for who, name in (("hybrid", "hybrid_quadratic"), ("separate", "same_weights")):
+        assert all(curve[who]["1"][w]["bond_rms_ma"] == pytest.approx(out["fits"][name][w]["bond_rms_ma"], abs=1e-4) for w in ("0.1%", "shared"))
+        assert abs(curve[who]["0.25"]["0.1%"]["bond_rms_ma"] - curve[who]["4"]["0.1%"]["bond_rms_ma"]) > 0.1
     # what the constants alone fix, and their share: the information matrix in the bond lengths and the angle, by differences
     step = np.array([1e-5, 1e-5, 1e-3])
     q0 = np.array([1.206, 1.101, 121.7])

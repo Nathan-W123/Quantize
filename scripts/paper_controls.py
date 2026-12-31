@@ -384,6 +384,28 @@ def second_reference(key: str):
     return {"formaldehyde": GEOMETRY_RE_EXP}.get(key)
 
 
+#: D-524, added after the HF results had been read: every width of a prior times these, no verdict. sigma_x stays what it is.
+WIDTH_TIMES = (0.25, 0.35, 0.5, 0.71, 1.0, 1.41, 2.0, 2.83, 4.0)
+
+
+def width_curve(inp: Inputs, separate, data: dict, score) -> dict:
+    """{"hybrid" | "separate": {times: {weights: score}}} with all widths of each prior, bonds and angles, times a factor."""
+    def wider(rows, k):
+        return lambda u: rows(u) / k
+    return {who: {f"{k:g}": {label(w): score(inp.fit(data[w], wider(rows, k))) for w in (1e-3, "shared")} for k in WIDTH_TIMES}
+            for who, rows in (("hybrid", inp.surface()), ("separate", separate))}
+
+
+def width_lines(c, sigma_ma: float) -> list:
+    """The curve's means over the molecules, bond RMS in mA. ``sigma_ma``: the level's own sigma_x."""
+    lines = ["", "Every width times a factor (D-524: added after the HF results had been read, no verdict), mean bond RMS, mA:", "",
+             "| times | sigma_x, mA | hybrid, Eq. (7) | separate predicates, in symmetry, Eq. (7) | hybrid, shared | separate predicates, shared |", "|---:|---:|---:|---:|---:|---:|"]
+    for k in (f"{k:g}" for k in WIDTH_TIMES):
+        mean = [np.mean([x["width_curve"][who][k][w]["bond_rms_ma"] for x in c]) for w in WEIGHTS for who in ("hybrid", "separate")]
+        lines.append(f"| {k} | {float(k) * sigma_ma:.1f} | " + " | ".join(f"{v:.3f}" for v in mean) + " |")
+    return lines
+
+
 def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     inp, arm = Inputs(npz, mol.elems), run["arm"]
     if not run.get("electronic_term"):
@@ -403,7 +425,7 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
                        "reference_misses": max((v for *_, v in reference_misses(mol, published_table()[mol.key]["species"])), key=abs)}
             kinds.append("published")
     out = {"key": run["key"], "level": run["level"], "arm": arm, "data": run["data"], "commit": run["provenance"]["commit"],
-           "exact_step": run["exact_step"], "directions": int(inp.V.shape[1]), "published": printed,
+           "exact_step": run["exact_step"], "sigma_x_ang": float(z["sigma_x_ang"]), "directions": int(inp.V.shape[1]), "published": printed,
            "distinct": {"bonds": len(inp.bonds), "angles": len(inp.angles)}, "fits": {}}
     second = second_reference(mol.key)
 
@@ -418,6 +440,7 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
     pairs = {tuple(sorted(map(int, p))): float(t) for p, t in zip(z["tilt_pairs"], z["tilt_targets_ang"])}
     centres, _ = pb.bond_centres(mol, z["coords_theory"], pairs)
     scan("same_weights", benchmark_prior(inp, mol, centres))
+    out["width_curve"] = width_curve(inp, benchmark_prior(inp, mol, centres), data, score)
     scan("angles_half", benchmark_prior(inp, mol, centres, angle_times=0.5))
     scan("angles_double", benchmark_prior(inp, mol, centres, angle_times=2.0))
     out["fits"]["classic"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, centres)))}
@@ -885,6 +908,7 @@ def table(out_dir: Path, main_dir: Path | None = None) -> str:
         lines += ["", f"rms z of the hybrid, bonds (number of how many molecules): {z_by_kind(keys, r, arm)}"]
         if arm == "hybrid":
             lines += pairs_of_refits(c)
+        lines += width_lines(c, 1e3 * c[0]["sigma_x_ang"])
         lines += ["", "| weights | n | hybrid | separate predicates | matched | hybrid minus separate predicates | hybrid minus matched | "
                   "constants alone (n) | share of the structure from the data | a bond's sd from the data alone, median, mA |",
                   "|---|---:|---:|---:|---:|---|---|---:|---:|---:|"]

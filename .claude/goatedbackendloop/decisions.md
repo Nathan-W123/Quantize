@@ -4053,3 +4053,12 @@
 - Alternatives considered: waiting for B3LYP before filling anything (the user asked for the data now).
 - Source: name, clean-up and filling in stated by user; the wording of the title is mine, to be confirmed by the user
 - Revisit if: the user prefers another title, or the results at both levels change what the paper is about.
+
+### D-524 · T-238: what the user's outside literature review changes (2026-12-31)
+- What it was: a review text the user had made elsewhere and pasted. Checked before use, claim by claim.
+- Holds: the paper is a test plus a measurement, not a new method (the draft said nearly that; now it says so in those words, and the measurement of question 2 is named first); Barone 2026 (J. Chem. Phys. 165, 144201) exists, and its abstract names predicate-width scans, for one molecule (PubMed and Crossref records); a prior H+FH+ would be a choice made after results, so it stays out and Sec. 5.3 says so.
+- Does not hold: "at HF you have t = 1.80 (1.00 to 2.50), p = 0.002". The correlation test has not been run on real errors; that value is in none of our files, only in the pasted text. It is not used. Nor would it make the inverse Hessian "least likely": independent bond errors that the angles follow give 1.7 (Table 5). "The scan of sigma_x already exists": only old scans on a few molecules with earlier code.
+- Not checked: Demaison 2007, Sec. 4.5 (no readable copy). Not cited until read; Theil and Goldberger 1961 already carry the point.
+- Decision: a curve over sigma_x (0.25 to 4 times, both priors, both weightings) joins the refits as `width_curve`, labelled as added after the HF results, no verdict. sigma_x, the rules and the main comparisons stay as they are (D-522).
+- Source: the review was given by the user; the assessment and the additions are mine
+- Revisit if: the user has a run of the correlation test of their own, or reads Demaison 2007.

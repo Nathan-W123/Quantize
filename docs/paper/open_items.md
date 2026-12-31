@@ -11,6 +11,7 @@ The abstract quotes separate predicates *as run*; Sec. 3.9 says it quotes the ma
 | title page | the affiliation is "Independent researcher" for now (the author, 31 December); confirm before submission | the author |
 | abstract | B3LYP; the main version of separate predicates; outcome by the rule or the limits excluded in the main and in every version; the difference when only correlations differ; t at both levels with intervals (about 1.7 is expected if the angles merely follow independent bond errors); singly substituted species, parent alone; errors over stated standard deviations at both levels; one concluding sentence | all runs |
 | Sec. 1 | the originals of 1998–2001 and the 2006 paper, to be read in full; the functional is quoted from the 2017 review | the author, through a library |
+| Sec. 1 | Demaison 2007 (Mol. Phys. 105, 3109), Sec. 4.5: said to write mixed estimation with any covariance and the augmented solution, after Bartell. Read it, then cite it beside Theil and Goldberger; Barone 2026 (read as abstract and reference list only) in full | the author, through a library |
 | Sec. 2.1 | 1/λ in kelvin at both levels | run inputs |
 | Fig. 1 | largest correlation between a bond and an angle (0.39 so far) and between two bonds (0.20 so far) | `paper_controls.py correlations` |
 | Table 1 | number of molecules whose constants determine every bond to better than 0.1 Å | refits |
@@ -19,6 +20,7 @@ The abstract quotes separate predicates *as run*; Sec. 3.9 says it quotes the ma
 | Table 3 | a column with the rms width Eq. (5) gives each kind of bond, for the 23 molecules of Sec. 3.10 (no C–S), over symmetry-keeping displacements | `paper_prior_shape.py` |
 | Sec. 3.5 | in how many main fits the exact curvature was used | run files |
 | Sec. 3.7 | largest movement out of the plane; rms angle widths of the hybrid against the predicates; correlations for all molecules; real surface against its expansion for the two molecules that move most | `paper_controls.py` |
+| Sec. 3.7, S1 | the curve over σₓ for both priors, both weightings; perhaps a figure in the SI | `paper_controls.py table` |
 | Sec. 3.8 | how far the constants alone move the reference's bonds | `paper_controls.py corrections` |
 | Sec. 3.9 | expected limits and chances from the real Hessians, single substitution included; the sentence on outside review, if one happens | `paper_controls.py power` |
 | Table 5 | the same with calculated force fields; PBE0 repeat | `paper_prior_shape.py` |
