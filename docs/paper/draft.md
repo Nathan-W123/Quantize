@@ -1,10 +1,10 @@
-# Do the force constants of an inexpensive calculation improve equilibrium structures fitted to rotational constants?
+# Equilibrium structures from rotational constants with the energy surface of an inexpensive quantum calculation as the prior
 
-*Working draft, revised after review round 6. The Google Doc in the author's Drive will carry the same text. Items in
-⟨angle brackets⟩ wait for the runs of commit 9a72b86; no result is written before its run exists. The file and line behind
-every statement in the methods are in `methods_code_map.txt`.*
+Nathan Ward
 
-⟨First author⟩, ⟨affiliation⟩
+⟨pending: affiliation⟩
+
+*Working draft of 31 December 2026. The Hartree–Fock results with the full data are in. Everything that waits for calculations or for the author is marked ⟨pending⟩.*
 
 ## Abstract
 
@@ -12,12 +12,12 @@ Equilibrium structures are fitted to the rotational constants of several isotopo
 bond lengths and angles are added as extra observations with uncertainties set by hand (separate predicates, as in mixed estimation). The force constants of a
 frequency calculation could supply those uncertainties, and also the correlations that are normally left out. We test whether they help. In the *hybrid fit* the
 energy surface of one HF/6-31G or B3LYP/6-31G(d) calculation is added to the misfit, after its minimum has been moved to better bond lengths; one overall uncertainty per level is still set by hand.
-(1) With full data for 18 molecules and bond targets corrected by class of bond, its mean bond error is ⟨x⟩ (HF) and ⟨x⟩ mÅ (B3LYP), against ⟨z⟩ and ⟨z⟩ mÅ for separate predicates on the same targets with one uncertainty for all bonds,
-and ⟨w⟩ and ⟨w⟩ mÅ with uncertainties that differ by kind of bond. ⟨Verdict, or: differences above … and … mÅ are excluded in the main version, above … and … mÅ in every version.⟩ With MP2 targets ⟨…⟩.
-When only the correlations differ, the difference is ⟨…⟩ mÅ.
-(2) On a scale where 0 means independent errors, 1 the correlations of the inverse Hessian and 2 those of independent force errors, the errors of the two shifted surfaces in 21 other molecules lie at ⟨t⟩ and ⟨t⟩
-(95% intervals ⟨…⟩); about 1.7 is expected if the angles merely follow independent errors of the bonds. (3) With singly substituted species only, ⟨…⟩; with the parent alone, ⟨…⟩. (4) The hybrid's errors are ⟨…⟩ of its stated standard deviations.
-No constant is trusted to better than 0.1% in the main fits, so theory influences every structure, and the molecules' scores were known during development. ⟨Conclusion in one sentence.⟩
+
+With the full data of 18 molecules and the HF surface, the mean bond error of the hybrid fit is 3.8 mÅ with bond targets corrected by class of bond, and 2.7 mÅ with MP2/cc-pVTZ bond lengths as targets.
+Separate predicates on the same targets give 4.7 and 3.4 mÅ, and the HF minimum alone 14.1 mÅ. The 95% intervals of both differences between the fits include zero, so these results do not show that either fit is better.
+The hybrid's errors are 0.6 and 0.4 of its stated standard deviations. ⟨pending: B3LYP/6-31G(d), the stricter versions of separate predicates, the correlations of the errors, reduced data, the blind test⟩
+
+No constant is trusted to better than 0.1% in the main fits, so theory influences every structure, and the molecules' scores were known during development.
 
 ## 1. Introduction
 
@@ -33,8 +33,7 @@ exist. The missing information then comes from theory. Some parameters are held 
 computed bond lengths and angles are added to the least-squares system as extra observations, called predicates, each with an assigned
 uncertainty. The latter is mixed estimation [TheilGoldberger1961; Bartell1975; Demaison2011; VogtSugars2016; Vogt2018; Mendolicchio2017]. Gas
 electron diffraction does the same with flexible restraints [Blake1996; Brain1996; Mitzel2003; Vishnevskiy2012] or with a regularising term that keeps the
-geometry and the force field close to their ab initio values [Kuramshina2017, reviewing Kochikov1998; Kochikov1999; Kochikov2000;
-Kochikov2001]. Regularisation has also been proposed for fits to rotational constants alone [Krasnoshchekov2006].
+geometry and the force field close to their ab initio values [Kochikov1998; Kochikov1999; Kochikov2000; Kochikov2001], reviewed in Ref. [Kuramshina2017]. Regularisation has also been proposed for fits to rotational constants alone [Krasnoshchekov2006].
 
 We call *prior* what is assumed about the structure before the constants are used: a most likely structure (its centre), how far each
 bond and angle may depart from it (its widths), and how those departures go together (its correlations). Predicates with uncertainties
@@ -54,8 +53,7 @@ and a quantum energy [Sigfridsson2002; Ryde2003]. Bond lengths improved by pair 
 [Ceselin2021], as has an offset taken from the same bond in another molecule [DemaisonLievin2024].
 
 Every ingredient of this paper is therefore known. What we have not found is a fit to rotational constants whose prior covariance is the
-inverse Hessian of a quantum calculation, or a controlled test, in such fits, of whether that covariance helps. ⟨Of the closest earlier work we have
-read the originals of 1998–2001 and the 2006 paper only as abstracts; the functional is quoted from the 2017 review. To be read in full before submission.⟩
+inverse Hessian of a quantum calculation, or a controlled test, in such fits, of whether that covariance helps. ⟨pending: the original papers of 1998–2001 and 2006, so far read only as abstracts⟩
 
 In the *hybrid fit* the quantum energy surface itself, moved to better bond lengths and scaled by one factor, is the prior. With *separate predicates* each bond and angle has its own computed value and its own width, and no
 correlation is stated. We ask four questions:
@@ -82,7 +80,7 @@ Bₑ are the measured constants corrected to equilibrium, Σ is their covariance
 λ, in inverse energy, sets how much the surface counts. In Bayesian terms [Rieping2005; Habeck2006] the first term is the likelihood, how probable the measured constants are for a given
 structure, and exp(−λE′) near one minimum of the surface is the prior. Together they give the posterior, how probable a structure is once both are known, and the x that minimises Φ is the most
 probable structure. The prior has the form of a classical Boltzmann distribution with 1/λ in the place of k_BT. At the widths used here 1/λ corresponds to
-roughly 20 K at B3LYP and 200 K at HF ⟨to be recomputed⟩; this is a measure of firmness, not the temperature of the sample.
+roughly 20 K at B3LYP and 200 K at HF ⟨pending: final values⟩; this is a measure of firmness, not the temperature of the sample.
 
 ### 2.2 Relation to mixed estimation
 
@@ -123,11 +121,10 @@ linear in the bond lengths, the term adds no stretching or bending force constan
 include the bonds, the Hessian of E′ is that of E at the shifted geometry [AllenCsaszar1993]. Bond angles and torsions are
 not targeted. They take the values the surface gives them once the bonds have their targets.
 
-*Figure 1 (`fig_method`). How theory enters the two kinds of fit, for an invented molecule with one bond and one angle. (a) Subtracting τr
+*Figure 1. How theory enters the two kinds of fit, for an invented molecule with one bond and one angle. (a) Subtracting τr
 from the computed energy E, with τ a constant, moves the minimum to the target bond length (τ is negative here; both curves have their
 minimum at zero). (b) Cross: the structure expected before the constants are used. Grey band: structures that agree with the constants.
-Ellipses: one (dark) and two (pale) standard deviations of the prior, without correlation (orange) and with it (blue; drawn with a correlation of −0.4. In our molecules the largest between a bond and an
-angle is ⟨0.39⟩ and between two bonds ⟨0.20⟩, most are far smaller, S1). Markers: the resulting fits. Widths and centres are drawn equal to show correlation alone; in question 1(a) they differ too.*
+Ellipses: one (dark) and two (pale) standard deviations of the prior, without correlation (orange) and with it (blue; drawn with a correlation of −0.4, about the largest between a bond and an angle in our molecules; most are far smaller, S1). Markers: the resulting fits. Widths and centres are drawn equal to show correlation alone; in question 1(a) they differ too.*
 
 ### 2.4 The width
 
@@ -161,7 +158,7 @@ Table 1 lists the fits that carry the argument. The *reference pool* is a set of
 | the same, class widths | targets (class offsets only) | theory minimum | by kind of bond, from the reference pool (Table 3) |
 | matched diagonal prior | targets | the shifted minimum | nearly the hybrid's; the predicates are independent, but ring angles stay correlated through geometry |
 | targets alone | targets | – | no fit; shows what the data add |
-| no prior | – | – | shows what the prior adds; only for the ⟨n⟩ molecules whose constants determine every bond to better than 0.1 Å |
+| no prior | – | – | shows what the prior adds; only for molecules whose constants determine every bond to better than 0.1 Å |
 
 ## 3. Methods
 
@@ -186,7 +183,7 @@ with B₀ the measured ground-state constant.
 and Coriolis parts from the Hessian, and the anharmonic part from cubic force constants obtained by central differences of
 analytic Hessians along the 3N−6 normal coordinates. They are computed once, at the level's own unshifted minimum, so that the same
 corrections serve every method and both kinds of target. When substitution exchanges the order of two principal axes, their
-corrections are exchanged with them, but a smaller turn of the axes between that minimum and the true structure is not corrected; it is largest for furan at HF (S2). ⟨S2 gives the change when the corrections are computed at the shifted minimum, for furan, thiophene and pyridine at HF.⟩
+corrections are exchanged with them, but a smaller turn of the axes between that minimum and the true structure is not corrected; it is largest for furan at HF (S2). ⟨pending: the change when the corrections are computed at the shifted minimum, S2⟩
 B3LYP corrections are established in semi-experimental work, with larger basis sets than this one [Piccardo2015]; Hartree–Fock cubic constants have a longer history [Pulay1978] but are not used for accurate
 structures today. S2 compares both with published corrections.
 
@@ -209,12 +206,12 @@ correlates the same constant (A, B or C) across isotopologues with coefficient 0
 for each of them. The independent part σ_ind combines the measurement and breakdown uncertainties, with a floor of 0.1% of the constant.
 
 The floor decides how much the data can say. With it, the constants alone leave a bond uncertain by 15 mÅ (median over the 87
-bonds of the test molecules), against the 7 mÅ (B3LYP) and 20 mÅ (HF) allowed by the prior ⟨to be recomputed, and the same with shared-error weights⟩. The prior
+bonds of the test molecules), against the 7 mÅ (B3LYP) and 20 mÅ (HF) allowed by the prior ⟨pending: final value⟩. The prior
 therefore takes part in every fit, also with full isotopic data.
 
 The floor treats the errors of the corrections as independent, which they are not: an error of the force field shifts the constants of all isotopologues by nearly the same fraction. Independent errors of that size blur the small differences
 between isotopologues, which carry the structural information. We kept Eq. (7) because it was in use when the comparison was fixed, and add *shared-error weights*: an error of 0.1% common to all species along each principal axis of the parent, and an
-independent error of 0.01%, or 0.03% for a species with deuterium. The values come from published B3LYP (with a quadruple-zeta basis) and CCSD(T) corrections of H₂CS alone [Muller2019] and have not been adjusted since; S2 compares them with the errors of our corrections for 12 molecules ⟨so far four, at HF: a common part of 0.03–0.07%, except 0.6% for A of hydrazoic acid, and 0.001–0.03% left for species without deuterium⟩.
+independent error of 0.01%, or 0.03% for a species with deuterium. The values come from published B3LYP (with a quadruple-zeta basis) and CCSD(T) corrections of H₂CS alone [Muller2019] and have not been adjusted since; S2 compares them with the errors of our corrections for 12 molecules ⟨pending⟩.
 A comparison must come out the same way with both weightings to be called decided (Sec. 3.9). Other weights tried during development, some of which roughly halved the hybrid's error at B3LYP, are in S6 with the reasons for not using them here.
 
 Both weightings count three constants per species. Sixteen of the 19 test molecules are planar, and the errors of a force field nearly keep the relation I_c = I_a + I_b of a planar molecule, so for these a species supplies two independent constants rather than three. A repeat uses A and B only.
@@ -224,7 +221,7 @@ Both weightings count three constants per species. Sixteen of the 19 test molecu
 *Class offsets.* A class is a pair of elements, so C–C and C=C share one offset: the mean theory-minus-reference error of the bonds of
 that class in a pool of reference molecules, 36 at B3LYP and 34 at HF. All are equilibrium or semi-experimental equilibrium structures, 24
 of them from Ref. [Piccardo2015], and a bond counts only if its stated uncertainty is at most 0.5 mÅ. The theory lengths less their offsets seldom close a ring at the theory's angles, so a least-squares step reconciles the two, with weights of 0.02 Å per degree. That step is not innocent. In thiophene and thiazole at HF, where the C–S offset is large, it takes about 14 mÅ of the 80 mÅ offset
-back and moves the opposite C–C or C–N bond by 20 mÅ; elsewhere it moves a target by at most 5 mÅ at HF and, everywhere, by at most 4 mÅ at B3LYP ⟨S1: every target before and after⟩. On average it changes their error by less than 0.1 mÅ (Table 2). We kept it, because it is the program's, and repeat the fits with the targets before it. Classes without a reference
+back and moves the opposite C–C or C–N bond by 20 mÅ; elsewhere it moves a target by at most 5 mÅ at HF and, everywhere, by at most 4 mÅ at B3LYP (S1). On average it changes their error by less than 0.1 mÅ (Table 2). We kept it, because it is the program's, and repeat the fits with the targets before it. Classes without a reference
 (N–N, N–O, S–O) get no offset. S3 lists the offsets and every contributing bond, S1 every target.
 
 *MP2 targets.* The targets are the bond lengths of the molecule's own frozen-core MP2/cc-pVTZ minimum. They need no reference
@@ -235,11 +232,12 @@ at that level and listed.
 
 *How good the targets are.* On average the errors left after the offsets are 1.4 to 2.8 times smaller than σₓ (Table 2), but they differ fivefold between kinds of bond (Table 3). The offsets work for bonds to hydrogen, fluorine
 and chlorine. For bonds among C, N and O they help at B3LYP but barely at HF, where the error varies strongly within a class: in thiophene and thiazole the short ring bonds are still 19–21 mÅ too short after the offsets and the long ones 25–27 mÅ too long. For C–S the error left is as large as σₓ,
-mostly because C=S and C–S share an offset (thioketene ends 35 mÅ too short at HF and 10 at B3LYP). For O–O the offset makes matters worse. ⟨MP2 targets: Table 2 and, by kind of bond, S1.⟩ MP2/cc-pVTZ makes the C=O bonds of our references 5–7 mÅ too long, and the S–O bonds of sulfur dioxide 29 mÅ, partly because cc-pVTZ lacks the tight d functions sulfur needs
+mostly because C=S and C–S share an offset (thioketene ends 35 mÅ too short at HF and 10 at B3LYP). For O–O the offset makes matters worse. 
+The MP2 targets are on average better than the class offsets at HF and worse at B3LYP (Table 2). MP2/cc-pVTZ makes the C=O bonds of our references 5–7 mÅ too long, and the S–O bonds of sulfur dioxide 29 mÅ, partly because cc-pVTZ lacks the tight d functions sulfur needs
 [Martin1998; Martin1999SO3].
 
 *Table 2. Errors of bond lengths before any fit, against the prior width (mÅ). Pool rows are rms values over 94 (HF) or 97 (B3LYP) bonds;
-rows for the test molecules are means over molecules of each molecule's rms. The row for all 19 test molecules is the quantity by which the final offsets were accepted, so it is not an independent check. The first three of these rows are before the step that closes the rings.*
+rows for the test molecules are means over molecules of each molecule's rms. The row for all 19 test molecules after offsets is the quantity by which the final offsets were accepted, so it is not an independent check. The offsets are compared before the step that closes the rings, except in the row that says so.*
 
 | | HF/6-31G | B3LYP/6-31G(d) |
 |---|---:|---:|
@@ -251,18 +249,19 @@ rows for the test molecules are means over molecules of each molecule's rms. The
 | the same without sulfur dioxide, whose bond has no offset | 8.3 | 2.8 |
 | the same 18, only bonds that have an offset | 7.9 | 2.5 |
 | the same bonds, after the step that closes the rings | 7.9 | 2.6 |
-| 19 test molecules, MP2 targets | ⟨…⟩ | ⟨same⟩ |
+| 19 test molecules, MP2 targets (the same at both levels) | 5.5 | 5.5 |
+| the same without sulfur dioxide | 4.2 | 4.2 |
 
 *Table 3. RMS errors by kind of bond in the reference pool (mÅ), before and after offsets from the other molecules. A bond without
-another molecule in its class is left out. The "after" columns are the class widths of Table 1. Prior: the rms width Eq. (5) gives the bonds counted here that belong to the 23 molecules of Sec. 3.10 (which have no C–S bond), over the displacements that keep the symmetry.*
+another molecule in its class is left out. The "after" columns are the class widths of Table 1.*
 
-| bonds | HF: n | before | after | prior | B3LYP: n | before | after | prior |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| to hydrogen | 49 | 11.4 | 3.8 | ⟨…⟩ | 50 | 7.3 | 1.9 | ⟨…⟩ |
-| C–C, C–N, C–O | 29 | 12.5 | 10.6 | ⟨…⟩ | 29 | 5.9 | 3.6 | ⟨…⟩ |
-| C–F, C–Cl | 9 | 54.5 | 7.1 | ⟨…⟩ | 9 | 19.6 | 5.8 | ⟨…⟩ |
-| C–S | 5 | 80.9 | 20.9 | – | 6 | 22.4 | 7.9 | – |
-| O–O | 2 | 21.2 | 42.3 | ⟨…⟩ | 3 | 6.8 | 8.0 | ⟨…⟩ |
+| bonds | HF: n | before | after | B3LYP: n | before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| to hydrogen | 49 | 11.4 | 3.8 | 50 | 7.3 | 1.9 |
+| C–C, C–N, C–O | 29 | 12.5 | 10.6 | 29 | 5.9 | 3.6 |
+| C–F, C–Cl | 9 | 54.5 | 7.1 | 9 | 19.6 | 5.8 |
+| C–S | 5 | 80.9 | 20.9 | 6 | 22.4 | 7.9 |
+| O–O | 2 | 21.2 | 42.3 | 3 | 6.8 | 8.0 |
 
 ### 3.5 Minimisation and uncertainties
 
@@ -271,7 +270,7 @@ displacements that keep the point group. Each step is solved inside the space of
 two copies displaced at random by 0.03 Å within the point group; S4 gives the rule that chooses among them, the step control and the convergence limits.
 
 The reported standard deviations are those of the Gaussian approximation to the posterior at the answer, over the symmetry-allowed internal directions. The data's part of the second derivative of Φ is the Gauss–Newton one. If along one of the three softest directions
-using the exact one instead would change the whole curvature, prior included, by more than half, it is used there, unless it is negative or cannot be trusted (S4) ⟨this happened in n of the main fits, S4⟩. The standard deviations are not rescaled by the residuals.
+using the exact one instead would change the whole curvature, prior included, by more than half, it is used there, unless it is negative or cannot be trusted (S4). The standard deviations are not rescaled by the residuals.
 
 ### 3.6 Test molecules
 
@@ -297,20 +296,19 @@ Peroxyformic acid has an O–O bond, for which the class offset is known to make
 
 All fits use the constants of Eq. (6), and all fits within a comparison the same data weights and bond targets.
 
-*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525° ⟨S1 gives the result with these halved and doubled⟩. The angles are centred on the theory minimum. Besides the fit as run there are three versions:
+*Separate predicates.* The predicates are the bonds and those angles listed with the reference structure, not every angle. The angle widths are 75° per ångström of σₓ, that is 1.5° and 0.525°; S1 gives the result with these halved and doubled. The angles are centred on the theory minimum. Besides the fit as run there are three versions:
 
-- *Held in symmetry.* As run, the fit ties equivalent bonds and angles together but may leave the plane of a planar molecule. Angle predicates of one degree resist puckering only weakly, so errors in the constants can be absorbed that way ⟨largest movement out of the plane: … mÅ⟩. No analyst would accept such a structure, so the version held in symmetry is the main one.
+- *Held in symmetry.* As run, the fit ties equivalent bonds and angles together but may leave the plane of a planar molecule. Angle predicates of one degree resist puckering only weakly, so errors in the constants can be absorbed that way. No analyst would accept such a structure, so the version held in symmetry is the main one.
 - *Class widths.* Whoever takes offsets from a reference pool can take the scatter around them as well. Each bond gets the error left for its kind in Table 3, and the angles the rms error of the pool's theory minima, 1.48° (HF) or 0.49° (B3LYP). More than half of the squared HF error comes from ammonia; a repeat uses 0.98° and 0.48°, the values without it. This uses only what the offsets use. Bonds without an offset keep σₓ.
 - *MP2's angles.* With MP2 targets the analyst has the angles of the MP2 minimum as well.
 
-The hybrid differs from separate predicates in more than correlation: in the angles' centres, in the angles' widths ⟨rms …° against …° at HF, …° against …° at B3LYP⟩, and in narrower widths for stiff bonds and for sets of equivalent ones (Sec. 2.4).
+The hybrid differs from separate predicates in more than correlation: in the angles' centres, in the angles' widths, and in narrower widths for stiff bonds and for sets of equivalent ones (Sec. 2.4).
 
 *Matched diagonal prior, question 1(b).* It removes these differences as far as separate predicates can: a predicate on every distinct bond and valence angle, centred on the shifted minimum, with the surface's own standard deviations scaled so that their rms values agree (S5).
-The two priors still have much in common: over ⟨six⟩ test molecules at HF the rms correlation is 0.06 between two bonds, 0.12 between a bond and an angle and 0.30 between two angles for the hybrid, and 0.03, 0.08 and 0.29 for the matched prior, because ring angles depend on one another. 1(b) therefore tests only what correlation the Hessian adds.
+The two priors still have much in common: over six test molecules at HF ⟨pending: all molecules⟩ the rms correlation is 0.06 between two bonds, 0.12 between a bond and an angle and 0.30 between two angles for the hybrid, and 0.03, 0.08 and 0.29 for the matched prior, because ring angles depend on one another. 1(b) therefore tests only what correlation the Hessian adds.
 With class offsets σₓ is about twice the errors left in the reference pool, so both priors are also compared at the size of those errors (10.4 and 3.8 mÅ), where a prior matters more. For MP2 targets there is no such pool.
 
-*A quadratic surface.* Only the fits with Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres the surface is replaced by its quadratic expansion at the hybrid's answer, which needs no new quantum calculation. ⟨The fit on the real surface
-differs from that on the quadratic by at most … mÅ in a bond, for the two molecules that move most.⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues. That is closer to common practice, where the weights of the constants are often found by iteration [Dindic2021; Koziol2023].
+*A quadratic surface.* Only the fits with Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres the surface is replaced by its quadratic expansion at the hybrid's answer, which needs no new quantum calculation. ⟨pending: how closely the expansion follows the real surface, for the two molecules that move most⟩ S5 defines every fit and repeat. Table 6 also shows, without a verdict, predicates with each constant weighted on its own, without the 0.1% floor and the correlation between isotopologues. That is closer to common practice, where the weights of the constants are often found by iteration [Dindic2021; Koziol2023].
 
 ### 3.8 Reduced data
 
@@ -323,7 +321,7 @@ Under Eq. (7) a singly substituted species is little more than a repeat of the p
 
 *Published corrections.* An analyst with coupled-cluster corrections can trust the constants far more than we do. For the 12 test molecules whose sources print CCSD(T) corrections for every species we repeat the fits with those,
 an error of 0.01% common to all species and 0.001% independent (0.005% with deuterium). This shows how the priors behave under tight constants, not what an analyst would do, who would then also have the CCSD(T) geometry and Hessian and so a better prior. Most of these references were fitted with the same corrections, so the reduced sets are the test.
-A reference can judge such a fit only if the constants agree with it. We therefore fit the constants alone, with all species, and see how far the bonds move from the reference: at most 0.3 mÅ, except 0.7 mÅ for triazole ⟨to be recomputed⟩. Averages are given for all and without molecules above 0.5 mÅ (S2, S5).
+A reference can judge such a fit only if the constants agree with it. We therefore fit the constants alone, with all species, and see how far the bonds move from the reference: at most 0.3 mÅ, except 0.7 mÅ for triazole ⟨pending: final values⟩. Averages are given for all and without molecules above 0.5 mÅ (S2, S5).
 
 ### 3.9 Scores and rules
 
@@ -364,14 +362,13 @@ It is called less accurate if all these intervals lie above zero. Otherwise the 
 Repeats that change one choice each (S5) stand beside the result without a verdict: no electronic term, A and B only, bond targets before the ring step, no most influential molecule, no disputed references (Sec. 5.3), and formaldehyde judged by its experimental structure. Angle errors are listed, but the rule is about bonds.
 All other differences have 95% intervals.
 
-The rules were fixed before any comparison from the final runs was read, and were changed after each of six rounds of review by an AI assistant; S6 has the versions. ⟨No outside spectroscopist has reviewed the work.⟩ An interval over molecules speaks about a population of similar molecules, but ours were chosen because data and references exist, and their scores shaped the program, so the stated coverage is not guaranteed.
+The rules were fixed before any comparison from the final runs was read, and were changed after each of six rounds of review by an AI assistant; S6 has the versions, and the date on which results were first read. No outside spectroscopist has reviewed the work. An interval over molecules speaks about a population of similar molecules, but ours were chosen because data and references exist, and their scores shaped the program, so the stated coverage is not guaranteed.
 
-*What to expect.* Before reading any score we simulated the comparisons with the actual constants, weights and Hessians, drawing true structures around the hybrid's own centre with errors of the size left in the pool (10.4 and 3.8 mÅ; 5 mÅ assumed for MP2 targets). ⟨All numbers here come from model Hessians or from the first six molecules, and will be replaced.⟩
+*What to expect.* We simulated the comparisons with the constants and weights of this study, drawing true structures around the hybrid's own centre with errors of the size left in the pool (10.4 and 3.8 mÅ; 5 mÅ assumed for MP2 targets). The simulations use no score. The numbers here come from model Hessians or from the first six molecules ⟨pending: all molecules⟩.
 
-- With full data the rule will almost never decide: in at most 0.1% of simulated studies, whichever prior is the true one. The answer to 1(a) will therefore be a limit. In the main version it should lie near 1.3 mÅ at HF and 0.6 mÅ at B3LYP, or 20–35% of the predicates' error; the version that allows most, near ⟨4 and 1⟩ mÅ.
-- If the inverse Hessian were the right covariance, the hybrid would beat predicates of one uniform width by 7–10%. Most of that comes from centres and widths, not from correlation. If instead the errors are independent with the sizes of Table 3, predicates with class widths are the best prior, but even then the hybrid would be named as worse in only about ⟨16% (HF) and 28% (B3LYP)⟩ of studies.
-- In 1(b) the expected difference is within 1% either way at the hybrid's widths, and ⟨within 3%⟩ at the size of the errors.
-- With single substitution, ⟨expected limits and chances, from the same simulation⟩.
+- With full data the rule will almost never decide: in at most 0.1% of simulated studies, whichever prior is the true one. The answer to 1(a) will therefore be a limit. In the main version it should lie near 1.3 mÅ at HF and 0.6 mÅ at B3LYP, or 20–35% of the predicates' error; the version that allows most, near 4 and 1 mÅ.
+- If the inverse Hessian were the right covariance, the hybrid would beat predicates of one uniform width by 7–10%. Most of that comes from centres and widths, not from correlation. If instead the errors are independent with the sizes of Table 3, predicates with class widths are the best prior, but even then the hybrid would be named as worse in only about 16% (HF) and 28% (B3LYP) of studies.
+- In 1(b) the expected difference is within 1% either way at the hybrid's widths, and within 3% at the size of the errors.
 
 So "undecided" will not show that the priors are equally good, nor that the Hessian is wrong. It limits how much the choice can matter for molecules like these.
 
@@ -392,11 +389,11 @@ Two things the Hessian cannot know are left free. Widths differ between kinds of
 kinds of coordinate (bonds to H; other bonds among C, N and O; bonds to other elements; angles with an H end; other angles), as in scaled quantum-mechanical force fields. And a level may get all angles of one kind wrong in the same direction; the offsets remove such an error from the bonds, but nothing removes it from the angles, so each of the two kinds of angle has a common error of its own.
 Factors, common errors and t are fitted by maximum likelihood, one t per level of theory. The 95% interval holds every t that a simulated likelihood-ratio test does not reject at 5%; the distribution of that ratio does not depend on the factors or the common errors.
 
-Two errors in the pool were known to be extreme before this test was designed: ammonia's angle, which HF makes too flat by 9°, and the O–O bond of dioxirane. The main version leaves both molecules out, which leaves 21. S5 lists the repeats: with them, with other choices in the model, without uncertain references, and at ⟨PBE0/def2-TZVP⟩.
+Two errors in the pool were known to be extreme before this test was designed: ammonia's angle, which HF makes too flat by 9°, and the O–O bond of dioxirane. The main version leaves both molecules out, which leaves 21. S5 lists the repeats: with them, with other choices in the model, without uncertain references, and at PBE0/def2-TZVP.
 
-*Table 5. What the test can tell apart ⟨model force fields, 21 molecules, 179 bonds and angles, 1000 simulated studies each⟩.*
+*Table 5. What the test can tell apart: 1000 simulated studies for each truth, with model force fields for 21 molecules and 179 bonds and angles. ⟨pending: the calculated force fields⟩*
 
-| if the truth is | estimated t: median (95% range) | its interval excludes 0 | 1 | 2 |
+| if the truth is | estimated t: median (95% range) | its interval excludes 0 | excludes 1 | excludes 2 |
 |---|---:|---:|---:|---:|
 | independent errors, t = 0 | 0.0 (0.0–0.7) | – | 82% | 100% |
 | the inverse Hessian, t = 1 | 1.1 (0.4–1.8) | 90% | – | 81% |
@@ -411,26 +408,47 @@ Two things pull t down, towards 1 when the truth is 2: errors of the references,
 *Uncertainties* are judged by z = (fitted − reference)/(reported standard deviation) for each distinct bond, pooled over molecules. The reference's own uncertainty is not included. Stated uncertainties that match the errors give an rms z near 1. We do not expect that: in earlier versions it was mostly near 0.5 (S6), so the stated uncertainties were about twice the errors. Table 11 gives it for all bonds and by kind of bond, because a width too large for one kind can hide one too small for another, each with the number of bonds and molecules and the 95% range a perfectly calibrated fit would show.
 Only bonds to hydrogen (37 bonds) and those among C, N and O (42) are numerous enough for a conclusion.
 
-*Times* are CPU times on one thread of one machine (⟨CPU; up to four jobs ran side by side⟩) for the theory minimum, whose search starts near the answer (Sec. 3.1), the
-corrections, the g tensors, the shift, any MP2 search and all three starts of the fit. The g tensors were timed on their own, with the B3LYP minimum they need added for the HF fits; every fit of the constants bears that cost. Separate predicates need the minimum, the corrections and a fit of their own that takes seconds, and we give their cost beside the hybrid's; the part due to the corrections is estimated from the time of one Hessian and the number needed, 2(3N − 6) + 1. The cheapest rivals are the improved bond lengths without any fit. As a marker of cost we also give frozen-core CCSD(T)/cc-pVTZ minima of nine small molecules ⟨names⟩; their bonds are
+*Times* are CPU times on one thread of one machine (Intel Xeon, 2.1 GHz; up to four jobs ran side by side) for the theory minimum, whose search starts near the answer (Sec. 3.1), the
+corrections, the g tensors, the shift, any MP2 search and all three starts of the fit. The g tensors were timed on their own, with the B3LYP minimum they need added for the HF fits; every fit of the constants bears that cost. Separate predicates need the minimum, the corrections and a fit of their own that takes seconds, and we give their cost beside the hybrid's; the part due to the corrections is estimated from the time of one Hessian and the number needed, 2(3N − 6) + 1. The cheapest rivals are the improved bond lengths without any fit. As a marker of cost we also give frozen-core CCSD(T)/cc-pVTZ minima of nine small molecules (fluoroacetylene, formaldehyde, formyl fluoride, hydrazoic acid, isocyanic acid, ketene, sulfur dioxide, thioformaldehyde and water); their bonds are
 themselves a few milliångström too long, and about 20 mÅ for S–O, so they do not show what CCSD(T) can reach.
 
 ## 4. Results
 
-⟨Every number in this section comes from the runs of commit 9a72b86, except where Sec. 4.2 says otherwise.⟩
+All fits come from one version of the program (commit 9a72b86). So far the HF fits with the full data are complete.
 
 ### 4.1 Accuracy with the full data
 
-⟨Figure 2: bond error of each test molecule. Table 6: mean bond and angle error for every method of Table 1, with both data weightings; the difference of the hybrid from each version of separate predicates with its adjusted interval, the outcome, and the limit; the repeats; the matched diagonal prior; two rows without verdict, predicates with each constant weighted on its own and uncorrected MP2 values with tight widths.⟩
+Every fit improves on the HF minimum, whose mean bond error is 14.1 mÅ (Table 6). The hybrid also improves on its own bond targets: by 4.5 mÅ with class offsets (95% interval 0.8 to 8.4 mÅ) and by 1.6 mÅ with MP2 targets (0.8 to 2.4 mÅ).
 
-⟨Text for 1(a): the outcome by the rule, then the limit beside the expected one. The molecules the hybrid loses on, by name. Text for 1(b).⟩
+*Table 6. Mean bond and angle errors over the same 18 molecules, full data, weights of Eq. (7). The rows marked "each constant on its own" weight every constant separately, without the 0.1% floor and the correlation between isotopologues, and carry no verdict (Sec. 3.7).*
 
-⟨The blind test: Table 7, every method of Table 6 on the six molecules, means and differences with 95% intervals, and beside the same numbers for the 19.⟩
+| method | HF: bonds, mÅ | HF: angles, ° | B3LYP: bonds, mÅ | B3LYP: angles, ° |
+|---|---:|---:|---:|---:|
+| theory minimum | 14.1 | 1.34 | ⟨pending⟩ | ⟨pending⟩ |
+| **Class offsets** | | | | |
+| targets alone, no fit | 8.3 | – | ⟨pending⟩ | – |
+| separate predicates, as run | 4.7 | 0.48 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, each constant on its own | 5.4 | 0.55 | ⟨pending⟩ | ⟨pending⟩ |
+| hybrid fit | 3.8 | 0.30 | ⟨pending⟩ | ⟨pending⟩ |
+| **MP2 targets** | | | | |
+| MP2/cc-pVTZ minimum, no fit | 4.2 | 0.23 | 4.2 | 0.23 |
+| separate predicates, as run | 3.4 | 0.46 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, each constant on its own | 4.0 | 0.52 | ⟨pending⟩ | ⟨pending⟩ |
+| hybrid fit | 2.7 | 0.29 | ⟨pending⟩ | ⟨pending⟩ |
+
+*Class offsets, HF.* The hybrid's mean bond error is 0.9 mÅ below that of separate predicates as run, with a 95% interval from 1.9 mÅ below to 0.1 mÅ above, and an adjusted interval from 2.4 below to 0.6 above. The hybrid is closer to the reference for 10 of the 18 molecules.
+It gains most on formic acid (0.9 against 7.4 mÅ) and aziridine (1.1 against 4.9 mÅ). It loses most on hydrazoic acid (8.7 against 6.0 mÅ), whose N–N bonds have no offset, and on cyclopropanone (2.7 against 1.3 mÅ).
+Neither fit repairs thiazole and thiophene, where the offsets themselves leave 16 and 14 mÅ: the hybrid ends at 13.1 and 12.3 mÅ, separate predicates at 14.8 and 13.0 mÅ.
+
+*MP2 targets, HF.* The hybrid's mean error is 0.7 mÅ below that of separate predicates as run (95% interval from 1.6 below to 0.1 above, adjusted from 2.0 below to 0.5 above), and it is closer for 11 of the 18 molecules. Its largest errors are those of thiazole (6.9 mÅ), oxazole (5.5 mÅ) and 1,2,4-triazole (5.1 mÅ).
+
+Both intervals include zero, so neither comparison is decided at HF, as expected (Sec. 3.9). The limit on the difference is quoted for the main version, with the predicates held in symmetry.
+
+⟨pending: Figure 2, the bond error of each molecule; B3LYP; the versions of separate predicates held in symmetry, with class widths and with MP2's angles; shared-error weights; the matched diagonal prior of question 1(b); the repeats; Table 7, the blind test⟩
 
 ### 4.2 Do the errors follow the inverse Hessian?
 
-⟨The values in the next paragraph come from Hessians stored during development, for 18
-molecules at HF and 19 at B3LYP; to be rerun.⟩
+The values in the next two paragraphs come from Hessians stored during development, for 18 molecules at HF and 19 at B3LYP ⟨pending: final values⟩.
 
 *Overall, roughly.* With λ from Eq. (5) the ratio of the prior's rms angle width to its rms bond width is 0.14° per mÅ at both levels. In the 21 pool molecules of Sec. 3.10 the rms bond error after class offsets is 7.1 mÅ at HF and 2.9 mÅ at B3LYP, and the rms angle
 error of the theory minimum 1.0° and 0.48°, which gives 0.14° and 0.17° per mÅ (with ammonia and dioxirane 0.17° at both levels). The surface divides its doubt between
@@ -439,40 +457,56 @@ bonds and angles much as the real errors do.
 *Among kinds of bond, not.* The prior gives all kinds of bond nearly the same width, while their errors differ fivefold. At HF its rms widths for individual bonds run only from 19 mÅ (bonds among C, N and O) over 20 mÅ (to hydrogen) and 22 mÅ (to F and Cl) to 25 mÅ (C–S); at B3LYP from 6.7 to 8.2 mÅ. The targets are off by 3.8 mÅ for bonds to hydrogen and by 20.9 mÅ for C–S at HF (Table 3). An energy
 surface knows how soft a bond is, not how well a level of theory describes it or how well an offset repairs it.
 
-*Correlations.* ⟨Table 8: t at each level with its interval, the p values of 0, 1 and 2, the width factors, the common errors of the angles and the repeats, beside the value if the angles follow independent errors of the bonds, computed with the fitted factors.⟩
+*Correlations.* ⟨pending: Table 8, the fitted t at each level with its interval⟩
 
 ### 4.3 Reduced data
 
-⟨Table 9 and Figure 3: mean bond error of 17 molecules against data set for the hybrid, separate predicates (both widths) and the targets alone, with shared-error weights and with Eq. (7); bonds to
-hydrogen apart in the table. Table 10: the 11 and 10 molecules with published corrections, with χ² and how far the constants alone move the reference's bonds; averages with and without those above 0.5 mÅ.⟩
+⟨pending: Table 9 and Figure 3, singly substituted species and the parent alone; Table 10, published corrections⟩
 
 ### 4.4 What the prior and the constants each decide
 
-⟨The hybrid against its expansion about the shifted minimum and against the single frequency calculation, with the
-largest change for any molecule. The share of the structure fixed by the constants, tr[(G + λH)⁺G]/k, where G = JᵀΣ⁻¹J is the information in the
-constants and J the derivative of B along the k symmetry-allowed displacements.⟩ With Eq. (7) and single substitution at B3LYP that share is about 0.33,
-against 0.31 for the parent alone; with shared-error weights it is 0.51. ⟨To be recomputed for all molecules.⟩
+The share of the structure that the constants fix is tr[(G + λH)⁺G]/k, where G = JᵀΣ⁻¹J is the information in the constants and J the derivative of B along the k displacements that keep the symmetry.
+With Eq. (7) and single substitution at B3LYP that share is about 0.33, against 0.31 for the parent alone; with shared-error weights it is 0.51 ⟨pending: all molecules, and the hybrid against its quadratic expansion⟩.
 
 ### 4.5 Uncertainties
 
-⟨Table 11: rms z by level and kind of bond, beside 1 and the earlier values. Figure 4: the cumulative distribution of |z| against the normal one.⟩
+At HF the errors of the hybrid are smaller than its stated standard deviations, about half as large in the case of class offsets (Table 11). The exception is C–S with class offsets, where the stated uncertainties are too small, but that rests on four bonds.
+
+*Table 11. Rms of error over stated standard deviation for the distinct bonds of 18 molecules; 1 means that the uncertainties match the errors. ⟨pending: B3LYP, and the range a calibrated fit would show⟩*
+
+| bonds | number (molecules) | HF, class offsets | HF, MP2 targets |
+|---|---:|---:|---:|
+| all | 86 (18) | 0.58 | 0.38 |
+| to hydrogen | 37 (18) | 0.32 | 0.33 |
+| C–C, C–N, C–O | 42 (16) | 0.62 | 0.40 |
+| C–S | 4 (3) | 1.24 | 0.37 |
+| N–N | 3 (2) | 0.95 | 0.61 |
 
 ### 4.6 Cost
 
-⟨Table 12 and Figure 5: median CPU time and bond error for the theory minimum, the improved bond lengths without a fit (class offsets, MP2), separate predicates, the hybrid with either target, and CCSD(T)/cc-pVTZ, on the same nine
-molecules; the hybrid's time for all 19 apart.⟩
+At HF the hybrid fit takes a median of 11 minutes with class offsets and 24 minutes with MP2 targets, half of it for the MP2 search (Table 12). The nine CCSD(T)/cc-pVTZ minima took a median of 12 minutes, for molecules of three to five atoms.
+
+*Table 12. Median CPU time and mean bond error at HF, the 18 molecules of Table 6. Every method below the first row also needs the theory minimum. The electronic term's g tensors are not included. ⟨pending: B3LYP, the cost of the corrections and of the g tensors, and the comparison with CCSD(T) on the same molecules⟩*
+
+| method | CPU time, s | bond error, mÅ |
+|---|---:|---:|
+| theory minimum | 40 | 14.1 |
+| separate predicates, class offsets: the fit alone, without the corrections | 3 | 4.7 |
+| hybrid fit, class offsets | 668 | 3.8 |
+| MP2/cc-pVTZ search alone | 725 | 4.2 |
+| hybrid fit, MP2 targets | 1429 | 2.7 |
 
 ## 5. Discussion
 
 ### 5.1 What the prior contributes
 
-⟨To be written from Secs. 4.1–4.4.⟩ With the weights of Eq. (7) the prior takes part in every fit here, so these comparisons do not
+With the weights of Eq. (7) the prior takes part in every fit here, so these comparisons do not
 show how either prior would behave in an analysis that trusts high-level corrections to a few parts in 10⁵. There the constants of a full
-set of isotopologues fix the structure, and the prior hardly matters.
+set of isotopologues fix the structure, and the prior hardly matters. ⟨pending: the rest of this section, from Secs. 4.1–4.4⟩
 
 ### 5.2 When to use it
 
-⟨To be written from Secs. 4.3 and 4.6.⟩
+⟨pending: from Secs. 4.3 and 4.6⟩
 
 ### 5.3 Limits
 
@@ -491,31 +525,28 @@ thioformaldehyde (0.66) and acrolein (0.60). For formaldehyde our reference diff
 methyl torsions of dimethyl ether are treated like any other vibration. Nothing here speaks to open-shell, metal-containing or floppy
 molecules. Each molecule is treated in one known conformer; the choice between conformers is not tested.
 
-*Two levels of theory.* The conclusions hold for HF/6-31G and B3LYP/6-31G(d). With a triple-zeta basis only question 2 was asked ⟨PBE0⟩, not 1, 3 or 4. A double-hybrid functional gives better geometries and force fields. Its minimum costs about as much as the MP2 step used
+*Two levels of theory.* The conclusions hold for HF/6-31G and B3LYP/6-31G(d). With a triple-zeta basis only question 2 is asked, not 1, 3 or 4. A double-hybrid functional gives better geometries and force fields. Its minimum costs about as much as the MP2 step used
 here, its Hessian and cubic constants far more. Whether an energy prior still helps there is open.
 
 ## 6. Conclusions
 
-⟨To be written from the results, for the two levels studied.⟩
+⟨pending: from the results at both levels⟩
 
 ## Data and code availability
 
 The program, the benchmark scripts, the configurations and every raw result file (one per molecule, level and method, with its commit,
-package versions and timings) are at ⟨repository and archive DOI⟩. Each fit also stores its constants, weights, gradient and Hessian, so
+package versions and timings) are at ⟨pending: repository address and archive DOI⟩. Each fit also stores its constants, weights, gradient and Hessian, so
 that the least-squares comparisons can be repeated without a quantum-chemistry program. The fits come from commit 9a72b86 and
-the analysis from commit ⟨…⟩. The exact step and the electronic term are settings of the benchmark script; the program's default uses neither. ⟨A clean installation from the pinned package versions reproduced two of the stored results to the last
-digit; to be repeated at these commits.⟩
+the analysis from commit ⟨pending⟩. The exact step and the electronic term are settings of the benchmark script; the program's default uses neither. 
 
 ## Use of AI tools
 
 Program development, the benchmark scripts, the literature search, the reviews mentioned in Sec. 3.9 and drafts of this text were
-produced with the help of an AI assistant (Claude, Anthropic; ⟨model versions and period of use, to be completed by the author⟩). ⟨The author
-directed the work, confirmed the comparison rules, exclusions and interpretation, checked the results and the references, and takes full
-responsibility for the content. To be signed only when true; the journal's own policy decides the wording and place of this statement.⟩
+produced with the help of an AI assistant (Claude, Anthropic). ⟨pending: model versions, period of use and the author's statement of responsibility⟩
 
 ## Conflicts of interest
 
-⟨None.⟩
+None. ⟨pending: to be confirmed by the author⟩
 
 ## Supporting information
 
@@ -523,4 +554,4 @@ S1, results for every molecule, method and level, bond targets, and the widths a
 
 ## References
 
-BibTeX keys refer to `references.bib`.
+The keys in square brackets refer to `references.bib`.

@@ -4045,3 +4045,11 @@
 - power() was to run before any score was read (N26). It uses no score, so its numbers are not affected, but the paper must not say it was run first.
 - HF, 18 molecules, mean bond error in mA: class offsets alone 8.35, separate predicates 4.72 (Eq. 7) and 5.40 (own weights), hybrid 3.83; MP2 alone 4.23, separate predicates 3.40 and 4.00, hybrid 2.66. Hybrid minus separate predicates, Eq. (7): -0.89 (99.2% -2.36 to 0.57) with class offsets, 18 molecules; -0.69 (-1.86 to 0.48) with MP2 targets, 19 molecules. Both intervals hold zero, as D-514 (b) said to expect.
 - Source: the reading was asked for by the user; the rest is mine
+
+### D-523 · T-238: title, author and a clean draft (2026-12-31)
+- Decision: the paper is called "Equilibrium structures from rotational constants with the energy surface of an inexpensive quantum calculation as the prior"; the author is Nathan Ward; the affiliation is open. The HF numbers of D-522 are filled in. All working notes left the draft for docs/paper/open_items.md, and what is missing carries one kind of mark (pending). The user's Google Doc now holds this draft in place of the old outline.
+- Why: the user asked for the title, the name, the data that exist, and a clean, well formatted paper. The title says what is done and claims no advantage, since the HF comparison is undecided.
+- The abstract quotes separate predicates as run and says that the intervals include zero; Sec. 3.9 names the version held in symmetry as the main one, so those two numbers change when the refits exist. No rule changed.
+- Alternatives considered: waiting for B3LYP before filling anything (the user asked for the data now).
+- Source: name, clean-up and filling in stated by user; the wording of the title is mine, to be confirmed by the user
+- Revisit if: the user prefers another title, or the results at both levels change what the paper is about.
