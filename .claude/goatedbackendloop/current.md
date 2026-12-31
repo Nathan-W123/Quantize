@@ -1,6 +1,6 @@
 # Current task
 Task: T-238
-Status: building
+Status: paused by the user (31 Dec 2026, to save usage)
 Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty review, one frozen version and one clean rerun of every table, a flexible or larger molecule, accuracy against cost, honest limits), then report /simple
 ## Brief
 - Outcome: the paper's evidence from one commit and one script: theory alone, mixed estimation and the hybrid (default and calibration-free) on every molecule at HF/6-31G and B3LYP/6-31G(d), with times; a timed CCSD(T)/cc-pVTZ rung; one or two new flexible/larger molecules; a full novelty review; the limits written down.
@@ -114,3 +114,12 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 None. (Q-341, Q-342 and Q-343 answered "111" on 2026-12-30, 01:36 UTC: D-513.)
 
 ## Handoff
+**Paused 2026-12-31, 20:01 UTC, by the user ("pause the run for now, almost out of usage").** Nothing of this session is running: lanes, watcher and check-in are stopped. Resume only when the user says so.
+
+- Done: full data, HF and B3LYP (D-522, D-527); sparse data, HF (D-528). Both are in docs/paper/draft.md and the Google Doc.
+- Unfinished: sparse data, B3LYP: 4 of 90 files (theory minima only). Not started: the parts of N26, the 20 no-reference runs, N27 (blind runs, never run and never scored), phase B of the paper loop.
+- Saved in git: `saved_runs_2026-12-31.tar.xz` beside this file: every result file (t238/out, t238/late/thin, t238/g and older versions), the run scripts and job lists, and the reading, chart and Doc tools (v9, chart, clean). Unpack in the scratchpad; the scripts hold its absolute path (S=...), so change that if the path differs.
+- Only on this machine: `t238/late/cache/b3lyp_*` (116 finished B3LYP energies for pyridine, pyrimidine, thiophene and maleic anhydride; about 2.5 hours of the four lanes). Lost if the machine is replaced; no result depends on it.
+- To resume on this machine: `t238/late/start_sparse.sh` (claims are already moved aside; at most four quantum jobs), then `t238/watch3.sh` as a tracked background command, replaced before its 115 minutes end, and a check-in every 80 minutes. About 65 CPU-hours are left, some 16 hours on four lanes.
+- To resume on a new machine: unpack the archive, make a venv from docs/paper/requirements-frozen.txt, `git worktree add <S>/wt241 9a72b86`, then the same.
+- When the 90 files are in: `scripts/paper_benchmark.py partial <thin>`, v9/sparse.py b3lyp, chart/sparse.py b3lyp <png>; report to the user; fill the B3LYP cells of Table 6 and Sec. 4.1.
