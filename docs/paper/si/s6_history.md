@@ -70,7 +70,7 @@ What was known about the hybrid against separate predicates before the rules bel
 
 Also known were the hybrid's own B3LYP errors on 29 Dec, with the earlier offsets: 1.87 mÅ on average for ten test molecules, benzene 0.37, maleic anhydride 1.11 and hydrazoic acid 3.68.
 
-After the last two rows a prediction was written down (29 Dec, before any other sparse-data run): over the 18 molecules the hybrid's mean error with sparse data is not worse than that of separate predicates.
+After the last two rows a prediction was written down (29 Dec, before any other sparse-data run): over the 18 molecules the hybrid's mean error with sparse data is not worse than that of separate predicates. At HF this held against separate predicates as run, with both sparse sets and both kinds of target (17 molecules, Table 6 of the paper); the differences are smaller than their intervals.
 
 ## The rules, version by version
 
@@ -92,7 +92,7 @@ Times are those of the commit that holds each version.
 
 *A change of focus, not of rules.* On 31 December the author made sparse data the main question and put it in the title. The HF results with the full data had been read by then (undecided), no sparse-data run of the final version had started, and the formaldehyde test above was known. The sets, the rule and the six comparisons stayed as they were. The questions were renumbered with it: 1(a), 1(b), 2 and 3 in the table above are now 2(a), 2(b), 3 and 1.
 
-No comparison from the final runs had been read when any version was recorded, and the correlation test had never been run on real errors. The HF results of the final runs were first read on 30 December at 13:20 UTC, after the last version and before any B3LYP fit had finished. The B3LYP results with the full data were first read on 31 December at 05:36 UTC, when all of those fits had finished; no sparse-data fit had finished by then. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
+No comparison from the final runs had been read when any version was recorded, and the correlation test had never been run on real errors. The HF results of the final runs were first read on 30 December at 13:20 UTC, after the last version and before any B3LYP fit had finished. The B3LYP results with the full data were first read on 31 December at 05:36 UTC, when all of those fits had finished; no sparse-data fit had finished by then. The HF results with sparse data were first read on 31 December at 08:23 UTC, when all of those runs had finished and no B3LYP run with sparse data had. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
 and an editor's or referee's view. No outside spectroscopist has reviewed the rules.
 
 This history was compiled from the project's log of about 500 dated decisions, which is in the repository. It names the choices and results that we know to bear on the comparisons of the paper; tests of the program that changed nothing are not listed.

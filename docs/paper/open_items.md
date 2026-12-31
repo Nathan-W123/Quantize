@@ -5,6 +5,7 @@ points to an item here. Nothing is written before its run exists.
 
 **Filled on 31 December (HF, full data, commit 9a72b86):** abstract, Table 2 (MP2 rows), Table 8 (HF columns), Sec. 4.2 (HF), Table 11 (HF), Table 12 (HF).
 **Filled on 31 December (B3LYP, full data, same commit, read at 05:36 UTC after all 46 fits had finished):** abstract, Table 8, Sec. 4.2, Table 11, Table 12 with the text of Secs. 4.5 and 4.6.
+**Filled on 31 December (HF, sparse data, same commit, read at 08:23 UTC after all 90 HF files had finished):** abstract, Table 6 (HF columns), Sec. 4.1 (HF).
 The abstract quotes separate predicates *as run*; Sec. 3.9 says it quotes the main version (held in symmetry), so these two numbers change when the refits exist.
 
 | place | to fill | comes from |
@@ -25,7 +26,7 @@ The abstract quotes separate predicates *as run*; Sec. 3.9 says it quotes the ma
 | Sec. 3.8 | how far the constants alone move the reference's bonds | `paper_controls.py corrections` |
 | Sec. 3.9 | expected limits and chances from the real Hessians, single substitution included; the sentence on outside review, if one happens | `paper_controls.py power` |
 | Table 5 | the same with calculated force fields; PBE0 repeat | `paper_prior_shape.py` |
-| Sec. 4.1, the main question | Table 6 and Figure 2: 17 molecules, both weightings, bonds to hydrogen apart; Table 7: the 11 and 10 molecules with published corrections, with χ², averages with and without those above 0.5 mÅ | sparse-data runs |
+| Sec. 4.1, the main question | Table 6 for B3LYP; Figure 2; both weightings; the stricter versions of separate predicates; bonds to hydrogen apart; Table 7: the 11 and 10 molecules with published corrections, with χ², averages with and without those above 0.5 mÅ | sparse-data runs |
 | Sec. 4.2 | Figure 3 (bond error of each molecule); Table 8: in-symmetry version, class widths, MP2's angles, shared-error weights, matched diagonal prior, uncorrected MP2 values with tight widths; outcome by the rule beside the expected limit; molecules the hybrid loses on; repeats; Table 9 (blind test) beside the 19 | refits, blind runs |
 | Sec. 4.3 | prior widths from the final Hessians; Table 10: t, p values of 0, 1 and 2, width factors, common angle errors, repeats, and the value if the angles follow the bonds | `paper_prior_shape.py table` |
 | Sec. 4.4 | share fixed by the constants for all molecules; the hybrid against its expansion about the shifted minimum and against the single frequency calculation, with the largest change | ablation runs |

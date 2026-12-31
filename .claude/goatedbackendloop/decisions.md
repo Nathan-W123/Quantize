@@ -4090,3 +4090,13 @@
 - rms z, B3LYP: 0.49 (class offsets), 0.81 (MP2). Median CPU seconds: minimum 208, hybrid 5740, MP2 search 490, hybrid with MP2 targets 6256.
 - State of the rules: unchanged (D-522). Filled into the draft, S6 and the Google Doc.
 - Source: the reading was asked for by the user; the rest is mine
+
+### D-528 · T-238: the HF results with sparse data (2026-12-31)
+- Read at 08:23 UTC, after all 90 HF files had finished (no failure); no B3LYP sparse run had finished. 17 molecules (no sulfur dioxide, no benzene), weights of Eq. (7), against separate predicates as run. Mean bond error in mA:
+  - single substitution: class offsets 6.54, hybrid 5.66 (targets alone 8.72); MP2 targets 4.31, hybrid 3.69 (targets alone 4.39);
+  - parent alone: class offsets 7.80, hybrid 6.87; MP2 targets 4.51, hybrid 4.25.
+- Differences (95%; 99.2%; closer on): single, offsets -0.88 (-1.94 to 0.18; -2.38 to 0.63; 11 of 17), the one comparison here the rule can decide: not decided. Single, MP2 -0.63 (-1.69 to 0.44; 7 of 17). Parent, offsets -0.93 (-2.19 to 0.33; 11 of 17). Parent, MP2 -0.26 (-1.62 to 1.10; 7 of 17).
+- The prediction of D-496 (hybrid's mean not worse) held in all four, against this one version. Formaldehyde still loses (single 0.76 against 0.13; parent 0.88 against 0.17); thioformaldehyde loses most (6.7 against 2.6).
+- Unfavourable to both fits and in the paper: with MP2 targets and the parent alone neither fit improves on the targets by a measurable amount, and both make MP2's bonds to hydrogen (0.80) worse (1.4 hybrid, 2.6 separate predicates).
+- State of the rules: unchanged (D-522). Still to come: B3LYP, shared-error weights (to be shown first in Sec. 4.1), the versions held in symmetry, with class widths and with MP2's angles, published corrections.
+- Source: the report was promised to the user; the rest is mine

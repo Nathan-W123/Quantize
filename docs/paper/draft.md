@@ -4,7 +4,7 @@ Nathan Ward
 
 Independent researcher
 
-*Working draft of 31 December 2026. The results with the full data are in, those with sparse data are not. Everything that waits for calculations or for the author is marked ⟨pending⟩.*
+*Working draft of 31 December 2026. The results with the full data are in, and those with sparse data at HF. Everything that waits for calculations or for the author is marked ⟨pending⟩.*
 
 ## Abstract
 
@@ -13,7 +13,8 @@ bond lengths and angles that count as extra observations, with uncertainties set
 crystallography, adds a computed energy instead. We apply it to rotational constants corrected for vibration. One joint objective holds the misfit of the constants and the
 energy surface of one HF/6-31G or B3LYP/6-31G(d) calculation, whose minimum has first been moved to better bond lengths. The surface brings its own force constants and correlations; one overall uncertainty per level is still set by hand.
 
-The main question is whether this *hybrid fit* gives better structures than separate predicates when the data are sparse: the parent species alone, or with its singly substituted species. ⟨pending: the results with sparse data⟩
+The main question is whether this *hybrid fit* gives better structures than separate predicates when the data are sparse: the parent species alone, or with its singly substituted species.
+At HF, over 17 molecules, its mean bond error is 0.3 to 0.9 mÅ lower with either set and either kind of bond target, for example 5.7 against 6.5 mÅ with single substitution and targets corrected by class of bond. Every interval of the difference includes zero, so this does not decide the question. ⟨pending: sparse data at B3LYP and with the stricter versions of separate predicates⟩
 On reference molecules, and without any rotational data, we also measure how strongly the errors of such a surface follow the correlations of its Hessian.
 
 As a check we fit the full data of 18 molecules. With bond targets corrected by class of bond, the mean bond error of the hybrid fit is 3.8 mÅ on the HF surface and 1.6 mÅ on the B3LYP surface, against 4.7 and 2.0 mÅ for separate predicates on the same targets.
@@ -421,11 +422,38 @@ themselves a few milliångström too long, and about 20 mÅ for S–O, so they d
 
 ## 4. Results
 
-All fits come from one version of the program (commit 9a72b86). So far the fits with the full data are complete at both levels.
+All fits come from one version of the program (commit 9a72b86). So far the fits with the full data are complete at both levels, and those with sparse data at HF.
 
 ### 4.1 Accuracy with sparse data
 
-⟨pending: Table 6 and Figure 2, the parent alone and with its singly substituted species; Table 7, published corrections. The runs have started⟩
+At HF the hybrid's mean bond error is below that of separate predicates as run with both sparse sets and both kinds of target, by 0.3 to 0.9 mÅ (Table 6). Every interval of these differences includes zero.
+
+*Table 6. Mean bond errors (mÅ) with sparse data, over the same 17 molecules, weights of Eq. (7). The rows marked "each constant on its own" carry no verdict (Sec. 3.7).*
+
+| method | HF: parent alone | HF: single substitution | B3LYP: parent alone | B3LYP: single substitution |
+|---|---:|---:|---:|---:|
+| theory minimum | 14.6 | 14.6 | ⟨pending⟩ | ⟨pending⟩ |
+| **Class offsets** | | | | |
+| targets alone, no fit | 8.7 | 8.7 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, as run | 7.8 | 6.5 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, each constant on its own | 7.8 | 6.9 | ⟨pending⟩ | ⟨pending⟩ |
+| hybrid fit | 6.9 | 5.7 | ⟨pending⟩ | ⟨pending⟩ |
+| **MP2 targets** | | | | |
+| targets alone, no fit | 4.4 | 4.4 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, as run | 4.5 | 4.3 | ⟨pending⟩ | ⟨pending⟩ |
+| separate predicates, each constant on its own | 4.6 | 4.7 | ⟨pending⟩ | ⟨pending⟩ |
+| hybrid fit | 4.2 | 3.7 | ⟨pending⟩ | ⟨pending⟩ |
+
+*Single substitution with class offsets, HF.* This is the comparison that the rule can decide. The hybrid's mean error is 0.9 mÅ below that of separate predicates as run, with a 95% interval from 1.9 mÅ below to 0.2 mÅ above and an adjusted interval from 2.4 below to 0.6 above. The hybrid is closer to the reference for 11 of the 17 molecules.
+It gains most on dimethyl ether (1.3 against 6.4 mÅ), aziridine (5.0 against 7.8 mÅ) and pyridine (1.6 against 4.4 mÅ). It loses most on thioformaldehyde (6.7 against 2.6 mÅ), where the targets are off by 33 mÅ.
+
+*The other three cases, HF.* With the parent alone and class offsets the difference is again 0.9 mÅ (95% interval from 2.2 below to 0.3 above), and the hybrid is closer for 11 of the 17 molecules. With MP2 targets it is 0.6 mÅ with single substitution (1.7 below to 0.4 above) and 0.3 mÅ with the parent alone (1.6 below to 1.1 above), and the hybrid is closer for only 7 of the 17 in either case.
+Its advantage with MP2 targets lies in the bonds to hydrogen, 1.5 against 2.4 mÅ with single substitution. For bonds between heavy atoms the two fits differ little there (4.4 against 4.5 mÅ), and with the parent alone the hybrid is the worse one (5.1 against 4.7 mÅ).
+
+*What sparse data add to the targets, HF.* With single substitution the hybrid improves on its targets by 3.1 mÅ with class offsets (95% interval from 6.4 better to 0.2 worse) and by 0.7 mÅ with MP2 targets (1.5 better to 0.1 worse). With the parent alone the gains are 1.9 mÅ (5.3 better to 1.4 worse) and 0.1 mÅ (1.1 better to 0.8 worse).
+For MP2 targets and one species we therefore see no gain from the data, with either fit. MP2's bonds to hydrogen are already within 0.8 mÅ of the references, and on average both fits make them worse.
+
+⟨pending: Figure 2; B3LYP; shared-error weights; separate predicates held in symmetry, with class widths and with MP2's angles; Table 7, published corrections⟩
 
 ### 4.2 Accuracy with the full data
 
