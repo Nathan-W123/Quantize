@@ -343,7 +343,7 @@ point group [PS symmetric_space]. Names in brackets are functions or constants.
 - separate predicates held in symmetry: the benchmark's predicates on symmetric structures [PC benchmark_prior]; as run, refitted free from the saved arrays with each weighting [PC free_baseline].
 - class widths: the pool's leave-one-out errors by kind of bond, 1.48 and 0.49 deg for angles (0.98 and 0.48 without ammonia, a repeat); bonds without a class offset keep sigma_x [PS class_widths, ANGLE_ERROR_DEG, ANGLE_ERROR_LESS_AMMONIA_DEG; PC with_offset, predicate_widths].
 - the step that fits the class-offset targets to the theory's ring angles, 0.02 A/deg [bond_offsets.py offset_corrected_geometry; bond_offset_tilt.py bond_targets]; the repeat without it [PC targets_before_the_rings, one_hessian_unadjusted, same_weights_unadjusted].
-- both priors of question 1(b) at the size of the pool's errors, class offsets only [PC hybrid_pool_size, matched_pool_size].
+- both priors of question 2(b) at the size of the pool's errors, class offsets only [PC hybrid_pool_size, matched_pool_size].
 - outcomes and the two quoted limits [PC outcome, limits, MAIN]; rms z by kind of bond and its calibrated band [PC z_by_kind, bands].
 - one common error for each kind of angle in the correlation test [PS Strength.shifted, common].
 - with MP2 targets also MP2's angles, as run and in symmetry [PC VERSIONS].
@@ -364,6 +364,6 @@ point group [PS symmetric_space]. Names in brackets are functions or constants.
 - cost: every fit of the constants bears the g tensors' time and, at HF, the B3LYP minimum they need [PB electronic_cost; paper_figures.py fig_cost]; the corrections'
   part for separate predicates is one timed Hessian times 2(3N-6)+1 [PC corrections_seconds].
 - the reduced data take the test of the references from the full-data runs [PC full_fits, shift_of].
-- the blind test: its list [dev/blind_references.py] and its table, every method of Table 6 [scripts/paper_blind.py].
-- the round numbers of Sec. 4.2 for the 21 molecules [PS summary, "round"].
+- the blind test: its list [dev/blind_references.py] and its table, every method of Table 8 [scripts/paper_blind.py].
+- the round numbers of Sec. 4.3 for the 21 molecules [PS summary, "round"].
 - checks: a refit from the saved arrays must return the stored baselines to 0.01 mA and the run's own weights, or the table is refused [PC load, CHECK_MA].

@@ -33,7 +33,7 @@ The angle width of the fits as run is 75° per ångström of σₓ.
 | class widths without ammonia's angle | `class_widths_less_ammonia` | targets | theory minimum | the same with 0.98° and 0.48° |
 | MP2's angles | `same_weights_mp2_angles` | MP2 minimum | MP2 minimum | as in "held in symmetry" |
 | matched diagonal prior | `matched` | shifted minimum | shifted minimum | see below |
-| 1(b) at the size of the errors, class offsets only | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
+| 2(b) at the size of the errors, class offsets only | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
 | each constant weighted on its own | `classic` | targets | theory minimum | as in "held in symmetry"; the data without the 0.1% floor and without correlation between species |
 | the same about the uncorrected theory | `classic_theory` | theory minimum | theory minimum | the same |
 | uncorrected MP2 values, tight | `practised` | MP2 minimum | MP2 minimum | 3 mÅ, 0.3° (published fits use 2 mÅ and 0.2–0.3° for values from better calculations [Dindic2021; Dindic2022; Koziol2023]) |
@@ -95,7 +95,7 @@ electronic term. A constant the source does not print is left out.
 
 The table gives for each molecule the number of constants used, the largest miss of the reference structure (its rigid
 constants against the corrected ones), the largest change of a bond when the constants alone are fitted, and χ² of that fit
-with its degrees of freedom. The fit of the constants alone uses the full data, also for the reduced sets. A molecule for
+with its degrees of freedom. The fit of the constants alone uses the full data, also for the sparse sets. A molecule for
 which that change exceeds 0.5 mÅ is left out of a second average.
 
 ## The simulation behind "What to expect"

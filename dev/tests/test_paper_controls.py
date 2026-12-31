@@ -783,7 +783,7 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
     percent = lambda v: float(v.strip("%"))  # noqa: E731
     for v in got.values():                                                   # the widest version is never below the first
         assert float(v[11].split(";")[0]) >= float(v[10].split(";")[0]) - 0.005
-    assert all((v[9] == "-") == ("MP2" in k[0]) for k, v in got.items()) and text.count("both priors of 1(b)") == 2 * 3 * 3
+    assert all((v[9] == "-") == ("MP2" in k[0]) for k, v in got.items()) and text.count("both priors of 2(b)") == 2 * 3 * 3
     for v in got.values():                                                   # the whole rule is met no more often than its first line is clear
         assert percent(v[7]) + percent(v[8]) <= percent(v[6]) + 1e-9
     # the half-widths are those of 99.2% intervals: the adjustment for six comparisons, from the spread over molecules

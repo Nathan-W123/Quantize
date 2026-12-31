@@ -44,8 +44,8 @@ Dates come from the version history of the project; times are UTC. Errors are me
 - *Bond order.* On twelve test molecules, splitting the classes by bond order changed the hybrid's mean error from 3.54 to 3.14 mÅ at HF and from 1.87 to 1.93 mÅ at B3LYP. With five more C–C references the split passed a test fixed in advance (3.54 to 3.28 and 1.87 to 1.78 mÅ), while the same references without the split
   made matters worse (3.86 and 1.90 mÅ). The split was not adopted because it would have needed a bond-order step the program did not have. The final pool contains those five references without the split, by a rule that takes every molecule of the source that qualifies; that this had been the worse variant was known.
 - *C–S offset.* Adding the C–S references helped the sulfur rings but raised the error of thioformaldehyde, whose bond is C=S: 0.71 to 1.58 mÅ at HF and 0.97 to 1.79 at B3LYP.
-- *Reduced data.* Before the reduced-data runs were fixed, one test on formaldehyde at HF had given larger errors for the hybrid than for separate predicates: 1.6 against 0.3 mÅ with single substitution,
-  2.0 against 0.3 with the parent alone. In November, before separate predicates were run on reduced data, five test molecules had been fitted with one to three species: the hybrid improved on the theory's bonds in 9 of 10 cases, but in formaldehyde from the parent alone the bond error fell only from 14.15 to 8.57 mÅ while the angle error rose from 0.15 to 1.48°.
+- *Sparse data.* Before the sparse-data runs were fixed, one test on formaldehyde at HF had given larger errors for the hybrid than for separate predicates: 1.6 against 0.3 mÅ with single substitution,
+  2.0 against 0.3 with the parent alone. In November, before separate predicates were run on sparse data, five test molecules had been fitted with one to three species: the hybrid improved on the theory's bonds in 9 of 10 cases, but in formaldehyde from the parent alone the bond error fell only from 14.15 to 8.57 mÅ while the angle error rose from 0.15 to 1.48°.
 - *Electronic term.* On 25 Dec the source of every reference was read for whether it includes the electronic term: at least 16 of the 19 molecules then scored do, water does not, and ozone and sulfur dioxide could not be settled. The program's default was left without the term. The main fits were first set up without it too; it was added, on the author's decision, before any comparison had been read. In a development version with another data weighting, measured g tensors changed the hybrid's bond error by −0.18 mÅ (formaldehyde), −0.51 (thioformaldehyde), −0.03 (sulfur
   dioxide), +0.18 (ozone) and +0.01 (water).
 
@@ -65,12 +65,12 @@ What was known about the hybrid against separate predicates before the rules bel
 | | formic acid | 1.45 | 7.43 |
 | | ketene | 1.23 | 0.83 |
 | | thioformaldehyde | 0.63 | 1.11 |
-| 29 Dec | formaldehyde at HF, reduced data: single substitution | 1.64 | 0.28 |
+| 29 Dec | formaldehyde at HF, sparse data: single substitution | 1.64 | 0.28 |
 | | parent alone | 1.97 | 0.27 |
 
 Also known were the hybrid's own B3LYP errors on 29 Dec, with the earlier offsets: 1.87 mÅ on average for ten test molecules, benzene 0.37, maleic anhydride 1.11 and hydrazoic acid 3.68.
 
-After the last two rows a prediction was written down (29 Dec, before any other reduced-data run): over the 18 molecules the hybrid's mean error with reduced data is not worse than that of separate predicates.
+After the last two rows a prediction was written down (29 Dec, before any other sparse-data run): over the 18 molecules the hybrid's mean error with sparse data is not worse than that of separate predicates.
 
 ## The rules, version by version
 
@@ -89,6 +89,8 @@ Times are those of the commit that holds each version.
 | 30 Dec, 02:16 (a7ede8d) | the list of the six unseen molecules, fixed before any calculation on them; they get means and intervals, no verdict, and are never averaged with the 19 | also theory results without any fit from the new runs |
 
 | 30 Dec, 02:36 and 02:43 (499a656, 66037cf) | after round 6: the limit is defined (main version, and the version that allows most), because "the largest difference inside the interval" had not said which of six or eight intervals; a loss to one version with both weightings is named; the advice for each outcome is written down with 1 mÅ as the smallest difference that matters, which replaces the 0.5 mÅ of round 4; the correlation test gets a common error for each kind of angle, because simulations showed that such an error moves t from 2 to about 1.2; both priors of 1(b) are also compared at the size of the pool's errors; repeats with the bond targets before the ring step and with class widths without ammonia; references are judged by how far the constants move a bond | also theory results without any fit from the new runs, and from them the errors of the bond targets before and after the ring step |
+
+*A change of focus, not of rules.* On 31 December the author made sparse data the main question and put it in the title. The HF results with the full data had been read by then (undecided), no sparse-data run of the final version had started, and the formaldehyde test above was known. The sets, the rule and the six comparisons stayed as they were. The questions were renumbered with it: 1(a), 1(b), 2 and 3 in the table above are now 2(a), 2(b), 3 and 1.
 
 No comparison from the final runs had been read when any version was recorded, and the correlation test had never been run on real errors. The HF results of the final runs were first read on 30 December at 13:20 UTC, after the last version and before any B3LYP fit had finished. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
 and an editor's or referee's view. No outside spectroscopist has reviewed the rules.

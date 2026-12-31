@@ -38,7 +38,7 @@ for _arm, _targets in (("hybrid", "class offsets"), ("hybrid_mp2", "MP2")):
             METHODS += [(f"separate predicates, MP2's angles too, in symmetry; {_say}", _arm, ("fits", "same_weights_mp2_angles"), _w),
                         (f"separate predicates, MP2's angles too, as run; {_say}", _arm, ("free_baseline", "same_weights_mp2_angles"), _w)]
         METHODS += [(f"matched diagonal prior; {_say}", _arm, ("fits", "matched"), _w)]
-        if _arm == "hybrid":                                     # question 1(b) again, both priors at the size of the pool's errors (D-518)
+        if _arm == "hybrid":                                     # question 2(b) again, both priors at the size of the pool's errors (D-518)
             METHODS += [(f"hybrid at the size of the errors; {_say}", _arm, ("fits", "hybrid_pool_size"), _w),
                         (f"matched diagonal prior at the size of the errors; {_say}", _arm, ("fits", "matched_pool_size"), _w)]
 METHODS += [("separate predicates, each constant weighted on its own; class offsets", "hybrid", ("fits", "classic"), "0.1%"),

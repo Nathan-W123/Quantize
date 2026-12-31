@@ -4072,3 +4072,12 @@
 - Correction of my own: on 31 December I told the user that hiding one species and predicting it had not been tried. `scripts/holdout_validation.py` does that (README: better than theory on 5 of 5 molecules at B3LYP, old code). A study over all molecules has not been done.
 - Source: order change mine, following the user's question; reversible (jobs_all.txt, jobs_noref.txt)
 - Revisit if: the user wants another order.
+
+### D-526 · T-238: sparse data is the paper's main question; new title (2026-12-31)
+- Decision: title "Quantum refinement of equilibrium structures from sparse rotational data through a joint objective". Question 1 is now the hybrid against separate predicates with the parent alone or with its singly substituted species; the full data (old question 1) is question 2 and a check. Old 2 is 3; 4 stays. Results: 4.1 sparse (Tables 6, 7, Figure 2), 4.2 full (Tables 8, 9, Figure 3), 4.3 correlations (Table 10). "Reduced data" is called "sparse data".
+- Known when decided: the HF results with the full data (undecided), the formaldehyde test the hybrid lost (D-496). No sparse-data run of the final version had started (checked 03:08 UTC: no lane, no file). The paper says this in Sec. 3.8 and S6.
+- Unchanged: sets, versions, rule, six comparisons, thresholds, prediction (D-494, D-496, D-519, D-522). One line added to Table 4 without a verdict: single substitution with MP2 targets, which the runs include anyway.
+- "Quantum refinement" is the crystallographers' term and is credited as such (Ryde 2002); no claim to be first with it in the gas phase.
+- Why: it is the engine's stated purpose, and full data is where the prior matters least.
+- Source: stated by user (2026-12-31, "yeah make that change please", to the question about focus and title)
+- Revisit if: never because of the results; they are reported whichever way they come out.

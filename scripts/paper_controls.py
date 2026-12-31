@@ -449,7 +449,7 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
         out["fits"]["classic_theory"] = {"0.1%": score(inp.fit(inp.classic_data(), benchmark_prior(inp, mol, {})))}
         scan("class_widths_less_ammonia", benchmark_prior(inp, mol, centres, level=run["level"], angle_deg=ps.ANGLE_ERROR_LESS_AMMONIA_DEG[run["level"]]))
     part = 1e-3 * TARGET_ERROR_MA[run["level"]] / float(z["sigma_x_ang"])
-    if arm == "hybrid":                                           # D-518: both priors of question 1(b) at the size of the pool's errors
+    if arm == "hybrid":                                           # D-518: both priors of question 2(b) at the size of the pool's errors
         scan("hybrid_pool_size", inp.surface(inp.alpha / part ** 2))
     out["matched_exists"] = inp.spanned()                         # else this molecule goes without that prior, and the tables say so (D-521)
     if out["matched_exists"]:
@@ -681,9 +681,9 @@ def power(out_dir: Path, draws=4000, seed=20261230) -> str:
                              + f" | {np.mean(np.abs(mean[first]) > half[first]):.1%} | {better.mean():.1%} | {worse.mean():.1%} | {'-' if np.isnan(loses) else f'{loses:.1%}'} | {np.median(bound):.2f}; {np.median(bound / base):.0%}"
                              + f" | {np.median(most[0]):.2f}; {np.median(most[1]):.0%} |")
                 tail.append(f"{what}: the hybrid's rms z expected at these errors, structure {word}, errors of the constants {state}: {np.median(pooled_z([x['z'] for x in sims])):.2f}")
-                if arm == "hybrid":                                       # what question 1(b) can show once the widths have the errors' size
+                if arm == "hybrid":                                       # what question 2(b) can show once the widths have the errors' size
                     e = {(w, q): np.mean([x[w, q].mean() for x in sims]) for w in WEIGHTS for q in ("surface_pool_size", "matched_pool_size")}
-                    tail.append(f"{what}: both priors of 1(b) at the size of the pool's errors, structure {word}, errors of the constants {state}: hybrid minus matched "
+                    tail.append(f"{what}: both priors of 2(b) at the size of the pool's errors, structure {word}, errors of the constants {state}: hybrid minus matched "
                                 + ", ".join(f"{e[w, 'surface_pool_size'] - e[w, 'matched_pool_size']:+.3f} mA of {e[w, 'matched_pool_size']:.2f} ({'Eq. (7)' if w == '0.1%' else w})" for w in WEIGHTS))
         z = [simulated(*i, level, "surface", draws, np.random.default_rng([seed, 99, j]), 0)["z"] for j, i in enumerate(inputs)]
         tail.append(f"{what}: rms z of a calibrated posterior, 95% band: {bands([i for i, _ in inputs], z)}")
@@ -839,7 +839,7 @@ def primary(out_dir: Path, got: dict, use_keys: dict) -> list:
 
 
 #: Pairs of refits that differ in one thing (D-518): (words, the first, the second).
-PAIRS = [("1(b), both priors at the size of the pool's errors: hybrid minus matched diagonal", "hybrid_pool_size", "matched_pool_size"),
+PAIRS = [("2(b), both priors at the size of the pool's errors: hybrid minus matched diagonal", "hybrid_pool_size", "matched_pool_size"),
          ("the hybrid at the size of the pool's errors minus separate predicates, one width per kind of bond", "hybrid_pool_size", "class_widths"),
          ("targets before the step that fits them to the ring angles: frequency calculation only, minus separate predicates", "one_hessian_unadjusted", "same_weights_unadjusted"),
          ("the same with the targets as used", "one_hessian", "same_weights")]

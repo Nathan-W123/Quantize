@@ -112,7 +112,7 @@ def test_every_row_is_the_fit_its_words_name_against_the_hybrid_of_its_own_targe
             rows = {f"{k}; {targets}, {words}": (_value(*v, w), hybrid) for k, v in {**fits, **extra}.items()}
             if targets == "class offsets":
                 rows[f"the constants alone; {words}"] = _value("fits", "none", w), hybrid
-                size = _value("fits", "hybrid_pool_size", w)                  # question 1(b) at the size of the errors: against each other
+                size = _value("fits", "hybrid_pool_size", w)                  # question 2(b) at the size of the errors: against each other
                 rows[f"matched diagonal prior at the size of the errors; {targets}, {words}"] = _value("fits", "matched_pool_size", w), size
                 got = _cells(text, f"hybrid at the size of the errors; {targets}, {words}")
                 assert float(got[1]) == near(size) and float(got[2]) == near(size / 7) and got[3] == ""

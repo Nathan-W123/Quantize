@@ -15,8 +15,8 @@ Theil and Goldberger, and the field's own reviews are said to print it (Demaison
 should be, before submission.
 
 **2. Your comparison does not isolate the prior.**
-Correct for question 1(a), and Sec. 3.7 lists the differences. Question 1(b), the matched diagonal prior, removes most of them, but average
-bond errors cannot settle it: the difference expected there is below 1%, and still small when both priors are narrowed to the size of the errors. That is why question 2 is measured without rotational data (Sec. 3.10). ⟨results⟩
+Correct for questions 1 and 2(a), and Sec. 3.7 lists the differences. Question 2(b), the matched diagonal prior, removes most of them, but average
+bond errors cannot settle it: the difference expected there is below 1%, and still small when both priors are narrowed to the size of the errors. That is why question 3 is measured without rotational data (Sec. 3.10). ⟨results⟩
 
 **3. Nobody weights rotational data like that. A 0.1% floor throws the data away.**
 It does blunt them: with it, the constants alone fix a bond only to about 15 mÅ (median). It is there because the cheap
@@ -35,6 +35,10 @@ A double-hybrid level would be the fair competitor at the cost of our MP2 step. 
 Yes. The inverse Hessian is what the fit uses, because the energy itself is the prior. Sec. 3.10 measures which pattern the errors follow, and t = 2 is
 the other candidate. No fit with it is reported, because the comparisons were fixed first; Sec. 5.3 says so and leaves it for later. A value of t near 1.7 to 2 would not
 show by itself that forces are the cause: errors of the bond targets that the angles follow give about 1.7 too. ⟨results⟩
+
+**5b. Sparse data became the main question only after you had seen the full-data results.**
+Yes, on 31 December 2026, and Sec. 3.8 says so. The HF results with the full data had been read and were undecided. No sparse-data run of the final version had started,
+and the only comparison with separate predicates on sparse data that we knew, formaldehyde at HF, had gone against the hybrid. The sets, the rule and the six comparisons that can be decided were fixed on 29 and 30 December and did not change.
 
 ## Method
 
@@ -67,7 +71,7 @@ isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. The paper's ru
 **13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and Sec. 3.9 says so in advance. What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP in the main version and wider over all versions. What we advise for each outcome was written down before the results, with 1 mÅ as the smallest difference that matters.
 
 **14. Your references come from the same constants you fit.** Yes, so the test is whether cheap corrections and generic weights
-recover the published structure, not whether the measurements are right. The reduced sets test it with most constants withheld.
+recover the published structure, not whether the measurements are right. The sparse sets test it with most constants withheld.
 
 **15. Six comparisons and no correction?** The rule uses intervals adjusted for six.
 
