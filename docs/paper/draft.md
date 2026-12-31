@@ -2,7 +2,7 @@
 
 Nathan Ward
 
-⟨pending: affiliation⟩
+Independent researcher
 
 *Working draft of 31 December 2026. The Hartree–Fock results with the full data are in. Everything that waits for calculations or for the author is marked ⟨pending⟩.*
 

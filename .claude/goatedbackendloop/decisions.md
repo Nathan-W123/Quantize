@@ -4047,7 +4047,7 @@
 - Source: the reading was asked for by the user; the rest is mine
 
 ### D-523 · T-238: title, author and a clean draft (2026-12-31)
-- Decision: the paper is called "Equilibrium structures from rotational constants with the energy surface of an inexpensive quantum calculation as the prior"; the author is Nathan Ward; the affiliation is open. The HF numbers of D-522 are filled in. All working notes left the draft for docs/paper/open_items.md, and what is missing carries one kind of mark (pending). The user's Google Doc now holds this draft in place of the old outline.
+- Decision: the paper is called "Equilibrium structures from rotational constants with the energy surface of an inexpensive quantum calculation as the prior"; the author is Nathan Ward; the affiliation is "Independent researcher" for now (stated by user, 2026-12-31). The HF numbers of D-522 are filled in. All working notes left the draft for docs/paper/open_items.md, and what is missing carries one kind of mark (pending). The user's Google Doc now holds this draft in place of the old outline.
 - Why: the user asked for the title, the name, the data that exist, and a clean, well formatted paper. The title says what is done and claims no advantage, since the HF comparison is undecided.
 - The abstract quotes separate predicates as run and says that the intervals include zero; Sec. 3.9 names the version held in symmetry as the main one, so those two numbers change when the refits exist. No rule changed.
 - Alternatives considered: waiting for B3LYP before filling anything (the user asked for the data now).

@@ -8,7 +8,7 @@ The abstract quotes separate predicates *as run*; Sec. 3.9 says it quotes the ma
 
 | place | to fill | comes from |
 |---|---|---|
-| title page | affiliation | the author |
+| title page | the affiliation is "Independent researcher" for now (the author, 31 December); confirm before submission | the author |
 | abstract | B3LYP; the main version of separate predicates; outcome by the rule or the limits excluded in the main and in every version; the difference when only correlations differ; t at both levels with intervals (about 1.7 is expected if the angles merely follow independent bond errors); singly substituted species, parent alone; errors over stated standard deviations at both levels; one concluding sentence | all runs |
 | Sec. 1 | the originals of 1998–2001 and the 2006 paper, to be read in full; the functional is quoted from the 2017 review | the author, through a library |
 | Sec. 2.1 | 1/λ in kelvin at both levels | run inputs |
