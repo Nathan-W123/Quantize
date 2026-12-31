@@ -53,9 +53,10 @@ C–F bonds 26–35 mÅ too long in our reference molecules. Much of it is regul
 and a quantum energy [Sigfridsson2002; Ryde2003]. Bond lengths improved by pair of elements [Penocchio2015] have been proposed as predicates
 [Ceselin2021], as has an offset taken from the same bond in another molecule [DemaisonLievin2024].
 
-Every ingredient of this paper is therefore known, and so is the general form, because mixed estimation allows any covariance for the predicates [TheilGoldberger1961]. We claim no new method.
-Two things we have not found. The first is a measurement of how the errors of an inexpensive surface are correlated: not at all, as its inverse Hessian says, or as independent errors of its forces would make them (Sec. 2.2). The errors of predicted rotational constants have been calibrated statistically [Lee2020], but that is another question.
-The second is a controlled test, in fits to rotational constants, of whether the inverse Hessian helps as the covariance of the prior. ⟨pending: the original papers of 1998–2001 and 2006, so far read only as abstracts⟩
+Every ingredient of this paper is therefore known, and so is the general form, because mixed estimation allows any covariance for the predicates [TheilGoldberger1961]. We do not claim the method's form.
+Three things we have not found. The first is the application: a fit to rotational constants in which a quantum energy surface, and so its inverse Hessian as the covariance, is the prior.
+The second is a measurement of how the errors of an inexpensive surface are correlated: not at all, as its inverse Hessian says, or as independent errors of its forces would make them (Sec. 2.2). The errors of predicted rotational constants have been calibrated statistically [Lee2020], but that is another question.
+The third is a controlled test, in such fits, of whether the inverse Hessian helps as the covariance of the prior. ⟨pending: the original papers of 1998–2001 and 2006, so far read only as abstracts⟩
 
 In the *hybrid fit* the quantum energy surface itself, moved to better bond lengths and scaled by one factor, is the prior. With *separate predicates* each bond and angle has its own computed value and its own width, and no
 correlation is stated. We ask four questions:

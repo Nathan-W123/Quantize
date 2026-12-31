@@ -8,7 +8,7 @@ final runs are marked ⟨results⟩. Section numbers are those of `draft.md`.
 **1. What is new? Offset forces, quantum refinement and corrected predicates all exist.**
 All three do, and Sec. 1 says so (Fogarasi 1992; Ryde 2002, 2003; Sigfridsson 2002; Ceselin 2021). What we did not find is a fit
 to rotational constants whose prior covariance is the inverse Hessian of one cheap calculation, or a controlled test of
-whether that helps. The test is the contribution, whichever way it comes out, together with the measurement of how the errors of a cheap surface are correlated
+whether that helps. The application and the test are the contribution, whichever way it comes out, together with the measurement of how the errors of a cheap surface are correlated
 (Sec. 3.10), for which we found no earlier example. That a correlated prior is *possible* is not new: mixed estimation has allowed any covariance since
 Theil and Goldberger, and the field's own reviews are said to print it (Demaison 2007, Sec. 4.5, to be read).
 *Weak spot:* the 1998–2001 papers of the Moscow group have not been read in the original. One of them (Kochikov 1999)

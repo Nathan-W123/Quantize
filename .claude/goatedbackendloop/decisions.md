@@ -4061,4 +4061,5 @@
 - Not checked: Demaison 2007, Sec. 4.5 (no readable copy). Not cited until read; Theil and Goldberger 1961 already carry the point.
 - Decision: a curve over sigma_x (0.25 to 4 times, both priors, both weightings) joins the refits as `width_curve`, labelled as added after the HF results, no verdict. sigma_x, the rules and the main comparisons stay as they are (D-522).
 - Source: the review was given by the user; the assessment and the additions are mine
+- Amended the same day: the first rewrite had dropped the application (a rotational-constant fit with the surface as prior) from what the paper offers; the user pointed out that it is an application as well as a test. Sec. 1 now names three things: application, measurement, test.
 - Revisit if: the user has a run of the correlation test of their own, or reads Demaison 2007.
