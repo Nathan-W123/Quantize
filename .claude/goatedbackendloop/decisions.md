@@ -4063,3 +4063,12 @@
 - Source: the review was given by the user; the assessment and the additions are mine
 - Amended the same day: the first rewrite had dropped the application (a rotational-constant fit with the surface as prior) from what the paper offers; the user pointed out that it is an application as well as a test. Sec. 1 now names three things: application, measurement, test.
 - Revisit if: the user has a run of the correlation test of their own, or reads Demaison 2007.
+
+### D-525 · T-238: the sparse-data runs come next, before the molecules without a reference (2026-12-31)
+- Why: the user asked why nothing had been computed on sparse data, the engine's stated purpose (README, first lines). They are right about the order: the full sets came first and the sparse runs last, although D-494 itself says the prior matters least with full data. What existed: five molecules with one to three species at an old commit (README), and one formaldehyde test at HF that the hybrid lost (D-496).
+- Decision: as each main lane finishes the B3LYP fits, a sparse lane starts: 18 held-out molecules, parent and single substitution, class offsets and MP2 targets, HF then B3LYP, at the frozen commit 9a72b86. The 20 runs of the five molecules without an equilibrium reference go last.
+- Unchanged: the sets, versions, rules, intervals and the prediction (D-494, D-496, D-519). Only the order of the runs moves, so nothing is chosen by a result (D-522).
+- Open for the user: whether sparse data becomes the paper's main question and enters the title. To be asked when the HF sparse table exists; whichever way it comes out, it is reported.
+- Correction of my own: on 31 December I told the user that hiding one species and predicting it had not been tried. `scripts/holdout_validation.py` does that (README: better than theory on 5 of 5 molecules at B3LYP, old code). A study over all molecules has not been done.
+- Source: order change mine, following the user's question; reversible (jobs_all.txt, jobs_noref.txt)
+- Revisit if: the user wants another order.
