@@ -4081,3 +4081,12 @@
 - Why: it is the engine's stated purpose, and full data is where the prior matters least.
 - Source: stated by user (2026-12-31, "yeah make that change please", to the question about focus and title)
 - Revisit if: never because of the results; they are reported whichever way they come out.
+
+### D-527 · T-238: the B3LYP results with the full data (2026-12-31)
+- Read at 05:36 UTC, after all 46 fits had finished (no failure), because the user asked for a report then. Of the sparse runs only HF theory minima existed, no fit.
+- B3LYP, 18 molecules, mean bond error in mA: minimum 7.33, class offsets alone 2.90, separate predicates 2.05 (Eq. 7) and 2.21 (own weights), hybrid 1.59; MP2 alone 4.23, separate predicates 2.28 and 2.27, hybrid 2.66. Angles in degrees: 0.47; 0.30, 0.27, 0.15; 0.23; 0.31, 0.28, 0.19.
+- Hybrid minus separate predicates as run, Eq. (7): class offsets -0.46 (95% -0.86 to -0.06; 99.2% -1.03 to 0.11; closer on 10 of 18); MP2 targets +0.39 (95% -0.22 to 0.99; 99.2% -0.47 to 1.24; closer on 6 of 18). With D-522 all four adjusted intervals hold zero: no comparison with the full data is decided so far. The refits (in symmetry, class widths, MP2's angles, shared-error weights) are still to come.
+- Also: the hybrid with MP2 targets has the same mean error at both levels (2.665 and 2.662) by coincidence; the molecules differ (pyrimidine 4.13 and 0.76). At B3LYP it is worse than with class offsets by 1.08 (95% 0.35 to 1.80).
+- rms z, B3LYP: 0.49 (class offsets), 0.81 (MP2). Median CPU seconds: minimum 208, hybrid 5740, MP2 search 490, hybrid with MP2 targets 6256.
+- State of the rules: unchanged (D-522). Filled into the draft, S6 and the Google Doc.
+- Source: the reading was asked for by the user; the rest is mine
