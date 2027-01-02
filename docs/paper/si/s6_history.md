@@ -2,6 +2,18 @@
 
 Dates come from the version history of the project; times are UTC. Errors are mean rms bond errors of test molecules in the version of that day.
 
+*In short.* No parameter was fitted to the test molecules, but they were not unseen. The sections below give the details.
+
+- Their scores were in view when the meaning of σₓ (26–27 November), the bond classes (1–4 December), and the data weights and default targets (17–25 December) were settled.
+  All 19 were used to accept the final offsets (29 December).
+- The two sparse data sets and the first rule of the comparison were written down on 29 December, before any comparison from the final runs was read, but not blindly. Earlier
+  versions of the main comparison had been read on many of the molecules, and before the first rule a test with sparse data on formaldehyde at HF had shown larger errors for the
+  hybrid than for separate predicates.
+- The rules were changed after each of six rounds of review by an AI assistant, recorded between 29 December, 23:39 and 30 December, 02:43; the rule for "more accurate" has not changed since. Table 4 changed twice later (below: 30 December, 05:03, and 31 December). No outside spectroscopist has reviewed the work.
+- Sparse data became the main question on 31 December at 03:09, after the HF results with the full data had been read (30 December, 13:20) and before any final run with sparse data had started.
+- An interval over molecules speaks about a population of similar molecules, but ours were chosen because data and references exist, and their scores shaped the program, so the stated
+  coverage of the intervals is not guaranteed.
+
 ## What was decided with scores of test molecules in view
 
 | date (2026) | molecules added | decisions of the same period |
@@ -13,7 +25,7 @@ Dates come from the version history of the project; times are UTC. Errors are me
 | 24–25 Dec | cyclopropanone, furan, 1,2,4-triazole, oxazole, hydrazoic acid | a narrower prior tried and dropped; MP2 targets found no better under another data weighting (B3LYP, ten, 0.69 to 0.78 mÅ); class offsets stay the default |
 | 29 Dec | dimethyl ether | offsets refitted on equilibrium references; final version |
 
-- *Prior widths.* 20 and 7 mÅ were set early on nine molecules, the four also in the offsets pool and the five without an equilibrium reference, and have not changed. A
+- *Prior widths.* 20 and 7 mÅ are estimates of each level's own bond error before any offset, the program's defaults by level since 9 November (ef732c6). They were set early on nine molecules, the four also in the offsets pool and the five without an equilibrium reference (not fitted for the paper, see 2 January 2027 below), and have not changed. A
   narrower width, set molecule by molecule, was tried at B3LYP under another data weighting and dropped: the mean error of the 19 molecules then scored (not
   the present 19) rose from 1.05 to 1.15 mÅ, with ten of the present test molecules worse (1.08 to 1.29) and four of five others better.
 - *Data weights.* Several ways of weighting the constants were tried. The main fits use the one the program had when the comparison was fixed, Eq. (7), although others gave smaller errors. The hybrid's mean errors in mÅ, under Eq. (7) and under the trial weighting:
@@ -44,8 +56,9 @@ Dates come from the version history of the project; times are UTC. Errors are me
 - *Bond order.* On twelve test molecules, splitting the classes by bond order changed the hybrid's mean error from 3.54 to 3.14 mÅ at HF and from 1.87 to 1.93 mÅ at B3LYP. With five more C–C references the split passed a test fixed in advance (3.54 to 3.28 and 1.87 to 1.78 mÅ), while the same references without the split
   made matters worse (3.86 and 1.90 mÅ). The split was not adopted because it would have needed a bond-order step the program did not have. The final pool contains those five references without the split, by a rule that takes every molecule of the source that qualifies; that this had been the worse variant was known.
 - *C–S offset.* Adding the C–S references helped the sulfur rings but raised the error of thioformaldehyde, whose bond is C=S: 0.71 to 1.58 mÅ at HF and 0.97 to 1.79 at B3LYP.
-- *Sparse data.* Before the sparse-data runs were fixed, one test on formaldehyde at HF had given larger errors for the hybrid than for separate predicates: 1.6 against 0.3 mÅ with single substitution,
-  2.0 against 0.3 with the parent alone. In November, before separate predicates were run on sparse data, five test molecules had been fitted with one to three species: the hybrid improved on the theory's bonds in 9 of 10 cases, but in formaldehyde from the parent alone the bond error fell only from 14.15 to 8.57 mÅ while the angle error rose from 0.15 to 1.48°.
+- *Sparse data.* Both sparse sets were fixed before the runs of this paper, but not blindly. By the project's log they were written down before any run with them (D-494, recorded with the code on 29 December at 21:41, 961b3dd).
+  The test of that code on formaldehyde at HF, the same evening, gave larger errors for the hybrid than for separate predicates: 1.6 against 0.3 mÅ with single substitution, 2.0 against 0.3 with the parent alone.
+  This was known when the first rule was written (23:07) and when sparse data became the main question. In November, before separate predicates were run on sparse data, five test molecules had been fitted with one to three species: the hybrid improved on the theory's bonds in 9 of 10 cases, but in formaldehyde from the parent alone the bond error fell only from 14.15 to 8.57 mÅ while the angle error rose from 0.15 to 1.48°.
 - *Electronic term.* On 25 Dec the source of every reference was read for whether it includes the electronic term: at least 16 of the 19 molecules then scored do, water does not, and ozone and sulfur dioxide could not be settled. The program's default was left without the term. The main fits were first set up without it too; it was added, on the author's decision, before any comparison had been read. In a development version with another data weighting, measured g tensors changed the hybrid's bond error by −0.18 mÅ (formaldehyde), −0.51 (thioformaldehyde), −0.03 (sulfur
   dioxide), +0.18 (ozone) and +0.01 (water).
 
@@ -89,10 +102,52 @@ Times are those of the commit that holds each version.
 | 30 Dec, 02:16 (a7ede8d) | the list of the six unseen molecules, fixed before any calculation on them; they get means and intervals, no verdict, and are never averaged with the 19 | also theory results without any fit from the new runs |
 
 | 30 Dec, 02:36 and 02:43 (499a656, 66037cf) | after round 6: the limit is defined (main version, and the version that allows most), because "the largest difference inside the interval" had not said which of six or eight intervals; a loss to one version with both weightings is named; the advice for each outcome is written down with 1 mÅ as the smallest difference that matters, which replaces the 0.5 mÅ of round 4; the correlation test gets a common error for each kind of angle, because simulations showed that such an error moves t from 2 to about 1.2; both priors of 1(b) are also compared at the size of the pool's errors; repeats with the bond targets before the ring step and with class widths without ammonia; references are judged by how far the constants move a bond | also theory results without any fit from the new runs, and from them the errors of the bond targets before and after the ring step |
+| 30 Dec, 05:03 (1951e8d) | after an independent check of the analysis scripts: question 2(b) at the size of the errors is asked with class offsets only, because MP2 targets have no reference pool (a correction of Table 4); a molecule whose nearly linear angle allows no matched diagonal prior goes without that one comparison and is named (one of the blind six, none of the 19) | nothing new |
+
+*The blind test.* Its list came from a search of open sources, which gave 13 candidates that this project had never named (propane had been, and is therefore out). The rule that picked
+six of them (S2) uses only what the sources print, no calculation. The references of cyclopropenone and propadienylidene were known to be the least certain, and peroxyformic acid was expected to fail at HF, before any calculation on them.
 
 *A change of focus, not of rules.* On 31 December the author made sparse data the main question and put it in the title. The HF results with the full data had been read by then (undecided), no sparse-data run of the final version had started, and the formaldehyde test above was known. The sets, the rule and the six comparisons stayed as they were. The questions were renumbered with it: 1(a), 1(b), 2 and 3 in the table above are now 2(a), 2(b), 3 and 1.
 
-No comparison from the final runs had been read when any version was recorded, and the correlation test had never been run on real errors. The HF results of the final runs were first read on 30 December at 13:20 UTC, after the last version and before any B3LYP fit had finished. The B3LYP results with the full data were first read on 31 December at 05:36 UTC, when all of those fits had finished; no sparse-data fit had finished by then. The HF results with sparse data were first read on 31 December at 08:23 UTC, when all of those runs had finished and no B3LYP run with sparse data had. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
+No comparison from the final runs had been read when any version was recorded, and the correlation test had never been run on real errors. One more score of the hybrid alone was seen in the log of the runs on 30 December at about 04:20 UTC, that of maleic anhydride at HF, without another method's beside it. The HF results of the final runs were first read on 30 December at 13:20 UTC, after the last version and before any B3LYP fit had finished. The B3LYP results with the full data were first read on 31 December at 05:36 UTC, when all of those fits had finished; no sparse-data fit had finished by then. The HF results with sparse data were first read on 31 December at 08:23 UTC, when all of those runs had finished and no B3LYP run with sparse data had. Each round of review was done by an AI assistant, with separate readers for spectroscopy, statistics, electronic structure, clarity
 and an editor's or referee's view. No outside spectroscopist has reviewed the rules.
+
+## Changes after results had been read
+
+Everything here is later than the last version of the rules. None of it changed the rule, its six comparisons, the versions of separate predicates, the advice for each outcome, the 1 mÅ or σₓ.
+
+| recorded | what changed | known at the time |
+|---|---|---|
+| 31 Dec 2026, 02:39 (67ecf80) | a curve over σₓ for both kinds of fit joins the refits (S5), after a review from outside the project; no verdict | the HF results with the full data |
+| 31 Dec 2026, 03:09 (f9d2e23) | sparse data becomes the main question, with a new title (above); the sparse runs go before those of the molecules without a reference; single substitution with MP2 targets gets a line in Table 4, without a verdict | the same |
+| 2 Jan 2027 | the paper is cut and filled out; one comparison joins; 20 runs are dropped (next section) | the HF and B3LYP results with the full data, and the HF results with sparse data |
+
+## 2 January 2027: the paper cut and filled out
+
+*Known then.* The HF results with the full data, read on 30 December; the B3LYP results with the full data and the HF results with sparse data, both read on 31 December. The B3LYP fits with sparse data were still running, and no result of theirs had been read.
+
+*Added.*
+
+- Fits with some bonds and angles held at computed values (S5, `held_hydrogen` and `held_angles`), because that is common practice. They carry no verdict. Their definition was written down before any of them had been made on a real run; only the numbers of molecules that can have them had been counted.
+- Table 5, one molecule from start to finish. A rule picks it: the molecule whose difference between the hybrid and separate predicates is the median one in the main sparse comparison (HF, single substitution, class offsets). Those differences were known when the rule was written.
+- Chart 1, a drawing of the test molecules; Figure 2, the mean bond error against the data set; Figure 3, the bond error of each molecule, which takes the place of most of the numbers by molecule in Secs. 4.1 and 4.2.
+
+*Moved, not deleted.* To S5: the table of what follows from each outcome, the simulations behind "What to expect", old Table 5 (what the correlation test can tell apart) with its text, and details of the fits. To this part: what Secs. 3.6, 3.8 and 3.9 said about what was known when.
+The main text now gives the warning that the scores of the test molecules were known once, in Sec. 3.6, and in one sentence of the abstract.
+
+*Dropped.* Twenty runs: five molecules without an equilibrium reference (acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride and isocyanic acid), at two levels, with class offsets and with MP2 targets. They could not have been scored against an equilibrium structure. None of the 20 had been run, so no result was left out; only the theory minima of the five had been computed.
+The same molecules had been fitted with earlier versions of the program, when σₓ was set (above). The CCSD(T) minima of three of them, fluoroacetylene, formyl fluoride and isocyanic acid, stay as markers of cost (Sec. 3.11). Four further molecules, which are also in the offsets pool (chlorofluoromethane, ozone, vinyl fluoride and water), stay in S1.
+
+*Renumbered.* Records older than this date use the numbers on the left.
+
+| before | now |
+|---|---|
+| Sec. 2.5, the fits in brief | part of Sec. 3.7 |
+| Sec. 4.4, what the prior and the constants each decide | part of Sec. 4.1 |
+| Secs. 4.5 and 4.6, uncertainties and cost | Secs. 4.4 and 4.5 |
+| Table 1, the fits in brief | Table 3 |
+| Tables 2 and 3, errors before any fit, all and by kind of bond | Tables 1 and 2 |
+| Table 5, what the correlation test can tell apart | Table S5.5 |
+| – | Table 5, one molecule from start to finish |
 
 This history was compiled from the project's log of about 500 dated decisions, which is in the repository. It names the choices and results that we know to bear on the comparisons of the paper; tests of the program that changed nothing are not listed.

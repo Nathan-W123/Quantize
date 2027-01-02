@@ -1,5 +1,8 @@
 # S2. Notes to the tables of references and constants
 
+`s2_molecules.csv` and `s2_constants.csv` also list acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride and isocyanic acid, for which
+we have no equilibrium structure to score against. The paper has no fit of them (S6, 2 January 2027).
+
 ## The electronic term in the reference structures
 
 The last column of `s2_molecules.csv` says for each reference whether its structure was fitted with the electronic term. Of the 19 test molecules 18 say so. The source of the structure of sulfur dioxide could not be read.
@@ -21,6 +24,7 @@ Of the molecules of the blind test, one has a constrained reference: in methacry
 
 ## Small terms left out
 
+Three effects of less than 0.01% are left out of the fits: second-order vibrational terms, centrifugal contributions and differences between reductions.
 For H₂CS the authors of [Muller2019] estimate second-order vibrational terms at about 0.003% of A and up to 0.006% of B and C, and centrifugal contributions at up to 0.005% of C. Constants in the A and S reductions differ little: for methacrylonitrile, where both are printed, by at most 0.003% (one poorly determined A constant apart).
 
 A structure that includes the term should agree better with constants that include it. With the published corrections that is so for thioformaldehyde and acrolein. It is not for formaldehyde (rms deviation 0.027% without the
@@ -82,6 +86,10 @@ turns of the axes) and thiophene (the largest shift of the minimum) at HF, will 
 
 ## The blind test
 
+The list was fixed and recorded before any calculation on it (S6). A search of open sources gave 13 candidates that this project had never named; propane had been, and is therefore out.
+The list holds all of them whose published equilibrium structure has every distinct bond fitted, bonds to hydrogen included, with corrections from MP2 or better, and whose constants are all free to read.
+These references are less certain than those of the 19 test molecules, so means are also given without cyclopropenone and propadienylidene, whose stated uncertainty is 1 mÅ or more.
+
 Transcribed from the sources by one reader and typed again from the page images by a second, without a difference. Uncertainty: the largest one stated for a bond, in mÅ.
 
 | molecule | species (constants) used | structure's vibrational corrections | uncertainty (mÅ) | electronic term | note |
@@ -93,4 +101,4 @@ Transcribed from the sources by one reader and typed again from the page images 
 | propadienylidene [Gottlieb1993; Spezzano2016] | 6 (18) | CEPA-1 | 1 (authors' estimate) | not stated | *A* known to between 2 and 230 MHz of about 10⁵ |
 | pyruvic acid [Ceselin2021; Penocchio2015] | 11 (33) | not stated; the constants fit B2PLYP | none printed | not stated | methyl rotor |
 
-The class offset of O–O bonds is known to make matters worse (Table 3 of the paper), so peroxyformic acid was expected to fail at HF when the list was fixed. In the source of propadienylidene only B and C were fitted, and its corrections were printed for the parent alone.
+The class offset of O–O bonds is known to make matters worse (Table 2 of the paper), so peroxyformic acid was expected to fail at HF when the list was fixed. In the source of propadienylidene only B and C were fitted, and its corrections were printed for the parent alone.

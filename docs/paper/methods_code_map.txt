@@ -30,7 +30,7 @@ and Hessians are analytic [PYB:486-501].
 The 28 molecules fall into six groups [PB:106-116]:
 - calibration (4): chlorofluoromethane, ozone, vinyl fluoride, water;
 - no equilibrium reference (5): acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride,
-  isocyanic acid;
+  isocyanic acid (in the script; the paper has no fit of them, dropped on 2 January 2027, D-529);
 - held-out ten: aziridine, acrolein, pyridine, oxazole, furan, cyclopropanone, 1,2,4-triazole,
   pyrimidine, thiazole, thiophene;
 - held-out five: formaldehyde, formic acid, ketene, SO$_2$, thioformaldehyde;
@@ -57,7 +57,7 @@ In the first two groups:
 - vinyl fluoride, chlorofluoromethane and ozone carry a separate $r_e$ [MER:416, MER:803, MER:1210];
 - acetyl fluoride, fluoroethane, formyl fluoride and fluoroacetylene have only an "effective"
   structure (the default type, [MER:221]), and isocyanic acid only an $r_s$ structure [MER:1327].
-  These five are scored against non-equilibrium structures.
+  The script would score these five against non-equilibrium structures; their fits were dropped before any was run.
 
 ## C. Ground-state to equilibrium constants
 
@@ -352,18 +352,21 @@ point group [PS symmetric_space]. Names in brackets are functions or constants.
   a molecule whose angle above 175 deg has a displacement of its own has no such prior [PS LINEAR_DEG, PC spanned, matched_exists].
 - width per distinct bond: Eq. (5) with the average over the distinct bonds and symmetric displacements [PC fits, "distinct_width"].
 - frequency calculation only: Hessian at the uncorrected minimum, centre moved by linear response, Eq. (5) with that Hessian [PC one_hessian, hessians].
+- fits with held parameters (D-529, S5): bonds and angles with hydrogen, or also all other angles, held at the values the separate predicates are
+  centred on; only where the constants then give every bond a standard deviation below 0.1 A; with the Eq. (7), the shared-error and each constant's own
+  weights; compared with the hybrid on the same molecules, no verdict [PC HELD, Inputs.held_terms, fits, held_lines].
 - the surface as a quadratic about the hybrid's answer in every fit that does not use the Eq. (7) weights, and how far that quadratic's own minimum is from the shifted one [PC hybrid_quadratic, quadratic_centre_differs_ma].
 - the reference structure's misfit to the constants [PC reference_misses]; averages with and without the molecules whose bonds the constants alone move by more than 0.5 mA [PC shift_of, SHIFT_MA]; formaldehyde's experimental structure [PC second_reference].
 - MP2 predicates, tight: 3 mA and 0.3 deg about the MP2/cc-pVTZ minimum [PC fits, "practised"].
 - no prior: only where the constants alone give every bond a standard deviation below 0.1 A [PC UNDETERMINED_ANG].
 - the rule of Sec. 3.9: both weightings and every version of the separate predicates, intervals adjusted for six [PC WEIGHTS, VERSIONS, COMPARISONS, FAMILY, outcome, primary]; the repeats, without verdict [PC primary, DISPUTED].
-- the simulation of that same rule, the limit it should give and the rms z to expect [PC linear_priors, simulated, power, pooled_z].
+- the simulation of that same rule, the limit it should give and the rms z to expect (S5) [PC linear_priors, simulated, power, pooled_z].
 - the correlations of the errors, Sec. 3.10: as many bonds and angles as symmetric displacements [PS independent, coordinates]; Eq. (8) [PS powered, Strength];
   t, its interval, the p values of 0, 1 and 2 and what the estimate does for each truth [PS strength]; the case where only the angles follow [PS followed]; the main version and its repeats [PS strength_test, OUTLIERS].
 - the prior's rms width beside the error by kind of bond [PS bond_widths, width_lines].
 - cost: every fit of the constants bears the g tensors' time and, at HF, the B3LYP minimum they need [PB electronic_cost; paper_figures.py fig_cost]; the corrections'
   part for separate predicates is one timed Hessian times 2(3N-6)+1 [PC corrections_seconds].
-- the reduced data take the test of the references from the full-data runs [PC full_fits, shift_of].
+- the sparse data take the test of the references from the full-data runs [PC full_fits, shift_of].
 - the blind test: its list [dev/blind_references.py] and its table, every method of Table 8 [scripts/paper_blind.py].
 - the round numbers of Sec. 4.3 for the 21 molecules [PS summary, "round"].
 - checks: a refit from the saved arrays must return the stored baselines to 0.01 mA and the run's own weights, or the table is refused [PC load, CHECK_MA].

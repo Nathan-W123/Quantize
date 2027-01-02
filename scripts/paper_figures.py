@@ -5,10 +5,13 @@ commit, clean tree) and runs no quantum chemistry:
 
     python -I scripts/paper_figures.py all     <out_dir> <dest_dir>      every full-data item below
     python -I scripts/paper_figures.py paired  <out_dir>                 the main comparison (D-499)
-    python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the comparison on reduced data, as run
-    python -I scripts/paper_figures.py scarce  <out_dir> <partial_dir> <dest_dir>  the reduced-data figure and its table
+    python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the comparison on sparse data, as run
+    python -I scripts/paper_figures.py scarce  <out_dir> <partial_dir> <dest_dir>  the sparse-data figure and its table
                                                                          (after paper_controls.py fit on both folders)
+    python -I scripts/paper_figures.py sparse  <out_dir> <partial_dir> <dest_dir>  the mean error against the data set, as run, and its table
+    python -I scripts/paper_figures.py errors  <out_dir> <dest_dir>      fig_errors alone (the bond error of each molecule)
     python -I scripts/paper_figures.py method  <dest_dir>                the drawing of the method (no results in it)
+    python -I scripts/paper_figures.py molecules <dest_dir>              the drawings of the test molecules (no results in them)
 
 ``all`` writes fig_errors, fig_cost and fig_widths (PDF and PNG), si_molecules.csv
 (every leg's bond and angle RMS), si_bonds.csv (each bond's error under each
@@ -53,6 +56,11 @@ PAIRS = [("hybrid", "me_w", "class offsets", "separate predicates, same data wei
          ("hybrid_mp2", "me_w_mp2", "MP2 targets", "separate predicates, same data weights"),
          ("hybrid_mp2", "me_mp2", "MP2 targets", "separate predicates, own weights"),
          ("hybrid_mp2", "theory_mp2", "MP2 targets", "the MP2 minimum alone")]
+#: (arm, separate predicates with the same data weights, the targets alone, words): the panels of Figures 2 and 3.
+TARGETS = [("hybrid", "me_w", "theory_offsets", "class offsets"), ("hybrid_mp2", "me_w_mp2", "theory_mp2", "MP2 targets")]
+TARGETS_ALONE = "targets alone, no fit"
+#: The data sets as the figures name and order them, from little data to much.
+DATA_NAME = {"parent": "parent alone", "natural": "single\nsubstitution", "full": "full set"}
 RESAMPLES, SEED = 20000, 20261229
 
 
@@ -153,37 +161,152 @@ def _save(fig, dest: Path, name: str):
     plt.close(fig)
 
 
+def _legend(fig, ncols: int):
+    """One entry per name, over every panel."""
+    first = {}
+    for ax in fig.axes:
+        for h, name in zip(*ax.get_legend_handles_labels()):
+            first.setdefault(name, h)
+    fig.legend(first.values(), first.keys(), loc="outside upper left", ncols=ncols, frameon=False, columnspacing=1.4, handletextpad=0.5)
+
+
 def _log_ticks(axis):
     from matplotlib.ticker import FuncFormatter, NullFormatter
     axis.set_major_formatter(FuncFormatter(lambda v, _p: f"{v:g}" if v < 1e3 else f"{v:,.0f}"))
     axis.set_minor_formatter(NullFormatter())
 
 
+#: The drawings of the test molecules, in the order of Sec. 3.6. Bonds: atom numbers of the reference with "-" single,
+#: "=" double. View: atoms a, b, c and three angles in degrees: a to b points along the first (from the x axis), c lies
+#: to the left of it, and the drawing is then tipped about the horizontal and turned about the vertical axis.
+STRUCTURES = {
+    "aziridine": ("0-1 0-2 1-2 0-3 1-4 1-5 2-6 2-7", (1, 2, 0), (0, -40, 0)),
+    "cyclopropanone": ("0-1 0-2 1-2 0=3 1-4 1-5 2-6 2-7", (1, 2, 0), (0, -40, 0)),
+    "furan": ("0-1 1=2 2-3 3=4 4-0 1-5 2-6 3-7 4-8", (2, 3, 0), (180, 0, 0)),
+    "thiophene": ("0-1 1=2 2-3 3=4 4-0 1-5 2-6 3-7 4-8", (2, 3, 0), (180, 0, 0)),
+    "oxazole": ("0-1 1=2 2-3 3=4 4-0 1-5 3-6 4-7", (2, 3, 0), (180, 0, 0)),
+    "thiazole": ("0-1 1=2 2-3 3=4 4-0 1-5 3-6 4-7", (2, 3, 0), (180, 0, 0)),
+    "triazole_124": ("0-1 1=2 2-3 3=4 4-0 0-5 2-6 4-7", (2, 3, 0), (180, 0, 0)),
+    "maleic_anhydride": ("0=1 1-2 2-3 3-4 4-0 4=5 2=6 0-7 1-8", (0, 1, 3), (180, 0, 0)),
+    "benzene": ("0=1 1-2 2=3 3-4 4=5 5-0 0-6 1-7 2-8 3-9 4-10 5-11", (3, 0, 1), (90, 0, 0)),
+    "pyridine": ("0=1 1-2 2=3 3-4 4=5 5-0 1-6 2-7 3-8 4-9 5-10", (3, 0, 1), (270, 0, 0)),
+    "pyrimidine": ("0=1 1-2 2=3 3-4 4=5 5-0 1-6 3-7 4-8 5-9", (4, 1, 0), (270, 0, 0)),
+    "formaldehyde": ("0=1 0-2 0-3", (0, 1, 2), (90, 0, 0)),
+    "thioformaldehyde": ("0=1 0-2 0-3", (0, 1, 2), (90, 0, 0)),
+    "ketene": ("0=1 0=2 1-3 1-4", (1, 2, 3), (0, 0, 0)),
+    "formic_acid": ("0=1 0-2 0-3 2-4", (0, 1, 3), (90, 0, 0)),
+    "acrolein": ("0-1 1=2 0=3 0-4 1-5 2-6 2-7", (3, 2, 4), (0, 0, 0)),
+    "sulfur_dioxide": ("0=1 0=2", (1, 2, 0), (0, 0, 0)),
+    "hydrazoic_acid": ("0=1 1=2 0-3", (0, 2, 3), (0, 0, 0)),
+    "dimethyl_ether": ("0-1 0-2 1-3 1-4 1-5 2-6 2-7 2-8", (1, 2, 0), (0, 0, 30))}
+#: Formal charges of the drawn structures; every other atom is neutral.
+CHARGES = {"hydrazoic_acid": {1: 1, 2: -1}}
+
+
+def bond_orders(key: str) -> dict:
+    """{(atom, atom): order} of a test molecule as drawn."""
+    return {tuple(map(int, b.split(s))): n for b in STRUCTURES[key][0].split() for s, n in (("-", 1), ("=", 2)) if s in b}
+
+
+def drawn(key: str, coords) -> np.ndarray:
+    """(x, y, height) of every atom, in angstrom: x and y are the drawing's, and the height above the plane of the
+    view's three atoms (positive on the reader's side) is taken before the molecule is tipped and turned."""
+    from scipy.spatial.transform import Rotation
+    _, (a, b, c), angles = STRUCTURES[key]
+    along = coords[b] - coords[a]
+    normal = np.cross(along, coords[c] - coords[a])
+    axes = np.array([along, np.cross(normal, along), normal])
+    flat = (coords - coords[a]) @ (axes / np.linalg.norm(axes, axis=1)[:, None]).T
+    xy = Rotation.from_euler("zxy", angles, degrees=True).apply(flat)[:, :2]
+    return np.column_stack([xy - (xy.min(axis=0) + xy.max(axis=0)) / 2, flat[:, 2]])
+
+
+def _bond(ax, p, q, order, cut, colour, inner=None, depth=0.0):
+    """One bond from ``p`` to ``q``, cut short by ``cut`` at either end to leave room for a letter. A double bond has its
+    second line on the side of the point ``inner``, or both lines beside the axis without one. A bond that leaves
+    the plane towards the reader (``depth`` in angstrom) is a wedge, one that goes away is hashed."""
+    d = (q - p) / np.linalg.norm(q - p)
+    side, p, q = np.array([-d[1], d[0]]), p + cut[0] * d, q - cut[1] * d
+    line = lambda a, b, width=0.9: ax.plot(*np.array([a, b]).T, color=colour, linewidth=width, solid_capstyle="round", zorder=2 if colour == INK else 1)  # noqa: E731
+    if depth > 0.3:
+        ax.fill(*np.array([p, q + 0.13 * side, q - 0.13 * side]).T, color=colour, linewidth=0)
+    elif depth < -0.3:
+        for s in np.linspace(0.1, 1, 6):
+            line(p + s * (q - p) + 0.13 * s * side, p + s * (q - p) - 0.13 * s * side, 0.7)
+    elif order == 2 and inner is not None:
+        line(p, q)
+        shift = 0.2 * np.sign((inner - p) @ side) * side
+        line(p + 0.16 * d + shift, q - 0.16 * d + shift)
+    else:
+        for s in {1: (0,), 2: (-0.09, 0.09)}[order]:
+            line(p + s * side, q + s * side)
+
+
+def fig_molecules(dest: Path, mols: dict | None = None):
+    """fig_molecules: the test molecules, drawn from their reference structures to one scale (data units are angstrom)."""
+    if mols is None:
+        import paper_controls as pc
+        mols = pc.molecules()
+    columns, wide, light = 7, 5.1, "#8a8a8a"
+    shapes = {k: drawn(k, pb.reference_coords(mols[k])) for k in STRUCTURES}
+    rows = [list(shapes)[i:i + columns] for i in range(0, len(shapes), columns)]
+    halves = [max(shapes[k][:, 1].max() for k in row) for row in rows]
+    tall = [2 * h + 2.0 for h in halves]
+    fig, axes = _figure(1, height=6.9 * sum(tall) / (columns * wide))
+    ax = axes[0][0]
+    for r, row in enumerate(rows):
+        for c, k in enumerate(row):
+            middle = np.array([(c + 0.5) * wide, -sum(tall[:r]) - halves[r] - 0.4])
+            elems, orders, charges, xy = mols[k].elems, bond_orders(k), CHARGES.get(k, {}), shapes[k][:, :2] + middle
+            # Carbon has no letter, but for one between two double bonds in line, which would be lost in them.
+            letter = [e != "C" or sum(n == 2 for b, n in orders.items() if i in b) == 2 for i, e in enumerate(elems)]
+            cut = [(0.26 if e == "H" else 0.33) if shown else 0.0 for e, shown in zip(elems, letter)]
+            for (i, j), order in orders.items():
+                beyond = [[xy[n] for b in orders if m in b for n in b if n not in (i, j) and elems[n] != "H"] for m in (i, j)]
+                _bond(ax, xy[i], xy[j], order, (cut[i], cut[j]), light if elems[j] == "H" else INK,
+                      np.mean(sum(beyond, []), axis=0) if all(beyond) else None, shapes[k][j, 2] - shapes[k][i, 2] if elems[j] == "H" else 0.0)
+            for i, e in enumerate(elems):
+                if letter[i]:
+                    ax.text(*xy[i], e, color=light if e == "H" else INK, fontsize=6.5 if e == "H" else 8, ha="center", va="center_baseline")
+                if i in charges:
+                    ax.text(*xy[i] + (0.4, 0.42), {1: "+", -1: "\N{MINUS SIGN}"}[charges[i]], fontsize=6.5, ha="center", va="center")
+            ax.text(middle[0], middle[1] - halves[r] - 0.95, MOLECULE_NAME[k], ha="center", va="center", fontsize=7.5)
+    x, y = (columns - 0.5) * wide, -sum(tall) + tall[-1] / 2
+    ax.plot([x - 0.5, x + 0.5], [y, y], color=INK, linewidth=0.9)
+    ax.text(x, y - 0.55, "1 Å", ha="center", va="center", fontsize=7.5)
+    ax.set(xlim=(0, columns * wide), ylim=(-sum(tall), 0), aspect="equal")
+    ax.axis("off")
+    _save(fig, dest, "fig_molecules")
+
+
 def fig_errors(by, ok, dest: Path):
-    """Each held-out molecule's bond error: theory, separate predicates, the hybrid."""
-    levels = [lv for lv in pb.LEVELS if ok[lv]]
-    keys = [k for k in pb.HELD_OUT if any(k in ok[lv] for lv in levels)]
-    fig, axes = _figure(len(levels), height=0.24 * len(keys) + 1.1, sharey=True, sharex=True)
-    for ax, lv in zip(axes[0], levels):
-        for i, k in enumerate(keys):
-            if k not in ok[lv]:
-                ax.text(0.5, i, "left out (see text)", transform=ax.get_yaxis_transform(), color=MUTED, ha="center",
-                        va="center", fontsize=7)
-                continue
-            r = by[(lv, k, "hybrid")]
-            for who, v in (("theory", by[(lv, k, "theory")]["theory"]), ("me_w", r["me_w"]), ("hybrid", r["hybrid"])):
-                _mark(ax, v["bond_rms_ma"], i, who, clip_on=False)
-        ax.set_xscale("log")
-        _log_ticks(ax.xaxis)
-        ax.set_title(LEVEL_NAME[lv], loc="left", fontsize=9)
-        ax.set_xlabel("bond RMS error, mÅ (log scale)")
-        ax.grid(axis="both", color=GRID, linewidth=0.6)
-        ax.tick_params(length=0)
+    """The bond error of each held-out molecule with the full data: separate predicates as run (squares) and the hybrid
+    on the same targets. One scale in every panel, and one order of the molecules: the hybrid's error less that of
+    separate predicates in the first panel. A fit that is not valid leaves its molecule out of that panel only."""
+    panels = [(lv, arm, base, words) for arm, base, _, words in TARGETS for lv in pb.LEVELS if ok[lv]]
+    pair = [{k: (r[base]["bond_rms_ma"], r[arm]["bond_rms_ma"]) for k in pb.HELD_OUT
+             if (r := by.get((lv, k, arm))) and not any(pb.leg_status(r, leg) for leg in (base, arm))} for lv, arm, base, _ in panels]
+    keys = sorted((k for k in pb.HELD_OUT if any(k in p for p in pair)),
+                  key=lambda k: pair[0][k][1] - pair[0][k][0] if k in pair[0] else np.inf)
+    ends = [np.ceil(max(map(max, p.values())) + 0.3) for p in pair]
+    fig, axes = _figure(len(panels), height=0.19 * len(keys) + 1.15, sharey=True, width_ratios=[e + 0.4 for e in ends])
+    for ax, (lv, arm, _, words), p, end in zip(axes[0], panels, pair, ends):
+        at = [i for i, k in enumerate(keys) if k in p]
+        a, b = np.array([p[keys[i]] for i in at]).T
+        ax.hlines(at, a, b, color="#b5b5b5", linewidth=1.4, zorder=1)
+        _mark(ax, a, at, "me_w", clip_on=False, zorder=2, markersize=7)           # larger, so that it shows behind an equal value
+        _mark(ax, b, at, arm, clip_on=False, zorder=3, markersize=5.5 if arm == "hybrid" else 6)
+        for i in set(range(len(keys))) - set(at):
+            ax.text(end / 2, i, "left out", color=MUTED, ha="center", va="center", fontsize=7, bbox={"facecolor": "white", "linewidth": 0, "pad": 1.5})
+        ax.set(xlim=(-0.4, end), xticks=np.arange(0, end + 0.1, 2))
+        ax.set_xticks(np.arange(0, end), minor=True)
+        ax.set_title(f"{words},\n{LEVEL_NAME[lv]}", loc="left", fontsize=8)
+        ax.grid(axis="both", which="both", color=GRID, linewidth=0.6)
+        ax.tick_params(which="both", length=0)
     axes[0][0].set_yticks(range(len(keys)), [MOLECULE_NAME[k] for k in keys])
-    axes[0][0].invert_yaxis()
-    h, names = axes[0][0].get_legend_handles_labels()
-    first = {n: a for a, n in zip(h, names)}
-    fig.legend(first.values(), first.keys(), loc="outside upper left", ncols=3, frameon=False)
+    axes[0][0].set_ylim(len(keys) - 0.4, -0.6)
+    fig.supxlabel("bond error, mÅ", fontsize=8)
+    _legend(fig, 3)
     _save(fig, dest, "fig_errors")
 
 
@@ -225,9 +348,8 @@ def fig_cost(by, ok, dest: Path, ccsdt=(), hessian_dir: Path | None = None):
         ax.set_xlabel("CPU seconds, one thread (log scale)")
         ax.grid(color=GRID, linewidth=0.6)
         ax.tick_params(length=0)
-    axes[0][0].set_ylabel("bond RMS error, mÅ (log scale)")
-    h, names = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, names, loc="outside upper left", ncols=4, frameon=False)
+    axes[0][0].set_ylabel("bond error, mÅ (log scale)")
+    _legend(fig, 4)
     _save(fig, dest, "fig_cost")
 
 
@@ -331,7 +453,7 @@ def partial_rows(partial_dir: Path):
 
 
 def partial_text(partial_dir: Path) -> str:
-    """The paired table of the reduced data sets as run, with the weights of Eq. (7)."""
+    """The paired table of the sparse data sets as run, with the weights of Eq. (7)."""
     by, valid = partial_rows(partial_dir)
     commit = next(iter(by.values()))["provenance"]["commit"] if by else "-"
     lines = [f"commit {commit}. Scarce data: the hybrid against each baseline (rule D-499).", "",
@@ -364,6 +486,23 @@ def scarce_errors(controls: list, runs: list, weights: str) -> dict:
     return out
 
 
+def _against_data(ax, sets: list, mean: dict, title: str):
+    """Mean errors {STYLE name: one value per data set}; those of the targets alone ("theory") are the dashed line."""
+    for who, v in mean.items():
+        if who == "theory":
+            ax.plot(range(len(sets)), v, color=MUTED, linewidth=1.2, dashes=(5, 3), label=TARGETS_ALONE)
+        else:
+            ax.plot(range(len(sets)), v, color=STYLE[who][0], linewidth=1.8, zorder=2)
+            _mark(ax, range(len(sets)), v, who, zorder=3)
+    ax.set_xticks(range(len(sets)), [DATA_NAME[d] for d in sets])
+    ax.set_xlim(-0.3, len(sets) - 0.7)
+    ax.set_title(title, loc="left", fontsize=8.5)
+    ax.grid(axis="y", color=GRID, linewidth=0.6)
+    ax.tick_params(length=0)
+    if ax.get_subplotspec().is_first_col():
+        ax.set_ylabel("mean bond error, mÅ")
+
+
 def scarce(full_dir: Path, partial_dir: Path, dest: Path) -> str:
     """fig_scarce: mean bond error as isotopologues are taken away, shared-error weights above and
     Eq. (7) below; returns its table, bonds to hydrogen apart. One set of molecules per level."""
@@ -374,16 +513,15 @@ def scarce(full_dir: Path, partial_dir: Path, dest: Path) -> str:
     commits = {c["commit"] for c, _ in got.values()}
     if len(commits) != 1:
         raise SystemExit(f"runs of {len(commits)} commits: {', '.join(sorted(commits))}")
-    sets = {lv: [d for d in pb.DATA_SETS if use.get((lv, d))] for lv in pb.LEVELS}
+    sets = {lv: [d for d in DATA_NAME if use.get((lv, d))] for lv in pb.LEVELS}
     keys = {lv: [k for k in pb.HELD_OUT if ds and all(k in use[lv, d] for d in ds)] for lv, ds in sets.items()}
     levels = [lv for lv in pb.LEVELS if keys[lv] and len(sets[lv]) > 1]
     if not levels:
-        return "no level has both full and reduced data"
-    names = {"theory": "bond targets alone", **{w: STYLE[w][2] for w in ("me_w", "class_widths", "hybrid")}}
+        return "no level has both full and sparse data"
+    names = {"theory": TARGETS_ALONE, **{w: STYLE[w][2] for w in ("me_w", "class_widths", "hybrid")}}
     lines = [f"commit {commits.pop()}. Mean bond RMS, mA (class offsets); in brackets, over bonds to hydrogen only.", "",
              "| level | weights | data | n | " + " | ".join(names.values()) + " |", "|---|---|---|---:|" + "---:|" * len(names)]
     fig, axes = _figure(len(levels), height=5.2, rows=2, sharey="col", sharex=True)
-    ticks = {"full": "full set", "natural": "single\nsubstitution", "parent": "parent only"}
     for col, lv in enumerate(levels):
         for row, (w, words) in enumerate((("shared", "shared-error weights"), ("0.1%", "weights of Eq. (7)"))):
             ax, mean = axes[row][col], {who: [] for who in names}
@@ -391,24 +529,56 @@ def scarce(full_dir: Path, partial_dir: Path, dest: Path) -> str:
                 e = scarce_errors(*map(list, zip(*(got[lv, k, "hybrid", d] for k in keys[lv]))), w)
                 for who, (every, _) in e.items():
                     mean[who].append(every.mean())
-                lines.append(f"| {LEVEL_NAME[lv]} | {words} | {ticks[d].replace(chr(10), ' ')} | {len(keys[lv])} | "
+                lines.append(f"| {LEVEL_NAME[lv]} | {words} | {DATA_NAME[d].replace(chr(10), ' ')} | {len(keys[lv])} | "
                              + " | ".join(f"{e[who][0].mean():.3f} ({np.nanmean(e[who][1]):.3f})" for who in names) + " |")
-            ax.axhline(mean["theory"][0], color=MUTED, linewidth=1.2, dashes=(5, 3), label=names["theory"])
-            for who in ("me_w", "class_widths", "hybrid"):
-                ax.plot(range(len(sets[lv])), mean[who], color=STYLE[who][0], linewidth=1.8, zorder=2)
-                _mark(ax, range(len(sets[lv])), mean[who], who, zorder=3)
-            ax.set_xticks(range(len(sets[lv])), [ticks[d] for d in sets[lv]])
-            ax.set_xlim(-0.3, len(sets[lv]) - 0.7)
-            ax.set_ylim(bottom=0)
-            ax.set_title(f"{LEVEL_NAME[lv]}, {len(keys[lv])} molecules, {words}", loc="left", fontsize=8.5)
-            ax.grid(axis="y", color=GRID, linewidth=0.6)
-            ax.tick_params(length=0)
-            if col == 0:
-                ax.set_ylabel("mean bond RMS error, mÅ")
-    h, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, labels, loc="outside upper left", ncols=2, frameon=False)
+            _against_data(ax, sets[lv], mean, f"{LEVEL_NAME[lv]}, {len(keys[lv])} molecules, {words}")
+        axes[0][col].set_ylim(bottom=0)
+    _legend(fig, 2)
     _save(fig, dest, "fig_scarce")
     return "\n".join(lines)
+
+
+def fig_sparse_sets(full_dir: Path, partial_dir: Path, dest: Path) -> str:
+    """fig_sparse_sets: mean bond error against the data set, with the weights of Eq. (7) and the numbers the runs stored;
+    returns its table. A panel averages the same molecules at every point. A level is drawn once every run it needs has
+    its file: theory and both fits of every held-out molecule with the full data, and of all but benzene (whose source
+    prints one constant where the program needs three) with each sparse set."""
+    full, full_ok, _ = valid_rows(full_dir)
+    thin, thin_ok = partial_rows(partial_dir)
+    commits = {r["provenance"]["commit"] for r in [*full.values(), *thin.values()]}
+    if len(commits) != 1:
+        raise SystemExit(f"runs of {len(commits)} commits: {', '.join(sorted(commits))}")
+    lines = [f"commit {commits.pop()}. Mean bond RMS, mA, weights of Eq. (7), as stored by the runs. The intervals are not corrected for their number.", "",
+             "| level | targets | data | n | targets alone | separate predicates, as run | hybrid fit | hybrid less separate predicates (95%) | hybrid closer on |",
+             "|---|---|---|---:|---:|---:|---:|---|---:|"]
+    sparse, keys, left = [k for k in pb.HELD_OUT if k != "benzene"], {}, []
+    for lv in pb.LEVELS:
+        have = [(lv, k, arm) in full for k in pb.HELD_OUT for arm in ("theory", "hybrid", "hybrid_mp2")]
+        have += [(lv, k, *run) in thin for k in sparse for run in (("theory", "full"), *((a, d) for a, *_ in TARGETS for d in ("parent", "natural")))]
+        if all(have):
+            keys[lv] = [k for k in full_ok[lv] if k in thin_ok[lv][1]]
+        else:
+            left.append(f"{LEVEL_NAME[lv]} is left out: {have.count(False)} of the {len(have)} runs it needs have no result file yet.")
+    if keys:
+        fig, axes = _figure(len(keys), width=3.45 * len(keys), height=4.6, rows=2, sharey="col", sharex=True)
+    for col, (lv, ks) in enumerate(keys.items()):
+        for row, (arm, base, alone, words) in enumerate(TARGETS):
+            mean = {"theory": [], "me_w": [], arm: []}
+            for d in DATA_NAME:
+                runs = [full[lv, k, arm] if d == "full" else thin[lv, k, arm, d] for k in ks]
+                bare = "targets_mp2" if arm == "hybrid_mp2" and d != "full" else alone       # a sparse run keeps the targets, not their search
+                e = [np.array([r[leg]["bond_rms_ma"] for r in runs]) for leg in (bare, base, arm)]
+                for who, v in zip(mean, e):
+                    mean[who].append(v.mean())
+                p = paired(e[2], e[1])
+                lines.append(f"| {LEVEL_NAME[lv]} | {words} | {DATA_NAME[d].replace(chr(10), ' ')} | {len(ks)} | " + " | ".join(f"{v.mean():.3f}" for v in e)
+                             + f" | {p['mean']:+.2f} ({p['low']:+.2f} to {p['high']:+.2f}) | {p['better']} |")
+            _against_data(axes[row][col], list(DATA_NAME), mean, f"{LEVEL_NAME[lv]}, {words}, {len(ks)} molecules")
+        axes[0][col].set_ylim(bottom=0)
+    if keys:
+        _legend(fig, 2 * len(keys))
+        _save(fig, dest, "fig_sparse_sets")
+    return "\n".join([*lines, "", *left])
 
 
 def fig_method(dest: Path) -> dict:
@@ -481,17 +651,19 @@ def main(argv) -> None:
         text = paired_table(out)
         (dest / "paired.txt").write_text(text + "\n")
         print(text)
-    elif len(argv) == 3 and argv[1] == "method":
-        fig_method(Path(argv[2]))
+    elif len(argv) == 4 and argv[1] == "errors":
+        fig_errors(*valid_rows(Path(argv[2]))[:2], Path(argv[3]))
+    elif len(argv) == 3 and argv[1] in ("method", "molecules"):
+        {"method": fig_method, "molecules": fig_molecules}[argv[1]](Path(argv[2]))
     elif len(argv) == 3 and argv[1] == "paired":
         print(paired_table(Path(argv[2])))
     elif len(argv) == 4 and argv[1] == "partial":
         text = partial_text(Path(argv[2]))
         (Path(argv[3]) / "paired_scarce.txt").write_text(text + "\n")
         print(text)
-    elif len(argv) == 5 and argv[1] == "scarce":
-        text = scarce(*map(Path, argv[2:5]))
-        (Path(argv[4]) / "scarce.txt").write_text(text + "\n")
+    elif len(argv) == 5 and argv[1] in ("scarce", "sparse"):
+        text = (scarce if argv[1] == "scarce" else fig_sparse_sets)(*map(Path, argv[2:5]))
+        (Path(argv[4]) / f"{argv[1]}.txt").write_text(text + "\n")
         print(text)
     else:
         raise SystemExit(__doc__)

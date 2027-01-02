@@ -4,7 +4,7 @@
     python -I scripts/paper_blind.py table <blind_dir> [<main_dir>]  (beside the same numbers for the 19)
 
 The runs are ``paper_benchmark.py run`` with the settings of the main runs, in a
-folder of their own. The table gives every method of the paper's Table 6: mean
+folder of their own. The table gives every method of the paper's Table 8: mean
 bond and angle error, the hybrid's difference from each in bond error, 95%
 intervals, and no verdict. The six are never averaged with the 19. A molecule
 without a valid fit is named with the reason and is missing from every mean of its

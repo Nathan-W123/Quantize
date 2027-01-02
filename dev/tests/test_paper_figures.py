@@ -236,7 +236,7 @@ def test_scarce_figure_takes_each_number_from_the_right_fit(tmp_path, monkeypatc
     k = np.sqrt(2.5)                                    # errors v and -2v
     say = lambda *v: [f"{a:.3f} ({b:.3f})" for a, b in v]  # noqa: E731
     assert rows["shared-error weights", "full set"] == ["4", *say((8, 8), (3 * k, 6), (2 * k, 4), (k, 2))]
-    assert rows["shared-error weights", "parent only"] == ["4", *say((8, 8), (5 * k, 10), (4 * k, 8), (3 * k, 6))]
+    assert rows["shared-error weights", "parent alone"] == ["4", *say((8, 8), (5 * k, 10), (4 * k, 8), (3 * k, 6))]
     assert rows["weights of Eq. (7)", "single substitution"] == ["4", *say((8, 8), (4, 4), (13 * k, 26), (6, 6))]
     assert (dest / "fig_scarce.pdf").stat().st_size > 2000
 
@@ -251,6 +251,7 @@ def test_scarce_figure_refuses_runs_of_two_commits(tmp_path, monkeypatch):
 
 def test_every_held_out_molecule_has_a_name_and_one_style_each():
     assert set(pf.MOLECULE_NAME) == set(pb.HELD_OUT)
+    assert {k: n for k, n in pf.MOLECULE_NAME.items() if n != k.replace("_", " ")} == {"triazole_124": "1,2,4-triazole"}
     assert len({c for c, _, _ in pf.STYLE.values()}) == len({m for _, m, _ in pf.STYLE.values()}) == len(pf.STYLE)
 
 
@@ -263,3 +264,192 @@ def test_the_drawing_of_the_method_shows_what_the_equations_give(tmp_path):
         assert got["normal"] @ x == pytest.approx(got["offset"], abs=0.12)
     a, b = got["answers"]["me_w"], got["answers"]["hybrid"]
     assert np.linalg.norm(a - b) > 0.3                                      # and still differ
+
+
+@pytest.fixture
+def figures(monkeypatch, tmp_path):
+    """Keeps every figure that is saved, by name, after checking that nothing sticks out of the page."""
+    kept, real = {}, pf._save
+
+    def save(fig, dest, name):
+        fig.canvas.draw()
+        box, (w, h) = fig.get_tightbbox(fig.canvas.get_renderer()), fig.get_size_inches()
+        assert box.x0 > -0.02 and box.y0 > -0.02 and box.x1 < w + 0.02 and box.y1 < h + 0.02, f"{name} is clipped"
+        kept[name] = fig
+        real(fig, tmp_path / "figures", name)
+    monkeypatch.setattr(pf, "_save", save)
+    return kept
+
+
+def _points(ax, who):
+    """The x and y of one entity's marks in a panel: by colour, marker and name."""
+    colour, marker, label = pf.STYLE[who]
+    (line,), same = [x for x in ax.lines if x.get_marker() == marker], [x for x in ax.lines if x.get_color() == colour]
+    assert line in same and line.get_label() == label
+    return list(line.get_xdata()), list(line.get_ydata())
+
+
+#: a different bond error for every level, molecule, leg and data set, so that no two can be confused
+_LEGS = ["theory_offsets", "me_w", "hybrid", "theory_mp2", "targets_mp2", "me_w_mp2", "hybrid_mp2"]
+
+
+def _value(level, key, leg, data="full"):
+    i = pb.HELD_OUT.index(key)
+    return round(1 + (i * 7 % 19) / 4 + 0.011 * (_LEGS.index(leg) * (i % 3 + 1)) + 0.9 * ("hf", "b3lyp").index(level)
+                 + 2.3 * pb.DATA_SETS.index(data), 4)
+
+
+def _distinct(key, level, data=None):
+    rows = _rows(key, level, 1.0, data=data)
+    for r in rows:
+        for leg in set(_LEGS) & set(r):
+            r[leg]["bond_rms_ma"] = _value(level, key, leg, data or "full")
+    return rows
+
+
+def test_the_figure_of_each_molecule_shows_its_own_errors_in_one_order(tmp_path, figures):
+    rows = [r for lv in ("hf", "b3lyp") for k in pb.HELD_OUT for r in _distinct(k, lv)]
+    for r in rows:
+        if r["key"] == "sulfur_dioxide" and r["arm"] == "hybrid":                # no class offset: no targets, so no predicates about them
+            r["tilt"] = {"applied": False}
+            del r["me_w"]
+    pf.main(["x", "errors", str(_write(tmp_path / "out", rows)), str(tmp_path)])
+    axes = figures["fig_errors"].axes
+    assert [ax.get_title(loc="left") for ax in axes] == [f"{w},\n{pf.LEVEL_NAME[lv]}" for w in ("class offsets", "MP2 targets") for lv in ("hf", "b3lyp")]
+    names = [t.get_text() for t in axes[0].get_yticklabels()]
+    order = [next(k for k, n in pf.MOLECULE_NAME.items() if n == name) for name in names]
+    assert sorted(order) == sorted(pb.HELD_OUT) and order[-1] == "sulfur_dioxide"
+    gain = [_value("hf", k, "hybrid") - _value("hf", k, "me_w") for k in order[:-1]]
+    assert gain == sorted(gain) and axes[0].get_ylim()[0] > axes[0].get_ylim()[1]           # the first name is on top
+    for ax, (lv, base, arm) in zip(axes, [(lv, *legs) for legs in (("me_w", "hybrid"), ("me_w_mp2", "hybrid_mp2")) for lv in ("hf", "b3lyp")]):
+        there = order if arm == "hybrid_mp2" else order[:-1]
+        for who, leg in (("me_w", base), (arm, arm)):
+            x, y = _points(ax, who)
+            assert dict(zip([order[int(i)] for i in y], x)) == {k: _value(lv, k, leg) for k in there}
+            assert max(x) <= ax.get_xlim()[1] and ax.get_xlim()[0] <= 0
+        assert [(t.get_text(), t.get_position()[1]) for t in ax.texts] == ([] if arm == "hybrid_mp2" else [("left out", 18)])
+    one = {round(ax.bbox.width / np.ptp(ax.get_xlim()), 3) for ax in axes}
+    assert max(one) - min(one) < 0.02 * max(one)                                 # a milliangstrom is as long in every panel
+
+
+def test_the_figure_against_the_data_set_takes_every_point_from_its_own_runs(tmp_path, figures, monkeypatch):
+    keys = ["furan", "ketene", "formaldehyde", "benzene", "thiazole", "sulfur_dioxide"]
+    monkeypatch.setattr(pb, "HELD_OUT", keys)
+    full = [r for lv in ("hf", "b3lyp") for k in keys for r in _distinct(k, lv)]
+    thin = [r for lv in ("hf", "b3lyp") for k in keys if k != "benzene" for d in ("natural", "parent") for r in _distinct(k, lv, d)]
+    for r in full + thin:
+        if r["key"] == "sulfur_dioxide" and r["arm"] == "hybrid" or (r["level"], r["key"], r["arm"], r.get("data")) == ("hf", "thiazole", "hybrid_mp2", "parent"):
+            r["tilt"]["applied"] = False                                         # a fit that is not valid costs its molecule every point of the level
+        if r.get("data"):
+            r.pop("theory_mp2", None)                                            # as in a run that read its targets from the cache
+    used = {"hf": ["furan", "ketene", "formaldehyde"], "b3lyp": ["furan", "ketene", "formaldehyde", "thiazole"]}
+    out, some = _write(tmp_path / "out", full), _write(tmp_path / "thin", [r for r in thin if r["level"] == "hf" or r["arm"] == "theory"])
+    (tmp_path / "dest").mkdir()
+
+    def check(levels):
+        axes = np.array(figures["fig_sparse_sets"].axes).reshape(2, len(levels))
+        text = (tmp_path / "dest" / "sparse.txt").read_text()
+        for col, lv in enumerate(levels):
+            assert [t.get_text().replace("\n", " ") for t in axes[1][col].get_xticklabels()] == ["parent alone", "single substitution", "full set"]
+            for row, (words, legs) in enumerate((("class offsets", ("theory_offsets", "me_w", "hybrid")), ("MP2 targets", ("theory_mp2", "me_w_mp2", "hybrid_mp2")))):
+                ax, mean = axes[row][col], {}
+                assert ax.get_title(loc="left") == f"{pf.LEVEL_NAME[lv]}, {words}, {len(used[lv])} molecules"
+                for leg in legs:
+                    mean[leg] = [np.mean([_value(lv, k, "targets_mp2" if leg == "theory_mp2" and d != "full" else leg, d) for k in used[lv]])
+                                 for d in ("parent", "natural", "full")]
+                dashed, = [x for x in ax.lines if x.get_label() == "targets alone, no fit"]
+                assert list(dashed.get_ydata()) == pytest.approx(mean[legs[0]]) and dashed.is_dashed()
+                for who, leg in (("me_w", legs[1]), (legs[2], legs[2])):
+                    x, y = _points(ax, who)
+                    line, = [q for q in ax.lines if q.get_color() == pf.STYLE[who][0] and q.get_marker() == "None"]
+                    assert x == [0, 1, 2] and y == pytest.approx(mean[leg]) and list(line.get_ydata()) == y
+                for i, d in enumerate(("parent alone", "single substitution", "full set")):
+                    assert f"| {pf.LEVEL_NAME[lv]} | {words} | {d} | {len(used[lv])} | " + " | ".join(f"{mean[leg][i]:.3f}" for leg in legs) + " | " in text
+        return text
+    # B3LYP: theory minima are there, the sparse fits are not; then all but one; then all
+    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
+    assert f"B3LYP/6-31G(d) is left out: 20 of the {18 + 25} runs it needs have no result file yet." in check(["hf"])
+    b3 = [r for r in thin if r["level"] == "b3lyp"]
+    _write(some, [r for r in b3 if (r["key"], r["arm"], r.get("data")) != ("ketene", "hybrid", "parent")])
+    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
+    assert "B3LYP/6-31G(d) is left out: 1 of the 43" in check(["hf"])
+    _write(some, b3)
+    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
+    assert "left out" not in check(["hf", "b3lyp"])
+
+
+def test_the_figure_against_the_data_set_refuses_two_commits(tmp_path):
+    other = [r for k in KEYS for r in _rows(k, "hf", 1.0, data="parent")]
+    for r in other:
+        r.update(provenance={"commit": "c1", "dirty": False}, provenance_end={"commit": "c1", "dirty": False})
+    full = _write(tmp_path / "out", [r for k in KEYS for r in _rows(k, "hf", 1.0)])
+    with pytest.raises(SystemExit, match="2 commits"):
+        pf.fig_sparse_sets(full, _write(tmp_path / "thin", other), tmp_path)
+
+
+@pytest.fixture(scope="module")
+def mols():
+    import paper_controls as pc
+    return {k: m for k, m in pc.molecules().items() if k in pb.HELD_OUT}
+
+
+def test_the_drawn_bonds_are_those_of_the_reference_and_every_valence_is_right(mols):
+    assert sorted(pf.STRUCTURES) == sorted(pb.HELD_OUT)
+    radius, valence = {"H": 0.31, "C": 0.76, "N": 0.71, "O": 0.66, "S": 1.05}, {"H": 1, "C": 4, "N": 3, "O": 2, "S": 2}
+    for k, m in mols.items():
+        x, orders, charge = pb.reference_coords(m), pf.bond_orders(k), pf.CHARGES.get(k, {})
+        n = len(m.elems)
+        near = {(i, j) for i in range(n) for j in range(i + 1, n) if np.linalg.norm(x[i] - x[j]) < 1.25 * (radius[m.elems[i]] + radius[m.elems[j]])}
+        assert {tuple(sorted(b)) for b in orders} == near and len(orders) == len(near), k
+        assert len(orders) == len(pf.STRUCTURES[k][0].split()) and sum(charge.values()) == 0
+        for i, e in enumerate(m.elems):
+            want = 4 if (k, e) == ("sulfur_dioxide", "S") else valence[e] + charge.get(i, 0)
+            assert sum(o for b, o in orders.items() if i in b) == want, (k, i, e)
+        # where the two Kekule structures differ, the double bonds are the short ones
+        for (i, j), o in orders.items() if k not in ("benzene", "pyridine", "pyrimidine") else ():
+            for (p, q), o2 in orders.items():
+                if o > o2 and {m.elems[i], m.elems[j]} == {m.elems[p], m.elems[q]}:
+                    assert np.linalg.norm(x[i] - x[j]) < np.linalg.norm(x[p] - x[q]), (k, i, j, p, q)
+
+
+def test_no_atom_of_a_drawing_hides_another_and_planar_molecules_keep_their_shape(mols):
+    bent = []
+    for k, m in mols.items():
+        x, d = pb.reference_coords(m), pf.drawn(k, pb.reference_coords(m))
+        xy, n = d[:, :2], len(x)
+        real, flat = (np.array([[np.linalg.norm(a - b) for a in c] for b in c]) for c in (x, xy))
+        assert (flat + 9 * np.eye(n)).min() > 0.5, k
+        for i, j in pf.bond_orders(k):                                           # nor does it lie on a bond that is not its own
+            for p in set(range(n)) - {i, j}:
+                t = np.clip((xy[p] - xy[i]) @ (xy[j] - xy[i]) / flat[i, j] ** 2, 0, 1)
+                assert np.linalg.norm(xy[p] - xy[i] - t * (xy[j] - xy[i])) > 0.5, (k, i, j, p)
+        if np.abs(d[:, 2]).max() > 0.01:
+            bent.append(k)
+        else:
+            assert flat == pytest.approx(real, abs=0.01), k
+    assert sorted(bent) == ["aziridine", "cyclopropanone", "dimethyl_ether"]
+
+
+def test_every_drawing_stands_over_its_own_name(mols, figures, tmp_path):
+    pf.main(["x", "molecules", str(tmp_path)])
+    ax, = figures["fig_molecules"].axes
+    names = {n: k for k, n in pf.MOLECULE_NAME.items()}
+    label = {names[t.get_text()]: np.array(t.get_position()) for t in ax.texts if t.get_text() in names}
+    assert sorted(label) == sorted(pb.HELD_OUT) and ax.get_aspect() == 1                     # one scale: one pair of axes
+    order = sorted(label, key=lambda k: (-round(label[k][1], 3), label[k][0]))
+    assert order == list(pf.STRUCTURES) and order[10:12] == ["pyrimidine", "formaldehyde"]   # the rings, then the others, as in Sec. 3.6
+
+    def owner(p):                                                                            # the next name below in its column
+        return max((k for k in label if label[k][1] < p[1] and abs(label[k][0] - p[0]) < 2.55), key=lambda k: label[k][1])
+    letters, lines = {k: [] for k in label}, dict.fromkeys(label, 0)
+    for t in ax.texts:
+        if t.get_text() not in names and t.get_text() not in ("+", "\N{MINUS SIGN}", "1 Å"):
+            letters[owner(t.get_position())].append(t.get_text())
+    bar = [x for x in ax.lines if x.get_ydata()[0] == x.get_ydata()[1] and np.ptp(x.get_xdata()) == pytest.approx(1.0) and x.get_xdata()[0] > 30]
+    for x in set(ax.lines) - set(bar):
+        lines[owner(x.get_xydata().mean(axis=0))] += 1
+    assert len(bar) == 1
+    for k, m in mols.items():
+        assert sorted(letters[k]) == sorted([e for e in m.elems if e != "C"] + ["C"] * (k == "ketene")), k
+        if k not in ("aziridine", "cyclopropanone", "dimethyl_ether"):
+            assert lines[k] == sum(pf.bond_orders(k).values()), k                            # a double bond is two lines

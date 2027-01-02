@@ -1,6 +1,6 @@
 # Questions a reviewer will probably ask, with honest answers
 
-For the author's preparation, not for submission. Brought up to date after review round 5. Answers that need the
+For the author's preparation, not for submission. Brought up to date on 2 January 2027. Answers that need the
 final runs are marked ⟨results⟩. Section numbers are those of `draft.md`.
 
 ## The ones most likely to decide the outcome
@@ -37,8 +37,17 @@ the other candidate. No fit with it is reported, because the comparisons were fi
 show by itself that forces are the cause: errors of the bond targets that the angles follow give about 1.7 too. ⟨results⟩
 
 **5b. Sparse data became the main question only after you had seen the full-data results.**
-Yes, on 31 December 2026, and Sec. 3.8 says so. The HF results with the full data had been read and were undecided. No sparse-data run of the final version had started,
+Yes, on 31 December 2026, and S6 says so. The HF results with the full data had been read and were undecided. No sparse-data run of the final version had started,
 and the only comparison with separate predicates on sparse data that we knew, formaldehyde at HF, had gone against the hybrid. The sets, the rule and the six comparisons that can be decided were fixed on 29 and 30 December and did not change.
+
+**5c. Why not simply hold the C–H bonds at computed values, as is usual?**
+Such fits now stand beside the others: bonds and angles with hydrogen held at computed values, in a second version all other angles too, and the rest from the
+constants alone (S5). They are not the main comparison for two reasons. Holding treats the values as exact, so their errors go into the other bonds and the stated
+uncertainties do not show them. And the constants must then fix all the rest: with the parent alone that works for 10 of 17 molecules, with single substitution for
+all 17. *It may well do better where the computed C–H bonds are good.* MP2's bonds to hydrogen are only about 0.8 mÅ off on average, and with sparse data at HF both of our
+fits make them worse. *You added this late.* Yes, on 2 January 2027, after the HF results and the B3LYP results with the full data had been read. The definition was
+written before any such fit had been made on a real run, and it carries no verdict. *Two things to know:* in 12 of 18 molecules the two versions hold the same thing, because angles around one atom depend on one
+another; and our held values come from the offsets, from MP2/cc-pVTZ or from a cheap minimum, where an analyst might have better ones. ⟨results⟩
 
 ## Method
 
@@ -53,7 +62,7 @@ The rival with class widths shows what better widths would give. ⟨results⟩
 **8. Are thermal displacements on the surface a sensible model for the errors of the method?** That is the assumption under test.
 Sec. 3.10 measures one number, t, on 21 molecules with no rotational data in it: 0 for independent errors, 1 for the inverse Hessian, 2 for independent force errors. Its interval is expected to be about ±0.6 wide and to rule out a wrong case about nine times in ten.
 Part of the correlation is there by construction, because the angles follow the bonds on the surface; that alone gives t near 1.7, and the test can seldom tell it from 2. A result near 1 would mean compatible, not proven. ⟨results⟩
-The widths are a separate matter, and there the answer is already known: the prior gives all kinds of bond nearly the same width, while their errors differ fivefold (Table 3).
+The widths are a separate matter, and there the answer is already known: the prior gives all kinds of bond nearly the same width, while their errors differ fivefold (Table 2).
 
 **9. Your separate predicates let a planar molecule pucker.** They do, and we found it ourselves. Nothing is called more accurate unless it holds against the version as run and against the one held flat.
 
@@ -68,7 +77,7 @@ isotopologue breaks the symmetry it can stop up to 0.7 mÅ short. The paper's ru
 
 ## Data and statistics
 
-**13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and Sec. 3.9 says so in advance. What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP in the main version and wider over all versions. What we advise for each outcome was written down before the results, with 1 mÅ as the smallest difference that matters.
+**13. Eighteen molecules is few.** Yes. With full data the rule can almost never name a winner, and that was said in advance (S5, the simulations). What the paper gives is a limit on the difference, expected near 1.3 mÅ at HF and 0.6 mÅ at B3LYP in the main version and wider over all versions. What we advise for each outcome was written down before the results, with 1 mÅ as the smallest difference that matters (S5).
 
 **14. Your references come from the same constants you fit.** Yes, so the test is whether cheap corrections and generic weights
 recover the published structure, not whether the measurements are right. The sparse sets test it with most constants withheld.
@@ -76,7 +85,13 @@ recover the published structure, not whether the measurements are right. The spa
 **15. Six comparisons and no correction?** The rule uses intervals adjusted for six.
 
 **16. Which analyses were added later?** S6 lists every version of the rules with its commit and what was known then. No comparison from the final runs had been read.
+Two analyses came after results had been read, and neither carries a verdict: the curve over σₓ (31 December) and the fits with held parameters (2 January).
 *Why were they changed so often?* Six rounds of review found faults in them, each before any result. The sixth found that the limit to be quoted had not been defined.
+
+**16a. You dropped runs: why, and had you seen them?** Twenty fits, of five molecules for which we have no equilibrium structure: acetyl fluoride, fluoroacetylene, fluoroethane,
+formyl fluoride and isocyanic acid. Without such a structure a bond error cannot be told from the difference between two kinds of structure, so the fits could not have answered any
+question of the paper. None had been run, so there was nothing to see. *But you knew other results by then.* Yes, and S6 lists them with dates. The five were fitted with earlier versions of the program,
+when σₓ was set, and S6 says that too. No other planned run was dropped with them; the blind test stays.
 
 ## Practical
 

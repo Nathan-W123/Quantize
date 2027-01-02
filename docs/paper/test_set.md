@@ -1,8 +1,8 @@
 # The test set for the paper
 
-There are 28 molecules. All 19 held-out molecules are scored against an equilibrium (r_e)
-structure. Five others have none and are scored against an r_s or effective
-structure: acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride and isocyanic acid.
+The paper fits 23 molecules, and six more in the blind test. The 19 held-out molecules carry the
+conclusions; the other four are also in the offsets pool and are reported apart. All are scored
+against an equilibrium (r_e) structure.
 
 ## The groups
 
@@ -13,10 +13,12 @@ chlorofluoromethane, ozone, vinyl fluoride and water.
 
 Their "theory + offsets" results are in-sample, because the offsets were fitted to them.
 
-**No equilibrium reference (5 molecules).** Acetyl fluoride, fluoroacetylene, fluoroethane, formyl
+**Dropped: no equilibrium reference (5 molecules).** Acetyl fluoride, fluoroacetylene, fluoroethane, formyl
 fluoride and isocyanic acid. They left the pool when the offsets were refitted against r_e
-structures only (D-493, D-497). Their rows are reported apart: a miss against an r_s or effective
-structure is not an equilibrium error.
+structures only (D-493, D-497). Their 20 fits were planned as rows apart and dropped on
+2 January 2027 (D-529): a miss against an r_s or effective structure is not an equilibrium error.
+None of the fits had been run. The CCSD(T) minima of fluoroacetylene, formyl fluoride and
+isocyanic acid stay as markers of cost.
 
 **Held out (19 molecules).** None of these molecules is in the offsets pool:
 
@@ -24,12 +26,12 @@ structure is not an equilibrium error.
   cyclopropanone, 1,2,4-triazole, pyrimidine, thiazole and thiophene.
 - Five more: formaldehyde, formic acid, ketene, sulfur dioxide and thioformaldehyde.
 - Three more: maleic anhydride (2 December) and benzene (4 December), both before the class offsets
-  and the correlated weights became defaults, and hydrazoic acid (25 December). The draft's table of
-  dates has the whole history.
+  and the correlated weights became defaults, and hydrazoic acid (25 December). The table of
+  dates in `si/s6_history.md` has the whole history.
 - One flexible molecule, dimethyl ether, added for the paper (D-485).
 
-`scripts/paper_benchmark.py` defines these groups (`GROUPS`), and a test checks them against the
-shipped pool.
+`scripts/paper_benchmark.py` defines these groups (`GROUPS`, the dropped one included), and a test
+checks them against the shipped pool.
 
 ## Dimethyl ether, the flexible case
 
