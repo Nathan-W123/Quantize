@@ -1,6 +1,6 @@
 # Current task
 Task: T-238
-Status: paused by the user (31 Dec 2026, to save usage)
+Status: building (restarted by the user, 2 Jan 2027: cuts and additions in the paper, B3LYP sparse runs)
 Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty review, one frozen version and one clean rerun of every table, a flexible or larger molecule, accuracy against cost, honest limits), then report /simple
 ## Brief
 - Outcome: the paper's evidence from one commit and one script: theory alone, mixed estimation and the hybrid (default and calibration-free) on every molecule at HF/6-31G and B3LYP/6-31G(d), with times; a timed CCSD(T)/cc-pVTZ rung; one or two new flexible/larger molecules; a full novelty review; the limits written down.
@@ -37,7 +37,10 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 - N28 · verify · independent check of 1bc640a (rules D-514/D-515) · after: none · done · handoff: no wrong verdict; coverage of the t interval 95% confirmed; 9 defects, 8 fixed in 66037cf, surviving mutants on the 5% cut and the adjustment closed
 - N7 · build · docs/paper/: review, proposal, limits, tables, cost; README pointer · after: N2, N6 · pending · handoff: -
 - N8 · report · /simple · after: N7 · pending · handoff: -
+- N29 · build · cuts and additions in the paper (D-529), six subagents with their own files: refit (paper_controls.py), figures (paper_figures.py), example (paper_example.py, Table 5), front (abstract to Sec. 3), results (Secs. 4 to 6), si (S4 to S6, sheets); plan in scratch swarm/PLAN.txt, texts in swarm/<name>/ · after: none · running · handoff: -
+- N30 · merge + verify · one draft from the parts, two fresh readers, then one subagent alone edits the Google Doc · after: N29 · pending · handoff: -
 ## Progress
+- 05:53 UTC (2 Jan 2027): the user said yes to the cuts and additions and to the B3LYP sparse runs, and asked for a swarm of subagents. Four lanes since 05:44 UTC from the 116 saved energies (4 of 90 files then); scratch t238/late/resume_sparse.sh restarts them safely, backup.sh packs the result files into this folder (run at every check-in that finds 8 or more new files). Draft before the cuts: scratch clean/draft_before_cuts.md.
 - 04:23 UTC (30 Dec): tables renumbered (the blind test's is Table 7, later ones move up by one). While checking the lanes I saw one score in lanes.log (the HF hybrid of maleic anhydride); no baseline beside it and no comparison read. Lane checks now use the count of results and the watcher, not the log.
 - 04:20 UTC (30 Dec): second independent check of the analysis scripts handled (D-520): seven defects fixed with tests, S4 and the draft corrected; 128 tests of the touched scripts pass. First check (blind test, fits, tables) still out. 58 of 177 runs, 4 lanes alive.
 - 03:52 UTC (30 Dec): blind test registered (0b1e802, D-519), S2 tables and eight sources added; 58 of 177 runs done, 4 lanes alive, no failures.
@@ -114,17 +117,6 @@ Request: the user, about 18:23 UTC (D-484): do all five paper gaps now (novelty 
 None. (Q-341, Q-342 and Q-343 answered "111" on 2026-12-30, 01:36 UTC: D-513.)
 
 ## Handoff
-**Paused 2026-12-31, 20:01 UTC, by the user ("pause the run for now, almost out of usage").** Nothing of this session is running: lanes, watcher and check-in are stopped. Resume only when the user says so.
-
-- Done: full data, HF and B3LYP (D-522, D-527); sparse data, HF (D-528). Both are in docs/paper/draft.md and the Google Doc.
-- Unfinished: sparse data, B3LYP: 4 of 90 files (theory minima only). Not started: the parts of N26, the 20 no-reference runs, N27 (blind runs, never run and never scored), phase B of the paper loop.
-- Saved in git: `saved_runs_2026-12-31.tar.xz` beside this file: every result file (t238/out, t238/late/thin, t238/g and older versions), the run scripts and job lists, and the reading, chart and Doc tools (v9, chart, clean). Unpack in the scratchpad; the scripts hold its absolute path (S=...), so change that if the path differs.
-- Only on this machine: `t238/late/cache/b3lyp_*` (116 finished B3LYP energies for pyridine, pyrimidine, thiophene and maleic anhydride; about 2.5 hours of the four lanes). Lost if the machine is replaced; no result depends on it.
-- To resume on this machine: `t238/late/start_sparse.sh` (claims are already moved aside; at most four quantum jobs), then `t238/watch3.sh` as a tracked background command, replaced before its 115 minutes end, and a check-in every 80 minutes. About 65 CPU-hours are left, some 16 hours on four lanes.
-- To resume on a new machine: unpack the archive, make a venv from docs/paper/requirements-frozen.txt, `git worktree add <S>/wt241 9a72b86`, then the same.
-- When the 90 files are in: `scripts/paper_benchmark.py partial <thin>`, v9/sparse.py b3lyp, chart/sparse.py b3lyp <png>; report to the user; fill the B3LYP cells of Table 6 and Sec. 4.1.
-
-**Asked on 2 Jan 2027 (runs still paused):** the user asked what in the paper can be cut, what comparable papers have, what still has to be run and what should change. The Doc equals draft.md; the machine still holds the 116 B3LYP energies. Recommended, waiting for the user's yes (nothing changed yet):
-- cut: Sec. 4.4 as a section; merge Secs. 2.5 and 3.7; move the simulation and the outcome table of Sec. 3.9 and Table 5 of Sec. 3.10 to S5; one paragraph for "scores were known" in place of four; per-molecule lists in Secs. 4.1 and 4.2 to Figure 3; abstract from 400 to about 200 words (methods are half of the text now).
-- add, after Piccardo 2015 and the benzene paper (JACS 2023): a drawing of the test molecules; one worked molecule with its bond lengths, angles and uncertainties; a figure of error against the number of species; a fit with some parameters held at computed values, the other common practice and missing from S5 (a refit, no quantum run; labelled as added after the HF and B3LYP results, no verdict).
-- drop: the 20 no-reference runs (they cannot be scored), disclosed in S6.
+Not paused. If the machine stops: run scratch t238/late/resume_sparse.sh (starts the lanes only if none is alive), then t238/watch3.sh as a tracked background command (ends at 115 minutes) and a check-in every 80 minutes. On a new machine: unpack saved_runs_2026-12-31.tar.xz and saved_sparse_b3lyp.tar.xz (both beside this file; the scripts hold the scratch path), make a venv from docs/paper/requirements-frozen.txt, `git worktree add <S>/wt241 9a72b86`, then the same. About 65 CPU-hours were left at 05:44 UTC, 2 Jan.
+- When the 90 B3LYP files are in: `scripts/paper_benchmark.py partial <thin>`, v9/sparse.py b3lyp, v9/split.py b3lyp, chart/sparse.py b3lyp <png>; report to the user; fill the B3LYP cells of Table 6, Sec. 4.1, Figure 2, Table 5 at B3LYP; a decision entry.
+- Not started: the parts of N26, N27 (blind runs, never run and never scored), phase B of the paper loop. Dropped: the 20 runs without a reference (D-529).

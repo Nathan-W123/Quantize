@@ -4100,3 +4100,14 @@
 - Unfavourable to both fits and in the paper: with MP2 targets and the parent alone neither fit improves on the targets by a measurable amount, and both make MP2's bonds to hydrogen (0.80) worse (1.4 hybrid, 2.6 separate predicates).
 - State of the rules: unchanged (D-522). Still to come: B3LYP, shared-error weights (to be shown first in Sec. 4.1), the versions held in symmetry, with class widths and with MP2's angles, published corrections.
 - Source: the report was promised to the user; the rest is mine
+
+### D-529 · T-238: the paper cut and filled out; one comparison added, 20 runs dropped (2027-01-02)
+- Decided before any number of the new comparison was computed on a real run (only counts of molecules that can have it were read: 17 of 17 with single substitution, 18 of 18 with the full data, 10 of 17 with the parent alone).
+- Added comparison, no verdict: fits with some parameters held at computed values. "Bonds and angles with hydrogen held" (held_hydrogen): every distinct bond or angle that involves hydrogen stays at the value the separate predicates are centred on (bond target where there is one, else the level's own minimum; angles at that minimum), and the constants alone give the rest. "The same, all other angles held too" (held_angles). Weights: Eq. (7), shared-error, and each constant on its own. Only molecules whose constants then fix every bond to better than 0.1 A; the hybrid is averaged over the same ones. It changes neither the rule nor the six comparisons (D-522).
+- Dropped: the 20 runs on five molecules without an equilibrium reference (acetyl fluoride, fluoroacetylene, fluoroethane, formyl fluoride, isocyanic acid). They could not be scored and none had been run. The theory minima of three of them stay as markers of cost (CCSD(T)).
+- Moved to S5, not deleted: the simulation results behind "What to expect", the table "what follows from each outcome", old Table 5 (what the correlation test can tell apart) and its text. Sec. 4.4 goes into 4.1, 2.5 into 3.7. The warning that scores were known is given once, in Sec. 3.6, and in one sentence of the abstract.
+- New: Table 5 (one molecule from start to finish), Chart 1 (the test molecules), Figure 2 (error against the data set), Figure 3 (bond error of each molecule). The worked molecule is picked by a rule: the one whose difference between the hybrid and separate predicates is the median one in the main sparse comparison (HF, single substitution, class offsets).
+- Tables 2, 3, 1 become 1, 2, 3; Secs. 4.5 and 4.6 become 4.4 and 4.5.
+- Known when decided: every result of D-522, D-527 and D-528.
+- Source: the cuts and additions are stated by the user (2027-01-02, "yes make those cuts and additions"); the definitions are mine
+- Revisit if: a reader asks for another kind of held parameter.
