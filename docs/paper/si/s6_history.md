@@ -132,6 +132,10 @@ Everything here is later than the last version of the rules. None of it changed 
 - Table 5, one molecule from start to finish. A rule picks it: the molecule whose difference between the hybrid and separate predicates is the median one in the main sparse comparison (HF, single substitution, class offsets). Those differences were known when the rule was written.
 - Chart 1, a drawing of the test molecules; Figure 2, the mean bond error against the data set; Figure 3, the bond error of each molecule, which takes the place of most of the numbers by molecule in Secs. 4.1 and 4.2.
 
+*A repair.* While the fits with held parameters were checked, two fits turned out to stop before their minimum: the refits of furan with single substitution and the shared-error weights, none of which had been
+used in a table, and the separate predicates as run for dimethyl ether (S5). Since then every refit is brought to its minimum or refused (S4). On the 170 runs finished by then only furan's refits with the shared-error weights changed. The runs themselves were not touched.
+The version of separate predicates held in symmetry, the main one by the rule of 29 and 30 December, was first computed for real runs after this repair. Its values for five molecules (HF, single substitution, class offsets) had been seen during the search for the cause; no average of it had. The repair was recorded before the averages were computed (D-530, fc1f66e).
+
 *Moved, not deleted.* To S5: the table of what follows from each outcome, the simulations behind "What to expect", old Table 5 (what the correlation test can tell apart) with its text, and details of the fits. To this part: what Secs. 3.6, 3.8 and 3.9 said about what was known when.
 The main text now gives the warning that the scores of the test molecules were known once, in Sec. 3.6, and in one sentence of the abstract.
 

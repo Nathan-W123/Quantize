@@ -48,7 +48,7 @@ Times are CPU times on one thread of an Intel Xeon at 2.1 GHz, with up to four j
 
 ## Separate predicates
 
-*As run*: least squares in Cartesian coordinates from the theory minimum (relative tolerances 10⁻¹² on the step and on the sum of squares, 10⁻⁸ on the gradient). Equivalent bonds and angles are tied by extra rows 10⁴ times stiffer than the predicates. *Held in symmetry*, and every other refit: the same kind of unknowns as the hybrid's, tolerances 10⁻¹³.
+*As run*: least squares in Cartesian coordinates from the theory minimum (relative tolerances 10⁻¹² on the step and on the sum of squares, 10⁻⁸ on the gradient). Equivalent bonds and angles are tied by extra rows 10⁴ times stiffer than the predicates. It stops after 4000 evaluations at the latest. For dimethyl ether at HF with single substitution that was before the minimum (S5). *Held in symmetry*, and every other refit: the same kind of unknowns as the hybrid's. Least squares (tolerances 10⁻¹³, at most 100 evaluations) is followed by Newton steps in a trust region with the second derivatives of all rows. A refit is refused if the curvature at its end is not positive or if the step still to be made is above 10⁻⁶ Å.
 
 ## Commands
 

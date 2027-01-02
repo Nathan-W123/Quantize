@@ -11,6 +11,7 @@ Each run stores what it was fitted to: the constants and their covariance, the b
 minimum, and the gradient and Hessian of the shifted surface at the answer. A refit starts at the answer and moves only
 along displacements that keep the point group. The energy surface is replaced by the quadratic through the stored gradient
 and Hessian (`hybrid_quadratic`). The rotational constants are always computed exactly.
+Every refit is brought to its minimum and refused if it does not get there (S4).
 
 So only the fits with the weights of Eq. (7) minimise Eq. (1) on the real surface. With other data weights, corrections or centres
 the expansion at the hybrid's answer stands in for it. ⟨pending: how closely the expansion follows the real surface, for the two molecules that move most⟩
@@ -70,6 +71,8 @@ sets of equivalent ones (Sec. 2.4). S1 gives the result with the angle widths ha
 - *Held in symmetry.* As run, the fit ties equivalent bonds and angles together but may leave the plane of a planar molecule. Angle
   predicates of one degree resist puckering only weakly, so errors in the constants can be absorbed that way. No analyst would accept such
   a structure, so the version held in symmetry is the main one.
+  It also ends at a well-defined minimum, which the version as run does not always reach: nothing but the constants resists a turn of the methyl groups in dimethyl ether, and
+  at HF with single substitution the fit as run stopped after 4000 evaluations while it was still moving (bond error 6.36 mÅ where it stopped, 6.42 after 200 Newton steps more, 5.33 in symmetry).
 - *Class widths.* Whoever takes offsets from a reference pool can take the scatter around them as well. Each bond gets the error left for
   its kind in Table 2, and the angles the rms error of the pool's theory minima. At HF more than half of that squared angle error comes from
   ammonia, hence the repeat without it. This uses only what the offsets use.
@@ -111,7 +114,7 @@ A common practice is to hold some bonds or angles at computed or transferred val
 | bonds and angles with hydrogen held at computed values | `held_hydrogen` | every distinct bond and angle that involves hydrogen |
 | all other angles held too | `held_angles` | the same, and every other distinct angle |
 
-*Values.* A held parameter stays at the value on which the separate predicates are centred. A bond stays at its target, or, if it has none,
+*Values.* A held parameter stays exactly at the value on which the separate predicates are centred; the fit has no term for it. A bond stays at its target, or, if it has none,
 at the length in the level's own minimum. An angle stays at its value in that minimum, also when the targets are MP2's. The target of a
 bond that is not held is not used. Angles above 175° are not on the list, as in the matched diagonal prior.
 
