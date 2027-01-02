@@ -44,10 +44,13 @@ and the only comparison with separate predicates on sparse data that we knew, fo
 Such fits now stand beside the others: bonds and angles with hydrogen held at computed values, in a second version all other angles too, and the rest from the
 constants alone (S5). They are not the main comparison for two reasons. Holding treats the values as exact, so their errors go into the other bonds and the stated
 uncertainties do not show them. And the constants must then fix all the rest: with the parent alone that works for 10 of 17 molecules, with single substitution for
-all 17. *It may well do better where the computed C–H bonds are good.* MP2's bonds to hydrogen are only about 0.8 mÅ off on average, and with sparse data at HF both of our
-fits make them worse. *You added this late.* Yes, on 2 January 2027, after the HF results and the B3LYP results with the full data had been read. The definition was
+all 17. *How do they do?* Worst of all fits: 10.2 and 12.3 mÅ with single substitution at HF against 5.7 for the hybrid, 13.1 and 13.6 against 3.8 with the full data. A few molecules make these means (medians 7.1 and 7.7 against 4.3), and our held angles are HF's. *Even with good C–H bonds?* Yes: with MP2's bonds and HF's angles held it is 9.9 mÅ. *You added this late.* Yes, on 2 January 2027, after the HF results and the B3LYP results with the full data had been read. The definition was
 written before any such fit had been made on a real run, and it carries no verdict. *Two things to know:* in 12 of 18 molecules the two versions hold the same thing, because angles around one atom depend on one
-another; and our held values come from the offsets, from MP2/cc-pVTZ or from a cheap minimum, where an analyst might have better ones. ⟨results⟩
+another; and our held values come from the offsets, from MP2/cc-pVTZ or from a cheap minimum, where an analyst might have better ones.
+
+**5d. If I can afford an MP2 minimum, why would I need your fit?**
+At HF you would not: separate predicates on MP2's bonds *and* angles are more accurate than the hybrid, by 1.5 mÅ with the parent alone and 1.3 mÅ with single substitution (Sec. 4.1), and they take seconds.
+The hybrid takes only bond lengths from MP2; its angles come from the cheap surface. A hybrid whose surface is also moved to MP2's angles was not tried, because it would have been designed after seeing this result. With shared-error weights the gap is not clear in the sparse case (0.5 mÅ, −0.3 to 1.3) and gone with the full data. ⟨B3LYP⟩
 
 ## Method
 

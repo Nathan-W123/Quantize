@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.optimize import least_squares
 
 _ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [p for p in (str(_ROOT / ".github"), str(_ROOT), str(_ROOT / "scripts")) if p not in sys.path]
@@ -21,13 +22,15 @@ KEY = "formic_acid"
 PROV = {"provenance": {"commit": "c0", "dirty": False}, "provenance_end": {"commit": "c0", "dirty": False}}
 #: hybrid minus separate predicates, single substitution, relative to formic acid's own: it is the median at HF and the last at B3LYP
 GAP = {"hf": {"ketene": -1.0, "furan": 1.0}, "b3lyp": {"ketene": -2.0, "furan": -1.0}}
+#: the same difference for the predicates as run, mA: another molecule is the median there
+AS_RUN = {KEY: 9.0, "ketene": 1.0, "furan": 2.0}
 VIBRATION, WRONG_ANGLE = 5e-3, 8.0
-AS_RUN = "separate predicates, as run"
+SEPARATE = "separate predicates"
 #: what each row promises: (arm, leg, data set), written out here so that a wrong entry in the script's own list shows
 PROMISED = {("", "theory minimum"): ("theory", "theory", "full"), ("", "bond targets"): ("hybrid", "theory_offsets", "natural"),
-            ("Parent alone", AS_RUN): ("hybrid", "me_w", "parent"), ("Parent alone", "hybrid fit"): ("hybrid", "hybrid", "parent"),
-            ("Single substitution", AS_RUN): ("hybrid", "me_w", "natural"), ("Single substitution", "hybrid fit"): ("hybrid", "hybrid", "natural"),
-            ("Full data", AS_RUN): ("hybrid", "me_w", "full"), ("Full data", "hybrid fit"): ("hybrid", "hybrid", "full")}
+            ("Parent alone", SEPARATE): ("hybrid", "held", "parent"), ("Parent alone", "hybrid fit"): ("hybrid", "hybrid", "parent"),
+            ("Single substitution", SEPARATE): ("hybrid", "held", "natural"), ("Single substitution", "hybrid fit"): ("hybrid", "hybrid", "natural"),
+            ("Full data", SEPARATE): ("hybrid", "held", "full"), ("Full data", "hybrid fit"): ("hybrid", "hybrid", "full")}
 HEADS = ["C–H, Å", "C=O, Å", "C–O, Å", "O–H, Å", "H–C=O, °", "O–C=O, °", "C–O–H, °", "bond error, mÅ"]
 
 
@@ -104,10 +107,15 @@ def _posterior(mol, z):
 
 
 def _separate(mol, z):
-    """The separate predicates as the benchmark fits them to these arrays."""
-    white = np.linalg.inv(np.linalg.cholesky(z["cov_mhz2"]))
-    centres = dict(zip(mol.bonds, z["tilt_targets_ang"]))
-    return pb.me_fit(mol, None, z["coords_theory"], 0.02, centres=centres, data_rows=lambda c: white @ (z["target_mhz"] - _rigid(c, z["masses"])))
+    """The separate predicates held in symmetry, fitted to these arrays over the bond lengths and angles instead of the atoms:
+    bonds within 20 mA of their targets, angles within 1.5 degrees of the theory minimum."""
+    from dev.validation_molecules.formic_acid import formic_geometry_re
+    white, th = np.linalg.inv(np.linalg.cholesky(z["cov_mhz2"])), mol.internal_coordinates(z["coords_theory"])
+    centre = np.array([*z["tilt_targets_ang"], *(th[a] for a in mol.angles)])
+    width = np.array([0.02] * len(mol.bonds) + [1.5] * len(mol.angles))
+    fit = least_squares(lambda q: np.concatenate([white @ (z["target_mhz"] - _rigid(formic_geometry_re(*q), z["masses"])), (q - centre) / width]),
+                        centre, x_scale=width, jac="3-point", xtol=1e-14, ftol=1e-14, gtol=1e-14)
+    return formic_geometry_re(*fit.x)
 
 
 def _run(key, level, arm, data, legs, **more):
@@ -119,7 +127,14 @@ def _run(key, level, arm, data, legs, **more):
 
 
 def _stem(r):
-    return f"{r['level']}_{r['key']}_{r['arm']}" + ("" if r["arm"] == "theory" else f"_{r['data']}")
+    return f"{r['level']}_{r['key']}_{r['arm']}" + ("" if r["arm"] == "theory" or r["data"] == "full" else f"_{r['data']}")
+
+
+def _refits(run, held):
+    """What paper_controls.py stores beside a run, with fits that are not the ones wanted."""
+    wrong = {"bond_rms_ma": 77.0, "bond_err_ma": {"C-O": 77.0}, "angle_err_deg": {}}
+    return {**{k: run[k] for k in ("key", "level", "arm", "data")}, "commit": "c0", "scripts": pc.SCRIPTS,
+            "fits": {"same_weights": {"0.1%": held, "shared": wrong}, "angles_half": {"0.1%": wrong}, "classic": {"0.1%": wrong}}}
 
 
 @pytest.fixture(scope="module")
@@ -138,41 +153,39 @@ def made(tmp_path_factory, mols):
         for i, data in enumerate(pb.DATA_SETS):
             iso = pb.data_subset(mol.elems, pb.isotopologue_inputs(mol), data)
             x, mp2 = _moved(mol, 10 * lv + i), {k: _bare(2.0) for k in ("theory_mp2", "targets_mp2", "me_mp2", "me_w_mp2", "hybrid_mp2")}
-            z, stem = _arrays(mol, x, th, lengths, iso), f"{level}_{KEY}_hybrid_{data}_inputs.npz"
+            z, stem = _arrays(mol, x, th, lengths, iso), f"{level}_{KEY}_hybrid{'' if data == 'full' else '_' + data}_inputs.npz"
             np.savez(folder[data] / stem, **z)
             sd = _posterior(mol, z)
             hybrid = dict(_scored(mol, x), per_bond=[{"bond": n, "pair": sorted(p), "err_ma": 0.0, "sd_ma": 1e3 * sd[n]} for n, pairs in mol.bonds.items() for p in pairs])
-            sp = _without_coords(_scored(mol, _separate(mol, z)))
+            held = _without_coords(_scored(mol, _separate(mol, z)))
+            as_run = _without_coords(_scored(mol, _moved(mol, 100 + 10 * lv + i)))
+            if data == "natural":
+                f = (hybrid["bond_rms_ma"] - AS_RUN[KEY]) / as_run["bond_rms_ma"]
+                as_run |= {"bond_rms_ma": f * as_run["bond_rms_ma"], "bond_err_ma": {b: f * e for b, e in as_run["bond_err_ma"].items()}}
             rows = [_run(KEY, level, "theory", data, {"theory": _scored(mol, th)}), _run(KEY, level, "hybrid_mp2", data, mp2),
-                    _run(KEY, level, "hybrid", data, {"theory_offsets": targets, "me_raw": _bare(6.0), "me": _bare(5.0), "me_w": sp, "hybrid": hybrid},
+                    _run(KEY, level, "hybrid", data, {"theory_offsets": targets, "me_raw": _bare(6.0), "me": _bare(5.0), "me_w": as_run, "hybrid": hybrid},
                          fit_inputs=stem, data_species=[s["name"] for s in iso], me_n_constants=3 * len(iso))]
             runs |= {(level, r["arm"], data): r for r in rows}
+            runs[level, "refits", data] = _refits(rows[-1], held)
             for k, more in GAP[level].items():
-                legs = {"theory_offsets": _bare(8.0), "me_raw": _bare(6.0), "me": _bare(5.0), "me_w": _bare(30.0),
-                        "hybrid": _bare(30.0 + hybrid["bond_rms_ma"] - sp["bond_rms_ma"] + more)}
-                rows += [_run(k, level, "theory", data, {"theory": _bare(20.0)}), _run(k, level, "hybrid_mp2", data, mp2), _run(k, level, "hybrid", data, legs)]
+                legs = {"theory_offsets": _bare(8.0), "me_raw": _bare(6.0), "me": _bare(5.0), "hybrid": _bare(50.0), "me_w": _bare(50.0 - AS_RUN[k])}
+                other = _run(k, level, "hybrid", data, legs)
+                (folder[data] / f"{_stem(other)}_controls.json").write_text(json.dumps(
+                    _refits(other, _bare(50.0 - (hybrid["bond_rms_ma"] - held["bond_rms_ma"] + more)))))
+                rows += [_run(k, level, "theory", data, {"theory": _bare(20.0)}), _run(k, level, "hybrid_mp2", data, mp2), other]
             for r in rows:
                 (folder[data] / f"{_stem(r)}.json").write_text(json.dumps(r))
+            (folder[data] / f"{level}_{KEY}_hybrid{'' if data == 'full' else '_' + data}_controls.json").write_text(json.dumps(runs[level, "refits", data]))
     return root, runs
 
 
-@pytest.fixture(scope="module")
-def again():
-    """What separate_again gave for each data set while the table at HF was made: the fits are slow, so they are kept."""
-    return {}
+def _leg(runs, level, arm, leg, data):
+    return runs[level, "refits", data]["fits"]["same_weights"]["0.1%"] if leg == "held" else runs[level, arm, data][leg]
 
 
 @pytest.fixture(scope="module")
-def text(made, again):
-    fit = pe.separate_again
-
-    def kept(inp, mol, run):
-        if run["level"] == "hf":
-            again[run["data"]] = fit(inp, mol, run)
-        return again[run["data"]]
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(pe, "separate_again", kept)
-        return {level: pe.example(made[0] / "full", made[0] / "sparse", level) for level in pb.LEVELS}
+def text(made):
+    return {level: pe.example(made[0] / "full", made[0] / "sparse", level) for level in pb.LEVELS}
 
 
 @pytest.fixture()
@@ -184,6 +197,7 @@ def saved(made, tmp_path):
 
 def _rows(mols, full, sparse, level="hf"):
     runs, _ = pe.load(full, sparse)
+    assert pe.add_refits(runs, [(level, KEY, "hybrid", d) for d in pb.DATA_SETS]) == 0
     return pe.structures(runs, level, mols[KEY], {d: pe.inputs(runs, level, mols[KEY], d) for d in pb.DATA_SETS})
 
 
@@ -225,9 +239,13 @@ def test_of_the_two_middle_ones_the_rule_takes_the_less_favourable_to_the_hybrid
 
 def test_the_molecule_is_picked_at_hf_and_shown_at_either_level(made, text):
     runs = made[1]
-    gap = runs["hf", "hybrid", "natural"]["hybrid"]["bond_rms_ma"] - runs["hf", "hybrid", "natural"]["me_w"]["bond_rms_ma"]
+    gap = runs["hf", "hybrid", "natural"]["hybrid"]["bond_rms_ma"] - _leg(runs, "hf", "hybrid", "held", "natural")["bond_rms_ma"]
     for level in pb.LEVELS:
         assert f"  2. formic acid {pe.signed(gap, 3)} <- the median" in text[level]
+        held = _leg(runs, "hf", "hybrid", "held", "natural")["bond_rms_ma"]
+        means = (held + 2 * 50 - 2 * gap - sum(GAP["hf"].values())) / 3, (held + gap + 2 * 50) / 3
+        assert "mean bond RMS error {:.2f} (separate predicates) and {:.2f} (hybrid) mÅ".format(*means) in text[level]
+        assert "With separate predicates as run the rule picks furan\n" in text[level] and "do not say which version" not in text[level]
         got = _number(_cells(text[level])["Single substitution", "hybrid fit"]["bond error, mÅ"])
         assert got == pytest.approx(runs[level, "hybrid", "natural"]["hybrid"]["bond_rms_ma"], abs=0.051)
 
@@ -237,7 +255,7 @@ def test_every_row_holds_its_own_numbers(made, text, mols):
     ref = mol.internal_coordinates(pb.reference_coords(mol))
     assert list(t) == [("", "reference"), *PROMISED] and all(list(r) == HEADS for r in t.values())
     for row, (arm, leg, data) in PROMISED.items():
-        r = runs["hf", arm, data][leg]
+        r = _leg(runs, "hf", arm, leg, data)
         for b in mol.bonds:
             cell = t[row][f"{pe.printed(b)}, Å"]
             assert _number(cell) == pytest.approx(ref[b] + 1e-3 * r["bond_err_ma"][b], abs=5.1e-5) and ("(" in cell) == (leg == "hybrid")
@@ -314,12 +332,12 @@ def test_results_that_do_not_belong_together_are_refused(saved, mols):
     refused("another fit", lambda a: a["hybrid"].update(coords=b["hybrid"]["coords"]))
     refused("another fit", lambda a: a.update(fit_inputs=b["fit_inputs"]))
     refused("different bond targets", lambda a: a["theory_offsets"].update(bond_err_ma={k: v + 1 for k, v in a["theory_offsets"]["bond_err_ma"].items()}))
-    refused("not that of its bonds", lambda a: a["me_w"]["bond_err_ma"].update({"C=O": 20.0}))
+    refused("not that of its bonds", lambda a: a["hybrid"]["bond_err_ma"].update({"C=O": 20.0}))
     refused("coordinates do not give", lambda a: a["hybrid"]["angle_err_deg"].update({"C-O-H": 2.0}))
     refused("does not return the stored", lambda a: a["hybrid"]["per_bond"][1].update(sd_ma=1.01 * a["hybrid"]["per_bond"][1]["sd_ma"]))
     refused("is not the bond between atoms", lambda a: [a["hybrid"]["per_bond"][i].update(bond=n) for i, n in ((1, "C-O"), (2, "C=O"))])
     swapped = copy.deepcopy(good)
-    swapped["hybrid"], swapped["me_w"] = swapped["me_w"], swapped["hybrid"]            # the two fits exchanged
+    swapped["hybrid"], swapped["me_w"] = swapped["me_w"], swapped["hybrid"]            # the hybrid and the fit as run exchanged
     _rewrite(sparse, swapped)
     with pytest.raises((SystemExit, KeyError)):
         pe.example(full, sparse)
@@ -327,27 +345,57 @@ def test_results_that_do_not_belong_together_are_refused(saved, mols):
     assert len(_rows(mols, full, sparse)) == len(PROMISED)
 
 
+def test_the_refits_must_be_there_and_be_those_of_the_runs(saved, mols):
+    """One file each for the rule's molecules and for every data set of the chosen one."""
+    full, sparse, runs = saved
+
+    def refused(match, folder, name, change):
+        path = folder / f"{name}_controls.json"
+        good = path.read_text()
+        change(path, json.loads(good))
+        with pytest.raises(SystemExit, match=match):
+            pe.example(full, sparse)
+        path.write_text(good)
+    lost = lambda path, c: path.unlink()  # noqa: E731
+    refused(r"1 of 3 files with the separate predicates held in symmetry are missing.*hf_furan_hybrid_natural_controls", sparse, "hf_furan_hybrid_natural", lost)
+    refused(r"1 of 2 files .* are missing.*hf_formic_acid_hybrid_parent_controls", sparse, f"hf_{KEY}_hybrid_parent", lost)
+    refused(r"1 of 2 files .* are missing.*hf_formic_acid_hybrid_controls", full, f"hf_{KEY}_hybrid", lost)
+    written = lambda **new: lambda path, c: path.write_text(json.dumps({**c, **new}))  # noqa: E731
+    refused("refits of another run", sparse, f"hf_{KEY}_hybrid_natural", written(commit="c1"))
+    refused("refits of another run", sparse, f"hf_{KEY}_hybrid_natural", written(**runs["hf", "refits", "parent"]))
+    refused("refits of another run", sparse, "hf_ketene_hybrid_natural", written(key="furan"))
+    refused("another version of the scripts", sparse, "hf_ketene_hybrid_natural", written(scripts="0" * 16))
+    bad = copy.deepcopy(runs["hf", "refits", "natural"])
+    bad["fits"]["same_weights"]["0.1%"]["bond_err_ma"]["C=O"] += 5
+    refused("not that of its bonds", sparse, f"hf_{KEY}_hybrid_natural", lambda path, c: path.write_text(json.dumps(bad)))
+    path = sparse / "hf_ketene_hybrid_natural_controls.json"
+    path.write_text(json.dumps({k: v for k, v in json.loads(path.read_text()).items() if k != "scripts"}))
+    loaded, keys = pe.load(full, sparse)
+    assert pe.add_refits(loaded, [("hf", k, "hybrid", "natural") for k in keys]) == 1     # said in the output
+
+
 def test_the_separate_predicates_fitted_again_must_be_the_stored_ones(made, mols):
     loaded, _ = pe.load(made[0] / "full", made[0] / "sparse")
     inp = pe.inputs(loaded, "hf", mols[KEY], "natural")
     for what, where in (("bond_err_ma", "C-O"), ("angle_err_deg", "C-O-H")):
-        run = copy.deepcopy(made[1]["hf", "hybrid", "natural"])
-        run["me_w"][what][where] += 0.02
+        run = dict(made[1]["hf", "hybrid", "natural"], held=copy.deepcopy(_leg(made[1], "hf", "hybrid", "held", "natural")))
+        run["held"][what][where] += 0.02
         with pytest.raises(SystemExit, match="do not give the stored errors"):
             pe.separate_again(inp, mols[KEY], run)
 
 
-def test_the_predicate_that_spoils_the_fit_is_the_one_whose_removal_repairs_it(made, mols, text, again):
+def test_the_predicate_that_spoils_the_fit_is_the_one_whose_removal_repairs_it(made, mols, text):
     """Constants of the reference, and a theory whose C-O-H angle alone is wrong, by 8 degrees with 1.5 allowed."""
     loaded, _ = pe.load(made[0] / "full", made[0] / "sparse")
-    run, again = made[1]["hf", "hybrid", "full"], again["full"]
+    held = _leg(made[1], "hf", "hybrid", "held", "full")
+    again = pe.separate_again(pe.inputs(loaded, "hf", mols[KEY], "full"), mols[KEY], dict(made[1]["hf", "hybrid", "full"], held=held))
     assert list(again) == [None, "H-C=O", "O-C=O", "C-O-H"]
-    assert again[None]["bond_rms_ma"] == pytest.approx(run["me_w"]["bond_rms_ma"], abs=1e-3)
+    assert again[None]["bond_rms_ma"] == pytest.approx(held["bond_rms_ma"], abs=1e-3)
     assert again[None]["strain"]["C-O-H"] < -2 and max(abs(again[None]["strain"][a]) for a in ("H-C=O", "O-C=O")) < 1
     assert again["C-O-H"]["bond_rms_ma"] < 0.4 * again[None]["bond_rms_ma"] < 0.5 * min(again[a]["bond_rms_ma"] for a in ("H-C=O", "O-C=O"))
     assert abs(again["C-O-H"]["angle_err_deg"]["C-O-H"]) < 0.5
     th = mols[KEY].internal_coordinates(loaded["hf", KEY, "theory", "full"][0]["theory"]["coords"])["C-O-H"]
-    at = mols[KEY].internal_coordinates(pb.reference_coords(mols[KEY]))["C-O-H"] + run["me_w"]["angle_err_deg"]["C-O-H"]
+    at = mols[KEY].internal_coordinates(pb.reference_coords(mols[KEY]))["C-O-H"] + held["angle_err_deg"]["C-O-H"]
     assert again[None]["strain"]["C-O-H"] == pytest.approx((at - th) / 1.5, abs=1e-2)   # in widths, 1.5 degrees at HF
     assert f"Full data, without C–O–H: {again['C-O-H']['bond_rms_ma']:.2f};" in text["hf"]
 

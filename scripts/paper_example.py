@@ -2,17 +2,21 @@
 
     python -I scripts/paper_example.py <full_dir> <sparse_dir> [hf|b3lyp]
 
-Reads finished results only (scripts/paper_benchmark.py's JSON files and the *_inputs.npz beside them), no quantum step.
-Prints the two parts of the table as Markdown, the species of each data set, and the numbers the text needs.
+Reads finished results only: scripts/paper_benchmark.py's JSON files, the *_inputs.npz and the *_controls.json of
+scripts/paper_controls.py beside them. No quantum step. Prints the two parts of the table as Markdown, the species of each
+data set, and the numbers the text needs.
+
+Separate predicates are the paper's main version, held in symmetry (the refit "same_weights" with the weights of Eq. 7).
 
 THE RULE (D-529). Among the molecules of the main sparse comparison (HF, single
 substitution, class offsets, weights of Eq. 7) the one whose difference in bond RMS error, hybrid minus separate
-predicates as run, is the median one. With an even number of molecules there are two middle ones, and the one less
-favourable to the hybrid is taken. The molecule is always picked at HF; the level only says which results are shown.
+predicates, is the median one. With an even number of molecules there are two middle ones, and the one less
+favourable to the hybrid is taken. The molecule is always picked at HF; the level only says which results are shown. The
+rule was written for the predicates as run; which molecule those give is printed too.
 
 Before anything is printed, every structure with saved coordinates is measured again and must agree with the reference
-plus the stored error, and every RMS with its own bonds. The runs save no coordinates for the separate predicates, so that
-least-squares fit is done again from the saved arrays and must give the stored errors; it is then repeated without each
+plus the stored error, and every RMS with its own bonds. The refits save no coordinates, so that of the separate
+predicates is done again from the saved arrays and must give the stored errors; it is then repeated without each
 angle predicate in turn. The runs save the hybrid's standard deviations for bonds only. Those of the angles are computed
 here from the saved arrays, and the same formula must return the saved ones of the bonds.
 """
@@ -20,13 +24,13 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import re
 import sys
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-from scipy.linalg import solve_triangular
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_benchmark as pb  # noqa: E402
@@ -38,7 +42,9 @@ SETS = {"parent": "Parent alone", "natural": "Single substitution", "full": "Ful
 #: (part of the table, structure, arm, leg, data set) in the order of the rows; the reference comes first.
 ROWS = [("", "theory minimum", "theory", "theory", "full"), ("", "bond targets", "hybrid", "theory_offsets", "natural"),
         *((part, name, "hybrid", leg, d) for d, part in SETS.items()
-          for name, leg in (("separate predicates, as run", "me_w"), ("hybrid fit", "hybrid")))]
+          for name, leg in (("separate predicates", "held"), ("hybrid fit", "hybrid")))]
+#: the refit that is the leg "held", and its weights, as paper_controls.py names them
+HELD = ("same_weights", "0.1%")
 DASH = "–"
 #: the standard deviation of a vibrational correction over the summed magnitudes of its three parts (Sec. 3.3)
 SHARE = 0.15
@@ -63,10 +69,35 @@ def load(full_dir: Path, sparse_dir: Path) -> tuple[dict, list]:
     return runs, valid[RULE_LEVEL][1]
 
 
-def differences(runs: dict, keys: list) -> dict:
-    """{molecule: hybrid minus separate predicates as run, bond RMS in mA}, in the comparison of the rule."""
+def add_refits(runs: dict, needed: list) -> int:
+    """Give each of the runs ``needed`` [(level, key, arm, data)] the leg "held" from the *_controls.json beside it. Returns how
+    many of these files do not say which version of the scripts made them (those of another version are refused)."""
+    lost, unsigned = [], 0
+    for k in needed:
+        if k not in runs:
+            raise SystemExit(f"{' '.join(k)}: no run of the hybrid yet")
+        run, folder = runs[k]
+        path = folder / ("_".join((k[0], k[1], k[2], *(() if k[3] == "full" else (k[3],)))) + "_controls.json")
+        if not path.exists():
+            lost.append(str(path))
+            continue
+        c = json.loads(path.read_text())
+        if (c["level"], c["key"], c["arm"], c["data"]) != k or c["commit"] != run["provenance"]["commit"]:
+            raise SystemExit(f"{path.name}: the refits of another run")
+        if c.get("scripts", pc.SCRIPTS) != pc.SCRIPTS:
+            raise SystemExit(f"{path.name}: made by another version of the scripts; run 'paper_controls.py fit' again")
+        unsigned += "scripts" not in c
+        run["held"] = c["fits"][HELD[0]][HELD[1]]
+    if lost:
+        raise SystemExit(f"{len(lost)} of {len(needed)} files with the separate predicates held in symmetry are missing "
+                         f"(make them with 'paper_controls.py fit <folder>'), the first: {lost[0]}")
+    return unsigned
+
+
+def differences(runs: dict, keys: list, separate: str = "held") -> dict:
+    """{molecule: hybrid minus separate predicates, bond RMS in mA}, in the comparison of the rule; "me_w" is the fit as run."""
     of = lambda k, leg: runs[RULE_LEVEL, k, "hybrid", RULE_DATA][0][leg]["bond_rms_ma"]  # noqa: E731
-    return {k: of(k, "hybrid") - of(k, "me_w") for k in keys}
+    return {k: of(k, "hybrid") - of(k, separate) for k in keys}
 
 
 def inputs(runs: dict, level: str, mol, data: str) -> pc.Inputs:
@@ -115,7 +146,7 @@ def deviations(inp: pc.Inputs, mol) -> dict:
 def structures(runs: dict, level: str, mol, arrays: dict) -> list:
     """One dict per row: part and name, the values, the hybrid's standard deviations (A, degrees), the RMS error, the data."""
     missing = [f"{arm} {data}" for _, _, arm, leg, data in ROWS
-               if pb.leg_status(runs.get((level, mol.key, arm, data), (None,))[0], leg) is not None]
+               if pb.leg_status(runs.get((level, mol.key, arm, data), (None,))[0], "me_w" if leg == "held" else leg) is not None]
     if missing:
         raise SystemExit(f"{level} {mol.key}: no valid run for {', '.join(dict.fromkeys(missing))}")
     targets = [runs[level, mol.key, "hybrid", d][0]["theory_offsets"]["bond_err_ma"] for d in pb.DATA_SETS]
@@ -143,27 +174,19 @@ def structures(runs: dict, level: str, mol, arrays: dict) -> list:
 
 def separate_again(inp: pc.Inputs, mol, run: dict) -> dict:
     """{None or the angle left out: bond_rms_ma, bond_err_ma, angle_err_deg, and strain, each predicate's misfit in its widths}:
-    the separate predicates as run, which must give the stored errors, and without each angle predicate in turn."""
-    from backend.spectral.centrifugal_distortion import rotational_constants_mhz
-    from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
-    z, s = inp.z, float(inp.z["sigma_x_ang"])
+    the separate predicates held in symmetry, which must give the stored errors, and without each angle predicate in turn."""
+    z = inp.z
     pairs = {tuple(sorted(map(int, p))): float(t) for p, t in zip(z["tilt_pairs"], z["tilt_targets_ang"])}
     centres, _ = pb.bond_centres(mol, z["coords_theory"], pairs)
-    at = {**mol.internal_coordinates(z["coords_theory"]), **centres}
-    L = np.linalg.cholesky(z["cov_mhz2"])
-
-    def data(x):
-        abc = [rotational_constants_mhz(x, m) for m in z["masses"]]
-        calc = np.array([abc[int(q)][int(a)] for q, a in zip(z["constant_species"], z["constant_axis"])])
-        return solve_triangular(L, z["target_mhz"] - calc, lower=True)
+    at, width = {**mol.internal_coordinates(z["coords_theory"]), **centres}, dict(pc.predicate_widths(inp, mol))
     out = {}
     for left in (None, *(mol.angles or {})):
         used = replace(mol, angles={a: t for a, t in (mol.angles or {}).items() if a != left})
-        x = pb.me_fit(used, None, z["coords_theory"], s, centres=centres, data_rows=data)
+        x = inp.fit(inp.data(1e-3), pc.benchmark_prior(inp, used, centres))
         got = mol.internal_coordinates(x)
-        out[left] = dict(pb.score_coords(mol, x), strain={q: (got[q] - at[q]) / (s * (1 if q in mol.bonds else _ANGLE_SIGMA_PER_ANG)) for q in at})
-        if left is None and (max(abs(out[None]["bond_err_ma"][b] - e) for b, e in run["me_w"]["bond_err_ma"].items()) > 0.01
-                             or max(abs(out[None]["angle_err_deg"][a] - e) for a, e in run["me_w"]["angle_err_deg"].items()) > 0.01):
+        out[left] = dict(pb.score_coords(mol, x), strain={q: (got[q] - at[q]) / width[q] for q in width})
+        if left is None and (max(abs(out[None]["bond_err_ma"][b] - e) for b, e in run["held"]["bond_err_ma"].items()) > 0.01
+                             or max(abs(out[None]["angle_err_deg"][a] - e) for a, e in run["held"]["angle_err_deg"].items()) > 0.01):
             raise SystemExit(f"{mol.key}, {run['data']}: the separate predicates, fitted again, do not give the stored errors")
     return out
 
@@ -272,7 +295,7 @@ def text_numbers(mol, rows: list, chosen: dict, alone: dict, again: dict) -> lis
     """The numbers quoted in the text: the rule's list, what the constants leave open, the errors of every row, how the two
     fits differ, and what each angle predicate does to the separate predicates."""
     ref = mol.internal_coordinates(pb.reference_coords(mol))
-    lines = ["Hybrid minus separate predicates as run, bond RMS error, mÅ, sorted:"]
+    lines = ["Hybrid minus separate predicates, bond RMS error, mÅ, sorted:"]
     lines += [f"  {i}. {pf.MOLECULE_NAME[k]} {signed(v, 3)}" + (" <- the median" if k == mol.key else "")
               for i, (k, v) in enumerate(sorted(chosen.items(), key=lambda kv: (kv[1], kv[0])), 1)]
     for d, a in alone.items():
@@ -290,29 +313,32 @@ def text_numbers(mol, rows: list, chosen: dict, alone: dict, again: dict) -> lis
     lines.append("Separate predicates fitted again, bond RMS error, mÅ, and the misfit of the angle predicates in their widths:")
     for d, fits in again.items():
         for left, f in fits.items():
-            lines.append(f"  {SETS[d]}, {'as run' if left is None else 'without ' + printed(left)}: {f['bond_rms_ma']:.2f};" + "".join(
+            lines.append(f"  {SETS[d]}, {'all predicates' if left is None else 'without ' + printed(left)}: {f['bond_rms_ma']:.2f};" + "".join(
                 f" {printed(a)} {signed(f['strain'][a])}" for a in mol.angles or {}))
     return lines
 
 
 def example(full_dir: Path, sparse_dir: Path, level: str = "hf") -> str:
     runs, keys = load(full_dir, sparse_dir)
+    of_rule = [(RULE_LEVEL, k, "hybrid", RULE_DATA) for k in keys]
+    unsigned = add_refits(runs, of_rule)
     chosen = differences(runs, keys)
     mol = pc.molecules()[median_case(chosen)]
-    if any((level, mol.key, "hybrid", d) not in runs for d in SETS):
-        raise SystemExit(f"{level} {mol.key}: no run of the hybrid for every data set yet")
+    unsigned += add_refits(runs, [k for d in SETS if (k := (level, mol.key, "hybrid", d)) not in of_rule])
     inp = {d: inputs(runs, level, mol, d) for d in SETS}
     rows = structures(runs, level, mol, inp)
     table = structure_table(mol, rows)
     check_table(table, mol, rows)
     again = {d: separate_again(i, mol, runs[level, mol.key, "hybrid", d][0]) for d, i in inp.items()}
-    means = [np.mean([runs[RULE_LEVEL, k, "hybrid", RULE_DATA][0][leg]["bond_rms_ma"] for k in keys]) for leg in ("me_w", "hybrid")]
+    means = [np.mean([runs[RULE_LEVEL, k, "hybrid", RULE_DATA][0][leg]["bond_rms_ma"] for k in keys]) for leg in ("held", "hybrid")]
     a = constants(inp["parent"], mol)
     return "\n".join([f"{mol.name}, {pf.LEVEL_NAME[level]}", "", "(a) The parent's constants, MHz", "", *constants_table(a), "",
                       "Vibrational corrections and the summed magnitudes of their parts, MHz: " + "; ".join(f"{r[0]} {signed(r[2])} and {r[-1]:.0f}" for r in a), "",
                       "(b) The structure", "", *table, "",
                       *(f"{r['part']}, {r['constants']} constants: {species(r['species'])}" for r in rows if r["sd"]), "",
                       f"{len(keys)} molecules in the rule's comparison; mean bond RMS error {means[0]:.2f} (separate predicates) and {means[1]:.2f} (hybrid) mÅ",
+                      f"With separate predicates as run the rule picks {pf.MOLECULE_NAME[median_case(differences(runs, keys, 'me_w'))]}",
+                      *([f"{unsigned} files of refits do not say which version of paper_controls.py made them"] if unsigned else []),
                       *text_numbers(mol, rows, chosen, {d: constants_alone(i, mol) for d, i in inp.items()}, again)])
 
 

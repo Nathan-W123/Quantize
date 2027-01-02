@@ -134,7 +134,10 @@ Everything here is later than the last version of the rules. None of it changed 
 
 *A repair.* While the fits with held parameters were checked, two fits turned out to stop before their minimum: the refits of furan with single substitution and the shared-error weights, none of which had been
 used in a table, and the separate predicates as run for dimethyl ether (S5). Since then every refit is brought to its minimum or refused (S4). On the 170 runs finished by then only furan's refits with the shared-error weights changed. The runs themselves were not touched.
-The version of separate predicates held in symmetry, the main one by the rule of 29 and 30 December, was first computed for real runs after this repair. Its values for five molecules (HF, single substitution, class offsets) had been seen during the search for the cause; no average of it had. The repair was recorded before the averages were computed (D-530, fc1f66e).
+The version of separate predicates held in symmetry, the main one by the rule of 29 and 30 December, was first computed for real runs after this repair. Its values for five molecules (HF, single substitution, class offsets) had been seen during the search for the cause; no average of it had. The repair was recorded before the averages were computed (D-530, fc1f66e). They were then read at 07:18 UTC (HF, single substitution) and 07:54 UTC (HF with the parent alone, HF and B3LYP with the full data), for every version in symmetry and the fits with held parameters, with both weightings.
+For the parent alone the version with MP2's angles was missing, because those runs do not store the MP2 minimum again. It was added at about 08:00 UTC from the same molecule's single-substitution run, after the other results had been read and in the definition used there. Its result decides nothing under the rule (Table 4).
+The look without furan and oxazole in Sec. 4.1 was taken after their errors had been seen.
+After the results had been read, Sec. 3.9 was given the meaning of "loses" in brackets (adjusted interval above zero). The program that applies the rule had used that meaning since 30 December (`outcome` in `paper_controls.py`).
 
 *Moved, not deleted.* To S5: the table of what follows from each outcome, the simulations behind "What to expect", old Table 5 (what the correlation test can tell apart) with its text, and details of the fits. To this part: what Secs. 3.6, 3.8 and 3.9 said about what was known when.
 The main text now gives the warning that the scores of the test molecules were known once, in Sec. 3.6, and in one sentence of the abstract.
@@ -151,7 +154,7 @@ The same molecules had been fitted with earlier versions of the program, when σ
 | Secs. 4.5 and 4.6, uncertainties and cost | Secs. 4.4 and 4.5 |
 | Table 1, the fits in brief | Table 3 |
 | Tables 2 and 3, errors before any fit, all and by kind of bond | Tables 1 and 2 |
-| Table 5, what the correlation test can tell apart | Table S5.5 |
+| Table 5, what the correlation test can tell apart | Table S5.7 |
 | – | Table 5, one molecule from start to finish |
 
 This history was compiled from the project's log of about 500 dated decisions, which is in the repository. It names the choices and results that we know to bear on the comparisons of the paper; tests of the program that changed nothing are not listed.

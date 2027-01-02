@@ -1392,3 +1392,20 @@ def test_the_correlation_table_is_the_inverse_hessians(saved, tmp_path):
     assert float(row[6]) == pytest.approx(c[:2, 2].max(), abs=0.006)
     flat = [v.strip() for v in next(q for q in text if q.startswith("| hf | formaldehyde | matched")).split("|")]
     assert float(flat[4]) < 0.01 and float(flat[6]) < 0.01                  # no correlation where nothing is redundant
+
+
+def test_the_parent_run_takes_the_mp2_minimum_of_the_single_substitution_run(tmp_path):
+    parent = {"level": "hf", "key": "furan", "arm": "hybrid_mp2", "data": "parent", "theory_mp2": None,
+              "targets_mp2": {"bond_rms_ma": 2.0}, "provenance": {"commit": "a"}}
+    with pytest.raises(SystemExit, match="missing"):
+        pc.with_mp2_minimum(tmp_path, parent)
+    twin = {**parent, "data": "natural", "theory_mp2": {"coords": [[0.0, 0.0, 1.0]]}}
+    place = tmp_path / "hf_furan_hybrid_mp2_natural.json"
+    place.write_text(json.dumps(twin))
+    assert pc.with_mp2_minimum(tmp_path, parent)["theory_mp2"] == twin["theory_mp2"] and parent["theory_mp2"] is None
+    for wrong in ({"targets_mp2": {"bond_rms_ma": 2.1}}, {"provenance": {"commit": "b"}}):
+        place.write_text(json.dumps({**twin, **wrong}))
+        with pytest.raises(SystemExit, match="other MP2 targets or another commit"):
+            pc.with_mp2_minimum(tmp_path, parent)
+    for untouched in ({**parent, "arm": "hybrid"}, {**parent, "data": "full"}, twin):
+        assert pc.with_mp2_minimum(tmp_path / "none", untouched) is untouched

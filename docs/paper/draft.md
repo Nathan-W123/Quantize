@@ -8,11 +8,13 @@ Independent researcher
 
 ## Abstract
 
-The rotational constants of a few isotopologues often do not fix the equilibrium structure of a molecule. We apply quantum refinement, known from crystallography, to this case. One joint objective holds the misfit of the constants, corrected for vibration, and the energy surface of one HF/6-31G or B3LYP/6-31G(d) calculation, whose minimum has first been moved to better bond lengths.
+The rotational constants of a few isotopologues often do not fix the equilibrium structure of a molecule. We apply quantum refinement, known from crystallography, to this case: one joint objective holds the misfit of the constants, corrected for vibration, and the energy surface of one HF/6-31G or B3LYP/6-31G(d) calculation, whose minimum has first been moved to better bond lengths.
 
-We compare this *hybrid fit* with *separate predicates*: computed bond lengths and angles added as observations with assigned uncertainties. With sparse data (17 molecules at HF, the parent species alone or with singly substituted ones) the mean bond errors are 3.7 to 6.9 milliångström (mÅ) for the hybrid fit and 4.3 to 7.8 mÅ for separate predicates, against 14.6 mÅ for the HF minimum; the hybrid's is lower by 0.3 to 0.9 mÅ. With the full data (18 molecules, both levels) it lies between 0.9 mÅ lower and 0.4 mÅ higher. Every interval, adjusted for the number of comparisons, includes zero. So far the results show neither that one fit is better nor that the two are equal: in the comparisons our rule can decide, differences of 2.4 mÅ at HF and 1.2 mÅ at B3LYP are still allowed. ⟨pending: sparse data at B3LYP; separate predicates held in symmetry, whose means and limits replace those given here; correlations of the errors; the blind test⟩
+We compare this *hybrid fit* with *separate predicates*: computed bond lengths and angles added as observations with assigned uncertainties. With sparse data (17 molecules at HF, the parent species alone or with singly substituted ones) the mean bond errors are 3.7 to 6.9 milliångström (mÅ) for the hybrid fit and 4.4 to 7.9 mÅ for separate predicates, against 14.6 mÅ for the HF minimum. With the full data (18 molecules, both levels) the hybrid's error is between 0.9 mÅ lower and 0.6 mÅ higher. Adjusted for the number of comparisons, every interval of these differences includes zero; the hybrid may still be up to 2.8 mÅ better at HF or 1.4 mÅ worse at B3LYP.
 
-No constant is trusted to better than 0.1% in the main fits, so theory influences every structure, and the scores of the test molecules were known during development.
+Other predicates do as well or better. With widths that follow the error of each kind of bond the hybrid's lead falls to 0.3 mÅ or less, or reverses. With MP2's bonds and angles, separate predicates have sparse-data errors 1.3 to 1.5 mÅ lower than the hybrid, which takes only bond lengths from MP2. Holding parameters exactly at computed values gives the largest errors. ⟨pending: sparse data at B3LYP; correlations of the errors; the blind test⟩
+
+Theory influences every structure, because no constant is trusted to better than 0.1% in the main fits, and the scores of the test molecules were known during development.
 
 ## 1. Introduction
 
@@ -249,7 +251,7 @@ Table 3 lists the fits. All use the constants of Eq. (6), and all fits within a 
 | separate predicates, as run | targets | theory minimum | σₓ for every bond; 1.5° (HF), 0.525° (B3LYP) |
 | **the same, held in symmetry** (main version) | targets | theory minimum | the same |
 | the same, class widths (class offsets only) | targets | theory minimum | the error left for each kind of bond (Table 2), σₓ without an offset; 1.48° (HF), 0.49° (B3LYP) |
-| the same, MP2's angles (MP2 targets only), as run and in symmetry | targets | MP2 minimum | as in the version as run |
+| the same, MP2's angles (MP2 targets only), as run and in symmetry | targets | MP2 minimum | as in the version as run; in a further fit 3 mÅ and 0.3° (S5) |
 | matched diagonal prior | targets | the shifted minimum | nearly the hybrid's |
 | fits with held parameters | with hydrogen: held at the targets; others: no prior | with hydrogen, or all: held at the theory minimum; others: no prior | none; the constants alone give what is not held |
 | targets alone | targets | – | no fit; shows what the data add |
@@ -297,7 +299,7 @@ t interval and a bootstrap over molecules, adjusted for six comparisons (99.2%).
 - with both data weightings, Eq. (7) and shared-error, and
 - against every version of separate predicates: as run; held in symmetry; with class offsets, also with class widths; with MP2 targets, also with MP2's angles, as run and in symmetry.
 
-It is called less accurate if all these intervals lie above zero. Otherwise the comparison is undecided; if the hybrid then loses to one version with both weightings, that version is named, because one better rival is reason enough to prefer it.
+It is called less accurate if all these intervals lie above zero. Otherwise the comparison is undecided; if the hybrid then loses to one version (adjusted interval above zero) with both weightings, that version is named, because one better rival is reason enough to prefer it.
 
 *The limit.* Every interval is printed. Two numbers are quoted: the largest difference, either way, that the adjusted interval allows in the *main version*, Eq. (7) with the predicates held in symmetry, and the largest that any version allows. Means in the abstract are those of the main version.
 
@@ -326,7 +328,7 @@ An interval that contains 1 is compatible with the prior's correlations; it supp
 
 ## 4. Results
 
-All fits come from one version of the program (commit 9a72b86). So far the fits with the full data are complete at both levels, and those with sparse data at HF. Differences are given as hybrid fit minus separate predicates as run, so a negative value favours the hybrid; adjusted intervals are the 99.2% ones of Sec. 3.9.
+All fits come from one version of the program (commit 9a72b86). So far the fits with the full data are complete at both levels, and those with sparse data at HF. *Separate predicates* without an addition are the main version, held in symmetry. As run, free to leave the point group, their mean bond errors differ from these by at most 0.3 mÅ, and no adjusted interval changes side (S5). Differences are hybrid fit minus separate predicates, so a negative value favours the hybrid; adjusted intervals are the 99.2% ones of Sec. 3.9.
 
 ### 4.1 Accuracy with sparse data
 
@@ -336,7 +338,7 @@ The parent's constants fix only two combinations of four bond lengths and three 
 
 Neither repairs the C–O–H angle, 8.0° too wide at HF. With single substitution 6.9° (hybrid, twice its standard deviation) and 7.7° (separate predicates) remain; with the parent alone both are slightly worse than HF. With full data the bond errors are 0.9 mÅ (hybrid) and 7.4 mÅ (separate predicates; 0.9 without the predicate that allows this angle 1.5°), the hybrid's largest gain there, so it is a median case for sparse data only. A second published structure differs by 1.1 mÅ in C–O [Piccardo2015].
 
-*Table 5. One molecule from measured constants to structure: trans-formic acid at HF/6-31G, with class offsets and the weights of Eq. (7). It is the median case of the main sparse comparison, picked by rule. (a) Rotational constants of the parent species in MHz: measured [Piccardo2015], the corrections of Eq. (6), and the value used, with the standard deviation it has in the fit. For A this is more than half of the vibrational correction, because 15% is taken of the summed magnitudes of its parts (Sec. 3.3), and these partly cancel: they sum to 399 MHz, their magnitudes to 1396 MHz. (b) Bond lengths and angles; the last column is the RMS error of the four bonds. In brackets: the hybrid's stated uncertainty, one standard deviation in units of the last digits, so 1.0863(214) means 1.0863 ± 0.0214 Å and 113.90(329) means 113.90 ± 3.29°. Those of the angles were computed afterwards from the saved arrays of each fit, with the formula that returns the stored ones of the bonds (the inverse of λH + JᵀΣ⁻¹J, with H the Hessian of the surface and J the derivatives of the constants). For separate predicates none are given. The reference is the semi-experimental structure of [Demaison2007FormicAcid], as quoted in [Piccardo2015].*
+*Table 5. One molecule from measured constants to structure: trans-formic acid at HF/6-31G, with class offsets and the weights of Eq. (7). It is the median case of the main sparse comparison, picked by rule. (a) Rotational constants of the parent species in MHz: measured [Piccardo2015], the corrections of Eq. (6), and the value used, with the standard deviation it has in the fit. For A this is more than half of the vibrational correction, because 15% is taken of the summed magnitudes of its parts (Sec. 3.3), and these partly cancel: they sum to 399 MHz, their magnitudes to 1396 MHz. (b) Bond lengths and angles; the last column is the RMS error of the four bonds. Separate predicates are held in symmetry. In brackets: the hybrid's stated uncertainty, one standard deviation in units of the last digits, so 1.0863(214) means 1.0863 ± 0.0214 Å and 113.90(329) means 113.90 ± 3.29°. Those of the angles were computed afterwards from the saved arrays of each fit, with the formula that returns the stored ones of the bonds (the inverse of λH + JᵀΣ⁻¹J, with H the Hessian of the surface and J the derivatives of the constants). For separate predicates none are given. The reference is the semi-experimental structure of [Demaison2007FormicAcid], as quoted in [Piccardo2015].*
 
 (a) Constants of the parent species, MHz
 
@@ -354,93 +356,129 @@ Neither repairs the C–O–H angle, 8.0° too wide at HF. With single substitut
 | theory minimum | 1.0732 | 1.2046 | 1.3448 | 0.9553 | 124.94 | 124.44 | 114.93 | 11.5 |
 | bond targets | 1.0837 | 1.1914 | 1.3317 | 0.9627 | – | – | – | 7.1 |
 | **Parent alone (1 species)** |  |  |  |  |  |  |  |  |
-| separate predicates, as run | 1.0844 | 1.1964 | 1.3370 | 0.9632 | 124.93 | 124.58 | 114.96 | 4.5 |
+| separate predicates | 1.0844 | 1.1964 | 1.3370 | 0.9632 | 124.93 | 124.58 | 114.96 | 4.5 |
 | hybrid fit | 1.0857(230) | 1.1944(128) | 1.3385(136) | 0.9638(194) | 124.92(275) | 124.59(55) | 115.15(363) | 4.0 |
 | **Single substitution (4 species)** |  |  |  |  |  |  |  |  |
-| separate predicates, as run | 1.0852 | 1.1961 | 1.3375 | 0.9629 | 125.01 | 124.60 | 114.71 | 4.2 |
+| separate predicates | 1.0852 | 1.1961 | 1.3375 | 0.9629 | 125.01 | 124.60 | 114.71 | 4.2 |
 | hybrid fit | 1.0863(214) | 1.1948(101) | 1.3392(106) | 0.9641(192) | 125.13(268) | 124.64(49) | 113.90(329) | 3.5 |
 | **Full data (11 species)** |  |  |  |  |  |  |  |  |
-| separate predicates, as run | 1.0915 | 1.2081 | 1.3302 | 0.9629 | 125.04 | 124.87 | 108.38 | 7.4 |
+| separate predicates | 1.0915 | 1.2081 | 1.3302 | 0.9629 | 125.04 | 124.87 | 108.38 | 7.4 |
 | hybrid fit | 1.0917(27) | 1.1989(87) | 1.3401(88) | 0.9676(44) | 124.85(222) | 124.86(16) | 106.92(75) | 0.9 |
 
 Species. Parent alone: HCOOH. Single substitution: HCOOH, H¹³COOH, HC¹⁸OOH (¹⁸O in the C=O group) and HCO¹⁸OH. Full data: these four and DCOOH, D¹³COOH, DC¹⁸OOH, DCO¹⁸OH, HCOOD, DCOOD and D¹³COOD.
 
-With sparse data at HF the mean bond errors of the two fits differ by less than 1 mÅ, with either set and either kind of target (Table 6). The hybrid has the lower mean in all four cases, but every 95% interval includes zero.
+With sparse data at HF the hybrid has a lower mean bond error than separate predicates in every case of Table 6, by 0.1 to 1.0 mÅ, but every 95% interval includes zero. Some other predicates do as well as the hybrid or better.
 
-*Table 6. Mean bond errors (mÅ) with sparse data, over the same 17 molecules, weights of Eq. (7). The rows marked "each constant on its own" carry no verdict (Sec. 3.7).*
+*Table 6. Mean bond errors (mÅ) with sparse data at HF, over the same 17 molecules. An asterisk marks a fit whose difference from the hybrid fit has a 95% interval without zero (the minimum and the targets were not tested). Only separate predicates and those with class widths, for single substitution, enter the rule of Sec. 3.9. With shared-error weights the parent alone gives nearly the same as with Eq. (7). A dash: not fitted with these weights, or, for held parameters, not possible for every molecule. ⟨pending: B3LYP⟩*
 
-| method | HF: parent alone | HF: single substitution | B3LYP: parent alone | B3LYP: single substitution |
-|---|---:|---:|---:|---:|
-| theory minimum | 14.6 | 14.6 | ⟨pending⟩ | ⟨pending⟩ |
-| **Class offsets** | | | | |
-| targets alone, no fit | 8.7 | 8.7 | ⟨pending⟩ | ⟨pending⟩ |
-| separate predicates, as run | 7.8 | 6.5 | ⟨pending⟩ | ⟨pending⟩ |
-| separate predicates, each constant on its own | 7.8 | 6.9 | ⟨pending⟩ | ⟨pending⟩ |
-| hybrid fit | 6.9 | 5.7 | ⟨pending⟩ | ⟨pending⟩ |
-| **MP2 targets** | | | | |
-| targets alone, no fit | 4.4 | 4.4 | ⟨pending⟩ | ⟨pending⟩ |
-| separate predicates, as run | 4.5 | 4.3 | ⟨pending⟩ | ⟨pending⟩ |
-| separate predicates, each constant on its own | 4.6 | 4.7 | ⟨pending⟩ | ⟨pending⟩ |
-| hybrid fit | 4.2 | 3.7 | ⟨pending⟩ | ⟨pending⟩ |
+| method | parent alone, Eq. (7) | single substitution, shared-error weights | single substitution, Eq. (7) |
+|---|---:|---:|---:|
+| theory minimum | 14.6 | 14.6 | 14.6 |
+| **Class offsets** | | | |
+| targets alone, no fit | 8.7 | 8.7 | 8.7 |
+| hybrid fit | 6.9 | 5.0 | 5.7 |
+| **separate predicates** | 7.9 | 5.1 | 6.5 |
+| the same, class widths | 6.6 | 4.0 | 5.8 |
+| the same, each constant on its own | 7.9 | – | 6.8* |
+| matched diagonal prior | 7.0 | 4.9 | 5.8 |
+| hydrogen parameters held | – | 8.6 | 10.2 |
+| all angles held too | – | 10.5 | 12.3* |
+| **MP2 targets** | | | |
+| targets alone, no fit | 4.4 | 4.4 | 4.4 |
+| hybrid fit | 4.2 | 4.4 | 3.7 |
+| **separate predicates** | 4.8 | 4.5 | 4.4 |
+| the same, MP2's angles | 2.7* | 3.9 | 2.4* |
+| the same, MP2's angles and narrow widths | 2.8* | 2.2 | 2.7* |
+| the same, each constant on its own | 4.8 | – | 4.7 |
+| matched diagonal prior | 4.3 | 4.1 | 3.9* |
+| hydrogen parameters held | – | 7.9 | 9.9* |
+| all angles held too | – | 10.1 | 12.5* |
 
-*Single substitution with class offsets, HF.* This is the comparison that the rule can decide. The difference is −0.9 mÅ (95% interval −1.9 to 0.2, adjusted −2.4 to 0.6), and the hybrid is closer to the reference for 11 of the 17 molecules. The data thus allow its mean error to be lower by up to 2.4 mÅ or higher by up to 0.6 mÅ, and the rule leaves the comparison undecided whatever the other versions of separate predicates give. One of them may still prove better than the hybrid.
-The hybrid gains most on dimethyl ether (1.3 against 6.4 mÅ) and loses most on thioformaldehyde (6.7 against 2.6 mÅ), whose targets are off by 33 mÅ. It also loses on formaldehyde, as in the earlier test (Sec. 3.6).
+*Single substitution with class offsets.* This is the comparison that the rule can decide. With Eq. (7) the difference is −0.9 mÅ (95% interval −1.9 to 0.1, adjusted −2.3 to 0.5), and the hybrid is closer to the reference for 12 of the 17 molecules. With shared-error weights it is −0.1 mÅ (−1.4 to 1.2).
+Once the predicates have widths that follow the error of each kind of bond, the lead with Eq. (7) is 0.1 mÅ (−1.2 to 1.0), and with shared-error weights the predicates are ahead by 1.0 mÅ (−1.5 to 3.6). All adjusted intervals include zero, so the comparison is undecided. In the main version the adjusted interval allows the hybrid to be up to 2.3 mÅ better or 0.5 mÅ worse; over the versions computed so far, up to 4.7 mÅ worse.
 
-*The other three cases, HF.* With the parent alone and class offsets the difference is again −0.9 mÅ (95% interval −2.2 to 0.3; closer for 11 of the 17). With MP2 targets it is −0.6 mÅ with single substitution (−1.7 to 0.4) and −0.3 mÅ with the parent alone (−1.6 to 1.1), and the hybrid is closer for only 7 of the 17 in either case.
-Its advantage with MP2 targets is that it spoils the bonds to hydrogen less (1.5 against 2.4 mÅ with single substitution). Between heavy atoms the two fits differ little there (4.4 against 4.5 mÅ), and with the parent alone the hybrid is the worse one (5.1 against 4.7 mÅ, −0.8 to 1.8).
+With Eq. (7) the hybrid gains most on dimethyl ether (1.3 against 5.3 mÅ) and loses most on thioformaldehyde (6.7 against 2.6 mÅ), whose targets are off by 33 mÅ. It also loses on formaldehyde, as in the earlier test (Sec. 3.6).
+With shared-error weights two molecules, furan and oxazole, set the means: they are 10 to 26 mÅ off in every one of these fits, because constants trusted this far carry the errors of their corrections into the structure (for furan see S2). Without them, a look taken afterwards, the hybrid has 2.2 mÅ and separate predicates 2.9 mÅ with either kind of width.
 
-*What sparse data add to the targets, HF.* With class offsets the hybrid improves on its targets by 3.1 mÅ with single substitution (95% interval −0.2 to 6.4) and by 1.9 mÅ with the parent alone (−1.4 to 5.3); with MP2 targets by 0.7 mÅ (−0.1 to 1.5) and 0.1 mÅ (−0.8 to 1.1).
-For MP2 targets and one species we therefore see no gain from the data, with either fit. MP2's bonds to hydrogen are already within 0.8 mÅ of the references on average, and both fits make them worse (1.4 mÅ for the hybrid, 2.6 mÅ for separate predicates).
+*MP2 targets.* With Eq. (7) the difference is −0.8 mÅ with single substitution (95% interval −1.8 to 0.3) and −0.6 mÅ with the parent alone (−1.9 to 0.7). The hybrid's lead comes from the bonds to hydrogen (1.5 against 2.7 mÅ with single substitution); between heavy atoms the two differ little (4.4 against 4.5 mÅ). It is closer for only 8 and 7 of the 17 molecules.
 
-*Sparse against full data, HF.* Figure 2 adds the full data for the same 17 molecules: 5.0 mÅ for separate predicates and 4.0 mÅ for the hybrid with class offsets, 3.6 and 2.8 mÅ with MP2 targets. One would expect the choice of prior to matter most where the constants are fewest, but the means do not show it. From the parent alone to the full data the difference goes from −0.9 to −1.0 mÅ with class offsets and from −0.3 to −0.8 mÅ with MP2 targets, and the 95% intervals of these changes (−1.6 to 1.5 and −1.9 to 0.9 mÅ) allow either direction.
+This order reverses when the predicates take MP2's angles as well as its bonds. They are then off by 2.4 mÅ against the hybrid's 3.7 mÅ with single substitution (difference 1.3 mÅ, 95% interval 0.5 to 2.0), and by 2.7 against 4.2 mÅ with the parent alone (1.5 mÅ, 0.7 to 2.4), where the hybrid is closer for only one of the 17 molecules. The narrow widths an analyst might give MP2 values do equally well.
+With shared-error weights and single substitution the difference is 0.5 mÅ and its interval includes zero (−0.3 to 1.3). These comparisons carry no verdict (Table 4), but among fits with a prior on every bond and angle they are the clearest difference in the sparse results. The likely reason is the angles: MP2's are off by 0.2°, while the hybrid takes only bond lengths from MP2, and its angles, which come from the HF surface, end 0.8° (single substitution) and 1.1° (parent alone) off.
 
-*Figure 2. Mean bond error against the data set at HF, over the same 17 molecules at every point (no benzene, no sulfur dioxide), with the weights of Eq. (7). Squares: separate predicates, as run. Circles and triangles: the hybrid fit, with class offsets and with MP2 targets. Dashed: the targets alone, no fit. Every 95% interval of the difference between the two fits includes zero. ⟨pending: B3LYP; shared-error weights⟩*
+*Held parameters.* Values held exactly do worst. With single substitution and Eq. (7) the mean error is 10.2 mÅ with the hydrogen parameters held at the class-offset targets and HF's angles, and 12.3 mÅ with all angles held, against 5.7 mÅ for the hybrid; only the second difference has a 95% interval without zero (−11.1 to −2.2). A few molecules make these means (medians 7.1 and 7.7 mÅ, hybrid 4.3). With the parent alone the constants allow these fits for only 10 and 11 molecules, where they give 8.2 and 18.5 mÅ against 5.0 and 5.9 mÅ for the hybrid (medians 6.8 and 7.3 against 4.2 and 4.5). What is held wrong goes into what is left free; an analyst would hold better angles than HF's.
 
-*What the constants fix.* The share of the structure that the constants fix is tr[(G + λH)⁺G]/k, where G = JᵀΣ⁻¹J is the information in the constants and J the derivative of B along the k displacements that keep the symmetry. With Eq. (7) and class offsets at HF it averages 0.31 for the parent alone, 0.39 with single substitution and 0.78 with the full data.
+*What sparse data add to the targets.* With Eq. (7) and class offsets the hybrid improves on its targets by 3.1 mÅ with single substitution (95% interval −0.2 to 6.4) and by 1.9 mÅ with the parent alone (−1.4 to 5.3).
+With MP2 targets the gain is 0.7 mÅ (−0.1 to 1.5) and 0.1 mÅ (−0.8 to 1.1), because both fits make MP2's bonds to hydrogen, good to 0.8 mÅ on average, worse. With MP2's angles too, the predicates gain 2.0 mÅ (1.4 to 2.5) and, from the parent alone, 1.6 mÅ (1.2 to 2.1), and they do so for each of the 17 molecules. Three constants can thus improve an MP2 structure, if the prior holds its angles. With shared-error weights and single substitution no gain over the MP2 targets is established for either, because furan and oxazole end 20 to 26 mÅ off.
+
+*Sparse against full data.* Figure 2 adds the full data for the same 17 molecules. One would expect the choice of prior to matter most where the constants are fewest. With Eq. (7) the means do not show it: from the parent alone to the full data the difference stays at −1.0 mÅ with class offsets and goes from −0.6 to −0.8 mÅ with MP2 targets. With shared-error weights it shrinks as expected, from −0.9 and −0.5 mÅ to less than 0.1 mÅ. The 95% intervals of all four changes include zero.
+
+*Figure 2. Mean bond error against the data set at HF, over the same 17 molecules at every point (no benzene, no sulfur dioxide). Squares: separate predicates, held in symmetry. Circles and triangles: the hybrid fit, with class offsets and with MP2 targets. Dashed: the targets alone, no fit. At every point the 95% interval of the difference between the two fits includes zero. ⟨pending: B3LYP⟩*
+
+*What the constants fix.* The share of the structure that the constants fix is tr[(G + λH)⁺G]/k, where G = JᵀΣ⁻¹J is the information in the constants and J the derivative of B along the k displacements that keep the symmetry. With Eq. (7) and class offsets at HF it averages 0.31 for the parent alone, 0.38 with single substitution and 0.78 with the full data.
 The prior thus decides most of the structure with either sparse set.
 At B3LYP it is about 0.31, 0.33 ⟨pending: all molecules⟩ and 0.59. Shared-error weights raise it with single substitution to 0.70 at HF and about 0.51 at B3LYP ⟨pending: all molecules, and the hybrid against its quadratic expansion⟩, so the prior should count for less there.
 
-⟨pending: shared-error weights, to be shown first; B3LYP; separate predicates held in symmetry, with class widths, with MP2's angles and with the tight widths an analyst would give MP2 values (3 mÅ, 0.3°; S5); the fits with held parameters, beside the hybrid over the same molecules; Table 7, published corrections⟩
+⟨pending: B3LYP; the versions of separate predicates as run, with shared-error weights and with MP2's angles, which cannot turn "undecided" into a verdict; Table 7, published corrections⟩
 
 ### 4.2 Accuracy with the full data
 
-On average every fit improves on the minimum of its own level, whose mean bond error is 14.1 mÅ at HF and 7.3 mÅ at B3LYP (Table 8). The hybrid also improves on its own bond targets. With class offsets the gain is 4.5 mÅ at HF (95% interval 0.8 to 8.4 mÅ) and 1.3 mÅ at B3LYP (0.3 to 2.3 mÅ); with MP2 targets it is 1.6 mÅ at both levels (0.8 to 2.4 mÅ and 1.1 to 2.1 mÅ).
+On average every fit improves on the minimum of its own level, whose mean bond error is 14.1 mÅ at HF and 7.3 mÅ at B3LYP (Table 8). The hybrid also improves on its own bond targets. With Eq. (7) and class offsets the gain is 4.5 mÅ at HF (95% interval 0.8 to 8.4 mÅ) and 1.3 mÅ at B3LYP (0.3 to 2.3 mÅ); with MP2 targets it is 1.6 mÅ at both levels (0.8 to 2.4 mÅ and 1.1 to 2.1 mÅ).
 
-*Table 8. Mean bond and angle errors over the same 18 molecules, full data, weights of Eq. (7). The rows marked "each constant on its own" carry no verdict (Sec. 3.7).*
+*Table 8. Mean bond errors (mÅ) and angle errors (°) over the same 18 molecules, full data. Shared: shared-error weights. Asterisks as in Table 6. Only separate predicates, class widths and MP2's angles enter the rule.*
 
-| method | HF: bonds, mÅ | HF: angles, ° | B3LYP: bonds, mÅ | B3LYP: angles, ° |
-|---|---:|---:|---:|---:|
-| theory minimum | 14.1 | 1.34 | 7.3 | 0.47 |
-| **Class offsets** | | | | |
-| targets alone, no fit | 8.3 | – | 2.9 | – |
-| separate predicates, as run | 4.7 | 0.48 | 2.0 | 0.30 |
-| separate predicates, each constant on its own | 5.4 | 0.54 | 2.2 | 0.27 |
-| hybrid fit | 3.8 | 0.30 | 1.6 | 0.15 |
-| **MP2 targets** | | | | |
-| MP2/cc-pVTZ minimum, no fit | 4.2 | 0.23 | 4.2 | 0.23 |
-| separate predicates, as run | 3.4 | 0.46 | 2.3 | 0.31 |
-| separate predicates, each constant on its own | 4.0 | 0.52 | 2.3 | 0.28 |
-| hybrid fit | 2.7 | 0.29 | 2.7 | 0.19 |
+| method | HF: bonds, shared | HF: bonds, Eq. (7) | HF: angles, Eq. (7) | B3LYP: bonds, shared | B3LYP: bonds, Eq. (7) | B3LYP: angles, Eq. (7) |
+|---|---:|---:|---:|---:|---:|---:|
+| theory minimum | 14.1 | 14.1 | 1.34 | 7.3 | 7.3 | 0.47 |
+| **Class offsets** | | | | | | |
+| targets alone, no fit | 8.3 | 8.3 | – | 2.9 | 2.9 | – |
+| hybrid fit | 1.8 | 3.8 | 0.30 | 1.0 | 1.6 | 0.15 |
+| **separate predicates** | 1.7 | 4.8 | 0.45 | 1.0 | 1.9* | 0.24 |
+| the same, class widths | 1.8 | 4.1 | 0.41 | 1.0 | 1.8 | 0.24 |
+| the same, each constant on its own | – | 5.4* | 0.54 | – | 2.3* | 0.25 |
+| matched diagonal prior | 1.9 | 3.9 | 0.31 | 1.0* | 1.8* | 0.18 |
+| hydrogen parameters held | 9.6* | 13.1* | 1.21 | 3.3* | 4.6* | 0.45 |
+| all angles held too | 12.7* | 13.6* | 1.34 | 4.0* | 5.7* | 0.47 |
+| **MP2 targets** | | | | | | |
+| targets alone, no fit | 4.2 | 4.2 | 0.23 | 4.2 | 4.2 | 0.23 |
+| hybrid fit | 1.4 | 2.7 | 0.29 | 1.3 | 2.7 | 0.19 |
+| **separate predicates** | 1.4 | 3.5 | 0.42 | 1.1 | 2.0* | 0.24 |
+| the same, MP2's angles | 1.4 | 1.9* | 0.18 | 1.2 | 2.2* | 0.18 |
+| the same, MP2's angles and narrow widths | 1.9 | 2.4 | 0.25 | 1.9* | 2.4* | 0.22 |
+| the same, each constant on its own | – | 4.0* | 0.51 | – | 2.3 | 0.25 |
+| matched diagonal prior | 1.4 | 2.9* | 0.30 | 1.4 | 2.6 | 0.19 |
+| hydrogen parameters held | 8.5* | 11.5* | 1.21 | 3.2* | 4.5 | 0.45 |
+| all angles held too | 12.5* | 13.7* | 1.34 | 3.9* | 5.0 | 0.47 |
 
-The mean bond errors of the two fits again differ by less than 1 mÅ:
+With Eq. (7) the mean bond errors of the two fits again differ by less than 1 mÅ:
 
-- class offsets, HF: −0.9 mÅ (95% interval −1.9 to 0.1, adjusted −2.4 to 0.6); the hybrid is closer for 10 of the 18 molecules;
-- class offsets, B3LYP: −0.5 mÅ (−0.9 to −0.1, adjusted −1.0 to 0.1); closer for 10;
-- MP2 targets, HF: −0.7 mÅ (−1.6 to 0.1, adjusted −2.0 to 0.5); closer for 11;
-- MP2 targets, B3LYP: +0.4 mÅ (−0.2 to 1.0, adjusted −0.5 to 1.2); closer for 6.
+- class offsets, HF: −0.9 mÅ (95% interval −2.0 to 0.1, adjusted −2.4 to 0.5); the hybrid is closer for 11 of the 18 molecules;
+- class offsets, B3LYP: −0.3 mÅ (−0.59 to −0.01, adjusted −0.7 to 0.1); closer for 10;
+- MP2 targets, HF: −0.8 mÅ (−1.7 to 0.1, adjusted −2.0 to 0.4); closer for 10;
+- MP2 targets, B3LYP: +0.6 mÅ (0.1 to 1.2, adjusted −0.1 to 1.4); closer for 5.
 
-All four adjusted intervals include zero, so none of these comparisons is decided, as expected (Sec. 3.9). They allow the hybrid's mean error to be lower by up to 2.4 mÅ at HF and 1.0 mÅ at B3LYP, or higher by up to 0.6 and 1.2 mÅ, so differences that would matter (1 mÅ, Sec. 3.9) remain possible at both levels. The limit on the difference is quoted for the main version, with the predicates held in symmetry ⟨pending⟩.
-The hybrid's mean angle error is lower in all four comparisons, by 0.1 to 0.2°, but the hybrid also centres its angles differently and gives them about twice the width, about 0.14° against 0.075° per mÅ of bond width, which is nearer to the real errors (Sec. 4.3).
+All four adjusted intervals include zero, so none of these comparisons is decided, as expected (Sec. 3.9). The largest differences they allow are 2.4 mÅ at HF and, at B3LYP, 0.7 mÅ with class offsets and 1.4 mÅ with MP2 targets; the simulations had led us to expect about 1.3 mÅ at HF and 0.6 mÅ at B3LYP.
+A difference that would matter (1 mÅ, Sec. 3.9) is thus excluded in the main version only at B3LYP with class offsets.
 
-*MP2 targets at B3LYP.* Here the order is reversed. The hybrid loses in the bonds between heavy atoms (3.2 against 2.5 mÅ, 95% interval of the difference 0.1 to 1.3), not in those to hydrogen (1.0 against 1.1 mÅ). It loses most on thiazole, thiophene and maleic anhydride. On the first two the MP2 minimum itself is off by 7.4 and 6.3 mÅ, and the hybrid barely improves on it.
+*Other predicates.* With widths for each kind of bond the hybrid's lead is 0.3 mÅ at HF (−1.4 to 0.8) and 0.2 mÅ at B3LYP (−0.5 to 0.1). With MP2's angles separate predicates are ahead of the hybrid by 0.8 mÅ at HF (0.3 to 1.3, adjusted 0.1 to 1.6) and by 0.4 mÅ at B3LYP (0.1 to 0.7, adjusted −0.04 to 0.9).
+With shared-error weights that advantage is gone (0.0 and 0.1 mÅ), and the adjusted interval excludes zero only at HF with Eq. (7), so the rule names no better version.
+
+*The data weights matter more than the prior.* Shared-error weights lower the hybrid's mean error from 3.8 to 1.8 mÅ and from 2.7 to 1.4 mÅ at HF, and from 1.6 to 1.0 mÅ and from 2.7 to 1.3 mÅ at B3LYP; all four 95% intervals exclude zero. With these weights the constants fix most of each structure, and the fits with a prior lie close together: within 0.13 mÅ with class offsets and, narrow widths apart, within 0.4 mÅ with MP2 targets. The hybrid's values with these weights come from the quadratic expansion (Sec. 3.7).
+
+*What the correlations add, question 2(b).* Against the matched diagonal prior, which has nearly the hybrid's widths but only the correlations that geometry imposes, the hybrid differs by −0.1 mÅ (class offsets) and −0.3 mÅ (MP2 targets) at HF and by −0.2 and 0.0 mÅ at B3LYP. The 95% interval excludes zero at B3LYP with class offsets (−0.3 to −0.1; with shared-error weights −0.13 to −0.05) and, barely, at HF with MP2 targets (−0.5 to −0.0; not with shared-error weights). None reaches beyond 0.5 mÅ. The correlations of the inverse Hessian may thus help a little, but by less than we count as a difference that matters.
+
+*Held parameters.* With hydrogen parameters held at class offsets and the theory's angles the mean error is 13.1 mÅ at HF, hardly better than the minimum itself, and 4.6 mÅ at B3LYP. With all angles held it is 13.6 and 5.7 mÅ. With shared-error weights it is lower, but still three to seven times that of the hybrid.
+
+*Angles.* The hybrid's mean angle error is lower than that of separate predicates in all four comparisons, by 0.06 to 0.15°, but the hybrid also centres its angles differently and gives them about twice the width, about 0.14° against 0.075° per mÅ of bond width. Only this ratio is nearer to the real one (Sec. 4.3); the widths themselves are about twice the real errors.
+
+*MP2 targets at B3LYP.* Here the order is reversed. The hybrid loses in the bonds between heavy atoms (3.2 against 2.3 mÅ, 95% interval of the difference 0.4 to 1.6), not in those to hydrogen (1.0 against 1.2 mÅ). It loses most on thiophene, thiazole and maleic anhydride. On the first two the MP2 minimum itself is off by 6.3 and 7.4 mÅ, and the hybrid barely improves on it.
 For the hybrid, MP2 targets give a lower mean error than class offsets at HF (2.7 against 3.8 mÅ, −2.7 to 0.3) and a higher one at B3LYP (2.7 against 1.6 mÅ, 0.3 to 1.8).
 
-*Single molecules (Figure 3).* With class offsets the hybrid gains most on formic acid and aziridine at HF, and on aziridine, thioformaldehyde and formaldehyde at B3LYP. It loses most on hydrazoic acid, whose N–N bonds have no offset, and cyclopropanone at HF, and on maleic anhydride at B3LYP.
+*Single molecules (Figure 3).* With class offsets the hybrid gains most on formic acid and aziridine at HF, and on ketene and thioformaldehyde at B3LYP. It loses most on hydrazoic acid, whose N–N bonds have no offset, and cyclopropanone at HF, and on maleic anhydride at B3LYP.
 Neither fit repairs thiazole and thiophene at HF, where the offsets themselves leave 16 and 14 mÅ: one offset per pair of elements cannot suit both the short and the long ring bonds, and the step that closes the ring takes back part of the C–S offset (Sec. 3.4).
 
-*Figure 3. Bond error of each test molecule with the full data, weights of Eq. (7): 18 molecules with class offsets, 19 with MP2 targets. Squares: separate predicates, as run. Circles and triangles: the hybrid fit. Molecules are ordered by the difference between the two fits in the first panel. Sulfur dioxide has no class offset; the means of Table 8 leave it out. ⟨pending: separate predicates held in symmetry⟩*
+*Figure 3. Bond error of each test molecule with the full data, weights of Eq. (7): 18 molecules with class offsets, 19 with MP2 targets. Squares: separate predicates, held in symmetry. Circles and triangles: the hybrid fit. Molecules are ordered by the difference between the two fits in the first panel. Sulfur dioxide has no class offset; the means of Table 8 leave it out.*
 
-⟨pending: the versions of separate predicates held in symmetry, with class widths and with MP2's angles; shared-error weights; the matched diagonal prior of question 2(b); the fits with held parameters, beside the hybrid over the same molecules; the repeats; Table 9, the blind test⟩
+⟨pending: the matched diagonal prior at the size of the errors left in the pool; the versions as run, with shared-error weights and with MP2's angles; the repeats; Table 9, the blind test⟩
 
 ### 4.3 Do the errors follow the inverse Hessian?
 
@@ -479,7 +517,7 @@ At HF the hybrid fit takes a median of 11 minutes with class offsets and 24 minu
 | method | HF: CPU time, s | HF: bond error, mÅ | B3LYP: CPU time, s | B3LYP: bond error, mÅ |
 |---|---:|---:|---:|---:|
 | theory minimum | 40 | 14.1 | 208 | 7.3 |
-| separate predicates, class offsets: the fit alone, without the corrections | 3 | 4.7 | 2 | 2.0 |
+| separate predicates, class offsets: the fit alone, without the corrections | 3 | 4.8 | 2 | 1.9 |
 | hybrid fit, class offsets | 668 | 3.8 | 5740 | 1.6 |
 | MP2/cc-pVTZ search alone | 725 | 4.2 | 490 | 4.2 |
 | hybrid fit, MP2 targets | 1429 | 2.7 | 6256 | 2.7 |

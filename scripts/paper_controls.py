@@ -643,8 +643,22 @@ def fit_all(out_dir: Path, keys=tuple(pb.HELD_OUT), processes: int = 1) -> None:
             x.result()                                           # a failed refit stops the command
 
 
+def with_mp2_minimum(out_dir: Path, run: dict) -> dict:
+    """A run with MP2 targets for the parent alone does not repeat the MP2 minimum its targets come from; it is
+    the one in the same molecule's single-substitution run (D-531). Refuses any run whose targets it does not fit."""
+    if run.get("arm") != "hybrid_mp2" or run.get("theory_mp2") or run.get("data") != "parent":
+        return run
+    other = out_dir / f"{run['level']}_{run['key']}_hybrid_mp2_natural.json"
+    if not other.exists():
+        raise SystemExit(f"{run['level']} {run['key']} parent: the MP2 minimum is in {other.name}, which is missing")
+    o = json.loads(other.read_text())
+    if o["targets_mp2"] != run["targets_mp2"] or o["provenance"]["commit"] != run["provenance"]["commit"]:
+        raise SystemExit(f"{run['level']} {run['key']} parent: {other.name} has other MP2 targets or another commit")
+    return {**run, "theory_mp2": o["theory_mp2"]}
+
+
 def _fit_one(out_dir: Path, stem: str) -> None:
-    run = json.loads((out_dir / f"{stem}.json").read_text())
+    run = with_mp2_minimum(out_dir, json.loads((out_dir / f"{stem}.json").read_text()))
     mol = molecules()[run["key"]]
     h = out_dir / f"{run['level']}_{run['key']}_theory_hessian.npz"
     r = fits(run, out_dir / f"{stem}_inputs.npz", mol, dict(np.load(h)) if h.exists() else None)

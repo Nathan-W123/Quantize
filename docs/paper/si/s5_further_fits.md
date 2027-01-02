@@ -52,7 +52,7 @@ The angle width of the fits as run is 75° per ångström of σₓ.
 | angle widths halved, doubled | `angles_half`, `angles_double` | targets | theory minimum | σₓ; the angles' times 0.5 or 2 |
 | class widths | `class_widths` | targets | theory minimum | Table 2 for bonds with an offset, σₓ for the others; 1.48° (HF), 0.49° (B3LYP) |
 | class widths without ammonia's angle | `class_widths_less_ammonia` | targets | theory minimum | the same with 0.98° and 0.48° |
-| MP2's angles | `same_weights_mp2_angles` | MP2 minimum | MP2 minimum | as in "held in symmetry" |
+| MP2's angles | `same_weights_mp2_angles` | MP2 minimum | MP2 minimum | as in "held in symmetry"; for the parent alone the MP2 minimum is read from the single-substitution run |
 | matched diagonal prior | `matched` | shifted minimum | shifted minimum | see below |
 | 2(b) at the size of the errors, class offsets only | `hybrid_pool_size`, `matched_pool_size` | as the hybrid; as `matched` | the same | all widths times 10.4/20 (HF) or 3.8/7 (B3LYP) |
 | each constant weighted on its own | `classic` | targets | theory minimum | as in "held in symmetry"; the data without the 0.1% floor and without correlation between species |
@@ -77,6 +77,21 @@ sets of equivalent ones (Sec. 2.4). S1 gives the result with the angle widths ha
   its kind in Table 2, and the angles the rms error of the pool's theory minima. At HF more than half of that squared angle error comes from
   ammonia, hence the repeat without it. This uses only what the offsets use.
 - *MP2's angles.* With MP2 targets the analyst has the angles of the MP2 minimum as well.
+
+*Table S5.2. Separate predicates as run and held in symmetry, Eq. (7): mean bond error in mÅ, and the difference hybrid minus predicates with its 95% and adjusted (99.2%) interval. Single: single substitution.*
+
+| data, level | targets | as run | in symmetry | difference from as run | difference from in symmetry |
+|---|---|---:|---:|---|---|
+| parent, HF | class offsets | 7.80 | 7.87 | −0.93 (−2.19 to 0.33; −2.71 to 0.85) | −1.00 (−2.26 to 0.25; −2.78 to 0.78) |
+| parent, HF | MP2 | 4.51 | 4.83 | −0.26 (−1.62 to 1.10; −2.18 to 1.67) | −0.58 (−1.86 to 0.71; −2.40 to 1.24) |
+| single, HF | class offsets | 6.54 | 6.54 | −0.88 (−1.94 to 0.18; −2.38 to 0.63) | −0.88 (−1.87 to 0.12; −2.29 to 0.54) |
+| single, HF | MP2 | 4.31 | 4.45 | −0.63 (−1.69 to 0.44; −2.14 to 0.89) | −0.76 (−1.78 to 0.26; −2.20 to 0.68) |
+| full, HF | class offsets | 4.72 | 4.75 | −0.89 (−1.93 to 0.14; −2.36 to 0.57) | −0.92 (−1.95 to 0.11; −2.38 to 0.53) |
+| full, HF | MP2 | 3.40 | 3.47 | −0.73 (−1.61 to 0.15; −1.97 to 0.51) | −0.80 (−1.67 to 0.06; −2.03 to 0.42) |
+| full, B3LYP | class offsets | 2.05 | 1.89 | −0.46 (−0.86 to −0.06; −1.03 to 0.11) | −0.30 (−0.59 to −0.01; −0.71 to 0.11) |
+| full, B3LYP | MP2 | 2.28 | 2.02 | 0.39 (−0.22 to 0.99; −0.47 to 1.24) | 0.64 (0.12 to 1.17; −0.10 to 1.38) |
+
+One molecule changes by more than 2 mÅ: aziridine at B3LYP (2.5 mÅ). ⟨pending: the sparse sets at B3LYP; the version as run with shared-error weights and with MP2's angles⟩
 
 *Matched diagonal prior.* This is question 2(b). It removes those differences as far as separate predicates can.
 One predicate is placed on every symmetry-distinct bond and valence angle that the symmetry leaves
@@ -107,7 +122,7 @@ A common practice is to hold some bonds or angles at computed or transferred val
 [Piccardo2015]. Neither kind of fit in the main comparison does that, so two such fits stand beside them. Here "held" means fixed at a value;
 "held in symmetry" above means something else.
 
-*Table S5.2. Fits with held parameters. The constants alone decide everything that is not held.*
+*Table S5.3. Fits with held parameters. The constants alone decide everything that is not held.*
 
 | name in the text | name in the files | held at computed values |
 |---|---|---|
@@ -135,14 +150,32 @@ all held, the bonds are no longer independent either: pyridine has three distinc
 *Why and when.* These fits were added on 2 January 2027, because holding parameters is common practice and a reader will ask for the
 comparison. By then the HF and B3LYP results with the full data and the HF results with sparse data had been read (S6). The definition was
 written down before any of these fits had been made on a real run; only the numbers of molecules given above were known. The fits carry no
-verdict and change neither the rule of Sec. 3.9 nor its six comparisons. ⟨pending: the results⟩
+verdict and change neither the rule of Sec. 3.9 nor its six comparisons.
+
+*Table S5.4. Fits with held parameters, Eq. (7): mean (median) bond error in mÅ, and the hybrid over the same molecules.*
+
+| data, level | molecules | class offsets: hydrogen held | hybrid | MP2 targets: hydrogen held | hybrid |
+|---|---:|---:|---:|---:|---:|
+| parent, HF | 10 | 8.2 (6.8) | 5.0 (4.2) | 8.5 (6.0) | 3.2 (2.2) |
+| single, HF | 17 | 10.2 (7.1) | 5.7 (4.3) | 9.9 (7.1) | 3.7 (2.4) |
+| full, HF | 18 | 13.1 (8.4) | 3.8 (2.2) | 11.5 (8.4) | 2.7 (1.9) |
+| full, B3LYP | 18 | 4.6 (2.5) | 1.6 (1.2) | 4.5 (2.1) | 2.7 (2.1) |
+
+| data, level | molecules | class offsets: all angles held too | hybrid | MP2 targets: all angles held too | hybrid |
+|---|---:|---:|---:|---:|---:|
+| parent, HF | 11 | 18.5 (7.3) | 5.9 (4.5) | 32.7 (7.1) | 3.6 (2.6) |
+| single, HF | 17 | 12.3 (7.7) | 5.7 (4.3) | 12.5 (10.7) | 3.7 (2.4) |
+| full, HF | 18 | 13.6 (9.7) | 3.8 (2.2) | 13.7 (10.6) | 2.7 (1.9) |
+| full, B3LYP | 18 | 5.7 (2.8) | 1.6 (1.2) | 5.0 (1.9) | 2.7 (2.1) |
+
+A few molecules make the means: with the parent alone and all angles held one molecule is 119 mÅ off with class offsets and 273 mÅ with MP2 targets. By the median the hybrid is ahead everywhere but for MP2 targets at B3LYP, where the two are level. ⟨pending: the sparse sets at B3LYP⟩
 
 An analyst may well hold better values than ours, which come from the class offsets, from MP2/cc-pVTZ or, for the angles, from an HF or B3LYP
 minimum. And a fit of this kind treats the held values as exact: their errors go into the other bonds, and its standard deviations do not show them.
 
 ## Data weights
 
-*Table S5.3. Every weighting of the constants.*
+*Table S5.5. Every weighting of the constants.*
 
 | name in the text | name in the files | covariance |
 |---|---|---|
@@ -201,7 +234,7 @@ and the 95% range a perfectly calibrated fit would show.
 The advice for each outcome of the rule in Sec. 3.9 was fixed on 30 December 2026, before the results (S6). We take 1 mÅ as the smallest
 difference that matters here, because the published structures of one molecule differ by that much (0.6–1.3 mÅ for six test molecules, Sec. 5.3).
 
-*Table S5.4. Advice, for inexpensive levels and constants trusted to about 0.1%.*
+*Table S5.6. Advice, for inexpensive levels and constants trusted to about 0.1%.*
 
 | outcome | advice |
 |---|---|
@@ -261,9 +294,9 @@ common errors only rescale and shift the errors, so the distribution does not de
 
 *Errors that follow by construction.* If the bonds miss their targets independently and the angles go to the minimum of
 the surface for those bonds, moved by independent forces of their own, the same estimate is made on 400 simulated sets, with
-the fitted width factors. With model force fields that gives about 1.7, the last row of Table S5.5.
+the fitted width factors. With model force fields that gives about 1.7, the last row of Table S5.7.
 
-*Table S5.5. What the test can tell apart: 1000 simulated studies for each truth, with model force fields for 21 molecules and 179 bonds and angles. ⟨pending: the calculated force fields⟩*
+*Table S5.7. What the test can tell apart: 1000 simulated studies for each truth, with model force fields for 21 molecules and 179 bonds and angles. ⟨pending: the calculated force fields⟩*
 
 | if the truth is | estimated t: median (95% range) | its interval excludes 0 | excludes 1 | excludes 2 |
 |---|---:|---:|---:|---:|

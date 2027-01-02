@@ -45,6 +45,23 @@ def _rows(key, level, scale, data=None):
     return out
 
 
+def _refit(run, **values):
+    """What paper_controls.py fit leaves beside a run, with bond errors {"<fit> <weights>": value}; the hybrid's with Eq. (7) is the run's."""
+    import paper_controls as pc
+    fits = {"hybrid_quadratic": {"0.1%": {"bond_rms_ma": run[run["arm"]]["bond_rms_ma"]}}}
+    for name, v in {"same_weights 0.1%": 4.0, **values}.items():
+        fit, weights = name.split()
+        fits.setdefault(fit, {})[weights] = {"bond_rms_ma": v}
+    return {**{x: run[x] for x in ("level", "key", "arm")}, "data": run.get("data", "full"), "commit": run["provenance"]["commit"], "fits": fits,
+            "free_baseline": {"same_weights": {}}, "scripts": pc.SCRIPTS,
+            "checks": dict.fromkeys(("free_baseline_differs_ma", "free_own_weights_differs_ma", "covariance_differs", "same_rows"), 0.0)}
+
+
+def _write_refits(d, refits):
+    for c in refits:
+        (d / f"{c['level']}_{c['key']}_{c['arm']}_{c['data']}_controls.json").write_text(json.dumps(c))
+
+
 def _write(d, rows):
     d.mkdir(exist_ok=True)
     for r in rows:
@@ -130,6 +147,9 @@ def test_all_writes_every_figure_and_table(tmp_path):
     (out / "ccsdt_ketene.json").write_text(json.dumps(
         {"key": "ketene", "provenance": {"commit": "c0", "dirty": False}, "total_seconds": {"cpu": 5000.0},
          "provenance_end": {"commit": "c0", "dirty": False}, "ccsdt": dict(_leg(1.5), converged=True)}))
+    with pytest.raises(SystemExit, match="20 of 20 runs have no refit"):         # Figure 3 shows the refits held in symmetry
+        pf.main(["x", "all", str(out), str(dest)])
+    _write_refits(out, [_refit(r) for r in rows if r["arm"] != "theory"])
     pf.main(["x", "all", str(out), str(dest)])
     for name in ("fig_errors", "fig_cost", "fig_widths"):
         assert (dest / f"{name}.pdf").stat().st_size > 2000 and (dest / f"{name}.png").stat().st_size > 5000
@@ -284,18 +304,20 @@ def figures(monkeypatch, tmp_path):
 def _points(ax, who):
     """The x and y of one entity's marks in a panel: by colour, marker and name."""
     colour, marker, label = pf.STYLE[who]
+    label = "separate predicates, held in symmetry" if who == "me_w" else label
     (line,), same = [x for x in ax.lines if x.get_marker() == marker], [x for x in ax.lines if x.get_color() == colour]
     assert line in same and line.get_label() == label
     return list(line.get_xdata()), list(line.get_ydata())
 
 
 #: a different bond error for every level, molecule, leg and data set, so that no two can be confused
-_LEGS = ["theory_offsets", "me_w", "hybrid", "theory_mp2", "targets_mp2", "me_w_mp2", "hybrid_mp2"]
+_LEGS = ["theory_offsets", "me_w", "hybrid", "theory_mp2", "targets_mp2", "me_w_mp2", "hybrid_mp2",
+         *(f"{arm} {fit}" for arm in ("hybrid", "hybrid_mp2") for fit in ("same_weights 0.1%", "same_weights shared", "hybrid_quadratic shared"))]
 
 
 def _value(level, key, leg, data="full"):
     i = pb.HELD_OUT.index(key)
-    return round(1 + (i * 7 % 19) / 4 + 0.011 * (_LEGS.index(leg) * (i % 3 + 1)) + 0.9 * ("hf", "b3lyp").index(level)
+    return round(1 + (i * 7 % 19) / 4 + 0.007 * (_LEGS.index(leg) * (i % 3 + 1)) + 0.9 * ("hf", "b3lyp").index(level)
                  + 2.3 * pb.DATA_SETS.index(data), 4)
 
 
@@ -307,23 +329,30 @@ def _distinct(key, level, data=None):
     return rows
 
 
+def _distinct_refits(rows):
+    return [_refit(r, **{leg.split(" ", 1)[1]: _value(r["level"], r["key"], leg, r.get("data", "full")) for leg in _LEGS if leg.startswith(r["arm"] + " ")})
+            for r in rows if r["arm"] != "theory"]
+
+
 def test_the_figure_of_each_molecule_shows_its_own_errors_in_one_order(tmp_path, figures):
     rows = [r for lv in ("hf", "b3lyp") for k in pb.HELD_OUT for r in _distinct(k, lv)]
     for r in rows:
         if r["key"] == "sulfur_dioxide" and r["arm"] == "hybrid":                # no class offset: no targets, so no predicates about them
             r["tilt"] = {"applied": False}
             del r["me_w"]
-    pf.main(["x", "errors", str(_write(tmp_path / "out", rows)), str(tmp_path)])
+    out = _write(tmp_path / "out", rows)
+    _write_refits(out, [c for c in _distinct_refits(rows) if (c["key"], c["arm"]) != ("sulfur_dioxide", "hybrid")])
+    pf.main(["x", "errors", str(out), str(tmp_path)])
     axes = figures["fig_errors"].axes
     assert [ax.get_title(loc="left") for ax in axes] == [f"{w},\n{pf.LEVEL_NAME[lv]}" for w in ("class offsets", "MP2 targets") for lv in ("hf", "b3lyp")]
     names = [t.get_text() for t in axes[0].get_yticklabels()]
     order = [next(k for k, n in pf.MOLECULE_NAME.items() if n == name) for name in names]
     assert sorted(order) == sorted(pb.HELD_OUT) and order[-1] == "sulfur_dioxide"
-    gain = [_value("hf", k, "hybrid") - _value("hf", k, "me_w") for k in order[:-1]]
+    gain = [_value("hf", k, "hybrid") - _value("hf", k, "hybrid same_weights 0.1%") for k in order[:-1]]
     assert gain == sorted(gain) and axes[0].get_ylim()[0] > axes[0].get_ylim()[1]           # the first name is on top
-    for ax, (lv, base, arm) in zip(axes, [(lv, *legs) for legs in (("me_w", "hybrid"), ("me_w_mp2", "hybrid_mp2")) for lv in ("hf", "b3lyp")]):
+    for ax, (arm, lv) in zip(axes, [(arm, lv) for arm in ("hybrid", "hybrid_mp2") for lv in ("hf", "b3lyp")]):
         there = order if arm == "hybrid_mp2" else order[:-1]
-        for who, leg in (("me_w", base), (arm, arm)):
+        for who, leg in (("me_w", f"{arm} same_weights 0.1%"), (arm, arm)):
             x, y = _points(ax, who)
             assert dict(zip([order[int(i)] for i in y], x)) == {k: _value(lv, k, leg) for k in there}
             assert max(x) <= ax.get_xlim()[1] and ax.get_xlim()[0] <= 0
@@ -343,39 +372,65 @@ def test_the_figure_against_the_data_set_takes_every_point_from_its_own_runs(tmp
         if r.get("data"):
             r.pop("theory_mp2", None)                                            # as in a run that read its targets from the cache
     used = {"hf": ["furan", "ketene", "formaldehyde"], "b3lyp": ["furan", "ketene", "formaldehyde", "thiazole"]}
-    out, some = _write(tmp_path / "out", full), _write(tmp_path / "thin", [r for r in thin if r["level"] == "hf" or r["arm"] == "theory"])
+    last = [r for r in thin if (r["level"], r["key"], r["arm"], r.get("data")) == ("b3lyp", "ketene", "hybrid", "parent")]
+    out, some = _write(tmp_path / "out", full), _write(tmp_path / "thin", [r for r in thin if r not in last])
     (tmp_path / "dest").mkdir()
+    _write_refits(out, _distinct_refits(full))
+    _write_refits(some, [c for c in _distinct_refits(thin) if c["key"] != "sulfur_dioxide" and (c["level"] != "b3lyp" or c["key"] != "ketene")])
+    sparse = ["x", "sparse", str(out), str(some), str(tmp_path / "dest")]
 
-    def check(levels):
-        axes = np.array(figures["fig_sparse_sets"].axes).reshape(2, len(levels))
-        text = (tmp_path / "dest" / "sparse.txt").read_text()
-        for col, lv in enumerate(levels):
-            assert [t.get_text().replace("\n", " ") for t in axes[1][col].get_xticklabels()] == ["parent alone", "single substitution", "full set"]
-            for row, (words, legs) in enumerate((("class offsets", ("theory_offsets", "me_w", "hybrid")), ("MP2 targets", ("theory_mp2", "me_w_mp2", "hybrid_mp2")))):
+    def check(level, name):
+        axes, text = np.array(figures[f"fig_sparse_sets{name}"].axes).reshape(2, 2), (tmp_path / "dest" / f"sparse{name}.txt").read_text()
+        assert f"{pf.LEVEL_NAME[level]}, mean bond RMS over the same {len(used[level])} molecules" in text
+        assert len({ax.get_ylim() for ax in axes.flat}) == 1 and axes[0][0].get_ylim()[0] == 0                        # one scale
+        for row, (words, arm) in enumerate((("class offsets", "hybrid"), ("MP2 targets", "hybrid_mp2"))):
+            for col, (w, weights) in enumerate((("0.1%", "weights of Eq. (7)"), ("shared", "shared-error weights"))):
                 ax, mean = axes[row][col], {}
-                assert ax.get_title(loc="left") == f"{pf.LEVEL_NAME[lv]}, {words}, {len(used[lv])} molecules"
-                for leg in legs:
-                    mean[leg] = [np.mean([_value(lv, k, "targets_mp2" if leg == "theory_mp2" and d != "full" else leg, d) for k in used[lv]])
-                                 for d in ("parent", "natural", "full")]
+                assert ax.get_title(loc="left") == f"{pf.LEVEL_NAME[level]}, {words}, {weights}"
+                bare = ("targets_mp2", "theory_mp2") if row else ("theory_offsets", "theory_offsets")                   # sparse runs, full runs
+                legs = {"theory": None, "me_w": f"{arm} same_weights {w}", arm: arm if w == "0.1%" else f"{arm} hybrid_quadratic shared"}
+                for who, leg in legs.items():
+                    mean[who] = [np.mean([_value(level, k, leg or bare[d == "full"], d) for k in used[level]]) for d in ("parent", "natural", "full")]
                 dashed, = [x for x in ax.lines if x.get_label() == "targets alone, no fit"]
-                assert list(dashed.get_ydata()) == pytest.approx(mean[legs[0]]) and dashed.is_dashed()
-                for who, leg in (("me_w", legs[1]), (legs[2], legs[2])):
+                assert list(dashed.get_ydata()) == pytest.approx(mean["theory"]) and dashed.is_dashed()
+                for who in ("me_w", arm):
                     x, y = _points(ax, who)
                     line, = [q for q in ax.lines if q.get_color() == pf.STYLE[who][0] and q.get_marker() == "None"]
-                    assert x == [0, 1, 2] and y == pytest.approx(mean[leg]) and list(line.get_ydata()) == y
+                    assert x == [0, 1, 2] and y == pytest.approx(mean[who]) and list(line.get_ydata()) == y
                 for i, d in enumerate(("parent alone", "single substitution", "full set")):
-                    assert f"| {pf.LEVEL_NAME[lv]} | {words} | {d} | {len(used[lv])} | " + " | ".join(f"{mean[leg][i]:.3f}" for leg in legs) + " | " in text
-        return text
-    # B3LYP: theory minima are there, the sparse fits are not; then all but one; then all
-    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
-    assert f"B3LYP/6-31G(d) is left out: 20 of the {18 + 25} runs it needs have no result file yet." in check(["hf"])
-    b3 = [r for r in thin if r["level"] == "b3lyp"]
-    _write(some, [r for r in b3 if (r["key"], r["arm"], r.get("data")) != ("ketene", "hybrid", "parent")])
-    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
-    assert "B3LYP/6-31G(d) is left out: 1 of the 43" in check(["hf"])
-    _write(some, b3)
-    pf.main(["x", "sparse", str(out), str(some), str(tmp_path / "dest")])
-    assert "left out" not in check(["hf", "b3lyp"])
+                    assert f"| {words} | {weights} | {d} | " + " | ".join(f"{v[i]:.3f}" for v in mean.values()) + " | " in text
+        for ax in axes[1]:
+            assert [t.get_text().replace("\n", " ") for t in ax.get_xticklabels()] == ["parent alone", "single substitution", "full set"]
+    pf.main(sparse)
+    check("hf", "")
+    with pytest.raises(SystemExit, match=r"B3LYP/6-31G\(d\): 1 of the 43 runs the figure needs have no result file yet"):
+        pf.main([*sparse, "b3lyp"])
+    _write(some, last)
+    with pytest.raises(SystemExit, match="4 of 16 runs have no refit .b3lyp ketene hybrid parent, .*paper_controls.py fit"):   # never the fit as run in its place
+        pf.main([*sparse, "b3lyp"])
+    _write_refits(some, _distinct_refits([r for r in thin if r["key"] == "ketene"]))
+    pf.main([*sparse, "b3lyp"])
+    check("b3lyp", "_b3lyp")
+
+
+def test_a_refit_is_used_only_beside_its_own_run(tmp_path, capsys):
+    runs = [r for k in KEYS[:2] for r in _rows(k, "hf", 1.0) if r["arm"] == "hybrid"]
+    good = [_refit(r, **{"same_weights 0.1%": 2.0 + i}) for i, r in enumerate(runs)]
+
+    def read(change=None):
+        d = _write(tmp_path / "out", runs)
+        _write_refits(d, good[:1] + [{**good[1], **(change or {})}])
+        return pf.refits(d, runs)
+    got = read()
+    assert [got["hf", k, "hybrid", "full"]["same_weights"]["0.1%"]["bond_rms_ma"] for k in KEYS[:2]] == [2.0, 3.0] and not capsys.readouterr().out
+    other = {"hybrid_quadratic": {"0.1%": {"bond_rms_ma": 1.02}}}
+    for change in ({"commit": "c1"}, {"fits": {**good[1]["fits"], **other}}):
+        with pytest.raises(SystemExit, match=f"hf {KEYS[1]} hybrid full does not belong to the run"):
+            read(change)
+    with pytest.raises(SystemExit, match="another version of the scripts"):             # the checks of paper_controls.load
+        read({"scripts": "old"})
+    read({"free_baseline": None, "scripts": None})
+    assert "1 of 2 refits are interim" in capsys.readouterr().out
 
 
 def test_the_figure_against_the_data_set_refuses_two_commits(tmp_path):

@@ -8,8 +8,9 @@ commit, clean tree) and runs no quantum chemistry:
     python -I scripts/paper_figures.py partial <partial_dir> <dest_dir>  the comparison on sparse data, as run
     python -I scripts/paper_figures.py scarce  <out_dir> <partial_dir> <dest_dir>  the sparse-data figure and its table
                                                                          (after paper_controls.py fit on both folders)
-    python -I scripts/paper_figures.py sparse  <out_dir> <partial_dir> <dest_dir>  the mean error against the data set, as run, and its table
+    python -I scripts/paper_figures.py sparse  <out_dir> <partial_dir> <dest_dir> [hf|b3lyp]  the mean error against the data set, and its table
     python -I scripts/paper_figures.py errors  <out_dir> <dest_dir>      fig_errors alone (the bond error of each molecule)
+                                                                         (all, sparse and errors need paper_controls.py fit first too)
     python -I scripts/paper_figures.py method  <dest_dir>                the drawing of the method (no results in it)
     python -I scripts/paper_figures.py molecules <dest_dir>              the drawings of the test molecules (no results in them)
 
@@ -26,6 +27,7 @@ molecules). "More accurate" is printed only when it lies wholly below zero.
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -56,9 +58,9 @@ PAIRS = [("hybrid", "me_w", "class offsets", "separate predicates, same data wei
          ("hybrid_mp2", "me_w_mp2", "MP2 targets", "separate predicates, same data weights"),
          ("hybrid_mp2", "me_mp2", "MP2 targets", "separate predicates, own weights"),
          ("hybrid_mp2", "theory_mp2", "MP2 targets", "the MP2 minimum alone")]
-#: (arm, separate predicates with the same data weights, the targets alone, words): the panels of Figures 2 and 3.
+#: (arm, separate predicates with the same data weights as run, the targets alone, words): the panels of Figures 2 and 3.
 TARGETS = [("hybrid", "me_w", "theory_offsets", "class offsets"), ("hybrid_mp2", "me_w_mp2", "theory_mp2", "MP2 targets")]
-TARGETS_ALONE = "targets alone, no fit"
+TARGETS_ALONE, IN_SYMMETRY = "targets alone, no fit", "separate predicates, held in symmetry"
 #: The data sets as the figures name and order them, from little data to much.
 DATA_NAME = {"parent": "parent alone", "natural": "single\nsubstitution", "full": "full set"}
 RESAMPLES, SEED = 20000, 20261229
@@ -106,6 +108,27 @@ def valid_rows(out_dir: Path):
     rows = pb.load_full_results(out_dir)
     by = {(r["level"], r["key"], r["arm"]): r for r in rows}
     return by, {lv: pb.complete_keys(by, lv, pb.HELD_OUT)[0] for lv in pb.LEVELS}, rows
+
+
+def refits(folder: Path, runs: list) -> dict:
+    """{(level, key, arm, data): its fits} for every run of ``runs``, from the *_controls.json that paper_controls.py
+    fit writes beside them. Refuses when one is missing or is not of that run: the fits of the runs themselves (the
+    predicates "as run") never stand in for it. Refits without the repeat of the fit as run (``free_baseline``) are
+    interim: they are used, but paper_controls.load cannot check them, and a line says so."""
+    import paper_controls as pc
+    have = {(c["level"], c["key"], c["arm"], c["data"]): c for c in (json.loads(p.read_text()) for p in sorted(folder.glob("*_controls.json")))}
+    need = {(r["level"], r["key"], r["arm"], r.get("data", "full")): r for r in runs}
+    if missing := [" ".join(k) for k in need if k not in have]:
+        raise SystemExit(f"{folder}: {len(missing)} of {len(need)} runs have no refit ({', '.join(missing[:3])}{', ...' if missing[3:] else ''}): "
+                         "run 'paper_controls.py fit' on that folder first")
+    for k, r in need.items():
+        if have[k]["commit"] != r["provenance"]["commit"] or abs(have[k]["fits"]["hybrid_quadratic"]["0.1%"]["bond_rms_ma"] - r[r["arm"]]["bond_rms_ma"]) > pc.CHECK_MA:
+            raise SystemExit(f"{folder}: the refit of {' '.join(k)} does not belong to the run beside it")
+    if interim := sum(not c.get("free_baseline") for c in have.values()):
+        print(f"{folder}: {interim} of {len(have)} refits are interim, without the repeat of the fit as run")
+    else:
+        pc.load(folder)
+    return {k: have[k]["fits"] for k in need}
 
 
 HEAD = ["| level | targets | against | n | better on | mean difference, mA | 95% interval | ratio of errors | "
@@ -279,13 +302,16 @@ def fig_molecules(dest: Path, mols: dict | None = None):
     _save(fig, dest, "fig_molecules")
 
 
-def fig_errors(by, ok, dest: Path):
-    """The bond error of each held-out molecule with the full data: separate predicates as run (squares) and the hybrid
-    on the same targets. One scale in every panel, and one order of the molecules: the hybrid's error less that of
+def fig_errors(by, ok, dest: Path, out_dir: Path):
+    """The bond error of each held-out molecule with the full data and the weights of Eq. (7): separate predicates held
+    in symmetry (squares; the refits beside the runs) and the hybrid on the same targets. One scale in every panel, and one order of the molecules: the hybrid's error less that of
     separate predicates in the first panel. A fit that is not valid leaves its molecule out of that panel only."""
     panels = [(lv, arm, base, words) for arm, base, _, words in TARGETS for lv in pb.LEVELS if ok[lv]]
-    pair = [{k: (r[base]["bond_rms_ma"], r[arm]["bond_rms_ma"]) for k in pb.HELD_OUT
-             if (r := by.get((lv, k, arm))) and not any(pb.leg_status(r, leg) for leg in (base, arm))} for lv, arm, base, _ in panels]
+    runs = [{k: r for k in pb.HELD_OUT if (r := by.get((lv, k, arm))) and not any(pb.leg_status(r, leg) for leg in (base, arm))}
+            for lv, arm, base, _ in panels]
+    fits = refits(out_dir, [r for rs in runs for r in rs.values()])
+    pair = [{k: (fits[lv, k, arm, "full"]["same_weights"]["0.1%"]["bond_rms_ma"], r[arm]["bond_rms_ma"]) for k, r in rs.items()}
+            for (lv, arm, _, _), rs in zip(panels, runs)]
     keys = sorted((k for k in pb.HELD_OUT if any(k in p for p in pair)),
                   key=lambda k: pair[0][k][1] - pair[0][k][0] if k in pair[0] else np.inf)
     ends = [np.ceil(max(map(max, p.values())) + 0.3) for p in pair]
@@ -294,7 +320,7 @@ def fig_errors(by, ok, dest: Path):
         at = [i for i, k in enumerate(keys) if k in p]
         a, b = np.array([p[keys[i]] for i in at]).T
         ax.hlines(at, a, b, color="#b5b5b5", linewidth=1.4, zorder=1)
-        _mark(ax, a, at, "me_w", clip_on=False, zorder=2, markersize=7)           # larger, so that it shows behind an equal value
+        _mark(ax, a, at, "me_w", clip_on=False, zorder=2, markersize=7, label=IN_SYMMETRY)           # larger, so that it shows behind an equal value
         _mark(ax, b, at, arm, clip_on=False, zorder=3, markersize=5.5 if arm == "hybrid" else 6)
         for i in set(range(len(keys))) - set(at):
             ax.text(end / 2, i, "left out", color=MUTED, ha="center", va="center", fontsize=7, bbox={"facecolor": "white", "linewidth": 0, "pad": 1.5})
@@ -486,14 +512,15 @@ def scarce_errors(controls: list, runs: list, weights: str) -> dict:
     return out
 
 
-def _against_data(ax, sets: list, mean: dict, title: str):
-    """Mean errors {STYLE name: one value per data set}; those of the targets alone ("theory") are the dashed line."""
+def _against_data(ax, sets: list, mean: dict, title: str, **predicates):
+    """Mean errors {STYLE name: one value per data set}; those of the targets alone ("theory") are the dashed line.
+    ``predicates`` go to the marks of separate predicates."""
     for who, v in mean.items():
         if who == "theory":
             ax.plot(range(len(sets)), v, color=MUTED, linewidth=1.2, dashes=(5, 3), label=TARGETS_ALONE)
         else:
             ax.plot(range(len(sets)), v, color=STYLE[who][0], linewidth=1.8, zorder=2)
-            _mark(ax, range(len(sets)), v, who, zorder=3)
+            _mark(ax, range(len(sets)), v, who, zorder=3, **(predicates if who == "me_w" else {}))
     ax.set_xticks(range(len(sets)), [DATA_NAME[d] for d in sets])
     ax.set_xlim(-0.3, len(sets) - 0.7)
     ax.set_title(title, loc="left", fontsize=8.5)
@@ -538,47 +565,54 @@ def scarce(full_dir: Path, partial_dir: Path, dest: Path) -> str:
     return "\n".join(lines)
 
 
-def fig_sparse_sets(full_dir: Path, partial_dir: Path, dest: Path) -> str:
-    """fig_sparse_sets: mean bond error against the data set, with the weights of Eq. (7) and the numbers the runs stored;
-    returns its table. A panel averages the same molecules at every point. A level is drawn once every run it needs has
-    its file: theory and both fits of every held-out molecule with the full data, and of all but benzene (whose source
-    prints one constant where the program needs three) with each sparse set."""
+def fig_sparse_sets(full_dir: Path, partial_dir: Path, dest: Path, level: str = "hf") -> str:
+    """fig_sparse_sets (for B3LYP fig_sparse_sets_b3lyp): mean bond error against the data set at one level, a column for
+    each data weighting, over the same molecules at every point; returns its table. Separate predicates are the refits
+    held in symmetry; the hybrid is the run's own with Eq. (7) and its refit with shared-error weights. Refuses until
+    every run has its file: theory and both fits of every held-out molecule with the full data, and of all but benzene
+    (whose source prints one constant where the program needs three) with each sparse set."""
     full, full_ok, _ = valid_rows(full_dir)
     thin, thin_ok = partial_rows(partial_dir)
     commits = {r["provenance"]["commit"] for r in [*full.values(), *thin.values()]}
     if len(commits) != 1:
         raise SystemExit(f"runs of {len(commits)} commits: {', '.join(sorted(commits))}")
-    lines = [f"commit {commits.pop()}. Mean bond RMS, mA, weights of Eq. (7), as stored by the runs. The intervals are not corrected for their number.", "",
-             "| level | targets | data | n | targets alone | separate predicates, as run | hybrid fit | hybrid less separate predicates (95%) | hybrid closer on |",
-             "|---|---|---|---:|---:|---:|---:|---|---:|"]
-    sparse, keys, left = [k for k in pb.HELD_OUT if k != "benzene"], {}, []
-    for lv in pb.LEVELS:
-        have = [(lv, k, arm) in full for k in pb.HELD_OUT for arm in ("theory", "hybrid", "hybrid_mp2")]
-        have += [(lv, k, *run) in thin for k in sparse for run in (("theory", "full"), *((a, d) for a, *_ in TARGETS for d in ("parent", "natural")))]
-        if all(have):
-            keys[lv] = [k for k in full_ok[lv] if k in thin_ok[lv][1]]
-        else:
-            left.append(f"{LEVEL_NAME[lv]} is left out: {have.count(False)} of the {len(have)} runs it needs have no result file yet.")
-    if keys:
-        fig, axes = _figure(len(keys), width=3.45 * len(keys), height=4.6, rows=2, sharey="col", sharex=True)
-    for col, (lv, ks) in enumerate(keys.items()):
-        for row, (arm, base, alone, words) in enumerate(TARGETS):
+    have = [(level, k, arm) in full for k in pb.HELD_OUT for arm in ("theory", "hybrid", "hybrid_mp2")]
+    have += [(level, k, *run) in thin for k in pb.HELD_OUT if k != "benzene"
+             for run in (("theory", "full"), *((arm, d) for arm, *_ in TARGETS for d in ("parent", "natural")))]
+    if not all(have):
+        raise SystemExit(f"{LEVEL_NAME[level]}: {have.count(False)} of the {len(have)} runs the figure needs have no result file yet")
+    keys = [k for k in full_ok[level] if k in thin_ok[level][1]]
+    runs = {(arm, d): [full[level, k, arm] if d == "full" else thin[level, k, arm, d] for k in keys] for arm, *_ in TARGETS for d in DATA_NAME}
+    fits = {k: f for folder, whole in ((full_dir, True), (partial_dir, False))
+            for k, f in refits(folder, [r for (_, d), rs in runs.items() if (d == "full") == whole for r in rs]).items()}
+    lines = [f"commit {commits.pop()}. {LEVEL_NAME[level]}, mean bond RMS over the same {len(keys)} molecules, mA. Separate predicates held in symmetry. "
+             "The intervals are not corrected for their number.", "",
+             "| targets | weights | data | targets alone | separate predicates | hybrid fit | hybrid less separate predicates (95%) | hybrid closer on |",
+             "|---|---|---|---:|---:|---:|---|---:|"]
+    fig, axes = _figure(2, height=4.8, rows=2, sharey=True, sharex=True)
+    for row, (arm, _, alone, words) in enumerate(TARGETS):
+        for col, (w, weights) in enumerate((("0.1%", "weights of Eq. (7)"), ("shared", "shared-error weights"))):
             mean = {"theory": [], "me_w": [], arm: []}
             for d in DATA_NAME:
-                runs = [full[lv, k, arm] if d == "full" else thin[lv, k, arm, d] for k in ks]
+                own = [fits[level, k, arm, d] for k in keys]
                 bare = "targets_mp2" if arm == "hybrid_mp2" and d != "full" else alone       # a sparse run keeps the targets, not their search
-                e = [np.array([r[leg]["bond_rms_ma"] for r in runs]) for leg in (bare, base, arm)]
+                e = [np.array([x["bond_rms_ma"] for x in legs]) for legs in (
+                    [r[bare] for r in runs[arm, d]], [f["same_weights"][w] for f in own],
+                    [r[arm] for r in runs[arm, d]] if w == "0.1%" else [f["hybrid_quadratic"][w] for f in own])]
                 for who, v in zip(mean, e):
                     mean[who].append(v.mean())
                 p = paired(e[2], e[1])
-                lines.append(f"| {LEVEL_NAME[lv]} | {words} | {DATA_NAME[d].replace(chr(10), ' ')} | {len(ks)} | " + " | ".join(f"{v.mean():.3f}" for v in e)
+                lines.append(f"| {words} | {weights} | {DATA_NAME[d].replace(chr(10), ' ')} | " + " | ".join(f"{v.mean():.3f}" for v in e)
                              + f" | {p['mean']:+.2f} ({p['low']:+.2f} to {p['high']:+.2f}) | {p['better']} |")
-            _against_data(axes[row][col], list(DATA_NAME), mean, f"{LEVEL_NAME[lv]}, {words}, {len(ks)} molecules")
-        axes[0][col].set_ylim(bottom=0)
-    if keys:
-        _legend(fig, 2 * len(keys))
-        _save(fig, dest, "fig_sparse_sets")
-    return "\n".join([*lines, "", *left])
+            _against_data(axes[row][col], list(DATA_NAME), mean, f"{LEVEL_NAME[level]}, {words}, {weights}", label=IN_SYMMETRY, markersize=7)
+    axes[0][0].set_ylim(bottom=0)
+    _legend(fig, 2)
+    _save(fig, dest, "fig_sparse_sets" + _suffix(level))
+    return "\n".join(lines)
+
+
+def _suffix(level: str) -> str:
+    return "" if level == "hf" else f"_{level}"
 
 
 def fig_method(dest: Path) -> dict:
@@ -645,14 +679,14 @@ def main(argv) -> None:
         by, ok, rows = valid_rows(out)
         si_tables(by, rows, dest)
         if any(ok.values()):
-            fig_errors(by, ok, dest)
+            fig_errors(by, ok, dest, out)
             fig_cost(by, ok, dest, pb.load_ccsdt(out, rows[0]["provenance"]["commit"]), out)
             fig_widths(by, ok, dest)
         text = paired_table(out)
         (dest / "paired.txt").write_text(text + "\n")
         print(text)
     elif len(argv) == 4 and argv[1] == "errors":
-        fig_errors(*valid_rows(Path(argv[2]))[:2], Path(argv[3]))
+        fig_errors(*valid_rows(Path(argv[2]))[:2], Path(argv[3]), Path(argv[2]))
     elif len(argv) == 3 and argv[1] in ("method", "molecules"):
         {"method": fig_method, "molecules": fig_molecules}[argv[1]](Path(argv[2]))
     elif len(argv) == 3 and argv[1] == "paired":
@@ -661,9 +695,13 @@ def main(argv) -> None:
         text = partial_text(Path(argv[2]))
         (Path(argv[3]) / "paired_scarce.txt").write_text(text + "\n")
         print(text)
-    elif len(argv) == 5 and argv[1] in ("scarce", "sparse"):
-        text = (scarce if argv[1] == "scarce" else fig_sparse_sets)(*map(Path, argv[2:5]))
-        (Path(argv[4]) / f"{argv[1]}.txt").write_text(text + "\n")
+    elif len(argv) == 5 and argv[1] == "scarce":
+        text = scarce(*map(Path, argv[2:5]))
+        (Path(argv[4]) / "scarce.txt").write_text(text + "\n")
+        print(text)
+    elif argv[1:2] == ["sparse"] and (len(argv) == 5 or len(argv) == 6 and argv[5] in pb.LEVELS):
+        text = fig_sparse_sets(*map(Path, argv[2:5]), *argv[5:])
+        (Path(argv[4]) / f"sparse{_suffix((argv[5:] or ['hf'])[0])}.txt").write_text(text + "\n")
         print(text)
     else:
         raise SystemExit(__doc__)

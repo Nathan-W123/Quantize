@@ -4122,3 +4122,19 @@
 - Check: 89 tests of paper_controls; planted faults in the new solver caught, except a changed starting point, which gives the same answer, as it should.
 - Source: mine, a repair as D-522 allows; unconfirmed by the user
 - Revisit if: a B3LYP run with sparse data is refused by the solver.
+
+### D-531 · T-238: the main version of separate predicates, both weightings, and the other versions (2027-01-02)
+- Read at 07:18 UTC (HF, single substitution) and 07:54 UTC (HF parent, HF and B3LYP full), after D-530 had been pushed (fc1f66e). 148 refits, none refused. Hybrid minus predicates in mA (95%; 99.2%):
+  - single, HF, class offsets (decidable): in symmetry -0.88 (-1.87 to 0.12; -2.29 to 0.54), shared-error -0.12 (-1.43 to 1.19); class widths -0.11 and +1.00. Undecided.
+  - full, HF: class offsets -0.92 (-2.38 to 0.53 adjusted), shared +0.05; MP2 targets -0.80 (-2.03 to 0.42), shared -0.04. Undecided.
+  - full, B3LYP: class offsets -0.30 (-0.59 to -0.01; -0.71 to 0.11), shared -0.06; MP2 targets +0.64 (0.12 to 1.17; -0.10 to 1.38), shared +0.29. Undecided.
+  - with MP2's angles too (Eq. 7): parent +1.51 (0.67 to 2.36; 0.31 to 2.71; hybrid closer on 1 of 17), single +1.25 (0.47 to 2.03; 0.14 to 2.36), full HF +0.81 (0.28 to 1.34; 0.06 to 1.56), full B3LYP +0.42 (0.09 to 0.75; -0.04 to 0.88). Shared-error: parent +1.57, single +0.50 (-0.30 to 1.33), full -0.03 and +0.13. So no version is named by the rule (it needs both weightings; the sparse MP2 lines carry no verdict).
+  - matched diagonal prior (2b): between -0.25 and +0.04 with Eq. (7), no 95% interval beyond 0.5; excludes zero at B3LYP with class offsets (-0.30 to -0.07; adjusted -0.34 to -0.02).
+  - held parameters (no verdict): worst of all fits nearly everywhere (single, HF 10.2 and 12.3 against 5.7; full, HF 13.1 and 13.6 against 3.8; full, B3LYP 4.6 and 5.7 against 1.6).
+- Meaning: no verdict changes. The hybrid's lead at HF is mostly a matter of the predicates' widths, and an analyst with an MP2 minimum is better served by separate predicates on its bonds and angles. Data weights change the error more than the choice of prior does. The paper and its abstract say so.
+- With shared-error weights furan and oxazole are 10 to 26 mA off with single substitution in every class-offset fit; the look without them was taken afterwards and is marked so.
+- Filled a gap after reading the rest: runs for the parent alone do not store the MP2 minimum, so the version with MP2's angles did not exist there; it is now read from the same molecule's single-substitution run (`with_mp2_minimum`, refused if targets or commit differ).
+- Tables 6 and 8 get the shared-error columns first; the B3LYP columns of Table 6 wait for the runs. As run against in symmetry: Table S5.2; held parameters: Table S5.4. Tables S5.2 to S5.5 move to S5.3, S5.5, S5.6, S5.7.
+- Not done, the user's call: a hybrid moved to MP2's angles as well. It would be a change of the method made after seeing this result (D-522), and so belongs to later work or to molecules not yet scored.
+- Source: mine; the results are reported whichever way they come out (D-526)
+- Revisit if: the versions as run with shared-error weights and MP2's angles, still to come, contradict these.
