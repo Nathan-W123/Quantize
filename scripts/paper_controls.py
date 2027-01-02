@@ -25,6 +25,8 @@ only along the displacements that keep the point group. The fits:
                     tilted minimum, with the surface's own average bond and angle widths:
                     what is left between it and the hybrid is the correlations
   none              the constants alone
+  held_hydrogen     the constants alone, every bond and angle with hydrogen kept exactly at the value the separate
+                    predicates are centred on (D-529); held_angles: all other angles too
   same_weights_mp2_angles  same_weights with its angles, like its bonds, centred on the MP2/cc-pVTZ minimum (hybrid_mp2 runs)
   practised         MP2/cc-pVTZ bonds and angles at 3 mA and 0.3 deg (hybrid_mp2 runs)
   distinct_width    the hybrid with sigma_x applied to each distinct bond over the
@@ -65,7 +67,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import solve_triangular
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, minimize
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paper_benchmark as pb  # noqa: E402
@@ -78,6 +80,10 @@ FLOORS = (1e-3, 3e-4, 1e-4)
 SHARED = {"shared": (1e-3, 1e-4, 3e-4), "shared, 0.001%": (1e-3, 1e-5, 3e-4), "published": (1e-4, 1e-5, 5e-5)}
 PRACTISED = (0.003, 0.3)        # A, degrees
 UNDETERMINED_ANG = 0.1          # a bond the constants leave this uncertain is not determined by them
+CONTRADICT_ANG = 1e-4           # held values that miss each other by more (A; 0.0075 deg) are refused; the saved minima have their symmetry to 3e-5
+#: D-529: the other common practice, some parameters held at computed values and the rest from the constants alone.
+HELD = {"held_hydrogen": "bonds and angles with hydrogen held at the computed values, the rest from the constants",
+        "held_angles": "the same, all other angles held too"}
 
 
 class Inputs:
@@ -159,9 +165,12 @@ class Inputs:
 
     def model_mhz(self, u) -> np.ndarray:
         """The rigid constants of the structure at u, in the order of the data."""
-        from backend.spectral.centrifugal_distortion import rotational_constants_mhz
-        abc = [rotational_constants_mhz(self.coords(u), m) for m in self.z["masses"]]
-        return np.array([abc[int(s)][int(a)] for s, a in zip(self.z["constant_species"], self.z["constant_axis"])], float)
+        from backend.spectral.centrifugal_distortion import _INERTIA_TO_MHZ
+        x, m = self.coords(u), np.asarray(self.z["masses"], dtype=float)          # the engine's own formula, all species at once
+        r = x - (m @ x / m.sum(1)[:, None])[:, None]
+        second = np.einsum("si,six,siy->sxy", m, r, r, optimize=True)
+        moments = np.linalg.eigvalsh(np.trace(second, axis1=1, axis2=2)[:, None, None] * np.eye(3) - second)
+        return (_INERTIA_TO_MHZ / moments)[self.z["constant_species"].astype(int), self.z["constant_axis"].astype(int)]
 
     def data(self, weights=1e-3, target=None, keep=None):
         z = self.z
@@ -195,6 +204,17 @@ class Inputs:
         """terms: (member, centre, width)."""
         return lambda u: np.array([(ps.value(self.coords(u), m) - c) / w for m, c, w in terms])
 
+    def held_terms(self, pairs: dict, which: str) -> list:
+        """[(member, value)] of the held parameters (HELD), at the values the separate predicates are centred on: bond
+        targets where there are any, else the theory minimum. These never contradict each other: the theory minimum with
+        every hydrogen moved along its own bond to the target has them all. None for a molecule in which ``which``
+        holds nothing or leaves nothing free."""
+        every, theory = [tuple(m) for m, _ in self.bonds + self.angles], self.z["coords_theory"]
+        held = [m for m in every if "H" in [self.elems[i] for i in m] or (which == "held_angles" and len(m) == 3)]
+        if not held or len(held) == len(every):
+            return None
+        return [(m, pairs.get(tuple(sorted(m)), ps.value(theory, m))) for m in held]
+
     def spanned(self) -> bool:
         """Do the bonds and angles reach every symmetric displacement? Not if an angle above LINEAR_DEG, which is not among
         them, has one of its own (C-C-N in methacrylonitrile, 178 degrees)."""
@@ -210,9 +230,70 @@ class Inputs:
         return [(m, ps.value(c, m), float(s)) for (m, _), s in zip(self.bonds + self.angles, w)], prec
 
     def fit(self, *rows):
-        sol = least_squares(lambda u: np.concatenate([r(u) for r in rows]), np.zeros(self.V.shape[1]),
-                            xtol=1e-13, ftol=1e-13, gtol=1e-13, x_scale=1e-3, max_nfev=2000)
-        return self.coords(sol.x)
+        """The structure at which the sum of squares of all rows is least. Least squares brings it near; ``minimum`` goes the
+        rest and refuses an unfinished fit (D-530: with shared errors furan's was 11 mA short after 2000 steps)."""
+        every = lambda u: np.concatenate([r(u) for r in rows])  # noqa: E731
+        near = least_squares(every, np.zeros(self.V.shape[1]), xtol=1e-13, ftol=1e-13, gtol=1e-13, x_scale=1e-3, max_nfev=100).x
+        return self.coords(minimum(every, near))
+
+    def fit_held(self, data, terms):
+        """The data alone, each term (member, value) kept at its value exactly; None where a bond then stays undetermined.
+        The unknowns are the displacements that leave the held members alone; the rest of the displacement is solved for.
+        (Very narrow predicates do not do: held angles that depend on each other, those of a ring or a planar atom, agree
+        only as well as the saved minimum is symmetric, and what is left over, times the error of the two-point
+        derivatives in ``fit``, moved bonds by up to 3 mA.)"""
+        from scripts.mixed_estimation_baseline import _ANGLE_SIGMA_PER_ANG
+        row, unit = dict(self.bonds + self.angles), np.array([1.0 if len(m) == 2 else _ANGLE_SIGMA_PER_ANG for m, _ in terms])
+        J = np.array([row[m] for m, _ in terms]) / unit[:, None]
+        _, s, v = np.linalg.svd(J)
+        free, back = v[(s > 1e-6 * s[0]).sum():].T, np.linalg.pinv(J, rcond=1e-6)
+        F = free.T @ self.information_of(data) @ free
+        w = np.linalg.eigvalsh(F)
+        if not (w[0] > 1e-12 * w[-1] and ps.sd(np.linalg.inv(F), [(m, r @ free) for m, r in self.bonds]).max() < UNDETERMINED_ANG):
+            return None
+
+        def onto(t):
+            u = free @ t
+            for _ in range(200):
+                miss = np.array([ps.value(self.coords(u), m) - c for m, c in terms]) / unit
+                step = back @ miss
+                u = u - step
+                if np.abs(step).max() < 1e-13:
+                    break
+            if not np.abs(miss).max() < CONTRADICT_ANG or np.abs(step).max() >= 1e-13:
+                raise ValueError(f"no structure has the held values together (off by {1e3 * np.abs(miss).max():.3f} mA)")
+            return u
+        return self.coords(onto(minimum(lambda t: data(onto(t)), np.zeros(free.shape[1]))))
+
+
+def minimum(f, start, h=3e-5) -> np.ndarray:
+    """The unknowns (A) at which the sum of squares of the rows f is least, reached from ``start``: Newton steps in a trust
+    region, with the rows' second derivatives, which decide where the rows cannot be met. Raises unless the curvature there
+    is positive and the step still to be made below 1e-6 A."""
+    start = np.asarray(start, dtype=float)
+    e = h * np.eye(len(start))
+
+    def slope(t):
+        return np.array([f(t + x) - f(t - x) for x in e]) / (2 * h)
+
+    def curvature(t):
+        r, J = f(t), slope(t)
+        bend = lambda x: (f(t + x) + f(t - x)) @ r - 2 * r @ r  # noqa: E731
+        own = np.array([bend(x) for x in e])
+        B = np.diag(2 * own)                                      # bend(2x) - 2 bend(x) for a quadratic
+        for i, j in itertools.combinations(range(len(e)), 2):
+            B[i, j] = B[j, i] = bend(e[i] + e[j]) - own[i] - own[j]
+        return J @ J.T + B / (2 * h ** 2)
+    half, gradient = lambda t: f(t) @ f(t) / 2, lambda t: slope(t) @ f(t)  # noqa: E731
+    t = minimize(half, start, jac=gradient, hess=curvature, method="trust-exact",
+                 options={"initial_trust_radius": 1e-3, "max_trust_radius": 0.05, "gtol": 1e-6, "maxiter": 2000}).x
+    H, end = curvature(t), t
+    for _ in range(5):                                            # the last steps, too small for the sum itself to tell better from worse
+        step = -np.linalg.solve(H, gradient(end))
+        end = end + step
+    if not (np.linalg.eigvalsh(H)[0] > 0 and np.abs(end - t).max() < 1e-5 and np.abs(step).max() < 1e-6):
+        raise ValueError(f"the fit did not converge (off by {1e3 * max(np.abs(end - t).max(), np.abs(step).max()):.1e} mA)")
+    return end
 
 
 def aligned(x, ref):
@@ -495,6 +576,12 @@ def fits(run: dict, npz: Path, mol, theory_hessian=None) -> dict:
                 printed |= {"chi2": float(e(y) @ e(y)), "freedom": int(keep.sum()) - inp.V.shape[1]}
     out["data_share"] = {label(f): float(np.trace(np.linalg.solve(F[f] + inp.alpha * inp.H, F[f]))) / inp.V.shape[1]
                          for f in kinds}
+    for name in HELD:                     # only where the constants then fix every bond, as for the fit without any prior
+        terms = inp.held_terms(pairs, name)
+        for f, d in {**data, "own": inp.classic_data()}.items() if terms else ():
+            x = inp.fit_held(d, terms)
+            if x is not None:
+                out["fits"].setdefault(name, {})[label(f)] = score(x)
     out["widths"] = {"bonds": [list(map(int, m)) for m, _ in inp.bonds], "angles": [list(map(int, m)) for m, _ in inp.angles],
                      "surface_bond_ma": list(1e3 * ps.sd(cov, inp.bonds)), "surface_angle_deg": list(ps.sd(cov, inp.angles))}
     if out["matched_exists"]:
@@ -565,7 +652,7 @@ def _fit_one(out_dir: Path, stem: str) -> None:
     print(stem, {k: round(v, 5) for k, v in r["checks"].items()}, flush=True)
 
 
-#: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 2).
+#: RMS error of the class-offset bond targets, each pool molecule left out in turn (mA; the paper's Table 1).
 TARGET_ERROR_MA = {"hf": 10.4, "b3lyp": 3.8}
 MP2_ERROR_MA = 5.0    # assumed; the reference pool has no MP2 minima
 
@@ -696,7 +783,7 @@ def pooled_z(squares: list) -> np.ndarray:
 
 
 def bands(inputs: list, squares: list) -> str:
-    """The 95% band of a calibrated rms z, for all distinct bonds and for each kind of Table 3."""
+    """The 95% band of a calibrated rms z, for all distinct bonds and for each kind of Table 2."""
     band = lambda v: "{:.2f} to {:.2f}".format(*np.quantile(pooled_z(v), (0.025, 0.975)))  # noqa: E731
     out = [f"all {sum(map(len, squares))} bonds of {len(squares)} molecules {band(squares)}"]
     for kind in ps.TABLE_3:
@@ -707,7 +794,7 @@ def bands(inputs: list, squares: list) -> str:
 
 
 def z_by_kind(keys, runs, arm: str) -> str:
-    """The rms of error over stated width of the hybrid's distinct bonds, all and by kind of Table 3."""
+    """The rms of error over stated width of the hybrid's distinct bonds, all and by kind of Table 2."""
     import paper_figures as pf
     pool, z = molecules(), {}
     for key, run in zip(keys, runs):
@@ -845,6 +932,24 @@ PAIRS = [("2(b), both priors at the size of the pool's errors: hybrid minus matc
          ("the same with the targets as used", "one_hessian", "same_weights")]
 
 
+def held_lines(c) -> list:
+    """The fits with held parameters (HELD) against the hybrid on the same molecules, no verdict. "own": each constant
+    weighted on its own, as such fits are usually made; the hybrid beside it keeps Eq. (7)."""
+    import paper_figures as pf
+    lines = ["", "Some parameters held at computed values (D-529: added after the HF and the full B3LYP results had been read, no verdict):", "",
+             "| what is held | weights | n | hybrid, mA | held, mA | difference | 95% interval |", "|---|---|---:|---:|---:|---:|---|"]
+    for name, w in itertools.product(HELD, (*WEIGHTS, "own")):
+        v = np.array([[x["fits"]["hybrid_quadratic"]["0.1%" if w == "own" else w]["bond_rms_ma"], x["fits"][name][w]["bond_rms_ma"]]
+                      for x in c if w in x["fits"].get(name, {})], float).reshape(-1, 2)
+        what = f"| {HELD[name]} | {'Eq. (7)' if w == '0.1%' else w} | {len(v)} | "
+        if len(v) < 3:
+            lines.append(what + "| | | too few molecules |")
+            continue
+        d = v[:, 0] - v[:, 1]
+        lines.append(what + f"{v[:, 0].mean():.3f} | {v[:, 1].mean():.3f} | {d.mean():+.3f} | " + "{:+.3f} to {:+.3f} |".format(*pf.interval(d)))
+    return lines
+
+
 def shift_of(controls: dict) -> float:
     """The largest change of a bond (mA) from the reference to the fit of the published-corrected constants alone; nan if they do not fix every bond."""
     alone = controls["fits"].get("none", {}).get("published")
@@ -884,7 +989,7 @@ def table(out_dir: Path, main_dir: Path | None = None) -> str:
             if missing:
                 raise SystemExit(f"{level} {data} {arm}: no controls for {', '.join(missing)}; run 'fit' first")
     commit = next(iter(got.values()))[0]["commit"] if got else "-"
-    lines = [f"commit {commit}. Analyses added later (D-502 to D-518). Negative differences favour the hybrid.", "",
+    lines = [f"commit {commit}. Analyses added later (D-502 to D-529). Negative differences favour the hybrid.", "",
              *primary(out_dir, got, use_keys)]
     for level, data, arm in itertools.product(pb.LEVELS, pb.DATA_SETS, ("hybrid", "hybrid_mp2")):
         keys = use_keys.get((level, data), [])
@@ -908,6 +1013,7 @@ def table(out_dir: Path, main_dir: Path | None = None) -> str:
         lines += ["", f"rms z of the hybrid, bonds (number of how many molecules): {z_by_kind(keys, r, arm)}"]
         if arm == "hybrid":
             lines += pairs_of_refits(c)
+        lines += held_lines(c)
         lines += width_lines(c, 1e3 * c[0]["sigma_x_ang"])
         lines += ["", "| weights | n | hybrid | separate predicates | matched | hybrid minus separate predicates | hybrid minus matched | "
                   "constants alone (n) | share of the structure from the data | a bond's sd from the data alone, median, mA |",

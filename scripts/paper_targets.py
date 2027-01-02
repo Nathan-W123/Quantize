@@ -1,4 +1,4 @@
-"""How good the bond targets are before any fit: S1's list of every target and the paper's Tables 2 and 3
+"""How good the bond targets are before any fit: S1's list of every target and the paper's Tables 1 and 2
 (their rows for the test molecules and for MP2).
 
     python -I scripts/paper_targets.py <results_dir> [dest, default docs/paper/si]

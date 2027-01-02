@@ -1,4 +1,4 @@
-"""Is the energy surface the right shape for a prior? (Sec. 2.5 of the paper.)
+"""Is the energy surface the right shape for a prior? (Sec. 3.7 of the paper.)
 
     python -I scripts/paper_prior_shape.py run <hf|b3lyp|pbe0> <out_dir> [molecule ...]   (one JSON per molecule)
     python -I scripts/paper_prior_shape.py minima pbe0 <out_dir> [molecule ...]      (first: its own offsets need every pool molecule)
@@ -496,7 +496,7 @@ TABLE_3 = ("to hydrogen", "C-C, C-N, C-O", "C-F, C-Cl", "C-S", "other")
 
 
 def table_3_kind(a: str, b: str) -> str:
-    """The row of the paper's Table 3 that a bond between these elements belongs to."""
+    """The row of the paper's Table 2 that a bond between these elements belongs to."""
     pair = "-".join(sorted((a, b)))
     return TABLE_3[0] if "H" in (a, b) else next((k for k in TABLE_3[1:4] if pair in k.split(", ")), TABLE_3[4])
 
@@ -508,7 +508,7 @@ ANGLE_ERROR_LESS_AMMONIA_DEG = {"hf": 0.98, "b3lyp": 0.48}
 
 
 def class_widths(level: str) -> dict:
-    """{row of Table 3: the rms error (A) the class offsets leave in the pool, each molecule left out in turn}."""
+    """{row of Table 2: the rms error (A) the class offsets leave in the pool, each molecule left out in turn}."""
     found: dict = {}
     for name, c in pooled_errors(level).items():
         for key, own in c["errors_ang"].items():
@@ -519,10 +519,10 @@ def class_widths(level: str) -> dict:
 
 
 def bond_widths(rows: list, level: str, out_dir: Path) -> list:
-    """[(row of Table 3, the surface prior's width, the error its class's offset leaves), ...] in mA, one per
+    """[(row of Table 2, the surface prior's width, the error its class's offset leaves), ...] in mA, one per
     distinct bond, over the symmetric displacements the fits move along. The offset is the mean of the other
-    molecules'; a bond without one is left out, as in Table 3. Does the surface know which bonds are
-    uncertain? A description, no verdict (D-512). Only bonds the pool counts, those of a certain reference, as in Table 3."""
+    molecules'; a bond without one is left out, as in Table 2. Does the surface know which bonds are
+    uncertain? A description, no verdict (D-512). Only bonds the pool counts, those of a certain reference, as in Table 2."""
     from backend.spectral.bond_offset_tilt import bond_class
     from dev.offset_references import CALIBRATION_RE
     elems, out = {m.key: list(m.elems) for m in CALIBRATION_RE}, []
@@ -540,7 +540,7 @@ def bond_widths(rows: list, level: str, out_dir: Path) -> list:
 
 
 def width_lines(got: list) -> list:
-    """Table 3's last column: the prior's rms width by kind of bond beside the rms error, and the rank
+    """Table 2's last column: the prior's rms width by kind of bond beside the rms error, and the rank
     correlation of width and size of error over the bonds."""
     from scipy.stats import spearmanr
     rms = lambda v: float(np.sqrt(np.mean(np.square(v))))  # noqa: E731

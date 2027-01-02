@@ -4111,3 +4111,14 @@
 - Known when decided: every result of D-522, D-527 and D-528.
 - Source: the cuts and additions are stated by the user (2027-01-02, "yes make those cuts and additions"); the definitions are mine
 - Revisit if: a reader asks for another kind of held parameter.
+
+### D-530 · T-238: the refits run to their true minimum; the comparison fit of the frozen runs stops short for dimethyl ether (2027-01-02)
+- Found while the held-parameter fits (D-529) were checked: `paper_controls.Inputs.fit` stopped at its limit of 2000 evaluations for furan with single substitution and shared-error weights (HF, all priors; the hybrid's own sum of squares 72.9 against 66.9 at the minimum, a bond 11.5 mA off). No refit had been used in any table yet. And `paper_benchmark.me_fit`, the separate predicates "as run", stops at 4000 evaluations for dimethyl ether at HF with single substitution, in a long flat valley: bond error 6.36 mA where it stops, still moving (6.42 and rising after 200 more Newton steps, sum 8.627 to 8.619).
+- Decision (a): every refit is finished by Newton steps with exact second derivatives and refused if the step left is above 1e-6 A. Checked on all 170 finished runs with Eq. (7) and shared-error weights, hybrid and separate predicates: only furan's fits change (by up to 26 mA against a 300-step stop); everything else agrees to 1e-3 mA.
+- Decision (b): the frozen runs are not changed. Their numbers "as run" stay, with the stop stated. The main version of separate predicates, held in symmetry, was fixed on 29 and 30 December (D-512 to D-518); it is a refit, so it is computed with the repaired solver, and the text, Tables 6 and 8 and the abstract give it first as soon as it exists.
+- Held parameters are kept exactly, not by narrow predicates: dependent angles and two-point derivatives moved bonds by up to 2.8 mA on made-up constants.
+- Known when this was written: for six molecules (HF, single substitution, class offsets) the version in symmetry had been seen while the cause was sought: formaldehyde 0.13, formic acid 4.19, aziridine 7.80, ketene 5.63, dimethyl ether 5.33 (6.36 as run). That makes the hybrid's lead smaller. No average of that version had been read. The repair does not depend on any score.
+- Alternatives considered: raising the limit (dimethyl ether is not done after 4000 steps and 44 s); loosening the baseline's symmetry rows (a change of the frozen program).
+- Check: 89 tests of paper_controls; planted faults in the new solver caught, except a changed starting point, which gives the same answer, as it should.
+- Source: mine, a repair as D-522 allows; unconfirmed by the user
+- Revisit if: a B3LYP run with sparse data is refused by the solver.

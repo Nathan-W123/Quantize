@@ -4,6 +4,7 @@ import io
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -721,10 +722,163 @@ def test_the_pairs_of_refits_are_taken_from_the_same_fits(tmp_path):
         if c["key"] == "ketene":
             del c["fits"]["one_hessian_unadjusted"]
     text = pc.table(_edit(_folder(tmp_path), "hybrid", change)).splitlines()
-    rows = {(c[0], c[1]): c[2:] for x in text if x.startswith("| ") and len(c := [q.strip() for q in x.strip("|").split("|")]) == 7 and c[1] in ("Eq. (7)", "shared")}
+    rows = {(c[0], c[1]): c[2:] for x in text if x.startswith("| ") and len(c := [q.strip() for q in x.strip("|").split("|")]) == 7 and c[1] in ("Eq. (7)", "shared") and c[0] not in pc.HELD.values()}
     assert len(rows) == 2 * len(pc.PAIRS) and not any("accurate" in x for r in rows.values() for x in r)
     assert rows[pc.PAIRS[0][0], "Eq. (7)"][:4] == ["4", "2.150", "2.500", "-0.350"] and rows[pc.PAIRS[0][0], "shared"][3] == "+0.000"
     assert rows[pc.PAIRS[1][0], "Eq. (7)"][3] == "-0.850" and rows[pc.PAIRS[2][0], "Eq. (7)"][0] == "3" and rows[pc.PAIRS[3][0], "Eq. (7)"][0] == "4"
+
+
+def test_held_parameters_keep_their_values_and_the_constants_give_the_rest(saved):
+    """Against the same fit in one unknown: C=O alone moves, C-H and the angles stay at the target and the theory's values."""
+    from scipy.optimize import minimize_scalar
+    z = dict(np.load(saved))
+    z["coords_theory"] = _bent(1.190, 1.105, 121.0)
+    np.savez(saved, **z)
+    inp = _inputs(saved)
+    for pairs, ch in (({(0, 1): 1.3}, 1.105), ({(0, 1): 1.3, (0, 2): 1.093, (0, 3): 1.093}, 1.093)):    # a free bond's target is not used
+        for which in pc.HELD:                                     # both angles end in hydrogen, so the two fits are one here
+            terms = inp.held_terms(pairs, which)
+            assert sorted(len(m) for m, _ in terms) == [2, 3, 3] and not any(m == (0, 1) for m, _ in terms)
+            for w in (1e-3, "shared"):
+                got = inp.fit_held(inp.data(w), terms)
+                e = lambda r: np.linalg.solve(np.linalg.cholesky(inp.covariance(w)), z["target_mhz"] - _constants(_bent(r, ch, 121.0), z["masses"]).ravel())  # noqa: E731
+                best = minimize_scalar(lambda r: e(r) @ e(r), bracket=(1.19, 1.21), tol=1e-12).x
+                assert _lengths(got) == pytest.approx([best, ch], abs=1e-8) and ps.value(got, (1, 0, 2)) == pytest.approx(121.0, abs=1e-9)
+
+
+def _made_up(path, key, seed=0):
+    """(inputs, theory, bond targets) of a test molecule with its own isotopologues, a made-up theory minimum and made-up
+    targets: a run's arrays as far as the fits with held parameters read them."""
+    from backend.quantum import _detect_bonds
+    mol, rng = pc.molecules()[key], np.random.default_rng(seed)
+    x, elems = np.asarray(pb.reference_coords(mol), float), list(mol.elems)
+    V = ps.symmetric_space(elems, x)
+    theory = x + (V @ rng.uniform(-0.01, 0.01, V.shape[1])).reshape(x.shape)
+    masses = np.array([i["masses"] for i in pb.isotopologue_inputs(mol)], float)
+    ax = np.tile(np.arange(3), len(masses))
+    b = _constants(x, masses).ravel()
+    np.savez(path, coords_answer=x, coords_gradient=x, coords_theory=theory, masses=masses, constant_species=np.repeat(np.arange(len(masses)), 3), constant_axis=ax,
+             observed_mhz=b, target_mhz=b, sigma_stated_mhz=1e-6 * b, sigma_correction_mhz=1e-3 * b, rho=0.9, axis_correlation=np.eye(3), alpha_per_ha=1.0,
+             hessian_ha_per_bohr2=np.eye(x.size), gradient_ha_per_bohr=np.zeros(x.size))
+    kinds = {}                                                    # one target for the bonds the symmetry makes equal
+    pairs = {(i, j): kinds.setdefault(round(float(np.linalg.norm(x[i] - x[j])), 4), float(np.linalg.norm(theory[i] - theory[j])) + rng.uniform(-0.02, 0.02))
+             for i, j in (tuple(sorted(map(int, p))) for p in _detect_bonds(x, elems)) if "H" in (elems[i], elems[j])}
+    with contextlib.redirect_stdout(io.StringIO()):
+        return pc.Inputs(path, elems), theory, pairs
+
+
+def _with_held_values(elems, x, pairs):
+    """x with every hydrogen moved along its own bond to the target: no angle changes, so these are all the held values at once."""
+    x = np.array(x)
+    for (i, j), r in pairs.items():
+        h, o = (i, j) if elems[i] == "H" else (j, i)
+        x[h] = x[o] + (x[h] - x[o]) * r / np.linalg.norm(x[h] - x[o])
+    return x
+
+
+@pytest.mark.parametrize("key", pb.HELD_OUT)
+def test_held_values_never_contradict_each_other_and_the_rest_is_found(key, tmp_path):
+    """Rings, planar atoms and CH2 groups included, whose held angles depend on each other. The constants are those of the theory
+    minimum made 0.4% larger, which keeps its angles, with the hydrogens at their targets: the fit must return it."""
+    inp, theory, pairs = _made_up(tmp_path / "x.npz", key)
+    for which in pc.HELD:
+        terms = inp.held_terms(pairs, which)
+        if terms is None:
+            assert key == "sulfur_dioxide" and which == "held_hydrogen"
+            continue
+        start = _with_held_values(inp.elems, theory, pairs)
+        assert max(abs(ps.value(start, m) - c) for m, c in terms) < 1e-9
+        true = _with_held_values(inp.elems, 1.004 * theory, pairs)
+        got = inp.fit_held(inp.data(target=_constants(true, inp.z["masses"]).ravel()), terms)
+        assert max(abs(ps.value(got, m) - c) / (1 if len(m) == 2 else 75) for m, c in terms) < 2e-5
+        assert max(abs(ps.value(got, m) - ps.value(true, m)) for m, _ in inp.bonds) < 2e-5
+
+
+@pytest.mark.parametrize("key, weights", [("furan", "shared"), ("maleic_anhydride", "own"), ("cyclopropanone", 1e-3)])
+def test_a_held_fit_of_constants_it_cannot_meet_is_still_the_least_squares_answer(key, weights, tmp_path):
+    """Constants 0.1% off, so the rows stay large, and a theory minimum that is symmetric only to 0.01 mA, as the saved ones are: its
+    held angles then disagree slightly. At the answer the sum of squares has no slope but along the held members' own rows."""
+    inp, theory, pairs = _made_up(tmp_path / "x.npz", key)
+    inp.z["coords_theory"] = theory + np.random.default_rng(3).uniform(-1e-5, 1e-5, theory.shape)
+    b = inp.z["target_mhz"] = inp.z["target_mhz"] * (1 + 1e-3 * np.cos(1.7 * np.arange(inp.z["target_mhz"].size)))
+    data, terms = inp.classic_data() if weights == "own" else inp.data(weights), inp.held_terms(pairs, "held_angles")
+    x = inp.fit_held(data, terms)
+    u, h = inp.V.T @ (x - inp.x).ravel(), 1e-5
+    J = np.array([(data(u + h * e) - data(u - h * e)) / (2 * h) for e in np.eye(len(u))]).T
+    R = np.array([(ps.bond_row(x, *m) if len(m) == 2 else ps.angle_row(x, m) / 75) @ inp.V for m, _ in terms])
+    free = np.linalg.svd(R)[2][np.linalg.matrix_rank(R, tol=1e-5):].T
+    assert free.shape[1] and data(u) @ data(u) > 5 and len(b) > len(u)
+    step = free @ np.linalg.lstsq(J @ free, -data(u), rcond=None)[0]                                       # what a last Gauss-Newton step would still move
+    assert max(abs(r @ step) for _, r in inp.bonds) < 1e-6
+    assert 1e-7 < max(abs(ps.value(x, m) - c) / (1 if len(m) == 2 else 75) for m, c in terms) < 5e-5
+
+
+def test_held_values_that_no_structure_has_are_refused(saved):
+    """The angles of a planar atom add up to 360 degrees: off by 0.001 they are met as nearly as they can be, off by 1 there is no fit."""
+    inp = _inputs(saved)
+    terms = lambda extra: [((0, 2), 1.10), ((1, 0, 2), 121.0 + extra), ((2, 0, 3), 118.0)]  # noqa: E731
+    got = inp.fit_held(inp.data(), terms(1e-3))
+    assert [ps.value(got, m) for m in ((1, 0, 2), (2, 0, 3))] == pytest.approx([121.0002, 117.9996], abs=2e-5) and _lengths(got)[1] == pytest.approx(1.10, abs=1e-8)
+    with pytest.raises(ValueError, match="together"):
+        inp.fit_held(inp.data(), terms(1.0))
+
+
+def test_a_refit_that_least_squares_leaves_short_is_finished(saved, monkeypatch):
+    """D-530: least squares stopped 11 mA short for furan. Wherever it stops, the refit ends where the sum has no slope, or not at all."""
+    inp = _inputs(saved)
+    rows = (inp.data("shared"), inp.surface())
+    total = lambda u: sum(float(r(u) @ r(u)) for r in rows)  # noqa: E731
+    want = inp.fit(*rows)
+    at = inp.V.T @ (want - inp.x).ravel()
+    for e in 1e-5 * np.eye(len(at)):                              # the step still to be made along each displacement, in units of e
+        up, down = total(at + e), total(at - e)
+        assert abs(up - down) / (up + down - 2 * total(at)) / 2 < 2e-3
+    stop = lambda far: lambda f, x0, **k: SimpleNamespace(x=x0 + far)  # noqa: E731
+    for far in (0.0, 0.01):
+        monkeypatch.setattr(pc, "least_squares", stop(far))
+        assert np.abs(inp.fit(*rows) - want).max() < 1e-8
+
+
+def test_the_minimum_is_reached_along_a_narrow_valley_and_where_the_rows_cannot_be_met():
+    valley = lambda t: np.array([(t[0] - 20 * t[1] ** 2) / 1e-5, (t[1] - 0.05) / 1e-2])  # noqa: E731
+    assert pc.minimum(valley, np.zeros(2)) == pytest.approx([0.05, 0.05], abs=1e-7)
+    assert pc.minimum(lambda t: np.array([((t[0] - 0.01) ** 2 + 1e-4) / 1e-6]), [0.0]) == pytest.approx([0.01], abs=1e-7)     # the row has no slope there
+    bowl = lambda c: lambda t: np.array([1.0 + 1e4 * (t @ t + c * t[0] * t[1])])  # noqa: E731
+    assert pc.minimum(bowl(1.5), [1e-3, 5e-4]) == pytest.approx([0.0, 0.0], abs=1e-7)
+    for f, n in ((bowl(4.0), 2), (lambda t: np.array([1.0 + 1e4 * t[0] * t[1]]), 2), (lambda t: np.array([1.0]), 1)):        # saddles; nothing to go by
+        with pytest.raises(ValueError):
+            pc.minimum(f, np.zeros(n))
+
+
+def test_what_is_held_depends_on_the_kind_of_parameter():
+    class Ring:                                                   # O-C-C-H: one skeleton angle, one with hydrogen
+        elems, z = ["O", "C", "C", "H"], {"coords_theory": np.array([[0.0, 0, 0], [1.2, 0, 0], [2.0, 1.1, 0], [3.1, 1.1, 0]])}
+        bonds, angles = [((0, 1), 0), ((1, 2), 0), ((2, 3), 0)], [((0, 1, 2), 0), ((1, 2, 3), 0)]
+    held = lambda o, w: [m for m, *_ in pc.Inputs.held_terms(o, {}, w)]  # noqa: E731
+    assert held(Ring, "held_hydrogen") == [(2, 3), (1, 2, 3)] and held(Ring, "held_angles") == [(2, 3), (0, 1, 2), (1, 2, 3)]
+
+    class Bare(Ring):
+        elems = ["O", "S", "O", "O"]
+    assert pc.Inputs.held_terms(Bare, {}, "held_hydrogen") is None and held(Bare, "held_angles") == [(0, 1, 2), (1, 2, 3)]
+
+    class Water(Ring):
+        elems, bonds, angles = ["O", "H", "H"], [((0, 1), 0)], [((1, 0, 2), 0)]
+    assert pc.Inputs.held_terms(Water, {}, "held_hydrogen") is None                             # nothing would be left to fit
+
+
+def test_the_held_fits_are_compared_on_the_molecules_that_have_them(tmp_path):
+    def change(c, h):
+        i = {"furan": 0.0, "ketene": 0.1, "formaldehyde": 0.2, "thiazole": 0.3}.get(c["key"], 9.0)
+        c["fits"]["hybrid_quadratic"]["0.1%"]["bond_rms_ma"], c["fits"]["hybrid_quadratic"]["shared"]["bond_rms_ma"] = 1.0 + i, 5.0 + i
+        c["fits"]["held_hydrogen"] = {"0.1%": {"bond_rms_ma": 4.0}, "own": {"bond_rms_ma": 3.0 + 2 * i}}
+        if c["key"] != "ketene":
+            c["fits"]["held_hydrogen"]["shared"] = {"bond_rms_ma": 2.0}
+    text = pc.table(_edit(_folder(tmp_path), "hybrid", change)).splitlines()
+    first = next(i for i, x in enumerate(text) if x.startswith("Some parameters held"))
+    rows = [[q.strip() for q in x.strip("|").split("|")] for x in text[first + 4:first + 4 + 3 * len(pc.HELD)]]
+    assert "no verdict" in text[first] and [r[1] for r in rows[:3]] == ["Eq. (7)", "shared", "own"]
+    assert rows[0][2:6] == ["4", "1.150", "4.000", "-2.850"] and rows[1][2:6] == ["3", "5.167", "2.000", "+3.167"]
+    assert rows[2][2:6] == ["4", "1.150", "3.300", "-2.150"] and [r[2] for r in rows[3:]] == ["0"] * 3 and "too few" in rows[3][6]
 
 
 def test_the_targets_before_the_ring_step_are_theory_less_offset():
@@ -815,7 +969,7 @@ def test_the_design_simulation_covers_every_comparison_and_applies_the_whole_rul
     assert percent(got["hf, full, class offsets", "the surface's", "none"][9]) == percent(got["hf, full, class offsets", "the surface's", "none"][8]) == 100.0
 
 
-def test_every_stored_fit_is_the_least_squares_answer(saved):
+def test_every_stored_fit_is_the_least_squares_answer(saved, monkeypatch):
     """fits() against the same sums of squares written out here and minimised in the bond lengths
     and the angle, for a made-up run whose surface is not centred on its answer."""
     from scipy.optimize import least_squares
@@ -888,7 +1042,12 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     heavy = np.repeat([any(q == "H" and w > 1.5 for q, w in zip(MOL.elems, i["masses"])) for i in want], 3)
     assert heavy.any() and not heavy.all()
     ax = np.tile(np.arange(3), 3)
-    shared = np.outer(1e-3 * B, 1e-3 * B) * (ax[:, None] == ax) + np.diag((1e-6 * B) ** 2 + (np.where(heavy, 3e-4, 1e-4) * B) ** 2)
+    def axes(m, x=_bent(1.206, 1.101, 121.7)):
+        y = x - m @ x / m.sum()
+        return np.linalg.eigh(np.eye(3) * (m @ y ** 2).sum() - (m[:, None] * y).T @ y)[1]
+    turned = 1e-3 * B[:, None] * np.vstack([(axes(m).T @ axes(z["masses"][0])) ** 2 for m in z["masses"]])         # HDCO's axes are 5 degrees from the parent's
+    assert 5e-3 < turned[6, 1] / B[6] * 1e3 < 2e-2
+    shared = turned @ turned.T + np.diag((1e-6 * B) ** 2 + (np.where(heavy, 3e-4, 1e-4) * B) ** 2)
     pool = ps.class_widths("hf")
     own_widths = lambda q: np.array([(q[0] - tilt[0]) / pool["C-C, C-N, C-O"], (q[1] - tilt[1]) / pool["to hydrogen"],  # noqa: E731
                                      *(A / ps.ANGLE_ERROR_DEG["hf"] * v for v in angle_rows(q, theory))])
@@ -901,6 +1060,15 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
               ("class_widths_less_ammonia", "0.1%"): (z["cov_mhz2"], lambda q: own_widths(q) * np.r_[1, 1, np.full(len(MOL.angles), near)])}
     turn = lambda t: lambda q: pred(tilt, theory)(q) * np.r_[1, 1, np.full(len(MOL.angles), 1 / t)]  # noqa: E731
     cases |= {("angles_half", "0.1%"): (z["cov_mhz2"], turn(0.5)), ("angles_double", "shared"): (shared, turn(2.0))}
+    # held: C-H at its target, the angles at the theory's, C=O from the constants alone (D-529)
+    held = lambda q: np.array([(q[1] - tilt[1]) / 1e-7, (q[2] - theory[2]) / (1e-7 * _ANGLE_SIGMA_PER_ANG)])  # noqa: E731
+    cases |= {(n, w): (c, held) for n in pc.HELD for w, c in (("0.1%", z["cov_mhz2"]), ("shared", shared), ("own", own))}
+    monkeypatch.setattr(pc, "UNDETERMINED_ANG", 1e-7)             # where the constants leave a bond open there is no such fit
+    asked, real = [], pc.Inputs.held_terms                        # here the two fits are one: each must still be asked for by its own name
+    monkeypatch.setattr(pc.Inputs, "held_terms", lambda self, targets, which: asked.append((which, len(targets))) or real(self, targets, which))
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert not set(pc.HELD) & set(pc.fits(run, saved, MOL)["fits"])
+    assert asked == [(n, 3) for n in pc.HELD]
     # before the step that closes the rings: theory less the offsets, not the targets of the run
     raw = pc.targets_before_the_rings("hf", MOL, z["coords_theory"])
     raw = (raw[0, 1], raw[0, 2], theory[2])
@@ -918,7 +1086,7 @@ def test_every_stored_fit_is_the_least_squares_answer(saved):
     for (name, floor), (cov, prior, *target) in cases.items():
         got, ref = out["fits"][name][floor], best(cov, *(target or [z["target_mhz"]]), prior)
         for b_ in ref["bond_err_ma"]:
-            assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=0.03), (name, floor, b_)
+            assert got["bond_err_ma"][b_] == pytest.approx(ref["bond_err_ma"][b_], abs=1e-3 if name in pc.HELD else 0.03), (name, floor, b_)
     assert len({round(v["0.1%"]["bond_rms_ma"], 2) for v in out["fits"].values()}) >= 5                     # not all one answer
     # the width curve (D-524): both priors, bonds and angles alike, times one factor
     curve = out["width_curve"]
